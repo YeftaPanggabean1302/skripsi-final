@@ -1,0 +1,88 @@
+@import '~antd/dist/antd.less';
+
+.ant-menu-item:not(.ant-menu-item-selected):hover {
+    color: #01048A !important;
+}
+
+.ant-menu-item, .ant-menu-submenu-title {
+    height: 48px !important;
+}
+
+.ant-menu-item-icon {
+    color: #A7A9C0;
+    line-height: 0 !important;
+    font-size: @heading-3-size !important;
+    transition: none !important;
+}
+
+.ant-menu-inline-collapsed .ant-menu-item-icon {
+    margin-top: 0.725rem !important;
+}
+
+.ant-menu-item-selected > .ant-menu-item-icon {
+    color: @menu-highlight-color;
+}
+
+.ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu:hover .ant-menu-submenu-arrow {
+    color: @primary-color !important;
+}
+
+.ant-menu-title-content {
+    transition: none !important;
+}
+
+.ant-table {
+    border: 1px solid #E7E8F2;
+}
+
+.ant-table-thead > tr > th::before {
+    display: none;
+}
+
+.ant-descriptions-title {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.brand-heading-style-1 {
+    color: @primary-color !important;
+    font-size: 24px !important;
+}
+
+.brand-tag-green {
+    background: #E4F8DD;
+    color: #229A16;
+}
+
+.brand-tag-yellow {
+    background: #FFFCF2;
+    color: #CB8D31;
+}
+
+.brand-tag-red {
+    background:#FFF4F2;
+    color: #CB3A31;
+}
+
+.detail-card {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid #e6e6e6;
+    overflow: auto;
+}
+
+.profile-navigation__identity,
+.profile-navigation__icon {
+    display: none;
+    margin-left: 20px;
+}
+
+@media (min-width: @screen-md-min) {
+    .profile-navigation__identity,
+    .profile-navigation__icon {
+        display: flex;
+    }
+}
