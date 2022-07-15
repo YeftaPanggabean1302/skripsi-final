@@ -1,0 +1,135 @@
+import { notification } from "antd";
+import { format } from "date-fns";
+import { id } from "date-fns/locale";
+import { UseFormSetError } from "react-hook-form";
+import { array } from "yup";
+import { Permission } from "../Enums/Permission";
+
+import { ErrorType } from "../Modules/Common";
+
+export const getParams = (url: string, paramsName: string): string => {
+    const currentUrl = new URL(url);
+    const params = new URLSearchParams(currentUrl.search);
+    const paramsValue = params.get(paramsName); // 'chrome-instant'
+    return paramsValue;
+};
+
+export const getCurrentQueryParams = () => {
+    const params = new URLSearchParams(window.location.search);
+
+    const paramsObj = Array.from(params.keys()).reduce(
+        (acc, val) => ({ ...acc, [val]: params.get(val) }),
+        {}
+    );
+
+    return paramsObj;
+};
+
+export const formatDate = (
+    date: string | Date,
+    pattern = "dd MMMM YYY HH:mm 'WITA'"
+): string => {
+    return format(new Date(date), pattern, {
+        locale: id,
+    });
+};
+
+export const getBooleanValue = (value: 1 | 0): string => {
+    return value === 1 ? "Yes" : "No";
+};
+
+export const formatCurrency = (number: number): string => {
+    return number?.toLocaleString("id-Id", {
+        style: "currency",
+        currency: "idr",
+    });
+};
+
+export const capitalizeEachWord = (text: string): string => {
+    return text
+        .toLowerCase()
+        .split(" ")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};
+
+export const isHaveAnyItemIn = (
+    arrayToSearch: string[],
+    items: string[]
+): boolean => {
+    return (
+        arrayToSearch.filter(function (n) {
+            return items.indexOf(n) !== -1;
+        }).length > 0
+    );
+};
+
+export const getInstersec = (
+    itemsA: string[],
+    itemsB: string[]
+): string[] => {
+    return itemsA.filter((n) => {
+        return itemsB.indexOf(n) !== -1;
+    })
+};
+
+export const deleteArrayByValues = (
+    arr: string[],
+    delVal: string[]
+): string[] => {
+    for (let i = 0; i < delVal.length; i++) {
+        var index = arr.indexOf(delVal[i]);
+        if (index !== -1) {
+            arr.splice(index, 1);
+        }
+    }
+    
+    return arr;
+};
+
+export const checkPermission = (listKeys: string[], namePermission: string): boolean => {
+    return listKeys.includes(Permission.FullAccess) || listKeys.includes(namePermission.toString())
+}
+
+export const camelToSanake = (str: string) => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+
+
+export const setServerError = (
+    error: ErrorType,
+    setError: UseFormSetError<any>
+): void => {
+    if (error?.statusCode === 422 && error?.errors?.length > 0) {
+        // set server error validation
+        error?.errors.map((err) => {
+            setError(err.property as unknown as never, {
+                type: "server",
+                message: err.message,
+            });
+        });
+    } else if (error?.message) {
+        notification.open({
+            message: "Error",
+            description: error.message,
+        });
+    }
+};
+
+export const notifySuccess = (text: string) => {
+    notification.open({
+        message: "Success",
+        description: text,
+    });
+};
+
+export const confirmDelete = (): boolean => {
+    return confirm("Apakah anda yakin akan menghapus data ini?");
+};
+
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export const transformArrayToCommaSeparated = (data: any): string => {
+    const result = data
+        ?.replaceAll('"', "")
+        ?.replaceAll("[", "")
+        ?.replaceAll("]", "");
+    return result;
+};

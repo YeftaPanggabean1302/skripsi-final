@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers\IAM;
+
+use App\Domain\IAM\Applications\RoleCrudApplication;
+use App\Http\Controllers\Controller;
+use App\Domain\IAM\Applications\UserCrudApplication;
+use App\Domain\IAM\Applications\UserIndexApplication;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use App\Http\Requests\IAM\User\UserCreateRequest;
+use App\Http\Requests\IAM\User\UserUpdateRequest;
+use App\Shareds\ApplicationLayer;
+
+class UserController extends Controller
+{
+    public function __construct(
+        private UserCrudApplication $userCrudApplication,
+        private RoleCrudApplication $roleCrudApplication,
+        private UserIndexApplication $userIndexApplication,
+    ) {}
+
+    public function indexPage(Request $request)
+    {
+        $users = $this->userIndexApplication->fetch($request);
+        $props =  [
+            'data' => $users,
+        ];
+        return Inertia::render('Users', $props);
+    }
+
+    public function createPage()
+    {
+        $roles = $this->roleCrudApplication->getAll();
+        return Inertia::render('Users/FormUser', [
+            'roles' => $roles
+        ]);
+    }
+
+    public function detailPage($id)
+    {
+        $data = $this->userCrudApplication->find($id);
+        return Inertia::render('Users/Detail', [
+            'data' => $data
+        ]);
+    }
+
+    public function editPage($id)
+    {
+        $data = $this->userCrudApplication->find($id);
+        $roles = $this->roleCrudApplication->getAll();
+
+        return Inertia::render('Users/FormUser', [
+            'isUpdate' => true,
+            'id' => $id,
+            'roles' => $roles,
+            'data' => $data->toArray()
+        ]);
+    }
+
+    public function create(UserCreateRequest $request)
+    {
+        $this->userCrudApplication->create($request);
+        return ApplicationLayer::responseSuccess('/users', 'Success Create User');
+    }
+
+    public function update($id, UserUpdateRequest $request)
+    {
+        $this->userCrudApplication->update($id, $request);
+        return ApplicationLayer::responseSuccess('/users', 'Success Update User');
+    }
+    
+    public function delete($id)
+    {
+        $this->userCrudApplication->delete($id);
+        return ApplicationLayer::responseSuccess('/users', 'Success Delete User');
+    }
+}
