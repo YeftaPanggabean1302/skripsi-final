@@ -38,7 +38,7 @@ class RoleController extends Controller
         $role = $this->roleCrudApplication->find($id);
 
         return Inertia::render('Roles/Detail', [
-            'role' => $role
+            'data' => $role
         ]);
     }
 

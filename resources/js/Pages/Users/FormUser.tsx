@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Typography, Input, Row, Form, Space } from "antd";
+import { Button, Row, Form, Space } from "antd";
 import { Main } from "../../Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -12,12 +12,9 @@ import { Route, EndpointRoute } from "../../Enums/Route";
 import ControlledPasswordInput from "../../Components/Form/ControlledInputs/ControlledPasswordInput";
 import ControlledSelectInput from "../../Components/Form/ControlledInputs/ControlledSelectInput";
 import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
-import { notifySuccess, setServerError } from "../../Utils/utils";
-import { ErrorType, SuccessType, useLoading } from "../../Modules/Common";
+import { useLoading } from "../../Modules/Common";
 import { TDataRole } from "../../Modules/Role";
-import { usePage } from "@inertiajs/inertia-react";
-
-const { Title } = Typography;
+import { useServerError, setServerError } from "../../Utils/error";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
@@ -70,23 +67,14 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                 `${EndpointRoute.UpdateUser}/${id}`,
                 dataUpdate,
                 {
-                    onSuccess: (success) => {
-                        setIsLoading(false);
-                    },
-
-                    onError: (data) => {
+                    onFinish: (data) => {
                         setIsLoading(false);
                     },
                 }
             );
         }
         return Inertia.post(EndpointRoute.CreateUser, data, {
-            onSuccess: (success) => {
-                setIsLoading(false);
-                const message = (success.props.success as SuccessType)?.message;
-                notifySuccess(message);
-            },
-            onError: (data) => {
+            onFinish: (data) => {
                 setIsLoading(false);
             },
         });
@@ -101,10 +89,14 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         });
     }, []);
 
-    const error = usePage().props.error as ErrorType;
-    React.useEffect(() => {
+    // Handle Server Validation Errors
+    useServerError((error) => {
         setServerError(error, setError);
-    }, [error]);
+    });
+
+    const handleCancel = () => {
+        Inertia.replace(Route.User);
+    };
 
     return (
         <Main
@@ -117,13 +109,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                 },
             ]}
         >
-            <Title level={2} className="brand-heading-style-1">
-                {isUpdate ? "Update" : "Create"}
-            </Title>
-            <Row
-                className="detail-card"
-                style={{ marginTop: 16 }}
-            >
+            <Row className="detail-card" style={{ marginTop: 16 }}>
                 <Form
                     labelCol={{ span: 3 }}
                     labelAlign="left"
@@ -162,7 +148,9 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
                     <Row justify="end">
                         <Space>
-                            <Button type="ghost">Cancel</Button>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Cancel
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"

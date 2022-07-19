@@ -23,6 +23,9 @@ class UserIndexApplication
                     "concat(name, ' ', email, ' ') like '%{$search}%'"
                 );
             })
+            ->when($request->role_id, function ($query, $role_id) {
+                return $query->whereRoleId($role_id);
+            })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

@@ -18,7 +18,7 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import { usePage } from "@inertiajs/inertia-react";
 import { ErrorType, useLoading } from "../Modules/Common";
-import { setServerError } from "../Utils/utils";
+import { useServerError, setServerError } from "../Utils/error";
 
 type TFormLogin = { email: string; password: string };
 
@@ -47,19 +47,16 @@ const Login = ({ status }): JSX.Element => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         return Inertia.post(EndpointRoute.Login, data, {
-            onSuccess: (success) => {
-                setIsLoading(false);
-            },
-            onError: (data) => {
+            onFinish: (data) => {
                 setIsLoading(false);
             },
         });
     });
 
-    const error = usePage().props.error as ErrorType;
-    React.useEffect(() => {
+    // Handle Server Validation Errors
+    useServerError((error) => {
         setServerError(error, setError);
-    }, [error]);
+    });
 
     return (
         <Blank title="Login">

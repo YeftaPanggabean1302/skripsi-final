@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Menu,
     Breadcrumb,
@@ -13,13 +13,16 @@ import {
     PieChartOutlined,
     UserOutlined,
     CaretDownOutlined,
+    DashboardOutlined,
 } from "@ant-design/icons";
 import { Link as InertiaLink, usePage } from "@inertiajs/inertia-react";
 import { EndpointRoute, Route } from "../Enums/Route";
 import { Inertia } from "@inertiajs/inertia";
 import { TUserInfo } from "../Modules/User";
 import { Permission } from "../Enums/Permission";
-import { checkPermission } from "../Utils/utils";
+import { checkActiveUrl, notifySuccess } from "../Utils/utils";
+import { SuccessType } from "../Modules/Common";
+
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
 
@@ -51,97 +54,123 @@ type MainProps = {
 };
 
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
+    const { success } = usePage().props;
+
+    // User & Permission
     const userInfo = (usePage().props.user as TUserInfo)?.info || null;
-    const permissionKeys: string[] = userInfo.role.permissions.map((perm) => {
-        return perm.key;
-    }) || [];
+    const permissionKeys: string[] =
+        userInfo.role.permissions.map((perm) => {
+            return perm.key;
+        }) || [];
 
-    const items = userInfo ? [
-        permissionKeys.includes(Permission.ShowDashboard.toString()) &&
-        getItem("Dashboard", Route.Dashboard, <PieChartOutlined />),
-        getItem("IAM", "#IAM", <PieChartOutlined />, [
-            permissionKeys.includes(Permission.ShowUser.toString()) &&
-            getItem("Users", Route.User),
-            permissionKeys.includes(Permission.ShowRole.toString()) &&
-            getItem("Role", Route.Role),
-            permissionKeys.includes(Permission.ShowPermission.toString()) &&
-            getItem("Permissions", Route.Permission),
-            permissionKeys.includes(Permission.ShowRolePermission.toString()) &&
-            getItem("Role Permission", Route.RolePermission),
-        ]),
-    ].filter((item) => {
-        // check if it has child/sub menu
-        if (!item.children) {
-            return item !== null;
-        }
+    const [selectedKeys, setSelectedKeys] = React.useState(null);
+    const [openKeys, setOpenKeys] = React.useState(null);
 
-        // run when there is child/sub menu
-        const childMenu = item.children.filter(
-            (child: boolean | MenuItem) => child !== false
-        );
+    const items = userInfo
+        ? [
+              permissionKeys.includes(Permission.ShowDashboard.toString()) &&
+                  getItem("Dashboard", Route.Dashboard, <DashboardOutlined />),
+              getItem("IAM", "#IAM", <PieChartOutlined />, [
+                  permissionKeys.includes(Permission.ShowUser.toString()) &&
+                      getItem("Users", Route.User),
+                  permissionKeys.includes(Permission.ShowRole.toString()) &&
+                      getItem("Role", Route.Role),
+                  permissionKeys.includes(
+                      Permission.ShowPermission.toString()
+                  ) && getItem("Permissions", Route.Permission),
+                  permissionKeys.includes(
+                      Permission.ShowRolePermission.toString()
+                  ) && getItem("Role Permission", Route.RolePermission),
+              ]),
+          ].filter((item) => {
+              // check if it has child/sub menu
+              if (!item.children) {
+                  return item !== null;
+              }
 
-        if (childMenu.length > 0) {
-            return true;
-        }
+              // run when there is child/sub menu
+              const childMenu = item.children.filter(
+                  (child: boolean | MenuItem) => child !== false
+              );
 
-        // default return false
-        return false;
-    }) : [];
+              if (childMenu.length > 0) {
+                  return true;
+              }
+
+              // default return false
+              return false;
+          })
+        : [];
 
     const [collapsed, setCollapsed] = useState(false);
 
+    // Flash Message
+    useEffect(() => {
+        // Show Success
+        if (success) {
+            notifySuccess((success as SuccessType).message);
+        }
+    }, [success]);
+
+    useEffect(() => {
+        items?.map((item) => {
+            item.children?.map((child) => {
+                const isActive = checkActiveUrl(child.key as string);
+
+                if (isActive) {
+                    setSelectedKeys(child.key);
+                    setOpenKeys([item.key]);
+                }
+            });
+        });
+    }, []);
+
+    const onOpenChange: MenuProps["onOpenChange"] = (keys) => {
+        const latestOpenKey = keys.find((key) => openKeys.indexOf(key) === -1);
+        const rootSubmenuKeys = items.map((item) => item.key);
+
+        if (rootSubmenuKeys.indexOf(latestOpenKey!) === -1) {
+            setOpenKeys(keys);
+        } else {
+            setOpenKeys(latestOpenKey ? [latestOpenKey] : []);
+        }
+    };
+
     return (
-        <Layout style={{ minHeight: "100vh" }}>
+        <Layout className="layout">
             <Sider
                 theme="light"
                 collapsible
                 collapsed={collapsed}
                 onCollapse={(value) => setCollapsed(value)}
                 width="270px"
-                style={{
-                    borderRight: "1px solid #FAFAFD",
-                    position: "fixed",
-                    height: "100%",
-                }}
+                className="sider"
             >
-                <Space
-                    size={14}
-                    style={{
-                        padding: "1.5rem",
-                        height: "70px",
-                        borderBottom: "1px solid #E7E8F2",
-                        width: "100%",
-                    }}
-                >
-                    <div
-                        style={{
-                            width: 44,
-                            height: 44,
-                            borderRadius: "12px",
-                            background: "#01058A",
-                        }}
+                <Space size={14} className="sider__container">
+                    <img
+                        className="sider__logo"
+                        alt="logo"
+                        src="/images/logo.png"
+                        width="44px"
+                        height="44px"
                     />
+
                     {!collapsed && (
-                        <Text
-                            strong
-                            style={{
-                                fontSize: "22px",
-                                whiteSpace: "nowrap",
-                            }}
-                        >
+                        <Text strong className="sider__company__title">
                             PT. SMI TJSL
                         </Text>
                     )}
                 </Space>
                 <Menu
                     theme="light"
-                    defaultSelectedKeys={["1"]}
+                    selectedKeys={selectedKeys}
+                    openKeys={openKeys}
                     mode="inline"
                     items={items}
                     onClick={(info) => {
                         Inertia.visit(info.key);
                     }}
-                    style={{ marginTop: "2rem", borderRight: "none" }}
+                    onOpenChange={onOpenChange}
                 />
             </Sider>
             <Layout
@@ -167,14 +196,28 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         zIndex: 10,
                     }}
                 >
-                    <Text
-                        style={{
-                            fontWeight: "500",
-                            fontSize: "16px",
-                        }}
-                    >
-                        {title}
-                    </Text>
+                    <Space direction="vertical" size={0}>
+                        <Text
+                            style={{
+                                fontWeight: "600",
+                                fontSize: "24px",
+                                color: "#1890FF",
+                            }}
+                        >
+                            {title}
+                        </Text>
+
+                        <Breadcrumb separator="/">
+                            {breadcrumbs.map(({ label, href }, index) => (
+                                <Breadcrumb.Item key={index}>
+                                    <InertiaLink href={href}>
+                                        {label}
+                                    </InertiaLink>
+                                </Breadcrumb.Item>
+                            ))}
+                        </Breadcrumb>
+                    </Space>
+
                     <Dropdown
                         trigger={["click"]}
                         overlay={
@@ -235,13 +278,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         margin: "0 24px",
                     }}
                 >
-                    <Breadcrumb separator="•" style={{ margin: "24px 0" }}>
-                        {breadcrumbs.map(({ label, href }, index) => (
-                            <Breadcrumb.Item key={index}>
-                                <InertiaLink href={href}>{label}</InertiaLink>
-                            </Breadcrumb.Item>
-                        ))}
-                    </Breadcrumb>
                     <div>{children}</div>
                 </Content>
             </Layout>

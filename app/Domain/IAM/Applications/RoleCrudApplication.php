@@ -49,4 +49,14 @@ class RoleCrudApplication
         $this->roleService->delete($id);
     }
 
+    public function getOptions()
+    {
+        return $this->getAll()->map(function ($role) {
+            return [
+                'value' => $role->id,
+                'label' => $role->name,
+            ];
+        })->toArray();
+    }
+
 }

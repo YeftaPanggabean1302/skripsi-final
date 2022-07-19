@@ -9,7 +9,7 @@ interface DataTableProps<T> {
     columns: ColumnsType<T>;
     data: IPaginateResponse<T>;
     filters: Pick<DataTableMenuProps, "handleSearch">;
-    actions: Omit<DataTableMenuProps, "handleSearch" | "hasSelected">;
+    actions: Omit<DataTableMenuProps, "handleSearch" | "totalSelectedItems">;
     handleTableChange: (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
@@ -37,14 +37,17 @@ const DataTable = <T extends { id: number }>({
         onChange: onSelectChange,
     };
 
-    const hasSelected = selectedRowKeys.length > 0;
+    const totalSelectedItems = selectedRowKeys.length;
+
+    const showTotal = (total: number, range: [number, number]) =>
+        `${range[0]}-${range[1]} of ${total} items`;
 
     return (
         <div>
             <DataTableMenu
                 {...filters}
                 {...actions}
-                hasSelected={hasSelected}
+                totalSelectedItems={totalSelectedItems}
             />
             <Table
                 rowSelection={rowSelection}
@@ -58,6 +61,9 @@ const DataTable = <T extends { id: number }>({
                     current: data.meta.page,
                     pageSize: data.meta.perPage,
                     total: data.meta.total,
+                    pageSizeOptions: [10, 20, 50],
+                    showSizeChanger: true,
+                    showTotal,
                 }}
             />
         </div>

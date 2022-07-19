@@ -2,10 +2,8 @@
 
 namespace App\Http\Middleware;
 
-use App\Domain\IAM\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Inertia\Middleware;
 
@@ -40,7 +38,56 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $defaultShareProps = parent::share($request);
-        return setShareProps($defaultShareProps);
+        $parentSharedData = parent::share($request);
+
+        // remove default intertia 422 errors bags
+        unset($parentSharedData['errors']);
+
+        return array_merge($parentSharedData, [
+            // Success Flash Message
+            'success' => function () {
+                return Session::get('success');
+            },
+    
+            // Error Flash Message
+            'error' => function () {
+                if (Session::has('errors')) {
+                    // Transform from {"key1":["The key1 field is required."], ...} into {"key1": "The key1 field is required.", ...}
+                    $errorsData = collect(Session::get('errors')->getBag('default')->getMessages())->map(function ($messages, $key) {
+                        return implode(", ", $messages);
+                    })->toArray();
+                    return [
+                        'statusCode' => 422,
+                        'message' => "",
+                        'errors' => $errorsData
+                    ];
+
+                }
+                else if (Session::has('error'))  {
+                    return Session::get('error');
+                }
+                else {
+                    return null;
+                }
+            },
+    
+            // Currect User
+            'user' => function () {
+                $user = Auth::user() ?? null;
+                $userInfo = null;
+                if ($user) {
+                    $role = $user->role;
+                    $userInfo = [
+                        'email' => $user->email,
+                        'name' => $user->name,
+                        'role' => $user->role
+                    ];
+                    $userInfo['role']['permissions'] = $role->permissions->toArray();
+                }
+                return [
+                    'info' => $userInfo
+                ];
+            },
+        ]);
     }
 }

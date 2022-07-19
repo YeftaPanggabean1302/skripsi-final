@@ -23,8 +23,10 @@ class UserController extends Controller
     public function indexPage(Request $request)
     {
         $users = $this->userIndexApplication->fetch($request);
+        $roles = $this->roleCrudApplication->getOptions();
         $props =  [
             'data' => $users,
+            'roles' => $roles
         ];
         return Inertia::render('Users', $props);
     }
@@ -69,7 +71,7 @@ class UserController extends Controller
         $this->userCrudApplication->update($id, $request);
         return ApplicationLayer::responseSuccess('/users', 'Success Update User');
     }
-    
+
     public function delete($id)
     {
         $this->userCrudApplication->delete($id);
