@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+
 import {
     Menu,
     Breadcrumb,
@@ -32,7 +33,8 @@ function getItem(
     label: React.ReactNode,
     key: React.Key,
     icon?: React.ReactNode,
-    children?: MenuItem[]
+    children?: MenuItem[],
+    include?: string[]
 ) {
     return {
         key,
@@ -114,6 +116,15 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     useEffect(() => {
         items?.map((item) => {
+            // check is menu active
+            const isMenuActive = checkActiveUrl(item.key as string);
+
+            if (isMenuActive) {
+                setSelectedKeys(item.key);
+                setOpenKeys([]);
+            }
+
+            // check if sub menu active
             item.children?.map((child) => {
                 const isActive = checkActiveUrl(child.key as string);
 
@@ -126,10 +137,10 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     }, []);
 
     const onOpenChange: MenuProps["onOpenChange"] = (keys) => {
-        const latestOpenKey = keys.find((key) => openKeys.indexOf(key) === -1);
+        const latestOpenKey = keys.find((key) => openKeys?.indexOf(key) === -1);
         const rootSubmenuKeys = items.map((item) => item.key);
 
-        if (rootSubmenuKeys.indexOf(latestOpenKey!) === -1) {
+        if (rootSubmenuKeys?.indexOf(latestOpenKey!) === -1) {
             setOpenKeys(keys);
         } else {
             setOpenKeys(latestOpenKey ? [latestOpenKey] : []);

@@ -36,9 +36,11 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     return (
         <>
             <Row
-                justify={createDataLink ? "space-between" : "start"}
+                justify={createDataLink ? "end" : "start"}
                 align="middle"
-                className="data-table-menu__top-container"
+                className={classNames("data-table-menu__top-container", {
+                    "data-table-menu__no-filter": !showFilter,
+                })}
                 gutter={[8, 8]}
             >
                 {hasSelected && (
@@ -54,6 +56,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                 {showFilter && (
                     <Col span={1}>
                         <Popover
+                            style={{ marginRight: 10 }}
                             placement="bottomLeft"
                             content={content}
                             title="Filter By"
@@ -75,7 +78,11 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                 )}
 
                 {!hasSelected && (
-                    <Col span={8}>
+                    <Col
+                        xs={{ span: showFilter ? 23 : 24 }}
+                        xl={{ span: 8 }}
+                        style={{ paddingLeft: showFilter ? "22px" : 0 }}
+                    >
                         <Input.Search
                             onChange={(e) => handleSearch(e.target.value)}
                             placeholder="Input Search Text"
@@ -84,12 +91,9 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col offset={12}>
+                <Col xl={{ offset: 12 }}>
                     {createDataLink && (
-                        <Button
-                            type="primary"
-                            className="data-table-menu__add-button"
-                        >
+                        <Button type="primary">
                             <Link href={createDataLink}>
                                 <PlusOutlined className="data-table-menu__add-button__icon" />
                                 Add New

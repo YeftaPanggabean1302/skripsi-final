@@ -50,6 +50,7 @@ const DataTable = <T extends { id: number }>({
                 totalSelectedItems={totalSelectedItems}
             />
             <Table
+                scroll={{ x: 400 }}
                 rowSelection={rowSelection}
                 columns={columns}
                 rowKey={(record) => record.id.toString()}

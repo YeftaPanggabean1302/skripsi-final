@@ -68,6 +68,7 @@
     padding: 1.5rem;
     border: 1px solid #e6e6e6;
     overflow: auto;
+    margin-top: 16px;
 }
 
 .checkbox-group {
@@ -142,6 +143,20 @@
 .data-table-menu__add-button {
     margin-left: 10px;
 }
+
+@media only screen and (min-width: @screen-xs) {
+    .data-table-menu__no-filter {
+        justify-content: end;
+    }
+  }
+
+  @media only screen and (min-width: @screen-xl) {
+    .data-table-menu__no-filter {
+        justify-content: space-between;
+    }
+  }
+
+
 
 .data-table-menu__add-button__icon {
     margin-right: 5px;

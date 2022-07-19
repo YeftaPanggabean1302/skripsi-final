@@ -124,7 +124,7 @@ export const checkActiveUrl = (url: string, include = ""): boolean => {
         return pathname?.includes(url);
     }
 
-    if (pathname === url) {
+    if (pathname === url || pathname.startsWith(url)) {
         return true;
     }
 
