@@ -89,6 +89,7 @@ return [
             'charset' => 'utf8',
             'prefix' => '',
             'prefix_indexes' => true,
+            // reference: https://stackoverflow.com/a/71494925/2905580
             'trust_server_certificate' => true,
         ],
 
