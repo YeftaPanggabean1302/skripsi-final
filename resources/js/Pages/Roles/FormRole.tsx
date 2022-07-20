@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Typography, Input, Row, Form, Space } from "antd";
+import { Button, Row, Form, Space } from "antd";
 import { Main } from "../../Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -9,11 +9,8 @@ import { TFormRole, TDataRole } from "../../Modules/Role";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
 import { Route, EndpointRoute } from "../../Enums/Route";
-import ControlledPasswordInput from "../../Components/Form/ControlledInputs/ControlledPasswordInput";
-import { notifySuccess } from "../../Utils/utils";
-import { SuccessType, useLoading } from "../../Modules/Common";
-
-const { Title } = Typography;
+import { useLoading } from "../../Modules/Common";
+import { setServerError, useServerError } from "../../Utils/error";
 
 const schema: yup.SchemaOf<TFormRole> = yup.object().shape({
     key: yup.string().required("Field Key wajib diisi"),
@@ -34,6 +31,7 @@ const FormRole = (props: TPropsRole): JSX.Element => {
         handleSubmit,
         control,
         formState: { isValid },
+        setError,
     } = useForm<TFormRole>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -47,30 +45,32 @@ const FormRole = (props: TPropsRole): JSX.Element => {
         if (isUpdate) {
             return Inertia.post(
                 `${EndpointRoute.UpdateRole}/${id}`,
-                {},
                 {
-                    onSuccess: (success) => {
-                        setIsLoading(false);
-                        const message = (success.props.success as SuccessType)
-                            ?.message;
-                        notifySuccess(message);
-                    },
-
-                    onError: (data) => {
+                    key: data.key,
+                    name: data.name,
+                },
+                {
+                    onFinish: (data) => {
                         setIsLoading(false);
                     },
                 }
             );
         }
         return Inertia.post(EndpointRoute.CreateRole, data, {
-            onSuccess: (success) => {
-                setIsLoading(false);
-            },
-            onError: (data) => {
+            onFinish: (data) => {
                 setIsLoading(false);
             },
         });
     });
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, setError);
+    });
+
+    const handleCancel = () => {
+        Inertia.replace(Route.Role);
+    };
 
     return (
         <Main
@@ -83,13 +83,7 @@ const FormRole = (props: TPropsRole): JSX.Element => {
                 },
             ]}
         >
-            <Title level={2} className="brand-heading-style-1">
-                {isUpdate ? "Update" : "Create"}
-            </Title>
-            <Row
-                className="detail-card"
-                style={{ marginTop: 16 }}
-            >
+            <Row className="detail-card" style={{ marginTop: 16 }}>
                 <Form
                     labelCol={{ span: 3 }}
                     labelAlign="left"
@@ -113,7 +107,9 @@ const FormRole = (props: TPropsRole): JSX.Element => {
 
                     <Row justify="end">
                         <Space>
-                            <Button type="ghost">Cancel</Button>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Cancel
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"

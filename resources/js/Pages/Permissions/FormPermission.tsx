@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Typography, Row, Form, Space } from "antd";
+import { Button, Row, Form, Space } from "antd";
 import { Main } from "../../Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -9,11 +9,8 @@ import { TFormPermission, TDataPermission } from "../../Modules/Permission";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
 import { Route, EndpointRoute } from "../../Enums/Route";
-import { notifySuccess, setServerError } from "../../Utils/utils";
-import { ErrorType, SuccessType, useLoading } from "../../Modules/Common";
-import { usePage } from "@inertiajs/inertia-react";
-
-const { Title } = Typography;
+import { useLoading } from "../../Modules/Common";
+import { useServerError, setServerError } from "../../Utils/error";
 
 const schema: yup.SchemaOf<TFormPermission> = yup.object().shape({
     key: yup.string().required("Field Key wajib diisi"),
@@ -27,12 +24,6 @@ type TPropsPermission = {
 };
 
 const FormPermission = (props: TPropsPermission): JSX.Element => {
-    const { success } = usePage().props;
-    if (success) {
-        const message = (success as SuccessType)?.message;
-        notifySuccess(message);
-    }
-
     const { data, id, isUpdate = false } = props;
 
     const { isLoading, setIsLoading } = useLoading();
@@ -57,10 +48,7 @@ const FormPermission = (props: TPropsPermission): JSX.Element => {
                 `${EndpointRoute.UpdatePermission}/${id}`,
                 data,
                 {
-                    onSuccess: (success) => {
-                        setIsLoading(false);
-                    },
-                    onError: (data) => {
+                    onFinish: (data) => {
                         setIsLoading(false);
                     },
                 }
@@ -68,10 +56,14 @@ const FormPermission = (props: TPropsPermission): JSX.Element => {
         }
     });
 
-    const error = usePage().props.error as ErrorType;
-    React.useEffect(() => {
+    // Handle Server Validation Errors
+    useServerError((error) => {
         setServerError(error, setError);
-    }, [error]);
+    });
+
+    const handleCancel = () => {
+        Inertia.replace(Route.Permission);
+    };
 
     return (
         <Main
@@ -84,13 +76,7 @@ const FormPermission = (props: TPropsPermission): JSX.Element => {
                 },
             ]}
         >
-            <Title level={2} className="brand-heading-style-1">
-                {isUpdate ? "Update" : "Create"}
-            </Title>
-            <Row
-                className="detail-card"
-                style={{ marginTop: 16 }}
-            >
+            <Row className="detail-card" style={{ marginTop: 16 }}>
                 <Form
                     labelCol={{ span: 3 }}
                     labelAlign="left"
@@ -115,7 +101,9 @@ const FormPermission = (props: TPropsPermission): JSX.Element => {
 
                     <Row justify="end">
                         <Space>
-                            <Button type="ghost">Cancel</Button>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Cancel
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"

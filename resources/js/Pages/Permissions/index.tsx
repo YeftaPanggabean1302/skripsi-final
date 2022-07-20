@@ -1,30 +1,20 @@
-import React, { useRef, useState } from "react";
-import {
-    Button,
-    Typography,
-    Table,
-    Input,
-    Row,
-    TableColumnsType,
-    Col,
-    Space,
-    Pagination,
-} from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import React, { useState } from "react";
+import { Typography, Row, TableColumnsType, Col, Select, Menu } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataPermission } from "../../Modules/Permission";
 import { useDidUpdateEffect } from "../../Utils/hooks";
-const { Title } = Typography;
+import { IPaginateResponse } from "../../Modules/Common";
 import {
-    IPaginationMeta,
-    SuccessType,
-    IPaginateResponse,
-} from "../../Modules/Common";
-import { SorterResult } from "antd/lib/table/interface";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import { Link, usePage } from "@inertiajs/inertia-react";
-import { notifySuccess } from "../../Utils/utils";
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
+import { Route } from "../../Enums/Route";
+import DataTable from "../../Components/DataTable/DataTable";
+import BulkAction from "../../Components/DataTable/BulkAction";
+import ActionButton from "../../Components/DataTable/ActionButton";
+import { checkFilterActive } from "../../Utils/utils";
 
 const columns: TableColumnsType<TDataPermission> = [
     {
@@ -42,24 +32,15 @@ const columns: TableColumnsType<TDataPermission> = [
     {
         title: "Action",
         key: "action",
-        render: (_, record) => (
-            <Space>
-                {true && (
-                    <Button type="ghost" size="small">
-                        <Link href={`${Route.Permission}/${record.id}`}>
-                            Detail
-                        </Link>
-                    </Button>
-                )}
-                {true && (
-                    <Button type="ghost" size="small">
-                        <Link href={`${Route.UpdatePermission}/${record.id}`}>
-                            Update
-                        </Link>
-                    </Button>
-                )}
-            </Space>
-        ),
+        render: (_, record) => {
+            return (
+                <ActionButton
+                    showDelete={false}
+                    detailLink={`${Route.Permission}/${record.id}`}
+                    updateLink={`${Route.UpdatePermission}/${record.id}`}
+                />
+            );
+        },
     },
 ];
 
@@ -70,25 +51,22 @@ type TPropsPermission = {
 };
 
 const IndexPage = (propsPermission: TPropsPermission): JSX.Element => {
-    const { success } = usePage().props;
-    if (success) {
-        const message = (success as SuccessType)?.message;
-        notifySuccess(message);
-    }
-
     const { data } = propsPermission;
     const queryParams = new URLSearchParams(window.location.search);
+
+    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
+        role_id: queryParams.get("role_id"),
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-        return setFilters({ ...filters, search: e.target.value });
+    const handleSearch = (text: string) => {
+        return setFilters({ ...filters, search: text, page: "1" });
     };
 
     useDidUpdateEffect(() => {
@@ -101,75 +79,81 @@ const IndexPage = (propsPermission: TPropsPermission): JSX.Element => {
     }, [filters]);
 
     const handleTableChange = (
-        paginatioin,
-        filterTable,
+        pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataPermission>
     ) => {
         const sort = sorter.field?.toString();
-        var order = "";
+        let order = "";
         if (sorter.order) {
             order = filters.order == "asc" ? "desc" : "asc";
         }
-
         setFilters({
             search: queryParams.get("search"),
+            role_id: queryParams.get("role_id"),
             sort,
             order,
-            page: queryParams.get("page") || "1",
-            per_page: queryParams.get("per_page") || "10",
+            page: pagination.current.toString() || "1",
+            per_page: pagination.pageSize.toString() || "10",
         });
     };
 
-    const handlePageClick = (page: number, pageSize: number) => {
-        setFilters({
-            search: queryParams.get("search"),
-            sort: queryParams.get("sort"),
-            order: queryParams.get("order") || "asc",
-            page: page.toString(),
-            per_page: pageSize.toString(),
-        });
+    const handleBulkDelete = () => {
+        // TODO handle bulk Delete
+        // ID of selected row can be obtained from selectedRowKeys
+        console.log(selectedRowKeys);
     };
+
+    const bulkActionMenu = (
+        <Menu
+            items={[
+                {
+                    label: <span onClick={handleBulkDelete}>Delete</span>,
+                    key: "0",
+                },
+            ]}
+        />
+    );
+
+    const filterContent = (
+        <Row>
+            <Col>
+                <Typography.Paragraph strong>Role:</Typography.Paragraph>
+                {/* TODO add onChange or handle filter when BE is ready */}
+                <Select style={{ width: "210px" }}>
+                    <Select.Option value="admin">Admin</Select.Option>
+                    <Select.Option value="User">User</Select.Option>
+                </Select>
+            </Col>
+        </Row>
+    );
+
+    const isFilterActive = checkFilterActive(filters);
 
     return (
         <Main
             title="Permissions"
             breadcrumbs={[
-                { label: "Permissions", href: `${Route.Permission}` },
+                { label: "Home", href: Route.Dashboard },
+                { label: "Permissions", href: Route.Permission },
             ]}
         >
-            <Title level={2} className="brand-heading-style-1">
-                Permissions List
-            </Title>
-            <Row
-                justify="space-between"
-                style={{ marginTop: 24 }}
-                gutter={[8, 8]}
-            >
-                <Col>
-                    <Input.Search
-                        onChange={handleSearch}
-                        placeholder="Search"
-                        size="large"
-                    />
-                </Col>
-            </Row>
-            <br />
-            {data.items.length !== 0 && (
-                <Pagination
-                    showSizeChanger={true}
-                    onChange={handlePageClick}
-                    total={data.meta.total}
-                    pageSize={data.meta.perPage}
-                    current={data.meta.page}
-                />
-            )}
-            <Table
-                size="large"
+            <DataTable
                 columns={columns}
-                dataSource={data.items}
-                style={{ marginTop: 24 }}
-                pagination={false}
-                onChange={handleTableChange}
+                data={data}
+                selectedRowKeys={selectedRowKeys}
+                onSelectedRowKeysChange={setSelectedRowKeys}
+                filters={{
+                    handleSearch,
+                }}
+                actions={{
+                    bulkComponent: (
+                        <BulkAction bulkActionMenu={bulkActionMenu} />
+                    ),
+                    isFilterActive,
+                    content: filterContent,
+                }}
+                handleTableChange={handleTableChange}
             />
         </Main>
     );

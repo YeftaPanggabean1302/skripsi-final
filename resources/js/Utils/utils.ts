@@ -64,13 +64,10 @@ export const isHaveAnyItemIn = (
     );
 };
 
-export const getInstersec = (
-    itemsA: string[],
-    itemsB: string[]
-): string[] => {
+export const getInstersec = (itemsA: string[], itemsB: string[]): string[] => {
     return itemsA.filter((n) => {
         return itemsB.indexOf(n) !== -1;
-    })
+    });
 };
 
 export const deleteArrayByValues = (
@@ -83,36 +80,22 @@ export const deleteArrayByValues = (
             arr.splice(index, 1);
         }
     }
-    
+
     return arr;
 };
 
-export const checkPermission = (listKeys: string[], namePermission: string): boolean => {
-    return listKeys.includes(Permission.FullAccess) || listKeys.includes(namePermission.toString())
-}
-
-export const camelToSanake = (str: string) => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-
-
-export const setServerError = (
-    error: ErrorType,
-    setError: UseFormSetError<any>
-): void => {
-    if (error?.statusCode === 422 && error?.errors?.length > 0) {
-        // set server error validation
-        error?.errors.map((err) => {
-            setError(err.property as unknown as never, {
-                type: "server",
-                message: err.message,
-            });
-        });
-    } else if (error?.message) {
-        notification.open({
-            message: "Error",
-            description: error.message,
-        });
-    }
+export const checkPermission = (
+    listKeys: string[],
+    namePermission: string
+): boolean => {
+    return (
+        listKeys.includes(Permission.FullAccess) ||
+        listKeys.includes(namePermission.toString())
+    );
 };
+
+export const camelToSanake = (str: string) =>
+    str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
 export const notifySuccess = (text: string) => {
     notification.open({
@@ -132,4 +115,29 @@ export const transformArrayToCommaSeparated = (data: any): string => {
         ?.replaceAll("[", "")
         ?.replaceAll("]", "");
     return result;
+};
+
+export const checkActiveUrl = (url: string, include = ""): boolean => {
+    const pathname = window.location.pathname;
+
+    if (include === "include") {
+        return pathname?.includes(url);
+    }
+
+    if (pathname === url || pathname.startsWith(url)) {
+        return true;
+    }
+
+    return false;
+};
+
+export const checkFilterActive = (
+    filterData: Record<string, any>,
+    excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"]
+): boolean => {
+    const find = Object.keys(filterData).find((key) => {
+        return !excludedKeys.includes(key) && !!filterData[key]
+    });
+
+    return !!find;
 };

@@ -15,7 +15,7 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
 
     return (
         <Main
-            title="APLIKASI ASIK ASIK JOSS"
+            title="Detail User"
             breadcrumbs={[
                 { label: "Users", href: `${Route.User}` },
                 { label: "Detail", href: `${Route.User}/${id}` },

@@ -1,9 +1,5 @@
 @import '~antd/dist/antd.less';
 
-.ant-menu-item:not(.ant-menu-item-selected):hover {
-    color: #01048A !important;
-}
-
 .ant-menu-item, .ant-menu-submenu-title {
     height: 48px !important;
 }
@@ -72,6 +68,15 @@
     padding: 1.5rem;
     border: 1px solid #e6e6e6;
     overflow: auto;
+    margin-top: 16px;
+}
+
+.checkbox-group {
+    width: 100%;
+}
+
+.checkbox-title {
+    margin-top: 10px;
 }
 
 .profile-navigation__identity,
@@ -85,4 +90,95 @@
     .profile-navigation__icon {
         display: flex;
     }
+}
+
+.action-button__icon {
+    font-size: 20px;
+    color: initial;
+}
+
+.layout {
+    min-height: "100vh"
+}
+
+.sider {
+    border-right: 1px solid #FAFAFD;
+    position: fixed;
+    height: 100%;
+}
+
+.sider__container {
+    padding: 1.5rem;
+    height: 70px;
+    border-bottom: 1px solid #E7E8F2;
+    width: 100%;
+}
+
+.sider__logo {
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+}
+
+
+.sider__company__title {
+    font-size: 22px;
+    white-space: nowrap;
+    color: @primary-color;
+}
+
+.data-table-menu__top-container {
+    margin-top: 24px;
+}
+
+.data-table-menu__top-container__filter {
+    font-size: 20px;
+    color: #A7A9C0;
+}
+
+.filter__active {
+    color: @primary-color;
+}
+
+.data-table-menu__add-button {
+    margin-left: 10px;
+}
+
+@media only screen and (min-width: @screen-xs) {
+    .data-table-menu__no-filter {
+        justify-content: end;
+    }
+  }
+
+  @media only screen and (min-width: @screen-xl) {
+    .data-table-menu__no-filter {
+        justify-content: space-between;
+    }
+  }
+
+
+
+.data-table-menu__add-button__icon {
+    margin-right: 5px;
+}
+
+.data-table-menu__bottom-container {
+    margin: 20px 0 15px 0;
+}
+
+.data-table-menu__selected-title {
+    margin: 0 10px;
+    display: inline-block;
+}
+
+.permission__group {
+    width: 100%;
+}
+
+.ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
+    background-color: white;
+}
+
+.ant-menu-inline.ant-menu-root .ant-menu-item > .ant-menu-title-content {
+    margin-left: 18px;
 }

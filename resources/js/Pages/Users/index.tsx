@@ -1,29 +1,30 @@
-import React, { useRef, useState } from "react";
-import { Button, Typography, TableColumnsType, Space } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import React, { useState } from "react";
+import { TableColumnsType, Menu, Col, Row, Select, Typography } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataUser } from "../../Modules/User";
 import { useDidUpdateEffect } from "../../Utils/hooks";
-import { SuccessType, IPaginateResponse } from "../../Modules/Common";
+import { IPaginateResponse, TSelectOption } from "../../Modules/Common";
 import {
     FilterValue,
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
 import { EndpointRoute, Route } from "../../Enums/Route";
-import { Link, usePage } from "@inertiajs/inertia-react";
-import { confirmDelete, notifySuccess } from "../../Utils/utils";
+import { Link } from "@inertiajs/inertia-react";
 import DataTable from "../../Components/DataTable/DataTable";
-
-const { Title } = Typography;
+import ActionButton from "../../Components/DataTable/ActionButton";
+import BulkAction from "../../Components/DataTable/BulkAction";
+import { checkFilterActive } from "../../Utils/utils";
 
 const columns: TableColumnsType<TDataUser> = [
     {
         title: "Name",
-        dataIndex: "name",
         key: "name",
         sorter: true,
+        render: (_, record) => (
+            <Link href={`${Route.User}/${record.id}`}>{record.name}</Link>
+        ),
     },
     {
         title: "Email",
@@ -34,55 +35,31 @@ const columns: TableColumnsType<TDataUser> = [
     {
         title: "Action",
         key: "action",
-        render: (_, record) => (
-            <Space>
-                {true && (
-                    <Button type="ghost" size="small">
-                        <Link href={`${Route.User}/${record.id}`}>Detail</Link>
-                    </Button>
-                )}
-                {true && (
-                    <Button type="ghost" size="small">
-                        <Link href={`${Route.UpdateUser}/${record.id}`}>
-                            Update
-                        </Link>
-                    </Button>
-                )}
-                {true && (
-                    <Button
-                        onClick={() => {
-                            if (confirmDelete()) {
-                                Inertia.post(
-                                    `${EndpointRoute.DeleteUser}/${record.id}`
-                                );
-                            }
-                        }}
-                        type="ghost"
-                        size="small"
-                    >
-                        Delete
-                    </Button>
-                )}
-            </Space>
-        ),
+        render: (_, record) => {
+            const onDelete = () => {
+                Inertia.post(`${EndpointRoute.DeleteUser}/${record.id}`);
+            };
+            return (
+                <ActionButton
+                    detailLink={`${Route.User}/${record.id}`}
+                    updateLink={`${Route.UpdateUser}/${record.id}`}
+                    onDelete={onDelete}
+                />
+            );
+        },
     },
 ];
 
 type TPropsUser = {
     data: IPaginateResponse<TDataUser>;
+    roles: TSelectOption[];
     id: string;
     isUpdate: boolean;
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
-    const { success } = usePage().props;
-
-    if (success) {
-        const message = (success as SuccessType)?.message;
-        notifySuccess(message);
-    }
-
     const { data } = propsUser;
+    const { roles } = propsUser;
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -90,14 +67,17 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
 
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
+        role_id: queryParams.get("role_id"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
 
+    const isFilterActive = checkFilterActive(filters);
+
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, search: text });
+        return setFilters({ ...filters, page: "1", search: text });
     };
 
     useDidUpdateEffect(() => {
@@ -121,6 +101,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            role_id: queryParams.get("role_id"),
             sort,
             order,
             page: pagination.current.toString() || "1",
@@ -134,14 +115,43 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         console.log(selectedRowKeys);
     };
 
+    const bulkActionMenu = (
+        <Menu
+            items={[
+                {
+                    label: <span onClick={handleBulkDelete}>Delete</span>,
+                    key: "0",
+                },
+            ]}
+        />
+    );
+
+    const handleFilterByRole = (id: string) => {
+        return setFilters({ ...filters, page: "1", role_id: id });
+    };
+
+    const filterContent = (
+        <Row>
+            <Col>
+                <Typography.Paragraph strong>Role:</Typography.Paragraph>
+                <Select
+                    style={{ width: "210px" }}
+                    onChange={handleFilterByRole}
+                    allowClear={true}
+                    options={roles}
+                ></Select>
+            </Col>
+        </Row>
+    );
+
     return (
         <Main
-            title="Users"
-            breadcrumbs={[{ label: "Users", href: `${Route.User}` }]}
+            title="Users List"
+            breadcrumbs={[
+                { label: "Home", href: Route.Dashboard },
+                { label: "Users", href: Route.User },
+            ]}
         >
-            <Title level={2} className="brand-heading-style-1">
-                Users List
-            </Title>
             <DataTable
                 columns={columns}
                 data={data}
@@ -152,10 +162,10 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 }}
                 actions={{
                     bulkComponent: (
-                        <Button type="primary" onClick={handleBulkDelete}>
-                            Hapus
-                        </Button>
+                        <BulkAction bulkActionMenu={bulkActionMenu} />
                     ),
+                    content: filterContent,
+                    isFilterActive,
                     createDataLink: Route.CreateUser,
                 }}
                 handleTableChange={handleTableChange}

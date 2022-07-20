@@ -24,6 +24,11 @@ export interface IPaginateResponse<T> {
     items: Array<T>;
 }
 
+export type TSharedDataProps = {
+    errors?: ErrorType;
+    success?: SuccessType;
+}
+
 type ErrorValidationType = {
     property: string;
     message: string;
@@ -32,7 +37,7 @@ type ErrorValidationType = {
 export type ErrorType = {
     statusCode: number;
     message: string;
-    errors: ErrorValidationType[];
+    errors: {[key: string]: string};
 };
 
 export type SuccessType = {
@@ -55,3 +60,8 @@ export type SelectOptionBodyType = {
 };
 
 export type OptionType = SelectOptionType | SelectOptionBodyType;
+
+export type TSelectOption = {
+    value: number,
+    label: string,
+};
