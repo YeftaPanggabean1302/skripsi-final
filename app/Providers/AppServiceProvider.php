@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         Factory::guessFactoryNamesUsing(function (string $model_name) {
-            $namespace = 'Database\\Factories\\';
+            $namespace = '\\Database\\Factories\\';
             $model_name = Str::afterLast($model_name, '\\');
             return $namespace . $model_name . 'Factory';
         });

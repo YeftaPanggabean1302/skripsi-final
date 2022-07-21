@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use Adldap\Laravel\Facades\Adldap;
+use App\Domain\IAM\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    /**
+     * Inject data user yang valid, akan dimasukkan ke variable ini
+     *
+     * @var User|null
+     */
+    private User|null $user_login;
+
     /**
      * Determine if the user is authorized to make this request.
      *
@@ -30,25 +38,37 @@ class LoginRequest extends FormRequest
     public function rules()
     {
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string']
         ];
     }
 
-    public function authenticate()
+    /**
+     * Cek validasi user login
+     *
+     * @return void
+     */
+    public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
 
-        if (config('ldap.ldap_on')) {
+        if (config('smi.ldap_auth')) {
             $this->validateInLdap();
         } else {
             $this->validateInDb();
         }
 
+        Auth::guard()->loginUsingId($this->user_login->id ?? null, $this->filled('remember'));
+
         RateLimiter::clear($this->throttleKey());
     }
 
-    private function ensureIsNotRateLimited()
+    /**
+     * Mengaktifkan blocking login 1 menit jika auth gagal selama 5x
+     *
+     * @return void
+     */
+    private function ensureIsNotRateLimited(): void
     {
         if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
@@ -59,40 +79,65 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
+            'username' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
     }
 
+    /**
+     * Key unique berdasarkan username & ip untuk blocking more submit
+     *
+     * @return string
+     */
     private function throttleKey(): string
     {
-        return Str::lower($this->input('email')) . '|' . $this->ip();
+        return Str::lower($this->input('username')) . '|' . $this->ip();
     }
 
+    /**
+     * Validasi user di database
+     *
+     * @return void
+     */
     private function validateInDb(): void
     {
-        if (!Auth::attempt($this->only('email', 'password'))) {
-            $this->failedMessage();
+        $this->user_login = User::active()
+            ->whereUsername($this->input('username'))
+            ->first();
+
+        if (!$this->user_login) {
+            $this->failedMessage(trans('auth.user-not-active'));
         }
     }
 
+    /**
+     * Validasi user di server LDAP
+     *
+     * @return void
+     */
     private function validateInLdap(): void
     {
-        if (!Adldap::auth()->attempt($this->email, $this->password, true)) {
+        if (!Adldap::auth()->attempt($this->input('username'), $this->password, true)) {
             $this->failedMessage();
         }
 
         $this->validateInDb();
     }
 
-    private function failedMessage(): ValidationException
+    /**
+     * Menampilkan pesan gagal & menambah hit per submit
+     *
+     * @param string|null|null $message
+     * @return ValidationException
+     */
+    private function failedMessage(string|null $message = null): ValidationException
     {
         RateLimiter::hit($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.failed'),
+            'username' => $message ?? trans('auth.failed'),
         ]);
     }
 }
