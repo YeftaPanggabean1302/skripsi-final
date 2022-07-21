@@ -28,6 +28,15 @@ services:
     volumes:
       - mysql-volume:/var/lib/mysql
 
+  pma:
+    image: phpmyadmin
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - 8001:80
+    networks:
+      - app-network
+
 networks:
   app-network:
 
