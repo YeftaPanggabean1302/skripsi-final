@@ -1,2 +1,2 @@
 tasks:
-  - command: "Welcome to Gitpod!"
+  - command: echo "Welcome to Gitpod!"
