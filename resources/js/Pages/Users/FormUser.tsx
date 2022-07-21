@@ -1,15 +1,15 @@
 import React from "react";
-import { Button, Row, Form, Space } from "antd";
-import { Main } from "../../Layouts/Main";
+import { Button, Row, Form, Space, Select } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-
 import * as yup from "yup";
+import { Inertia } from "@inertiajs/inertia";
+import { Head } from '@inertiajs/inertia-react';
+
+import { Main } from "../../Layouts/Main";
 import { TFormUser, TDataUser } from "../../Modules/User";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
-import { Inertia } from "@inertiajs/inertia";
 import { Route, EndpointRoute } from "../../Enums/Route";
-import ControlledPasswordInput from "../../Components/Form/ControlledInputs/ControlledPasswordInput";
 import ControlledSelectInput from "../../Components/Form/ControlledInputs/ControlledSelectInput";
 import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
 import { useLoading } from "../../Modules/Common";
@@ -18,9 +18,10 @@ import { useServerError, setServerError } from "../../Utils/error";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
-    password: yup.string().optional(),
+    username: yup.string().required("Field Username wajib diisi"),
     name: yup.string().required("Field Nama wajib diisi"),
     roleId: yup.number().required("Field Role wajib diisi"),
+    divisi: yup.string()
 });
 
 type TPropsUser = {
@@ -51,21 +52,21 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         if (isUpdate) {
-            var dataUpdate = {};
-            if (!data.password) {
-                dataUpdate = {
-                    email: data.email,
-                    password: data.password,
-                    name: data.name,
-                    roleId: data.roleId,
-                };
-            } else {
-                dataUpdate = data;
-            }
+            // var dataUpdate = {};
+            // if (!data.password) {
+            //     dataUpdate = {
+            //         email: data.email,
+            //         password: data.password,
+            //         name: data.name,
+            //         roleId: data.roleId,
+            //     };
+            // } else {
+            //     dataUpdate = data;
+            // }
 
             return Inertia.post(
                 `${EndpointRoute.UpdateUser}/${id}`,
-                dataUpdate,
+                data,
                 {
                     onFinish: (data) => {
                         setIsLoading(false);
@@ -98,71 +99,99 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         Inertia.replace(Route.User);
     };
 
+    const onChange = (value: string) => {
+        console.log(`selected ${value}`);
+      };
+      
+    const onSearch = (value: string) => {
+    console.log('search:', value);
+    };
+
     return (
-        <Main
-            title={`${isUpdate ? "Update" : "Create"}`}
-            breadcrumbs={[
-                { label: "Users", href: `${Route.User}` },
-                {
-                    label: isUpdate ? "Update" : "Create",
-                    href: `${Route.CreateUser}`,
-                },
-            ]}
-        >
-            <Row className="detail-card" style={{ marginTop: 16 }}>
-                <Form
-                    labelCol={{ span: 3 }}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                >
-                    <ControlledTextInput
-                        control={control}
-                        name="name"
-                        label="Name"
-                        placeholder="Masukkan Nama"
-                    />
+        <>
+            <Head title="Pengguna" />
+            <Main
+                title={`${isUpdate ? "Update" : "Create"}`}
+                breadcrumbs={[
+                    { label: "Users", href: `${Route.User}` },
+                    {
+                        label: isUpdate ? "Update" : "Create",
+                        href: `${Route.CreateUser}`,
+                    },
+                ]}
+            >
+                <Row className="detail-card" style={{ marginTop: 16 }}>
+                    <Form
+                        labelCol={{ span: 3 }}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        onFinish={onSubmit}
+                    >
 
-                    <ControlledTextInput
-                        control={control}
-                        name="email"
-                        label="Email"
-                        placeholder="Masukkan Email"
-                    />
+                        <ControlledSelectInput
+                            showSearch
+                            name="username"
+                            label="Username"
+                            placeholder="Masukkan Username"
+                            optionFilterProp="children"
+                            onChange={onChange}
+                            onSearch={onSearch}
+                            control={control}
+                            options={roleOptions}
+                            filterOption={(input, option) => (option!.children as unknown as string).toLowerCase().includes(input.toLowerCase())}
+                        />
 
-                    <ControlledPasswordInput
-                        label="Password"
-                        name="password"
-                        control={control}
-                        placeholder="Masukkan Password"
-                    />
+                        <ControlledTextInput
+                            readOnly
+                            control={control}
+                            name="name"
+                            label="Name"
+                            placeholder="Masukkan Nama"
+                        />
 
-                    <ControlledSelectInput
-                        name="roleId"
-                        label="Role"
-                        control={control}
-                        placeholder="Pilih Role"
-                        options={roleOptions}
-                    />
+                        <ControlledTextInput
+                            readOnly
+                            control={control}
+                            name="email"
+                            label="Email"
+                            placeholder="Masukkan Email"
+                        />
 
-                    <Row justify="end">
-                        <Space>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Cancel
-                            </Button>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                disabled={!isValid || isLoading}
-                            >
-                                Save
-                            </Button>
-                        </Space>
-                    </Row>
-                </Form>
-            </Row>
-        </Main>
+                        <ControlledTextInput
+                            readOnly
+                            control={control}
+                            name="divisi"
+                            label="Divisi"
+                            placeholder="Masukkan Divisi"
+                        />
+
+                        <ControlledSelectInput
+                            name="roleId"
+                            label="Role"
+                            control={control}
+                            placeholder="Pilih Role"
+                            options={roleOptions}
+                        />
+
+                        <Row justify="end">
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Cancel
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    disabled={!isValid || isLoading}
+                                >
+                                    Save
+                                </Button>
+                            </Space>
+                        </Row>
+                    </Form>
+                </Row>
+            </Main>
+        </>
     );
 };
 

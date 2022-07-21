@@ -72,9 +72,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         ? [
               permissionKeys.includes(Permission.ShowDashboard.toString()) &&
                   getItem("Dashboard", Route.Dashboard, <DashboardOutlined />),
-              getItem("IAM", "#IAM", <PieChartOutlined />, [
+              getItem("Pengelolaan Pengguna", "#IAM", <PieChartOutlined />, [
                   permissionKeys.includes(Permission.ShowUser.toString()) &&
-                      getItem("Users", Route.User),
+                      getItem("Pengguna", Route.User),
                   permissionKeys.includes(Permission.ShowRole.toString()) &&
                       getItem("Role", Route.Role),
                   permissionKeys.includes(

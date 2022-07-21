@@ -3,8 +3,9 @@ import { TDataRole } from "../../Role";
 export type TDataUser = {
     id: number;
     email: string;
-    password: string;
+    username: string;
     name: string;
+    divisi: string;
     role: TDataRole;
 };
 

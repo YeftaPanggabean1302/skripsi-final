@@ -12,6 +12,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
+import { Head } from '@inertiajs/inertia-react';
 
 import "../../css/login.css";
 
@@ -69,98 +70,106 @@ const Login = ({ status }): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
+        console.log(error);
         setServerError(error, setError);
     });
 
     return (
-        <Row style={{width: "100vw",minHeight: "100vh"}}>
-            <Col sm={0} xs={0} lg={10} style={{backgroundColor: '#0054C7'}}>
-                <Row justify="center" align="middle" style={{height: '100%',flexDirection: 'column'}}>
-                    <Row justify="center" align="middle">
-                        <img src="/images/smi-logo.svg" />
-                        <Typography.Title 
-                        className="wkwk"
-                            level={2}
-                            style={{
-                                color: '#ffffff',
-                                margin: 0,
-                                marginBottom: '0 !important',
-                                marginLeft: '1rem',
-                            }}>
-                            SMI TJSL
-                        </Typography.Title>
-                    </Row>
-                    <Row justify="center">
-                        <Col lg={18} md={20} sm={24}>
+        <>
+            <Head title="Login" />
+            <Row style={{width: "100vw",minHeight: "100vh"}}>
+                <Col sm={0} xs={0} lg={10} style={{backgroundColor: '#0054C7'}}>
+                    <Row justify="center" align="middle" style={{height: '100%',flexDirection: 'column'}}>
+                        <Row justify="center" align="middle">
+                            <img src="/images/smi-logo.svg" />
                             <Typography.Title 
-                                level={4}
+                            className="wkwk"
+                                level={2}
                                 style={{
                                     color: '#ffffff',
-                                    textAlign: 'center',
-                                    marginTop: '2rem',
+                                    margin: 0,
+                                    marginBottom: '0 !important',
+                                    marginLeft: '1rem',
                                 }}>
-                                Sistem Manajemen Program Tanggung Jawab Sosial Lingkungan (SMPTJSL)
+                                SMI TJSL
                             </Typography.Title>
-                        </Col>
+                        </Row>
+                        <Row justify="center">
+                            <Col lg={18} md={20} sm={24}>
+                                <Typography.Title 
+                                    level={4}
+                                    style={{
+                                        color: '#ffffff',
+                                        textAlign: 'center',
+                                        marginTop: '2rem',
+                                    }}>
+                                    Sistem Manajemen Program Tanggung Jawab Sosial Lingkungan (SMPTJSL)
+                                </Typography.Title>
+                            </Col>
+                        </Row>
+                        <Row justify="center">
+                            <img className="login-illustration-image" src="/images/login-illustration.svg" style={{marginTop: '5rem'}} alt="" />
+                        </Row>
                     </Row>
-                    <Row justify="center">
-                        <img className="login-illustration-image" src="/images/login-illustration.svg" style={{marginTop: '5rem'}} alt="" />
-                    </Row>
-                </Row>
-            </Col>
-            <Col sm={24} xs={24} lg={14} style={{}}>
-                <Row justify="center" align="middle" style={{height: '100%',flexDirection: 'column'}}>
-                    <Row justify="center">
-                        <Typography.Title level={3} style={{fontWeight: 'bold'}}>
-                            Login Ke Sistem
-                        </Typography.Title>
-                    </Row>
-                    <Row justify="center" style={{width: '100%'}}>
-                        <Col lg={10} xs={20} sm={15} >
-                            <Form
-                                labelAlign="left"
-                                colon={false}
-                                layout="vertical"
-                                style={{ width: "100%"}}
-                                onFinish={onSubmit}
-                            >
-                                <ControlledTextInput
-                                    control={control}
-                                    name="username"
-                                    label="Username"
-                                    placeholder="Username"
-                                />
-                                <ControlledTextInput
-                                    type="password"
-                                    control={control}
-                                    name="password"
-                                    label="Password"
-                                    placeholder="Password"
-                                />
-                                <Checkbox 
-                                    value={remember}
-                                    onChange={onChangeRemberMe} 
-                                    name="remember" 
-                                    style={{marginBottom: '1rem'}} >
-                                        Ingat Saya
-                                </Checkbox>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={!isValid || isLoading}
-                                    style={{width: '100%',background: '#0054C7',color: 'white',fontWeight: 'bold',}}
+                </Col>
+                <Col sm={24} xs={24} lg={14} style={{}}>
+                    <Row justify="center" align="middle" style={{height: '100%',flexDirection: 'column'}}>
+                        <Row justify="center">
+                            <Typography.Title level={3} style={{fontWeight: 'bold'}}>
+                                Login Ke Sistem
+                            </Typography.Title>
+                        </Row>
+                        <Row justify="center" style={{width: '100%'}}>
+                            <Col lg={10} xs={20} sm={15} >
+                                <Form
+                                    labelAlign="left"
+                                    colon={false}
+                                    layout="vertical"
+                                    style={{ width: "100%"}}
+                                    onFinish={onSubmit}
                                 >
-                                    Login
-                                </Button>
-                            </Form>
-                        </Col>
+                                    <ControlledTextInput
+                                        control={control}
+                                        disabled={isLoading}
+                                        name="username"
+                                        label="Username"
+                                        placeholder="Username"
+                                    />
+                                    <ControlledTextInput
+                                        type="password"
+                                        disabled={isLoading}
+                                        control={control}
+                                        name="password"
+                                        label="Password"
+                                        placeholder="Password"
+                                    />
+                                    <Checkbox 
+                                        disabled={isLoading}
+                                        value={remember}
+                                        onChange={onChangeRemberMe} 
+                                        name="remember" 
+                                        style={{marginBottom: '1rem'}} >
+                                            Ingat Saya
+                                    </Checkbox>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                        disabled={!isValid || isLoading}
+                                        style={{width: '100%',background: '#0054C7',color: 'white',fontWeight: 'bold',}}
+                                    >
+                                        Login
+                                    </Button>
+                                </Form>
+                            </Col>
+                        </Row>
+                        <Row justify="center" style={{marginTop: '5rem'}}>
+                            <img src="/images/smi.png" alt="" />
+                        </Row>
                     </Row>
-                    <Row justify="center" style={{marginTop: '5rem'}}>
-                        <img src="/images/smi.png" alt="" />
-                    </Row>
-                </Row>
-            </Col>
-        </Row>
+                </Col>
+            </Row>
+        </>
     )
 };
 
