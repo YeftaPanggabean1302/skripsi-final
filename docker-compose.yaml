@@ -3,7 +3,7 @@ services:
   webapp:
     build:
       context: ./deploy/docker
-      dockerfile: develop.Dockerfile
+      dockerfile: local-dev.Dockerfile
     environment:
       AUTORUN_LARAVEL_STORAGE_LINK: false
     command: ["php", "artisan", "serve", "--host=0.0.0.0"]
