@@ -101,7 +101,13 @@ return [
                 |
                 */
 
-                'schema' => Adldap\Schemas\ActiveDirectory::class,
+                // 'schema' => Adldap\Schemas\ActiveDirectory::class,
+                'schema' => env('LDAP_SCHEMA', '') == 'OpenLDAP'
+                    ? Adldap\Schemas\OpenLDAP::class
+                    : (env('LDAP_SCHEMA', '') == 'FreeIPA'
+                        ? Adldap\Schemas\FreeIPA::class
+                        : Adldap\Schemas\ActiveDirectory::class),
+
 
                 /*
                 |--------------------------------------------------------------------------
@@ -143,7 +149,8 @@ return [
                 |
                 */
 
-                'hosts' => explode(' ', env('LDAP_HOSTS', 'corp-dc1.corp.acme.org corp-dc2.corp.acme.org')),
+                // 'hosts' => explode(' ', env('LDAP_HOSTS', 'corp-dc1.corp.acme.org corp-dc2.corp.acme.org')),
+                'hosts' => [env('LDAP_HOSTS')],
 
                 /*
                 |--------------------------------------------------------------------------
@@ -239,7 +246,5 @@ return [
         ],
 
     ],
-
-    'ldap_on' => env('LDAP_ON', false),
 
 ];

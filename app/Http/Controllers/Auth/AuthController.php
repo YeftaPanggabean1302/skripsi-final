@@ -15,19 +15,36 @@ class AuthController extends Controller
         $this->middleware('guest')->except('logout');
     }
 
+    /**
+     * Menampilkan halaman login
+     *
+     * @return \Inertia\Response
+     */
     public function loginPage()
     {
         return Inertia::render('Login');
     }
 
+    /**
+     * Submit form login
+     *
+     * @param LoginRequest $request
+     * @return void
+     */
     public function login(LoginRequest $request)
     {
         $request->authenticate();
-        $request->session()->regenerate();  
+        $request->session()->regenerate();
 
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 
+    /**
+     * Submit auth logout
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
+     */
     public function logout(Request $request)
     {
         Auth::guard('web')->logout();
