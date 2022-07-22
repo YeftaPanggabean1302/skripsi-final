@@ -4,9 +4,9 @@
   remote_user: project
   gather_facts: no
   vars:
-    deploy_path: /var/www/project/demo-laravel-antdesign.dot.co.id
+    deploy_path: /var/www/project/smi-tjsl-dev.dot.co.id
     node_version: v14.19.0
-    git_repo: git@gitlab.dot.co.id:playground/boilerplates/laravel-inertia-ant-design.git
+    git_repo: git@gitlab.dot.co.id:smi/smi-tjsl-fullstack.git
     release_version: "{{ lookup('env', 'CI_COMMIT_SHA') | default('develop', true) }}"
     php_path: /usr/bin/php8.1
     composer_path: /usr/bin/composer2
