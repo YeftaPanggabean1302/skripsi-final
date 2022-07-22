@@ -1,7 +1,7 @@
 ## Tech Stack
 
 -   PHP >= 8.1
--   MySQL >= 5.7
+-   SQL-Server 2019
 -   Laravel 8
 -   InertiaJS
 -   Ant Design (Template Engine)
