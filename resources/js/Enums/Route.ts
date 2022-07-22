@@ -7,6 +7,8 @@ export const Route = {
     User: '/users',
     CreateUser: '/users/create',
     UpdateUser: '/users/update',
+    LdapFindUser: '/users/ldap-find',
+    LdapGetUser: '/users/ldap-get',
 
     Permission: '/permissions',
     UpdatePermission: '/permissions/update',
@@ -22,11 +24,11 @@ export const Route = {
 };
 
 export const RouteAvail = {
-    
+
 }
 
 export const EndpointRoute = {
-    
+
     Login: '/login',
     Logout: '/logout',
 
@@ -37,12 +39,12 @@ export const EndpointRoute = {
 
     Permission: '/permissions',
     UpdatePermission: '/permissions/update',
-    
+
     RolePermission: '/role-permissions',
     CreateRolePermission: '/role-permissions/create',
     UpdateRolePermission: '/role-permissions/update',
     DeleteRolePermission: '/role-permissions/delete',
-    
+
     Role: '/roles',
     CreateRole: '/roles/create',
     UpdateRole: '/roles/update',

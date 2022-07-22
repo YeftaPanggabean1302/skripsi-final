@@ -34,7 +34,6 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             <Select
                 {...rest}
                 placeholder={placeholder}
-                defaultValue={value}
                 onChange={onChange}
             >
                 {options.map((option) => {

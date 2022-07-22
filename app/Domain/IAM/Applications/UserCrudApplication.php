@@ -2,6 +2,7 @@
 
 namespace App\Domain\IAM\Applications;
 
+use Adldap\Laravel\Facades\Adldap;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Services\UserService;
 use App\Http\Requests\IAM\User\UserCreateRequest;
@@ -55,4 +56,18 @@ class UserCrudApplication
         $this->userService->delete($id);
     }
 
+    public function searchLdapUsers(string $keyword)
+    {
+        $filtered = ['samaccountname', 'cn'];
+        $users = $this->userService->ldapSearchByUsername($keyword, $filtered);
+
+        $results = [];
+        for ($i = 0; $i < $users->count(); $i++) {
+            for ($j = 0; $j < count($filtered); $j++) {
+                $results[$i][$filtered[$j]] = $users[$i][$filtered[$j]][0];
+            }
+        }
+
+        return $results;
+    }
 }

@@ -21,10 +21,10 @@ import { useServerError, setServerError } from "../Utils/error";
 import { EndpointRoute } from "../Enums/Route";
 import ControlledTextInput from "../Components/Form/ControlledInputs/ControlledTextInput";
 
-type TFormLogin = { 
-    username: string; 
+type TFormLogin = {
+    username: string;
     password: string;
-    remember: boolean; 
+    remember: boolean;
 };
 
 const schema: yup.SchemaOf<TFormLogin> = yup.object().shape({
@@ -33,7 +33,7 @@ const schema: yup.SchemaOf<TFormLogin> = yup.object().shape({
     remember: yup.bool()
 });
 
-const Login = ({ status }): JSX.Element => {
+const Login = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
     const {
@@ -70,7 +70,6 @@ const Login = ({ status }): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        console.log(error);
         setServerError(error, setError);
     });
 
@@ -82,7 +81,7 @@ const Login = ({ status }): JSX.Element => {
                     <Row justify="center" align="middle" style={{height: '100%',flexDirection: 'column'}}>
                         <Row justify="center" align="middle">
                             <img src="/images/smi-logo.svg" />
-                            <Typography.Title 
+                            <Typography.Title
                             className="wkwk"
                                 level={2}
                                 style={{
@@ -96,7 +95,7 @@ const Login = ({ status }): JSX.Element => {
                         </Row>
                         <Row justify="center">
                             <Col lg={18} md={20} sm={24}>
-                                <Typography.Title 
+                                <Typography.Title
                                     level={4}
                                     style={{
                                         color: '#ffffff',
@@ -143,12 +142,12 @@ const Login = ({ status }): JSX.Element => {
                                         label="Password"
                                         placeholder="Password"
                                     />
-                                    <Checkbox 
+                                    <Checkbox
                                         disabled={isLoading}
-                                        value={remember}
-                                        onChange={onChangeRemberMe} 
-                                        name="remember" 
-                                        style={{marginBottom: '1rem'}} >
+                                        onChange={onChangeRemberMe}
+                                        name="remember"
+                                        style={{marginBottom: '1rem'}}
+                                    >
                                             Ingat Saya
                                     </Checkbox>
                                     <Button

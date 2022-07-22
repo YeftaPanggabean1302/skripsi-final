@@ -18,7 +18,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             value,
             onChange,
             onBlur,
-            ...rest 
+            ...rest
         }: TextInputProps,
         ref: Ref<InputRef>
     ) => (
@@ -33,7 +33,6 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
                 iconRender={(visible) => visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />}
                 type="password"
                 placeholder={placeholder}
-                defaultValue={value || ""}
                 value={value || ""}
                 onChange={onChange}
                 name={name}
@@ -43,7 +42,6 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
                 {...rest}
                 type={type}
                 placeholder={placeholder}
-                defaultValue={value || ""}
                 value={value || ""}
                 onChange={onChange}
                 name={name}

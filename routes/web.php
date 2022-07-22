@@ -31,7 +31,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    
+
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/main', [MainController::class, 'index'])->name('main.index');
@@ -39,9 +39,11 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/users', 'namespace' => 'App\Http\Controllers\IAM'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_USER)->get('/', 'UserController@indexPage');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/create', 'UserController@createPage');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/ldap-find/{search}', 'UserController@ldapFind');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/ldap-get/{username}', 'UserController@ldapGet');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_USER)->get('/{id}', 'UserController@detailPage');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->get('/update/{id}', 'UserController@editPage');
-    
+
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->post('/create', 'UserController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->post('/update/{id}', 'UserController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_USER)->post('/delete/{id}', 'UserController@delete');

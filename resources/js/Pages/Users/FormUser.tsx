@@ -1,10 +1,9 @@
 import React from "react";
-import { Button, Row, Form, Space, Select } from "antd";
+import { Button, Row, Form, Space } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
-import { Head } from '@inertiajs/inertia-react';
 
 import { Main } from "../../Layouts/Main";
 import { TFormUser, TDataUser } from "../../Modules/User";
@@ -21,7 +20,7 @@ const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     username: yup.string().required("Field Username wajib diisi"),
     name: yup.string().required("Field Nama wajib diisi"),
     roleId: yup.number().required("Field Role wajib diisi"),
-    divisi: yup.string()
+    division: yup.string()
 });
 
 type TPropsUser = {
@@ -52,18 +51,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         if (isUpdate) {
-            // var dataUpdate = {};
-            // if (!data.password) {
-            //     dataUpdate = {
-            //         email: data.email,
-            //         password: data.password,
-            //         name: data.name,
-            //         roleId: data.roleId,
-            //     };
-            // } else {
-            //     dataUpdate = data;
-            // }
-
             return Inertia.post(
                 `${EndpointRoute.UpdateUser}/${id}`,
                 data,
@@ -101,21 +88,31 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     const onChange = (value: string) => {
         console.log(`selected ${value}`);
-      };
-      
+    };
+
     const onSearch = (value: string) => {
-    console.log('search:', value);
+        console.log('search:', value);
+        if (value.length < 3) {
+            return;
+        }
+
+        fetch(`${Route.LdapFindUser}/${value}`, {
+            method: 'GET'
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                console.log(data)
+            });
     };
 
     return (
         <>
-            <Head title="Pengguna" />
             <Main
-                title={`${isUpdate ? "Update" : "Create"}`}
+                title={`${isUpdate ? "Perbarui" : "Tambah"} Pengguna`}
                 breadcrumbs={[
                     { label: "Users", href: `${Route.User}` },
                     {
-                        label: isUpdate ? "Update" : "Create",
+                        label: isUpdate ? "Perbarui" : "Tambah",
                         href: `${Route.CreateUser}`,
                     },
                 ]}
@@ -147,7 +144,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             name="name"
                             label="Name"
-                            placeholder="Masukkan Nama"
+                            placeholder="Autocomplete Nama"
                         />
 
                         <ControlledTextInput
@@ -155,15 +152,15 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             name="email"
                             label="Email"
-                            placeholder="Masukkan Email"
+                            placeholder="Autocomplete Email"
                         />
 
                         <ControlledTextInput
                             readOnly
                             control={control}
-                            name="divisi"
+                            name="division"
                             label="Divisi"
-                            placeholder="Masukkan Divisi"
+                            placeholder="Autocomplete Divisi"
                         />
 
                         <ControlledSelectInput
@@ -177,14 +174,14 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         <Row justify="end">
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
-                                    Cancel
+                                    Batalkan
                                 </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     disabled={!isValid || isLoading}
                                 >
-                                    Save
+                                    Tambahkan
                                 </Button>
                             </Space>
                         </Row>

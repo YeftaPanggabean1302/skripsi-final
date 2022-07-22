@@ -5,7 +5,7 @@ export type TDataUser = {
     email: string;
     username: string;
     name: string;
-    divisi: string;
+    division: string;
     role: TDataRole;
 };
 

@@ -77,4 +77,16 @@ class UserController extends Controller
         $this->userCrudApplication->delete($id);
         return ApplicationLayer::responseSuccess('/users', 'Success Delete User');
     }
+
+    public function ldapFind($search)
+    {
+        $users = $this->userCrudApplication->searchLdapUsers($search);
+
+        return response()->json($users);
+    }
+
+    public function ldapGet($username)
+    {
+        //
+    }
 }
