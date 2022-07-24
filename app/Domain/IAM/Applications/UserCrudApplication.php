@@ -2,13 +2,11 @@
 
 namespace App\Domain\IAM\Applications;
 
-use Adldap\Laravel\Facades\Adldap;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Services\UserService;
 use App\Http\Requests\IAM\User\UserCreateRequest;
 use App\Http\Requests\IAM\User\UserUpdateRequest;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class UserCrudApplication
@@ -34,7 +32,6 @@ class UserCrudApplication
     public function create(UserCreateRequest $request): void
     {
         $user = new User();
-        $request->password = Hash::make($request->newPassword);
         $user->fill([...$request->toArray(), 'role_id' => $request->roleId]);
         $this->userService->create($user);
     }
@@ -56,18 +53,47 @@ class UserCrudApplication
         $this->userService->delete($id);
     }
 
-    public function searchLdapUsers(string $keyword)
+    /**
+     * Pencarian data LDAP users berdasarkan username
+     *
+     * @param string $keyword
+     * @return array
+     */
+    public function searchLdapUsers(string $keyword): array
     {
-        $filtered = ['samaccountname', 'cn'];
-        $users = $this->userService->ldapSearchByUsername($keyword, $filtered);
-
         $results = [];
-        for ($i = 0; $i < $users->count(); $i++) {
-            for ($j = 0; $j < count($filtered); $j++) {
-                $results[$i][$filtered[$j]] = $users[$i][$filtered[$j]][0];
-            }
+        $filtered = ['samaccountname', 'cn'];
+        $users = $this->userService->ldapSearchByUsername($keyword, $filtered)->get();
+
+        if ($users->count() > 0) {
+            $results = $users->map(function ($user) {
+                $name = $user->cn[0] ?? '';
+                $username = $user->samaccountname[0] ?? '';
+
+                return [
+                    'label' => $name . ' - ' . $username,
+                    'value' => $username,
+                ];
+            })->filter()->toArray();
         }
 
         return $results;
+    }
+
+    /**
+     * Mendapatkan detail LDAP user berdasarkan username
+     *
+     * @param string $username
+     * @return array
+     */
+    public function getLdapByUsername(string $username): array
+    {
+        $user = $this->userService->ldapGetByUsername($username, ['cn', 'mail', 'description'])->first();
+
+        return [
+            'name' => $user->cn[0] ?? null,
+            'email' => $user->mail[0] ?? null,
+            'division' => $user->description[0] ?? null
+        ];
     }
 }

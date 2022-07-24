@@ -23,10 +23,10 @@ class UserController extends Controller
     public function indexPage(Request $request)
     {
         $users = $this->userIndexApplication->fetch($request);
-        $roles = $this->roleCrudApplication->getOptions();
         $props =  [
             'data' => $users,
-            'roles' => $roles
+            'roles' => $this->roleCrudApplication->getAll(),
+            'role_options' => $this->roleCrudApplication->getOptions()
         ];
         return Inertia::render('Users', $props);
     }
@@ -87,6 +87,8 @@ class UserController extends Controller
 
     public function ldapGet($username)
     {
-        //
+        $user = $this->userCrudApplication->getLdapByUsername($username);
+
+        return response()->json($user);
     }
 }

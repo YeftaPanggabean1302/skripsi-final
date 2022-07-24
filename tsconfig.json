@@ -15,7 +15,9 @@
         "incremental": true,
         "esModuleInterop": true,
         "resolveJsonModule": true,
-        "paths": {},
+        "paths": {
+            "@*": ["resources/js/*"]
+        },
         "jsx": "react",
         "skipLibCheck": true
     }

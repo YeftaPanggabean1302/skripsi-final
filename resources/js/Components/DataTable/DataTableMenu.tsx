@@ -12,6 +12,8 @@ export interface DataTableMenuProps {
     content?: React.ReactNode;
     hideFilter?: boolean;
     isFilterActive: boolean;
+    isModalCreate?: boolean;
+    modalCreateComponent?: React.ReactNode;
 }
 
 const DataTableMenu: React.FC<DataTableMenuProps> = ({
@@ -22,6 +24,8 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     bulkComponent,
     content,
     isFilterActive,
+    isModalCreate,
+    modalCreateComponent,
 }) => {
     const hasSelected = totalSelectedItems > 0;
 
@@ -99,6 +103,12 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 Add New
                             </Link>
                         </Button>
+                    )}
+
+                    {isModalCreate && (
+                        <>
+                            {modalCreateComponent}
+                        </>
                     )}
                 </Col>
             </Row>

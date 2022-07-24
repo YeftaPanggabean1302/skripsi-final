@@ -1,7 +1,14 @@
 const mix = require("laravel-mix");
+const path = require("path");
+
 mix
     .webpackConfig({
-        devtool: 'inline-source-map'
+        devtool: 'inline-source-map',
+        resolve: {
+            alias: {
+                '@': path.resolve(__dirname, "resources/js/")
+            }
+        }
     }).ts("resources/js/app.js", "public/js").less(
         "resources/css/app.less",
         "public/css",
