@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space } from "antd";
+import { Button, Row, Form, Space, Checkbox } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -14,13 +14,15 @@ import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
 import { useLoading } from "../../Modules/Common";
 import { TDataRole } from "../../Modules/Role";
 import { useServerError, setServerError } from "../../Utils/error";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
     username: yup.string().required("Field Username wajib diisi"),
     name: yup.string().required("Field Nama wajib diisi"),
     roleId: yup.number().required("Field Role wajib diisi"),
-    division: yup.string()
+    division: yup.string(),
+    isActive: yup.boolean(),
 });
 
 type TPropsUser = {
@@ -34,6 +36,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const { data, id, roles, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [usernameOptions, setUsernameOptions] = React.useState([]);
+    const [createMore, setCreateMore] = React.useState(false);
     const [form] = Form.useForm();
 
     const {
@@ -50,6 +53,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         defaultValues: {
             ...data,
             roleId: data?.role.id,
+            isActive: false,
         },
     });
 
@@ -62,13 +66,16 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                 {
                     onFinish: (data) => {
                         setIsLoading(false);
+                        setCreateMore(false);
                     },
                 }
             );
         }
-        return Inertia.post(EndpointRoute.CreateUser, data, {
+        
+        return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=true' : ''}` , data, {
             onFinish: () => {
                 setIsLoading(false);
+                setCreateMore(false);
             },
         });
     });
@@ -84,6 +91,9 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
+        console.log(getValues());
+        setValue("roleId", 0);
+        form.setFieldsValue(getValues());
         setServerError(error, setError);
     });
 
@@ -108,7 +118,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     setValue("name", data.name);
                     setValue("email", data.email);
                     setValue("division", data.division);
-                    console.log(getValues());
                     form.setFieldsValue(getValues());
                 }
                 setIsLoading(false);
@@ -131,6 +140,15 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             });
     };
 
+    const onChangeRemberMe = (e: CheckboxChangeEvent) => {
+        setValue("isActive", e.target.checked);
+    };
+
+    const createMoreHandler = () => {
+        setCreateMore(true);
+        onSubmit();
+    }
+    
     return (
         <>
             <Main
@@ -199,6 +217,14 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             options={roleOptions}
                             disabled={isLoading}
                         />
+                        <Checkbox
+                            disabled={isLoading}
+                            onChange={onChangeRemberMe}
+                            name="remember"
+                            style={{marginBottom: '1rem'}}
+                        >
+                                Is Active
+                        </Checkbox>
 
                         <Row justify="end">
                             <Space>
@@ -210,8 +236,16 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                     htmlType="submit"
                                     disabled={!isValid || isLoading}
                                 >
-                                    Tambahkan
+                                    {isUpdate ? 'Ubah' : 'Tambahkan'}
                                 </Button>
+                                {!isUpdate && <Button
+                                    onClick={createMoreHandler}
+                                    type="primary"
+                                    htmlType="button"
+                                    disabled={!isValid || isLoading}
+                                >
+                                    Tambahkan Data Lain
+                                </Button>}
                             </Space>
                         </Row>
                     </Form>

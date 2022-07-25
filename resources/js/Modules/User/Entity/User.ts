@@ -10,7 +10,8 @@ export type TDataUser = {
 };
 
 export type TFormUser = Omit<TDataUser, "id" | "role"> & {
-    roleId: number
+    roleId: number;
+    isActive: boolean;
 };
 
 export type TUserInfo = {

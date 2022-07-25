@@ -144,6 +144,10 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         </Row>
     );
 
+    const syncDataHandler = () => {
+        // TODO sync data here
+    }
+
     return (
         <Main
             title="Semua Pengguna"
@@ -167,6 +171,8 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     content: filterContent,
                     isFilterActive,
                     createDataLink: Route.CreateUser,
+                    sync: true,
+                    syncHandler: syncDataHandler,
                 }}
                 handleTableChange={handleTableChange}
             />

@@ -21,6 +21,7 @@ const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
     division: yup.string(),
     roleId: yup.number().required("Field Role wajib diisi"),
+    isActive: yup.boolean(),
 });
 
 type TPropsUser = {
