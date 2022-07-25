@@ -71,7 +71,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                 }
             );
         }
-        
+
         return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=true' : ''}` , data, {
             onFinish: () => {
                 setIsLoading(false);
@@ -148,7 +148,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         setCreateMore(true);
         onSubmit();
     }
-    
+
     return (
         <>
             <Main
@@ -220,7 +220,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         <Checkbox
                             disabled={isLoading}
                             onChange={onChangeRemberMe}
-                            name="remember"
+                            name="isActive"
                             style={{marginBottom: '1rem'}}
                         >
                                 Is Active
