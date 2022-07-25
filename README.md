@@ -57,11 +57,17 @@
 
 - Copy `.env.example` file to `.env`
 - Sesuaikan value-value yg ada di dalamnya, untuk bagian database bisa menggunakan yg di example saja
-- Build docker image yg akan digunakan
-
+- Sebelum menjalankan aplikasi, jalankan dan persiapkan databasenya terlebih dahulu dengan perintah
 ```bash
-docker-compose build --no-cache
+docker-compose up -d mssql
 ```
+
+- Buat databasenya dulu dengan perintah
+```bash
+docker-compose exec mssql /opt/mssql-tools/bin/sqlcmd -USA -Smssql -Q "CREATE DATABASE smi_tjsl_fullstack"
+```
+
+- Untuk password, gunakan value `DB_PASSWORD` dari file `.env`
 
 - Install dependensi untuk masing-masing `php` dan `nodejs` dengan perintah berikut
 
