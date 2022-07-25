@@ -11,7 +11,7 @@ deploy_develop:
   - chmod 600 $ANSIBLE_KEY_FILE
   environment:
     name: development
-    url: https://demo-laravel-antdesign.dot.co.id
+    url: https://smi-tjsl-dev.dot.co.id
   script:
   - ansible-playbook --private-key $ANSIBLE_KEY_FILE -i deploy/hosts -v deploy/develop.yaml
   allow_failure: false

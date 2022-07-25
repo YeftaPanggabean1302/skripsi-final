@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
@@ -23,7 +22,10 @@ class UserSeeder extends Seeder
             'email_verified_at' => now(),
             'password' => bcrypt('password'),
             'remember_token' => Str::random(10),
-            'role_id' => 1
+            'role_id' => 1,
+            'username' => 'admin',
+            'division' => null,
+            'is_active' => true,
         ]);
     }
 }

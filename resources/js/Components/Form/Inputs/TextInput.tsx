@@ -1,5 +1,6 @@
 import React, { forwardRef, Ref } from "react";
 import { Form, Input, InputProps, InputRef } from "antd";
+import { EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons';
 
 type TextInputProps = InputProps & {
     error: string;
@@ -17,7 +18,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             value,
             onChange,
             onBlur,
-            ...rest
+            ...rest 
         }: TextInputProps,
         ref: Ref<InputRef>
     ) => (
@@ -27,7 +28,18 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             validateStatus={!!error ? "error" : ""}
             help={error && error}
         >
-            <Input
+            {type === "password" ? <Input.Password
+                {...rest}
+                iconRender={(visible) => visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />}
+                type="password"
+                placeholder={placeholder}
+                defaultValue={value || ""}
+                value={value || ""}
+                onChange={onChange}
+                name={name}
+                onBlur={onBlur}
+                ref={ref}
+            /> : <Input
                 {...rest}
                 type={type}
                 placeholder={placeholder}
@@ -37,7 +49,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
                 name={name}
                 onBlur={onBlur}
                 ref={ref}
-            />
+            />}
         </Form.Item>
     )
 );
