@@ -148,10 +148,10 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
 
     return (
         <Main
-            title="Users List"
+            title="Semua Pengguna"
             breadcrumbs={[
-                { label: "Home", href: Route.Dashboard },
-                { label: "Users", href: Route.User },
+                { label: "Dashboard", href: Route.Dashboard },
+                { label: "Pengguna", href: Route.User },
             ]}
         >
             <DataTable

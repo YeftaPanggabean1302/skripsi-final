@@ -149,7 +149,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     return (
         <Layout className="layout">
-            <InertiaHead title={title} />
+            <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
             <Sider
                 theme="light"
                 collapsible
