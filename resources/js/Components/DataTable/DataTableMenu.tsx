@@ -8,12 +8,10 @@ export interface DataTableMenuProps {
     handleSearch: (text: string) => void;
     createDataLink?: string;
     totalSelectedItems: number;
-    bulkComponent: React.ReactNode;
+    bulkComponent?: React.ReactNode;
     content?: React.ReactNode;
     hideFilter?: boolean;
     isFilterActive: boolean;
-    isModalCreate?: boolean;
-    modalCreateComponent?: React.ReactNode;
 }
 
 const DataTableMenu: React.FC<DataTableMenuProps> = ({
@@ -24,8 +22,6 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     bulkComponent,
     content,
     isFilterActive,
-    isModalCreate,
-    modalCreateComponent,
 }) => {
     const hasSelected = totalSelectedItems > 0;
 
@@ -95,7 +91,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col xl={{ span: 15 }}>
+                <Col xl={{ offset: 12 }}>
                     {createDataLink && (
                         <Button type="primary">
                             <Link href={createDataLink}>
@@ -103,12 +99,6 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 Add New
                             </Link>
                         </Button>
-                    )}
-
-                    {isModalCreate && (
-                        <>
-                            {modalCreateComponent}
-                        </>
                     )}
                 </Col>
             </Row>

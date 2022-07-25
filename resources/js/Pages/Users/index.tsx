@@ -17,7 +17,6 @@ import ActionButton from "../../Components/DataTable/ActionButton";
 import BulkAction from "../../Components/DataTable/BulkAction";
 import { checkFilterActive } from "../../Utils/utils";
 import { TDataRole } from "resources/js/Modules/Role";
-import CreateModal from "./CreateModal";
 
 const columns: TableColumnsType<TDataUser> = [
     {
@@ -54,14 +53,13 @@ const columns: TableColumnsType<TDataUser> = [
 
 type TPropsUser = {
     data: IPaginateResponse<TDataUser>;
-    roles: TDataRole[];
     role_options: TSelectOption[];
     id: string;
     isUpdate: boolean;
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
-    const { data, roles, role_options } = propsUser;
+    const { data, role_options } = propsUser;
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -168,8 +166,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     ),
                     content: filterContent,
                     isFilterActive,
-                    isModalCreate: true,
-                    modalCreateComponent: (<CreateModal roles={roles} />)
+                    createDataLink: Route.CreateUser,
                 }}
                 handleTableChange={handleTableChange}
             />

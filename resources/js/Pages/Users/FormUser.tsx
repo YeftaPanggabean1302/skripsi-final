@@ -33,12 +33,17 @@ type TPropsUser = {
 const FormUser = (props: TPropsUser): JSX.Element => {
     const { data, id, roles, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [usernameOptions, setUsernameOptions] = React.useState([]);
+    const [form] = Form.useForm();
 
     const {
         handleSubmit,
         control,
         setError,
         formState: { isValid },
+        clearErrors,
+        setValue,
+        getValues,
     } = useForm<TFormUser>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -62,7 +67,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             );
         }
         return Inertia.post(EndpointRoute.CreateUser, data, {
-            onFinish: (data) => {
+            onFinish: () => {
                 setIsLoading(false);
             },
         });
@@ -86,22 +91,43 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         Inertia.replace(Route.User);
     };
 
-    const onChange = (value: string) => {
-        console.log(`selected ${value}`);
-    };
-
-    const onSearch = (value: string) => {
-        console.log('search:', value);
+    const onLdapChange = (value: string) => {
         if (value.length < 3) {
             return;
         }
 
-        fetch(`${Route.LdapFindUser}/${value}`, {
-            method: 'GET'
+        clearErrors();
+        setIsLoading(true);
+        fetch(`${Route.LdapGetUser}/${value}`, {
+            method: "GET",
         })
             .then((response) => response.json())
             .then((data) => {
-                console.log(data)
+                if (data) {
+                    setValue("username", value);
+                    setValue("name", data.name);
+                    setValue("email", data.email);
+                    setValue("division", data.division);
+                    console.log(getValues());
+                    form.setFieldsValue(getValues());
+                }
+                setIsLoading(false);
+            });
+    };
+
+    const onLdapSearch = (value: string) => {
+        if (value.length < 3) {
+            return;
+        }
+
+        setIsLoading(true);
+        fetch(`${Route.LdapFindUser}/${value}`, {
+            method: "GET",
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                setIsLoading(false);
+                setUsernameOptions(data);
             });
     };
 
@@ -119,24 +145,23 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             >
                 <Row className="detail-card" style={{ marginTop: 16 }}>
                     <Form
+                        form={form}
                         labelCol={{ span: 3 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                     >
-
                         <ControlledSelectInput
                             showSearch
                             name="username"
                             label="Username"
                             placeholder="Masukkan Username"
                             optionFilterProp="children"
-                            onChange={onChange}
-                            onSearch={onSearch}
+                            onChange={onLdapChange}
+                            onSearch={onLdapSearch}
                             control={control}
-                            options={roleOptions}
-                            filterOption={(input, option) => (option!.children as unknown as string).toLowerCase().includes(input.toLowerCase())}
+                            options={usernameOptions}
                         />
 
                         <ControlledTextInput
@@ -144,7 +169,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             name="name"
                             label="Name"
-                            placeholder="Autocomplete Nama"
+                            placeholder="Nama otomatis terisi"
+                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -152,7 +178,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             name="email"
                             label="Email"
-                            placeholder="Autocomplete Email"
+                            placeholder="Email otomatis terisi"
+                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -160,7 +187,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             name="division"
                             label="Divisi"
-                            placeholder="Autocomplete Divisi"
+                            placeholder="Divisi otomatis terisi"
+                            disabled={isLoading}
                         />
 
                         <ControlledSelectInput
@@ -169,6 +197,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             placeholder="Pilih Role"
                             options={roleOptions}
+                            disabled={isLoading}
                         />
 
                         <Row justify="end">
