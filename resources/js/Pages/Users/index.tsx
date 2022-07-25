@@ -168,7 +168,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     ),
                     content: filterContent,
                     isFilterActive,
-                    // createDataLink: Route.CreateUser,
                     isModalCreate: true,
                     modalCreateComponent: (<CreateModal roles={roles} />)
                 }}

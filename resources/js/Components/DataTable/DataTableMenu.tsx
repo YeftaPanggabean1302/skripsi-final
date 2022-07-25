@@ -95,7 +95,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col xl={{ offset: 12 }}>
+                <Col xl={{ span: 15 }}>
                     {createDataLink && (
                         <Button type="primary">
                             <Link href={createDataLink}>
