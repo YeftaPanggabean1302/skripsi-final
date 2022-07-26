@@ -45,6 +45,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->get('/update/{id}', 'UserController@editPage');
 
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_USER)->post('/sync-all', 'UserController@syncAll');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_USER)->post('/sync-single/{id}', 'UserController@syncSingle');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->post('/create', 'UserController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->post('/update/{id}', 'UserController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_USER)->post('/delete/{id}', 'UserController@delete');

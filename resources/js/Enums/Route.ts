@@ -34,6 +34,7 @@ export const EndpointRoute = {
 
     User: '/users',
     SyncUsers: '/users/sync-all',
+    SyncSingleUser: '/users/sync-single',
     CreateUser: '/users/create',
     UpdateUser: '/users/update',
     DeleteUser: '/users/delete',

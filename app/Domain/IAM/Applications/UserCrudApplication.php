@@ -2,6 +2,7 @@
 
 namespace App\Domain\IAM\Applications;
 
+use Adldap\Models\Model;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Services\UserService;
 use App\Http\Requests\IAM\User\UserCreateRequest;
@@ -103,17 +104,40 @@ class UserCrudApplication
     /**
      * Sync LDAP single data or all data to database
      *
-     * @param integer|null|null $id
+     * @param int|null $userId
      * @return void
      */
-    public function ldapSync(int|null $id = null): void
+    public function ldapSync(int|null $userId = null): void
     {
-        if ($id) {
-            // single sync
+        if ($userId) {
+            $user = $this->find($userId);
+            if (
+                $user &&
+                $findUser = $this->userService->ldapGetByUsername($user->username, ['cn', 'mail', 'description'])->first()
+            ) {
+                $this->ldapSyncSingle($user, $findUser);
+            }
         } else {
             $this->ldapSyncAll();
         }
 
+    }
+
+    /**
+     * Logic cek perubahan pada column user & di simpan jika ada perubahan
+     *
+     * @param User $user
+     * @param Model $ldap
+     * @return void
+     */
+    private function ldapSyncSingle(User $user, Model $ldap): void
+    {
+        $user->name = $ldap->cn[0] ?? null;
+        $user->email = $ldap->mail[0] ?? null;
+        $user->division = $ldap->description[0] ?? null;
+        if ($user->isDirty()) {
+            $user->save();
+        }
     }
 
     /**
@@ -125,12 +149,7 @@ class UserCrudApplication
     {
         $this->getAll()->each(function (User $user) {
             if ($findUser = $this->userService->ldapGetByUsername($user->username, ['cn', 'mail', 'description'])->first()) {
-                $user->name = $findUser->cn[0] ?? null;
-                $user->email = $findUser->mail[0] ?? null;
-                $user->division = $findUser->description[0] ?? null;
-                if ($user->isDirty()) {
-                    $user->save();
-                }
+                $this->ldapSyncSingle($user, $findUser);
             }
         });
     }
