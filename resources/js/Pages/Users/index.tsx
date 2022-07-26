@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType, Menu, Col, Row, Select, Typography } from "antd";
+import { TableColumnsType, Menu, Col, Row, Select, Typography, Space } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataUser } from "../../Modules/User";
@@ -18,41 +18,13 @@ import BulkAction from "../../Components/DataTable/BulkAction";
 import { checkFilterActive } from "../../Utils/utils";
 import { TDataRole } from "resources/js/Modules/Role";
 
-const columns: TableColumnsType<TDataUser> = [
-    {
-        title: "Name",
-        key: "name",
-        sorter: true,
-        render: (_, record) => (
-            <Link href={`${Route.User}/${record.id}`}>{record.name}</Link>
-        ),
-    },
-    {
-        title: "Email",
-        dataIndex: "email",
-        key: "email",
-        sorter: true,
-    },
-    {
-        title: "Action",
-        key: "action",
-        render: (_, record) => {
-            const onDelete = () => {
-                Inertia.post(`${EndpointRoute.DeleteUser}/${record.id}`);
-            };
-            return (
-                <ActionButton
-                    detailLink={`${Route.User}/${record.id}`}
-                    updateLink={`${Route.UpdateUser}/${record.id}`}
-                    onDelete={onDelete}
-                />
-            );
-        },
-    },
-];
+type TDataUserTable = TDataUser & {
+    role_id: number,
+    is_active: boolean,
+}
 
 type TPropsUser = {
-    data: IPaginateResponse<TDataUser>;
+    data: IPaginateResponse<TDataUserTable>;
     role_options: TSelectOption[];
     id: string;
     isUpdate: boolean;
@@ -60,6 +32,8 @@ type TPropsUser = {
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const { data, role_options } = propsUser;
+
+    console.log('propsuser ',propsUser);
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -147,12 +121,84 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         // TODO sync data here
     }
 
+    const columns: TableColumnsType<TDataUserTable> = React.useMemo(()=> [
+        {
+            title: "Name",
+            key: "name",
+            sorter: true,
+            render: (_, record) => (
+                <Space direction="vertical" size={0} >
+                    <Link href={`${Route.User}/${record.id}`}>{record.name}</Link>
+                    <Typography.Text style={{
+                        color: 'gray',
+                    }}>
+                        {record.username}
+                    </Typography.Text>
+                </Space>
+            ),
+        },
+        {
+            title: "Divisi",
+            dataIndex: "division",
+            key: "division",
+            sorter: true,
+        },
+        {
+            title: "Email",
+            dataIndex: "email",
+            key: "email",
+            sorter: true,
+        },
+        {
+            title: "Role",
+            dataIndex: "role_id",
+            key: "role_id",
+            sorter: true,
+            render: (_, record) => (
+                <Typography.Text style={{
+                    color: 'gray',
+                }}>
+                    {role_options.find((role) => role.value === record.role_id).label}
+                </Typography.Text>
+            ),
+        },
+        {
+            title: "Status",
+            dataIndex: "is_active",
+            key: "is_active",
+            sorter: true,
+            render: (_, record) => (
+                <Typography.Text style={{
+                    color: 'gray',
+                }}>
+                    {record.is_active ? 'Aktif' : 'Tidak Aktif'}
+                </Typography.Text>
+            ),
+        },
+        {
+            title: "Action",
+            key: "action",
+            render: (_, record) => {
+                const onDelete = () => {
+                    Inertia.post(`${EndpointRoute.DeleteUser}/${record.id}`);
+                };
+                return (
+                    <ActionButton
+                        detailLink={`${Route.User}/${record.id}`}
+                        updateLink={`${Route.UpdateUser}/${record.id}`}
+                        onDelete={onDelete}
+                    />
+                );
+            },
+        },
+    ], []);
+    
     return (
         <Main
-            title="Semua Pengguna"
+            title="User"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Pengguna", href: Route.User },
+                { label: "User Management", href: null },
+                { label: "User", href: Route.User },
             ]}
         >
             <DataTable

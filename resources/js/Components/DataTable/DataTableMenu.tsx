@@ -95,9 +95,16 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col xl={{ offset: 10 }}>
+                <Col xl={{ offset: 9 }}>
                     {sync && (
-                        <Button onClick={()=> syncHandler && syncHandler()} type="primary" style={{marginRight: '1rem'}}>
+                        <Button 
+                            onClick={()=> syncHandler && syncHandler()} 
+                            type="primary" 
+                            style={{
+                                marginRight: '1rem',
+                                backgroundColor: '#1890FF',
+                            }}>
+                            <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
                             Sync
                         </Button>
                     )}
