@@ -110,9 +110,10 @@ class UserCrudApplication
     {
         if ($id) {
             // single sync
+        } else {
+            $this->ldapSyncAll();
         }
 
-        return $this->ldapSyncAll();
     }
 
     /**
