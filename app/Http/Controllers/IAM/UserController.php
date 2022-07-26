@@ -96,4 +96,11 @@ class UserController extends Controller
 
         return response()->json($user);
     }
+
+    public function syncAll()
+    {
+        $this->userCrudApplication->ldapSync();
+
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil melakukan sync dari LDAP');
+    }
 }

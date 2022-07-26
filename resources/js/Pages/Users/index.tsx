@@ -16,7 +16,6 @@ import DataTable from "../../Components/DataTable/DataTable";
 import ActionButton from "../../Components/DataTable/ActionButton";
 import BulkAction from "../../Components/DataTable/BulkAction";
 import { checkFilterActive } from "../../Utils/utils";
-import { TDataRole } from "resources/js/Modules/Role";
 
 const columns: TableColumnsType<TDataUser> = [
     {
@@ -62,6 +61,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const { data, role_options } = propsUser;
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
+    const [loading, setLoading] = useState(false);
 
     const queryParams = new URLSearchParams(window.location.search);
 
@@ -144,7 +144,15 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     );
 
     const syncDataHandler = () => {
-        // TODO sync data here
+        setLoading(true)
+        return Inertia.post(
+            EndpointRoute.SyncUsers,
+            {},
+            {
+                onError: (err) => console.log(err),
+                onFinish: () => setLoading(false),
+            }
+        );
     }
 
     return (
@@ -156,6 +164,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             ]}
         >
             <DataTable
+                loading={loading}
                 columns={columns}
                 data={data}
                 selectedRowKeys={selectedRowKeys}

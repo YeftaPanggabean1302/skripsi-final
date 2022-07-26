@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Hash;
 
 class UserCrudApplication
 {
-
     public UserService $userService;
 
     public function __construct(UserService $userService)
@@ -99,5 +98,39 @@ class UserCrudApplication
             'email' => $user->mail[0] ?? null,
             'division' => $user->description[0] ?? null
         ];
+    }
+
+    /**
+     * Sync LDAP single data or all data to database
+     *
+     * @param integer|null|null $id
+     * @return void
+     */
+    public function ldapSync(int|null $id = null): void
+    {
+        if ($id) {
+            // single sync
+        }
+
+        return $this->ldapSyncAll();
+    }
+
+    /**
+     * Logic untuk cek data perubahan dan update
+     *
+     * @return void
+     */
+    private function ldapSyncAll(): void
+    {
+        $this->getAll()->each(function (User $user) {
+            if ($findUser = $this->userService->ldapGetByUsername($user->username, ['cn', 'mail', 'description'])->first()) {
+                $user->name = $findUser->cn[0] ?? null;
+                $user->email = $findUser->mail[0] ?? null;
+                $user->division = $findUser->description[0] ?? null;
+                if ($user->isDirty()) {
+                    $user->save();
+                }
+            }
+        });
     }
 }
