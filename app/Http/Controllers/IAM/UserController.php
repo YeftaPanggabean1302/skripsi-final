@@ -65,22 +65,22 @@ class UserController extends Controller
         $this->userCrudApplication->create($request);
 
         if ($request->has('createmore')) {
-            return ApplicationLayer::responseSuccess('/users/create', 'Success Create User');
+            return ApplicationLayer::responseSuccess('/users/create', 'Berhasil membuat data pengguna baru');
         }
 
-        return ApplicationLayer::responseSuccess('/users', 'Success Create User');
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil membuat data pengguna baru');
     }
 
     public function update($id, UserUpdateRequest $request)
     {
         $this->userCrudApplication->update($id, $request);
-        return ApplicationLayer::responseSuccess('/users', 'Success Update User');
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil memperbaharui data pengguna');
     }
 
     public function delete($id)
     {
         $this->userCrudApplication->delete($id);
-        return ApplicationLayer::responseSuccess('/users', 'Success Delete User');
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil menghapus data pengguna');
     }
 
     public function ldapFind($search)
@@ -95,5 +95,19 @@ class UserController extends Controller
         $user = $this->userCrudApplication->getLdapByUsername($username);
 
         return response()->json($user);
+    }
+
+    public function syncAll()
+    {
+        $this->userCrudApplication->ldapSync();
+
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil melakukan sync semua pengguna dari LDAP');
+    }
+
+    public function syncSingle($id)
+    {
+        $this->userCrudApplication->ldapSync($id);
+
+        return ApplicationLayer::responseSuccess('/users', 'Berhasil melakukan sync 1 pengguna dari LDAP');
     }
 }
