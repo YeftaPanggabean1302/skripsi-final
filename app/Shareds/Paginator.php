@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Shareds;
 
@@ -42,7 +42,7 @@ class Paginator
     public static function paginate(EloquentBuilder|QueryBuilder $query, ?int $page = 1, ?int $perPage = 10)
     {
         $perPage = $perPage ?? 10;
-        $data = $query->paginate($perPage, '*', 'page', $page);
+        $data = $query->paginate($perPage, ['*'], 'page', $page);
         return self::fromPaginator($data);
     }
 }

@@ -32,7 +32,11 @@ class UserCrudApplication
     public function create(UserCreateRequest $request): void
     {
         $user = new User();
-        $user->fill([...$request->toArray(), 'role_id' => $request->roleId]);
+        $user->fill([
+            ...$request->toArray(),
+            'role_id' => $request->roleId,
+            'is_active' => $request->isActive,
+        ]);
         $this->userService->create($user);
     }
 

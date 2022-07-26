@@ -63,6 +63,11 @@ class UserController extends Controller
     public function create(UserCreateRequest $request)
     {
         $this->userCrudApplication->create($request);
+
+        if ($request->has('createmore')) {
+            return ApplicationLayer::responseSuccess('/users/create', 'Success Create User');
+        }
+
         return ApplicationLayer::responseSuccess('/users', 'Success Create User');
     }
 
