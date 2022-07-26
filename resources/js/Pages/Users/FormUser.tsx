@@ -91,7 +91,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        console.log(getValues());
         setValue("roleId", 0);
         form.setFieldsValue(getValues());
         setServerError(error, setError);

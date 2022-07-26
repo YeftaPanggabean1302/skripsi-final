@@ -112,7 +112,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const handleBulkDelete = () => {
         // TODO handle bulk Delete
         // ID of selected row can be obtained from selectedRowKeys
-        console.log(selectedRowKeys);
     };
 
     const bulkActionMenu = (
