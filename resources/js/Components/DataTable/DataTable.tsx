@@ -6,6 +6,7 @@ import { IPaginateResponse } from "resources/js/Modules/Common";
 import DataTableMenu, { DataTableMenuProps } from "./DataTableMenu";
 
 interface DataTableProps<T> {
+    loading?: boolean,
     columns: ColumnsType<T>;
     data: IPaginateResponse<T>;
     filters: Pick<DataTableMenuProps, "handleSearch">;
@@ -20,6 +21,7 @@ interface DataTableProps<T> {
 }
 
 const DataTable = <T extends { id: number }>({
+    loading,
     columns,
     data,
     filters,
@@ -50,6 +52,7 @@ const DataTable = <T extends { id: number }>({
                 totalSelectedItems={totalSelectedItems}
             />
             <Table
+                loading={loading}
                 scroll={{ x: 400 }}
                 rowSelection={rowSelection}
                 columns={columns}
