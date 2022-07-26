@@ -7,8 +7,10 @@ import classNames from "classnames";
 export interface DataTableMenuProps {
     handleSearch: (text: string) => void;
     createDataLink?: string;
+    sync?: boolean;
+    syncHandler?: () => void;
     totalSelectedItems: number;
-    bulkComponent: React.ReactNode;
+    bulkComponent?: React.ReactNode;
     content?: React.ReactNode;
     hideFilter?: boolean;
     isFilterActive: boolean;
@@ -17,7 +19,9 @@ export interface DataTableMenuProps {
 const DataTableMenu: React.FC<DataTableMenuProps> = ({
     hideFilter = false,
     handleSearch,
+    sync,
     createDataLink,
+    syncHandler,
     totalSelectedItems,
     bulkComponent,
     content,
@@ -91,7 +95,12 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col xl={{ offset: 12 }}>
+                <Col xl={{ offset: 10 }}>
+                    {sync && (
+                        <Button onClick={()=> syncHandler && syncHandler()} type="primary" style={{marginRight: '1rem'}}>
+                            Sync
+                        </Button>
+                    )}
                     {createDataLink && (
                         <Button type="primary">
                             <Link href={createDataLink}>

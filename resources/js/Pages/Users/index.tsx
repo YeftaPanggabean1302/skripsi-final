@@ -16,6 +16,7 @@ import DataTable from "../../Components/DataTable/DataTable";
 import ActionButton from "../../Components/DataTable/ActionButton";
 import BulkAction from "../../Components/DataTable/BulkAction";
 import { checkFilterActive } from "../../Utils/utils";
+import { TDataRole } from "resources/js/Modules/Role";
 
 const columns: TableColumnsType<TDataUser> = [
     {
@@ -52,14 +53,13 @@ const columns: TableColumnsType<TDataUser> = [
 
 type TPropsUser = {
     data: IPaginateResponse<TDataUser>;
-    roles: TSelectOption[];
+    role_options: TSelectOption[];
     id: string;
     isUpdate: boolean;
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
-    const { data } = propsUser;
-    const { roles } = propsUser;
+    const { data, role_options } = propsUser;
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
@@ -112,7 +112,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const handleBulkDelete = () => {
         // TODO handle bulk Delete
         // ID of selected row can be obtained from selectedRowKeys
-        console.log(selectedRowKeys);
     };
 
     const bulkActionMenu = (
@@ -138,18 +137,22 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     style={{ width: "210px" }}
                     onChange={handleFilterByRole}
                     allowClear={true}
-                    options={roles}
+                    options={role_options}
                 ></Select>
             </Col>
         </Row>
     );
 
+    const syncDataHandler = () => {
+        // TODO sync data here
+    }
+
     return (
         <Main
-            title="Users List"
+            title="Semua Pengguna"
             breadcrumbs={[
-                { label: "Home", href: Route.Dashboard },
-                { label: "Users", href: Route.User },
+                { label: "Dashboard", href: Route.Dashboard },
+                { label: "Pengguna", href: Route.User },
             ]}
         >
             <DataTable
@@ -167,6 +170,8 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     content: filterContent,
                     isFilterActive,
                     createDataLink: Route.CreateUser,
+                    sync: true,
+                    syncHandler: syncDataHandler,
                 }}
                 handleTableChange={handleTableChange}
             />

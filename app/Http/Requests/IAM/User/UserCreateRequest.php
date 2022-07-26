@@ -24,9 +24,10 @@ class UserCreateRequest extends FormRequest
     public function rules()
     {
         return [
+            'username' => ['required', 'unique:users'],
             'email' => ['required', 'unique:users'],
             'name' => ['required'],
-            'password' => ['required'],
+            'division' => ['required'],
             'roleId' => ['required']
         ];
     }

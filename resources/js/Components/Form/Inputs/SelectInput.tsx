@@ -1,6 +1,5 @@
 import React, { forwardRef, Ref } from "react";
-import { FieldError } from "react-hook-form";
-import { Form, Input, SelectProps, InputRef, Select } from "antd";
+import { Form, SelectProps, InputRef, Select } from "antd";
 
 export type SelectOption = {
     label: string;
@@ -29,14 +28,12 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
     ) => (
         <Form.Item
             label={label}
-            
             validateStatus={!!error ? "error" : ""}
             help={error && error}
         >
             <Select
                 {...rest}
-                defaultValue={value}
-                style={{ width: 120 }}
+                placeholder={placeholder}
                 onChange={onChange}
             >
                 {options.map((option) => {

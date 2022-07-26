@@ -18,7 +18,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             value,
             onChange,
             onBlur,
-            ...rest 
+            ...rest
         }: TextInputProps,
         ref: Ref<InputRef>
     ) => (
@@ -28,28 +28,32 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             validateStatus={!!error ? "error" : ""}
             help={error && error}
         >
-            {type === "password" ? <Input.Password
-                {...rest}
-                iconRender={(visible) => visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />}
-                type="password"
-                placeholder={placeholder}
-                defaultValue={value || ""}
-                value={value || ""}
-                onChange={onChange}
-                name={name}
-                onBlur={onBlur}
-                ref={ref}
-            /> : <Input
-                {...rest}
-                type={type}
-                placeholder={placeholder}
-                defaultValue={value || ""}
-                value={value || ""}
-                onChange={onChange}
-                name={name}
-                onBlur={onBlur}
-                ref={ref}
-            />}
+            {type === "password" ? (
+                <Input.Password
+                    {...rest}
+                    iconRender={(visible) =>
+                        visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                    }
+                    type="password"
+                    placeholder={placeholder}
+                    value={value || ""}
+                    onChange={onChange}
+                    name={name}
+                    onBlur={onBlur}
+                    ref={ref}
+                />
+            ) : (
+                <Input
+                    {...rest}
+                    type={type}
+                    placeholder={placeholder}
+                    value={value || ""}
+                    onChange={onChange}
+                    name={name}
+                    onBlur={onBlur}
+                    ref={ref}
+                />
+            )}
         </Form.Item>
     )
 );

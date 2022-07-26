@@ -23,10 +23,10 @@ class UserController extends Controller
     public function indexPage(Request $request)
     {
         $users = $this->userIndexApplication->fetch($request);
-        $roles = $this->roleCrudApplication->getOptions();
         $props =  [
             'data' => $users,
-            'roles' => $roles
+            'roles' => $this->roleCrudApplication->getAll(),
+            'role_options' => $this->roleCrudApplication->getOptions()
         ];
         return Inertia::render('Users', $props);
     }
@@ -63,6 +63,11 @@ class UserController extends Controller
     public function create(UserCreateRequest $request)
     {
         $this->userCrudApplication->create($request);
+
+        if ($request->has('createmore')) {
+            return ApplicationLayer::responseSuccess('/users/create', 'Success Create User');
+        }
+
         return ApplicationLayer::responseSuccess('/users', 'Success Create User');
     }
 
@@ -76,5 +81,19 @@ class UserController extends Controller
     {
         $this->userCrudApplication->delete($id);
         return ApplicationLayer::responseSuccess('/users', 'Success Delete User');
+    }
+
+    public function ldapFind($search)
+    {
+        $users = $this->userCrudApplication->searchLdapUsers($search);
+
+        return response()->json($users);
+    }
+
+    public function ldapGet($username)
+    {
+        $user = $this->userCrudApplication->getLdapByUsername($username);
+
+        return response()->json($user);
     }
 }
