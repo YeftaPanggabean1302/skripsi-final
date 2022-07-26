@@ -147,6 +147,15 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         }
     };
 
+    const profileHandler = () => {
+        // TODO
+    }
+
+    const logoutHandler = () => {
+        const isOk = confirm("Are you sure to logout?");
+        if (isOk) Inertia.post(EndpointRoute.Logout);
+    }
+
     return (
         <Layout className="layout">
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
@@ -244,18 +253,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             trigger={["click"]}
                             overlay={
                                 <Menu
-                                    onClick={(info) => {
-                                        const isOk = confirm(
-                                            "Are you sure to logout?"
-                                        );
-                                        if (isOk)
-                                            Inertia.post(EndpointRoute.Logout);
-                                    }}
                                     items={[
+                                        {
+                                            label: "Profile",
+                                            key: "profile",
+                                            onClick: profileHandler,
+                                        },
                                         {
                                             label: "Logout",
                                             key: "logout",
                                             danger: true,
+                                            onClick: logoutHandler,
                                         },
                                     ]}
                                 />

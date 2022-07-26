@@ -32,8 +32,6 @@ type TPropsUser = {
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const { data, role_options } = propsUser;
 
-    console.log('propsuser ',propsUser);
-
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
     const [loading, setLoading] = useState(false);
 
@@ -137,9 +135,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             render: (_, record) => (
                 <Space direction="vertical" size={0} >
                     <Link href={`${Route.User}/${record.id}`}>{record.name}</Link>
-                    <Typography.Text style={{
-                        color: 'gray',
-                    }}>
+                    <Typography.Text style={{ color: 'gray' }}>
                         {record.username}
                     </Typography.Text>
                 </Space>
@@ -163,9 +159,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             key: "role_id",
             sorter: true,
             render: (_, record) => (
-                <Typography.Text style={{
-                    color: 'gray',
-                }}>
+                <Typography.Text style={{ color: 'gray' }}>
                     {role_options.find((role) => role.value === record.role_id).label}
                 </Typography.Text>
             ),
@@ -176,9 +170,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             key: "is_active",
             sorter: true,
             render: (_, record) => (
-                <Typography.Text style={{
-                    color: 'gray',
-                }}>
+                <Typography.Text style={{ color: 'gray' }}>
                     {record.is_active ? 'Aktif' : 'Tidak Aktif'}
                 </Typography.Text>
             ),

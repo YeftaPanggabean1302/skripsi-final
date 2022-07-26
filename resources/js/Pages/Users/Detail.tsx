@@ -18,8 +18,6 @@ type TPropsUser = {
 const DetailPage = (props: TPropsUser): JSX.Element => {
     const { data } = props;
 
-    console.log(props);
-
     const syncHandler = () => {
         // TODO
     }
