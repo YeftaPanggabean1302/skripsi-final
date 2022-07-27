@@ -54,7 +54,7 @@ type MainProps = {
     title: string;
     breadcrumbs: BreadcrumbItem[];
 };
-
+ 
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     const { success } = usePage().props;
 
@@ -71,10 +71,10 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     const items = userInfo
         ? [
               permissionKeys.includes(Permission.ShowDashboard.toString()) &&
-                  getItem("Dashboard", Route.Dashboard, <DashboardOutlined />),
-              getItem("Pengelola Pengguna", "#IAM", <PieChartOutlined />, [
+                  getItem("Dashboard", Route.Dashboard, <img src="/images/dashboard-icon.svg" alt="" /> ),
+              getItem("User Management", "#IAM", <img src="/images/user-icon.svg" alt="" />, [
                   permissionKeys.includes(Permission.ShowUser.toString()) &&
-                      getItem("Pengguna", Route.User),
+                      getItem("User", Route.User),
                   permissionKeys.includes(Permission.ShowRole.toString()) &&
                       getItem("Role", Route.Role),
                   permissionKeys.includes(
@@ -147,6 +147,15 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         }
     };
 
+    const profileHandler = () => {
+        // TODO
+    }
+
+    const logoutHandler = () => {
+        const isOk = confirm("Are you sure to logout?");
+        if (isOk) Inertia.post(EndpointRoute.Logout);
+    }
+
     return (
         <Layout className="layout">
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
@@ -162,14 +171,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     <img
                         className="sider__logo"
                         alt="logo"
-                        src="/images/logo.png"
+                        src="/images/smi-logo.svg"
                         width="44px"
                         height="44px"
                     />
 
                     {!collapsed && (
                         <Text strong className="sider__company__title">
-                            PT. SMI TJSL
+                            SMI TJSL
                         </Text>
                     )}
                 </Space>
@@ -187,7 +196,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
             </Sider>
             <Layout
                 style={{
-                    background: "#FAFAFD",
+                    background: "#FFFFFF",
                     marginLeft: collapsed ? 80 : 270,
                     transition: "all 200ms",
                 }}
@@ -213,83 +222,106 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             style={{
                                 fontWeight: "600",
                                 fontSize: "24px",
-                                color: "#1890FF",
+                                color: "#25233A",
                             }}
                         >
                             {title}
                         </Text>
-
-                        <Breadcrumb separator="/">
-                            {breadcrumbs.map(({ label, href }, index) => (
-                                <Breadcrumb.Item key={index}>
-                                    <InertiaLink href={href}>
-                                        {label}
-                                    </InertiaLink>
-                                </Breadcrumb.Item>
-                            ))}
-                        </Breadcrumb>
                     </Space>
 
-                    <Dropdown
-                        trigger={["click"]}
-                        overlay={
-                            <Menu
-                                onClick={(info) => {
-                                    const isOk = confirm(
-                                        "Are you sure to logout?"
-                                    );
-                                    if (isOk)
-                                        Inertia.post(EndpointRoute.Logout);
-                                }}
-                                items={[
-                                    {
-                                        label: "Logout",
-                                        key: "logout",
-                                        danger: true,
-                                    },
-                                ]}
-                            />
-                        }
-                    >
-                        <Space
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
-                            }}
-                            size={0}
+                    <Space direction="horizontal" size={0} style={{
+                        height: '100%',
+                        padding: "0 1rem",
+                    }}>
+                        <Space direction="horizontal" size={0} style={{
+                            borderLeft: "1px solid #E7E8F2",
+                            height: "100%",
+                            padding: "0 1rem",
+                            cursor: "pointer",
+                        }} >
+                            <img src="/images/setting-icon.svg" alt="" />
+                        </Space>
+                        <Space direction="horizontal" size={0} style={{
+                            borderLeft: "1px solid #E7E8F2",
+                            height: "100%",
+                            padding: "0 1rem",
+                            cursor: "pointer",
+                        }} >
+                            <img src="/images/notification-icon.svg" alt="" />
+                        </Space>
+                        <Dropdown
+                            trigger={["click"]}
+                            overlay={
+                                <Menu
+                                    items={[
+                                        {
+                                            label: "Profile",
+                                            key: "profile",
+                                            onClick: profileHandler,
+                                        },
+                                        {
+                                            label: "Logout",
+                                            key: "logout",
+                                            danger: true,
+                                            onClick: logoutHandler,
+                                        },
+                                    ]}
+                                />
+                            }
                         >
-                            <Avatar size={50} icon={<UserOutlined />} />
                             <Space
-                                className="profile-navigation__identity"
-                                direction="vertical"
+                                style={{
+                                    borderLeft: "1px solid #E7E8F2",
+                                    height: "100%",
+                                    padding: "0 1rem",
+                                    cursor: "pointer",
+                                }}
                                 size={0}
                             >
-                                <Text>{userInfo?.name || "N/A"}</Text>
-                                <Text
-                                    type="secondary"
-                                    style={{
-                                        fontSize: "12px",
-                                        marginTop: "-4px",
-                                    }}
+                                <Avatar size={50} icon={<UserOutlined />} />
+                                <Space
+                                    className="profile-navigation__identity"
+                                    direction="vertical"
+                                    size={0}
                                 >
-                                    {userInfo?.role.name || "N/A"}
-                                </Text>
+                                    <Text>{userInfo?.name || "N/A"}</Text>
+                                    <Text
+                                        type="secondary"
+                                        style={{
+                                            fontSize: "12px",
+                                            marginTop: "-4px",
+                                        }}
+                                    >
+                                        {userInfo?.role.name || "N/A"}
+                                    </Text>
+                                </Space>
+                                <CaretDownOutlined
+                                    className="profile-navigation__icon"
+                                    style={{ color: "#A7A9C0" }}
+                                />
                             </Space>
-                            <CaretDownOutlined
-                                className="profile-navigation__icon"
-                                style={{ color: "#A7A9C0" }}
-                            />
-                        </Space>
-                    </Dropdown>
+                        </Dropdown>
+                    </Space>
                 </Header>
                 <Content
                     style={{
                         paddingBottom: "24px",
                         margin: "0 24px",
                     }}
-                >
+                >   
+                    <Breadcrumb separator="&#8226;" style={{ 
+                        marginTop: '2rem'
+                    }}>
+                        {breadcrumbs.map(({ label, href }, index) => (
+                            <Breadcrumb.Item key={index}>
+                                {href ? (
+                                    <InertiaLink href={href}>
+                                        {label}
+                                    </InertiaLink>
+                                ) : label}
+                            </Breadcrumb.Item>
+                        ))}
+                    </Breadcrumb>
                     <div>{children}</div>
                 </Content>
             </Layout>

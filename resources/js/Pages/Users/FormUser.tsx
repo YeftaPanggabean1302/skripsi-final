@@ -10,11 +10,12 @@ import { TFormUser, TDataUser } from "../../Modules/User";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Route, EndpointRoute } from "../../Enums/Route";
 import ControlledSelectInput from "../../Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledCheckboxInput from "../../Components/Form/ControlledInputs/ControlledCheckboxInput";
 import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
 import { useLoading } from "../../Modules/Common";
 import { TDataRole } from "../../Modules/Role";
 import { useServerError, setServerError } from "../../Utils/error";
-import { CheckboxChangeEvent } from "antd/lib/checkbox";
+import ContainerForm from "../../Components/Form/Components/Container";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
@@ -139,10 +140,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             });
     };
 
-    const onChangeRemberMe = (e: CheckboxChangeEvent) => {
-        setValue("isActive", e.target.checked);
-    };
-
     const createMoreHandler = () => {
         setCreateMore(true);
         onSubmit();
@@ -160,7 +157,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     },
                 ]}
             >
-                <Row className="detail-card" style={{ marginTop: 16 }}>
+                <ContainerForm title="Tambah User" >
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -168,6 +165,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         colon={false}
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
+                        layout="vertical"
                     >
                         <ControlledSelectInput
                             showSearch
@@ -216,27 +214,16 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             options={roleOptions}
                             disabled={isLoading}
                         />
-                        <Checkbox
-                            disabled={isLoading}
-                            onChange={onChangeRemberMe}
-                            name="isActive"
-                            style={{marginBottom: '1rem'}}
-                        >
-                                Is Active
-                        </Checkbox>
 
-                        <Row justify="end">
+                        <ControlledCheckboxInput
+                            name="isActive"
+                            label="Is Active"
+                            control={control}
+                            disabled={isLoading}
+                         />
+
+                        <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={!isValid || isLoading}
-                                >
-                                    {isUpdate ? 'Ubah' : 'Tambahkan'}
-                                </Button>
                                 {!isUpdate && <Button
                                     onClick={createMoreHandler}
                                     type="primary"
@@ -245,10 +232,20 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 >
                                     Tambahkan Data Lain
                                 </Button>}
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    disabled={!isValid || isLoading}
+                                >
+                                    {isUpdate ? 'Ubah' : 'Simpan'}
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
                             </Space>
                         </Row>
                     </Form>
-                </Row>
+                </ContainerForm>
             </Main>
         </>
     );

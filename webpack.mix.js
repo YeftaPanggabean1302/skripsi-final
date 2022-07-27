@@ -16,7 +16,11 @@ mix
             lessOptions: {
                 javascriptEnabled: true,
                 modifyVars: {
-                    "primary-color": "#1890FF",
+                    "primary-color": "#01048A",
+                    "secondary-color": "#F5F6FF",
+                    "tertiary-color": "#EEEFF7",
+                    "semi-black": "#25233A",
+                    "blue-light": "#1890FF",
                     "menu-item-active-bg": "#1890FF",
                     "menu-item-font-size": "@font-size-lg",
                     "menu-icon-size": "@heading-3-size",

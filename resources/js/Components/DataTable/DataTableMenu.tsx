@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/inertia-react";
-import { Button, Checkbox, Col, Input, Popover, Row, Typography } from "antd";
+import { Button, Checkbox, Col, Input, Popover, Row, Typography, Space } from "antd";
 import React from "react";
 import { FilterFilled, PlusOutlined } from "@ant-design/icons";
 import classNames from "classnames";
@@ -95,20 +95,28 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     </Col>
                 )}
 
-                <Col xl={{ offset: 10 }}>
-                    {sync && (
-                        <Button onClick={()=> syncHandler && syncHandler()} type="primary" style={{marginRight: '1rem'}}>
-                            Sync
-                        </Button>
-                    )}
-                    {createDataLink && (
-                        <Button type="primary">
-                            <Link href={createDataLink}>
-                                <PlusOutlined className="data-table-menu__add-button__icon" />
-                                Add New
-                            </Link>
-                        </Button>
-                    )}
+                <Col xl={{ offset: 9 }}>
+                    <Space direction="horizontal" >
+                        {sync && (
+                            <Button 
+                                onClick={()=> syncHandler && syncHandler()} 
+                                type="primary" 
+                                style={{
+                                    backgroundColor: '#1890FF',
+                                }}>
+                                <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
+                                Sync
+                            </Button>
+                        )}
+                        {createDataLink && (
+                            <Button type="primary">
+                                <Link href={createDataLink}>
+                                    <PlusOutlined className="data-table-menu__add-button__icon" />
+                                    Add New
+                                </Link>
+                            </Button>
+                        )}
+                    </Space>
                 </Col>
             </Row>
         </>
