@@ -10,7 +10,8 @@ class UserIndexApplication
 {
     const ALLOW_TO_SORT = ["name", "email"];
 
-    public function __construct(public User $user) {}
+    public function __construct(public User $user)
+    {}
 
     public function fetch(Request $request): Paginator
     {
@@ -20,7 +21,7 @@ class UserIndexApplication
         $queryData = $this->user
             ->when($request->search, function ($query, $search) {
                 $query-> whereRaw(
-                    "concat(name, ' ', email, ' ') like '%{$search}%'"
+                    "concat([name], ' ', [email], ' ') like '%{$search}%'"
                 );
             })
             ->when($request->role_id, function ($query, $role_id) {
