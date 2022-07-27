@@ -1,10 +1,11 @@
 import React, { forwardRef, Ref } from "react";
-import { Form, Input, InputProps, InputRef } from "antd";
+import { Form, Input, InputProps, InputRef, ColProps } from "antd";
 import { EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons';
 
 type TextInputProps = InputProps & {
     error: string;
     label: string;
+    labelCol?: ColProps
 };
 
 const TextInput: React.FC<TextInputProps> = forwardRef(
@@ -16,6 +17,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             label,
             name,
             value,
+            labelCol,
             onChange,
             onBlur,
             ...rest
@@ -25,6 +27,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
         <Form.Item
             label={label}
             name={name}
+            labelCol={labelCol}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
         >

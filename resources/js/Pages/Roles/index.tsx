@@ -5,46 +5,10 @@ import { Main } from "../../Layouts/Main";
 import { TDataRole } from "../../Modules/Role";
 import { useDidUpdateEffect } from "../../Utils/hooks";
 import { IPaginateResponse } from "../../Modules/Common";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import DataTable from "../../Components/DataTable/DataTable";
-import BulkAction from "../../Components/DataTable/BulkAction";
-import ActionButton from "../../Components/DataTable/ActionButton";
-
-const columns: TableColumnsType<TDataRole> = [
-    {
-        title: "Name",
-        dataIndex: "name",
-        key: "name",
-        sorter: true,
-    },
-    {
-        title: "Key",
-        dataIndex: "key",
-        key: "key",
-        sorter: true,
-    },
-    {
-        title: "Action",
-        key: "action",
-        render: (_, record) => {
-            const onDelete = () => {
-                Inertia.post(`${EndpointRoute.DeleteRole}/${record.id}`);
-            };
-            return (
-                <ActionButton
-                    detailLink={`${Route.Role}/${record.id}`}
-                    updateLink={`${Route.UpdateRole}/${record.id}`}
-                    onDelete={onDelete}
-                />
-            );
-        },
-    },
-];
+import { Route } from "../../Enums/Route";
+import DataGrid from "../../Components/DataGrid/DataGrid";
+import CardItemRole from "../../Modules/Role/Components/CardItemRole";
+import { TDataPermission } from "@Modules/Permission";
 
 type TPropsRole = {
     data: IPaginateResponse<TDataRole>;
@@ -55,8 +19,6 @@ type TPropsRole = {
 const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     const { data } = propsRole;
     const queryParams = new URLSearchParams(window.location.search);
-
-    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -70,6 +32,10 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         return setFilters({ ...filters, search: text, page: "1" });
     };
 
+    const sortingRoleHandler = (idRole: string) => {
+        return setFilters((prev) => ({...prev, sort: data.items.find((role) => role.id === parseInt(idRole)).key }));
+    }
+
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -79,40 +45,28 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         });
     }, [filters]);
 
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataRole>
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            search: queryParams.get("search"),
-            sort,
-            order,
-            page: pagination.current.toString() || "1",
-            per_page: pagination.pageSize.toString() || "10",
-        });
-    };
+    const deleteRoleHandler = (data: TDataRole) => {
+        // TODO 
+    }
 
-    const handleBulkDelete = () => {
-        // TODO handle bulk Delete
-        // ID of selected row can be obtained from selectedRowKeys
-    };
+    const editRoleHandler = (data: TDataRole) => {
+        // TODO
+    }
 
-    const bulkActionMenu = (
+    const otherPermissionHandler = (data: TDataPermission) => {
+        // TODO ketika klik lainnya di list permission didalam card role
+    }
+
+    const menu = (
         <Menu
-            items={[
-                {
-                    label: <span onClick={handleBulkDelete}>Delete</span>,
-                    key: "0",
-                },
-            ]}
+            onSelect={(info) => sortingRoleHandler(info.key)}
+            selectable
+            items={[...data.items].map((role) => ({
+                key: role.id,
+                label: role.name,
+            }))}
         />
-    );
+      );
 
     return (
         <Main
@@ -122,23 +76,26 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                 { label: "Roles", href: Route.Role },
             ]}
         >
-            <DataTable
-                columns={columns}
+            <DataGrid
                 data={data}
-                selectedRowKeys={selectedRowKeys}
-                onSelectedRowKeysChange={setSelectedRowKeys}
                 filters={{
                     handleSearch,
                 }}
                 actions={{
-                    bulkComponent: (
-                        <BulkAction bulkActionMenu={bulkActionMenu} />
-                    ),
                     isFilterActive: false,
-                    hideFilter: true,
+                    hideFilter: false,
                     createDataLink: Route.CreateRole,
+                    menu,
+                    createDataText: 'Tambah Role'
                 }}
-                handleTableChange={handleTableChange}
+                renderItem={(item: TDataRole) => (
+                    <CardItemRole 
+                        deleteHandler={deleteRoleHandler}
+                        editHandler={editRoleHandler}
+                        otherHandler={otherPermissionHandler}
+                        key={item.id} 
+                        data={item} />
+                )}
             />
         </Main>
     );

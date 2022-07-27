@@ -1,6 +1,6 @@
 import React from "react";
 import { Control, Controller, Path } from "react-hook-form";
-import { InputProps } from "antd";
+import { ColProps, InputProps } from "antd";
 import TextInput from "../Inputs/TextInput";
 
 type ControlledTextInputProps<T> = InputProps & {
@@ -9,6 +9,7 @@ type ControlledTextInputProps<T> = InputProps & {
     label: string;
     control: Control<T, any>;
     name: Path<T>;
+    labelCol?: ColProps;
 };
 
 const ControlledTextInput = <T,>({
@@ -17,6 +18,7 @@ const ControlledTextInput = <T,>({
     control,
     placeholder,
     name,
+    labelCol,
     ...rest
 }: ControlledTextInputProps<T>): JSX.Element => {
     return (
@@ -28,6 +30,7 @@ const ControlledTextInput = <T,>({
                     {...field}
                     {...rest}
                     label={label}
+                    labelCol={labelCol}
                     type={type}
                     placeholder={placeholder}
                     error={error?.message}
