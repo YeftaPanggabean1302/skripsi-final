@@ -11,8 +11,7 @@ class RoleIndexApplication
     const ALLOW_TO_SORT = ["name", "key"];
 
     public function __construct(public Role $role)
-    {
-    }
+    {}
 
     public function fetch(Request $request): Paginator
     {
@@ -21,7 +20,7 @@ class RoleIndexApplication
 
         $queryData = $this->role->with('permissions')->when($request->search, function ($query, $search) {
             $query->whereRaw(
-                "concat(name, ' ', `key`, ' ') like '%{$search}%'"
+                "concat([name], ' ', [key], ' ') like '%{$search}%'"
             );
         })->orderBy($sort, $order);
 
