@@ -160,7 +160,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             sorter: true,
             render: (_, record) => (
                 <Typography.Text style={{ color: 'gray' }}>
-                    {role_options.find((role) => role.value === record.role_id).label}
+                    {role_options.find((role) => role.value === parseInt(record.role_id.toString())).label}
                 </Typography.Text>
             ),
         },
