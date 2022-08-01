@@ -1,7 +1,6 @@
 <?php
 
 use App\Domain\IAM\Constants\PermissionConstant;
-use App\Domain\IAM\Models\Permission;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Main\MainController;
@@ -17,8 +16,6 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
-
-
 
 Route::get('/', [MainController::class, 'index'])->name('main');
 Route::get('/404', [MainController::class, 'notFoundError'])->name('error.404');
@@ -79,5 +76,16 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_ROLE_PERMISSION)->post('/create', 'RolePermissionController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_ROLE_PERMISSION)->post('/update', 'RolePermissionController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_ROLE_PERMISSION)->post('/delete/{id}', 'RolePermissionController@delete');
+    });
+
+    Route::group(['prefix' => '/locations', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_LOCATION)->get('/', 'LocationController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_LOCATION)->get('/create', 'LocationController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_LOCATION)->get('/{id}', 'LocationController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_LOCATION)->get('/update/{id}', 'LocationController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_LOCATION)->post('/create', 'LocationController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_LOCATION)->put('/update/{id}', 'LocationController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_LOCATION)->delete('/delete/{id}', 'LocationController@delete');
     });
 });
