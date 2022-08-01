@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Requests\MasterData;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class LocationCreateRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules()
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'province' => ['required', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100'],
+            'distinct' => ['required', 'string', 'max:100'],
+            'postal_code' => ['required', 'string', 'max:20'],
+        ];
+    }
+}

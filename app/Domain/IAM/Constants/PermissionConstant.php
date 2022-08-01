@@ -30,4 +30,9 @@ class PermissionConstant
     const BACKOFFICE_CREATE_ROLE_PERMISSION = 'backoffice-create-role-permission';
     const BACKOFFICE_DELETE_ROLE_PERMISSION = 'backoffice-delete-role-permission';
 
+    const BACKOFFICE_SHOW_LOCATION = 'backoffice-show-location';
+    const BACKOFFICE_DETAIL_LOCATION = 'backoffice-detail-location';
+    const BACKOFFICE_CREATE_LOCATION = 'backoffice-create-location';
+    const BACKOFFICE_UPDATE_LOCATION = 'backoffice-update-location';
+    const BACKOFFICE_DELETE_LOCATION = 'backoffice-delete-location';
 }

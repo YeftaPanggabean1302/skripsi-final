@@ -4,6 +4,13 @@ namespace App\Shareds;
 
 class ApplicationLayer
 {
+    /**
+     * Response success after actions
+     *
+     * @param string $path redirect to path
+     * @param string $message display message after redirect
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
     public static function responseSuccess(string $path, string $message)
     {
         return redirect($path)->with('success', [
@@ -12,6 +19,14 @@ class ApplicationLayer
         ]);
     }
 
+    /**
+     * Response error after actions
+     *
+     * @param string $path redirect to path
+     * @param integer $statusCode status error code
+     * @param string $message display message error
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
     public static function responseError(string $path, int $statusCode, string $message)
     {
         return redirect($path, 'error', [
