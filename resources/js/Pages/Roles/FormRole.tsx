@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space } from "antd";
+import { Button, Row, Form, Space, Typography, Col, Table, Checkbox } from "antd";
 import { Main } from "../../Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -8,13 +8,16 @@ import * as yup from "yup";
 import { TFormRole, TDataRole } from "../../Modules/Role";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
-import { Route, EndpointRoute } from "../../Enums/Route";
+import { Route } from "../../Enums/Route";
 import { useLoading } from "../../Modules/Common";
 import { setServerError, useServerError } from "../../Utils/error";
+import { ColumnsType } from "antd/lib/table";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
+import { ModulePermission, modulePermissions } from '../../Modules/Role';
 
 const schema: yup.SchemaOf<TFormRole> = yup.object().shape({
-    key: yup.string().required("Field Key wajib diisi"),
     name: yup.string().required("Field Nama wajib diisi"),
+    modulePermissions: yup.array()
 });
 
 type TPropsRole = {
@@ -22,6 +25,8 @@ type TPropsRole = {
     id: string;
     isUpdate: boolean;
 };
+
+
 
 const FormRole = (props: TPropsRole): JSX.Element => {
     const { data, id, isUpdate = false } = props;
@@ -32,35 +37,27 @@ const FormRole = (props: TPropsRole): JSX.Element => {
         control,
         formState: { isValid },
         setError,
+        setValue,
+        getValues,
     } = useForm<TFormRole>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
-            ...data,
+            name: "",
+            modulePermissions,
         },
     });
 
     const onSubmit = handleSubmit((data) => {
-        setIsLoading(true);
-        if (isUpdate) {
-            return Inertia.post(
-                `${EndpointRoute.UpdateRole}/${id}`,
-                {
-                    key: data.key,
-                    name: data.name,
-                },
-                {
-                    onFinish: (data) => {
-                        setIsLoading(false);
-                    },
-                }
-            );
+        const transformData = {
+            name: data.name,
+            modulePermissions: data.modulePermissions.map((module) => ({
+                module: module.module,
+                permissions: module.permissions.filter((permission) => permission.isChecked).map((permission) => permission.key)
+            })).filter((module) => module.permissions.length !== 0)
         }
-        return Inertia.post(EndpointRoute.CreateRole, data, {
-            onFinish: (data) => {
-                setIsLoading(false);
-            },
-        });
+        console.log(transformData);
+        // TODO 
     });
 
     // Handle Server Validation Errors
@@ -68,9 +65,58 @@ const FormRole = (props: TPropsRole): JSX.Element => {
         setServerError(error, setError);
     });
 
-    const handleCancel = () => {
+    const cancelHandler = () => {
         Inertia.replace(Route.Role);
+    }
+
+    const permissionClickHandler = (e: CheckboxChangeEvent, module: ModulePermission) => {
+        const permissionKey = e.target.name;
+        const isChecked = e.target.checked;
+        const newValue = getValues().modulePermissions.map((mdl) => {
+            if(mdl.key !== module.key) return mdl;
+            return ({
+                ...mdl,
+                permissions: mdl.permissions.map((prmsn) => {
+                    if(prmsn.key !== permissionKey) return prmsn;
+                    return ({
+                        ...prmsn,
+                        isChecked,
+                    })
+                })
+            })
+        });
+        setValue("modulePermissions", newValue);
     };
+
+    const columns: ColumnsType<ModulePermission> = [
+        {
+          title: 'Modul',
+          dataIndex: 'module',
+          key: 'module',
+          render: (_,record) => (
+            <Typography.Text style={{ whiteSpace: 'nowrap' }}>
+                {record.module}
+            </Typography.Text>
+          ),
+        },
+        {
+          title: 'Jenis Permissions',
+          key: 'permissions',
+          dataIndex: 'permissions',
+          render: (_, record) => (
+            <Row style={{width: '100%'}} align="middle" justify="start">
+                {record.permissions.map((permission) => (
+                    <Checkbox
+                        key={permission.key}
+                        name={permission.key}
+                        onChange={(e) => permissionClickHandler(e, record)}>
+                        {permission.name}
+                    </Checkbox>
+                ))}
+            </Row>
+          ),
+        },
+      ];
 
     return (
         <Main
@@ -83,44 +129,45 @@ const FormRole = (props: TPropsRole): JSX.Element => {
                 },
             ]}
         >
-            <Row className="detail-card" style={{ marginTop: 16 }}>
-                <Form
-                    labelCol={{ span: 3 }}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                >
-                    <ControlledTextInput
-                        control={control}
-                        name="name"
-                        label="Name"
-                        placeholder="Masukkan Nama"
-                    />
+            <Typography.Title level={2} style={{ color: '#01058A', whiteSpace: 'nowrap' }}>
+                Tambah Role
+            </Typography.Title>
+            <Form
+                labelCol={{ span: 3 }}
+                labelAlign="left"
+                colon={false}
+                style={{ width: "100%",marginTop: '2rem' }}
+                onFinish={onSubmit}
+            >
+                <Row justify="start">
+                    <Col xl={10}>
+                        <ControlledTextInput
+                            control={control}
+                            name="name"
+                            label="Nama Role"
+                            labelCol={{ xl: 24 }}
+                            placeholder=""
+                        />
+                    </Col>
+                </Row>
 
-                    <ControlledTextInput
-                        control={control}
-                        name="key"
-                        label="Key"
-                        placeholder="Masukkan Key"
-                    />
-
-                    <Row justify="end">
-                        <Space>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Cancel
-                            </Button>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                disabled={!isValid || isLoading}
-                            >
-                                Save
-                            </Button>
-                        </Space>
-                    </Row>
-                </Form>
-            </Row>
+                <Typography.Text style={{color: '#000000',fontWeight: 'bold'}}>
+                    Role Permissions
+                </Typography.Text>
+                <Row style={{width: '100%', marginTop: '1rem'}}>
+                    <Table loading={isLoading} bordered columns={columns} dataSource={getValues().modulePermissions} style={{width: '100%'}} pagination={false} />
+                </Row>
+                <Row align="middle" style={{ marginTop: '2rem' }}>
+                    <Space direction="horizontal">
+                        <Button type="ghost" onClick={cancelHandler}>
+                            Batal
+                        </Button>
+                        <Button loading={isLoading} disabled={!isValid} type="primary" htmlType="submit">
+                            Simpan
+                        </Button>
+                    </Space>
+                </Row>
+            </Form>
         </Main>
     );
 };
