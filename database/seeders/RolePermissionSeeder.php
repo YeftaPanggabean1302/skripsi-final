@@ -16,7 +16,7 @@ class RolePermissionSeeder extends Seeder
      */
     public function run()
     {
-        $role = Role::where('key', 'admin')->first();
+        $role = Role::firstOrCreate(['key' => 'admin']);
         Permission::get()->each(function ($permission) use ($role) {
             RolePermission::updateOrCreate([
                 'role_id' => $role->id,

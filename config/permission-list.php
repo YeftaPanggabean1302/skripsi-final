@@ -35,5 +35,12 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_ROLE_PERMISSION,
         PermissionConstant::BACKOFFICE_DELETE_ROLE_PERMISSION,
     ],
+    'masterDataLocations' => [
+        PermissionConstant::BACKOFFICE_SHOW_LOCATION,
+        PermissionConstant::BACKOFFICE_DETAIL_LOCATION,
+        PermissionConstant::BACKOFFICE_CREATE_LOCATION,
+        PermissionConstant::BACKOFFICE_UPDATE_LOCATION,
+        PermissionConstant::BACKOFFICE_DELETE_LOCATION,
+    ],
 
 ];
