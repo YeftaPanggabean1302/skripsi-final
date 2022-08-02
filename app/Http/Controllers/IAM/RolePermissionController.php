@@ -4,9 +4,9 @@ namespace App\Http\Controllers\IAM;
 
 use App\Domain\IAM\Applications\RolePermissionCrudApplication;
 use App\Domain\IAM\Applications\RolePermissionIndexApplication;
+use App\Domain\IAM\Services\PermissionService;
+use App\Domain\IAM\Services\RoleService;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\IAM\Role\RoleCreateRequest;
-use App\Http\Requests\IAM\Role\RoleUpdateRequest;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -16,7 +16,9 @@ class RolePermissionController extends Controller
 {
     public function __construct(
         public RolePermissionIndexApplication $rolePermissionIndexApplication,
-        public RolePermissionCrudApplication $rolePermissionCrudApplication
+        public RolePermissionCrudApplication $rolePermissionCrudApplication,
+        public PermissionService $permissionService,
+        public RoleService $roleService,
     )
     {
     }
@@ -34,7 +36,7 @@ class RolePermissionController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('Roles', $props);
+        return Inertia::render('RolePermission/Index', $props);
     }
 
     /**
@@ -44,8 +46,11 @@ class RolePermissionController extends Controller
      */
     public function create(): Response
     {
-        // TODO: permissions
-        return Inertia::render('RolePermission/FormRolePermission');
+        $permissions = $this->permissionService->findAll();
+
+        return Inertia::render('RolePermission/FormRolePermission', [
+            'permissions' => $permissions
+        ]);
     }
 
     /**
@@ -54,14 +59,14 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return Response
      */
-    // public function show(int $id): Response
-    // {
-    //     $role = $this->roleCrudApplication->find($id);
+    public function show(int $id): Response
+    {
+        $role = $this->roleService->findById($id);
 
-    //     return Inertia::render('Roles/Detail', [
-    //         'data' => $role
-    //     ]);
-    // }
+        return Inertia::render('RolePermission/Detail', [
+            'data' => $role
+        ]);
+    }
 
     /**
      * Menampilkan halaman ubah data
@@ -69,43 +74,43 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return Response
      */
-    // public function edit(int $id): Response
-    // {
-    //     $role = $this->roleCrudApplication->find($id);
+    public function edit(int $id): Response
+    {
+        $role = $this->roleService->findById($id);
 
-    //     return Inertia::render('Roles/FormRole', [
-    //         'id' => $id,
-    //         'isUpdate' => true,
-    //         'data' => $role
-    //     ]);
-    // }
+        return Inertia::render('RolePermission/FormRolePermission', [
+            'id' => $id,
+            'isUpdate' => true,
+            'data' => $role
+        ]);
+    }
 
     /**
      * Aksi simpan data baru
      *
-     * @param RoleCreateRequest $request
+     * @param Request $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    // public function store(RoleCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-    // {
-    //     $this->roleCrudApplication->create($request);
+    public function store(Request $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->rolePermissionCrudApplication->create($request);
 
-    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan data role baru');
-    // }
+        return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan data role baru');
+    }
 
     /**
      * Aksi simpan perubahan data
      *
      * @param int $id
-     * @param RoleUpdateRequest $request
+     * @param Request $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    // public function update(int $id, RoleUpdateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-    // {
-    //     $this->roleCrudApplication->update($id, $request);
+    public function update(int $id, Request $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->rolePermissionCrudApplication->update($id, $request);
 
-    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan perubahan data role');
-    // }
+        return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan perubahan data role');
+    }
 
     /**
      * Aksi menghapus data
@@ -113,10 +118,10 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    // public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-    // {
-    //     $this->roleCrudApplication->delete($id);
+    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->rolePermissionCrudApplication->delete($id);
 
-    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menghapus data role');
-    // }
+        return ApplicationLayer::responseSuccess('/roles', 'Berhasil menghapus data role');
+    }
 }
