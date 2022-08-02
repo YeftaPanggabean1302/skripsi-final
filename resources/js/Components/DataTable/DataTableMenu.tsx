@@ -3,6 +3,7 @@ import { Button, Checkbox, Col, Input, Popover, Row, Typography, Space } from "a
 import React from "react";
 import { FilterFilled, PlusOutlined } from "@ant-design/icons";
 import classNames from "classnames";
+import Select, { DefaultOptionType } from "antd/lib/select";
 
 export interface DataTableMenuProps {
     handleSearch: (text: string) => void;
@@ -11,9 +12,11 @@ export interface DataTableMenuProps {
     syncHandler?: () => void;
     totalSelectedItems: number;
     bulkComponent?: React.ReactNode;
-    content?: React.ReactNode;
     hideFilter?: boolean;
-    isFilterActive: boolean;
+    filterText?: string;
+    onChangeFilter?: (value: string) => void;
+    optionsFilter?: DefaultOptionType[];
+    createDataText?: string;
 }
 
 const DataTableMenu: React.FC<DataTableMenuProps> = ({
@@ -24,76 +27,55 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     syncHandler,
     totalSelectedItems,
     bulkComponent,
-    content,
-    isFilterActive,
+    filterText,
+    onChangeFilter,
+    optionsFilter,
+    createDataText,
 }) => {
     const hasSelected = totalSelectedItems > 0;
-
-    const [visible, setVisible] = React.useState(false);
-
-    const handleVisibleChange = (newVisible: boolean) => {
-        setVisible(newVisible);
-    };
 
     const showFilter = !hideFilter && !hasSelected;
 
     return (
         <>
             <Row
-                justify={createDataLink ? "end" : "start"}
+                justify="space-between"
                 align="middle"
                 className={classNames("data-table-menu__top-container", {
                     "data-table-menu__no-filter": !showFilter,
                 })}
-                gutter={[8, 8]}
             >
-                {hasSelected && (
-                    <Col>
-                        <Checkbox checked />
-                        <Typography.Paragraph className="data-table-menu__selected-title">
-                            {`${totalSelectedItems} Item Selected`}
-                        </Typography.Paragraph>
-                        {bulkComponent}
-                    </Col>
-                )}
+                <Row >
+                    <Space>
+                        {hasSelected && (
+                            <Col>
+                                <Checkbox checked />
+                                <Typography.Paragraph className="data-table-menu__selected-title">
+                                    {`${totalSelectedItems} Item Selected`}
+                                </Typography.Paragraph>
+                                {bulkComponent}
+                            </Col>
+                        )}
 
-                {showFilter && (
-                    <Col span={1}>
-                        <Popover
-                            style={{ marginRight: 10 }}
-                            placement="bottomLeft"
-                            content={content}
-                            title="Filter By"
-                            trigger="click"
-                            visible={visible}
-                            onVisibleChange={handleVisibleChange}
-                            arrowPointAtCenter
-                        >
-                            <FilterFilled
-                                className={classNames(
-                                    "data-table-menu__top-container__filter",
-                                    {
-                                        filter__active: isFilterActive,
-                                    }
-                                )}
+                        {!hasSelected && (
+                            <Input.Search
+                                onChange={(e) => handleSearch(e.target.value)}
+                                placeholder="Input Search Text"
+                                style={{width: '15rem'}}
                             />
-                        </Popover>
-                    </Col>
-                )}
+                        )}
 
-                {!hasSelected && (
-                    <Col
-                        xs={{ span: showFilter ? 23 : 24 }}
-                        xl={{ span: 8 }}
-                        style={{ paddingLeft: showFilter ? "22px" : 0 }}
-                    >
-                        <Input.Search
-                            onChange={(e) => handleSearch(e.target.value)}
-                            placeholder="Input Search Text"
-                            size="large"
-                        />
-                    </Col>
-                )}
+                        {showFilter && (
+                            <Select
+                                placeholder={filterText}
+                                onChange={onChangeFilter}
+                                style={{minWidth: '10rem'}}
+                                allowClear={true}
+                                options={optionsFilter} />
+                        )}
+                    </Space>
+                </Row>
+
 
                 <Col xl={{ offset: 9 }}>
                     <Space direction="horizontal" >
@@ -112,7 +94,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             <Button type="primary">
                                 <Link href={createDataLink}>
                                     <PlusOutlined className="data-table-menu__add-button__icon" />
-                                    Add New
+                                    {createDataText || 'Add New'}
                                 </Link>
                             </Button>
                         )}

@@ -34,7 +34,7 @@ class RolePermissionController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('Roles', $props);
+        return Inertia::render('RolePermission', $props);
     }
 
     /**
