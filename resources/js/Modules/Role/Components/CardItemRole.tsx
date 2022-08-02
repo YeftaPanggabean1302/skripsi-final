@@ -8,22 +8,27 @@ type Props = {
     data: TDataRole,
     deleteHandler: (data: TDataRole) => void,
     editHandler: (data: TDataRole) => void,
-    otherHandler: (data: TDataPermission) => void,
+    detailHandler: (data: TDataRole) => void,
 }
 
-const CardItemRole = ({ data, deleteHandler, editHandler, otherHandler }: Props) => {
+const CardItemRole = ({ data, deleteHandler, editHandler, detailHandler }: Props) => {
 
     const menu = (
         <Menu
             items={[
                 {
-                    label: 'Edit',
+                    label: 'Detail',
                     key: '0',
+                    onClick: () => detailHandler(data),
+                },
+                {
+                    label: 'Edit',
+                    key: '1',
                     onClick: () => editHandler(data),
                 },
                 {
                     label: 'Delete',
-                    key: '1',
+                    key: '2',
                     onClick: () => deleteHandler(data),
                     danger: true,
                 },
@@ -49,12 +54,7 @@ const CardItemRole = ({ data, deleteHandler, editHandler, otherHandler }: Props)
                     if(index > 8) return;
                     return index <= 7 ? 
                         <li key={permission.id}>{permission.name}</li> : 
-                        <li key={permission.id}>
-                            dan
-                            <Typography.Link underline onClick={() => otherHandler(permission)} >
-                                {` ${data?.permissions?.length - index} lainnya`}
-                            </Typography.Link>
-                        </li>
+                        <li key={permission.id}>...</li>
                 })}
             </ul>
             {data?.permissions?.length === 0 && (

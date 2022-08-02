@@ -32,10 +32,6 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         return setFilters({ ...filters, search: text, page: "1" });
     };
 
-    const sortingRoleHandler = (idRole: string) => {
-        return setFilters((prev) => ({...prev, sort: data.items.find((role) => role.id === parseInt(idRole)).key }));
-    }
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -45,6 +41,10 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         });
     }, [filters]);
 
+    const detailHandler = (data: TDataRole) => {
+        // TODO
+    }
+
     const deleteRoleHandler = (data: TDataRole) => {
         // TODO
     }
@@ -52,21 +52,6 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     const editRoleHandler = (data: TDataRole) => {
         // TODO
     }
-
-    const otherPermissionHandler = (data: TDataPermission) => {
-        // TODO ketika klik lainnya di list permission didalam card role
-    }
-
-    const menu = (
-        <Menu
-            onSelect={(info) => sortingRoleHandler(info.key)}
-            selectable
-            items={[...data.items].map((role) => ({
-                key: role.id,
-                label: role.name,
-            }))}
-        />
-      );
 
     return (
         <Main
@@ -82,17 +67,15 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    isFilterActive: false,
-                    hideFilter: false,
+                    hideFilter: true,
                     createDataLink: Route.CreateRolePermission,
-                    menu,
-                    createDataText: 'Tambah Peran & Akses'
+                    createDataText: 'Tambah Peran & Akses',
                 }}
                 renderItem={(item: TDataRole) => (
                     <CardItemRole
+                        detailHandler={detailHandler}
                         deleteHandler={deleteRoleHandler}
                         editHandler={editRoleHandler}
-                        otherHandler={otherPermissionHandler}
                         key={item.id}
                         data={item} />
                 )}
