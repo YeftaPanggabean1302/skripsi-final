@@ -2,35 +2,37 @@
 
 namespace App\Domain\IAM\Applications;
 
-use App\Domain\IAM\Models\RolePermission;
+use App\Domain\IAM\Models\Role;
 use App\Shareds\Paginator;
 use Illuminate\Http\Request;
 
 class RolePermissionIndexApplication
 {
-    const ALLOW_TO_SORT = ["id"];
+    const ALLOW_TO_SORT_AND_SEARCH = [
+        'name',
+        'key',
+    ];
 
-    public function __construct(public RolePermission $rolePermission) {}
+    public function __construct(public Role $role)
+    {
+    }
 
+    /**
+     * Menampilkan data semua lokasi berdasarkan request sort dan search
+     *
+     * @param Request $request
+     * @return Paginator
+     */
     public function fetch(Request $request): Paginator
     {
-        $order = getValueOrDefault($request->order, ["desc", "asc"], "desc");
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT, "id");
+        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
-        $queryData = $this->rolePermission
-            ->with(['role', 'permission'])
-            ->when($request->search, function ($query, $search) {
-                $query->whereHas('permission', function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%");
-                    return $query;
-                })
-                ->whereHas('role', function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%");
-                    return $query;
-                });
-            })
-            ->orderBy($sort, $order);
+        $queryData = $this->role->with('permissions')->when($request->search, function ($query, $search) {
+            $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "]. ' ')";
+            return $query->whereRaw("${$concat} like '%{$search}%'");
+        })->orderBy($sort, $order);
 
-            return Paginator::paginate($queryData, $request->page, $request->per_page);
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 }

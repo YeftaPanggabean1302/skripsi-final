@@ -3,6 +3,7 @@
 namespace App\Domain\IAM\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RolePermission extends Model
 {
@@ -12,17 +13,33 @@ class RolePermission extends Model
      * @var array
      */
     protected $fillable = [
-        'role_id', 'permission_id'
+        'role_id',
+        'permission_id'
     ];
 
+    /**
+     * Indicates if the model should be timestamped.
+     *
+     * @var boolean
+     */
     public $timestamps = false;
 
-    public function role()
+    /**
+     * Relation role_id belongs to roles
+     *
+     * @return BelongsTo
+     */
+    public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
     }
 
-    public function permission()
+    /**
+     * Relation permission_id belong to permissions
+     *
+     * @return BelongsTo
+     */
+    public function permission(): BelongsTo
     {
         return $this->belongsTo(Permission::class);
     }

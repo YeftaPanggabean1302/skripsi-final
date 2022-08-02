@@ -1,221 +1,200 @@
-import React, { useState } from "react";
-import { Button, Typography, Row, Form, Space, Checkbox, Col } from "antd";
+import React from "react";
+import { Button, Row, Form, Space, Typography, Col, Table, Checkbox } from "antd";
 import { Main } from "../../Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 import * as yup from "yup";
-import { TFormRolePermission, TDataRole } from "../../Modules/Role";
+import { TFormRole, TDataRole } from "../../Modules/Role";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
-import { Route, EndpointRoute } from "../../Enums/Route";
-import {
-    camelToSanake,
-    deleteArrayByValues,
-    getInstersec,
-} from "../../Utils/utils";
+import { Route } from "../../Enums/Route";
 import { useLoading } from "../../Modules/Common";
-import { TDataPermissionGroup } from "../../Modules/Permission";
-import ControlledSelectInput from "../../Components/Form/ControlledInputs/ControlledSelectInput";
-import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
-import { useServerError, setServerError } from "../..//Utils/error";
+import { setServerError, useServerError } from "../../Utils/error";
+import { ColumnsType } from "antd/lib/table";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
+import { ModulePermission, modulePermissions } from '../../Modules/Role';
 
-const { Title } = Typography;
-
-const schema: yup.SchemaOf<TFormRolePermission> = yup.object().shape({
-    name: yup.string().optional(),
-    roleId: yup.number().required("Field Key wajib diisi"),
-    permissionKeys: yup.array().required("Field Key wajib diisi"),
+const schema: yup.SchemaOf<TFormRole> = yup.object().shape({
+    name: yup.string().required("Field Nama wajib diisi"),
+    modulePermissions: yup.array()
 });
 
 type TPropsRole = {
     data: TDataRole;
-    permissionGroup: TDataPermissionGroup;
     id: string;
     isUpdate: boolean;
-    roles: TDataRole[];
 };
 
+
+
 const FormRolePermission = (props: TPropsRole): JSX.Element => {
-    const { data, roles, permissionGroup, id, isUpdate = false } = props;
+    const { data, id, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
-    const [permissionKeys, setPermissionKeys] = useState(
-        data?.permissions.map((permission) => permission.key) || []
-    );
 
     const {
         handleSubmit,
         control,
         formState: { isValid },
         setError,
-    } = useForm<TFormRolePermission>({
+        setValue,
+        getValues,
+    } = useForm<TFormRole>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
-            ...data,
-            roleId: data?.id || null,
-            permissionKeys,
+            name: "",
+            modulePermissions,
         },
     });
 
     const onSubmit = handleSubmit((data) => {
-        setIsLoading(true);
-        if (isUpdate) {
-            return Inertia.post(
-                `${EndpointRoute.UpdateRolePermission}`,
-                {
-                    roleId: data.roleId,
-                    permissionKeys,
-                },
-                {
-                    onFinish: (data) => {
-                        setIsLoading(false);
-                    },
-                }
-            );
-        }
-        return Inertia.post(
-            EndpointRoute.CreateRolePermission,
-            {
-                roleId: data.roleId,
-                permissionKeys,
-            },
-            {
-                onFinish: (data) => {
-                    setIsLoading(false);
-                },
-            }
-        );
+        const transformData = {
+            name: data.name,
+            modulePermissions: data.modulePermissions
+                .map((module) => ({
+                    module: module.module,
+                    permissions: module.permissions
+                        .filter((permission) => permission.isChecked)
+                        .map((permission) => permission.key),
+                }))
+                .filter((module) => module.permissions.length !== 0),
+        };
+        console.log(transformData);
+        // TODO
     });
-
-    const roleOptions = React.useMemo<SelectOption[]>(() => {
-        return roles.map((role) => {
-            return {
-                value: role.id,
-                label: role.name,
-            };
-        });
-    }, []);
 
     // Handle Server Validation Errors
     useServerError((error) => {
         setServerError(error, setError);
     });
 
-    const handleCancel = () => {
+    const cancelHandler = () => {
         Inertia.replace(Route.RolePermission);
     };
 
+    const permissionClickHandler = (
+        e: CheckboxChangeEvent,
+        module: ModulePermission
+    ) => {
+        const permissionKey = e.target.name;
+        const isChecked = e.target.checked;
+        const newValue = getValues().modulePermissions.map((mdl) => {
+            if (mdl.key !== module.key) return mdl;
+            return {
+                ...mdl,
+                permissions: mdl.permissions.map((prmsn) => {
+                    if (prmsn.key !== permissionKey) return prmsn;
+                    return {
+                        ...prmsn,
+                        isChecked,
+                    };
+                }),
+            };
+        });
+        setValue("modulePermissions", newValue);
+    };
+
+    const columns: ColumnsType<ModulePermission> = [
+        {
+            title: "Modul",
+            dataIndex: "module",
+            key: "module",
+            render: (_, record) => (
+                <Typography.Text style={{ whiteSpace: "nowrap" }}>
+                    {record.module}
+                </Typography.Text>
+            ),
+        },
+        {
+            title: "Akses",
+            key: "permissions",
+            dataIndex: "permissions",
+            render: (_, record) => (
+                <Row style={{ width: "100%" }} align="middle" justify="start">
+                    {record.permissions.map((permission) => (
+                        <Checkbox
+                            key={permission.key}
+                            name={permission.key}
+                            onChange={(e) => permissionClickHandler(e, record)}
+                        >
+                            {permission.name}
+                        </Checkbox>
+                    ))}
+                </Row>
+            ),
+        },
+    ];
+
     return (
         <Main
-            title={`${isUpdate ? "Update" : "Create"}`}
+            title={`${isUpdate ? "Edit Peran & Akses" : "Peran & Akses Baru"}`}
             breadcrumbs={[
-                { label: "Roles", href: `${Route.Role}` },
+                { label: "Peran & Akses", href: `${Route.RolePermission}` },
                 {
-                    label: isUpdate ? "Update" : "Create",
+                    label: isUpdate
+                        ? "Edit Peran & Akses"
+                        : "Peran & Akses Baru",
                     href: `${Route.CreateRolePermission}`,
                 },
             ]}
         >
-            <Row className="detail-card" style={{ marginTop: 16 }}>
-                <Form
-                    labelCol={{ span: 3 }}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                >
-                    {isUpdate && (
+            <Typography.Title
+                level={2}
+                style={{ color: "#01058A", whiteSpace: "nowrap" }}
+            >
+                Tambah Data Peran & Akses
+            </Typography.Title>
+            <Form
+                labelCol={{ span: 3 }}
+                labelAlign="left"
+                colon={false}
+                style={{ width: "100%", marginTop: "2rem" }}
+                onFinish={onSubmit}
+            >
+                <Row justify="start">
+                    <Col xl={10}>
                         <ControlledTextInput
                             control={control}
-                            disabled={true}
                             name="name"
-                            label="name"
-                            placeholder="Masukkan Nama"
+                            label="Nama Peran"
+                            labelCol={{ xl: 24, sm: 24 }}
+                            placeholder=""
                         />
-                    )}
+                    </Col>
+                </Row>
 
-                    {!isUpdate && (
-                        <ControlledSelectInput
-                            name="roleId"
-                            label="Role"
-                            control={control}
-                            placeholder="Pilih Role"
-                            options={roleOptions}
-                        />
-                    )}
-
-                    {Object.keys(permissionGroup).map((key) => {
-                        return (
-                            <>
-                                <Row>
-                                    {camelToSanake(key)
-                                        .replace("_", " ")
-                                        .toUpperCase()}
-                                </Row>
-                                <Row>
-                                    <Checkbox.Group
-                                        className="permission__group"
-                                        defaultValue={getInstersec(
-                                            permissionGroup[key],
-                                            permissionKeys
-                                        )}
-                                        onChange={(values: string[]) => {
-                                            const initialValue = getInstersec(
-                                                permissionGroup[key],
-                                                permissionKeys
-                                            );
-                                            const permissionProcess =
-                                                deleteArrayByValues(
-                                                    permissionKeys,
-                                                    initialValue
-                                                );
-                                            const mergeWithChoosen = [];
-                                            mergeWithChoosen.push(
-                                                ...permissionProcess,
-                                                ...values
-                                            );
-                                            setPermissionKeys(mergeWithChoosen);
-                                        }}
-                                    >
-                                        <Row>
-                                            {permissionGroup[key].map(
-                                                (permissionSet) => (
-                                                    <Col span={6}>
-                                                        <Checkbox
-                                                            value={
-                                                                permissionSet
-                                                            }
-                                                        >
-                                                            {permissionSet}
-                                                        </Checkbox>
-                                                    </Col>
-                                                )
-                                            )}
-                                        </Row>
-                                    </Checkbox.Group>
-                                </Row>
-                                <br />
-                            </>
-                        );
-                    })}
-
-                    <Row justify="end">
-                        <Space>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Cancel
-                            </Button>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                disabled={!isValid || isLoading}
-                            >
-                                Save
-                            </Button>
-                        </Space>
-                    </Row>
-                </Form>
-            </Row>
+                <Typography.Text
+                    style={{ color: "#000000", fontWeight: "bold" }}
+                >
+                    Semua Akses
+                </Typography.Text>
+                <Row style={{ width: "100%", marginTop: "1rem" }}>
+                    <Table
+                        loading={isLoading}
+                        bordered
+                        columns={columns}
+                        dataSource={getValues().modulePermissions}
+                        style={{ width: "100%" }}
+                        pagination={false}
+                    />
+                </Row>
+                <Row align="middle" style={{ marginTop: "2rem" }}>
+                    <Space direction="horizontal">
+                        <Button type="ghost" onClick={cancelHandler}>
+                            Batal
+                        </Button>
+                        <Button
+                            loading={isLoading}
+                            disabled={!isValid}
+                            type="primary"
+                            htmlType="submit"
+                        >
+                            Simpan
+                        </Button>
+                    </Space>
+                </Row>
+            </Form>
         </Main>
     );
 };

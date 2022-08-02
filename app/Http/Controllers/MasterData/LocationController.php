@@ -29,7 +29,7 @@ class LocationController extends Controller
      * @param Request $request
      * @return Response
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $data = $this->locationIndexApplication->fetch($request);
         $props = [
@@ -44,7 +44,7 @@ class LocationController extends Controller
      *
      * @return Response
      */
-    public function create()
+    public function create(): Response
     {
         return Inertia::render('MasterData/Locations/Create');
     }
@@ -55,7 +55,7 @@ class LocationController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id)
+    public function edit(int $id): Response
     {
         $location = $this->locationCrudApplication->find($id);
 
@@ -70,7 +70,7 @@ class LocationController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id)
+    public function show(int $id): Response
     {
         $location = $this->locationCrudApplication->find($id);
 
@@ -85,7 +85,7 @@ class LocationController extends Controller
      * @param LocationCreateRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function store(LocationCreateRequest $request)
+    public function store(LocationCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->locationCrudApplication->create($request);
 
@@ -99,7 +99,7 @@ class LocationController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(LocationUpdateRequest $request, int $id)
+    public function update(LocationUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->locationCrudApplication->update($id, $request);
 
@@ -112,7 +112,7 @@ class LocationController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function delete(int $id)
+    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->locationCrudApplication->delete($id);
 

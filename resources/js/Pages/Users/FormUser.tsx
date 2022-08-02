@@ -61,7 +61,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         if (isUpdate) {
-            return Inertia.post(
+            return Inertia.put(
                 `${EndpointRoute.UpdateUser}/${id}`,
                 data,
                 {
@@ -73,7 +73,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             );
         }
 
-        return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=true' : ''}` , data, {
+        return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}` , data, {
             onFinish: () => {
                 setIsLoading(false);
                 setCreateMore(false);
@@ -92,7 +92,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setValue("roleId", 0);
         form.setFieldsValue(getValues());
         setServerError(error, setError);
     });
@@ -101,6 +100,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         Inertia.replace(Route.User);
     };
 
+    // khusus create
     const onLdapChange = (value: string) => {
         if (value.length < 3) {
             return;
@@ -124,6 +124,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             });
     };
 
+    // khusus create
     const onLdapSearch = (value: string) => {
         if (value.length < 3) {
             return;
@@ -150,14 +151,14 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             <Main
                 title={`${isUpdate ? "Perbarui" : "Tambah"} Pengguna`}
                 breadcrumbs={[
-                    { label: "Users", href: `${Route.User}` },
+                    { label: "Data Pengguna", href: `${Route.User}` },
                     {
                         label: isUpdate ? "Perbarui" : "Tambah",
                         href: `${Route.CreateUser}`,
                     },
                 ]}
             >
-                <ContainerForm title="Tambah User" >
+                <ContainerForm title={(isUpdate ? `Edit` : `Tambah`) + ` Pengguna`} >
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -167,17 +168,28 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <ControlledSelectInput
-                            showSearch
-                            name="username"
-                            label="Username"
-                            placeholder="Masukkan Username"
-                            optionFilterProp="children"
-                            onChange={onLdapChange}
-                            onSearch={onLdapSearch}
-                            control={control}
-                            options={usernameOptions}
-                        />
+                        {isUpdate ? (
+                            <ControlledTextInput
+                                readOnly
+                                control={control}
+                                name="username"
+                                label="Username"
+                                placeholder=""
+                                disabled={isLoading}
+                            />
+                        ) : (
+                            <ControlledSelectInput
+                                showSearch
+                                name="username"
+                                label="Username"
+                                placeholder="Masukkan Username"
+                                optionFilterProp="children"
+                                onChange={onLdapChange}
+                                onSearch={onLdapSearch}
+                                control={control}
+                                options={usernameOptions}
+                            />
+                        )}
 
                         <ControlledTextInput
                             readOnly
@@ -213,6 +225,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             placeholder="Pilih Role"
                             options={roleOptions}
                             disabled={isLoading}
+                            {...(isUpdate ? {
+                                value: data.role.id,
+                                defaultValue: data.role.id
+                            } : {})}
                         />
 
                         <ControlledCheckboxInput

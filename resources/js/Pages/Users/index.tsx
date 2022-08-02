@@ -15,7 +15,6 @@ import { Link } from "@inertiajs/inertia-react";
 import DataTable from "../../Components/DataTable/DataTable";
 import ActionButton from "../../Components/DataTable/ActionButton";
 import BulkAction from "../../Components/DataTable/BulkAction";
-import { checkFilterActive } from "../../Utils/utils";
 
 type TDataUserTable = TDataUser & {
     role_id: number,
@@ -45,8 +44,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
-
-    const isFilterActive = checkFilterActive(filters);
 
     const handleSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
@@ -101,20 +98,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         return setFilters({ ...filters, page: "1", role_id: id });
     };
 
-    const filterContent = (
-        <Row>
-            <Col>
-                <Typography.Paragraph strong>Role:</Typography.Paragraph>
-                <Select
-                    style={{ width: "210px" }}
-                    onChange={handleFilterByRole}
-                    allowClear={true}
-                    options={role_options}
-                ></Select>
-            </Col>
-        </Row>
-    );
-
     const syncDataHandler = () => {
         setLoading(true)
         return Inertia.post(
@@ -129,7 +112,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
 
     const columns: TableColumnsType<TDataUserTable> = React.useMemo(()=> [
         {
-            title: "Name",
+            title: "Nama",
             key: "name",
             sorter: true,
             render: (_, record) => (
@@ -154,7 +137,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             sorter: true,
         },
         {
-            title: "Role",
+            title: "Peran",
             dataIndex: "role_id",
             key: "role_id",
             sorter: true,
@@ -176,7 +159,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             ),
         },
         {
-            title: "Action",
+            title: "Aksi",
             key: "action",
             render: (_, record) => {
                 const onDelete = () => {
@@ -192,13 +175,13 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             },
         },
     ], []);
-    
+
     return (
         <Main
-            title="User"
+            title="Pengguna"
             breadcrumbs={[
-                { label: "User Management", href: null },
-                { label: "User", href: Route.User },
+                { label: "Data Pengguna", href: null },
+                { label: "Pengguna", href: Route.User },
             ]}
         >
             <DataTable
@@ -214,11 +197,13 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     bulkComponent: (
                         <BulkAction bulkActionMenu={bulkActionMenu} />
                     ),
-                    content: filterContent,
-                    isFilterActive,
+                    filterText: 'Peran',
+                    optionsFilter: role_options,
                     createDataLink: Route.CreateUser,
+                    onChangeFilter: handleFilterByRole,
                     sync: true,
                     syncHandler: syncDataHandler,
+                    createDataText: "Tambah Pengguna"
                 }}
                 handleTableChange={handleTableChange}
             />

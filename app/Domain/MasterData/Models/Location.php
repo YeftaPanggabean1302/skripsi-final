@@ -3,14 +3,12 @@
 namespace App\Domain\MasterData\Models;
 
 use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Location extends Model
 {
-    use HasFactory,
-        SoftDeletes,
+    use SoftDeletes,
         HasByUser;
 
     /**

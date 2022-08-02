@@ -24,12 +24,13 @@ class UserUpdateRequest extends FormRequest
     public function rules()
     {
         $id = $this->route('id');
-        
+
         return [
+            'username' => ['required', 'unique:users,username,' . $id],
             'email' => ['required', 'unique:users,email,' . $id],
             'name' => ['required'],
-            'password' => ['nullable'],
-            'roleId' => ['required']
+            'division' => ['required'],
+            'roleId' => ['required'],
         ];
     }
 }

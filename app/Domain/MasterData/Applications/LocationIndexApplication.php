@@ -33,7 +33,7 @@ class LocationIndexApplication
 
         $queryData = $this->location->when($request->search, function ($query, $search) {
             $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "]. ' ')";
-            $query->whereRaw("${$concat} like '%{$search}%'");
+            return $query->whereRaw("${$concat} like '%{$search}%'");
         })->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

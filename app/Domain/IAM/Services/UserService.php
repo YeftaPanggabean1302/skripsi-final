@@ -9,7 +9,9 @@ use App\Shareds\BaseService;
 
 class UserService extends BaseService
 {
-    protected $with = ['role'];
+    protected $with = [
+        'role'
+    ];
 
     public function __construct(User $user)
     {

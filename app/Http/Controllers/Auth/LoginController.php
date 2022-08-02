@@ -7,8 +7,9 @@ use App\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Inertia\Response;
 
-class AuthController extends Controller
+class LoginController extends Controller
 {
     public function __construct()
     {
@@ -18,9 +19,9 @@ class AuthController extends Controller
     /**
      * Menampilkan halaman login
      *
-     * @return \Inertia\Response
+     * @return Response
      */
-    public function loginPage()
+    public function showLoginForm(): Response
     {
         return Inertia::render('Login');
     }
@@ -29,9 +30,9 @@ class AuthController extends Controller
      * Submit form login
      *
      * @param LoginRequest $request
-     * @return void
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request): \Illuminate\Http\RedirectResponse
     {
         $request->authenticate();
         $request->session()->regenerate();
@@ -45,7 +46,7 @@ class AuthController extends Controller
      * @param Request $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
      */
-    public function logout(Request $request)
+    public function logout(Request $request): \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
     {
         Auth::guard('web')->logout();
 
