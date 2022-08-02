@@ -7,18 +7,14 @@ use App\Domain\IAM\Services\RoleService;
 use App\Http\Requests\IAM\Role\RoleCreateRequest;
 use App\Http\Requests\IAM\Role\RoleUpdateRequest;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Http\Request;
 
 class RoleCrudApplication
 {
-    public RoleService $roleService;
-
-    public function __construct(RoleService $roleService)
+    public function __construct(protected RoleService $roleService)
     {
-        $this->roleService = $roleService;
     }
 
-    public function find($id): Role
+    public function find(int $id): Role
     {
         return $this->roleService->findById($id);
     }
@@ -36,7 +32,7 @@ class RoleCrudApplication
         $this->roleService->create($role);
     }
 
-    public function update($id, RoleUpdateRequest $request): void
+    public function update(int $id, RoleUpdateRequest $request): void
     {
         $role = $this->find($id);
         $role->fill($request->toArray());
@@ -44,19 +40,21 @@ class RoleCrudApplication
         $this->roleService->update($role);
     }
 
-    public function delete($id): void
+    public function delete(int $id): void
     {
         $this->roleService->delete($id);
     }
 
     public function getOptions()
     {
-        return $this->getAll()->map(function ($role) {
-            return [
-                'value' => $role->id,
-                'label' => $role->name,
-            ];
-        })->toArray();
+        return $this->getAll()
+            ->map(function ($role) {
+                return [
+                    'value' => $role->id,
+                    'label' => $role->name,
+                ];
+            })
+            ->toArray();
     }
 
 }

@@ -11,10 +11,8 @@ import {
     Dropdown,
 } from "antd";
 import {
-    PieChartOutlined,
     UserOutlined,
     CaretDownOutlined,
-    DashboardOutlined,
 } from "@ant-design/icons";
 import {InertiaHead, Link as InertiaLink, usePage} from "@inertiajs/inertia-react";
 import { EndpointRoute, Route } from "../Enums/Route";
@@ -54,7 +52,7 @@ type MainProps = {
     title: string;
     breadcrumbs: BreadcrumbItem[];
 };
- 
+
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     const { success } = usePage().props;
 
@@ -70,19 +68,13 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const items = userInfo
         ? [
-              permissionKeys.includes(Permission.ShowDashboard.toString()) &&
-                  getItem("Dashboard", Route.Dashboard, <img src="/images/dashboard-icon.svg" alt="" /> ),
-              getItem("User Management", "#IAM", <img src="/images/user-icon.svg" alt="" />, [
+              getItem("Dashboard", Route.Dashboard, <img src="/images/dashboard-icon.svg" alt="" /> ),
+              getItem("Data Pengguna", "#IAM", <img src="/images/user-icon.svg" alt="" />, [
                   permissionKeys.includes(Permission.ShowUser.toString()) &&
-                      getItem("User", Route.User),
-                  permissionKeys.includes(Permission.ShowRole.toString()) &&
-                      getItem("Role", Route.Role),
-                  permissionKeys.includes(
-                      Permission.ShowPermission.toString()
-                  ) && getItem("Permissions", Route.Permission),
+                      getItem("Pengguna", Route.User),
                   permissionKeys.includes(
                       Permission.ShowRolePermission.toString()
-                  ) && getItem("Role Permission", Route.RolePermission),
+                  ) && getItem("Peran & Akses", Route.RolePermission),
               ]),
           ].filter((item) => {
               // check if it has child/sub menu
@@ -178,7 +170,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
                     {!collapsed && (
                         <Text strong className="sider__company__title">
-                            SMI TJSL
+                            {process.env.MIX_APP_NAME}
                         </Text>
                     )}
                 </Space>
@@ -229,24 +221,36 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         </Text>
                     </Space>
 
-                    <Space direction="horizontal" size={0} style={{
-                        height: '100%',
-                        padding: "0 1rem",
-                    }}>
-                        <Space direction="horizontal" size={0} style={{
-                            borderLeft: "1px solid #E7E8F2",
+                    <Space
+                        direction="horizontal"
+                        size={0}
+                        style={{
                             height: "100%",
                             padding: "0 1rem",
-                            cursor: "pointer",
-                        }} >
+                        }}
+                    >
+                        <Space
+                            direction="horizontal"
+                            size={0}
+                            style={{
+                                borderLeft: "1px solid #E7E8F2",
+                                height: "100%",
+                                padding: "0 1rem",
+                                cursor: "pointer",
+                            }}
+                        >
                             <img src="/images/setting-icon.svg" alt="" />
                         </Space>
-                        <Space direction="horizontal" size={0} style={{
-                            borderLeft: "1px solid #E7E8F2",
-                            height: "100%",
-                            padding: "0 1rem",
-                            cursor: "pointer",
-                        }} >
+                        <Space
+                            direction="horizontal"
+                            size={0}
+                            style={{
+                                borderLeft: "1px solid #E7E8F2",
+                                height: "100%",
+                                padding: "0 1rem",
+                                cursor: "pointer",
+                            }}
+                        >
                             <img src="/images/notification-icon.svg" alt="" />
                         </Space>
                         <Dropdown
@@ -308,17 +312,22 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         paddingBottom: "24px",
                         margin: "0 24px",
                     }}
-                >   
-                    <Breadcrumb separator="&#8226;" style={{ 
-                        marginTop: '2rem'
-                    }}>
+                >
+                    <Breadcrumb
+                        separator="&#8226;"
+                        style={{
+                            marginTop: "2rem",
+                        }}
+                    >
                         {breadcrumbs.map(({ label, href }, index) => (
                             <Breadcrumb.Item key={index}>
                                 {href ? (
                                     <InertiaLink href={href}>
                                         {label}
                                     </InertiaLink>
-                                ) : label}
+                                ) : (
+                                    label
+                                )}
                             </Breadcrumb.Item>
                         ))}
                     </Breadcrumb>

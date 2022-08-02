@@ -17,8 +17,8 @@ const DetailPage = (props: TPropsRole): JSX.Element => {
         <Main
             title="Roles"
             breadcrumbs={[
-                { label: "Roles", href: `${Route.Role}` },
-                { label: "Detail", href: `${Route.Role}/${id}` },
+                { label: "Roles", href: `${Route.RolePermission}` },
+                { label: "Detail", href: `${Route.RolePermission}/${id}` },
             ]}
         >
             <Row className="detail-card">

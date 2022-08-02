@@ -28,7 +28,7 @@ class UserCreateRequest extends FormRequest
             'email' => ['required', 'unique:users'],
             'name' => ['required'],
             'division' => ['required'],
-            'roleId' => ['required']
+            'roleId' => ['required'],
         ];
     }
 }

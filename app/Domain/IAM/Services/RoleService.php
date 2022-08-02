@@ -7,7 +7,9 @@ use App\Shareds\BaseService;
 
 class RoleService extends BaseService
 {
-    public $with = ['permissions'];
+    public $with = [
+        'permissions'
+    ];
 
     public function __construct(Role $role)
     {

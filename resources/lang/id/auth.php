@@ -15,5 +15,5 @@ return [
     'failed'   => 'Identitas tersebut tidak cocok dengan data kami.',
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Terlalu banyak upaya masuk. Silahkan coba lagi dalam :seconds detik.',
-    'non-active' => 'Identitas tersebut tidak aktif.',
+    'user-not-active' => 'Identitas tersebut tidak aktif.',
 ];

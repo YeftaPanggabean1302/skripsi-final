@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType, Menu } from "antd";
+import { Menu } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataRole } from "../../Modules/Role";
@@ -46,7 +46,7 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     }, [filters]);
 
     const deleteRoleHandler = (data: TDataRole) => {
-        // TODO 
+        // TODO
     }
 
     const editRoleHandler = (data: TDataRole) => {
@@ -70,10 +70,10 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
 
     return (
         <Main
-            title="Roles"
+            title="Peran & Akses"
             breadcrumbs={[
-                { label: "Home", href: Route.Dashboard },
-                { label: "Roles", href: Route.Role },
+                { label: "Dashboard", href: Route.Dashboard },
+                { label: "Peran & Akses", href: Route.RolePermission },
             ]}
         >
             <DataGrid
@@ -84,16 +84,16 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                 actions={{
                     isFilterActive: false,
                     hideFilter: false,
-                    createDataLink: Route.CreateRole,
+                    createDataLink: Route.CreateRolePermission,
                     menu,
-                    createDataText: 'Tambah Role'
+                    createDataText: 'Tambah Peran & Akses'
                 }}
                 renderItem={(item: TDataRole) => (
-                    <CardItemRole 
+                    <CardItemRole
                         deleteHandler={deleteRoleHandler}
                         editHandler={editRoleHandler}
                         otherHandler={otherPermissionHandler}
-                        key={item.id} 
+                        key={item.id}
                         data={item} />
                 )}
             />

@@ -3,11 +3,8 @@
 use App\Domain\IAM\Constants\PermissionConstant;
 
 return [
-    'access' => [
+    'superAdmin' => [
         PermissionConstant::FULL_ACCESS
-    ],
-    'main' => [
-        PermissionConstant::BACKOFFICE_SHOW_DASHBOARD
     ],
     'usersManagement' => [
         PermissionConstant::BACKOFFICE_SHOW_USER,
@@ -15,18 +12,6 @@ return [
         PermissionConstant::BACKOFFICE_CREATE_USER,
         PermissionConstant::BACKOFFICE_UPDATE_USER,
         PermissionConstant::BACKOFFICE_DELETE_USER,
-    ],
-    'rolesManagement' => [
-        PermissionConstant::BACKOFFICE_SHOW_ROLE,
-        PermissionConstant::BACKOFFICE_DETAIL_ROLE,
-        PermissionConstant::BACKOFFICE_CREATE_ROLE,
-        PermissionConstant::BACKOFFICE_UPDATE_ROLE,
-        PermissionConstant::BACKOFFICE_DELETE_ROLE,
-    ],
-    'permissionsManagement' => [
-        PermissionConstant::BACKOFFICE_SHOW_PERMISSION,
-        PermissionConstant::BACKOFFICE_DETAIL_PERMISSION,
-        PermissionConstant::BACKOFFICE_UPDATE_PERMISSION,
     ],
     'rolePermissionsManagement' => [
         PermissionConstant::BACKOFFICE_SHOW_ROLE_PERMISSION,

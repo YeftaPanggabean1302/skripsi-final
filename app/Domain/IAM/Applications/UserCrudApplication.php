@@ -12,23 +12,37 @@ use Illuminate\Support\Facades\Hash;
 
 class UserCrudApplication
 {
-    public UserService $userService;
-
-    public function __construct(UserService $userService)
+    public function __construct(protected UserService $userService)
     {
-        $this->userService = $userService;
     }
 
-    public function find($id): User
+    /**
+     * Fungsi ini untuk mendapatkan detail pnegguna berdasarkan ID
+     *
+     * @param int $id
+     * @return User
+     */
+    public function find(int $id): User
     {
         return $this->userService->findById($id);
     }
 
+    /**
+     * Fungsi ini untuk mendapatkan semua data pengguna
+     *
+     * @return Collection
+     */
     public function getAll(): Collection
     {
         return $this->userService->findAll();
     }
 
+    /**
+     * Fungsi ini menyimpan data pengguna baru
+     *
+     * @param UserCreateRequest $request
+     * @return void
+     */
     public function create(UserCreateRequest $request): void
     {
         $user = new User();
@@ -40,7 +54,14 @@ class UserCrudApplication
         $this->userService->create($user);
     }
 
-    public function update($id, UserUpdateRequest $request): void
+    /**
+     * Fungsi ini untuk mengupdate data pengguna
+     *
+     * @param int $id
+     * @param UserUpdateRequest $request
+     * @return void
+     */
+    public function update(int $id, UserUpdateRequest $request): void
     {
         $user = $this->find($id);
         $dataUpdate = $request->toArray();
@@ -52,6 +73,12 @@ class UserCrudApplication
         $this->userService->update($user);
     }
 
+    /**
+     * Fungsi ini untuk menghapus data pengguna
+     *
+     * @param [type] $id
+     * @return void
+     */
     public function delete($id): void
     {
         $this->userService->delete($id);

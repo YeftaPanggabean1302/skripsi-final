@@ -2,84 +2,121 @@
 
 namespace App\Http\Controllers\IAM;
 
-use App\Domain\IAM\Applications\PermissionCrudApplication;
-use App\Domain\IAM\Applications\RoleCrudApplication;
-use App\Domain\IAM\Applications\RoleIndexApplication;
 use App\Domain\IAM\Applications\RolePermissionCrudApplication;
 use App\Domain\IAM\Applications\RolePermissionIndexApplication;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\IAM\RolePermission\RolePermissionCreateRequest;
-use App\Http\Requests\IAM\RolePermission\RolePermissionUpdateRequest;
+use App\Http\Requests\IAM\Role\RoleCreateRequest;
+use App\Http\Requests\IAM\Role\RoleUpdateRequest;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class RolePermissionController extends Controller
 {
     public function __construct(
-        private RoleCrudApplication $roleCrudApplication,
-        private PermissionCrudApplication $permissionCrudApplication,
-        private RolePermissionCrudApplication $rolePernmissionCrudApplication,
-        private RolePermissionIndexApplication $rolePermissionIndexApplication,
-        private RoleIndexApplication $roleIndexApplication,
+        public RolePermissionIndexApplication $rolePermissionIndexApplication,
+        public RolePermissionCrudApplication $rolePermissionCrudApplication
     )
-    {}
-
-    public function indexPage(Request $request)
     {
-        $data = $this->roleIndexApplication->fetch($request);
+    }
+
+    /**
+     * Menampilkan halaman semua data
+     *
+     * @param Request $request
+     * @return Response
+     */
+    public function index(Request $request): Response
+    {
+        $data = $this->rolePermissionIndexApplication->fetch($request);
         $props = [
             'data' => $data,
         ];
-        return Inertia::render('RolePermissions', $props);
+
+        return Inertia::render('Roles', $props);
     }
 
-    public function detailPage($id)
+    /**
+     * Menampilkan halaman tambah data
+     *
+     * @return Response
+     */
+    public function create(): Response
     {
-        $role = $this->roleCrudApplication->find($id);
-        return Inertia::render('RolePermissions/Detail', [
-            'id' => $id,
-            'data' => $role,
-            'permissionGroup' => config('permission-list')
-        ]);
+        // TODO: permissions
+        return Inertia::render('RolePermission/FormRolePermission');
     }
 
-    public function createPage()
-    {
-        $roles = $this->roleCrudApplication->getAll();
-        return Inertia::render('RolePermissions/FormRolePermission', [
-            'roles' => $roles->toArray(),
-            'permissionGroup' => config('permission-list')
-        ]);
-    }
+    /**
+     * Menampilkan halaman detail data
+     *
+     * @param int $id
+     * @return Response
+     */
+    // public function show(int $id): Response
+    // {
+    //     $role = $this->roleCrudApplication->find($id);
 
-    public function editPage($id)
-    {
-        $roles = $this->roleCrudApplication->getAll();
-        $role = $this->roleCrudApplication->find($id);
-        return Inertia::render('RolePermissions/FormRolePermission', [
-            'id' => $id,
-            'isUpdate' => true,
-            'roles' => $roles->toArray(),
-            'data' => $role,
-            'permissionGroup' => config('permission-list')
-        ]);
-    }
+    //     return Inertia::render('Roles/Detail', [
+    //         'data' => $role
+    //     ]);
+    // }
 
-    public function create(RolePermissionCreateRequest $request)
-    {
-        $this->rolePernmissionCrudApplication->create($request);
-        return ApplicationLayer::responseSuccess('/role-permissions', 'Success Create Role Permission');
-    }
+    /**
+     * Menampilkan halaman ubah data
+     *
+     * @param int $id
+     * @return Response
+     */
+    // public function edit(int $id): Response
+    // {
+    //     $role = $this->roleCrudApplication->find($id);
 
-    public function update(RolePermissionUpdateRequest $request)
-    {
-        $this->rolePernmissionCrudApplication->updateByRolePermission($request);
-        return ApplicationLayer::responseSuccess('/role-permissions', 'Success Update Role Permission');
-    }
-    public function delete($id)
-    {
-        $this->rolePernmissionCrudApplication->delete($id);
-        return ApplicationLayer::responseSuccess('/role-permissions', 'Success Delete Role Permission');
-    }
+    //     return Inertia::render('Roles/FormRole', [
+    //         'id' => $id,
+    //         'isUpdate' => true,
+    //         'data' => $role
+    //     ]);
+    // }
+
+    /**
+     * Aksi simpan data baru
+     *
+     * @param RoleCreateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    // public function store(RoleCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    // {
+    //     $this->roleCrudApplication->create($request);
+
+    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan data role baru');
+    // }
+
+    /**
+     * Aksi simpan perubahan data
+     *
+     * @param int $id
+     * @param RoleUpdateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    // public function update(int $id, RoleUpdateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    // {
+    //     $this->roleCrudApplication->update($id, $request);
+
+    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan perubahan data role');
+    // }
+
+    /**
+     * Aksi menghapus data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    // public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    // {
+    //     $this->roleCrudApplication->delete($id);
+
+    //     return ApplicationLayer::responseSuccess('/roles', 'Berhasil menghapus data role');
+    // }
 }

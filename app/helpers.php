@@ -1,14 +1,19 @@
 <?php
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Session;
-
-/**
- * Return `$default` if `$value` is null or empty or not in `$constraints`
- */
-function getValueOrDefault($value, array $constraints, $default)
+if (! function_exists('getValueOrDefault'))
 {
-    return $value
-        ? (array_search($value, $constraints) >= 0 ? $value : $default)
-        : $default;
+    /**
+     * Return `$default` if `$value` is null or empty or not in `$constraints`
+     *
+     * @param string|null $value value to find
+     * @param array $constraints array to match with $value
+     * @param string $default default value if the $value is not match
+     * @return string
+     */
+    function getValueOrDefault(string|null $value, array $constraints, string $default): string
+    {
+        return $value
+            ? (array_search($value, $constraints) >= 0 ? $value : $default)
+            : $default;
+    }
 }

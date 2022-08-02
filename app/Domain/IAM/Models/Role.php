@@ -3,6 +3,7 @@
 namespace App\Domain\IAM\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Role extends Model
 {
@@ -12,10 +13,17 @@ class Role extends Model
      * @var array
      */
     protected $fillable = [
-        'name', 'key'
+        'name',
+        'key'
     ];
 
-    public function permissions() {
+    /**
+     * Relations role belongs to many permissions
+     *
+     * @return BelongsToMany
+     */
+    public function permissions(): BelongsToMany
+    {
         return $this->belongsToMany(Permission::class, 'role_permissions', 'role_id');
     }
 }
