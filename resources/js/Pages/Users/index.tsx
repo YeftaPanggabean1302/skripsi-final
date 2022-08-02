@@ -175,7 +175,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             },
         },
     ], []);
-    
+
     return (
         <Main
             title="Pengguna"
@@ -203,7 +203,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     onChangeFilter: handleFilterByRole,
                     sync: true,
                     syncHandler: syncDataHandler,
-                    createDataText: "Tambah User"
+                    createDataText: "Tambah Pengguna"
                 }}
                 handleTableChange={handleTableChange}
             />

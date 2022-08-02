@@ -8,7 +8,6 @@ use App\Domain\IAM\Services\UserService;
 use App\Http\Requests\IAM\User\UserCreateRequest;
 use App\Http\Requests\IAM\User\UserUpdateRequest;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Hash;
 
 class UserCrudApplication
 {
@@ -64,22 +63,17 @@ class UserCrudApplication
     public function update(int $id, UserUpdateRequest $request): void
     {
         $user = $this->find($id);
-        $dataUpdate = $request->toArray();
-        if ($dataUpdate['password']) {
-            $dataUpdate['password'] = Hash::make($request->password);
-        }
-
-        $user->fill([...$dataUpdate, 'role_id' => $request->roleId]);
+        $user->fill([...$request->validated(), 'role_id' => $request->roleId]);
         $this->userService->update($user);
     }
 
     /**
      * Fungsi ini untuk menghapus data pengguna
      *
-     * @param [type] $id
+     * @param int $id
      * @return void
      */
-    public function delete($id): void
+    public function delete(int $id): void
     {
         $this->userService->delete($id);
     }

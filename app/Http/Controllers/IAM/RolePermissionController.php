@@ -36,7 +36,7 @@ class RolePermissionController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('RolePermission/Index', $props);
+        return Inertia::render('RolePermissions', $props);
     }
 
     /**
@@ -48,7 +48,7 @@ class RolePermissionController extends Controller
     {
         $permissions = $this->permissionService->findAll();
 
-        return Inertia::render('RolePermission/FormRolePermission', [
+        return Inertia::render('RolePermissions/FormRolePermission', [
             'permissions' => $permissions
         ]);
     }
@@ -63,7 +63,7 @@ class RolePermissionController extends Controller
     {
         $role = $this->roleService->findById($id);
 
-        return Inertia::render('RolePermission/Detail', [
+        return Inertia::render('RolePermissions/Detail', [
             'data' => $role
         ]);
     }
@@ -78,7 +78,7 @@ class RolePermissionController extends Controller
     {
         $role = $this->roleService->findById($id);
 
-        return Inertia::render('RolePermission/FormRolePermission', [
+        return Inertia::render('RolePermissions/FormRolePermission', [
             'id' => $id,
             'isUpdate' => true,
             'data' => $role

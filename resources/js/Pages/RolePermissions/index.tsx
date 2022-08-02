@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Menu } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataRole } from "../../Modules/Role";
@@ -8,7 +7,6 @@ import { IPaginateResponse } from "../../Modules/Common";
 import { Route } from "../../Enums/Route";
 import DataGrid from "../../Components/DataGrid/DataGrid";
 import CardItemRole from "../../Modules/Role/Components/CardItemRole";
-import { TDataPermission } from "@Modules/Permission";
 
 type TPropsRole = {
     data: IPaginateResponse<TDataRole>;

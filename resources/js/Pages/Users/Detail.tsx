@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button } from "antd";
+import { Row, Descriptions, Typography, Space, Button, Col } from "antd";
 import { Main } from "../../Layouts/Main";
 import { Route } from "../../Enums/Route";
 import { TDataUser } from "../../Modules/User";
@@ -45,25 +45,25 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                 <Typography.Title level={2} style={{
                     color: '#01048A',
                 }}>
-                    {data.name}
+                    {/* {data.name} */}
                 </Typography.Title>
                 <Space direction="horizontal" size={10}>
-                    <Button 
+                    <Button
                         onClick={syncHandler}
-                        type="primary" 
+                        type="primary"
                         style={{
                             backgroundColor: '#1890FF',
                         }}>
                         <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
                         Sync
                     </Button>
-                    <Button 
+                    <Button
                         onClick={editHandler}
                         type="ghost"
                         >
                         Edit
                     </Button>
-                    <Button 
+                    <Button
                         danger
                         onClick={deleteHandler}
                         type="primary"
@@ -73,31 +73,38 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                 </Space>
             </Row>
             <Row className="detail-card">
-                <Descriptions
-                    title=""
-                    column={{ xs: 1, sm: 1, md: 2 ,lg: 3}}
-                    colon={false}
-                    labelStyle={{ color: "#919EAB", width: 150 }}
-                >
-                    <Descriptions.Item label="No">
-                        {data.id}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Divisi">
-                        {data.division}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Role">
-                        {data.role.name}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Username">
-                        {data.username}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Email">
-                        {data.email}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Status">
-                        {data.is_active ? 'Aktif' : 'Tidak Aktif'}
-                    </Descriptions.Item>
-                </Descriptions>
+                <Col span={24}>
+                    <Descriptions
+                        title=""
+                        column={{ xxl: 1, xl: 1, lg: 1, md: 1, sm: 1, xs: 1 }}
+                        colon={false}
+                        labelStyle={{ color: "#919EAB", width: 150 }}
+                        bordered
+
+                    >
+                        <Descriptions.Item label="ID">
+                            {data.id}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Nama">
+                            {data.name}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Divisi">
+                            {data.division}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Peran">
+                            {data.role.name}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Username">
+                            {data.username}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Email">
+                            {data.email}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Status">
+                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
+                        </Descriptions.Item>
+                    </Descriptions>
+                </Col>
             </Row>
         </Main>
     );

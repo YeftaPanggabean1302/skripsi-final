@@ -58,7 +58,7 @@ class UserController extends Controller
     /**
      * Menampilkan halaman detail data
      *
-     * @param integer $id
+     * @param int $id
      * @return Response
      */
     public function show(int $id): Response
@@ -73,7 +73,7 @@ class UserController extends Controller
     /**
      * Menampilkan halaman ubah data
      *
-     * @param integer $id
+     * @param int $id
      * @return Response
      */
     public function edit(int $id): Response
@@ -99,7 +99,7 @@ class UserController extends Controller
     {
         $this->userCrudApplication->create($request);
 
-        if ($request->has('createmore')) {
+        if ($request->createmore !== 'false') {
             return ApplicationLayer::responseSuccess('/users/create', 'Berhasil membuat data pengguna baru');
         }
 
@@ -109,7 +109,7 @@ class UserController extends Controller
     /**
      * Aksi simpan perubahan data
      *
-     * @param integer $id
+     * @param int $id
      * @param UserUpdateRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
@@ -123,7 +123,7 @@ class UserController extends Controller
     /**
      * Aksi menghapus data
      *
-     * @param integer $id
+     * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
     public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
