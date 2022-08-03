@@ -1,7 +1,7 @@
 import { Link } from "@inertiajs/inertia-react";
-import { Button, Checkbox, Col, Dropdown, Input, Popover, Row, Typography, Menu, Space } from "antd";
+import { Button, Checkbox, Col, Input, Row, Typography, Space } from "antd";
 import React from "react";
-import { FilterFilled, DownOutlined, PlusOutlined } from "@ant-design/icons";
+import PlusOutlined from "@ant-design/icons/PlusOutlined";
 import classNames from "classnames";
 import Select, { DefaultOptionType } from "antd/lib/select";
 

@@ -15,4 +15,21 @@ class RoleService extends BaseService
     {
         parent::__construct($role);
     }
+
+    /**
+     * Fungsi ini untuk menampilkan data component select options
+     *
+     * @return array
+     */
+    public function toSelectOptions(): array
+    {
+        return $this->findAll()
+            ->map(function ($role) {
+                return [
+                    'value' => $role->id,
+                    'label' => $role->name,
+                ];
+            })
+            ->toArray();
+    }
 }

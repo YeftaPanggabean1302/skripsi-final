@@ -3,7 +3,8 @@ const path = require("path");
 
 mix
     .webpackConfig({
-        devtool: 'inline-source-map',
+        // https://webpack.js.org/configuration/devtool/
+        devtool: 'eval',
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, "resources/js/")

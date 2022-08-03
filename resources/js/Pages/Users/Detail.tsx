@@ -1,8 +1,10 @@
 import React from "react";
 import { Row, Descriptions, Typography, Space, Button, Col } from "antd";
 import { Main } from "../../Layouts/Main";
-import { Route } from "../../Enums/Route";
+import { EndpointRoute, Route } from "../../Enums/Route";
 import { TDataUser } from "../../Modules/User";
+import { Link } from "@inertiajs/inertia-react";
+import { Inertia } from "@inertiajs/inertia";
 
 type TDataUserDetail = TDataUser & {
     role_id: number,
@@ -19,15 +21,17 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
     const { data } = props;
 
     const syncHandler = () => {
-        // TODO
-    }
-
-    const editHandler = () => {
-        // TODO
+        return Inertia.post(
+            `${EndpointRoute.SyncSingleUser}/${data.id}`,
+            {},
+            {
+                onError: (err) => console.log(err),
+            }
+        );
     }
 
     const deleteHandler = () => {
-        // TODO
+        Inertia.delete(`${EndpointRoute.DeleteUser}/${data.id}`);
     }
 
     return (
@@ -58,10 +62,9 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                         Sync
                     </Button>
                     <Button
-                        onClick={editHandler}
                         type="ghost"
                         >
-                        Edit
+                        <Link href={`${Route.UpdateUser}/${data.id}`}>Edit</Link>
                     </Button>
                     <Button
                         danger
