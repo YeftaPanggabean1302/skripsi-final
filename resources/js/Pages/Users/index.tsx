@@ -163,7 +163,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             key: "action",
             render: (_, record) => {
                 const onDelete = () => {
-                    Inertia.post(`${EndpointRoute.DeleteUser}/${record.id}`);
+                    Inertia.delete(`${EndpointRoute.DeleteUser}/${record.id}`);
                 };
                 return (
                     <ActionButton

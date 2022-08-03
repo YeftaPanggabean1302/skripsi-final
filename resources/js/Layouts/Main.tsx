@@ -10,10 +10,8 @@ import {
     Avatar,
     Dropdown,
 } from "antd";
-import {
-    UserOutlined,
-    CaretDownOutlined,
-} from "@ant-design/icons";
+import UserOutlined from "@ant-design/icons/UserOutlined";
+import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
 import {InertiaHead, Link as InertiaLink, usePage} from "@inertiajs/inertia-react";
 import { EndpointRoute, Route } from "../Enums/Route";
 import { Inertia } from "@inertiajs/inertia";

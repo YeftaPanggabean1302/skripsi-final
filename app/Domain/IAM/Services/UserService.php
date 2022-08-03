@@ -3,6 +3,7 @@
 namespace App\Domain\IAM\Services;
 
 use Adldap\Laravel\Facades\Adldap;
+use Adldap\Models\Model;
 use Adldap\Query\Builder;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
@@ -40,5 +41,36 @@ class UserService extends BaseService
     public function ldapGetByUsername(string $username, array $select = ['*']): Builder
     {
         return Adldap::search()->select($select)->where('samaccountname', '=', $username);
+    }
+
+    /**
+     * Logic cek perubahan pada column user & di simpan jika ada perubahan
+     *
+     * @param User $user
+     * @param Model $ldap
+     * @return void
+     */
+    public function ldapSyncSingle(User $user, Model $ldap): void
+    {
+        $user->name = $ldap->cn[0] ?? null;
+        $user->email = $ldap->mail[0] ?? null;
+        $user->division = $ldap->description[0] ?? null;
+        if ($user->isDirty()) {
+            $user->save();
+        }
+    }
+
+    /**
+     * Logic untuk cek data perubahan dan update
+     *
+     * @return void
+     */
+    public function ldapSyncAll(): void
+    {
+        $this->findAll()->each(function (User $user) {
+            if ($findUser = $this->ldapGetByUsername($user->username, ['cn', 'mail', 'description'])->first()) {
+                $this->ldapSyncSingle($user, $findUser);
+            }
+        });
     }
 }

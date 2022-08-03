@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\IAM;
 
-use App\Domain\IAM\Applications\RoleCrudApplication;
 use App\Domain\IAM\Applications\UserCrudApplication;
 use App\Domain\IAM\Applications\UserIndexApplication;
+use App\Domain\IAM\Applications\UserLdapApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IAM\User\UserCreateRequest;
 use App\Http\Requests\IAM\User\UserUpdateRequest;
@@ -12,13 +12,15 @@ use App\Shareds\ApplicationLayer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Domain\IAM\Services\RoleService;
 
 class UserController extends Controller
 {
     public function __construct(
         private UserCrudApplication $userCrudApplication,
-        private RoleCrudApplication $roleCrudApplication,
         private UserIndexApplication $userIndexApplication,
+        private UserLdapApplication $userLdapApplication,
+        private RoleService $roleService,
     )
     {
     }
@@ -34,8 +36,8 @@ class UserController extends Controller
         $users = $this->userIndexApplication->fetch($request);
         $props =  [
             'data' => $users,
-            'roles' => $this->roleCrudApplication->getAll(),
-            'role_options' => $this->roleCrudApplication->getOptions()
+            'roles' => $this->roleService->findAll(),
+            'role_options' => $this->roleService->toSelectOptions()
         ];
 
         return Inertia::render('Users', $props);
@@ -48,10 +50,8 @@ class UserController extends Controller
      */
     public function create(): Response
     {
-        $roles = $this->roleCrudApplication->getAll();
-
         return Inertia::render('Users/FormUser', [
-            'roles' => $roles
+            'roles' => $this->roleService->findAll()
         ]);
     }
 
@@ -79,12 +79,11 @@ class UserController extends Controller
     public function edit(int $id): Response
     {
         $data = $this->userCrudApplication->find($id);
-        $roles = $this->roleCrudApplication->getAll();
 
         return Inertia::render('Users/FormUser', [
             'isUpdate' => true,
             'id' => $id,
-            'roles' => $roles,
+            'roles' => $this->roleService->findAll(),
             'data' => $data->toArray()
         ]);
     }
@@ -140,7 +139,7 @@ class UserController extends Controller
      */
     public function syncAll(): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->userCrudApplication->ldapSync();
+        $this->userLdapApplication->ldapSync();
 
         return ApplicationLayer::responseSuccess('/users', 'Berhasil melakukan sync semua pengguna dari LDAP');
     }
@@ -153,9 +152,9 @@ class UserController extends Controller
      */
     public function syncSingle(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->userCrudApplication->ldapSync($id);
+        $this->userLdapApplication->ldapSync($id);
 
-        return ApplicationLayer::responseSuccess('/users', 'Berhasil melakukan sync 1 pengguna dari LDAP');
+        return ApplicationLayer::responseSuccess("/users/{$id}", 'Berhasil melakukan sync 1 pengguna dari LDAP');
     }
 
     /**
@@ -166,7 +165,7 @@ class UserController extends Controller
      */
     public function ldapFind(string $search): \Illuminate\Http\JsonResponse
     {
-        $users = $this->userCrudApplication->searchLdapUsers($search);
+        $users = $this->userLdapApplication->searchLdapUsers($search);
 
         return response()->json($users);
     }
@@ -179,7 +178,7 @@ class UserController extends Controller
      */
     public function ldapGet(string $username): \Illuminate\Http\JsonResponse
     {
-        $user = $this->userCrudApplication->getLdapByUsername($username);
+        $user = $this->userLdapApplication->getLdapByUsername($username);
 
         return response()->json($user);
     }

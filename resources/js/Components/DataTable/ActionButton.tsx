@@ -1,8 +1,10 @@
-import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import { Space, Modal } from "antd";
 import React from "react";
-import { ExclamationCircleFilled } from "@ant-design/icons";
+import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
+import DeleteOutlined from "@ant-design/icons/DeleteOutlined";
+import EditOutlined from "@ant-design/icons/EditOutlined";
+import EyeOutlined from "@ant-design/icons/EyeOutlined";
 
 interface ActionButtonProps {
     showDetail?: boolean;
