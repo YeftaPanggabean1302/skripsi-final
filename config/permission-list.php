@@ -3,9 +3,6 @@
 use App\Domain\IAM\Constants\PermissionConstant;
 
 return [
-    'superAdmin' => [
-        PermissionConstant::FULL_ACCESS
-    ],
     'usersManagement' => [
         PermissionConstant::BACKOFFICE_SHOW_USER,
         PermissionConstant::BACKOFFICE_DETAIL_USER,

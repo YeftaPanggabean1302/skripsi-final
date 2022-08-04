@@ -69,4 +69,15 @@ class User extends Authenticatable
     {
         return $query->where('is_active', true);
     }
+
+    /**
+     * Check permission user has exists
+     *
+     * @param string $permission
+     * @return boolean
+     */
+    public function hasPermissionTo(string $permission): bool
+    {
+        return $this->role->permissions()->where('key', $permission)->exists();
+    }
 }
