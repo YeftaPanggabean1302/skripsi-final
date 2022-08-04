@@ -5,31 +5,28 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 import * as yup from "yup";
-import { TFormRole, TDataRole } from "../../Modules/Role";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
-import { Route } from "../../Enums/Route";
+import { EndpointRoute, Route } from "../../Enums/Route";
 import { useLoading } from "../../Modules/Common";
 import { setServerError, useServerError } from "../../Utils/error";
 import { ColumnsType } from "antd/lib/table";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
-import { ModulePermission, modulePermissions } from '../../Modules/Role';
+import { TDataGroupRolePermissionsWithTitle, TDataRolePermission, TFormRolePermissions } from "../../Modules/RolePermission";
 
-const schema: yup.SchemaOf<TFormRole> = yup.object().shape({
-    name: yup.string().required("Field Nama wajib diisi"),
-    modulePermissions: yup.array()
+const schema: yup.SchemaOf<TFormRolePermissions> = yup.object().shape({
+    roleName: yup.string().required("Field Nama wajib diisi"),
+    groupPermissions: yup.array(),
 });
 
-type TPropsRole = {
-    data: TDataRole;
-    id: string;
-    isUpdate: boolean;
+type TPropsRolePermissions = {
+    data: TDataRolePermission,
+    isUpdate: boolean,
+    permissions: TDataGroupRolePermissionsWithTitle[],
 };
 
-
-
-const FormRolePermission = (props: TPropsRole): JSX.Element => {
-    const { data, id, isUpdate = false } = props;
+const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
+    const { data, permissions, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
 
     const {
@@ -39,29 +36,23 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
         setError,
         setValue,
         getValues,
-    } = useForm<TFormRole>({
+    } = useForm<TFormRolePermissions>({
         mode: "onChange",
         resolver: yupResolver(schema),
-        defaultValues: {
-            name: "",
-            modulePermissions,
+        defaultValues: isUpdate ? {
+            roleName: data.name,
+            groupPermissions: data.permissions,
+        } : {
+            roleName: "",
+            groupPermissions: [],
         },
     });
 
-    const onSubmit = handleSubmit((data) => {
-        const transformData = {
-            name: data.name,
-            modulePermissions: data.modulePermissions
-                .map((module) => ({
-                    module: module.module,
-                    permissions: module.permissions
-                        .filter((permission) => permission.isChecked)
-                        .map((permission) => permission.key),
-                }))
-                .filter((module) => module.permissions.length !== 0),
-        };
-        console.log(transformData);
-        // TODO
+    const onSubmit = handleSubmit((fData) => {
+        if (isUpdate) {
+            return Inertia.put(`${EndpointRoute.UpdateRolePermission}/${data.id}`, fData);
+        }
+        return Inertia.post(EndpointRoute.CreateRolePermission, fData);
     });
 
     // Handle Server Validation Errors
@@ -70,39 +61,37 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.replace(Route.RolePermission);
+        Inertia.get(Route.RolePermission);
     };
 
     const permissionClickHandler = (
         e: CheckboxChangeEvent,
-        module: ModulePermission
+        module: TDataGroupRolePermissionsWithTitle
     ) => {
         const permissionKey = e.target.name;
-        const isChecked = e.target.checked;
-        const newValue = getValues().modulePermissions.map((mdl) => {
-            if (mdl.key !== module.key) return mdl;
-            return {
-                ...mdl,
-                permissions: mdl.permissions.map((prmsn) => {
-                    if (prmsn.key !== permissionKey) return prmsn;
-                    return {
-                        ...prmsn,
-                        isChecked,
-                    };
-                }),
-            };
-        });
-        setValue("modulePermissions", newValue);
+        module.permissions.map((permission) => {
+            if (permission.key === permissionKey) {
+                if (getValues().groupPermissions.includes(permission.key)) {
+                    const index = getValues().groupPermissions.indexOf(permission.key);
+                    if (index !== -1) {
+                        getValues().groupPermissions.splice(index, 1);
+                    }
+                } else {
+                    getValues().groupPermissions.push(permission.key);
+                }
+            }
+        })
+        setValue("groupPermissions", getValues().groupPermissions);
     };
 
-    const columns: ColumnsType<ModulePermission> = [
+    const columns: ColumnsType<TDataGroupRolePermissionsWithTitle> = [
         {
             title: "Modul",
-            dataIndex: "module",
-            key: "module",
+            dataIndex: "key",
+            key: "key",
             render: (_, record) => (
                 <Typography.Text style={{ whiteSpace: "nowrap" }}>
-                    {record.module}
+                    {record.label}
                 </Typography.Text>
             ),
         },
@@ -117,8 +106,9 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
                             key={permission.key}
                             name={permission.key}
                             onChange={(e) => permissionClickHandler(e, record)}
+                            defaultChecked={data?.permissions.includes(permission.key)}
                         >
-                            {permission.name}
+                            {permission.label}
                         </Checkbox>
                     ))}
                 </Row>
@@ -128,13 +118,13 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
 
     return (
         <Main
-            title={`${isUpdate ? "Edit Peran & Akses" : "Peran & Akses Baru"}`}
+            title={`${isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"}`}
             breadcrumbs={[
                 { label: "Peran & Akses", href: `${Route.RolePermission}` },
                 {
                     label: isUpdate
                         ? "Edit Peran & Akses"
-                        : "Peran & Akses Baru",
+                        : "Tambah Peran & Akses",
                     href: `${Route.CreateRolePermission}`,
                 },
             ]}
@@ -143,7 +133,7 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
                 level={2}
                 style={{ color: "#01058A", whiteSpace: "nowrap" }}
             >
-                Tambah Data Peran & Akses
+                {isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"}
             </Typography.Title>
             <Form
                 labelCol={{ span: 3 }}
@@ -156,10 +146,11 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
                     <Col xl={10}>
                         <ControlledTextInput
                             control={control}
-                            name="name"
+                            name="roleName"
                             label="Nama Peran"
                             labelCol={{ xl: 24, sm: 24 }}
                             placeholder=""
+                            initialValue={data?.name}
                         />
                     </Col>
                 </Row>
@@ -174,7 +165,7 @@ const FormRolePermission = (props: TPropsRole): JSX.Element => {
                         loading={isLoading}
                         bordered
                         columns={columns}
-                        dataSource={getValues().modulePermissions}
+                        dataSource={permissions}
                         style={{ width: "100%" }}
                         pagination={false}
                     />

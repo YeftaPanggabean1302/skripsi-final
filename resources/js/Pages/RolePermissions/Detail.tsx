@@ -1,40 +1,46 @@
 import React from "react";
-import { Row, Descriptions } from "antd";
+import { Row, Descriptions, Col, Badge } from "antd";
 import { Main } from "../../Layouts/Main";
 import { Route } from "../../Enums/Route";
-import { TDataRole } from "../../Modules/Role";
+import { TDataRolePermission } from "@Modules/RolePermission";
 
-type TPropsRole = {
-    data: TDataRole;
-    id: string;
-    isUpdate: boolean;
+type TPropsRolePermission = {
+    data: TDataRolePermission;
+    id: number;
 };
 
-const DetailPage = (props: TPropsRole): JSX.Element => {
+const DetailPage = (props: TPropsRolePermission): JSX.Element => {
     const { id, data } = props;
 
     return (
         <Main
-            title="Roles"
+            title="Detail Peran & Akses"
             breadcrumbs={[
-                { label: "Roles", href: `${Route.RolePermission}` },
+                { label: "Peran & Akses", href: `${Route.RolePermission}` },
                 { label: "Detail", href: `${Route.RolePermission}/${id}` },
             ]}
         >
             <Row className="detail-card">
-                <Descriptions
-                    title=""
-                    column={{ xs: 1, sm: 1, md: 2 }}
-                    colon={false}
-                    labelStyle={{ color: "#919EAB", width: 150 }}
-                >
-                    <Descriptions.Item label="Name">
-                        {data.name}
-                    </Descriptions.Item>
-                    <Descriptions.Item label="Key">
-                        {data.key}
-                    </Descriptions.Item>
-                </Descriptions>
+                <Col span={24}>
+                    <Descriptions
+                        title=""
+                        column={{ xxl: 1, xl: 1, lg: 1, md: 1, sm: 1, xs: 1 }}
+                        colon={false}
+                        labelStyle={{ color: "#919EAB", width: 150 }}
+                        bordered
+                    >
+                        <Descriptions.Item label="Nama">
+                            {data.name}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Akses">
+                            {data.permissions.map((permission, index) => (
+                                <div key={index}>
+                                    <Badge color={'black'} text={permission} />
+                                </div>
+                            ))}
+                        </Descriptions.Item>
+                    </Descriptions>
+                </Col>
             </Row>
         </Main>
     );

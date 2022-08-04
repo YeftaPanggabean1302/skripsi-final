@@ -3,9 +3,10 @@ import { Form, Input, InputProps, InputRef, ColProps } from "antd";
 import { EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons';
 
 type TextInputProps = InputProps & {
-    error: string;
-    label: string;
-    labelCol?: ColProps
+    error: string,
+    label: string,
+    labelCol?: ColProps,
+    initialValue?: string,
 };
 
 const TextInput: React.FC<TextInputProps> = forwardRef(
@@ -18,6 +19,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             name,
             value,
             labelCol,
+            initialValue,
             onChange,
             onBlur,
             ...rest
@@ -30,6 +32,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             labelCol={labelCol}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
+            initialValue={initialValue}
         >
             {type === "password" ? (
                 <Input.Password

@@ -49,11 +49,11 @@ class Handler extends ExceptionHandler
                 return response(null, 404);
             }
 
-            return redirect()->route('error.404');
+            return redirect('/404');
         });
 
         $this->renderable(function (ForbiddenException $e, $request) {
-            return redirect()->route('error.403');
+            return redirect('/403');
         });
 
         $this->renderable(function (AuthenticationException $e, $request) {

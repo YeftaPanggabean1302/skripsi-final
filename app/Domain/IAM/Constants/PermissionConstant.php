@@ -4,8 +4,6 @@ namespace App\Domain\IAM\Constants;
 
 class PermissionConstant
 {
-    const FULL_ACCESS = 'full-access';
-
     /** User Managements */
     const BACKOFFICE_SHOW_USER = 'backoffice-show-user';
     const BACKOFFICE_DETAIL_USER = 'backoffice-detail-user';
