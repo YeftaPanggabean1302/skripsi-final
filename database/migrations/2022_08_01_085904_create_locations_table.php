@@ -18,7 +18,7 @@ class CreateLocationsTable extends Migration
             $table->string('name', 100);
             $table->string('province', 100);
             $table->string('city', 100);
-            $table->string('distinct', 100);
+            $table->string('district', 100);
             $table->string('postal_code', 20);
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
