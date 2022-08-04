@@ -38,4 +38,18 @@ class RolePermissionService extends BaseService
             ]);
         });
     }
+
+    /**
+     * Fungsi ini untuk mengahapus data pivot berdasarkan `role_id`
+     *
+     * @param integer $id
+     * @return void
+     */
+    public function detachByRoleId(int $id): void
+    {
+        $rolePermissions = $this->rolePermission->where('role_id', $id)->get();
+        foreach ($rolePermissions as $rolePermission) {
+            $rolePermission->deleteOrFail();
+        }
+    }
 }

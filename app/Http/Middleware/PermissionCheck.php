@@ -23,7 +23,7 @@ class PermissionCheck
             return $permission['key'];
         });
 
-        if (array_search($permissionKey, $permissionKeys->toArray())) {
+        if (array_search($permissionKey, $permissionKeys->toArray()) !== false) {
             return $next($request);
         } else {
             throw new ForbiddenException("Cannot get in");
