@@ -11,7 +11,7 @@ class RoleService extends BaseService
         'permissions'
     ];
 
-    public function __construct(Role $role)
+    public function __construct(private Role $role)
     {
         parent::__construct($role);
     }
@@ -31,5 +31,16 @@ class RoleService extends BaseService
                 ];
             })
             ->toArray();
+    }
+
+    /**
+     * Mendapatkan data berdasarkan `key`
+     *
+     * @param string $key
+     * @return Role
+     */
+    public function findByKey(string $key): Role
+    {
+        return $this->role->where('key', $key)->firstOrFail();
     }
 }

@@ -7,7 +7,22 @@ export type TDataRolePermission = {
     permission: TDataPermission,
 };
 
-export type TFormRolePermission = Omit<TDataRolePermission, 'id' | 'role' | 'permission'> & {
-    roleId: number;
-    permissionId: number;
+export type TFormRolePermissions = {
+    roleName: string;
+    groupPermissions: TDataGroupRolePermissionsWithTitle[];
 }
+
+export type TDataGroupRolePermission = {
+    label: string,
+    key: string
+};
+
+export type TDataRolePermissionTypeChecked = TDataGroupRolePermission & {
+    isChecked: boolean,
+}
+
+export type TDataGroupRolePermissionsWithTitle = {
+    label: string,
+    key: string,
+    permissions: TDataRolePermissionTypeChecked[]
+};

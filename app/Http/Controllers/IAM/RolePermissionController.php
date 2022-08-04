@@ -7,6 +7,7 @@ use App\Domain\IAM\Applications\RolePermissionIndexApplication;
 use App\Domain\IAM\Services\PermissionService;
 use App\Domain\IAM\Services\RoleService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IAM\RolePermission\RolePermissionCreateRequest;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,10 +47,8 @@ class RolePermissionController extends Controller
      */
     public function create(): Response
     {
-        $permissions = $this->permissionService->findAll();
-
         return Inertia::render('RolePermissions/FormRolePermission', [
-            'permissions' => $permissions
+            'permissions' => $this->rolePermissionCrudApplication->withGroupingTitle()
         ]);
     }
 
@@ -88,14 +87,14 @@ class RolePermissionController extends Controller
     /**
      * Aksi simpan data baru
      *
-     * @param Request $request
+     * @param RolePermissionCreateRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function store(Request $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(RolePermissionCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->rolePermissionCrudApplication->create($request);
 
-        return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan data role baru');
+        return ApplicationLayer::responseSuccess('/role-permissions', 'Berhasil menyimpan data role baru');
     }
 
     /**
@@ -109,7 +108,7 @@ class RolePermissionController extends Controller
     {
         $this->rolePermissionCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess('/roles', 'Berhasil menyimpan perubahan data role');
+        return ApplicationLayer::responseSuccess('/role-permissions', 'Berhasil menyimpan perubahan data role');
     }
 
     /**
