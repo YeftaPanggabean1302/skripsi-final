@@ -10,6 +10,7 @@ type ControlledTextInputProps<T> = InputProps & {
     control: Control<T, any>;
     name: Path<T>;
     labelCol?: ColProps;
+    initialValue?: string;
 };
 
 const ControlledTextInput = <T,>({
@@ -19,6 +20,7 @@ const ControlledTextInput = <T,>({
     placeholder,
     name,
     labelCol,
+    initialValue,
     ...rest
 }: ControlledTextInputProps<T>): JSX.Element => {
     return (
@@ -35,6 +37,7 @@ const ControlledTextInput = <T,>({
                     placeholder={placeholder}
                     error={error?.message}
                     value={field.value as unknown as never || rest.value}
+                    initialValue={initialValue}
                 />
             )}
         />

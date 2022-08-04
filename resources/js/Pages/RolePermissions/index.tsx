@@ -4,7 +4,7 @@ import { Main } from "../../Layouts/Main";
 import { TDataRole } from "../../Modules/Role";
 import { useDidUpdateEffect } from "../../Utils/hooks";
 import { IPaginateResponse } from "../../Modules/Common";
-import { Route } from "../../Enums/Route";
+import { EndpointRoute, Route } from "../../Enums/Route";
 import DataGrid from "../../Components/DataGrid/DataGrid";
 import CardItemRole from "../../Modules/Role/Components/CardItemRole";
 
@@ -40,15 +40,15 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     }, [filters]);
 
     const detailHandler = (data: TDataRole) => {
-        // TODO
+        Inertia.get(`${Route.RolePermission}/${data.id}`);
     }
 
     const deleteRoleHandler = (data: TDataRole) => {
-        // TODO
+        Inertia.delete(`${EndpointRoute.DeleteRolePermission}/${data.id}`);
     }
 
     const editRoleHandler = (data: TDataRole) => {
-        // TODO
+        Inertia.get(`${Route.UpdateRolePermission}/${data.id}`);
     }
 
     return (

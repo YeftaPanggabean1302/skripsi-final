@@ -1,15 +1,14 @@
-import { TDataPermission } from "../../Permission";
-import { TDataRole } from "../../Role";
+import { TDataPermission } from '@Modules/Permission';
 
 export type TDataRolePermission = {
-    id: number;
-    role: TDataRole,
-    permission: TDataPermission,
+    id: number,
+    name: string,
+    permissions: string[],
 };
 
 export type TFormRolePermissions = {
-    roleName: string;
-    groupPermissions: TDataGroupRolePermissionsWithTitle[];
+    roleName: string,
+    groupPermissions: string[],
 }
 
 export type TDataGroupRolePermission = {
