@@ -74,6 +74,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Permission.ShowRolePermission.toString()
                   ) && getItem("Peran & Akses", Route.RolePermission),
               ]),
+              getItem("Master Data", "#MD",<img src="/images/masterdata-icon.svg" alt="" />, [
+                getItem("Wilayah", Route.Locations),
+              ]),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {

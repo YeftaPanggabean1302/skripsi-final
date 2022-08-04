@@ -30,9 +30,11 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             label={label}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
+            labelCol={{ xs: 24 }}
         >
             <Select
                 {...rest}
+                value={value}
                 placeholder={placeholder}
                 onChange={onChange}
             >

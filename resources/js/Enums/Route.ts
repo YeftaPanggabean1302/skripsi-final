@@ -13,6 +13,10 @@ export const Route = {
     RolePermission: '/role-permissions',
     CreateRolePermission: '/role-permissions/create',
     UpdateRolePermission: '/role-permissions/update',
+
+    Locations: '/locations',
+    CreateLocation: '/locations/create',
+    UpdateLocation: '/locations/update',
 };
 
 export const RouteAvail = {
@@ -34,4 +38,8 @@ export const EndpointRoute = {
     CreateRolePermission: '/role-permissions/create',
     UpdateRolePermission: '/role-permissions/update',
     DeleteRolePermission: '/role-permissions/delete',
+
+    CreateLocation: '/locations/create',
+    UpdateLocation: '/locations/update',
+    DeleteLocation: '/locations/delete',
 };

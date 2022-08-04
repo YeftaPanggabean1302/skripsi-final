@@ -77,7 +77,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                 </Row>
 
 
-                <Col xl={{ offset: 9 }}>
+                <Col>
                     <Space direction="horizontal" >
                         {sync && (
                             <Button
