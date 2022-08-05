@@ -14,14 +14,14 @@ import ContainerForm from "../../../Components/Form/Components/Container";
 import { TFormLocation, TPropsLocation } from "../../../Modules/Locations";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
-    name: yup.string().required("Field name wajib diisi"),
+    village: yup.string().required("Field desa wajib diisi"),
     province: yup.string().required("Field Provinsi wajib diisi"),
     city: yup.string().required("Field Kota wajib diisi"),
-    distinct: yup.string().required("Field Kecamatan wajib diisi"),
+    district: yup.string().required("Field Kecamatan wajib diisi"),
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
 });
 
-const FormUser = ({ data }: TPropsLocation) => {
+const EditPage = ({ data }: TPropsLocation) => {
 
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -36,10 +36,10 @@ const FormUser = ({ data }: TPropsLocation) => {
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
-            name: data.name,
+            village: data.village,
             province: data.province,
             city: data.city,
-            distinct: data.distinct,
+            district: data.district,
             postal_code: data.postal_code,
         },
     });
@@ -85,20 +85,22 @@ const FormUser = ({ data }: TPropsLocation) => {
 
                         <ControlledTextInput
                             control={control}
-                            name="name"
-                            label="Nama"
+                            name="village"
+                            label="Desa"
                             labelCol={{ xs: 24 }}
-                            placeholder="Nama wilayah"
+                            placeholder="Masukkan desa"
                             disabled={isLoading}
+                            initialValue={data.village}
                         />
 
                         <ControlledTextInput
                             control={control}
-                            name="province"
-                            label="Provinsi"
+                            name="district"
+                            label="Kecamatan"
                             labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Provinsi"
+                            placeholder="Masukkan Kecamatan"
                             disabled={isLoading}
+                            initialValue={data.district}
                         />
 
                         <ControlledTextInput
@@ -108,15 +110,17 @@ const FormUser = ({ data }: TPropsLocation) => {
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kota"
                             disabled={isLoading}
+                            initialValue={data.city}
                         />
 
                         <ControlledTextInput
                             control={control}
-                            name="distinct"
-                            label="Kecamatan"
+                            name="province"
+                            label="Provinsi"
                             labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Kecamatan"
+                            placeholder="Masukkan Provinsi"
                             disabled={isLoading}
+                            initialValue={data.province}
                         />
 
                         <ControlledTextInput
@@ -127,6 +131,7 @@ const FormUser = ({ data }: TPropsLocation) => {
                             placeholder="Masukkan Kode Pos"
                             disabled={isLoading}
                             type="number"
+                            initialValue={data.postal_code}
                         />
 
                         <Row justify="start">
@@ -150,4 +155,4 @@ const FormUser = ({ data }: TPropsLocation) => {
     );
 };
 
-export default FormUser;
+export default EditPage;

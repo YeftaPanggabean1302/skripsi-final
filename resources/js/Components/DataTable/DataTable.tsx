@@ -16,8 +16,9 @@ interface DataTableProps<T> {
         filterTable: Record<string, FilterValue>,
         sorter: SorterResult<T>
     ) => void;
-    selectedRowKeys: Array<React.Key>;
-    onSelectedRowKeysChange: React.Dispatch<React.SetStateAction<React.Key[]>>;
+    enableRowSelection?: boolean;
+    selectedRowKeys?: Array<React.Key>;
+    onSelectedRowKeysChange?: React.Dispatch<React.SetStateAction<React.Key[]>>;
 }
 
 const DataTable = <T extends { id: number }>({
@@ -29,17 +30,11 @@ const DataTable = <T extends { id: number }>({
     handleTableChange,
     selectedRowKeys,
     onSelectedRowKeysChange,
+    enableRowSelection = true,
 }: DataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
     };
-
-    const rowSelection = {
-        selectedRowKeys,
-        onChange: onSelectChange,
-    };
-
-    const totalSelectedItems = selectedRowKeys.length;
 
     const showTotal = (total: number, range: [number, number]) =>
         `${range[0]}-${range[1]} of ${total} items`;
@@ -49,12 +44,19 @@ const DataTable = <T extends { id: number }>({
             <DataTableMenu
                 {...filters}
                 {...actions}
-                totalSelectedItems={totalSelectedItems}
+                {...(enableRowSelection ? {
+                    totalSelectedItems: selectedRowKeys.length
+                } : {})}
             />
             <Table
                 loading={loading}
                 scroll={{ x: 400 }}
-                rowSelection={rowSelection}
+                {...(enableRowSelection ? {
+                    rowSelection: {
+                        selectedRowKeys,
+                        onChange: onSelectChange,
+                    }
+                } : {})}
                 columns={columns}
                 rowKey={(record) => record.id.toString()}
                 dataSource={data.items}

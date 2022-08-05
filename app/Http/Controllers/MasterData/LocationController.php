@@ -57,10 +57,10 @@ class LocationController extends Controller
      */
     public function edit(int $id): Response
     {
-        $location = $this->locationCrudApplication->find($id);
+        $data = $this->locationCrudApplication->find($id);
 
         return Inertia::render('MasterData/Locations/Edit', [
-            'data' => $location,
+            'data' => $data,
         ]);
     }
 
@@ -72,10 +72,13 @@ class LocationController extends Controller
      */
     public function show(int $id): Response
     {
-        $location = $this->locationCrudApplication->find($id);
+        $data = $this->locationCrudApplication->find($id);
 
         return Inertia::render('MasterData/Locations/Show', [
-            'data' => $location,
+            'data' => [
+                ...$data->toArray(),
+                ...$this->locationService->formatUsers($data)
+            ],
         ]);
     }
 
@@ -88,6 +91,10 @@ class LocationController extends Controller
     public function store(LocationCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->locationCrudApplication->create($request);
+
+        if ($request->createmore !== 'false') {
+            return ApplicationLayer::responseSuccess('/locations/create', 'Data lokasi berhasil di tambahkan');
+        }
 
         return ApplicationLayer::responseSuccess('/locations', 'Data lokasi berhasil di tambahkan');
     }

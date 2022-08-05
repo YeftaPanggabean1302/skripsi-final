@@ -4,6 +4,7 @@ namespace App\Shareds;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use App\Shareds\Traits\HasByUser;
 
 class BaseService
 {
@@ -95,5 +96,27 @@ class BaseService
     {
         $model = $this->model->withTrashed()->findOrFail($id);
         $model->restore();
+    }
+
+    /**
+     * Fungsi untuk mengecek model memiliki trait class HasByUser, jika ya, maka kolom-kolom nya akan di sederhanakan
+     *
+     * @param Model $model
+     * @return array
+     */
+    public function formatUsers(Model $model): array
+    {
+        if (!in_array(HasByUser::class, class_uses_recursive($model))) {
+            return $model->toArray();
+        }
+
+        return [
+            'created_by' => $model->createdBy->name,
+            'created_at' => $model->created_at->translatedFormat('d F Y'),
+            'updated_by' => $model->updatedBy->name,
+            'updated_at' => $model->updated_at->translatedFormat('d F Y'),
+            'deleted_by' => optional($model->deletedBy)->name,
+            'deleted_at' => optional($model->deleted_at)->translatedFormat('d F Y'),
+        ];
     }
 }

@@ -10,7 +10,7 @@ export interface DataTableMenuProps {
     createDataLink?: string;
     sync?: boolean;
     syncHandler?: () => void;
-    totalSelectedItems: number;
+    totalSelectedItems?: number;
     bulkComponent?: React.ReactNode;
     hideFilter?: boolean;
     filterText?: string;

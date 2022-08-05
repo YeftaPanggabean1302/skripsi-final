@@ -25,7 +25,7 @@ const ActionButton: React.FC<ActionButtonProps> = ({
 }) => {
     const handleDelete = () => {
         Modal.confirm({
-            title: "Are you sure delete this task?",
+            title: "Anda yakin akan menghapus data ini?",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",

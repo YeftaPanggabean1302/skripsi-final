@@ -14,14 +14,14 @@ import ContainerForm from "../../../Components/Form/Components/Container";
 import { TFormLocation } from "../../../Modules/Locations";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
-    name: yup.string().required("Field name wajib diisi"),
+    village: yup.string().required("Field desa wajib diisi"),
     province: yup.string().required("Field Provinsi wajib diisi"),
     city: yup.string().required("Field Kota wajib diisi"),
-    distinct: yup.string().required("Field Kecamatan wajib diisi"),
+    district: yup.string().required("Field Kecamatan wajib diisi"),
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
 });
 
-const FormUser = (props: any) => {
+const CreatePage = (props: any) => {
 
     const { isLoading, setIsLoading } = useLoading();
     const [createMore, setCreateMore] = React.useState(false);
@@ -41,7 +41,7 @@ const FormUser = (props: any) => {
     const onSubmit = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.CreateLocation + createMore ? '?createmore=' + createMore : ''}`, data, {
+        Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}`, data, {
             onFinish: () => {
                 setIsLoading(false);
                 setCreateMore(false);
@@ -85,19 +85,19 @@ const FormUser = (props: any) => {
 
                         <ControlledTextInput
                             control={control}
-                            name="name"
-                            label="Nama"
+                            name="village"
+                            label="Desa"
                             labelCol={{ xs: 24 }}
-                            placeholder="Nama wilayah"
+                            placeholder="Masukkan Desa"
                             disabled={isLoading}
                         />
 
                         <ControlledTextInput
                             control={control}
-                            name="province"
-                            label="Provinsi"
+                            name="district"
+                            label="Kecamatan"
                             labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Provinsi"
+                            placeholder="Masukkan Kecamatan"
                             disabled={isLoading}
                         />
 
@@ -112,10 +112,10 @@ const FormUser = (props: any) => {
 
                         <ControlledTextInput
                             control={control}
-                            name="distinct"
-                            label="Kecamatan"
+                            name="province"
+                            label="Provinsi"
                             labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Kecamatan"
+                            placeholder="Masukkan Provinsi"
                             disabled={isLoading}
                         />
 
@@ -158,4 +158,4 @@ const FormUser = (props: any) => {
     );
 };
 
-export default FormUser;
+export default CreatePage;
