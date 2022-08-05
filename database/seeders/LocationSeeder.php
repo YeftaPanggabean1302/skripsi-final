@@ -17,16 +17,17 @@ class LocationSeeder extends Seeder
         $filename = __DIR__ . '/../dummies/locations.csv';
         $headers = ['postal_code', 'village', 'district', 'city', 'province'];
         $data = csvToArray($headers, $filename);
-        $collections = collect($data)->map(function ($data, $index) {
+        $collections = collect($data)->map(function ($data) {
             return [
-                'name' => 'Wilayah ' . $index,
-                'postal_code' => trim($data['postal_code']),
                 'village' => trim($data['village']),
                 'district' => trim($data['district']),
                 'city' => trim($data['city']),
                 'province' => trim($data['province']),
+                'postal_code' => trim($data['postal_code']),
                 'created_by' => 1,
+                'created_at' => now(),
                 'updated_by' => 1,
+                'updated_at' => now(),
             ];
         });
 

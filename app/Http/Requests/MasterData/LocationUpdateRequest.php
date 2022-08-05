@@ -24,10 +24,10 @@ class LocationUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
-            'province' => ['required', 'string', 'max:100'],
-            'city' => ['required', 'string', 'max:100'],
+            'village' => ['required', 'string', 'max:100'],
             'district' => ['required', 'string', 'max:100'],
+            'city' => ['required', 'string', 'max:100'],
+            'province' => ['required', 'string', 'max:100'],
             'postal_code' => ['required', 'string', 'max:20'],
         ];
     }

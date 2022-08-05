@@ -17,11 +17,10 @@ class Location extends Model
      * @var array
      */
     protected $fillable = [
-        'name',
-        'province',
-        'city',
-        'district',
-        'postal_code',
         'village',
+        'district',
+        'city',
+        'province',
+        'postal_code',
     ];
 }
