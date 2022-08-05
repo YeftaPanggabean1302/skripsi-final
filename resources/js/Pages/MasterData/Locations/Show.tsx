@@ -8,15 +8,11 @@ import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
 import { TPropsLocation } from "../../../Modules/Locations";
 
-const Show = ({ data }: TPropsLocation): JSX.Element => {
-
-    const syncHandler = () => {
-        // TODO
-    }
+const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
 
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Are you sure delete this location?",
+            title: "Anda yakin akan menghapus data ini?",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -43,18 +39,9 @@ const Show = ({ data }: TPropsLocation): JSX.Element => {
                 <Typography.Title level={2} style={{
                     color: '#01048A',
                 }}>
-                    {data.name}
+                    {/* {data.village} */}
                 </Typography.Title>
                 <Space direction="horizontal" size={10}>
-                    <Button
-                        onClick={syncHandler}
-                        type="primary"
-                        style={{
-                            backgroundColor: '#1890FF',
-                        }}>
-                        <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
-                        Sync
-                    </Button>
                     <Button
                         type="ghost"
                         >
@@ -75,24 +62,24 @@ const Show = ({ data }: TPropsLocation): JSX.Element => {
                         title=""
                         column={{ xxl: 1, xl: 1, lg: 1, md: 1, sm: 1, xs: 1 }}
                         colon={false}
-                        labelStyle={{ color: "#919EAB", width: 150 }}
+                        labelStyle={{ color: "#919EAB", width: 200 }}
                         bordered
 
                     >
                         <Descriptions.Item label="ID">
                             {data.id}
                         </Descriptions.Item>
-                        <Descriptions.Item label="Nama">
-                            {data.name}
+                        <Descriptions.Item label="Desa">
+                            {data.village}
                         </Descriptions.Item>
-                        <Descriptions.Item label="Provinsi">
-                            {data.province}
+                        <Descriptions.Item label="Kecamatan">
+                            {data.district}
                         </Descriptions.Item>
                         <Descriptions.Item label="Kota">
                             {data.city}
                         </Descriptions.Item>
-                        <Descriptions.Item label="Kecamatan">
-                            {data.distinct}
+                        <Descriptions.Item label="Provinsi">
+                            {data.province}
                         </Descriptions.Item>
                         <Descriptions.Item label="Kode pos">
                             {data.postal_code}
@@ -122,4 +109,4 @@ const Show = ({ data }: TPropsLocation): JSX.Element => {
     );
 };
 
-export default Show;
+export default ShowPage;

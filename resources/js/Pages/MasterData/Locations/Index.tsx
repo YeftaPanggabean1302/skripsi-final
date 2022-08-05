@@ -1,42 +1,24 @@
 import React, { useState } from "react";
-import { TableColumnsType, Menu, Col, Row, Select, Typography, Space, Button } from "antd";
+import { TableColumnsType } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
-    FilterValue,
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-import { DefaultOptionType } from "antd/lib/select";
 
 import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
 import { useDidUpdateEffect } from "../../../Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
 import ActionButton from "../../../Components/DataTable/ActionButton";
-import BulkAction from "../../../Components/DataTable/BulkAction";
 
-import { TDataLocation, TPropsLocations, TableColumn, DataDummy } from "../../../Modules/Locations/index";
-
-const optionsFilter: DefaultOptionType[]  = [
-    {
-        label: 'Provinsi',
-        value:  'provinsi'
-    },
-    {
-        label: 'Created By',
-        value: 'createdby'
-    }
-]
+import { TDataLocation, TPropsLocations, TableColumn } from "../../../Modules/Locations/index";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
-
-    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
-
+    const {data} = props;
     const queryParams = new URLSearchParams(window.location.search);
-
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
-        filter: queryParams.get("filter"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -56,28 +38,8 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         return setFilters({ ...filters, page: "1", search: text });
     };
 
-    const handleBulkDelete = () => {
-        // TODO handle bulk Delete
-    };
-
-    const bulkActionMenu = (
-        <Menu
-            items={[
-                {
-                    label: <span onClick={handleBulkDelete}>Delete</span>,
-                    key: "0",
-                },
-            ]}
-        />
-    );
-
-    const handleFilterByRole = (filter: string) => {
-        return setFilters({ ...filters, page: "1", filter });
-    };
-
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataLocation>
     ) => {
         const sort = sorter.field?.toString();
@@ -87,7 +49,6 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
-            filter: queryParams.get("filter"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -123,21 +84,15 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
             <DataTable
                 loading={false}
                 columns={columns}
-                data={DataDummy}
-                selectedRowKeys={selectedRowKeys}
-                onSelectedRowKeysChange={setSelectedRowKeys}
+                data={data}
+                enableRowSelection={false}
                 filters={{
                     handleSearch,
                 }}
                 actions={{
-                    bulkComponent: (
-                        <BulkAction bulkActionMenu={bulkActionMenu} />
-                    ),
                     createDataLink: Route.CreateLocation,
                     createDataText: 'Tambah Wilayah',
-                    filterText: 'Filter',
-                    onChangeFilter: handleFilterByRole,
-                    optionsFilter,
+                    hideFilter: true
                 }}
                 handleTableChange={handleTableChange}
             />

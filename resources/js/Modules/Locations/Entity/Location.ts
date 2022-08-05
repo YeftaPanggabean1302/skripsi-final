@@ -2,10 +2,10 @@ import { IPaginateResponse } from "@Modules/Common";
 
 export type TDataLocation = {
     id: number,
-    name: string,
+    village: string,
     province: string,
     city: string,
-    distinct: string,
+    district: string,
     postal_code: string,
     created_at: string,
     created_by: number,
@@ -15,7 +15,7 @@ export type TDataLocation = {
     deleted_by: number | null,
 }
 
-export type TFormLocation = Pick<TDataLocation, "name" | "province" | "city" | "distinct" | "postal_code">;
+export type TFormLocation = Pick<TDataLocation, "village" | "province" | "city" | "district" | "postal_code">;
 
 export type TPropsLocations = {
     data: IPaginateResponse<TDataLocation>;
