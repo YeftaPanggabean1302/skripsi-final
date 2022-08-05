@@ -20,7 +20,8 @@ class Location extends Model
         'name',
         'province',
         'city',
-        'distinct',
+        'district',
         'postal_code',
+        'village',
     ];
 }

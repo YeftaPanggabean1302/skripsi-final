@@ -17,3 +17,32 @@ if (! function_exists('getValueOrDefault'))
             : $default;
     }
 }
+
+if (! function_exists('csvToArray'))
+{
+    /**
+     * Return array from file csv
+     *
+     * @param array $headers
+     * @param string $filename
+     * @param string $delimiter
+     * @return array
+     */
+    function csvToArray(array $headers, string $filename, string $delimiter = ';'): array
+    {
+        $data = [];
+
+        if (!file_exists($filename) || !is_readable($filename)) {
+            return $data;
+        }
+
+        if (($handle = fopen($filename, 'r')) !== false) {
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
+                $data[] = array_combine($headers, $row);
+            }
+            fclose($handle);
+        }
+
+        return $data;
+    }
+}

@@ -27,7 +27,7 @@ class LocationCreateRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
-            'distinct' => ['required', 'string', 'max:100'],
+            'district' => ['required', 'string', 'max:100'],
             'postal_code' => ['required', 'string', 'max:20'],
         ];
     }

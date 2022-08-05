@@ -12,7 +12,7 @@ class LocationIndexApplication
         'name',
         'province',
         'city',
-        'distinct',
+        'district',
         'postal_code',
     ];
 
