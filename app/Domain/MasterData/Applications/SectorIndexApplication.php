@@ -18,7 +18,7 @@ class SectorIndexApplication
     }
 
     /**
-     * Menampilkan data semua lokasi berdasarkan request sort dan search
+     * Menampilkan data semua berdasarkan request sort dan search
      *
      * @param Request $request
      * @return Paginator
@@ -28,7 +28,7 @@ class SectorIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
-        $queryData = $this->location->when($request->search, function ($query, $search) {
+        $queryData = $this->sector->when($request->search, function ($query, $search) {
             $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "]. ' ')";
             return $query->whereRaw("${$concat} like '%{$search}%'");
         })->orderBy($sort, $order);
