@@ -15,10 +15,10 @@ class CreateLocationsTable extends Migration
     {
         Schema::create('locations', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100);
-            $table->string('province', 100);
-            $table->string('city', 100);
+            $table->string('village', 100);
             $table->string('district', 100);
+            $table->string('city', 100);
+            $table->string('province', 100);
             $table->string('postal_code', 20);
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');

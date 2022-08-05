@@ -9,10 +9,10 @@ use Illuminate\Http\Request;
 class LocationIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
-        'name',
-        'province',
-        'city',
+        'village',
         'district',
+        'city',
+        'province',
         'postal_code',
     ];
 
