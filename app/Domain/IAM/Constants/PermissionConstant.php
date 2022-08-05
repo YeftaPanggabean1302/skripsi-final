@@ -24,4 +24,11 @@ class PermissionConstant
     const BACKOFFICE_CREATE_LOCATION = 'backoffice-create-location';
     const BACKOFFICE_UPDATE_LOCATION = 'backoffice-update-location';
     const BACKOFFICE_DELETE_LOCATION = 'backoffice-delete-location';
+
+    /** Master Data Sectors */
+    const BACKOFFICE_SHOW_SECTOR = 'backoffice-show-sector';
+    const BACKOFFICE_DETAIL_SECTOR = 'backoffice-detail-sector';
+    const BACKOFFICE_CREATE_SECTOR = 'backoffice-create-sector';
+    const BACKOFFICE_UPDATE_SECTOR = 'backoffice-update-sector';
+    const BACKOFFICE_DELETE_SECTOR = 'backoffice-delete-sector';
 }
