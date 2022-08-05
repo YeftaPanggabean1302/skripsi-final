@@ -24,5 +24,12 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_LOCATION,
         PermissionConstant::BACKOFFICE_DELETE_LOCATION,
     ],
+    'masterDataSectors' => [
+        PermissionConstant::BACKOFFICE_SHOW_SECTOR,
+        PermissionConstant::BACKOFFICE_DETAIL_SECTOR,
+        PermissionConstant::BACKOFFICE_CREATE_SECTOR,
+        PermissionConstant::BACKOFFICE_UPDATE_SECTOR,
+        PermissionConstant::BACKOFFICE_DELETE_SECTOR,
+    ],
 
 ];

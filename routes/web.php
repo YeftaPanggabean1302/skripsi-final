@@ -66,4 +66,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_LOCATION)->put('/update/{id}', 'LocationController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_LOCATION)->delete('/delete/{id}', 'LocationController@delete');
     });
+
+    Route::group(['prefix' => '/sectors', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SECTOR)->get('/', 'SectorController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SECTOR)->get('/create', 'SectorController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SECTOR)->get('/{id}', 'SectorController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SECTOR)->get('/update/{id}', 'SectorController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SECTOR)->post('/create', 'SectorController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SECTOR)->put('/update/{id}', 'SectorController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SECTOR)->delete('/delete/{id}', 'SectorController@delete');
+    });
 });
