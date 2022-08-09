@@ -31,5 +31,11 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_SECTOR,
         PermissionConstant::BACKOFFICE_DELETE_SECTOR,
     ],
-
+    'masterDataTemplateForms' => [
+        PermissionConstant::BACKOFFICE_SHOW_TEMPLATE_FORM,
+        PermissionConstant::BACKOFFICE_DETAIL_TEMPLATE_FORM,
+        PermissionConstant::BACKOFFICE_CREATE_TEMPLATE_FORM,
+        PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM,
+        PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM,
+    ],
 ];

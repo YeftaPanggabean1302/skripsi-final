@@ -31,4 +31,11 @@ class PermissionConstant
     const BACKOFFICE_CREATE_SECTOR = 'backoffice-create-sector';
     const BACKOFFICE_UPDATE_SECTOR = 'backoffice-update-sector';
     const BACKOFFICE_DELETE_SECTOR = 'backoffice-delete-sector';
+
+    /** Master Data Sectors */
+    const BACKOFFICE_SHOW_TEMPLATE_FORM = 'backoffice-show-template-form';
+    const BACKOFFICE_DETAIL_TEMPLATE_FORM = 'backoffice-detailtemplate-form';
+    const BACKOFFICE_CREATE_TEMPLATE_FORM = 'backoffice-createtemplate-form';
+    const BACKOFFICE_UPDATE_TEMPLATE_FORM = 'backoffice-updatetemplate-form';
+    const BACKOFFICE_DELETE_TEMPLATE_FORM = 'backoffice-deletetemplate-form';
 }

@@ -77,4 +77,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SECTOR)->put('/update/{id}', 'SectorController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SECTOR)->delete('/delete/{id}', 'SectorController@delete');
     });
+
+    Route::group(['prefix' => '/template-forms', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_TEMPLATE_FORM)->get('/', 'TemplateFormController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_TEMPLATE_FORM)->get('/create', 'TemplateFormController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_TEMPLATE_FORM)->get('/{id}', 'TemplateFormController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->get('/update/{id}', 'TemplateFormController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_TEMPLATE_FORM)->post('/create', 'TemplateFormController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->put('/update/{id}', 'TemplateFormController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
+    });
 });
