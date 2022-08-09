@@ -26,7 +26,7 @@ class DataTableRequest extends FormRequest
         return [
             'search' => ['nullable', 'alpha_num'],
             'sort' => ['nullable', 'alpha'],
-            'order' => ['nullable', 'alpha'],
+            'order' => ['nullable', 'in:desc,asc'],
             'page' => ['numeric'],
             'per_page' => ['numeric'],
         ];
