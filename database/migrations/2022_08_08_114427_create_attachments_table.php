@@ -15,8 +15,7 @@ class CreateAttachmentsTable extends Migration
     {
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('module_id');
-            $table->string('module_type');
+            $table->morphs('module');
             $table->text('files');
         });
     }
