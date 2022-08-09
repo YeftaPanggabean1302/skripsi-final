@@ -2,26 +2,14 @@
 
 namespace App\Http\Resources\MasterData\TemplateForm;
 
-use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\Json\ResourceCollection;
 
-class IndexResource extends JsonResource
+class IndexCollection extends ResourceCollection
 {
     /**
-     * Transform the resource into an array.
+     * The "data" wrapper that should be applied.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @var string|null
      */
-    public function toArray($request)
-    {
-        $files = explode(',', $this->attachment->files);
-
-        return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'is_active' => $this->is_active,
-            'revision' => count($files),
-            'last_revision_file' => end($files),
-        ];
-    }
+    public static $wrap = 'items';
 }
