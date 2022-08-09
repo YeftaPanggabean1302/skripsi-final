@@ -12,11 +12,12 @@
         "sourceRoot": "/",
         "outDir": "./dist",
         "baseUrl": "./",
+        "rootDir": "./resources/js",
         "incremental": true,
         "esModuleInterop": true,
         "resolveJsonModule": true,
         "paths": {
-            "@*": ["resources/js/*"]
+            "@/*": ["resources/js/*"]
         },
         "jsx": "react",
         "skipLibCheck": true

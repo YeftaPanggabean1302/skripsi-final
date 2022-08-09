@@ -16,12 +16,14 @@ module.exports = {
     },
     ignorePatterns: ['.eslintrc.js'],
     rules: {
-        '@typescript-eslint/no-var-requires': 0,
+        'semi': ['error', 'always'],
+        'no-console': 'error',
+        '@typescript-eslint/no-var-requires': 'error',
         '@typescript-eslint/interface-name-prefix': 'off',
         '@typescript-eslint/explicit-function-return-type': 'off',
-        '@typescript-eslint/explicit-module-boundary-types': ['warn'],
-        '@typescript-eslint/no-explicit-any': 'off',
-        'no-unused-vars': 'off',
+        '@typescript-eslint/explicit-module-boundary-types': 'off',
+        '@typescript-eslint/no-explicit-any': 'error',
+        'no-unused-vars': ['warn'],
         '@typescript-eslint/no-unused-vars': ['error'],
         'unused-imports/no-unused-imports': 'error',
         'unused-imports/no-unused-vars': [

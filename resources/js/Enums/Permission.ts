@@ -14,4 +14,16 @@ export enum Permission {
     CreateRolePermission = 'backoffice-create-role-permission',
     DeleteRolePermission = 'backoffice-delete-role-permission',
 
+    ShowLocation = 'backoffice-show-location',
+    DetailLocation = 'backoffice-detail-location',
+    UpdateLocation = 'backoffice-update-location',
+    CreateLocation = 'backoffice-create-location',
+    DeleteLocation = 'backoffice-delete-location',
+
+    ShowTemplateForm = 'backoffice-show-template-form',
+    DetailTemplateForm = 'backoffice-detail-template-form',
+    UpdateTemplateForm = 'backoffice-update-template-form',
+    CreateTemplateForm = 'backoffice-create-template-form',
+    DeleteTemplateForm = 'backoffice-delete-template-form',
+
 }

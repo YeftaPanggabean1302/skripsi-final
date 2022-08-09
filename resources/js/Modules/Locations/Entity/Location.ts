@@ -1,4 +1,4 @@
-import { IPaginateResponse } from "@Modules/Common";
+import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataLocation = {
     id: number,

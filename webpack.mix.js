@@ -7,8 +7,9 @@ mix
         devtool: 'inline-source-map',
         resolve: {
             alias: {
-                '@': path.resolve(__dirname, "resources/js/")
-            }
+                '@': path.resolve(__dirname, "resources/js")
+            },
+            extensions: ['', '.js', '.jsx', 'ts', '.tsx']
         }
     }).ts("resources/js/app.js", "public/js").less(
         "resources/css/app.less",
