@@ -35,7 +35,8 @@ class TemplateFormIndexApplication
         $queryData = $this->templateForm
             ->with('attachment')
             ->when($request->search, function ($query, $search) {
-                $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "], ' ')";
+                $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
+                $concat = "concat([" . $splitJoin . "], ' ')";
                 return $query->whereRaw("{$concat} like '%{$search}%'");
             })
             ->orderBy($sort, $order);
