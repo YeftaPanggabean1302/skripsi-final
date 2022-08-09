@@ -60,7 +60,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                         {!hasSelected && (
                             <Input.Search
                                 onChange={(e) => handleSearch(e.target.value)}
-                                placeholder="Input Search Text"
+                                placeholder="Pencarian data"
                                 style={{width: '15rem'}}
                             />
                         )}

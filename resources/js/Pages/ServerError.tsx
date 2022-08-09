@@ -2,7 +2,7 @@ import React from "react";
 import { Blank } from "../Layouts/Blank";
 import "../../css/error.css";
 
-const Dashboard = (): JSX.Element => {
+const ServerErrorPage = (): JSX.Element => {
     return (
         <Blank title="Error">
             <div id="server-error">
@@ -18,3 +18,5 @@ const Dashboard = (): JSX.Element => {
         </Blank>
     );
 };
+
+export default ServerErrorPage;

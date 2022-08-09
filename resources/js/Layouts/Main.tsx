@@ -12,7 +12,11 @@ import {
 } from "antd";
 import UserOutlined from "@ant-design/icons/UserOutlined";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
-import {InertiaHead, Link as InertiaLink, usePage} from "@inertiajs/inertia-react";
+import {
+    InertiaHead,
+    Link as InertiaLink,
+    usePage,
+} from "@inertiajs/inertia-react";
 import { EndpointRoute, Route } from "../Enums/Route";
 import { Inertia } from "@inertiajs/inertia";
 import { TUserInfo } from "../Modules/User";
@@ -30,7 +34,7 @@ function getItem(
     key: React.Key,
     icon?: React.ReactNode,
     children?: MenuItem[],
-    include?: string[]
+    include?: string[],
 ) {
     return {
         key,
@@ -66,17 +70,36 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const items = userInfo
         ? [
-              getItem("Dashboard", Route.Dashboard, <img src="/images/dashboard-icon.svg" alt="" /> ),
-              getItem("Data Pengguna", "#IAM", <img src="/images/user-icon.svg" alt="" />, [
-                  permissionKeys.includes(Permission.ShowUser.toString()) &&
-                      getItem("Pengguna", Route.User),
-                  permissionKeys.includes(
-                      Permission.ShowRolePermission.toString()
-                  ) && getItem("Peran & Akses", Route.RolePermission),
-              ]),
-              getItem("Master Data", "#MD",<img src="/images/masterdata-icon.svg" alt="" />, [
-                getItem("Wilayah", Route.Locations),
-              ]),
+              getItem(
+                  "Dashboard",
+                  Route.Dashboard,
+                  <img src="/images/dashboard-icon.svg" alt="" />,
+              ),
+              getItem(
+                  "Data Pengguna",
+                  "#IAM",
+                  <img src="/images/user-icon.svg" alt="" />,
+                  [
+                      permissionKeys.includes(Permission.ShowUser.toString()) &&
+                          getItem("Pengguna", Route.User),
+                      permissionKeys.includes(
+                          Permission.ShowRolePermission.toString(),
+                      ) && getItem("Peran & Akses", Route.RolePermission),
+                  ],
+              ),
+              getItem(
+                  "Master Data",
+                  "#MD",
+                  <img src="/images/masterdata-icon.svg" alt="" />,
+                  [
+                      permissionKeys.includes(
+                          Permission.ShowLocation.toString(),
+                      ) && getItem("Wilayah", Route.Locations),
+                      permissionKeys.includes(
+                          Permission.ShowTemplateForm.toString(),
+                      ) && getItem("Template Form", Route.TemplateForm),
+                  ],
+              ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {
@@ -85,7 +108,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
               // run when there is child/sub menu
               const childMenu = item.children.filter(
-                  (child: boolean | MenuItem) => child !== false
+                  (child: boolean | MenuItem) => child !== false,
               );
 
               if (childMenu.length > 0) {
@@ -142,12 +165,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const profileHandler = () => {
         // TODO
-    }
+    };
 
     const logoutHandler = () => {
         const isOk = confirm("Are you sure to logout?");
         if (isOk) Inertia.post(EndpointRoute.Logout);
-    }
+    };
 
     return (
         <Layout className="layout">

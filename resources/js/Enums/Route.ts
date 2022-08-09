@@ -17,6 +17,10 @@ export const Route = {
     Locations: '/locations',
     CreateLocation: '/locations/create',
     UpdateLocation: '/locations/update',
+
+    TemplateForm: '/template-forms',
+    CreateTemplateForm: '/template-forms/create',
+    UpdateTemplateForm: '/template-forms/update',
 };
 
 export const RouteAvail = {
@@ -42,4 +46,8 @@ export const EndpointRoute = {
     CreateLocation: '/locations/create',
     UpdateLocation: '/locations/update',
     DeleteLocation: '/locations/delete',
+
+    CreateTemplateForm: '/template-forms/create',
+    UpdateTemplateForm: '/template-forms/update',
+    DeleteTemplateForm: '/template-forms/delete',
 };

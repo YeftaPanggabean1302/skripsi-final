@@ -1,5 +1,3 @@
-import { TDataPermission } from '@Modules/Permission';
-
 export type TDataRolePermission = {
     id: number,
     name: string,

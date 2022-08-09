@@ -2,7 +2,7 @@ import React from "react";
 import { Row, Descriptions, Col, Badge } from "antd";
 import { Main } from "../../Layouts/Main";
 import { Route } from "../../Enums/Route";
-import { TDataRolePermission } from "@Modules/RolePermission";
+import { TDataRolePermission } from "@/Modules/RolePermission";
 
 type TPropsRolePermission = {
     data: TDataRolePermission;
