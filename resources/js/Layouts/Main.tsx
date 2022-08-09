@@ -34,7 +34,7 @@ function getItem(
     key: React.Key,
     icon?: React.ReactNode,
     children?: MenuItem[],
-    // include?: string[],
+    include?: string[],
 ) {
     return {
         key,
