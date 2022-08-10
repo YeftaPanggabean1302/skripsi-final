@@ -32,9 +32,14 @@ class TemplateFormController extends Controller
         ]);
     }
 
-    public function create()
+    /**
+     * Show create page
+     *
+     * @return Response
+     */
+    public function create(): Response
     {
-        //
+        return Inertia::render('MasterData/TemplateForms/Create');
     }
 
     public function show(int $id)

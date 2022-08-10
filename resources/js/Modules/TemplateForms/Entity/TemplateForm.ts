@@ -11,3 +11,9 @@ export type TDataTemplateForm = {
     revision: number;
     last_revision_file: string;
 }
+
+export type TInputTemplateForm = {
+    name: string;
+    attachment: string;
+    isActive: boolean;
+}
