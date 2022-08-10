@@ -18,5 +18,6 @@ class TemplateFormService extends BaseService
 
     public function __construct(private TemplateForm $templateForm)
     {
+        parent::__construct($this->templateForm);
     }
 }
