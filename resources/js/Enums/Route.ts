@@ -21,6 +21,10 @@ export const Route = {
     TemplateForm: '/template-forms',
     CreateTemplateForm: '/template-forms/create',
     UpdateTemplateForm: '/template-forms/update',
+
+    Sectors: '/sectors',
+    CreateSector: '/sectors/create',
+    UpdateSector: '/sectors/update',
 };
 
 export const RouteAvail = {
@@ -50,4 +54,8 @@ export const EndpointRoute = {
     CreateTemplateForm: '/template-forms/create',
     UpdateTemplateForm: '/template-forms/update',
     DeleteTemplateForm: '/template-forms/delete',
+
+    CreateSector: '/sectors/create',
+    UpdateSector: '/sectors/update',
+    DeleteSector: '/sectors/delete',
 };

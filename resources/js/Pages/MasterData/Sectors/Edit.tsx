@@ -1,0 +1,172 @@
+import React from "react";
+import { Button, Row, Form, Space } from "antd";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { Inertia } from "@inertiajs/inertia";
+
+import { Main } from "../../../Layouts/Main";
+import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
+import { Route, EndpointRoute } from "../../../Enums/Route";
+import { useLoading } from "../../../Modules/Common";
+import { useServerError, setServerError } from "../../../Utils/error";
+import ContainerForm from "../../../Components/Form/Components/Container";
+import { TFormSectors, TPropsSector } from "../../../Modules/Sectors";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledCheckboxInput from "../../../Components/Form/ControlledInputs/ControlledCheckboxInput";
+
+const DummyYears = [
+    {
+        label: "2020",
+        value: 2020,
+    },
+    {
+        label: "2021",
+        value: 2021,
+    },
+    {
+        label: "2022",
+        value: 2022,
+    },
+]
+
+const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
+    name: yup.string().required("Field nama wajib diisi"),
+    description: yup.string().required("Field keterangan wajib diisi"),
+    year: yup.number().required("Field tahun wajib diisi"),
+    budget: yup.number().required("Field anggaran wajib diisi"),
+    status: yup.boolean(),
+});
+
+const CreatePage = ({ data }: TPropsSector) => {
+
+    const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
+
+    const {
+        handleSubmit,
+        control,
+        setError,
+        formState: { isValid },
+        clearErrors,
+    } = useForm<TFormSectors>({
+        mode: "onChange",
+        resolver: yupResolver(schema),
+        defaultValues: {
+            name: data.name,
+            description: data.description,
+            year: data.year,
+            budget: data.budget,
+            status: data.status,
+        }
+    });
+
+    const onSubmit = handleSubmit((data) => {
+        clearErrors();
+        setIsLoading(true);
+        Inertia.post(EndpointRoute.UpdateSector, data, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    });
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, setError);
+    });
+
+    const handleCancel = () => {
+        Inertia.replace(Route.Sectors);
+    };
+
+    return (
+        <>
+            <Main
+                title="Edit Sektor"
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: 'Edit', href: Route.UpdateSector },
+                ]}
+            >
+                <ContainerForm title="Edit Sektor" >
+                    <Form
+                        form={form}
+                        labelCol={{ span: 3 }}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        onFinish={onSubmit}
+                    >
+
+                        <ControlledTextInput
+                            control={control}
+                            name="name"
+                            label="Nama Sektor"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Masukkan Nama Sektor"
+                            disabled={isLoading}
+                            initialValue={data.name}
+                        />
+
+                        <ControlledTextInput
+                            control={control}
+                            name="description"
+                            label="Keterangan"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Masukkan Keterangan"
+                            disabled={isLoading}
+                            initialValue={data.description}
+                        />
+
+                        <ControlledSelectInput 
+                            showSearch
+                            name="year"
+                            label="Tahun"
+                            placeholder="Pilih Tahun"
+                            optionFilterProp="children"
+                            control={control}
+                            options={DummyYears}
+                            defaultValue={data.year}
+                        />
+
+                        <ControlledTextInput
+                            type="number"
+                            control={control}
+                            name="budget"
+                            label="Anggaran"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Jumlah Anggaran"
+                            disabled={isLoading}
+                            initialValue={data.budget.toString()}
+                        />
+
+                        <ControlledCheckboxInput 
+                            control={control}
+                            name="status"
+                            label="Status"
+                            defaultChecked={data.status}
+                             />
+
+                        <Row justify="start">
+                            <Space>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    disabled={!isValid || isLoading}
+                                >
+                                    Ubah
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                            </Space>
+                        </Row>
+                    </Form>
+                </ContainerForm>
+            </Main>
+        </>
+    );
+};
+
+export default CreatePage;
