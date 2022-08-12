@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Domain\MasterData\Models;
+
+use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class SupportDocument extends Model
+{
+    use HasFactory,
+        SoftDeletes,
+        HasByUser;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'name',
+        'module',
+        'document_types',
+        'is_active',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+}
