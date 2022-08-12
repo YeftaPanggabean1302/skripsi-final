@@ -15,14 +15,15 @@ const Container = ({ title, children }: Props) => {
                     {title}
                 </Typography.Title>
             </Row>
-            <Col
+            <Col 
+                xl={{ offset: 6, span: 12 }}
+                md={{ offset: 4, span: 10 }}
+                sm={24}
                 style={{
-                    paddingTop: '1rem',
-                    paddingBottom: '1rem',
-                    paddingLeft: '1rem',
-                    paddingRight: '1rem',
+                    paddingTop: '2rem',
+                    paddingBottom: '2rem',
                 }}
-            >
+                 >
                 {children}
             </Col>
         </Row>

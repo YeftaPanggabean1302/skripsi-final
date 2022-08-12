@@ -1,16 +1,15 @@
-import React from "react";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import DataTable from "@/Components/DataTable/DataTable";
+import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     TDataTemplateForm,
-    TPropsTemplateForms,
+    TPropsTemplateForms
 } from "@/Modules/TemplateForms";
-import DataTable from "@/Components/DataTable/DataTable";
-import { TableColumnsType, TablePaginationConfig, Tag } from "antd";
-import ActionButton from "@/Components/DataTable/ActionButton";
-import { Inertia } from "@inertiajs/inertia";
-import { FilterValue, SorterResult } from "antd/lib/table/interface";
 import { useDidUpdateEffect } from "@/Utils/hooks";
+import { Inertia } from "@inertiajs/inertia";
+import { TableColumnsType, TablePaginationConfig, Tag } from "antd";
+import { FilterValue, SorterResult } from "antd/lib/table/interface";
+import React from "react";
 
 const Index = (props: TPropsTemplateForms): JSX.Element => {
     const { data } = props;
@@ -46,7 +45,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
     const handleTableChange = (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataTemplateForm>,
+        sorter: SorterResult<TDataTemplateForm>
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
@@ -95,26 +94,9 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     );
                 },
             },
-            {
-                title: "Aksi",
-                key: "action",
-                render: (p, record) => {
-                    return (
-                        <ActionButton
-                            detailLink={`${Route.Locations}/${record.id}`}
-                            updateLink={`${Route.UpdateLocation}/${record.id}`}
-                            onDelete={() => onDelete(record)}
-                        />
-                    );
-                },
-            },
         ],
-        [],
+        []
     );
-
-    const onDelete = (data: TDataTemplateForm) => {
-        Inertia.delete(`${EndpointRoute.DeleteTemplateForm}/${data.id}`);
-    };
 
     return (
         <Main

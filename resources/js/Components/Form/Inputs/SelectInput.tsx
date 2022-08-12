@@ -1,15 +1,16 @@
 import React, { forwardRef, Ref } from "react";
-import { Form, SelectProps, InputRef, Select } from "antd";
+import { Form, SelectProps, InputRef, Select, ColProps } from "antd";
 
 export type SelectOption = {
     label: string;
-    value: number;
+    value: number | string;
 };
 
 type SelectInputProps = SelectProps & {
     error: string;
     label: string;
     options: SelectOption[];
+    labelCol?: ColProps;
 };
 
 const SelectInput: React.FC<SelectInputProps> = forwardRef(
@@ -22,6 +23,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             onChange,
             onBlur,
             options,
+            labelCol = { xs: 24 },
             ...rest
         }: SelectInputProps,
         ref: Ref<InputRef>
@@ -30,7 +32,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             label={label}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
-            labelCol={{ xs: 24 }}
+            labelCol={labelCol}
         >
             <Select
                 {...rest}

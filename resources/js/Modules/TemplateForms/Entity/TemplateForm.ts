@@ -1,5 +1,11 @@
 import { IPaginateResponse } from "@/Modules/Common";
 
+export type TFormTemplateForm = {
+    name: string;
+    attachment: string;
+    status: string;
+}
+
 export type TPropsTemplateForms = {
     data: IPaginateResponse<TDataTemplateForm>
 }
