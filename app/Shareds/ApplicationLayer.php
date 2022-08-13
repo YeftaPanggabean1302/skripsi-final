@@ -34,4 +34,14 @@ class ApplicationLayer
             'message' => $message
         ]);
     }
+
+    public static function responseUploadSuccess(string $module, string $filename)
+    {
+        return response()->json([
+            'uid' => $filename,
+            'name' => $filename,
+            'status' => 'done',
+            'url' => url("/commons/attachment/show/{$module}/{$filename}"),
+        ]);
+    }
 }

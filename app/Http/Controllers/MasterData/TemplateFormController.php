@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
-use App\domain\MasterData\Applications\TemplateFormCrudApplication;
+use App\Domain\MasterData\Applications\TemplateFormCrudApplication;
 use App\Domain\MasterData\Applications\TemplateFormIndexApplication;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Controllers\Controller;
@@ -41,8 +41,8 @@ class TemplateFormController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('MasterData/TemplateForms/Create', [
-            'listTemplateName' => TemplateFormNameType::toSelectOptions()
+        return Inertia::render('MasterData/TemplateForms/FormTemplateForm', [
+            'templateNames' => TemplateFormNameType::getValues()
         ]);
     }
 

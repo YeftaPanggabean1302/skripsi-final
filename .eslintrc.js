@@ -24,8 +24,8 @@ module.exports = {
         '@typescript-eslint/explicit-module-boundary-types': 'off',
         '@typescript-eslint/no-explicit-any': 'error',
         'no-unused-vars': ['warn'],
-        '@typescript-eslint/no-unused-vars': ['error'],
-        'unused-imports/no-unused-imports': 'error',
+        '@typescript-eslint/no-unused-vars': ['warn'],
+        'unused-imports/no-unused-imports': ['warn'],
         'unused-imports/no-unused-vars': [
             'warn',
             {

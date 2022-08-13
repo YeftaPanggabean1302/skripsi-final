@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Common\Models\Attachment;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

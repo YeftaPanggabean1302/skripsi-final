@@ -3,7 +3,7 @@ import { IPaginateResponse } from "@/Modules/Common";
 export type TFormTemplateForm = {
     name: string;
     attachment: string;
-    status: string;
+    isActive: string;
 }
 
 export type TPropsTemplateForms = {
@@ -16,10 +16,4 @@ export type TDataTemplateForm = {
     is_active: boolean;
     revision: number;
     last_revision_file: string;
-}
-
-export type TInputTemplateForm = {
-    name: string;
-    attachment: string;
-    isActive: boolean;
 }

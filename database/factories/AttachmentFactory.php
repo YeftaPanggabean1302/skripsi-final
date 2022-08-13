@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domain\MasterData\Models\Attachment;
+use App\Domain\Common\Models\Attachment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 

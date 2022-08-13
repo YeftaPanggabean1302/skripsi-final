@@ -9,6 +9,7 @@ type ControlledFileProps<T> = SelectProps & {
     control: Control<T, any>;
     name: Path<T>;
     labelCol?: ColProps;
+    module?: string;
 };
 
 const ControlledFileInput = <T,>({
@@ -17,6 +18,7 @@ const ControlledFileInput = <T,>({
     placeholder,
     name,
     options,
+    module,
     ...rest
 }: ControlledFileProps<T>): JSX.Element => {
     return (
@@ -30,6 +32,7 @@ const ControlledFileInput = <T,>({
                     label={label}
                     error={error?.message}
                     placeholder={placeholder}
+                    module={module}
                 />
             )}
         />

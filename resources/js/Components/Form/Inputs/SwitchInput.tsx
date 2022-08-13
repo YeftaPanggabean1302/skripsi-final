@@ -32,6 +32,7 @@ const SwitchInput = forwardRef(
             validateStatus={!!error ? "error" : ""}
             help={error && error}
             initialValue={initialValue}
+            valuePropName={"checked"}
         >
             <Switch defaultChecked {...rest} />
         </Form.Item>

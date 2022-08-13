@@ -1,6 +1,6 @@
 <?php
 
-namespace App\domain\MasterData\Applications;
+namespace App\Domain\MasterData\Applications;
 
 use App\Domain\MasterData\Services\TemplateFormService;
 

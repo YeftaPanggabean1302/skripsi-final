@@ -18,19 +18,4 @@ final class TemplateFormNameType extends Enum
     const BAST = 'BAST';
     const SPM_PUM = 'SPM/PUM';
     const PROGRAM_MONITORING_EVALUATION = 'Evaluasi Pemantauan Program';
-
-    /**
-     * Fungsi ini digunakan untuk menampilkan data berupa select option di ant.design
-     *
-     * @return array
-     */
-    public static function toSelectOptions(): array
-    {
-        return collect(self::getValues())->map(function ($value) {
-            return [
-                'label' => $value,
-                'value' => $value,
-            ];
-        })->toArray();
-    }
 }

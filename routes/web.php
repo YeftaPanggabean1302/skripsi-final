@@ -88,4 +88,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->put('/update/{id}', 'TemplateFormController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
     });
+
+    Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
+        Route::post('/attachment/store', 'AttachmentController@store');
+        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
+    });
 });

@@ -21,22 +21,23 @@ import ControlledFileInput from "../../../Components/Form/ControlledInputs/Contr
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
     attachment: yup.string().required("Field attachment wajib diisi"),
-    status: yup.string().required("Field status wajib diisi"),
+    isActive: yup.string().required("Field status wajib diisi"),
 });
 
 type TPropsTemplateForm = {
     data: TDataTemplateForm;
     isUpdate: boolean;
+    templateNames: [];
 };
 
 const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
-    const { data, isUpdate = false } = props;
+    const { data, isUpdate = false, templateNames } = props;
     const { isLoading, setIsLoading } = useLoading();
 
     const {
         handleSubmit,
         control,
-        formState: { isValid, errors },
+        formState: { isValid },
         setError,
         setValue,
         getValues,
@@ -53,7 +54,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                 templateForm
             );
         }
-        return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm);
+        // return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm);
     });
 
     // Handle Server Validation Errors
@@ -66,12 +67,12 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     };
 
     const templateNameOptions = React.useMemo<SelectOption[]>(() => {
-        return [
-            {
-                value: "role.id",
-                label: "role.name",
-            },
-        ];
+        return templateNames.map((value) => {
+            return {
+                value: value,
+                label: value
+            };
+        });
     }, []);
 
     return (
@@ -112,7 +113,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                 control={control}
                                 options={templateNameOptions}
                                 labelCol={{ xs: 6 }}
-                            />
+                                />
                         </Col>
                     </Row>
                     <Row justify="start">
@@ -122,8 +123,9 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                 label="Lampiran"
                                 placeholder="Tambah File"
                                 control={control}
-                                options={templateNameOptions}
+                                options={[]}
                                 labelCol={{ xs: 6 }}
+                                module="template-forms"
                             />
                         </Col>
                     </Row>
@@ -131,7 +133,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                         <Col xl={12}>
                             <ControlledSwitchInput
                                 control={control}
-                                name="status"
+                                name="isActive"
                                 label="Status"
                             />
                         </Col>

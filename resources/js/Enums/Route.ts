@@ -27,10 +27,6 @@ export const Route = {
     UpdateSector: '/sectors/update',
 };
 
-export const RouteAvail = {
-
-}
-
 export const EndpointRoute = {
     Login: '/login',
     Logout: '/logout',
@@ -59,5 +55,5 @@ export const EndpointRoute = {
     UpdateSector: '/sectors/update',
     DeleteSector: '/sectors/delete',
 
-    UploadFile: '/common/upload-file'
+    UploadFile: '/commons/attachment/store'
 };

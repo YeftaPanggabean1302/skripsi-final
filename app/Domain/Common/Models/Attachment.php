@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\MasterData\Models;
+namespace App\Domain\Common\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,13 +17,6 @@ class Attachment extends Model
     protected $fillable = [
         'files'
     ];
-
-    /**
-     * Indicates if the model should be timestamped.
-     *
-     * @var bool
-     */
-    public $timestamps = false;
 
     /**
      * Define a polymorphic, inverse one-to-one or many relationship.
