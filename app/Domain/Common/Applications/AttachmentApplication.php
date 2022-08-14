@@ -34,4 +34,14 @@ class AttachmentApplication
 
         return $response;
     }
+
+    public function fileDeleted(string $path): void
+    {
+        $path = Storage::path($path);
+        if (!File::exists($path)) {
+            abort(404);
+        }
+
+        File::delete($path);
+    }
 }

@@ -92,5 +92,6 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
         Route::post('/attachment/store', 'AttachmentController@store');
         Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
+        Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
     });
 });

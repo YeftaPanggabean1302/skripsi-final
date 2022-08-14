@@ -7,7 +7,10 @@ import { Main } from "../../../Layouts/Main";
 import { Inertia } from "@inertiajs/inertia";
 
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { TDataTemplateForm, TFormTemplateForm } from "../../../Modules/TemplateForms";
+import {
+    TDataTemplateForm,
+    TFormTemplateForm,
+} from "../../../Modules/TemplateForms";
 import * as yup from "yup";
 import Container from "../../../Components/Container/Container";
 import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
@@ -17,11 +20,12 @@ import { EndpointRoute, Route } from "../../../Enums/Route";
 import { useLoading } from "../../../Modules/Common";
 import { setServerError, useServerError } from "../../../Utils/error";
 import ControlledFileInput from "../../../Components/Form/ControlledInputs/ControlledFileInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
     attachment: yup.string().required("Field attachment wajib diisi"),
-    isActive: yup.string().required("Field status wajib diisi"),
+    isActive: yup.boolean().required("Field status wajib diisi"),
 });
 
 type TPropsTemplateForm = {
@@ -33,6 +37,7 @@ type TPropsTemplateForm = {
 const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     const { data, isUpdate = false, templateNames } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
 
     const {
         handleSubmit,
@@ -44,17 +49,21 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     } = useForm<TFormTemplateForm>({
         mode: "onChange",
         resolver: yupResolver(schema),
-        defaultValues: {},
+        defaultValues: {
+            name: isUpdate ? data.name : null,
+            attachment: null,
+            isActive: isUpdate ? data.is_active : true,
+        },
     });
 
     const onSubmit = handleSubmit((templateForm) => {
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateTemplateForm}/${data.id}`,
-                templateForm
+                templateForm,
             );
         }
-        // return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm);
+        return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm);
     });
 
     // Handle Server Validation Errors
@@ -67,13 +76,17 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     };
 
     const templateNameOptions = React.useMemo<SelectOption[]>(() => {
-        return templateNames.map((value) => {
+        return !isUpdate ? templateNames.map((value) => {
             return {
                 value: value,
-                label: value
+                label: value,
             };
-        });
+        }) : [];
     }, []);
+
+    const isActiveOnChange = (checked: boolean) => {
+        setValue("isActive", checked);
+    };
 
     return (
         <Main
@@ -97,6 +110,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                 title={isUpdate ? "Edit Template" : "Tambah Template"}
             />
             <Form
+                form={form}
                 labelCol={{ span: 6 }}
                 labelAlign="right"
                 colon={false}
@@ -106,14 +120,28 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                 <Container>
                     <Row justify="start">
                         <Col xl={12}>
-                            <ControlledSelectInput
-                                name="name"
-                                label="Nama Template"
-                                placeholder="Pilih Template Form"
-                                control={control}
-                                options={templateNameOptions}
-                                labelCol={{ xs: 6 }}
+                            {!isUpdate ? (
+                                <ControlledSelectInput
+                                    name="name"
+                                    label="Nama Template"
+                                    placeholder="Pilih Template Form"
+                                    control={control}
+                                    options={templateNameOptions}
+                                    labelCol={{ xs: 6 }}
+                                    disabled={isLoading}
                                 />
+                            ) : (
+                                <ControlledTextInput
+                                    control={control}
+                                    name="name"
+                                    label="Nama Template"
+                                    placeholder="Nama Template"
+                                    disabled={true}
+                                    value={data.name}
+                                    initialValue={data.name}
+                                    labelCol={{ xs: 6 }}
+                                />
+                            )}
                         </Col>
                     </Row>
                     <Row justify="start">
@@ -123,9 +151,10 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                 label="Lampiran"
                                 placeholder="Tambah File"
                                 control={control}
-                                options={[]}
                                 labelCol={{ xs: 6 }}
                                 module="template-forms"
+                                maxCount={1}
+                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -135,6 +164,8 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                 control={control}
                                 name="isActive"
                                 label="Status"
+                                onChange={isActiveOnChange}
+                                disabled={isLoading}
                             />
                         </Col>
                     </Row>

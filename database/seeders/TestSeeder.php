@@ -23,6 +23,7 @@ class TestSeeder extends Seeder
             PrivateUserSeeder::class,
             LocationSeeder::class,
             TestSectorSeeder::class,
+            TestTemplateFormSeeder::class,
         ]);
     }
 }

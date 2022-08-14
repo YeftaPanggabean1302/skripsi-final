@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/inertia-react";
-import { TDataTemplateForm } from "../../../Modules/TemplateForms";
+import { TDataTemplateForm, TTemplateFormDetail } from "../../../Modules/TemplateForms";
 import {
     Button,
     Row,
@@ -15,43 +15,40 @@ import DetailText from "../../../Components/Detail/DetailText";
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
 import { Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
+import { TTemplateFormAttachment } from "@/Modules/Attachments";
 
 type TPropsTemplateForm = {
-    data: TDataTemplateForm;
+    data: TTemplateFormDetail;
     id: number;
 };
 
 const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
     const { id, data } = props;
 
-    const columns: TableColumnsType<TDataTemplateForm> = React.useMemo(
+    const columns: TableColumnsType<TTemplateFormAttachment> = React.useMemo(
         () => [
             {
                 title: "No",
                 key: "no",
-                render: (_, record, index) => (
+                sorter: true,
+                render: (p, record, index) => (
                     <Typography.Text>{index + 1}</Typography.Text>
                 ),
             },
             {
                 title: "Tanggal",
-                key: "name",
-                sorter: true,
-                render: (_, record, index) => (
-                    <Typography.Text>13 April 2022</Typography.Text>
-                ),
+                dataIndex: "updated_at",
+                key: "updated_at",
             },
             {
                 title: "Versi",
                 dataIndex: "version",
                 key: "version",
-                sorter: true,
             },
             {
                 title: "Lampiran",
-                dataIndex: "attachments",
-                key: "attachments",
-                sorter: true,
+                dataIndex: "file",
+                key: "file",
             },
         ],
         []
@@ -102,12 +99,12 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                 >
                     <DetailText
                         title="Nama Template"
-                        value="Form Screening Awal (FSA)"
+                        value={data.name}
                     />
-                    <DetailText title="Lampiran" value="fsa.pdf" isItalic />
+                    <DetailText title="Lampiran" value={data.last_revision_file} isItalic />
                     <DetailText
                         title="Status"
-                        value={<Tag color="green">Active</Tag>}
+                        value={<Tag color={data.is_active ? 'green' : 'red'}>{data.is_active ? 'Aktif' : 'Tidak Aktif'}</Tag>}
                     />
                 </Space>
             </Container>
@@ -118,8 +115,8 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             <Table
                 scroll={{ x: 400 }}
                 columns={columns}
-                rowKey={(record) => record.id.toString()}
-                dataSource={[]}
+                rowKey={(record) => record.version.toString()}
+                dataSource={data.attachments}
                 size="large"
                 style={{ marginTop: 24 }}
             />

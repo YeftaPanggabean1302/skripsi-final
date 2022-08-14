@@ -19,11 +19,18 @@ class AttachmentController extends Controller
     {
         $upload = $this->attachmentApplication->uploadedWithoutSave($request);
 
-        return ApplicationLayer::responseUploadSuccess($request->module, $upload['filename']);
+        return ApplicationLayer::responseUploadSuccess(...$upload);
     }
 
     public function show(string $module, string $filename)
     {
         return $this->attachmentApplication->displayFile($module . '/' . $filename);
+    }
+
+    public function delete(string $module, string $filename)
+    {
+        $this->attachmentApplication->fileDeleted($module . '/' . $filename);
+
+        return response()->json('');
     }
 }

@@ -4,8 +4,15 @@ namespace App\Http\Resources\MasterData\TemplateForm;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class ShowResource extends JsonResource
+class EditResource extends JsonResource
 {
+    /**
+     * The "data" wrapper that should be applied.
+     *
+     * @var string|null
+     */
+    public static $wrap = null;
+
     /**
      * Transform the resource into an array.
      *
@@ -14,18 +21,10 @@ class ShowResource extends JsonResource
      */
     public function toArray($request)
     {
-        $files = explode(',', $this->attachment->files);
-
         return [
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => $this->is_active,
-            'revisions' => collect($files)->map(function ($file, $index) {
-                return [
-                    'version' => $index + 1,
-                    'file' => $file
-                ];
-            })->sortByDesc('version')->toArray()
         ];
     }
 }

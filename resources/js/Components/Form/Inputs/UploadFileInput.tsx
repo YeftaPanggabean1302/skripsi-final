@@ -2,13 +2,14 @@ import React, { forwardRef, LegacyRef } from "react";
 import { DownOutlined } from "@ant-design/icons";
 import { Button, ColProps, Form, Upload, UploadProps } from "antd";
 import { EndpointRoute } from "../../../Enums/Route";
+import Axios from "axios";
 
 type UploadFileInputProps = UploadProps & {
     error: string;
     label: string;
     labelCol?: ColProps;
     placeholder: string;
-    module?: string;
+    module: string;
 };
 
 const UploadFileInput = forwardRef(
@@ -33,8 +34,16 @@ const UploadFileInput = forwardRef(
                     onChange(file.response.url);
                 }
             },
-            maxCount: 1,
             defaultFileList: [],
+            maxCount: 1,
+            onRemove: (file) => {
+                if (file.status !== "uploading") {
+                    Axios.delete(`${EndpointRoute.DeleteFile}/${module}/${file.response.name}`)
+                        .then((res) => {
+                            onChange(res.data);
+                        });
+                }
+            }
         };
 
         return (

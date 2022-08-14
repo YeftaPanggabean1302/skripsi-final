@@ -1,15 +1,15 @@
-import { ColProps, SelectProps } from "antd";
+import { ColProps, UploadProps } from "antd";
 import React from "react";
 import { Control, Controller, Path } from "react-hook-form";
 import UploadFileInput from "../Inputs/UploadFileInput";
 
-type ControlledFileProps<T> = SelectProps & {
+type ControlledFileProps<T> = UploadProps & {
     placeholder: string;
     label: string;
     control: Control<T, any>;
     name: Path<T>;
     labelCol?: ColProps;
-    module?: string;
+    module: string;
 };
 
 const ControlledFileInput = <T,>({
@@ -17,7 +17,6 @@ const ControlledFileInput = <T,>({
     control,
     placeholder,
     name,
-    options,
     module,
     ...rest
 }: ControlledFileProps<T>): JSX.Element => {

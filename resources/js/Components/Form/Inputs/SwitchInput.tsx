@@ -20,10 +20,9 @@ const SwitchInput = forwardRef(
             value,
             labelCol,
             initialValue,
-            onChange,
             ...rest
         }: SwitchInputProps<T>,
-        ref: Ref<InputRef>
+        ref: Ref<InputRef>,
     ) => (
         <Form.Item
             label={label}
@@ -36,7 +35,7 @@ const SwitchInput = forwardRef(
         >
             <Switch defaultChecked {...rest} />
         </Form.Item>
-    )
+    ),
 );
 
 export default SwitchInput;

@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Domain\MasterData\Models\TemplateForm;
 use Illuminate\Database\Seeder;
 
-class TemplateFormSeeder extends Seeder
+class TestTemplateFormSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -14,6 +14,8 @@ class TemplateFormSeeder extends Seeder
      */
     public function run()
     {
-        TemplateForm::factory(23)->hasAttachment()->create();
+        TemplateForm::withoutEvents(function () {
+            TemplateForm::factory(23)->hasAttachment()->create();
+        });
     }
 }

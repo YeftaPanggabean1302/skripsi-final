@@ -55,5 +55,6 @@ export const EndpointRoute = {
     UpdateSector: '/sectors/update',
     DeleteSector: '/sectors/delete',
 
-    UploadFile: '/commons/attachment/store'
+    UploadFile: '/commons/attachment/store',
+    DeleteFile: '/commons/attachment/delete',
 };
