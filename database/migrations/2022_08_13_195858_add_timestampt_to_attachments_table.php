@@ -14,6 +14,7 @@ class AddTimestamptToAttachmentsTable extends Migration
     public function up()
     {
         Schema::table('attachments', function (Blueprint $table) {
+            $table->string('files')->change();
             $table->renameColumn('files', 'upload_file');
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
@@ -29,6 +30,7 @@ class AddTimestamptToAttachmentsTable extends Migration
     public function down()
     {
         Schema::table('attachments', function (Blueprint $table) {
+            $table->text('upload_file')->change();
             $table->renameColumn('upload_file', 'files');
             $table->dropConstrainedForeignId('created_by');
             $table->dropConstrainedForeignId('updated_by');
