@@ -31,11 +31,11 @@ const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
 type TPropsTemplateForm = {
     data: TDataTemplateForm;
     isUpdate: boolean;
-    templateNames: [];
+    templateFormNames: [];
 };
 
 const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
-    const { data, isUpdate = false, templateNames } = props;
+    const { data, isUpdate = false, templateFormNames } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -45,7 +45,6 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
         formState: { isValid },
         setError,
         setValue,
-        getValues,
     } = useForm<TFormTemplateForm>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -57,13 +56,25 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((templateForm) => {
+        setIsLoading(true);
+
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateTemplateForm}/${data.id}`,
                 templateForm,
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
+                },
             );
         }
-        return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm);
+
+        return Inertia.post(EndpointRoute.CreateTemplateForm, templateForm, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
     });
 
     // Handle Server Validation Errors
@@ -75,13 +86,15 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
         Inertia.get(Route.TemplateForm);
     };
 
-    const templateNameOptions = React.useMemo<SelectOption[]>(() => {
-        return !isUpdate ? templateNames.map((value) => {
-            return {
-                value: value,
-                label: value,
-            };
-        }) : [];
+    const templateFormNameOptions = React.useMemo<SelectOption[]>(() => {
+        return !isUpdate
+            ? templateFormNames.map((value) => {
+                  return {
+                      value: value,
+                      label: value,
+                  };
+              })
+            : [];
     }, []);
 
     const isActiveOnChange = (checked: boolean) => {
@@ -126,7 +139,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                     label="Nama Template"
                                     placeholder="Pilih Template Form"
                                     control={control}
-                                    options={templateNameOptions}
+                                    options={templateFormNameOptions}
                                     labelCol={{ xs: 6 }}
                                     disabled={isLoading}
                                 />

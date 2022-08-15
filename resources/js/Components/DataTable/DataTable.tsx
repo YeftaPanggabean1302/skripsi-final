@@ -1,12 +1,15 @@
 import { Table } from "antd";
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table";
-import { FilterValue, SorterResult } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+} from "antd/lib/table/interface";
 import React from "react";
 import { IPaginateResponse } from "resources/js/Modules/Common";
 import DataTableMenu, { DataTableMenuProps } from "./DataTableMenu";
 
-interface DataTableProps<T> {
-    loading?: boolean,
+interface IDataTableProps<T> {
+    loading?: boolean;
     columns: ColumnsType<T>;
     data: IPaginateResponse<T>;
     filters: Pick<DataTableMenuProps, "handleSearch">;
@@ -18,6 +21,7 @@ interface DataTableProps<T> {
     ) => void;
     enableRowSelection?: boolean;
     selectedRowKeys?: Array<React.Key>;
+    onSelectRow?: (record: T) => void;
     onSelectedRowKeysChange?: React.Dispatch<React.SetStateAction<React.Key[]>>;
 }
 
@@ -31,7 +35,8 @@ const DataTable = <T extends { id: number }>({
     selectedRowKeys,
     onSelectedRowKeysChange,
     enableRowSelection = true,
-}: DataTableProps<T>): JSX.Element => {
+    onSelectRow,
+}: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
     };
@@ -44,20 +49,29 @@ const DataTable = <T extends { id: number }>({
             <DataTableMenu
                 {...filters}
                 {...actions}
-                {...(enableRowSelection ? {
-                    totalSelectedItems: selectedRowKeys.length
-                } : {})}
+                {...(enableRowSelection
+                    ? {
+                          totalSelectedItems: selectedRowKeys.length,
+                      }
+                    : {})}
             />
             <Table
                 loading={loading}
                 scroll={{ x: 400 }}
-                {...(enableRowSelection ? {
-                    rowSelection: {
-                        selectedRowKeys,
-                        onChange: onSelectChange,
-                    }
-                } : {})}
+                {...(enableRowSelection
+                    ? {
+                          rowSelection: {
+                              selectedRowKeys,
+                              onChange: onSelectChange,
+                          },
+                      }
+                    : {})}
                 columns={columns}
+                onRow={(record) => {
+                    return {
+                        onClick: () => onSelectRow(record), // click row
+                    };
+                }}
                 rowKey={(record) => record.id.toString()}
                 dataSource={data.items}
                 size="large"

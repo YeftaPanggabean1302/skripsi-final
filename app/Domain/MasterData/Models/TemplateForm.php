@@ -36,10 +36,10 @@ class TemplateForm extends Model
     /**
      * Define a polymorphic one-to-one relationship.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphOne
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
-    public function attachment(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
 }

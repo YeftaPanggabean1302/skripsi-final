@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/inertia-react";
-import { TDataTemplateForm, TTemplateFormDetail } from "../../../Modules/TemplateForms";
+import { TTemplateFormDetail } from "../../../Modules/TemplateForms";
 import {
     Button,
     Row,
@@ -13,9 +13,10 @@ import React from "react";
 import Container from "../../../Components/Container/Container";
 import DetailText from "../../../Components/Detail/DetailText";
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { Route } from "../../../Enums/Route";
+import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
+import { Inertia } from "@inertiajs/inertia";
 
 type TPropsTemplateForm = {
     data: TTemplateFormDetail;
@@ -47,12 +48,16 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             },
             {
                 title: "Lampiran",
-                dataIndex: "file",
-                key: "file",
+                dataIndex: "upload_file",
+                key: "upload_file",
             },
         ],
         []
     );
+
+    const deleteHandler = () => {
+        return Inertia.delete(`${EndpointRoute.DeleteTemplateForm}/${id}`);
+    };
 
     return (
         <Main
@@ -84,7 +89,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                     </Button>
                     <Button
                         danger
-                        // onClick={deleteHandler}
+                        onClick={deleteHandler}
                         type="primary"
                     >
                         Hapus

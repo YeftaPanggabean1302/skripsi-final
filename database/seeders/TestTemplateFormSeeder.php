@@ -15,7 +15,9 @@ class TestTemplateFormSeeder extends Seeder
     public function run()
     {
         TemplateForm::withoutEvents(function () {
-            TemplateForm::factory(23)->hasAttachment()->create();
+            for ($i = 1; $i <= 24; $i++) {
+                TemplateForm::factory()->hasAttachments(rand(1, 5))->create();
+            }
         });
     }
 }

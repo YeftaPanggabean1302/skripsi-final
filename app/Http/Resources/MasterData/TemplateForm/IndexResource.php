@@ -14,7 +14,7 @@ class IndexResource extends JsonResource
      */
     public function toArray($request)
     {
-        $files = explode(',', $this->attachment->files);
+        $files = $this->attachments()->pluck('upload_file')->toArray();
 
         return [
             'id' => $this->id,

@@ -13,13 +13,4 @@ class AttachmentService extends BaseService
     {
         parent::__construct($attachment);
     }
-
-    public function mergeFiles(Model $model, string $path): string
-    {
-        if (!$model->attachment) {
-            throw new RelationNotFoundException("Relasi 'attachment' tidak tersedia");
-        }
-
-        return collect(explode(',', $model->attachment->files))->merge($path)->implode(',');
-    }
 }

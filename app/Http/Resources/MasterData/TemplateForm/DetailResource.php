@@ -21,19 +21,19 @@ class DetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $files = explode(',', $this->attachment->files);
+        $files = $this->attachments()->pluck('upload_file')->toArray();
 
         return [
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => $this->is_active,
             'last_revision_file' => end($files),
-            'attachments' => collect($files)->map(function ($file, $index) {
+            'attachments' => $this->attachments()->get()->map(function ($attachment, $index) {
                 return [
                     'version' => $index + 1,
-                    'file' => $file,
-                    'created_at' => $this->attachment->created_at->format('d-m-Y'),
-                    'updated_at' => $this->attachment->updated_at->format('d-m-Y'),
+                    'upload_file' => $attachment->upload_file,
+                    'created_at' => $attachment->created_at->format('d-m-Y'),
+                    'updated_at' => $attachment->updated_at->format('d-m-Y'),
                 ];
             })->sortByDesc('version')->toArray(),
         ];

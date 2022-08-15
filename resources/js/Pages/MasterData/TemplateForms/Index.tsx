@@ -98,6 +98,10 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
         []
     );
 
+    const handleOnSelectRow = (record: TDataTemplateForm) => {
+        Inertia.visit(`${Route.TemplateForm}/${record.id}`);
+    };
+
     return (
         <Main
             title="Template Form"
@@ -120,6 +124,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
+                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

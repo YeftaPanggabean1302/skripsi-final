@@ -15,19 +15,39 @@ class AttachmentController extends Controller
     {
     }
 
-    public function store(AttachmentRequest $request)
+    /**
+     * Fungsi ini untuk upload file
+     *
+     * @param AttachmentRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function store(AttachmentRequest $request): \Illuminate\Http\JsonResponse
     {
-        $upload = $this->attachmentApplication->uploadedWithoutSave($request);
+        $upload = $this->attachmentApplication->uploaded($request);
 
         return ApplicationLayer::responseUploadSuccess(...$upload);
     }
 
-    public function show(string $module, string $filename)
+    /**
+     * Fungsi ini untuk menampilkan file
+     *
+     * @param string $module
+     * @param string $filename
+     * @return \Illuminate\Http\Response
+     */
+    public function show(string $module, string $filename): \Illuminate\Http\Response
     {
         return $this->attachmentApplication->displayFile($module . '/' . $filename);
     }
 
-    public function delete(string $module, string $filename)
+    /**
+     * Fungsi ini untuk menghapus file
+     *
+     * @param string $module
+     * @param string $filename
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function delete(string $module, string $filename): \Illuminate\Http\JsonResponse
     {
         $this->attachmentApplication->fileDeleted($module . '/' . $filename);
 

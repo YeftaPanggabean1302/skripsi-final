@@ -3,6 +3,7 @@
 namespace App\Domain\MasterData\Applications;
 
 use App\Domain\Common\Services\AttachmentService;
+use App\Domain\MasterData\Models\TemplateForm;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Http\Requests\MasterData\TemplateFormCreateRequest;
 use App\Http\Requests\MasterData\TemplateFormUpdateRequest;
@@ -16,6 +17,12 @@ class TemplateFormCrudApplication
     {
     }
 
+    /**
+     * Fungsi ini untuk menambah template form baru berdasarkan attr yang di dikirim
+     *
+     * @param TemplateFormCreateRequest $request
+     * @return void
+     */
     public function create(TemplateFormCreateRequest $request): void
     {
         $this->templateFormService->createWithAttachment(
@@ -23,22 +30,45 @@ class TemplateFormCrudApplication
                 'name' => $request->name,
                 'is_active' => $request->isActive,
             ],
-            ['files' => $request->attachment]
+            ['upload_file' => $request->attachment]
         );
     }
 
+    /**
+     * Fungsi ini untuk memperbaharui data template form
+     *
+     * @param TemplateFormUpdateRequest $request
+     * @param integer $id
+     * @return void
+     */
     public function update(TemplateFormUpdateRequest $request, int $id): void
     {
-        $templateForm = $this->find($id);
         $this->templateFormService->updateWithAttachment(
-            $templateForm,
+            $this->find($id),
             ['is_active' => $request->isActive],
-            ['files' => $this->attachmentService->mergeFiles($templateForm, $request->attachment)]
+            ['upload_file' => $request->attachment]
         );
     }
 
-    public function find(int $id)
+    /**
+     * Fungsi ini untuk mendapatkan data template form
+     *
+     * @param integer $id
+     * @return TemplateForm
+     */
+    public function find(int $id): TemplateForm
     {
         return $this->templateFormService->findById($id);
+    }
+
+    /**
+     * Aksi hapus data berdasarkan ID
+     *
+     * @param int $id
+     * @return void
+     */
+    public function delete(int $id): void
+    {
+        $this->templateFormService->delete($id);
     }
 }

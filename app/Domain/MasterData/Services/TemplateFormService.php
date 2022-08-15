@@ -2,7 +2,6 @@
 
 namespace App\Domain\MasterData\Services;
 
-use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
@@ -15,36 +14,46 @@ class TemplateFormService extends BaseService
      * @var array
      */
     protected $with = [
-        'attachment',
+        'attachments',
     ];
 
-    public function __construct(
-        private TemplateForm $templateForm,
-        private Attachment $attachment
-    )
+    public function __construct(private TemplateForm $templateForm)
     {
         parent::__construct($this->templateForm);
     }
 
+    /**
+     * Fungsi ini untuk menyimpan data template forms dan attachments
+     *
+     * @param array $attrTemplateForms
+     * @param array $attrAttachments
+     * @return void
+     */
     public function createWithAttachment(array $attrTemplateForms, array $attrAttachments): void
     {
         DB::transaction(function () use ($attrTemplateForms, $attrAttachments) {
             $this->templateForm->fill($attrTemplateForms);
             $this->templateForm->saveOrFail();
-
-            $this->attachment->fill($attrAttachments);
-            $this->templateForm->attachment()->save($this->attachment);
+            $this->templateForm->attachments()->create($attrAttachments);
 
             return $this->templateForm;
         });
     }
 
+    /**
+     * Fungsi ini untuk memperbaharui data template forms dan tetep menambah data attachments
+     *
+     * @param TemplateForm $templateForm
+     * @param array $attrTemplateForms
+     * @param array $attrAttachments
+     * @return void
+     */
     public function updateWithAttachment(TemplateForm $templateForm, array $attrTemplateForms, array $attrAttachments): void
     {
         DB::transaction(function () use ($templateForm, $attrTemplateForms, $attrAttachments) {
             $templateForm->fill($attrTemplateForms);
             $templateForm->saveOrFail();
-            $templateForm->attachment()->update($attrAttachments);
+            $templateForm->attachments()->create($attrAttachments);
 
             return $this->templateForm;
         });

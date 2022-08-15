@@ -11,6 +11,7 @@ use App\Http\Requests\MasterData\TemplateFormCreateRequest;
 use App\Http\Requests\MasterData\TemplateFormUpdateRequest;
 use App\Http\Resources\MasterData\TemplateForm\DetailResource;
 use App\Http\Resources\MasterData\TemplateForm\EditResource;
+use App\Http\Resources\MasterData\TemplateForm\IndexCollection;
 use App\Shareds\ApplicationLayer;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,8 +33,10 @@ class TemplateFormController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
+        $data = $this->templateFormIndexApplication->fetch($request);
+
         return Inertia::render('MasterData/TemplateForms/Index', [
-            'data' => $this->templateFormIndexApplication->fetch($request),
+            'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }
 
@@ -45,7 +48,7 @@ class TemplateFormController extends Controller
     public function create(): Response
     {
         return Inertia::render('MasterData/TemplateForms/FormTemplateForm', [
-            'templateNames' => TemplateFormNameType::getValues()
+            'templateFormNames' => TemplateFormNameType::getValues()
         ]);
     }
 
@@ -81,22 +84,43 @@ class TemplateFormController extends Controller
         ]);
     }
 
-    public function store(TemplateFormCreateRequest $request)
+    /**
+     * Fungsi untuk aksi tambah data
+     *
+     * @param TemplateFormCreateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function store(TemplateFormCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->templateFormCrudApplication->create($request);
 
         return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di tambahkan');
     }
 
-    public function update(TemplateFormUpdateRequest $request, int $id)
+    /**
+     * Fungsi untuk aksi perbaharui data
+     *
+     * @param TemplateFormUpdateRequest $request
+     * @param integer $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function update(TemplateFormUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->templateFormCrudApplication->update($request, $id);
 
         return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di tambahkan');
     }
 
-    public function delete(int $id)
+    /**
+     * Action delete with existing data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        //
+        $this->templateFormCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di hapus');
     }
 }
