@@ -94,4 +94,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
         Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
     });
+
+    Route::group(['prefix' => '/support-document', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SUPPORT_DOCUMENT)->get('/{id}', 'SupportDocumentController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->get('/update/{id}', 'SupportDocumentController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->post('/create', 'SupportDocumentController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->put('/update/{id}', 'SupportDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT)->delete('/delete/{id}', 'SupportDocumentController@delete');
+    });
 });
