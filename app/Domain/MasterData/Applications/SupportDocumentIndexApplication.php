@@ -13,7 +13,7 @@ class SupportDocumentIndexApplication
         'module',
     ];
 
-    public function __construct(public SupportDocument $SupportDocument)
+    public function __construct(public SupportDocument $supportDocument)
     {
     }
 
@@ -28,7 +28,7 @@ class SupportDocumentIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
-        $queryData = $this->SupportDocument->when($request->search, function ($query, $search) {
+        $queryData = $this->supportDocument->when($request->search, function ($query, $search) {
             $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
             $concat = "concat([" . $splitJoin . "], ' ')";
             return $query->whereRaw("{$concat} like '%{$search}%'");

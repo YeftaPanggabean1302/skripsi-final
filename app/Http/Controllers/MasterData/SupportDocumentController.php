@@ -17,9 +17,9 @@ use App\Domain\MasterData\Applications\SupportDocumentIndexApplication;
 class SupportDocumentController extends Controller
 {
     public function __construct(
-        public SupportDocumentIndexApplication $SupportDocumentIndexApplication,
-        public SupportDocumentCrudApplication $SupportDocumentCrudApplication,
-        public SupportDocumentService $SupportDocumentService,
+        public SupportDocumentIndexApplication $supportDocumentIndexApplication,
+        public SupportDocumentCrudApplication $supportDocumentCrudApplication,
+        public SupportDocumentService $supportDocumentService,
     )
     {
     }
@@ -32,7 +32,7 @@ class SupportDocumentController extends Controller
      */
     public function index(Request $request): Response
     {
-        $data = $this->SupportDocumentIndexApplication->fetch($request);
+        $data = $this->supportDocumentIndexApplication->fetch($request);
         $props = [
             'data' => $data,
         ];
@@ -62,7 +62,7 @@ class SupportDocumentController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->SupportDocumentCrudApplication->find($id);
+        $data = $this->supportDocumentCrudApplication->find($id);
         $props = [
             'data' => $data,
             'moduleOptions' => SupportDocumentModuleEnum::getValues(),
@@ -79,14 +79,15 @@ class SupportDocumentController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = $this->SupportDocumentCrudApplication->find($id);
-
-        return Inertia::render('MasterData/SupportDocuments/Show', [
+        $data = $this->supportDocumentCrudApplication->find($id);
+        $props = [
             'data' => [
                 ...$data->toArray(),
-                ...$this->SupportDocumentService->formatUsers($data)
+                ...$this->supportDocumentService->formatUsers($data)
             ],
-        ]);
+        ];
+
+        return Inertia::render('MasterData/SupportDocuments/Show', $props);
     }
 
     /**
@@ -97,7 +98,7 @@ class SupportDocumentController extends Controller
      */
     public function store(SupportDocumentCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->SupportDocumentCrudApplication->create($request);
+        $this->supportDocumentCrudApplication->create($request);
 
         if ($request->createmore !== 'false') {
             return ApplicationLayer::responseSuccess('/SupportDocuments/create', 'Data dokumen pendukung berhasil di tambahkan');
@@ -115,7 +116,7 @@ class SupportDocumentController extends Controller
      */
     public function update(SupportDocumentUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->SupportDocumentCrudApplication->update($id, $request);
+        $this->supportDocumentCrudApplication->update($id, $request);
 
         return ApplicationLayer::responseSuccess('/SupportDocuments', 'Data dokumen pendukung berhasil di perbaharui');
     }
@@ -128,7 +129,7 @@ class SupportDocumentController extends Controller
      */
     public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->SupportDocumentCrudApplication->delete($id);
+        $this->supportDocumentCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess('/SupportDocuments', 'Data dokumen pendukung berhasil di hapus');
     }
