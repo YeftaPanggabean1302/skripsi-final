@@ -38,4 +38,11 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM,
         PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM,
     ],
+    'masterDataSupportDocument' => [
+        PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT,
+        PermissionConstant::BACKOFFICE_DETAIL_SUPPORT_DOCUMENT,
+        PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT,
+        PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT,
+        PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT,
+    ],
 ];

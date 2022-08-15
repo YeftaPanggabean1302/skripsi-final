@@ -88,4 +88,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->put('/update/{id}', 'TemplateFormController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
     });
+
+    Route::group(['prefix' => '/support-document', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SUPPORT_DOCUMENT)->get('/{id}', 'SupportDocumentController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->get('/update/{id}', 'SupportDocumentController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->post('/create', 'SupportDocumentController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->put('/update/{id}', 'SupportDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT)->delete('/delete/{id}', 'SupportDocumentController@delete');
+    });
 });

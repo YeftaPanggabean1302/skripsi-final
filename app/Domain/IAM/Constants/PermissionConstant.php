@@ -38,4 +38,11 @@ class PermissionConstant
     const BACKOFFICE_CREATE_TEMPLATE_FORM = 'backoffice-createtemplate-form';
     const BACKOFFICE_UPDATE_TEMPLATE_FORM = 'backoffice-updatetemplate-form';
     const BACKOFFICE_DELETE_TEMPLATE_FORM = 'backoffice-deletetemplate-form';
+
+    /** Master Data Support Documents */
+    const BACKOFFICE_SHOW_SUPPORT_DOCUMENT = 'backoffice-show-support-document';
+    const BACKOFFICE_DETAIL_SUPPORT_DOCUMENT = 'backoffice-detail-support-document';
+    const BACKOFFICE_CREATE_SUPPORT_DOCUMENT = 'backoffice-create-support-document';
+    const BACKOFFICE_UPDATE_SUPPORT_DOCUMENT = 'backoffice-update-support-document';
+    const BACKOFFICE_DELETE_SUPPORT_DOCUMENT = 'backoffice-delete-support-document';
 }
