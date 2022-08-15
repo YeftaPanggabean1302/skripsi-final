@@ -89,6 +89,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
     });
 
+    Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
+        Route::post('/attachment/store', 'AttachmentController@store');
+        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
+        Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
+    });
+
     Route::group(['prefix' => '/support-document', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');

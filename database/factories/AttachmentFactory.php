@@ -2,8 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Domain\MasterData\Models\Attachment;
+use App\Domain\Common\Models\Attachment;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class AttachmentFactory extends Factory
@@ -22,18 +23,14 @@ class AttachmentFactory extends Factory
      */
     public function definition()
     {
+        $created_at = $this->faker->dateTime()->format('Y-m-d H:i:s');
+
         return [
-            'files' => $this->randomFileNames(rand(1, 19)),
+            'upload_file' => Str::random() . '.' . $this->faker->randomElement(['pdf', 'docx', 'jpg', 'png']),
+            'created_by' => 1,
+            'updated_by' => 1,
+            'created_at' => $created_at,
+            'updated_at' => Carbon::parse($created_at)->addDays($this->faker->randomDigit()),
         ];
-    }
-
-    private function randomFileNames($digit): string
-    {
-        $arrays = [];
-        for ($i = 0; $i < $digit; $i++) {
-            $arrays[$i] = Str::random() . '.pdf';
-        }
-
-        return collect($arrays)->implode(',');
     }
 }

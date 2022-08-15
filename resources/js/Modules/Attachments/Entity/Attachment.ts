@@ -1,6 +1,6 @@
-export type IDataAttachment = {
-    id: number;
-    module_id: number;
-    module_type: string;
-    files: string;
+export type TTemplateFormAttachment = {
+    version: string;
+    file: string;
+    created_at: string;
+    updated_at: string;
 }

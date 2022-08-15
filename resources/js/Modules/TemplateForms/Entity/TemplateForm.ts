@@ -1,4 +1,11 @@
+import { TTemplateFormAttachment } from "@/Modules/Attachments";
 import { IPaginateResponse } from "@/Modules/Common";
+
+export type TFormTemplateForm = {
+    name: string;
+    attachment: string;
+    isActive: boolean;
+}
 
 export type TPropsTemplateForms = {
     data: IPaginateResponse<TDataTemplateForm>
@@ -10,4 +17,8 @@ export type TDataTemplateForm = {
     is_active: boolean;
     revision: number;
     last_revision_file: string;
+}
+
+export type TTemplateFormDetail = TDataTemplateForm & {
+    attachments: TTemplateFormAttachment[];
 }

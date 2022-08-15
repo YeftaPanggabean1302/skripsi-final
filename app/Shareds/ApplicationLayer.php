@@ -34,4 +34,21 @@ class ApplicationLayer
             'message' => $message
         ]);
     }
+
+    /**
+     * Response success after uploaded file
+     *
+     * @param string $filename
+     * @param string $path
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public static function responseUploadSuccess(string $filename, string $path): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'uid' => $filename,
+            'name' => $filename,
+            'status' => 'done',
+            'url' => $path,
+        ]);
+    }
 }

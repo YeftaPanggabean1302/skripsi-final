@@ -1,12 +1,12 @@
 import React, { forwardRef, Ref } from "react";
 import { Form, Input, InputProps, InputRef, ColProps } from "antd";
-import { EyeTwoTone, EyeInvisibleOutlined } from '@ant-design/icons';
+import { EyeTwoTone, EyeInvisibleOutlined } from "@ant-design/icons";
 
 type TextInputProps = InputProps & {
-    error: string,
-    label: string,
-    labelCol?: ColProps,
-    initialValue?: string,
+    error: string;
+    label: string;
+    labelCol?: ColProps;
+    initialValue?: string;
 };
 
 const TextInput: React.FC<TextInputProps> = forwardRef(

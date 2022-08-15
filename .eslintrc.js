@@ -22,10 +22,10 @@ module.exports = {
         '@typescript-eslint/interface-name-prefix': 'off',
         '@typescript-eslint/explicit-function-return-type': 'off',
         '@typescript-eslint/explicit-module-boundary-types': 'off',
-        '@typescript-eslint/no-explicit-any': 'error',
+        '@typescript-eslint/no-explicit-any': ['warn'],
         'no-unused-vars': ['warn'],
-        '@typescript-eslint/no-unused-vars': ['error'],
-        'unused-imports/no-unused-imports': 'error',
+        '@typescript-eslint/no-unused-vars': ['warn'],
+        'unused-imports/no-unused-imports': ['warn'],
         'unused-imports/no-unused-vars': [
             'warn',
             {

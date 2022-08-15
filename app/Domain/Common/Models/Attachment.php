@@ -1,13 +1,15 @@
 <?php
 
-namespace App\Domain\MasterData\Models;
+namespace App\Domain\Common\Models;
 
+use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Attachment extends Model
 {
-    use HasFactory;
+    use HasFactory,
+        HasByUser;
 
     /**
      * The attributes that are mass assignable.
@@ -15,15 +17,8 @@ class Attachment extends Model
      * @var string[]
      */
     protected $fillable = [
-        'files'
+        'upload_file',
     ];
-
-    /**
-     * Indicates if the model should be timestamped.
-     *
-     * @var bool
-     */
-    public $timestamps = false;
 
     /**
      * Define a polymorphic, inverse one-to-one or many relationship.
