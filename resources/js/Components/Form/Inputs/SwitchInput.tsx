@@ -1,15 +1,16 @@
 import { ColProps, Form, InputRef, Switch, SwitchProps } from "antd";
 import React, { forwardRef, Ref } from "react";
-import { Path, PathValue } from "react-hook-form";
+import { ControllerRenderProps, Path, PathValue } from "react-hook-form";
 
-type SwitchInputProps<T> = SwitchProps & {
-    error: string;
-    label: React.ReactNode;
-    labelCol?: ColProps;
-    initialValue?: string;
-    name: Path<T>;
-    value: PathValue<T, string & Path<T>>;
-};
+type SwitchInputProps<T> = Omit<SwitchProps, "onChange"> &
+    ControllerRenderProps<T, Path<T>> & {
+        error: string;
+        label: React.ReactNode;
+        labelCol?: ColProps;
+        initialValue?: string;
+        name: Path<T>;
+        value: PathValue<T, string & Path<T>>;
+    };
 
 const SwitchInput = forwardRef(
     <T,>(
@@ -20,22 +21,30 @@ const SwitchInput = forwardRef(
             value,
             labelCol,
             initialValue,
-            ...rest
+            onChange,
         }: SwitchInputProps<T>,
         ref: Ref<InputRef>,
-    ) => (
-        <Form.Item
-            label={label}
-            name={name}
-            labelCol={labelCol}
-            validateStatus={!!error ? "error" : ""}
-            help={error && error}
-            initialValue={initialValue}
-            valuePropName={"checked"}
-        >
-            <Switch defaultChecked {...rest} />
-        </Form.Item>
-    ),
+    ) => {
+        const handleOnChange = (data: boolean) => {
+            onChange(data);
+        };
+
+        return (
+            <Form.Item
+                label={label}
+                name={name}
+                labelCol={labelCol}
+                validateStatus={!!error ? "error" : ""}
+                help={error && error}
+                initialValue={initialValue}
+            >
+                <Switch
+                    defaultChecked={(value as boolean) || false}
+                    onChange={handleOnChange}
+                />
+            </Form.Item>
+        );
+    },
 );
 
 export default SwitchInput;

@@ -25,14 +25,14 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             ...rest
         }: TextInputProps,
         ref: Ref<InputRef>
-    ) => (
-        <Form.Item
+    ) => {
+        return <Form.Item
             label={label}
             name={name}
             labelCol={labelCol}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
-            initialValue={initialValue}
+            initialValue={initialValue || value}
         >
             {type === "password" ? (
                 <Input.Password
@@ -61,7 +61,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
                 />
             )}
         </Form.Item>
-    )
+    }
 );
 
 export default TextInput;

@@ -24,6 +24,7 @@ const ControlledSwitchInput = <T,>({
                 <SwitchInput
                     {...field}
                     {...rest}
+                    onChange={field.onChange}
                     label={label}
                     error={error?.message}
                     name={field.name as unknown as never}

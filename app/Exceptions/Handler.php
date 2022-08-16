@@ -18,7 +18,6 @@ class Handler extends ExceptionHandler
         AuthenticationException::class,
         ForbiddenException::class,
         NotFoundHttpException::class,
-        ForbiddenException::class
     ];
 
     /**

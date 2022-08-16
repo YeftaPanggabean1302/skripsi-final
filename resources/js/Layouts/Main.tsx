@@ -98,6 +98,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.ShowTemplateForm.toString(),
                       ) && getItem("Template Form", Route.TemplateForm),
+                      permissionKeys.includes(
+                          Permission.ShowSupportDocument.toString(),
+                      ) && getItem("Support Document", Route.SupportDocument),
                   ],
               ),
           ].filter((item) => {
