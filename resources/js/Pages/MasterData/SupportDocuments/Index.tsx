@@ -17,7 +17,6 @@ import {
 const SupportDocumentsPage = ({
     data,
 }: TPropsSupportDocuments): JSX.Element => {
-    console.log("TEST", data)
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -42,7 +41,7 @@ const SupportDocumentsPage = ({
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataSupportDocument>
+        sorter: SorterResult<TDataSupportDocument>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
@@ -90,10 +89,14 @@ const SupportDocumentsPage = ({
                 dataIndex: "status",
                 key: "is_active",
                 sorter: true,
-                render: (_, record) => <Tag color={record.is_active ? "green": 'red'}>{record.is_active ? 'Active': 'Not Active'}</Tag>,
+                render: (_, record) => (
+                    <Tag color={record.is_active ? "green" : "red"}>
+                        {record.is_active ? "Active" : "Not Active"}
+                    </Tag>
+                ),
             },
         ],
-        []
+        [],
     );
 
     const handleOnSelectRow = (record: TDataSupportDocument) => {

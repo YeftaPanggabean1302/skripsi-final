@@ -102,7 +102,7 @@ class SupportDocumentController extends Controller
         $this->supportDocumentCrudApplication->create($request);
 
         if ($request->createmore !== 'false') {
-            return ApplicationLayer::responseSuccess('/SupportDocuments/create', 'Data dokumen pendukung berhasil di tambahkan');
+            return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di tambahkan');
         }
 
         return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di tambahkan');
