@@ -2,13 +2,15 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Location;
-use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\Common\AttachmentObserver;
+use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
+use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\TemplateFormObserver;
-use Illuminate\Support\ServiceProvider;
+use App\Observers\MasterData\SupportDocumentObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -32,5 +34,6 @@ class ObserverServiceProvider extends ServiceProvider
         Location::observe(LocationObserver::class);
         TemplateForm::observe(TemplateFormObserver::class);
         Attachment::observe(AttachmentObserver::class);
+        SupportDocument::observe(SupportDocumentObserver::class);
     }
 }
