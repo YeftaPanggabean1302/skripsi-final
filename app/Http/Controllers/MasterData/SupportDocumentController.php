@@ -51,7 +51,7 @@ class SupportDocumentController extends Controller
             'moduleOptions' => SupportDocumentModuleEnum::getValues(),
         ];
 
-        return Inertia::render('MasterData/SupportDocuments/formSupportDocument', $props);
+        return Inertia::render('MasterData/SupportDocuments/FormSupportDocument', $props);
     }
 
     /**
@@ -66,9 +66,10 @@ class SupportDocumentController extends Controller
         $props = [
             'data' => $data,
             'moduleOptions' => SupportDocumentModuleEnum::getValues(),
+            'isUpdate' => true
         ];
 
-        return Inertia::render('MasterData/SupportDocuments/formSupportDocument', $props);
+        return Inertia::render('MasterData/SupportDocuments/FormSupportDocument', $props);
     }
 
     /**
@@ -87,7 +88,7 @@ class SupportDocumentController extends Controller
             ],
         ];
 
-        return Inertia::render('MasterData/SupportDocuments/Show', $props);
+        return Inertia::render('MasterData/SupportDocuments/Detail', $props);
     }
 
     /**
@@ -104,7 +105,7 @@ class SupportDocumentController extends Controller
             return ApplicationLayer::responseSuccess('/SupportDocuments/create', 'Data dokumen pendukung berhasil di tambahkan');
         }
 
-        return ApplicationLayer::responseSuccess('/SupportDocuments', 'Data dokumen pendukung berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di tambahkan');
     }
 
     /**
@@ -117,8 +118,7 @@ class SupportDocumentController extends Controller
     public function update(SupportDocumentUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->supportDocumentCrudApplication->update($id, $request);
-
-        return ApplicationLayer::responseSuccess('/SupportDocuments', 'Data dokumen pendukung berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di perbaharui');
     }
 
     /**
@@ -131,6 +131,6 @@ class SupportDocumentController extends Controller
     {
         $this->supportDocumentCrudApplication->delete($id);
 
-        return ApplicationLayer::responseSuccess('/SupportDocuments', 'Data dokumen pendukung berhasil di hapus');
+        return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di hapus');
     }
 }

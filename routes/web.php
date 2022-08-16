@@ -95,7 +95,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
     });
 
-    Route::group(['prefix' => '/support-document', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+    Route::group(['prefix' => '/support-documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SUPPORT_DOCUMENT)->get('/{id}', 'SupportDocumentController@show');

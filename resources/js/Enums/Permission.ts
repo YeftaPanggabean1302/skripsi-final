@@ -26,4 +26,10 @@ export enum Permission {
     CreateTemplateForm = 'backoffice-create-template-form',
     DeleteTemplateForm = 'backoffice-delete-template-form',
 
+    ShowSupportDocument = 'backoffice-show-support-document',
+    DetailSupportDocument = 'backoffice-detail-support-document',
+    UpdateSupportDocument = 'backoffice-update-support-document',
+    CreateSupportDocument = 'backoffice-create-support-document',
+    DeleteSupportDocument = 'backoffice-delete-support-document',
+
 }
