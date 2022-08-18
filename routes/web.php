@@ -105,4 +105,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->put('/update/{id}', 'SupportDocumentController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT)->delete('/delete/{id}', 'SupportDocumentController@delete');
     });
+
+    Route::group(['prefix' => '/beneficiaries', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_BENEFICIARY)->get('/', 'BeneficiaryController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->get('/create', 'BeneficiaryController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_BENEFICIARY)->get('/{id}', 'BeneficiaryController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->get('/update/{id}', 'BeneficiaryController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->post('/create', 'BeneficiaryController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->put('/update/{id}', 'BeneficiaryController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY)->delete('/delete/{id}', 'BeneficiaryController@delete');
+    });
 });
