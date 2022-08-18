@@ -1,9 +1,6 @@
 import { Table } from "antd";
 import { ColumnsType, TablePaginationConfig } from "antd/lib/table";
-import {
-    FilterValue,
-    SorterResult,
-} from "antd/lib/table/interface";
+import { FilterValue, SorterResult } from "antd/lib/table/interface";
 import React from "react";
 import { IPaginateResponse } from "resources/js/Modules/Common";
 import DataTableMenu, { DataTableMenuProps } from "./DataTableMenu";
@@ -17,7 +14,7 @@ interface IDataTableProps<T> {
     handleTableChange: (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<T>
+        sorter: SorterResult<T>,
     ) => void;
     enableRowSelection?: boolean;
     selectedRowKeys?: Array<React.Key>;

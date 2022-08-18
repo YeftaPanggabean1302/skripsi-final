@@ -26,7 +26,7 @@ class SupportDocumentCreateRequest extends FormRequest
         return [
             'name' => ['required', 'string'],
             'module' => ['required', 'string'],
-            'document_type' => ['required', 'text'],
+            'document_types' => ['required', 'string'],
             'is_active' => ['required', 'boolean'],
         ];
     }
