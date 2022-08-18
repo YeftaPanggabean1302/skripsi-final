@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Factories\BeneficiaryFactory;
 use Illuminate\Database\Seeder;
 
 class TestSeeder extends Seeder
@@ -24,6 +25,8 @@ class TestSeeder extends Seeder
             LocationSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
+            SupportDocumentSeeder::class,
+            BeneficiarySeeder::class
         ]);
     }
 }
