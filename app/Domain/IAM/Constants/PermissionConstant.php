@@ -55,10 +55,10 @@ class PermissionConstant
     
 
     /** Master Data Beneficiary Documents */
-    const BACKOFFICE_SHOW_BENEFICIARY_DOCUMENT = 'backoffice-show-beneficiary_document';
-    const BACKOFFICE_DETAIL_BENEFICIARY_DOCUMENT = 'backoffice-detail-beneficiary_document';
-    const BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT = 'backoffice-create-beneficiary_document';
-    const BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT = 'backoffice-update-beneficiary_document';
-    const BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT = 'backoffice-delete-beneficiary_document';
+    const BACKOFFICE_SHOW_BENEFICIARY_DOCUMENT = 'backoffice-show-beneficiary-document';
+    const BACKOFFICE_DETAIL_BENEFICIARY_DOCUMENT = 'backoffice-detail-beneficiary-document';
+    const BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT = 'backoffice-create-beneficiary-document';
+    const BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT = 'backoffice-update-beneficiary-document';
+    const BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT = 'backoffice-delete-beneficiary-document';
     
 }
