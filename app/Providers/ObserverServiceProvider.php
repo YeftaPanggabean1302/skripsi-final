@@ -4,12 +4,13 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Location;
 use App\Observers\Common\AttachmentObserver;
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
 use App\Domain\MasterData\Models\SupportDocument;
+use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Observers\MasterData\SupportDocumentObserver;
 
