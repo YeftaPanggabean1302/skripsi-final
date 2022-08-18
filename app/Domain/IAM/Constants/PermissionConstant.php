@@ -34,10 +34,10 @@ class PermissionConstant
 
     /** Master Data Sectors */
     const BACKOFFICE_SHOW_TEMPLATE_FORM = 'backoffice-show-template-form';
-    const BACKOFFICE_DETAIL_TEMPLATE_FORM = 'backoffice-detailtemplate-form';
-    const BACKOFFICE_CREATE_TEMPLATE_FORM = 'backoffice-createtemplate-form';
-    const BACKOFFICE_UPDATE_TEMPLATE_FORM = 'backoffice-updatetemplate-form';
-    const BACKOFFICE_DELETE_TEMPLATE_FORM = 'backoffice-deletetemplate-form';
+    const BACKOFFICE_DETAIL_TEMPLATE_FORM = 'backoffice-detail-template-form';
+    const BACKOFFICE_CREATE_TEMPLATE_FORM = 'backoffice-create-template-form';
+    const BACKOFFICE_UPDATE_TEMPLATE_FORM = 'backoffice-update-template-form';
+    const BACKOFFICE_DELETE_TEMPLATE_FORM = 'backoffice-delete-template-form';
 
     /** Master Data Support Documents */
     const BACKOFFICE_SHOW_SUPPORT_DOCUMENT = 'backoffice-show-support-document';
@@ -45,4 +45,11 @@ class PermissionConstant
     const BACKOFFICE_CREATE_SUPPORT_DOCUMENT = 'backoffice-create-support-document';
     const BACKOFFICE_UPDATE_SUPPORT_DOCUMENT = 'backoffice-update-support-document';
     const BACKOFFICE_DELETE_SUPPORT_DOCUMENT = 'backoffice-delete-support-document';
+
+    /** Master Data Proposals */
+    const BACKOFFICE_SHOW_PROPOSAL = 'backoffice-show-proposal';
+    const BACKOFFICE_DETAIL_PROPOSAL = 'backoffice-detail-proposal';
+    const BACKOFFICE_CREATE_PROPOSAL = 'backoffice-create-proposal';
+    const BACKOFFICE_UPDATE_PROPOSAL = 'backoffice-update-proposal';
+    const BACKOFFICE_DELETE_PROPOSAL = 'backoffice-delete-proposal';
 }

@@ -105,4 +105,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->put('/update/{id}', 'SupportDocumentController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT)->delete('/delete/{id}', 'SupportDocumentController@delete');
     });
+
+    Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_PROPOSAL)->get('/', 'ProposalController@index');
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->get('/create', 'ProposalController@create');
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
+
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->post('/create', 'ProposalController@store');
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
+        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+    });
 });
