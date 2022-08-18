@@ -26,16 +26,18 @@ class ProposalFactory extends Factory
     public function definition()
     {
         return [
+            'proposal_number' => $this->faker->randomNumber(3, false) . "/sector/TJSL/SMI/0" . rand(1, 9) . "/" . rand(1989, 2022),
             'title' => $this->faker->word(),
             'type' => $this->faker->randomElement(ProposalType::getValues()),
             'sector_id' => Sector::inRandomOrder()->first()->id,
             'location_id' => Location::inRandomOrder()->first()->id,
             'number_of_beneficary' => rand(20, 90),
-            'proposed_budget' => (float)rand(20000000, 90000000),
-            'approved_budget' => (float)rand(20000000, 90000000),
+            'proposed_budget' => (float) $this->faker->randomNumber(8, true),
+            'approved_budget' => (float) $this->faker->randomNumber(8, true),
             'description' => $this->faker->sentence(rand(10, 20)),
             'phase' => $this->faker->randomElement(ProposalPhaseType::getValues()),
             'is_rejected' => rand(0, 1),
+            'need_a_survey' => rand(0, 1),
             'created_at' => now(),
             'created_by' => 1,
             'updated_at' => now(),

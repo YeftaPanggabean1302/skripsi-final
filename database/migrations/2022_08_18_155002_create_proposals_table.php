@@ -15,6 +15,7 @@ class CreateProposalsTable extends Migration
     {
         Schema::create('proposals', function (Blueprint $table) {
             $table->id();
+            $table->string('proposal_number');
             $table->string('title');
             $table->string('type');
             $table->foreignId('sector_id')->constrained();
@@ -29,6 +30,7 @@ class CreateProposalsTable extends Migration
             $table->text('description');
             $table->string('phase', 30)->comment('FSA | SUREVEY | ASSESMENT | AGREEMENT | UPLOAD FINAL');
             $table->boolean('is_rejected')->default(false);
+            $table->boolean('need_a_survey');
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
             $table->foreignId('deleted_by')->nullable()->constrained('users');

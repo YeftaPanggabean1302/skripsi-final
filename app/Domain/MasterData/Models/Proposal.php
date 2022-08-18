@@ -19,6 +19,7 @@ class Proposal extends Model
      * @var string[]
      */
     protected $fillable = [
+        'proposal_number',
         'title',
         'type',
         'number_of_beneficary',
@@ -27,6 +28,7 @@ class Proposal extends Model
         'description',
         'phase',
         'is_rejected',
+        'need_a_survey',
     ];
 
     /**
@@ -36,6 +38,7 @@ class Proposal extends Model
      */
     protected $casts = [
         'is_rejected' => 'boolean',
+        'need_a_survey' => 'boolean',
     ];
 
     /**
