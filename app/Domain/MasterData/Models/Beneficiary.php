@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Domain\MasterData\Models;
+
+use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Beneficiary extends Model
+{
+    use HasFactory,
+        SoftDeletes,
+        HasByUser;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'company_name',
+        'address',
+        'pic_name1',
+        'pic_name2',
+        'position1',
+        'position2',
+        'bank_ref_name',
+        'bank_name',
+        'bank_account_number',
+        'bank_branch_office',
+    ];
+
+    /**
+     * Define a one-to-many relationship.
+     * 
+     * @return  \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(BeneficiaryDocuments::class, 'beneficiary_id');
+    }
+}
