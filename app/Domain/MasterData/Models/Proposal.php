@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Domain\MasterData\Models;
+
+use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Proposal extends Model
+{
+    use HasFactory,
+        HasByUser,
+        SoftDeletes;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'title',
+        'type',
+        'number_of_beneficary',
+        'proposed_budget',
+        'approved_budget',
+        'description',
+        'phase',
+        'is_rejected',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array
+     */
+    protected $casts = [
+        'is_rejected' => 'boolean',
+    ];
+
+    /**
+     * Relasi many to one ke tabel sectors
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function sector(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Sector::class);
+    }
+
+    /**
+     * Relasi many to one ke tabel locations
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Location::class);
+    }
+}
