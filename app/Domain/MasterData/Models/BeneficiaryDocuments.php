@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Domain\MasterData\Models;
+
+use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class BeneficiaryDocuments extends Model
+{
+    use HasFactory,
+        SoftDeletes,
+        HasByUser;
+
+    /**
+     * Define an inverse one-to-many relationship.
+     * 
+     * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function beneficiary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Beneficiary::class);
+    }
+    
+    /**
+     * Define a one-to-many relationship.
+     * 
+     * @return  \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(SupportDocument::class);
+    }
+
+    /**
+     * Define a polymorphic one-to-many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function attachment(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+    }
+}
