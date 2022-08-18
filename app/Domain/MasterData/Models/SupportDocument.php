@@ -33,4 +33,14 @@ class SupportDocument extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Define an inverse one-to-many relationship.
+     * 
+     * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(BeneficiaryDocuments::class, 'support_documents_id');
+    }
 }
