@@ -12,7 +12,7 @@ use App\Http\Requests\MasterData\BeneficiaryCreateRequest;
 use App\Http\Requests\MasterData\BeneficiaryUpdateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
-use App\Domain\MasterData\Models\BeneficiaryDocuments;
+use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Http\Resources\MasterData\TemplateForm\BeneficiaryDocumentCollection;
 
 class BeneficiaryController extends Controller
@@ -81,7 +81,7 @@ class BeneficiaryController extends Controller
     public function show(int $id): Response
     {
         $data = $this->beneficiaryCrudApplication->find($id);
-        $documents = BeneficiaryDocuments::where('beneficiary_id', $id)->get();
+        $documents = BeneficiaryDocument::where('beneficiary_id', $id)->get();
         $props = [
             'data' => [
                 ...$data->toArray(),

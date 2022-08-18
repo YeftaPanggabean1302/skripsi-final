@@ -12,7 +12,7 @@ class BeneficiaryService extends BaseService
      *
      * @var array
      */
-    protected $with = ['beneficiaryDocuments'];
+    protected $with = ['beneficiaryDocument'];
 
     public function __construct(Beneficiary $beneficiary)
     {

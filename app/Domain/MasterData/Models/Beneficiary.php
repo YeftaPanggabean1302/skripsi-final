@@ -38,6 +38,6 @@ class Beneficiary extends Model
      */
     public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasMany(BeneficiaryDocuments::class, 'beneficiary_id');
+        return $this->hasMany(BeneficiaryDocument::class, 'beneficiary_id');
     }
 }
