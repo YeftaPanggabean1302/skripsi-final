@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Domain\MasterData\Models\Proposal;
+use App\Domain\Proposal\Models\Proposal;
 use Illuminate\Database\Seeder;
 
 class TestProposalSeeder extends Seeder

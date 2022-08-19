@@ -45,7 +45,7 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT,
         PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT,
     ],
-    'masterDataProposals' => [
+    'DataProposals' => [
         PermissionConstant::BACKOFFICE_SHOW_PROPOSAL,
         PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL,
         PermissionConstant::BACKOFFICE_CREATE_PROPOSAL,
