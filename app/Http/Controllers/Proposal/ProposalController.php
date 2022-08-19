@@ -29,7 +29,7 @@ class ProposalController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        $data = $this->templateFormIndexApplication->fetch($request);
+        $data = $this->proposalIndexApplication->fetch($request);
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
