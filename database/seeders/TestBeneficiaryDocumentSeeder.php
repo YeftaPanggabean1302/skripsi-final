@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 use Illuminate\Database\Seeder;
 
-class BeneficiaryDocumentFormSeeder extends Seeder
+class TestBeneficiaryDocumentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -16,7 +16,7 @@ class BeneficiaryDocumentFormSeeder extends Seeder
     {
         BeneficiaryDocument::withoutEvents(function () {
             for ($i = 1; $i <= 10; $i++) {
-                BeneficiaryDocument::factory()->hasAttachments(rand(1, 5))->create();
+                BeneficiaryDocument::factory()->hasattachment(rand(1, 5))->create();
             }
         });
     }
