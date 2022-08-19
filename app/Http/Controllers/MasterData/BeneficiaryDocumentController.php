@@ -8,12 +8,11 @@ use Illuminate\Http\Request;
 use App\Shareds\ApplicationLayer;
 use App\Http\Controllers\Controller;
 use App\Domain\MasterData\Models\SupportDocument;
-use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Requests\MasterData\BeneficiaryDocumentUpdateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryDocumentCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryDocumentIndexApplication;
-use App\Http\Resources\MasterData\TemplateForm\BeneficiaryDocumentCollection;
+use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
 
 class BeneficiaryDocumentController extends Controller
 {
@@ -52,6 +51,7 @@ class BeneficiaryDocumentController extends Controller
         $data = $this->beneficiaryDocumentCrudApplication->find($id);
         $props = [
             'collection' => new BeneficiaryDocumentCollection($data),
+            'supportDocument' => SupportDocument::all(),
         ];
 
         return Inertia::render('MasterData/BeneficiaryDocuments/formBeneficiary', $props);

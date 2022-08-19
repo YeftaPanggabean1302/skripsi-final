@@ -61,6 +61,20 @@ class BeneficiaryController extends Controller
     }
 
     /**
+     * Show create beneficiary document page
+     *
+     * @return Response
+     */
+    public function createDocument(): Response
+    {
+        $props = [
+            'supportDocument' => SupportDocument::all(),
+        ];
+
+        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
+    }
+
+    /**
      * Show edit page
      *
      * @param int $id
