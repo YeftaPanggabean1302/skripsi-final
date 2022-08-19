@@ -49,7 +49,7 @@ class BeneficiaryController extends Controller
     public function create(): Response
     {
         $props = [
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments),
         ];
 
         return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
@@ -66,7 +66,7 @@ class BeneficiaryController extends Controller
         $data = $this->beneficiaryCrudApplication->find($id);
         $props = [
             'data' => $data,
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
         return Inertia::render('MasterData/Beneficiaries/formBeneficiary', $props);
@@ -81,13 +81,12 @@ class BeneficiaryController extends Controller
     public function show(int $id): Response
     {
         $data = $this->beneficiaryCrudApplication->find($id);
-        $documents = BeneficiaryDocument::where('beneficiary_id', $id)->get();
         $props = [
             'data' => [
                 ...$data->toArray(),
                 ...$this->beneficiaryService->formatUsers($data)
             ],
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($documents),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Show', $props);
