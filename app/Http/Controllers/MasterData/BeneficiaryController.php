@@ -48,11 +48,7 @@ class BeneficiaryController extends Controller
      */
     public function create(): Response
     {
-        $props = [
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments),
-        ];
-
-        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
+        return Inertia::render('Beneficiaries/FormBeneficiary');
     }
 
     /**
