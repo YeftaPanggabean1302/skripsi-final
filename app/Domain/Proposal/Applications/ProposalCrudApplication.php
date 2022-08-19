@@ -19,7 +19,7 @@ class ProposalCrudApplication
         $proposal->fill(...$attributeValues);
         $this->proposalService->create($proposal);
 
-        // TODO: ada schema jika tipe nya TJSL atau Sistem SMI
+        // TODO: ada schema jika tipe nya TJSL atau SMI Berbagi
         // ...
     }
 }
