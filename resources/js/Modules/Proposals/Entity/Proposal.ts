@@ -2,22 +2,22 @@ import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataProposal = {
     id: number;
-    village: string;
-    province: string;
-    city: string;
-    district: string;
-    postal_code: string;
-    created_at: string;
-    created_by: number;
-    updated_at: string;
-    updated_by: number;
-    deleted_at: string | null;
-    deleted_by: number | null;
+    beneficary_company_name: string | null;
+    location_province: string;
+    stakeholder_name: string | null;
+    stakeholder_proposer: string | null;
+    status: string | null;
+    title: string;
 };
 
 export type TFormProposal = Pick<
     TDataProposal,
-    "village" | "province" | "city" | "district" | "postal_code"
+    | "beneficary_company_name"
+    | "location_province"
+    | "stakeholder_name"
+    | "stakeholder_proposer"
+    | "status"
+    | "title"
 >;
 
 export type TPropsProposals = {

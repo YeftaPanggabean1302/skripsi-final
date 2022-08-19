@@ -1,38 +1,32 @@
 export const TableColumn = [
-    // {
-    //     title: "No",
-    //     key: "village",
-    //     dataIndex: "village",
-    //     sorter: true,
-    // },
     {
         title: "Judul Proposal",
-        key: "district",
-        dataIndex: "district",
+        key: "title",
+        dataIndex: "title",
         sorter: true,
     },
     {
         title: "Stakeholder",
-        key: "city",
-        dataIndex: "city",
+        key: "stakeholder_name",
+        dataIndex: "stakeholder_name",
         sorter: true,
     },
     {
         title: "Pengusul",
-        key: "province",
-        dataIndex: "province",
+        key: "stakeholder_proposer",
+        dataIndex: "stakeholder_proposer",
         sorter: true,
     },
     {
         title: "Penerima Bantuan",
-        key: "postal_code",
-        dataIndex: "postal_code",
+        key: "beneficary_company_name",
+        dataIndex: "beneficary_company_name",
         sorter: true,
     },
     {
         title: "Wilayah",
-        key: "postal_code",
-        dataIndex: "postal_code",
+        key: "location_province",
+        dataIndex: "location_province",
         sorter: true,
     },
     {
@@ -41,8 +35,4 @@ export const TableColumn = [
         dataIndex: "status",
         sorter: false,
     },
-    // {
-    //     title: "Aksi",
-    //     key: "action",
-    // },
 ];
