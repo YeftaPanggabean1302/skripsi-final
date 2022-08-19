@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\MasterData\Enums;
+namespace App\Domain\Proposal\Enums;
 
 use BenSampo\Enum\Enum;
 

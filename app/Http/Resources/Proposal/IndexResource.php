@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\MasterData\Proposal;
+namespace App\Http\Resources\Proposal;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 

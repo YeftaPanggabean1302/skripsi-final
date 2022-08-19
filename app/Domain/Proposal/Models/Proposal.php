@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Domain\MasterData\Models;
+namespace App\Domain\Proposal\Models;
 
+use App\Domain\MasterData\Models\Location;
+use App\Domain\MasterData\Models\Sector;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

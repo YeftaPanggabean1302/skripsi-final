@@ -14,8 +14,25 @@ class LocationService extends BaseService
      */
     protected $with = ['createdBy', 'updatedBy', 'deletedBy'];
 
-    public function __construct(Location $location)
+    public function __construct(private Location $location)
     {
         parent::__construct($location);
+    }
+
+    public function search(string $keyword)
+    {
+        $search_columns = [ 'village', 'district', 'city', 'province', 'postal_code'];
+
+        $locations = $this->location->when($keyword, function ($query, $keyword) use ($search_columns) {
+                $splitJoin = implode("], ' ', [", $search_columns);
+                $concat = "concat([" . $splitJoin . "], ' ')";
+
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->take(5)
+            ->get();
+
+        // TODO: tampilkan list wilayah dengan respon [{label: '', value: ''}, ...]
+        // return $locations->map();
     }
 }

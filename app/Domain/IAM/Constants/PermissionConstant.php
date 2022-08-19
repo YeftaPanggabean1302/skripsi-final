@@ -46,7 +46,7 @@ class PermissionConstant
     const BACKOFFICE_UPDATE_SUPPORT_DOCUMENT = 'backoffice-update-support-document';
     const BACKOFFICE_DELETE_SUPPORT_DOCUMENT = 'backoffice-delete-support-document';
 
-    /** Master Data Proposals */
+    /** Data Proposals */
     const BACKOFFICE_SHOW_PROPOSAL = 'backoffice-show-proposal';
     const BACKOFFICE_DETAIL_PROPOSAL = 'backoffice-detail-proposal';
     const BACKOFFICE_CREATE_PROPOSAL = 'backoffice-create-proposal';

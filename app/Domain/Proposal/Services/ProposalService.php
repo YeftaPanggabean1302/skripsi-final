@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\MasterData\Services;
+namespace App\Domain\Proposal\Services;
 
-use App\Domain\MasterData\Models\Proposal;
+use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\BaseService;
 
 class ProposalService extends BaseService

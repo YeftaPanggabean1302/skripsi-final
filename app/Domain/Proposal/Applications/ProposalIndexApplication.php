@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\MasterData\Applications;
+namespace App\Domain\Proposal\Applications;
 
-use App\Domain\MasterData\Models\Proposal;
+use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 

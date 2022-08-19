@@ -2,12 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Domain\MasterData\Enums\ProposalPhaseType;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use App\Domain\MasterData\Enums\ProposalType;
 use App\Domain\MasterData\Models\Location;
-use App\Domain\MasterData\Models\Proposal;
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Models\Proposal;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
 class ProposalFactory extends Factory
 {
