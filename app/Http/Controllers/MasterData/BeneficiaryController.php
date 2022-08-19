@@ -7,7 +7,6 @@ use Inertia\Response;
 use Illuminate\Http\Request;
 use App\Shareds\ApplicationLayer;
 use App\Http\Controllers\Controller;
-use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Http\Requests\MasterData\BeneficiaryCreateRequest;
 use App\Http\Requests\MasterData\BeneficiaryUpdateRequest;
@@ -17,7 +16,7 @@ use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
-use App\Http\Resources\MasterData\TemplateForm\BeneficiaryDocumentCollection;
+use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
 
 class BeneficiaryController extends Controller
 {
@@ -44,7 +43,7 @@ class BeneficiaryController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/Index', $props);
+        return Inertia::render('Beneficiaries/Index', $props);
     }
 
     /**
@@ -62,22 +61,6 @@ class BeneficiaryController extends Controller
     }
 
     /**
-     * Show create beneficiary document page
-     *
-     * @return Response
-     */
-    public function createDocument(): Response
-    {
-        $supportDocuments = SupportDocument::pluck('id', 'name', 'module');
-
-        $props = [
-            'supportDocuments' => $supportDocuments,
-        ];
-
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
-    }
-
-    /**
      * Show edit page
      *
      * @param int $id
@@ -88,10 +71,10 @@ class BeneficiaryController extends Controller
         $data = $this->beneficiaryCrudApplication->find($id);
         $props = [
             'data' => $data,
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/formBeneficiary', $props);
+        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
     }
 
     /**
@@ -103,16 +86,15 @@ class BeneficiaryController extends Controller
     public function show(int $id): Response
     {
         $data = $this->beneficiaryCrudApplication->find($id);
-        $documents = BeneficiaryDocument::where('beneficiary_id', $id)->get();
         $props = [
             'data' => [
                 ...$data->toArray(),
                 ...$this->beneficiaryService->formatUsers($data)
             ],
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($documents),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/Show', $props);
+        return Inertia::render('Beneficiaries/Detail', $props);
     }
 
     /**

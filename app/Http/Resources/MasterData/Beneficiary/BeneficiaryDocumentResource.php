@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\MasterData\TemplateForm;
+namespace App\Http\Resources\MasterData\Beneficiary;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 

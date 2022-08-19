@@ -24,44 +24,46 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             onBlur,
             ...rest
         }: TextInputProps,
-        ref: Ref<InputRef>
+        ref: Ref<InputRef>,
     ) => {
-        return <Form.Item
-            label={label}
-            name={name}
-            labelCol={labelCol}
-            validateStatus={!!error ? "error" : ""}
-            help={error && error}
-            initialValue={initialValue || value}
-        >
-            {type === "password" ? (
-                <Input.Password
-                    {...rest}
-                    iconRender={(visible) =>
-                        visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
-                    }
-                    type="password"
-                    placeholder={placeholder}
-                    value={value || ""}
-                    onChange={onChange}
-                    name={name}
-                    onBlur={onBlur}
-                    ref={ref}
-                />
-            ) : (
-                <Input
-                    {...rest}
-                    type={type}
-                    placeholder={placeholder}
-                    value={value || ""}
-                    onChange={onChange}
-                    name={name}
-                    onBlur={onBlur}
-                    ref={ref}
-                />
-            )}
-        </Form.Item>
-    }
+        return (
+            <Form.Item
+                label={label}
+                name={name}
+                labelCol={{ xs: 24 }}
+                validateStatus={!!error ? "error" : ""}
+                help={error && error}
+                initialValue={initialValue || value}
+            >
+                {type === "password" ? (
+                    <Input.Password
+                        {...rest}
+                        iconRender={(visible) =>
+                            visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />
+                        }
+                        type="password"
+                        placeholder={placeholder}
+                        value={value || ""}
+                        onChange={onChange}
+                        name={name}
+                        onBlur={onBlur}
+                        ref={ref}
+                    />
+                ) : (
+                    <Input
+                        {...rest}
+                        type={type}
+                        placeholder={placeholder}
+                        value={value || ""}
+                        onChange={onChange}
+                        name={name}
+                        onBlur={onBlur}
+                        ref={ref}
+                    />
+                )}
+            </Form.Item>
+        );
+    },
 );
 
 export default TextInput;
