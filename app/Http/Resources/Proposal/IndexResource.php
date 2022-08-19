@@ -21,8 +21,7 @@ class IndexResource extends JsonResource
             'stakeholder_proposer' => null,
             'beneficary_company_name' => null,
             'location_province' => $this->location->province,
-            // TODO: status di baca dari kolom status pada tabel surveys, assessments, fsas
-            'status' => null,
+            'status' => $this->phase,
         ];
     }
 }

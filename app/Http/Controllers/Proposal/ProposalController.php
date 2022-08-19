@@ -43,7 +43,7 @@ class ProposalController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Proposals/FormProposal');
+        return Inertia::render('Proposals/Create');
     }
 
     /**

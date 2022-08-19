@@ -67,4 +67,14 @@ class ProposalCreateRequest extends FormRequest
             'need_a_survey' => 'Memerlukan survey',
         ];
     }
+
+    /**
+     * Handle a passed validation attempt.
+     *
+     * @return void
+     */
+    protected function passedValidation()
+    {
+        //
+    }
 }

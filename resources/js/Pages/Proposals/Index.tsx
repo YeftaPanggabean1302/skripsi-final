@@ -2,22 +2,19 @@ import React, { useState } from "react";
 import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-
-import { EndpointRoute, Route } from "../../Enums/Route";
 import { Main } from "../../Layouts/Main";
 import { useDidUpdateEffect } from "../../Utils/hooks";
 import DataTable from "../../Components/DataTable/DataTable";
-import ActionButton from "../../Components/DataTable/ActionButton";
 
 import {
     TDataProposal,
     TPropsProposals,
     TableColumn,
 } from "../../Modules/Proposals/index";
+import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data } = props;
-    console.log("data", data);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -58,10 +55,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         });
     };
 
-    const onDelete = (data: TDataProposal) => {
-        Inertia.delete(`${EndpointRoute.DeleteLocation}/${data.id}`);
-    };
-
     const columns: TableColumnsType<TDataProposal> = React.useMemo(
         () =>
             TableColumn.map((el) =>
@@ -69,8 +62,8 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     ? el
                     : {
                           ...el,
-                          render: (_, record) => {
-                              return <Tag color={`green`}>{"Aktif"}</Tag>;
+                          render: (p, record) => {
+                              return <Tag color={`green`}>{record.status}</Tag>;
                           },
                       },
             ),
@@ -82,7 +75,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
             title="Proposal"
             breadcrumbs={[
                 { label: "Daftar Proposal", href: null },
-                // { label: "Wilayah", href: Route.Locations },
             ]}
         >
             <DataTable
@@ -95,7 +87,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Status",
-                    createDataLink: Route.CreateLocation,
+                    createDataLink: Route.CreateProposal,
                     createDataText: "Tambah Proposal",
                     hideFilter: true,
                 }}

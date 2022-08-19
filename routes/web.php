@@ -108,7 +108,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_PROPOSAL)->get('/', 'ProposalController@index');
-        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->get('/create', 'ProposalController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->get('/create', 'ProposalController@create');
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
 

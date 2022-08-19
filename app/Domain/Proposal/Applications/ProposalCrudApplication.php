@@ -18,8 +18,5 @@ class ProposalCrudApplication
         $proposal = new Proposal();
         $proposal->fill(...$attributeValues);
         $this->proposalService->create($proposal);
-
-        // TODO: ada schema jika tipe nya TJSL atau SMI Berbagi
-        // ...
     }
 }

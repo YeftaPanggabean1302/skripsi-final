@@ -32,4 +32,9 @@ export enum Permission {
     CreateSupportDocument = 'backoffice-create-support-document',
     DeleteSupportDocument = 'backoffice-delete-support-document',
 
+    ShowProposal = 'backoffice-show-proposal',
+    DetailProposal = 'backoffice-detail-proposal',
+    UpdateProposal = 'backoffice-update-proposal',
+    CreateProposal = 'backoffice-create-proposal',
+    DeleteProposal = 'backoffice-delete-proposal',
 }
