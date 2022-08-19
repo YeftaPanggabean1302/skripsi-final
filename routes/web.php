@@ -116,7 +116,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->post('/create', 'BeneficiaryController@store');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->put('/update/{id}', 'BeneficiaryController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY)->delete('/delete/{id}', 'BeneficiaryController@delete');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->store('/{id}/add_document', 'BeneficiaryController@storeDocument');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
     });
 
     Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
