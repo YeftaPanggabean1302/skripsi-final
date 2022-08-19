@@ -13,7 +13,7 @@ use App\Http\Requests\MasterData\BeneficiaryUpdateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
-use App\Http\Resources\MasterData\TemplateForm\BeneficiaryDocumentCollection;
+use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
 
 class BeneficiaryController extends Controller
 {
