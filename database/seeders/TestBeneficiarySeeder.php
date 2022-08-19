@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Domain\MasterData\Models\Beneficiary;
 use Illuminate\Database\Seeder;
 
-class BeneficiarySeeder extends Seeder
+class TestBeneficiarySeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -14,6 +14,8 @@ class BeneficiarySeeder extends Seeder
      */
     public function run()
     {
-        Beneficiary::factory(20)->create();
+        Beneficiary::withoutEvents(function () {
+                Beneficiary::factory(20)->create();
+        });
     }
 }

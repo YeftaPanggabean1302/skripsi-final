@@ -11,7 +11,11 @@ use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Http\Requests\MasterData\BeneficiaryCreateRequest;
 use App\Http\Requests\MasterData\BeneficiaryUpdateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
+use App\Domain\MasterData\Applications\BeneficiaryDocumentCrudApplication;
+use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
+use App\Domain\MasterData\Models\SupportDocument;
+use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Requests\DataTableRequest;
 
@@ -20,6 +24,8 @@ class BeneficiaryController extends Controller
     public function __construct(
         public BeneficiaryIndexApplication $beneficiaryIndexApplication,
         public BeneficiaryCrudApplication $beneficiaryCrudApplication,
+        public BeneficiaryDocumentCrudApplication $beneficiaryDocumentCrudApplication,
+        public BeneficiaryDocumentService $beneficiaryDocumentService,
         public BeneficiaryService $beneficiaryService,
     )
     {
@@ -49,6 +55,20 @@ class BeneficiaryController extends Controller
     public function create(): Response
     {
         return Inertia::render('Beneficiaries/FormBeneficiary');
+    }
+
+    /**
+     * Show create beneficiary document page
+     *
+     * @return Response
+     */
+    public function createDocument(): Response
+    {
+        $props = [
+            'supportDocument' => SupportDocument::all(),
+        ];
+
+        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
     }
 
     /**
@@ -98,7 +118,20 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->create($request);
 
-        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan di tambahkan');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di tambahkan');
+    }
+
+    /**
+     * Fungsi untuk aksi tambah data dokumen penerima bantuan
+     *
+     * @param BeneficiaryDocumentCreateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function storeDocument(BeneficiaryDocumentCreateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->beneficiaryDocumentCrudApplication->create($request, $id);
+
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data dokumen penerima bantuan berhasil di tambahkan');
     }
 
     /**

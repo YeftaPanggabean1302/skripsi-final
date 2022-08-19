@@ -12,7 +12,9 @@ use App\Observers\MasterData\LocationObserver;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
+use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Observers\MasterData\SupportDocumentObserver;
+use App\Observers\MasterData\BeneficiaryDocumentObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -38,5 +40,6 @@ class ObserverServiceProvider extends ServiceProvider
         Attachment::observe(AttachmentObserver::class);
         SupportDocument::observe(SupportDocumentObserver::class);
         Beneficiary::observe(BeneficiaryObserver::class);
+        BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
     }
 }

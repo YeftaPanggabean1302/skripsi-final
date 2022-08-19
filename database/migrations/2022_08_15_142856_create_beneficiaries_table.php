@@ -15,7 +15,7 @@ class CreateBeneficiariesTable extends Migration
     {
         Schema::create('beneficiaries', function (Blueprint $table) {
             $table->id();
-            $table->string('company');
+            $table->string('company_name');
             $table->text('address');
             $table->string('pic_name1', 100);
             $table->string('pic_name2', 100)->nullable();

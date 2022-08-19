@@ -25,8 +25,9 @@ class TestSeeder extends Seeder
             LocationSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
-            SupportDocumentSeeder::class,
-            BeneficiarySeeder::class
+            TestSupportDocumentSeeder::class,
+            TestBeneficiarySeeder::class,
+            TestBeneficiaryDocumentSeeder::class
         ]);
     }
 }

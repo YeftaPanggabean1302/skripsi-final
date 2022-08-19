@@ -111,9 +111,20 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->get('/create', 'BeneficiaryController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_BENEFICIARY)->get('/{id}', 'BeneficiaryController@show');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->get('/update/{id}', 'BeneficiaryController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->get('/{id}/add_document', 'BeneficiaryController@createDocument');
 
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->post('/create', 'BeneficiaryController@store');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->put('/update/{id}', 'BeneficiaryController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY)->delete('/delete/{id}', 'BeneficiaryController@delete');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
+    });
+
+    Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_BENEFICIARY_DOCUMENT)->get('/', 'BeneficiaryDocumentController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_BENEFICIARY_DOCUMENT)->get('/{id}', 'BeneficiaryDocumentController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT)->get('/update/{id}', 'BeneficiaryDocumentController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT)->put('/update/{id}', 'BeneficiaryDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT)->delete('/delete/{id}', 'BeneficiaryDocumentController@delete');
     });
 });
