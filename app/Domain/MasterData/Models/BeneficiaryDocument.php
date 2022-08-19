@@ -4,6 +4,7 @@ namespace App\Domain\MasterData\Models;
 
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Model;
+use App\Domain\Common\Models\Attachment;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
