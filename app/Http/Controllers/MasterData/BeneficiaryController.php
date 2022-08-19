@@ -54,7 +54,7 @@ class BeneficiaryController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary');
+        return Inertia::render('Beneficiaries/FormBeneficiary');
     }
 
     /**

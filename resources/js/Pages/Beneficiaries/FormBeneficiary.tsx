@@ -1,34 +1,22 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import {
-    Button,
-    Col,
-    Form,
-    Row,
-    Space,
-    Table,
-    TableColumnsType,
-    Typography,
-} from "antd";
+import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { Main } from "../../Layouts/Main";
 
 import BoxContainer from "@/Components/Container/BoxContainer";
 import { TDataBeneficiary, TFormBeneficiary } from "@/Modules/Beneficiary";
-import { PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Link } from "@inertiajs/inertia-react";
 import * as yup from "yup";
 import Container from "../../Components/Container/Container";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import HeaderTitle from "../../Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "../../Enums/Route";
 import { useLoading } from "../../Modules/Common";
-import { TDataSupportDocument } from "../../Modules/SupportDocument";
 import { setServerError, useServerError } from "../../Utils/error";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
-    company: yup.string().required("Field name wajib diisi"),
+    company_name: yup.string().required("Field name wajib diisi"),
     pic_name1: yup.string().required("Field PIC 1 wajib diisi"),
     pic_name2: yup.string().required("Field PIC 2 wajib diisi"),
     bank_ref_name: yup.string().required("Field Nama Akun wajib diisi"),
@@ -67,6 +55,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
+        console.log("BENFE", beneficiary);
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
@@ -84,47 +73,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     const cancelHandler = () => {
         Inertia.get(Route.Beneficiary);
     };
-
-    const columns: TableColumnsType<TDataSupportDocument> = React.useMemo(
-        () => [
-            {
-                title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
-                render: (value, record) => (
-                    <Typography.Text>{record.name}</Typography.Text>
-                ),
-            },
-            {
-                title: "Modul",
-                dataIndex: "module",
-                key: "module",
-            },
-            {
-                title: "Lampiran Dokumen",
-                key: "attachment",
-                render: (value, record) => (
-                    <Typography.Text>{record.module}</Typography.Text>
-                ),
-            },
-            {
-                title: "Versi",
-                dataIndex: "version",
-                key: "version",
-                render: (value, record) => (
-                    <Typography.Text>{record.version}</Typography.Text>
-                ),
-            },
-            {
-                title: "Aksi",
-                key: "action",
-                render: () => <Typography.Text>x</Typography.Text>,
-            },
-        ],
-        [],
-    );
-
-    const dataSource = [];
 
     return (
         <Main
@@ -144,46 +92,46 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 },
             ]}
         >
-            <Row align="middle" justify="space-between">
-                <HeaderTitle
-                    title={
-                        isUpdate
-                            ? "Edit Penerima Bantuan"
-                            : "Tambah Penerima Bantuan"
-                    }
-                />
-
-                <Space direction="horizontal">
-                    <Button
-                        loading={isLoading}
-                        disabled={!isValid}
-                        type="primary"
-                        className="btn-success"
-                        htmlType="submit"
-                    >
-                        Kirim
-                    </Button>
-                    <Button
-                        type="primary"
-                        className="btn-danger"
-                        onClick={cancelHandler}
-                    >
-                        Kembali
-                    </Button>
-                </Space>
-            </Row>
-            <BoxContainer
-                title={
-                    <Typography.Title level={5}>
-                        Detail Penerima Bantuan
-                    </Typography.Title>
-                }
+            <Form
+                colon={false}
+                style={{ width: "100%" }}
+                onFinish={onSubmit}
+                layout="vertical"
             >
-                <Form
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                    layout="vertical"
+                <Row align="middle" justify="space-between">
+                    <HeaderTitle
+                        title={
+                            isUpdate
+                                ? "Edit Penerima Bantuan"
+                                : "Tambah Penerima Bantuan"
+                        }
+                    />
+
+                    <Space direction="horizontal">
+                        <Button
+                            loading={isLoading}
+                            disabled={!isValid}
+                            type="primary"
+                            className="btn-success"
+                            htmlType="submit"
+                        >
+                            Kirim
+                        </Button>
+                        <Button
+                            type="primary"
+                            className="btn-danger"
+                            onClick={cancelHandler}
+                        >
+                            Kembali
+                        </Button>
+                    </Space>
+                </Row>
+                <BoxContainer
+                    title={
+                        <Typography.Title level={5}>
+                            Detail Penerima Bantuan
+                        </Typography.Title>
+                    }
                 >
                     <Container>
                         <Row gutter={30}>
@@ -192,7 +140,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                     <Col md={{ span: 24 }}>
                                         <ControlledTextInput
                                             control={control}
-                                            name="company"
+                                            name="company_name"
                                             label="Nama Penerima Bantuan"
                                             placeholder="Nama Penerima Bantuan"
                                         />
@@ -266,7 +214,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                     <Col md={{ span: 24 }}>
                                         <ControlledTextInput
                                             control={control}
-                                            name="bank_account_number"
+                                            name="bank_ref_name"
                                             label="Nama Akun"
                                             placeholder="Nama Akun"
                                         />
@@ -308,28 +256,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             </Col>
                         </Row>
                     </Container>
-                </Form>
-            </BoxContainer>
-
-            <BoxContainer
-                title={
-                    <Typography.Title level={5}>
-                        Daftar Dokumen Pendukung
-                    </Typography.Title>
-                }
-                style={{ marginTop: "20px" }}
-                className="support-document-list"
-                extra={
-                    <Button>
-                        <Link href={Route.CreateBeneficiaryDocument}>
-                            <PlusOutlined className="data-table-menu__add-button__icon" />
-                            Tambah Dokumen
-                        </Link>
-                    </Button>
-                }
-            >
-                <Table columns={columns} dataSource={dataSource} />
-            </BoxContainer>
+                </BoxContainer>
+            </Form>
         </Main>
     );
 };

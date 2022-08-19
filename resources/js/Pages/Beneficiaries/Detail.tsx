@@ -102,7 +102,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                     width: "100%",
                 }}
             >
-                <HeaderTitle title={data.company} />
+                <HeaderTitle title={data?.company_name} />
 
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">

@@ -55,16 +55,15 @@ const BeneficieriesPage = ({ data }: TPropsBeneficieries): JSX.Element => {
     const columns: TableColumnsType<TDataBeneficiary> = React.useMemo(
         () => [
             {
-                title: "No",
-                key: "no",
-                render: (value, record, index) => (
-                    <Typography.Text>{index + 1}</Typography.Text>
-                ),
+                title: "Nama Perusahaan",
+                dataIndex: "company_name",
+                key: "company_name",
+                sorter: true,
             },
             {
-                title: "Nama Perusahaan",
-                dataIndex: "company",
-                key: "company",
+                title: "Alamat",
+                dataIndex: "address",
+                key: "address",
                 sorter: true,
             },
             {

@@ -1,7 +1,7 @@
 import { CommonType, IPaginateResponse } from "../../Common";
 
 export type TDataBeneficiary = CommonType & {
-    company: string;
+    company_name: string;
     address: string;
     pic_name1: string;
     pic_name2: string;
@@ -14,7 +14,7 @@ export type TDataBeneficiary = CommonType & {
 };
 
 export type TFormBeneficiary = {
-    company: string;
+    company_name: string;
     address: string;
     pic_name1: string;
     pic_name2: string;

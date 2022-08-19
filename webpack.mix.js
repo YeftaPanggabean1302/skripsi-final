@@ -1,37 +1,37 @@
 const mix = require("laravel-mix");
 const path = require("path");
 
-mix
-    .webpackConfig({
-        // https://webpack.js.org/configuration/devtool/
-        devtool: 'inline-source-map',
-        resolve: {
-            alias: {
-                '@': path.resolve(__dirname, "resources/js")
-            },
-            extensions: ['', '.js', '.jsx', 'ts', '.tsx']
-        }
-    }).ts("resources/js/app.js", "public/js").less(
-        "resources/css/app.less",
-        "public/css",
-        {
-            lessOptions: {
-                javascriptEnabled: true,
-                modifyVars: {
-                    "primary-color": "#01048A",
-                    "secondary-color": "#F5F6FF",
-                    "tertiary-color": "#EEEFF7",
-                    "semi-black": "#25233A",
-                    "blue-light": "#1890FF",
-                    "menu-item-active-bg": "#1890FF",
-                    "menu-item-font-size": "@font-size-lg",
-                    "menu-icon-size": "@heading-3-size",
-                    "menu-icon-margin-right": "18px",
+mix.webpackConfig({
+    // https://webpack.js.org/configuration/devtool/
+    devtool: "inline-source-map",
+    resolve: {
+        alias: {
+            "@": path.resolve(__dirname, "resources/js"),
+        },
+        extensions: ["", ".js", ".jsx", "ts", ".tsx"],
+    },
+    watchOptions: {
+        ignored: /node_modules/,
+    },
+})
+    .ts("resources/js/app.js", "public/js")
+    .less("resources/css/app.less", "public/css", {
+        lessOptions: {
+            javascriptEnabled: true,
+            modifyVars: {
+                "primary-color": "#01048A",
+                "secondary-color": "#F5F6FF",
+                "tertiary-color": "#EEEFF7",
+                "semi-black": "#25233A",
+                "blue-light": "#1890FF",
+                "menu-item-active-bg": "#1890FF",
+                "menu-item-font-size": "@font-size-lg",
+                "menu-icon-size": "@heading-3-size",
+                "menu-icon-margin-right": "18px",
 
-                    "table-header-bg": "#FAFAFE",
-                    "table-border-radius-base": "6px",
-                    "table-row-hover-bg": "#bae7ff",
-                },
+                "table-header-bg": "#FAFAFE",
+                "table-border-radius-base": "6px",
+                "table-row-hover-bg": "#bae7ff",
             },
-        }
-    );
+        },
+    });
