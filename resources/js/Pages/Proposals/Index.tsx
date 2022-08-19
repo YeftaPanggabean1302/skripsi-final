@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 
@@ -17,6 +17,7 @@ import {
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data } = props;
+    console.log("data", data);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -64,18 +65,12 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     const columns: TableColumnsType<TDataProposal> = React.useMemo(
         () =>
             TableColumn.map((el) =>
-                el.key !== "action"
+                el.key !== "status"
                     ? el
                     : {
                           ...el,
                           render: (_, record) => {
-                              return (
-                                  <ActionButton
-                                      detailLink={`${Route.Locations}/${record.id}`}
-                                      updateLink={`${Route.UpdateLocation}/${record.id}`}
-                                      onDelete={() => onDelete(record)}
-                                  />
-                              );
+                              return <Tag color={`green`}>{"Aktif"}</Tag>;
                           },
                       },
             ),
@@ -99,6 +94,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
+                    filterText: "Status",
                     createDataLink: Route.CreateLocation,
                     createDataText: "Tambah Proposal",
                     hideFilter: true,

@@ -31,7 +31,7 @@ class ProposalController extends Controller
     {
         $data = $this->templateFormIndexApplication->fetch($request);
 
-        return Inertia::render('MasterData/Proposals/Index', [
+        return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }

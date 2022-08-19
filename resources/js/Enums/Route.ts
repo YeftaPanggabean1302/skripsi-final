@@ -28,6 +28,8 @@ export const Route = {
     SupportDocument: "/support-documents",
     CreateSupportDocument: "/support-documents/create",
     UpdateSupportDocument: "/support-documents/update",
+
+    Proposals: "/proposals",
 };
 
 export const EndpointRoute = {

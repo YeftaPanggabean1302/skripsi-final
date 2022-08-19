@@ -1,10 +1,10 @@
 export const TableColumn = [
-    {
-        title: "No",
-        key: "village",
-        dataIndex: "village",
-        sorter: true,
-    },
+    // {
+    //     title: "No",
+    //     key: "village",
+    //     dataIndex: "village",
+    //     sorter: true,
+    // },
     {
         title: "Judul Proposal",
         key: "district",
@@ -37,12 +37,12 @@ export const TableColumn = [
     },
     {
         title: "Status",
-        key: "postal_code",
-        dataIndex: "postal_code",
-        sorter: true,
+        key: "status",
+        dataIndex: "status",
+        sorter: false,
     },
-    {
-        title: "Aksi",
-        key: "action",
-    },
+    // {
+    //     title: "Aksi",
+    //     key: "action",
+    // },
 ];
