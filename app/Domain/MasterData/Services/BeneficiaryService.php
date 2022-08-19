@@ -3,6 +3,7 @@
 namespace App\Domain\MasterData\Services;
 
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 
@@ -23,9 +24,9 @@ class BeneficiaryService extends BaseService
     /**
      * Fungsi ini untuk mengambil data beneficiary document berdasarkan id beneficiary
      *
-     * @return BeneficiaryDocument
+     * @return Collection
      */
-    public function getDocuments(int $id): BeneficiaryDocument
+    public function getDocuments(int $id): Collection
     {   
         return BeneficiaryDocument::where('beneficiary_id', $id)->get();
     }
