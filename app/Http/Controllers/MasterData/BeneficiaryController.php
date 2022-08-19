@@ -17,6 +17,7 @@ use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
+use App\Http\Requests\DataTableRequest;
 
 class BeneficiaryController extends Controller
 {
@@ -33,10 +34,10 @@ class BeneficiaryController extends Controller
     /**
      * Show index page
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
         $data = $this->beneficiaryIndexApplication->fetch($request);
         $props = [
@@ -53,10 +54,6 @@ class BeneficiaryController extends Controller
      */
     public function create(): Response
     {
-        $props = [
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
-        ];
-
         return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
     }
 
