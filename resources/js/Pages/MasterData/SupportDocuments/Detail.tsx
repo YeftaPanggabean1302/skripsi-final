@@ -14,11 +14,11 @@ type TPropsSupportDocument = {
 };
 
 const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
-    const {  data } = props;
-
+    const { data } = props;
+    console.log(data);
     const onDelete = () => {
-        Inertia.delete(`${EndpointRoute.DeleteSupportDocument}/${data.id}`)
-    }
+        Inertia.delete(`${EndpointRoute.DeleteSupportDocument}/${data.id}`);
+    };
 
     const handleDelete = () => {
         Modal.confirm({
@@ -64,11 +64,7 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
                             Edit
                         </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={handleDelete}
-                        type="primary"
-                    >
+                    <Button danger onClick={handleDelete} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -104,7 +100,9 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
                             <p className="label">Status</p>
                         </Col>
                         <Col xl={6}>
-                        <Tag color={data?.is_active ? "green": 'red'}>{data?.is_active ? 'Active': 'Not Active'}</Tag>
+                            <Tag color={data?.is_active ? "green" : "red"}>
+                                {data?.is_active ? "Active" : "Not Active"}
+                            </Tag>
                         </Col>
                     </Row>
                     <Row justify="start">

@@ -38,7 +38,7 @@ class BeneficiaryController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/Index', $props);
+        return Inertia::render('Beneficiaries/Index', $props);
     }
 
     /**
@@ -52,7 +52,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
         ];
 
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
+        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
     }
 
     /**
@@ -69,7 +69,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->beneficiaryDocument),
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/formBeneficiary', $props);
+        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
     }
 
     /**
@@ -90,7 +90,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($documents),
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/Show', $props);
+        return Inertia::render('Beneficiaries/Detail', $props);
     }
 
     /**
@@ -103,7 +103,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->create($request);
 
-        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan di tambahkan');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan di tambahkan');
     }
 
     /**
@@ -117,7 +117,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
     }
 
     /**
@@ -130,6 +130,6 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->delete($id);
 
-        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
     }
 }
