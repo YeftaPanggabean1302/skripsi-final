@@ -89,12 +89,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
     });
 
-    Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
-        Route::post('/attachment/store', 'AttachmentController@store');
-        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
-        Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
-    });
-
     Route::group(['prefix' => '/support-documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');
@@ -109,11 +103,24 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_PROPOSAL)->get('/', 'ProposalController@index');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->get('/create', 'ProposalController@create');
-        // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
 
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->post('/create', 'ProposalController@store');
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
         // Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+    });
+});
+
+Route::middleware('auth')->group(function () {
+    Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
+        Route::post('/attachment/store', 'AttachmentController@store');
+        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
+        Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
+    });
+
+    Route::group(['prefix' => '/components', 'namespace' => 'App\Http\Controllers\Component'], function () {
+        Route::post('/select-options/sectors', 'SelectOptionController@sectors');
+        Route::post('/select-options/locations', 'SelectOptionController@locations');
     });
 });

@@ -12,7 +12,7 @@ class ProposalIndexApplication
         'title',
     ];
 
-    public function __construct(public Proposal $proposal)
+    public function __construct(private readonly Proposal $proposal)
     {
     }
 
@@ -33,8 +33,7 @@ class ProposalIndexApplication
         $queryData = $this->proposal
             ->with('location')
             ->when($request->search, function ($query, $search) {
-                $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
-                $concat = "concat([" . $splitJoin . "], ' ')";
+                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
                 return $query->whereRaw("{$concat} like '%{$search}%'")
                     ->orWhereHas('location', function ($query, $search) {

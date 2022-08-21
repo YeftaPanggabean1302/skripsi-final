@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal;
 
+use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProposalCreateRequest extends FormRequest
@@ -55,7 +56,7 @@ class ProposalCreateRequest extends FormRequest
 
             // TODO: jika sudah ada tabel nya maka di pasang required
             'stakeholder_id' => 'Stakeholder',
-            'beneficary_id' => 'Penerima',
+            'beneficary_id' => 'Penerima bantuan',
 
             'title' => 'Judul proposal',
             'type' => 'Tipe proposal',
@@ -69,12 +70,19 @@ class ProposalCreateRequest extends FormRequest
     }
 
     /**
-     * Handle a passed validation attempt.
+     * Get the validated data from the request.
      *
-     * @return void
+     * @return array
      */
-    protected function passedValidation()
+    public function validated(): array
     {
-        //
+        $phase = ProposalType::status($this->input('type'));
+
+        return array_merge(
+            parent::validated(),
+            [
+                'phase' => $phase
+            ]
+        );
     }
 }

@@ -23,6 +23,7 @@ export type TDataFormProposal = {
     proposed_budget: number;
     approved_budget: number;
     need_a_survey: boolean;
+    stakeholderDepartment: string | null;
 };
 
 export type TPropsProposals = {

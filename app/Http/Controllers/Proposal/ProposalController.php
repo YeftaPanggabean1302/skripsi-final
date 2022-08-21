@@ -7,6 +7,7 @@ use App\Domain\Proposal\Applications\ProposalIndexApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Proposal\ProposalCreateRequest;
+use App\Http\Resources\Proposal\DetailResource;
 use App\Http\Resources\Proposal\IndexCollection;
 use App\Shareds\ApplicationLayer;
 use Inertia\Inertia;
@@ -15,8 +16,8 @@ use Inertia\Response;
 class ProposalController extends Controller
 {
     public function __construct(
-        private ProposalIndexApplication $proposalIndexApplication,
-        private ProposalCrudApplication $proposalCrudApplication,
+        private readonly ProposalIndexApplication $proposalIndexApplication,
+        private readonly ProposalCrudApplication  $proposalCrudApplication,
     )
     {
     }
@@ -43,7 +44,29 @@ class ProposalController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Proposals/Create');
+        return Inertia::render('Proposals/Create', [
+            'sectors' => [],
+            'stakeholder_departements' => [],
+            'stakeholder_proposers' => [],
+            'beneficiary_company_name' => [],
+            'location_provinces' => [],
+        ]);
+    }
+
+    /**
+     * Show detail page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function show(int $id): Response
+    {
+        $proposal = new DetailResource($this->proposalCrudApplication->find($id));
+
+        return Inertia::render('Proposals/Detail', [
+            'id' => $id,
+            'data' => $proposal,
+        ]);
     }
 
     /**
