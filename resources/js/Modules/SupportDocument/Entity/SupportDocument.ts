@@ -13,6 +13,7 @@ export type TFormSupportDocument = {
     module: string;
     is_active: boolean;
     document_types: string[];
+    version?: string;
 };
 
 export type TPropsSupportDocuments = {
