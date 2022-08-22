@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Database\Factories\BeneficiaryFactory;
 use Illuminate\Database\Seeder;
 
 class TestSeeder extends Seeder
