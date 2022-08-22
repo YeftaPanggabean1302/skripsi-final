@@ -46,6 +46,20 @@ class PermissionConstant
     const BACKOFFICE_UPDATE_SUPPORT_DOCUMENT = 'backoffice-update-support-document';
     const BACKOFFICE_DELETE_SUPPORT_DOCUMENT = 'backoffice-delete-support-document';
 
+    /** Master Data Beneficiaries */
+    const BACKOFFICE_SHOW_BENEFICIARY = 'backoffice-show-beneficiary';
+    const BACKOFFICE_DETAIL_BENEFICIARY = 'backoffice-detail-beneficiary';
+    const BACKOFFICE_CREATE_BENEFICIARY = 'backoffice-create-beneficiary';
+    const BACKOFFICE_UPDATE_BENEFICIARY = 'backoffice-update-beneficiary';
+    const BACKOFFICE_DELETE_BENEFICIARY = 'backoffice-delete-beneficiary';
+
+    /** Master Data Beneficiary Documents */
+    const BACKOFFICE_SHOW_BENEFICIARY_DOCUMENT = 'backoffice-show-beneficiary-document';
+    const BACKOFFICE_DETAIL_BENEFICIARY_DOCUMENT = 'backoffice-detail-beneficiary-document';
+    const BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT = 'backoffice-create-beneficiary-document';
+    const BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT = 'backoffice-update-beneficiary-document';
+    const BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT = 'backoffice-delete-beneficiary-document';
+    
     /** Data Proposals */
     const BACKOFFICE_SHOW_PROPOSAL = 'backoffice-show-proposal';
     const BACKOFFICE_DETAIL_PROPOSAL = 'backoffice-detail-proposal';

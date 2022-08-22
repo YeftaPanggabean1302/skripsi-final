@@ -6,11 +6,15 @@ use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Location;
 use App\Observers\Common\AttachmentObserver;
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
 use App\Domain\MasterData\Models\SupportDocument;
+use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
+use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Observers\MasterData\SupportDocumentObserver;
+use App\Observers\MasterData\BeneficiaryDocumentObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -35,5 +39,7 @@ class ObserverServiceProvider extends ServiceProvider
         TemplateForm::observe(TemplateFormObserver::class);
         Attachment::observe(AttachmentObserver::class);
         SupportDocument::observe(SupportDocumentObserver::class);
+        Beneficiary::observe(BeneficiaryObserver::class);
+        BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
     }
 }
