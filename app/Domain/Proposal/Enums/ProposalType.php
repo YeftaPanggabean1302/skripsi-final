@@ -17,9 +17,7 @@ class ProposalType extends Enum
     {
         if ($type === self::TJSL) {
             return ProposalPhaseType::FSA;
-        }
-
-        if ($type === self::SMI_SHARE) {
+        } elseif ($type === self::SMI_SHARE) {
             return ProposalPhaseType::SURVEY;
         }
 

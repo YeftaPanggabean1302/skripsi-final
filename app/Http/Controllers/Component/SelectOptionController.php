@@ -35,7 +35,9 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'name');
 
         $query = $this->sectorService->model
-            ->whereRaw("{$concat} like %{$keyword}%")
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like %{$keyword}%");
+            })
             ->take(10)
             ->get();
 
@@ -54,7 +56,9 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'province');
 
         $query = $this->locationService->model
-            ->whereRaw("{$concat} like %{$keyword}%")
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like %{$keyword}%");
+            })
             ->take(10)
             ->get();
 
