@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Domain\MasterData\Models\SupportDocument;
 
-class SupportDocumentSeeder extends Seeder
+class TestSupportDocumentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -14,6 +14,8 @@ class SupportDocumentSeeder extends Seeder
      */
     public function run()
     {
-        SupportDocument::factory(50)->create();
+        SupportDocument::withoutEvents(function () {
+            SupportDocument::factory(20)->create();
+    });
     }
 }
