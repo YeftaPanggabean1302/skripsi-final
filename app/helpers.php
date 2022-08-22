@@ -46,3 +46,27 @@ if (! function_exists('csvToArray'))
         return $data;
     }
 }
+
+if (! function_exists('resolveConcat'))
+{
+    /**
+     * Resolve SQL concat with columns
+     *
+     * @param array|string $columns
+     * @return string|null
+     */
+    function resolveConcat(array|string $columns): string|null
+    {
+        if (empty($columns)) {
+            return null;
+        }
+
+        if (! is_array($columns)) {
+            $columns = explode(',', $columns);
+        }
+
+        $splitJoin = implode("], ' ', [", $columns);
+
+        return "concat([" . $splitJoin . "], ' ')";
+    }
+}

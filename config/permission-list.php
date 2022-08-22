@@ -59,4 +59,11 @@ return [
         PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT,
         PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT,
     ],
+    'DataProposals' => [
+        PermissionConstant::BACKOFFICE_SHOW_PROPOSAL,
+        PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL,
+        PermissionConstant::BACKOFFICE_CREATE_PROPOSAL,
+        PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL,
+        PermissionConstant::BACKOFFICE_DELETE_PROPOSAL,
+    ],
 ];

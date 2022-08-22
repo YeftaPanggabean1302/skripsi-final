@@ -1,0 +1,38 @@
+export const TableColumn = [
+    {
+        title: "Judul Proposal",
+        key: "title",
+        dataIndex: "title",
+        sorter: true,
+    },
+    {
+        title: "Stakeholder",
+        key: "stakeholder_name",
+        dataIndex: "stakeholder_name",
+        sorter: true,
+    },
+    {
+        title: "Pengusul",
+        key: "stakeholder_proposer",
+        dataIndex: "stakeholder_proposer",
+        sorter: true,
+    },
+    {
+        title: "Penerima Bantuan",
+        key: "beneficary_company_name",
+        dataIndex: "beneficary_company_name",
+        sorter: true,
+    },
+    {
+        title: "Wilayah",
+        key: "location_province",
+        dataIndex: "location_province",
+        sorter: true,
+    },
+    {
+        title: "Status",
+        key: "status",
+        dataIndex: "status",
+        sorter: false,
+    },
+];

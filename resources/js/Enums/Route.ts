@@ -28,6 +28,10 @@ export const Route = {
     SupportDocument: "/support-documents",
     CreateSupportDocument: "/support-documents/create",
     UpdateSupportDocument: "/support-documents/update",
+
+    Proposals: "/proposals",
+    CreateProposal: "/proposals/create",
+    // UpdateProposal: "/proposals/update",
 };
 
 export const EndpointRoute = {
@@ -64,4 +68,8 @@ export const EndpointRoute = {
     CreateSupportDocument: "/support-documents/create",
     UpdateSupportDocument: "/support-documents/update",
     DeleteSupportDocument: "/support-documents/delete",
+
+    CreateProposal: "/proposals/create",
+    // UpdateProposal: "/proposals/update",
+    // DeleteProposal: "/proposals/delete",
 };

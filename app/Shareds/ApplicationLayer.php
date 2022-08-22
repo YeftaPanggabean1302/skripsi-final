@@ -11,7 +11,7 @@ class ApplicationLayer
      * @param string $message display message after redirect
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public static function responseSuccess(string $path, string $message)
+    public static function responseSuccess(string $path, string $message): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         return redirect($path)->with('success', [
             'statusCode' => 200,
@@ -27,7 +27,7 @@ class ApplicationLayer
      * @param string $message display message error
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public static function responseError(string $path, int $statusCode, string $message)
+    public static function responseError(string $path, int $statusCode, string $message): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         return redirect($path, 'error', [
             'statusCode' => $statusCode,
@@ -49,6 +49,21 @@ class ApplicationLayer
             'name' => $filename,
             'status' => 'done',
             'url' => $path,
+        ]);
+    }
+
+    /**
+     * Response json success
+     *
+     * @param array $data
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public static function responseJsonSuccess(array $data): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'status' => 'success',
+            'statusCode' => 200,
+            'data' => $data,
         ]);
     }
 }
