@@ -6,12 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class DataTableRequest extends FormRequest
 {
-    public mixed $search;
-    public mixed $sort;
-    public mixed $order;
-    public mixed $page;
-    public mixed $per_page;
-
     /**
      * Determine if the user is authorized to make this request.
      *

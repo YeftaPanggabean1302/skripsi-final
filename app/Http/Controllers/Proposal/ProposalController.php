@@ -7,7 +7,9 @@ use App\Domain\Proposal\Applications\ProposalIndexApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Proposal\ProposalCreateRequest;
+use App\Http\Requests\Proposal\ProposalUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\EditResource;
 use App\Http\Resources\Proposal\IndexCollection;
 use App\Shareds\ApplicationLayer;
 use Inertia\Inertia;
@@ -61,11 +63,28 @@ class ProposalController extends Controller
      */
     public function show(int $id): Response
     {
-        $proposal = new DetailResource($this->proposalCrudApplication->find($id));
+        $proposal = $this->proposalCrudApplication->find($id);
 
         return Inertia::render('Proposals/Detail', [
-            'id' => $id,
-            'data' => $proposal,
+            'data' => new DetailResource($proposal),
+        ]);
+    }
+
+    /**
+     * Show edit page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function edit(int $id): Response
+    {
+        $proposal = $this->proposalCrudApplication->find($id);
+        if (! $proposal->is_draft) {
+            abort(404);
+        }
+
+        return Inertia::render('Proposals/Edit', [
+            'data' => new EditResource($proposal),
         ]);
     }
 
@@ -75,10 +94,37 @@ class ProposalController extends Controller
      * @param ProposalCreateRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function store(ProposalCreateRequest $request)
+    public function store(ProposalCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->proposalCrudApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di tambahkan');
+    }
+
+    /**
+     * Action update exists data
+     *
+     * @param ProposalUpdateRequest $request
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function update(ProposalUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->proposalCrudApplication->update($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di perbaharui');
+    }
+
+    /**
+     * Action delete exists data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->proposalCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di hapus');
     }
 }

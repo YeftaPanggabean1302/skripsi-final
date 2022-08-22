@@ -36,4 +36,29 @@ class ProposalCrudApplication
     {
         return $this->proposalService->findById($id);
     }
+
+    /**
+     * Update data from attributes
+     *
+     * @param int $id
+     * @param array $attributeValues
+     * @return void
+     */
+    public function update(int $id, array $attributeValues): void
+    {
+        $proposal = $this->find($id);
+        $proposal->fill(...$attributeValues);
+        $this->proposalService->update($proposal);
+    }
+
+    /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     */
+    public function delete(int $id): void
+    {
+        $this->proposalService->delete($id);
+    }
 }
