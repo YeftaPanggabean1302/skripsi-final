@@ -4,7 +4,6 @@ namespace App\Http\Controllers\MasterData;
 
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\Request;
 use App\Shareds\ApplicationLayer;
 use App\Http\Controllers\Controller;
 use App\Domain\MasterData\Services\BeneficiaryService;
@@ -44,7 +43,7 @@ class BeneficiaryController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('Beneficiaries/Index', $props);
+        return Inertia::render('MasterData/Beneficiaries/Index', $props);
     }
 
     /**
@@ -85,7 +84,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
+        return Inertia::render('MasterData/Beneficiaries/formBeneficiary', $props);
     }
 
     /**
@@ -105,7 +104,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('Beneficiaries/Detail', $props);
+        return Inertia::render('MasterData/Beneficiaries/Show', $props);
     }
 
     /**
@@ -145,7 +144,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
     }
 
     /**
@@ -158,6 +157,6 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->delete($id);
 
-        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di hapus');
     }
 }
