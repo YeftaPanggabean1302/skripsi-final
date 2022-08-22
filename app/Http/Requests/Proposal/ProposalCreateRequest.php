@@ -81,7 +81,8 @@ class ProposalCreateRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
-                'phase' => $phase
+                'phase' => $phase,
+                'is_draft' => $this->input('is_draft'),
             ]
         );
     }

@@ -37,6 +37,7 @@ class DetailResource extends JsonResource
             'proposed_budget' => $this->proposed_budget,
             'approved_budget' => $this->approved_budget,
             'need_a_survey' => $this->need_a_survey,
+            'is_draft' => $this->is_draft,
             'created_by_name' => $this->user->name,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

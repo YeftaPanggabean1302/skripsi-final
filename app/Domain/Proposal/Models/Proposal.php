@@ -31,6 +31,7 @@ class Proposal extends Model
         'phase',
         'is_rejected',
         'need_a_survey',
+        'is_draft',
     ];
 
     /**
@@ -41,6 +42,7 @@ class Proposal extends Model
     protected $casts = [
         'is_rejected' => 'boolean',
         'need_a_survey' => 'boolean',
+        'is_draft' => 'boolean',
     ];
 
     /**
