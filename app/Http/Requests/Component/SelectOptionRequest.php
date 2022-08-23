@@ -6,9 +6,6 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SelectOptionRequest extends FormRequest
 {
-    public mixed $keyword;
-    public mixed $columns;
-
     /**
      * Determine if the user is authorized to make this request.
      *
