@@ -83,6 +83,7 @@ class BeneficiaryController extends Controller
         $props = [
             'data' => $data,
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
+            'isUpdate' => true
         ];
 
         return Inertia::render('Beneficiaries/FormBeneficiary', $props);

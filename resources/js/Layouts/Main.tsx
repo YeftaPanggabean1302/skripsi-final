@@ -101,6 +101,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.ShowSupportDocument.toString(),
                       ) && getItem("Support Document", Route.SupportDocument),
+                      permissionKeys.includes(
+                          Permission.ShowBeneficiary.toString(),
+                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
           ].filter((item) => {
