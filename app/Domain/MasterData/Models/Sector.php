@@ -33,7 +33,7 @@ class Sector extends Model
      */
     protected $casts = [
         'year' => 'integer',
-        'budget_amount' => 'decimal',
+        'budget_amount' => 'float',
         'is_active' => 'boolean',
     ];
 }
