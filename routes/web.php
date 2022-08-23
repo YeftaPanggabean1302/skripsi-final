@@ -131,6 +131,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->post('/create', 'ProposalController@store');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+
+        // FSA
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
+        // TODO: FSA Delete
+        // TODO: SURVEY
+        // ... like FSA
     });
 });
 

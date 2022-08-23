@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Models\TemplateForm;
 use Illuminate\Database\Seeder;
 
@@ -15,8 +16,15 @@ class TestTemplateFormSeeder extends Seeder
     public function run()
     {
         TemplateForm::withoutEvents(function () {
-            for ($i = 1; $i <= 24; $i++) {
-                TemplateForm::factory()->hasAttachments(rand(1, 5))->create();
+            $names = TemplateFormNameType::getValues();
+
+            for ($i = 0; $i < count($names); $i++) {
+                TemplateForm::factory()
+                    ->state([
+                        'name' => $names[$i]
+                    ])
+                    ->hasAttachments(rand(1, 5))
+                    ->create();
             }
         });
     }

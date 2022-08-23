@@ -65,5 +65,11 @@ return [
         PermissionConstant::BACKOFFICE_CREATE_PROPOSAL,
         PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL,
         PermissionConstant::BACKOFFICE_DELETE_PROPOSAL,
+        // FSA
+        PermissionConstant::BACKOFFICE_FSA_PROCESS,
+        PermissionConstant::BACKOFFICE_FSA_UPDATE,
+        // SURVEY
+        PermissionConstant::BACKOFFICE_SURVEY_PROCESS,
+        PermissionConstant::BACKOFFICE_SURVEY_UPDATE,
     ],
 ];

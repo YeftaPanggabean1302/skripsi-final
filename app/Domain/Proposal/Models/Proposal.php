@@ -64,4 +64,14 @@ class Proposal extends Model
     {
         return $this->belongsTo(Location::class);
     }
+
+    /**
+     * Relasi one to one ke tabel fsas
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function fsa(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Fsa::class);
+    }
 }
