@@ -36,7 +36,7 @@ const ControlledTextInput = <T,>({
                     type={type}
                     placeholder={placeholder}
                     error={error?.message}
-                    value={field.value as unknown as never || rest.value}
+                    value={(field.value as unknown as never) || rest.value}
                     initialValue={initialValue}
                 />
             )}

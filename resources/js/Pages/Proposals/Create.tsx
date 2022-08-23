@@ -1,5 +1,5 @@
-import React from "react";
-import { Button, Row, Form, Space, Col } from "antd";
+import React, { useState } from "react";
+import { Button, Row, Form, Space, Col, Checkbox } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -17,6 +17,18 @@ import { TDataSector } from "@/Modules/Sectors";
 import { TDataLocation } from "@/Modules/Locations";
 import { TDataStakeholder } from "@/Modules/Stakeholders";
 import { TDataBeneficiary } from "@/Modules/Beneficiaries";
+import Axios from "axios";
+import TextAreaInput from "@/Components/Form/Inputs/TextAreaInput";
+import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+
+const dataDummy = [
+    { id: 1, value: "halo" },
+    { id: 2, value: "hola" },
+    { id: 3, value: "annyeong" },
+    { id: 4, value: "assalamu'allaikum" },
+    { id: 5, value: "hallo" },
+    { id: 6, value: "ciao" },
+];
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -62,6 +74,8 @@ const Create = (props: TPropsCreatePage) => {
     } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [data, setData] = useState([]);
+    const [value, setValue] = useState();
 
     const {
         handleSubmit,
@@ -91,6 +105,28 @@ const Create = (props: TPropsCreatePage) => {
 
     const handleCancel = () => {
         Inertia.replace(Route.Proposals);
+    };
+
+    const handleSectorOptions = (keyword) => {
+        // Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
+        //     keyword: "hallo",
+        //     columns: "1",
+        // }).then((res) => {
+        //     console.log("axios uda kepanggil");
+        //     console.log("handlesector", res.data);
+        // });
+        if (keyword) {
+            const data = dataDummy.filter((dt) => {
+                return dt.value.includes(keyword);
+            });
+            setData(data);
+        } else {
+            setData([]);
+        }
+    };
+
+    const handleSectorValue = (value) => {
+        setValue(value);
     };
 
     const sectorOptions = React.useMemo<SelectOption[]>(() => {
@@ -160,57 +196,138 @@ const Create = (props: TPropsCreatePage) => {
                         <ControlledTextInput
                             control={control}
                             name="proposal_number"
-                            label="Nomor Proposal"
+                            label="No Proposal"
                             labelCol={{ xs: 24 }}
                             placeholder="Nomor Proposal"
                             disabled={isLoading}
                         />
 
-                        {/* https://ant.design/components/select/#components-select-demo-search-box */}
-                        <ControlledSelectInput
-                            name="sector_id"
-                            label="Pilih Sektor"
-                            control={control}
-                            placeholder="Pilih Sektor"
-                            options={sectorOptions}
-                            disabled={isLoading}
-                        />
-
-                        {/* https://ant.design/components/select/#components-select-demo-search-box */}
                         <Row gutter={[16, 24]}>
+                            <Col className="gutter-row" span={12}>
+                                {/* https://ant.design/components/select/#components-select-demo-search-box */}
+                                <ControlledSelectInput
+                                    name="sector_id"
+                                    label="Pilih Sektor"
+                                    control={control}
+                                    placeholder="Pilih Sektor"
+                                    options={data}
+                                    disabled={isLoading}
+                                    onSearch={handleSectorOptions}
+                                    onChange={handleSectorValue}
+                                    showSearch
+                                    value={value}
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                />
+                            </Col>
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
                                     name="stakeholderDepartment"
-                                    label="Pilih Departemen Stakeholder"
+                                    label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
                                     options={stakeholderDepartmentOptions}
                                     disabled={isLoading}
                                 />
                             </Col>
-                            <Col className="gutter-row" span={12}>
-                                <ControlledSelectInput
-                                    name="stakeholder_id"
-                                    label="Pilih Pengusul Stakeholder"
-                                    control={control}
-                                    placeholder="Pilih Pengusul Stakeholder"
-                                    options={stakeholderProposerOptions}
-                                    disabled={isLoading}
-                                />
-                            </Col>
                         </Row>
+
+                        <ControlledSelectInput
+                            name="stakeholder_id"
+                            label="Pengusul"
+                            control={control}
+                            placeholder="Pilih Pengusul Stakeholder"
+                            options={stakeholderProposerOptions}
+                            disabled={isLoading}
+                        />
+
+                        <ControlledTextInput
+                            control={control}
+                            name="title"
+                            label="Judul Proposal"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Judul Proposal"
+                            disabled={isLoading}
+                        />
+
+                        <ControlledSelectInput
+                            name="type"
+                            label="Tipe Proposal"
+                            control={control}
+                            placeholder="Tipe Proposal"
+                            options={stakeholderProposerOptions}
+                            disabled={isLoading}
+                        />
+
+                        <TextAreaInput
+                            name="description"
+                            label="Rincian Kegiantan"
+                            placeholder="Rincian Kegiatan"
+                            labelCol={{ xs: 24 }}
+                            error={""}
+                        />
+
+                        <ControlledTextInput
+                            control={control}
+                            name="number_of_beneficary"
+                            label="Jumlah Penerima Manfaat"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Jumlah Penerima Manfaat"
+                            disabled={isLoading}
+                        />
+
+                        <ControlledSelectInput
+                            name="location_id"
+                            label="Wilayah"
+                            control={control}
+                            placeholder="Wilayah"
+                            options={data}
+                            disabled={isLoading}
+                            onSearch={handleSectorOptions}
+                            onChange={handleSectorValue}
+                            showSearch
+                            value={value}
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
+                        />
+
+                        <ControlledTextInput
+                            control={control}
+                            name="proposed_budget"
+                            label="Anggaran Usulan"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Anggaran Usulan"
+                            disabled={isLoading}
+                        />
+
+                        {/* <ControlledCheckboxInput
+                            name="need_a_survey"
+                            label="Memerlukan Survey"
+                            control={control}
+                            disabled={isLoading}
+                            className="col-ant-12"
+                            prefixCls="col-ant-12"
+                        /> */}
+
+                        <Form.Item>
+                            <Checkbox name="need_a_survey" className="">
+                                Memerlukan Survey
+                            </Checkbox>
+                        </Form.Item>
 
                         <Row justify="start">
                             <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Simpan
+                                </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     disabled={!isValid || isLoading}
                                 >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kirim
                                 </Button>
                             </Space>
                         </Row>

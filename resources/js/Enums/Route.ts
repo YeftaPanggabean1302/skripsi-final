@@ -72,4 +72,6 @@ export const EndpointRoute = {
     CreateProposal: "/proposals/create",
     // UpdateProposal: "/proposals/update",
     // DeleteProposal: "/proposals/delete",
+
+    SelectOptionsSector: "/components/select-options/sectors",
 };
