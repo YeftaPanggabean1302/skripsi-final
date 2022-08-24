@@ -2,7 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../Layouts/Main";
+import { Main } from "../../../../Layouts/Main";
 
 import BoxContainer from "@/Components/Container/BoxContainer";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
@@ -13,10 +13,10 @@ import {
 } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-import Container from "../../../Components/Container/Container";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { setServerError, useServerError } from "../../../Utils/error";
+import Container from "../../../../Components/Container/Container";
+import { EndpointRoute, Route } from "../../../../Enums/Route";
+import { useLoading } from "../../../../Modules/Common";
+import { setServerError, useServerError } from "../../../../Utils/error";
 
 const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
     name: yup.string().required("Field nama dokumen pendukung wajib diisi"),

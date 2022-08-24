@@ -106,6 +106,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
+              permissionKeys.includes(Permission.ShowProposal.toString()) &&
+                  getItem(
+                      "Proposals",
+                      Route.Proposals,
+                      <img src="/images/proposals-icon.svg" alt="" />,
+                  ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {

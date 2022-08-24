@@ -36,4 +36,10 @@ export enum Permission {
     UpdateBeneficiary = "backoffice-update-beneficiary",
     CreateBeneficiary = "backoffice-create-beneficiary",
     DeleteBeneficiary = "backoffice-delete-beneficiary",
+
+    ShowProposal = "backoffice-show-proposal",
+    DetailProposal = "backoffice-detail-proposal",
+    UpdateProposal = "backoffice-update-proposal",
+    CreateProposal = "backoffice-create-proposal",
+    DeleteProposal = "backoffice-delete-proposal",
 }

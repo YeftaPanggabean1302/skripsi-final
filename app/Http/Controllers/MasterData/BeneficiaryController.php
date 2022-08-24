@@ -4,7 +4,6 @@ namespace App\Http\Controllers\MasterData;
 
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\Request;
 use App\Shareds\ApplicationLayer;
 use App\Http\Controllers\Controller;
 use App\Domain\MasterData\Services\BeneficiaryService;
@@ -44,7 +43,7 @@ class BeneficiaryController extends Controller
             'data' => $data,
         ];
 
-        return Inertia::render('Beneficiaries/Index', $props);
+        return Inertia::render('MasterData/Beneficiaries/Index', $props);
     }
 
     /**
@@ -54,7 +53,7 @@ class BeneficiaryController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Beneficiaries/FormBeneficiary');
+        return Inertia::render('MasterData/Beneficiaries/FormBeneficiary');
     }
 
     /**
@@ -68,7 +67,7 @@ class BeneficiaryController extends Controller
             'supportDocument' => SupportDocument::all(),
         ];
 
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 
     /**
@@ -86,7 +85,7 @@ class BeneficiaryController extends Controller
             'isUpdate' => true
         ];
 
-        return Inertia::render('Beneficiaries/FormBeneficiary', $props);
+        return Inertia::render('MasterData/Beneficiaries/FormBeneficiary', $props);
     }
 
     /**
@@ -106,7 +105,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('Beneficiaries/Detail', $props);
+        return Inertia::render('MasterData/Beneficiaries/Detail', $props);
     }
 
     /**

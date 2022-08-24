@@ -15,10 +15,10 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import HeaderTitle from "../../Components/Text/HeaderTitle";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import { Main } from "../../Layouts/Main";
-import { TDataBeneficiary } from "../../Modules/Beneficiary";
+import HeaderTitle from "../../../Components/Text/HeaderTitle";
+import { EndpointRoute, Route } from "../../../Enums/Route";
+import { Main } from "../../../Layouts/Main";
+import { TDataBeneficiary } from "../../../Modules/Beneficiary";
 
 type TPropsBeneficiary = {
     data: TDataBeneficiary;
