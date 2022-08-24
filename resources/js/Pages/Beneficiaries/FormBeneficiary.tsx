@@ -55,7 +55,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
-        console.log("BENFE", beneficiary);
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
