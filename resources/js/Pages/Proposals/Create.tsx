@@ -156,27 +156,6 @@ const Create = (props: TPropsCreatePage) => {
         });
     }, []);
 
-    // const beneficiaryCompanyNameOptions = React.useMemo<SelectOption[]>(() => {
-    //     return beneficiary_company_name.map((row) => {
-    //         return {
-    //             value: row.id,
-    //             label: row.company_name,
-    //         };
-    //     });
-    // }, []);
-
-    // const locationProvinceOptions = React.useMemo<SelectOption[]>(() => {
-    //     return location_provinces.map((row) => {
-    //         return {
-    //             value: row.id,
-    //             label: row.province,
-    //         };
-    //     });
-    // }, []);
-
-    // Axios.post('/components/select-options/sectors');
-    // Axios.post('/components/select-options/locations');
-
     return (
         <>
             <Main
