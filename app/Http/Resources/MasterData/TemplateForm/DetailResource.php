@@ -30,7 +30,7 @@ class DetailResource extends JsonResource
             'last_revision_file' => end($files),
             'attachments' => $this->attachments()->get()->map(function ($attachment, $index) {
                 return [
-                    'version' => $index + 1,
+                    'version' => 'V' . $index + 1,
                     'upload_file' => $attachment->upload_file,
                     'created_at' => $attachment->created_at->format('d-m-Y'),
                     'updated_at' => $attachment->updated_at->format('d-m-Y'),
