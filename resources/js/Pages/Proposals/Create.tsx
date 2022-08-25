@@ -21,14 +21,14 @@ import Axios from "axios";
 import TextAreaInput from "@/Components/Form/Inputs/TextAreaInput";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 
-const sectors = [
-    { id: 1, label: "halo" },
-    { id: 2, label: "hola" },
-    { id: 3, label: "annyeong" },
-    { id: 4, label: "assalamu'allaikum" },
-    { id: 5, label: "hallo" },
-    { id: 6, label: "ciao" },
-];
+// const sectors = [
+//     { id: 1, label: "halo" },
+//     { id: 2, label: "hola" },
+//     { id: 3, label: "annyeong" },
+//     { id: 4, label: "assalamu'allaikum" },
+//     { id: 5, label: "hallo" },
+//     { id: 6, label: "ciao" },
+// ];
 
 const locations = [
     { value: 1, label: "halo" },
@@ -43,21 +43,15 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
     sector_id: yup.number().required("Field nomor proposal wajib diisi"),
     location_id: yup.number().required("Field nomor proposal wajib diisi"),
-
     stakeholder_id: yup.number().nullable(),
     beneficiary_id: yup.number().nullable(),
-
-    // ini inputan nested, jika dipilih maka akan melakukan get data
     stakeholderDepartment: yup.string().nullable(),
-
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().nullable(),
     number_of_beneficary: yup.number(),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
-    approved_budget: yup
-        .number()
-        .required("Field anggaran disetujui wajib diisi"),
+    approved_budget: yup.number(),
     need_a_survey: yup.boolean(),
 });
 
@@ -66,26 +60,23 @@ type TPropsCreatePage = {
     stakeholder_departements: TDataStakeholder[];
     stakeholder_proposers: TDataStakeholder[];
     beneficiary_company_name: TDataBeneficiary[];
-    location_provinces: TDataLocation[];
+    // location_provinces: TDataLocation[];
 };
 
 const Create = (props: TPropsCreatePage) => {
     const {
         // sectors,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         stakeholder_departements,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         stakeholder_proposers,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         beneficiary_company_name,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        location_provinces,
+        // location_provinces,
     } = props;
 
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [data, setData] = useState([]);
     const [value, setValue] = useState();
+    const [sectors, setSectors] = useState([]);
 
     const {
         handleSubmit,
@@ -119,30 +110,12 @@ const Create = (props: TPropsCreatePage) => {
 
     const handleSectorOptions = (keyword: string) => {
         if (keyword) {
-            console.log("masuk if", keyword);
             Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
-                name: keyword,
-            })
-                .then((res) => {
-                    console.log("handlesector", res.data);
-                })
-                .then((error) => {
-                    console.log("error", error);
-                });
+                keyword: keyword,
+            }).then((res) => {
+                setSectors(res.data.data);
+            });
         }
-
-        // if (keyword) {
-        //     const data = sectorOptions.filter((dt) => {
-        //         return dt.label.includes(keyword);
-        //     });
-        //     setData(data);
-        // } else {
-        //     setData([]);
-        // }
-    };
-
-    const handleSectorValue = (value) => {
-        setValue(value);
     };
 
     const handleLocationOptions = (keyword) => {
@@ -160,10 +133,10 @@ const Create = (props: TPropsCreatePage) => {
         return sectors.map((row) => {
             return {
                 value: row.id,
-                label: row.label,
+                label: row.name,
             };
         });
-    }, []);
+    }, [sectors]);
 
     const stakeholderDepartmentOptions = React.useMemo<SelectOption[]>(() => {
         return stakeholder_departements.map((row) => {
@@ -219,12 +192,10 @@ const Create = (props: TPropsCreatePage) => {
                                     label="Pilih Sektor"
                                     control={control}
                                     placeholder="Pilih Sektor"
-                                    options={data}
+                                    options={sectorOptions}
                                     disabled={isLoading}
                                     onSearch={handleSectorOptions}
-                                    onChange={handleSectorValue}
                                     showSearch
-                                    // value={value}
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
@@ -236,8 +207,13 @@ const Create = (props: TPropsCreatePage) => {
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
-                                    options={stakeholderDepartmentOptions}
+                                    options={data}
                                     disabled={isLoading}
+                                    onSearch={handleLocationOptions}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
                                 />
                             </Col>
                         </Row>
@@ -247,8 +223,13 @@ const Create = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
-                            options={stakeholderProposerOptions}
+                            options={data}
                             disabled={isLoading}
+                            onSearch={handleLocationOptions}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
                         />
 
                         <ControlledTextInput
@@ -265,13 +246,18 @@ const Create = (props: TPropsCreatePage) => {
                             label="Tipe Proposal"
                             control={control}
                             placeholder="Tipe Proposal"
-                            options={stakeholderProposerOptions}
+                            options={data}
                             disabled={isLoading}
+                            onSearch={handleLocationOptions}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
                         />
 
                         <TextAreaInput
                             name="description"
-                            label="Rincian Kegiantan"
+                            label="Rincian Kegiatan"
                             placeholder="Rincian Kegiatan"
                             labelCol={{ xs: 24 }}
                             error={""}
@@ -294,9 +280,7 @@ const Create = (props: TPropsCreatePage) => {
                             options={data}
                             disabled={isLoading}
                             onSearch={handleLocationOptions}
-                            // onChange={handleSectorValue}
                             showSearch
-                            // value={value}
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
                             filterOption={false}
@@ -309,16 +293,8 @@ const Create = (props: TPropsCreatePage) => {
                             labelCol={{ xs: 24 }}
                             placeholder="Anggaran Usulan"
                             disabled={isLoading}
+                            type="number"
                         />
-
-                        {/* <ControlledCheckboxInput
-                            name="need_a_survey"
-                            label="Memerlukan Survey"
-                            control={control}
-                            disabled={isLoading}
-                            className="col-ant-12"
-                            prefixCls="col-ant-12"
-                        /> */}
 
                         <Form.Item>
                             <Checkbox name="need_a_survey" className="">
@@ -334,7 +310,8 @@ const Create = (props: TPropsCreatePage) => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    disabled={!isValid}
+                                    loading={isLoading}
                                 >
                                     Kirim
                                 </Button>

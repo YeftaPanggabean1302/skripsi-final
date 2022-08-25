@@ -10,8 +10,6 @@ import {
     TDataProposal,
     TPropsProposals,
     TableColumn,
-    TDataFormProposal,
-    TDataProposalForm,
 } from "../../Modules/Proposals/index";
 import { Route } from "@/Enums/Route";
 
@@ -68,7 +66,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                               return (
                                   <Tag
                                       color={
-                                          record.status == "Survey"
+                                          record.status == "SURVEY"
                                               ? `green`
                                               : "purple"
                                       }

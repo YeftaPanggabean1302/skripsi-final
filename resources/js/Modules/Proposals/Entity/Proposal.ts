@@ -26,23 +26,32 @@ export type TDataFormProposal = {
     stakeholderDepartment: string | null;
 };
 
-export type TDataProposalForm = {
+export type TDataProposalDetail = {
+    approved_budget: string;
+    beneficary_company_name: string | null;
+    created_at: string | Date;
+    created_by_name: string;
+    description: string;
     id: number;
+    is_draft: boolean;
+    location_province: string;
+    need_a_survey: boolean;
+    number_of_beneficary: string;
     proposal_number: string;
-    sector_id: number;
-    location_id: number;
-    stakeholder_id: number | null;
-    beneficiary_id: number | null;
+    proposed_budget: string;
+    sector_name: string;
+    stakeholder_name: string | null;
+    stakeholder_proposer: string | null;
+    status: string;
     title: string;
     type: string;
-    description: string | null;
-    number_of_beneficary: number;
-    proposed_budget: number;
-    approved_budget: number;
-    need_a_survey: boolean;
-    stakeholderDepartment: string | null;
+    updated_at: string | Date;
 };
 
 export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
 };
+
+// export type TPropsProposalsDetail = {
+//     data: IPaginateResponse<TDataProposalForm>;
+// };

@@ -1,8 +1,4 @@
-import {
-    TDataProposal,
-    TDataProposalForm,
-    TPropsProposals,
-} from "@/Modules/Proposals/Entity/Proposal";
+import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -30,8 +26,14 @@ const dummyFilter = [
     { value: 1, label: "Satu" },
     { value: 2, label: "Dua" },
 ];
-const DetailPage = (props: TPropsProposals) => {
+
+type TPropsProposalDetail = {
+    data: TDataProposalDetail;
+};
+const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
+    console.log("data di detail proposal", data);
+    const idnCurrency = new Intl.NumberFormat("id-ID");
 
     return (
         <>
@@ -54,14 +56,12 @@ const DetailPage = (props: TPropsProposals) => {
                                         color={`blue`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        Proses FSA
+                                        {data.status}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button type="primary">
-                                            Upload FSA
-                                        </Button>
+                                        <Button type="primary">FSA</Button>
                                         <Button>Edit</Button>
                                         <Button type="primary" danger>
                                             Cancel
@@ -88,7 +88,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    29/SMI/TJSL/2022
+                                                    {data.proposal_number}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -103,7 +103,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    28 Februari 2022
+                                                    {data.created_at}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -118,7 +118,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Peningkatan Kesehatan
+                                                    {data.sector_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -133,22 +133,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    PT. Makmur Sejahtera
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    RIncian Kegiatan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    28 Februari 2022
+                                                    {data.stakeholder_proposer}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -163,7 +148,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    NGO/Yayasan
+                                                    {data.stakeholder_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -178,8 +163,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Kerjasama Vaksin Jimpitan di
-                                                    DIY
+                                                    {data.title}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -194,7 +178,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    TJSL
+                                                    {data.type}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -209,14 +193,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Intensifikasi vaksinasi
-                                                    anak-anak usia 6-11 tahun
-                                                    dan diberi nama Vaksinasi
-                                                    Jimpitan Anak-Anak (VJA).
-                                                    Ketiga pola Vaksinasi
-                                                    Jimpitan fokus dilakukan di
-                                                    desa dengan mengedepankan
-                                                    pola gotong-royong
+                                                    {data.description}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -233,7 +210,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    2000
+                                                    {data.number_of_beneficary}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -248,7 +225,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Jawa
+                                                    {data.location_province}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -263,7 +240,12 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp 200.000.000
+                                                    Rp{" "}
+                                                    {idnCurrency.format(
+                                                        parseInt(
+                                                            data.proposed_budget,
+                                                        ),
+                                                    )}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -278,7 +260,12 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp 180.000.000
+                                                    Rp{" "}
+                                                    {idnCurrency.format(
+                                                        parseInt(
+                                                            data.approved_budget,
+                                                        ),
+                                                    )}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -293,7 +280,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Bagus Baskoro
+                                                    Dummy Data
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -308,14 +295,7 @@ const DetailPage = (props: TPropsProposals) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Intensifikasi vaksinasi
-                                                    anak-anak usia 6-11 tahun
-                                                    dan diberi nama Vaksinasi
-                                                    Jimpitan Anak-Anak (VJA).
-                                                    Ketiga pola Vaksinasi
-                                                    Jimpitan fokus dilakukan di
-                                                    desa dengan mengedepankan
-                                                    pola gotong-royong
+                                                    {data.description}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -329,8 +309,9 @@ const DetailPage = (props: TPropsProposals) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Checkbox checked={true}>
-                                                    {" "}
+                                                <Checkbox
+                                                    checked={data.need_a_survey}
+                                                >
                                                     Survey
                                                 </Checkbox>
                                             </Col>
