@@ -45,7 +45,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                     "data-table-menu__no-filter": !showFilter,
                 })}
             >
-                <Row >
+                <Row>
                     <Space>
                         {hasSelected && (
                             <Col>
@@ -61,7 +61,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             <Input.Search
                                 onChange={(e) => handleSearch(e.target.value)}
                                 placeholder="Pencarian data"
-                                style={{width: '15rem'}}
+                                style={{ width: "15rem" }}
                             />
                         )}
 
@@ -69,24 +69,29 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             <Select
                                 placeholder={filterText}
                                 onChange={onChangeFilter}
-                                style={{minWidth: '10rem'}}
+                                style={{ minWidth: "10rem" }}
                                 allowClear={true}
-                                options={optionsFilter} />
+                                options={optionsFilter}
+                            />
                         )}
                     </Space>
                 </Row>
 
-
                 <Col>
-                    <Space direction="horizontal" >
+                    <Space direction="horizontal">
                         {sync && (
                             <Button
-                                onClick={()=> syncHandler && syncHandler()}
+                                onClick={() => syncHandler && syncHandler()}
                                 type="primary"
                                 style={{
-                                    backgroundColor: '#1890FF',
-                                }}>
-                                <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
+                                    backgroundColor: "#1890FF",
+                                }}
+                            >
+                                <img
+                                    src="/images/sync-icon.svg"
+                                    alt="sync"
+                                    style={{ marginRight: "12px" }}
+                                />
                                 Sync Semua
                             </Button>
                         )}
@@ -94,7 +99,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             <Button type="primary">
                                 <Link href={createDataLink}>
                                     <PlusOutlined className="data-table-menu__add-button__icon" />
-                                    {createDataText || 'Add New'}
+                                    {createDataText || "Add New"}
                                 </Link>
                             </Button>
                         )}
