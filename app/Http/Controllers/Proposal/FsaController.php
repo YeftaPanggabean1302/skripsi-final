@@ -103,6 +103,6 @@ class FsaController extends Controller
             // event send email to approval user
         }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
     }
 }
