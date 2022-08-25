@@ -36,7 +36,7 @@ class SelectOptionController extends Controller
 
         $query = $this->sectorService->model
             ->when($keyword, function ($query) use ($keyword, $concat) {
-                return $query->whereRaw("{$concat} like %{$keyword}%");
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->take(10)
             ->get();
@@ -57,7 +57,7 @@ class SelectOptionController extends Controller
 
         $query = $this->locationService->model
             ->when($keyword, function ($query) use ($keyword, $concat) {
-                return $query->whereRaw("{$concat} like %{$keyword}%");
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->take(10)
             ->get();
