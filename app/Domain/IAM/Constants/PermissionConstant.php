@@ -66,4 +66,11 @@ class PermissionConstant
     const BACKOFFICE_CREATE_PROPOSAL = 'backoffice-create-proposal';
     const BACKOFFICE_UPDATE_PROPOSAL = 'backoffice-update-proposal';
     const BACKOFFICE_DELETE_PROPOSAL = 'backoffice-delete-proposal';
+
+    /** Data Distribution Memos */
+    const BACKOFFICE_SHOW_DISTRIBUTION_MEMO = 'backoffice-show-distribution-memo';
+    const BACKOFFICE_DETAIL_DISTRIBUTION_MEMO = 'backoffice-detail-distribution-memo';
+    const BACKOFFICE_CREATE_DISTRIBUTION_MEMO = 'backoffice-create-distribution-memo';
+    const BACKOFFICE_UPDATE_DISTRIBUTION_MEMO = 'backoffice-update-distribution-memo';
+    const BACKOFFICE_DELETE_DISTRIBUTION_MEMO = 'backoffice-delete-distribution-memo';
 }
