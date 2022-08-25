@@ -26,6 +26,23 @@ export type TDataFormProposal = {
     stakeholderDepartment: string | null;
 };
 
+export type TDataProposalForm = {
+    id: number;
+    proposal_number: string;
+    sector_id: number;
+    location_id: number;
+    stakeholder_id: number | null;
+    beneficiary_id: number | null;
+    title: string;
+    type: string;
+    description: string | null;
+    number_of_beneficary: number;
+    proposed_budget: number;
+    approved_budget: number;
+    need_a_survey: boolean;
+    stakeholderDepartment: string | null;
+};
+
 export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
 };

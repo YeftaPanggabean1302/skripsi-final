@@ -10,6 +10,8 @@ import {
     TDataProposal,
     TPropsProposals,
     TableColumn,
+    TDataFormProposal,
+    TDataProposalForm,
 } from "../../Modules/Proposals/index";
 import { Route } from "@/Enums/Route";
 
@@ -63,19 +65,31 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     : {
                           ...el,
                           render: (p, record) => {
-                              return <Tag color={`green`}>{record.status}</Tag>;
+                              return (
+                                  <Tag
+                                      color={
+                                          record.status == "Survey"
+                                              ? `green`
+                                              : "purple"
+                                      }
+                                  >
+                                      {record.status}
+                                  </Tag>
+                              );
                           },
                       },
             ),
         [],
     );
 
+    const handleOnSelectRow = (record: TDataProposal) => {
+        Inertia.visit(`${Route.Proposals}/${record.id}`);
+    };
+
     return (
         <Main
             title="Proposal"
-            breadcrumbs={[
-                { label: "Daftar Proposal", href: null },
-            ]}
+            breadcrumbs={[{ label: "Daftar Proposal", href: null }]}
         >
             <DataTable
                 loading={false}
@@ -92,6 +106,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
+                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

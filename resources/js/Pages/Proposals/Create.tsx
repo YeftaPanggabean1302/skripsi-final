@@ -21,13 +21,22 @@ import Axios from "axios";
 import TextAreaInput from "@/Components/Form/Inputs/TextAreaInput";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 
-const dataDummy = [
-    { id: 1, value: "halo" },
-    { id: 2, value: "hola" },
-    { id: 3, value: "annyeong" },
-    { id: 4, value: "assalamu'allaikum" },
-    { id: 5, value: "hallo" },
-    { id: 6, value: "ciao" },
+const sectors = [
+    { id: 1, label: "halo" },
+    { id: 2, label: "hola" },
+    { id: 3, label: "annyeong" },
+    { id: 4, label: "assalamu'allaikum" },
+    { id: 5, label: "hallo" },
+    { id: 6, label: "ciao" },
+];
+
+const locations = [
+    { value: 1, label: "halo" },
+    { value: 2, label: "hola" },
+    { value: 3, label: "annyeong" },
+    { value: 4, label: "assalamu'allaikum" },
+    { value: 5, label: "hallo" },
+    { value: 6, label: "ciao" },
 ];
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
@@ -53,7 +62,7 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 });
 
 type TPropsCreatePage = {
-    sectors: TDataSector[];
+    // sectors: TDataSector[];
     stakeholder_departements: TDataStakeholder[];
     stakeholder_proposers: TDataStakeholder[];
     beneficiary_company_name: TDataBeneficiary[];
@@ -62,7 +71,7 @@ type TPropsCreatePage = {
 
 const Create = (props: TPropsCreatePage) => {
     const {
-        sectors,
+        // sectors,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         stakeholder_departements,
         // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -72,6 +81,7 @@ const Create = (props: TPropsCreatePage) => {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         location_provinces,
     } = props;
+
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [data, setData] = useState([]);
@@ -107,17 +117,38 @@ const Create = (props: TPropsCreatePage) => {
         Inertia.replace(Route.Proposals);
     };
 
-    const handleSectorOptions = (keyword) => {
-        // Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
-        //     keyword: "hallo",
-        //     columns: "1",
-        // }).then((res) => {
-        //     console.log("axios uda kepanggil");
-        //     console.log("handlesector", res.data);
-        // });
+    const handleSectorOptions = (keyword: string) => {
         if (keyword) {
-            const data = dataDummy.filter((dt) => {
-                return dt.value.includes(keyword);
+            console.log("masuk if", keyword);
+            Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
+                name: keyword,
+            })
+                .then((res) => {
+                    console.log("handlesector", res.data);
+                })
+                .then((error) => {
+                    console.log("error", error);
+                });
+        }
+
+        // if (keyword) {
+        //     const data = sectorOptions.filter((dt) => {
+        //         return dt.label.includes(keyword);
+        //     });
+        //     setData(data);
+        // } else {
+        //     setData([]);
+        // }
+    };
+
+    const handleSectorValue = (value) => {
+        setValue(value);
+    };
+
+    const handleLocationOptions = (keyword) => {
+        if (keyword) {
+            const data = locations.filter((dt) => {
+                return dt.label.includes(keyword);
             });
             setData(data);
         } else {
@@ -125,15 +156,11 @@ const Create = (props: TPropsCreatePage) => {
         }
     };
 
-    const handleSectorValue = (value) => {
-        setValue(value);
-    };
-
     const sectorOptions = React.useMemo<SelectOption[]>(() => {
         return sectors.map((row) => {
             return {
                 value: row.id,
-                label: row.name,
+                label: row.label,
             };
         });
     }, []);
@@ -218,7 +245,7 @@ const Create = (props: TPropsCreatePage) => {
                                     onSearch={handleSectorOptions}
                                     onChange={handleSectorValue}
                                     showSearch
-                                    value={value}
+                                    // value={value}
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
@@ -287,10 +314,10 @@ const Create = (props: TPropsCreatePage) => {
                             placeholder="Wilayah"
                             options={data}
                             disabled={isLoading}
-                            onSearch={handleSectorOptions}
-                            onChange={handleSectorValue}
+                            onSearch={handleLocationOptions}
+                            // onChange={handleSectorValue}
                             showSearch
-                            value={value}
+                            // value={value}
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
                             filterOption={false}
