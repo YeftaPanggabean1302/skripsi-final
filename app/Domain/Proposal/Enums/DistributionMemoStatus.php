@@ -9,4 +9,5 @@ class DistributionMemoStatus extends Enum
     const DRAFT = 'Draft Memo';
     const NEED_APPROVAL = 'Need Approval';
     const APPROVED = 'Approved Memo';
+    const REJECTED = 'Rejected Memo';
 }

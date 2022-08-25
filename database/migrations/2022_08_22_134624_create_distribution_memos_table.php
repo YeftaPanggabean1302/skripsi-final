@@ -21,7 +21,7 @@ class CreateDistributionMemosTable extends Migration
             $table->integer('total');
             $table->decimal('commitment', 15, 0)->comment('total komitmen');
             $table->text('description')->comment('perihal');
-            $table->string('status')->comment('DRAFT | NEED APPROVAL | APPROVED');
+            $table->string('status')->comment('DRAFT | NEED APPROVAL | APPROVED | REJECTED');
             $table->foreignId('attachment_final_id')->nullable()->constrained('attachments');
             /** 
              * TODO: Uncomment and re-migrate when approvals table is ready
