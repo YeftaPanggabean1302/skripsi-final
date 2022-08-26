@@ -2,9 +2,11 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Proposal\Models\Proposal;
-use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Shareds\Paginator;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Enums\ProposalType;
 
 class ProposalDistributionMemoIndexApplication
 {
@@ -48,7 +50,7 @@ class ProposalDistributionMemoIndexApplication
                         return $query->where('province', 'like', "%{$search}%");
                     });
             })
-            ->orderBy($sort, $order);
+            ->where('type', ProposalType::TJSL)->where('phase', ProposalPhaseType::UPLOAD_FINAL)->where('is_active', true)->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
