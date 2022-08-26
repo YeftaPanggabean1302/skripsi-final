@@ -35,6 +35,7 @@ class SupportDocumentController extends Controller
         $data = $this->supportDocumentIndexApplication->fetch($request);
         $props = [
             'data' => $data,
+            'moduleOptions' => SupportDocumentModuleEnum::getValues(),
         ];
 
         return Inertia::render('MasterData/SupportDocuments/Index', $props);

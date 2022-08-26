@@ -85,7 +85,10 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(Route.SupportDocument);
+        const redirectLink = !isUpdate
+            ? Route.SupportDocument
+            : `${Route.SupportDocument}/${data?.id}`;
+        Inertia.get(redirectLink);
     };
 
     const moduleOptions = React.useMemo<SelectOption[]>(() => {
