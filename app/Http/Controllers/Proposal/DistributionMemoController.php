@@ -136,7 +136,10 @@ class DistributionMemoController extends Controller
     public function update(DistributionMemoUpdateRequest $requestDistributionMemo, ProposalDistributionMemoUpdateRequest $proposalMemoRequest, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
+
         $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+
+        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id, $proposalMemoRequest->proposalArray);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di perbaharui');
     }
@@ -149,7 +152,7 @@ class DistributionMemoController extends Controller
      */
     public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->proposalMemoCrudApplication->delete($id);
+        $this->proposalMemoCrudApplication->deleteAll($id);
         $this->distributionMemoCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di hapus');

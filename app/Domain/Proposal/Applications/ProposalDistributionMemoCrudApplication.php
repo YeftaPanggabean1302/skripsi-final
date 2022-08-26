@@ -89,4 +89,15 @@ class ProposalDistributionMemoCrudApplication
     {
         $this->proposalMemoService->delete($id);
     }
+
+    /**
+     * Delete all data based on distribution memo id
+     *
+     * @param int $id
+     * @return void
+     */
+    public function deleteAll(int $id): void
+    {
+        ProposalDistributionMemo::where('distribution_memo_id', $id)->delete();
+    }
 }
