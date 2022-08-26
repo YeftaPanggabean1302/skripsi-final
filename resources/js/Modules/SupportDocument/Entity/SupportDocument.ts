@@ -17,6 +17,7 @@ export type TFormSupportDocument = {
 
 export type TPropsSupportDocuments = {
     data: IPaginateResponse<TDataSupportDocument>;
+    moduleOptions: Array<string>;
 };
 
 export type TPropsSupportDocument = {

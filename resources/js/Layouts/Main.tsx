@@ -100,7 +100,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       ) && getItem("Template Form", Route.TemplateForm),
                       permissionKeys.includes(
                           Permission.ShowSupportDocument.toString(),
-                      ) && getItem("Support Document", Route.SupportDocument),
+                      ) && getItem("Dokumen Pendukung", Route.SupportDocument),
                       permissionKeys.includes(
                           Permission.ShowBeneficiary.toString(),
                       ) && getItem("Penerima Bantuan", Route.Beneficiary),
