@@ -21,7 +21,7 @@ class IndexResource extends JsonResource
             'stakeholder_proposer' => null,
             'beneficary_company_name' => null,
             'location_province' => $this->location->province,
-            'status' => $this->phase,
+            'status' => 'Proses ' . $this->phase,
         ];
     }
 }
