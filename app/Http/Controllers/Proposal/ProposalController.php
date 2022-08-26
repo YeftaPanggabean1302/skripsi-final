@@ -62,7 +62,7 @@ class ProposalController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find($id);
 
-        return Inertia::render('Proposals/Detail', [
+        return Inertia::render('Proposals/Fsas/Process', [
             'data' => new DetailResource($proposal),
         ]);
     }

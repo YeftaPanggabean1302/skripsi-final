@@ -73,5 +73,7 @@ export const EndpointRoute = {
     // UpdateProposal: "/proposals/update",
     // DeleteProposal: "/proposals/delete",
 
+    ProsesFsaProposal: "/proposals/{proposal_id}/fsa-process",
+
     SelectOptionsSector: "/components/select-options/sectors",
 };

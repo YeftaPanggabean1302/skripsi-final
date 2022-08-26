@@ -30,10 +30,16 @@ const dummyFilter = [
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
 };
+
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     console.log("data di detail proposal", data);
     const idnCurrency = new Intl.NumberFormat("id-ID");
+
+    const handleButtonFSA = (record: TDataProposalDetail) => {
+        console.log("masuk sini");
+        Inertia.visit(`${EndpointRoute.ProsesFsaProposal}/${record.id}`);
+    };
 
     return (
         <>
@@ -61,7 +67,12 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button type="primary">FSA</Button>
+                                        <Button
+                                            type="primary"
+                                            onClick={() => handleButtonFSA}
+                                        >
+                                            FSA
+                                        </Button>
                                         <Button>Edit</Button>
                                         <Button type="primary" danger>
                                             Cancel
