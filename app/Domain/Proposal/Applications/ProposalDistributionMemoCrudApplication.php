@@ -38,15 +38,19 @@ class ProposalDistributionMemoCrudApplication
      */
     public function update(array $proposalArray, int $id): void
     {
-        $proposalMemoIds = ProposalDistributionMemo::select('proposal_id')->where('distribution_memo_id', $id);
+        $proposalMemoIds = ProposalDistributionMemo::select('proposal_id')->where('distribution_memo_id', $id)->toArray();
 
             for($i = 0; $i <= (count($proposalArray) - 1); $i++){
-                if(in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
-                    $this->proposalMemoService->createMultiProposal([
-                        'distribution_memo_id' => $id,
-                        'proposal_id' => $proposalArray[$i]['id_proposal'],
-                        'budget_realization' => $proposalArray[$i]['total']
-                    ]);
+                if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
+                    if(count($proposalMemoIds) > count($proposalArray)){
+                        $this->proposalMemoService->forceDelete($proposalArray[$i]['id_proposal']);
+                    }elseif(count($proposalMemoIds) < count($proposalArray)){
+                        $this->proposalMemoService->createMultiProposal([
+                            'distribution_memo_id' => $id,
+                            'proposal_id' => $proposalArray[$i]['id_proposal'],
+                            'budget_realization' => $proposalArray[$i]['total']
+                        ]);
+                    }
                 }
             };
     }

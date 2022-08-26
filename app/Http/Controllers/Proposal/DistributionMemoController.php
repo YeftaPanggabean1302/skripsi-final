@@ -121,7 +121,7 @@ class DistributionMemoController extends Controller
         $latestMemoId = DistributionMemo::select('id')->latest()->first();
         $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
 
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId, $requestProposalDistributionMemo->proposalArray);
+        $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
     }
@@ -139,7 +139,7 @@ class DistributionMemoController extends Controller
 
         $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
 
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id, $proposalMemoRequest->proposalArray);
+        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di perbaharui');
     }
@@ -154,6 +154,7 @@ class DistributionMemoController extends Controller
     {
         $this->proposalMemoCrudApplication->deleteAll($id);
         $this->distributionMemoCrudApplication->delete($id);
+        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di hapus');
     }
