@@ -70,7 +70,7 @@ class ProposalDistributionMemoCrudApplication
     //         $terminPercentages = explode(",", $assesment->termin_percent);
 
     //         if($proposalCount > 0) {
-    //             return $totalBudget * ($terminPercentages[$proposalCount] / 100);
+    //             return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
     //         }
 
     //         return $totalBudget * ($terminPercentages[0] / 100);
