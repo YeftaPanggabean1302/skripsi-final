@@ -36,4 +36,14 @@ class DistributionMemo extends Model
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
+
+    /**
+     * Define a one-to-many relationship
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    public function proposalMemo(): \Illuminate\Database\Eloquent\Relations\hasMany
+    {
+        return $this->hasMany(ProposalDistributionMemo::class, 'distribution_memo_id');
+    }
 }
