@@ -64,4 +64,14 @@ class Proposal extends Model
     {
         return $this->belongsTo(Location::class);
     }
+
+    /**
+     * Relasi one to many ke tabel proposal distribution memo
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function proposalMemo(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProposalDistributionMemo::class, 'proposal_id');
+    }
 }
