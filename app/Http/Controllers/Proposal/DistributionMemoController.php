@@ -101,7 +101,7 @@ class DistributionMemoController extends Controller
 
         $props = [
             'memo' => new MemoEditResource($distributionMemo), 
-            'proposalMemo' => new ProposalMemoDetailResource($proposalDistributionMemo) 
+            'proposalMemo' => (new ProposalMemoIndexCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Edit', $props);
