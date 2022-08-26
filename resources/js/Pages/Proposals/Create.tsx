@@ -5,7 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 import { TDataFormProposal } from "@/Modules/Proposals";
-import { useLoading } from "@/Modules/Common";
+import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -20,6 +20,7 @@ import { TDataBeneficiary } from "@/Modules/Beneficiaries";
 import Axios from "axios";
 import TextAreaInput from "@/Components/Form/Inputs/TextAreaInput";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 
 // const sectors = [
 //     { id: 1, label: "halo" },
@@ -48,35 +49,25 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     stakeholderDepartment: yup.string().nullable(),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
-    description: yup.string().nullable(),
+    description: yup.string().required("Field deskripsi wajib diisi"),
     number_of_beneficary: yup.number(),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
-    approved_budget: yup.number(),
-    need_a_survey: yup.boolean(),
+    need_a_survey: yup
+        .boolean()
+        .required("Silakan di checklist memerlukan survey"),
 });
 
 type TPropsCreatePage = {
-    // sectors: TDataSector[];
-    stakeholder_departements: TDataStakeholder[];
-    stakeholder_proposers: TDataStakeholder[];
-    beneficiary_company_name: TDataBeneficiary[];
-    // location_provinces: TDataLocation[];
+    proposal_types: [];
 };
 
 const Create = (props: TPropsCreatePage) => {
-    const {
-        // sectors,
-        stakeholder_departements,
-        stakeholder_proposers,
-        beneficiary_company_name,
-        // location_provinces,
-    } = props;
-
+    const { proposal_types } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [data, setData] = useState([]);
-    const [value, setValue] = useState();
     const [sectors, setSectors] = useState([]);
+    const [locations, setLocations] = useState([]);
 
     const {
         handleSubmit,
@@ -109,7 +100,7 @@ const Create = (props: TPropsCreatePage) => {
     };
 
     const handleSectorOptions = (keyword: string) => {
-        if (keyword) {
+        if (keyword.length > 2) {
             Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
                 keyword: keyword,
             }).then((res) => {
@@ -119,13 +110,12 @@ const Create = (props: TPropsCreatePage) => {
     };
 
     const handleLocationOptions = (keyword) => {
-        if (keyword) {
-            const data = locations.filter((dt) => {
-                return dt.label.includes(keyword);
+        if (keyword.length > 2) {
+            Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
+                keyword: keyword,
+            }).then((res) => {
+                setLocations(res.data.data);
             });
-            setData(data);
-        } else {
-            setData([]);
         }
     };
 
@@ -138,23 +128,41 @@ const Create = (props: TPropsCreatePage) => {
         });
     }, [sectors]);
 
-    const stakeholderDepartmentOptions = React.useMemo<SelectOption[]>(() => {
-        return stakeholder_departements.map((row) => {
+    const locationOptions = React.useMemo<SelectOption[]>(() => {
+        return locations.map((row) => {
             return {
                 value: row.id,
-                label: row.department,
+                label: row.province,
+            };
+        });
+    }, [locations]);
+
+    const proposalTypeOptions = React.useMemo<SelectOption[]>(() => {
+        return proposal_types.map((row) => {
+            return {
+                value: row,
+                label: row,
             };
         });
     }, []);
 
-    const stakeholderProposerOptions = React.useMemo<SelectOption[]>(() => {
-        return stakeholder_proposers.map((row) => {
-            return {
-                value: row.id,
-                label: row.propose,
-            };
-        });
-    }, []);
+    // const stakeholderDepartmentOptions = React.useMemo<SelectOption[]>(() => {
+    //     return stakeholder_departements.map((row) => {
+    //         return {
+    //             value: row.id,
+    //             label: row.department,
+    //         };
+    //     });
+    // }, []);
+
+    // const stakeholderProposerOptions = React.useMemo<SelectOption[]>(() => {
+    //     return stakeholder_proposers.map((row) => {
+    //         return {
+    //             value: row.id,
+    //             label: row.propose,
+    //         };
+    //     });
+    // }, []);
 
     return (
         <>
@@ -191,7 +199,7 @@ const Create = (props: TPropsCreatePage) => {
                                     name="sector_id"
                                     label="Pilih Sektor"
                                     control={control}
-                                    placeholder="Pilih Sektor"
+                                    placeholder="Masukkan lebih dari 2 karakter"
                                     options={sectorOptions}
                                     disabled={isLoading}
                                     onSearch={handleSectorOptions}
@@ -246,21 +254,16 @@ const Create = (props: TPropsCreatePage) => {
                             label="Tipe Proposal"
                             control={control}
                             placeholder="Tipe Proposal"
-                            options={data}
+                            options={proposalTypeOptions}
                             disabled={isLoading}
-                            onSearch={handleLocationOptions}
-                            showSearch
-                            notFoundContent={null}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
                         />
 
-                        <TextAreaInput
+                        <ControlledTextAreaInput
                             name="description"
                             label="Rincian Kegiatan"
                             placeholder="Rincian Kegiatan"
                             labelCol={{ xs: 24 }}
-                            error={""}
+                            control={control}
                         />
 
                         <ControlledTextInput
@@ -276,8 +279,8 @@ const Create = (props: TPropsCreatePage) => {
                             name="location_id"
                             label="Wilayah"
                             control={control}
-                            placeholder="Wilayah"
-                            options={data}
+                            placeholder="Masukkan lebih dari 2 karakter"
+                            options={locationOptions}
                             disabled={isLoading}
                             onSearch={handleLocationOptions}
                             showSearch
@@ -297,9 +300,14 @@ const Create = (props: TPropsCreatePage) => {
                         />
 
                         <Form.Item>
-                            <Checkbox name="need_a_survey" className="">
+                            {/* <Checkbox name="need_a_survey" className="">
                                 Memerlukan Survey
-                            </Checkbox>
+                            </Checkbox> */}
+                            <ControlledCheckboxInput
+                                label="Memerlukan Survey"
+                                name="need_a_survey"
+                                control={control}
+                            />
                         </Form.Item>
 
                         <Row justify="start">

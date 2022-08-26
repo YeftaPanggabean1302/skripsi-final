@@ -76,4 +76,5 @@ export const EndpointRoute = {
     ProsesFsaProposal: "/proposals/{proposal_id}/fsa-process",
 
     SelectOptionsSector: "/components/select-options/sectors",
+    SelectOptionsLocation: "/components/select-options/locations",
 };

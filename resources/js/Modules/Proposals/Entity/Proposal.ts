@@ -21,7 +21,6 @@ export type TDataFormProposal = {
     description: string | null;
     number_of_beneficary: number;
     proposed_budget: number;
-    approved_budget: number;
     need_a_survey: boolean;
     stakeholderDepartment: string | null;
 };
