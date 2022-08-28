@@ -37,10 +37,9 @@ class SurveyController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
 
         return Inertia::render('Proposals/Surveys/Process', [
-            'download_template_survey' => $this->surveyApplication->getPathTemplateForm(),
+            'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new DetailResource($proposal),
-            'status' => ProposalStatus::PROCESS,
-            'conditions' => ConditionType::getValues(),
+            'conditions' => convertToSelectOptions(ConditionType::getValues()),
         ]);
     }
 
@@ -76,11 +75,11 @@ class SurveyController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $survey = $this->surveyApplication->find($id);
 
-        return Inertia::render('Proposals/Fsas/Edit', [
-            'download_template_fsa' => $this->surveyApplication->getPathTemplateForm(),
+        return Inertia::render('Proposals/Surveys/Edit', [
+            'download_template_fsa' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new DetailResource($proposal),
-            'conditions' => ConditionType::getValues(),
-            'fsa' => new EditResource($survey),
+            'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'survey' => new EditResource($survey),
         ]);
     }
 

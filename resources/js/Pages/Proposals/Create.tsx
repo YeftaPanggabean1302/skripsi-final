@@ -188,10 +188,7 @@ const Create = (props: TPropsCreatePage) => {
                             placeholder="Tipe Proposal"
                             options={proposal_types}
                             disabled={isLoading}
-                            showSearch
-                            notFoundContent={null}
                             defaultActiveFirstOption={false}
-                            filterOption={false}
                         />
 
                         <ControlledTextAreaInput

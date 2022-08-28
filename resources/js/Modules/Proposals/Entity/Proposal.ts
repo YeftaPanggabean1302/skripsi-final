@@ -51,6 +51,7 @@ export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
 };
 
-// export type TPropsProposalsDetail = {
-//     data: IPaginateResponse<TDataProposalForm>;
-// };
+export enum EProposalType {
+    TJSL = "TJSL",
+    SMI_SHARE = "SMI Berbagi",
+}

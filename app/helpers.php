@@ -83,7 +83,7 @@ if (! function_exists('convertToSelectOptions'))
      * @param string|array|null $column_label
      * @return array
      */
-    function convertToSelectOptions(Collection|array $collection, string|null $column_value = null, string|array|null $column_label = null): array
+    function convertToSelectOptions(Collection|array $collection, ?string $column_value = null, string|array|null $column_label = null): array
     {
         if (is_array($collection)) {
             $collection = collect($collection);

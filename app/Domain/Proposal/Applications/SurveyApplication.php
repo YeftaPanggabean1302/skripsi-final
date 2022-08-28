@@ -18,14 +18,17 @@ class SurveyApplication
     /**
      * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama Survey
      *
-     * @return string
+     * @return string|null
      */
-    public function getPathTemplateForm(): string
+    public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FIELD_SURVEY);
-        $attachment = $templateForm->attachments->first();
+        $attachment = $templateForm->attachments->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
 
-        return $attachment->upload_file;
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 
     /**
@@ -40,8 +43,8 @@ class SurveyApplication
         $attributes = collect($attributes);
 
         $this->surveyService->createWithAttachment(
-            $attributes->except('file_survey')->toArray(),
-            $attributes->only('file_survey')->toArray(),
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
         );
     }
 
@@ -70,8 +73,8 @@ class SurveyApplication
 
         $this->surveyService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('file_survey')->toArray(),
-            $attributes->only('file_survey')->toArray(),
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
         );
     }
 }

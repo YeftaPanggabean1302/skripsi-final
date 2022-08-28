@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Models\Survey;
 use App\Observers\Proposal\FsaObserver;
 use App\Observers\Proposal\ProposalObserver;
+use App\Observers\Proposal\SurveyObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Location;
@@ -47,5 +49,6 @@ class ObserverServiceProvider extends ServiceProvider
         BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
         Proposal::observe(ProposalObserver::class);
         Fsa::observe(FsaObserver::class);
+        Survey::observe(SurveyObserver::class);
     }
 }

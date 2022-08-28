@@ -18,15 +18,17 @@ class FsaApplication
     /**
      * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama FSA
      *
-     * @return string
+     * @return string|null
      */
-    public function getFileLinkTemplateForm(): string
+    public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FSA);
         $attachment = $templateForm->attachments->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
-        return url("/commons/attachment/show/{$split[0]}/{$split[1]}");
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 
     /**

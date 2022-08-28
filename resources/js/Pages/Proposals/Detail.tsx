@@ -1,4 +1,4 @@
-import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
+import {EProposalType, TDataProposalDetail} from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
@@ -30,7 +30,11 @@ const DetailPage = (props: TPropsProposalDetail) => {
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
     const handleButtonFSA = () => {
-        return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`);
+        if (data.type === EProposalType.TJSL) {
+            return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`);
+        }
+
+        return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`);
     };
 
     return (
@@ -63,11 +67,11 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             type="primary"
                                             onClick={handleButtonFSA}
                                         >
-                                            FSA
+                                            {data.status}
                                         </Button>
                                         {data.is_draft && <Button>Edit</Button>}
                                         <Button type="primary" danger>
-                                            Cancel
+                                            Batalkan
                                         </Button>
                                     </Space>
                                 </Col>
@@ -302,7 +306,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        <Row
+                                        {data.type === EProposalType.TJSL && <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
@@ -318,7 +322,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     Survey
                                                 </Checkbox>
                                             </Col>
-                                        </Row>
+                                        </Row>}
                                     </Col>
                                 </Row>
                             </Card>

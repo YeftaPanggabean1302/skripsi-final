@@ -32,12 +32,11 @@ const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
 type TPropsFsa = {
     download_template_fsa: string;
     proposal: TDataProposalDetail;
-    status: string;
     conditions: SelectOption[];
 };
 
 const ProcessFsaDetail = (props: TPropsFsa) => {
-    const {download_template_fsa, proposal, status, conditions} = props;
+    const {download_template_fsa, proposal, conditions} = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -112,7 +111,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {status}
+                                        {proposal.status}
                                     </Tag>
                                 </Col>
                             </Row>

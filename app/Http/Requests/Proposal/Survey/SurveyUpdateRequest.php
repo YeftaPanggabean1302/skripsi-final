@@ -26,7 +26,7 @@ class SurveyUpdateRequest extends FormRequest
     {
         return [
             'condition' => ['required'],
-            'file_survey' => ['nullable'],
+            'upload_file' => ['nullable'],
         ];
     }
 
@@ -39,7 +39,7 @@ class SurveyUpdateRequest extends FormRequest
     {
         return [
             'condition' => 'Tahapan',
-            'file_survey' => 'File Survey',
+            'upload_file' => 'File Survey',
         ];
     }
 
@@ -55,7 +55,7 @@ class SurveyUpdateRequest extends FormRequest
             [
                 'id' => $this->id,
                 'proposal_id' => $this->proposal_id,
-                'status' => $this->request->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS,
+                'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS,
             ]
         );
     }

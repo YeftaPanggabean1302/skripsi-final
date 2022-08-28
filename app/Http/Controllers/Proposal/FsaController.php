@@ -39,7 +39,6 @@ class FsaController extends Controller
         return Inertia::render('Proposals/Fsas/Process', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
             'proposal' => new DetailResource($proposal),
-            'status' => ProposalStatus::PROCESS,
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
         ]);
     }
@@ -77,7 +76,7 @@ class FsaController extends Controller
         $fsa = $this->fsaApplication->find($id);
 
         return Inertia::render('Proposals/Fsas/Edit', [
-            'download_template_fsa' => $this->fsaApplication->getPathTemplateForm(),
+            'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
             'proposal' => new DetailResource($proposal),
             'conditions' => ConditionType::getValues(),
             'fsa' => new EditResource($fsa),

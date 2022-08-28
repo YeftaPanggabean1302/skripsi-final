@@ -36,6 +36,7 @@ export const Route = {
     UpdateProposal: "/proposals/update",
 
     ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
 };
 
 export const EndpointRoute = {
@@ -78,6 +79,7 @@ export const EndpointRoute = {
     DeleteProposal: "/proposals/delete",
 
     ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
