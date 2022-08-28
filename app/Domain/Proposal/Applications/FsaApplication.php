@@ -20,12 +20,13 @@ class FsaApplication
      *
      * @return string
      */
-    public function getPathTemplateForm(): string
+    public function getFileLinkTemplateForm(): string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FSA);
-        $attachment = $templateForm->attachments->first();
+        $attachment = $templateForm->attachments->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
 
-        return $attachment->upload_file;
+        return url("/commons/attachment/show/{$split[0]}/{$split[1]}");
     }
 
     /**
@@ -40,8 +41,8 @@ class FsaApplication
         $attributes = collect($attributes);
 
         $this->fsaService->createWithAttachment(
-            $attributes->except('file_fsa')->toArray(),
-            $attributes->only('file_fsa')->toArray(),
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
         );
     }
 
@@ -70,8 +71,8 @@ class FsaApplication
 
         $this->fsaService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('file_fsa')->toArray(),
-            $attributes->only('file_fsa')->toArray(),
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
         );
     }
 }

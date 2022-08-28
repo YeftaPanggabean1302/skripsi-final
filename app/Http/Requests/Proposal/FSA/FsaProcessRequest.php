@@ -26,7 +26,7 @@ class FsaProcessRequest extends FormRequest
     {
         return [
             'condition' => ['required'],
-            'file_fsa' => ['required'],
+            'upload_file' => ['required'],
         ];
     }
 
@@ -39,7 +39,7 @@ class FsaProcessRequest extends FormRequest
     {
         return [
             'condition' => 'Tahapan',
-            'file_fsa' => 'File FSA',
+            'upload_file' => 'File FSA',
         ];
     }
 
@@ -54,7 +54,7 @@ class FsaProcessRequest extends FormRequest
             parent::validated(),
             [
                 'proposal_id' => $this->proposal_id,
-                'status' => $this->request->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS,
+                'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS,
             ]
         );
     }

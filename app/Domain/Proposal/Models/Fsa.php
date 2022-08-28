@@ -18,7 +18,8 @@ class Fsa extends Model
      * @var string[]
      */
     protected $fillable = [
-        'confition',
+        'proposal_id',
+        'condition',
         'status',
     ];
 

@@ -2,7 +2,7 @@ import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     Button,
@@ -27,12 +27,10 @@ type TPropsProposalDetail = {
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
-    console.log("data di detail proposal", data);
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
-    const handleButtonFSA = (record: TDataProposalDetail) => {
-        console.log("masuk sini");
-        Inertia.visit(`${EndpointRoute.ProsesFsaProposal}/${record.id}`);
+    const handleButtonFSA = () => {
+        return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`);
     };
 
     return (
@@ -63,7 +61,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     <Space>
                                         <Button
                                             type="primary"
-                                            onClick={() => handleButtonFSA}
+                                            onClick={handleButtonFSA}
                                         >
                                             FSA
                                         </Button>

@@ -68,10 +68,6 @@ const Create = (props: TPropsCreatePage) => {
         // return onSubmit();
     };
 
-    React.useEffect(() => {
-        handleIsDraftButton();
-    }, [isDraft]);
-
     // Handle Server Validation Errors
     useServerError((error) => {
         setServerError(error, setError);

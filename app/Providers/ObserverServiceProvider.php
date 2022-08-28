@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Proposal;
+use App\Observers\Proposal\FsaObserver;
 use App\Observers\Proposal\ProposalObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
@@ -44,5 +46,6 @@ class ObserverServiceProvider extends ServiceProvider
         Beneficiary::observe(BeneficiaryObserver::class);
         BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
         Proposal::observe(ProposalObserver::class);
+        Fsa::observe(FsaObserver::class);
     }
 }
