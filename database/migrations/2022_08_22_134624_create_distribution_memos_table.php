@@ -17,17 +17,13 @@ class CreateDistributionMemosTable extends Migration
             $table->id();
             $table->string('memo_number');
             $table->string('batch', 20);
-            $table->tinyInteger('year', 4);
+            $table->string('year', 4);
             $table->integer('total');
             $table->decimal('commitment', 15, 0)->comment('total komitmen');
             $table->text('description')->comment('perihal');
             $table->string('status')->comment('DRAFT | NEED APPROVAL | APPROVED | REJECTED');
             $table->foreignId('attachment_final_id')->nullable()->constrained('attachments');
-            /** 
-             * TODO: Uncomment and re-migrate when approvals table is ready
-             * 
-             * $table->foreignId('approval_id')->constrained('approvals');
-            */
+            // $table->foreignId('approval_id')->constrained('approvals');
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
             $table->foreignId('deleted_by')->nullable()->constrained('users');
