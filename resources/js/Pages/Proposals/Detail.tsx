@@ -1,7 +1,6 @@
 import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
-
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -10,16 +9,11 @@ import {
     Card,
     Checkbox,
     Col,
-    Layout,
-    Menu,
     Row,
     Space,
     Tag,
     Typography,
 } from "antd";
-import { Content } from "antd/lib/layout/layout";
-import Sider from "antd/lib/layout/Sider";
-import { BorderLeftOutlined, BorderRightOutlined } from "@ant-design/icons";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 
 const dummyFilter = [
@@ -73,7 +67,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             FSA
                                         </Button>
-                                        <Button>Edit</Button>
+                                        {data.is_draft && <Button>Edit</Button>}
                                         <Button type="primary" danger>
                                             Cancel
                                         </Button>

@@ -1,44 +1,20 @@
-import React, { useState } from "react";
-import { Button, Row, Form, Space, Col, Checkbox } from "antd";
+import React from "react";
+import { Button, Row, Form, Space, Col } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 import { TDataFormProposal } from "@/Modules/Proposals";
-import { TSelectOption, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { TDataSector } from "@/Modules/Sectors";
-import { TDataLocation } from "@/Modules/Locations";
-import { TDataStakeholder } from "@/Modules/Stakeholders";
-import { TDataBeneficiary } from "@/Modules/Beneficiaries";
 import Axios from "axios";
-import TextAreaInput from "@/Components/Form/Inputs/TextAreaInput";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-
-// const sectors = [
-//     { id: 1, label: "halo" },
-//     { id: 2, label: "hola" },
-//     { id: 3, label: "annyeong" },
-//     { id: 4, label: "assalamu'allaikum" },
-//     { id: 5, label: "hallo" },
-//     { id: 6, label: "ciao" },
-// ];
-
-const locations = [
-    { value: 1, label: "halo" },
-    { value: 2, label: "hola" },
-    { value: 3, label: "annyeong" },
-    { value: 4, label: "assalamu'allaikum" },
-    { value: 5, label: "hallo" },
-    { value: 6, label: "ciao" },
-];
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -49,12 +25,10 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     stakeholderDepartment: yup.string().nullable(),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
-    description: yup.string().required("Field deskripsi wajib diisi"),
-    number_of_beneficary: yup.number(),
+    description: yup.string().required("Field rincian kegiatan wajib diisi"),
+    number_of_beneficary: yup.number().required("Field penerima manfaat wajib diisi"),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
-    need_a_survey: yup
-        .boolean()
-        .required("Silakan di checklist memerlukan survey"),
+    need_a_survey: yup.boolean(),
 });
 
 type TPropsCreatePage = {
@@ -62,33 +36,41 @@ type TPropsCreatePage = {
 };
 
 const Create = (props: TPropsCreatePage) => {
-    const { proposal_types } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const {proposal_types} = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const [data, setData] = useState([]);
-    const [sectors, setSectors] = useState([]);
-    const [locations, setLocations] = useState([]);
+    const [sectorOptions, setSectorOptions] = React.useState([]);
+    const [locationOptions, setLocationOptions] = React.useState([]);
+    const [isDraft, setIsDraft] = React.useState(false);
 
     const {
         handleSubmit,
         control,
         setError,
         formState: { isValid },
-        clearErrors,
     } = useForm<TDataFormProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
-        clearErrors();
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.CreateProposal}`, data, {
+        Inertia.post(`${EndpointRoute.CreateProposal}?is_draft=${isDraft}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
     });
+
+    const handleIsDraftButton = () => {
+        setIsDraft(true);
+        // return onSubmit();
+    };
+
+    React.useEffect(() => {
+        handleIsDraftButton();
+    }, [isDraft]);
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -104,65 +86,21 @@ const Create = (props: TPropsCreatePage) => {
             Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
                 keyword: keyword,
             }).then((res) => {
-                setSectors(res.data.data);
+                setSectorOptions(res.data.data);
             });
         }
     };
 
-    const handleLocationOptions = (keyword) => {
+    const handleLocationOptions = (keyword: string) => {
         if (keyword.length > 2) {
             Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
                 keyword: keyword,
+                columns: 'province,village,district,city,postal_code',
             }).then((res) => {
-                setLocations(res.data.data);
+                setLocationOptions(res.data.data);
             });
         }
     };
-
-    const sectorOptions = React.useMemo<SelectOption[]>(() => {
-        return sectors.map((row) => {
-            return {
-                value: row.id,
-                label: row.name,
-            };
-        });
-    }, [sectors]);
-
-    const locationOptions = React.useMemo<SelectOption[]>(() => {
-        return locations.map((row) => {
-            return {
-                value: row.id,
-                label: row.province,
-            };
-        });
-    }, [locations]);
-
-    const proposalTypeOptions = React.useMemo<SelectOption[]>(() => {
-        return proposal_types.map((row) => {
-            return {
-                value: row,
-                label: row,
-            };
-        });
-    }, []);
-
-    // const stakeholderDepartmentOptions = React.useMemo<SelectOption[]>(() => {
-    //     return stakeholder_departements.map((row) => {
-    //         return {
-    //             value: row.id,
-    //             label: row.department,
-    //         };
-    //     });
-    // }, []);
-
-    // const stakeholderProposerOptions = React.useMemo<SelectOption[]>(() => {
-    //     return stakeholder_proposers.map((row) => {
-    //         return {
-    //             value: row.id,
-    //             label: row.propose,
-    //         };
-    //     });
-    // }, []);
 
     return (
         <>
@@ -199,7 +137,7 @@ const Create = (props: TPropsCreatePage) => {
                                     name="sector_id"
                                     label="Pilih Sektor"
                                     control={control}
-                                    placeholder="Masukkan lebih dari 2 karakter"
+                                    placeholder="Pilih Sektor"
                                     options={sectorOptions}
                                     disabled={isLoading}
                                     onSearch={handleSectorOptions}
@@ -215,9 +153,8 @@ const Create = (props: TPropsCreatePage) => {
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
-                                    options={data}
+                                    options={[]}
                                     disabled={isLoading}
-                                    onSearch={handleLocationOptions}
                                     showSearch
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
@@ -231,9 +168,8 @@ const Create = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
-                            options={data}
+                            options={[]}
                             disabled={isLoading}
-                            onSearch={handleLocationOptions}
                             showSearch
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
@@ -254,16 +190,21 @@ const Create = (props: TPropsCreatePage) => {
                             label="Tipe Proposal"
                             control={control}
                             placeholder="Tipe Proposal"
-                            options={proposalTypeOptions}
+                            options={proposal_types}
                             disabled={isLoading}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
                         />
 
                         <ControlledTextAreaInput
+                            control={control}
                             name="description"
                             label="Rincian Kegiatan"
-                            placeholder="Rincian Kegiatan"
                             labelCol={{ xs: 24 }}
-                            control={control}
+                            placeholder="Rincian Kegiatan"
+                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -273,13 +214,14 @@ const Create = (props: TPropsCreatePage) => {
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Penerima Manfaat"
                             disabled={isLoading}
+                            type="number"
                         />
 
                         <ControlledSelectInput
                             name="location_id"
-                            label="Wilayah"
+                            label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
                             control={control}
-                            placeholder="Masukkan lebih dari 2 karakter"
+                            placeholder="Wilayah"
                             options={locationOptions}
                             disabled={isLoading}
                             onSearch={handleLocationOptions}
@@ -299,21 +241,25 @@ const Create = (props: TPropsCreatePage) => {
                             type="number"
                         />
 
-                        <Form.Item>
-                            {/* <Checkbox name="need_a_survey" className="">
-                                Memerlukan Survey
-                            </Checkbox> */}
-                            <ControlledCheckboxInput
-                                label="Memerlukan Survey"
-                                name="need_a_survey"
-                                control={control}
-                            />
-                        </Form.Item>
+                        <ControlledCheckboxInput
+                            label="Memerlukan survey"
+                            control={control}
+                            name="need_a_survey"
+                        />
 
                         <Row justify="start">
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
-                                    Simpan
+                                    Batalkan
+                                </Button>
+                                <Button
+                                    type="dashed"
+                                    htmlType="button"
+                                    disabled={!isValid}
+                                    loading={isLoading}
+                                    onClick={handleIsDraftButton}
+                                >
+                                    Draft
                                 </Button>
                                 <Button
                                     type="primary"

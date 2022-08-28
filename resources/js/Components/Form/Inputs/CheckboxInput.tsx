@@ -18,12 +18,13 @@ const CheckboxInput: React.FC<MyCheckboxProps> = forwardRef(
         ref: Ref<InputRef>
     ) => (
         <Form.Item
-            label={label}
             name={name}
             validateStatus={!!error ? "error" : ""}
             help={error && error}
-        >   
-            <Checkbox {...rest} name={name} />
+        >
+            <Checkbox {...rest} name={name}>
+                {label}
+            </Checkbox>
         </Form.Item>
     )
 );

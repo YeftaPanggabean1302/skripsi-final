@@ -39,8 +39,8 @@ class DetailResource extends JsonResource
             'need_a_survey' => $this->need_a_survey,
             'is_draft' => $this->is_draft,
             'created_by_name' => $this->createdBy->name,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at->format('d-m-Y'),
+            'updated_at' => $this->updated_at->format('d-m-Y'),
         ];
     }
 }

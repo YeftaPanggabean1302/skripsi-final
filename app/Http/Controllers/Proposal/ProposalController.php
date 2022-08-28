@@ -48,7 +48,7 @@ class ProposalController extends Controller
     public function create(): Response
     {
         return Inertia::render('Proposals/Create', [
-            'proposal_types' => ProposalType::getValues(),
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
         ]);
     }
 
@@ -81,6 +81,7 @@ class ProposalController extends Controller
         }
 
         return Inertia::render('Proposals/Edit', [
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'data' => new EditResource($proposal),
         ]);
     }

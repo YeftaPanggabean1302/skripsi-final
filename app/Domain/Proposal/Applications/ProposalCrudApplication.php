@@ -22,7 +22,7 @@ class ProposalCrudApplication
     public function create(array $attributeValues): void
     {
         $proposal = new Proposal();
-        $proposal->fill(...$attributeValues);
+        $proposal->fill($attributeValues);
         $this->proposalService->create($proposal);
     }
 
@@ -47,7 +47,7 @@ class ProposalCrudApplication
     public function update(int $id, array $attributeValues): void
     {
         $proposal = $this->find($id);
-        $proposal->fill(...$attributeValues);
+        $proposal->fill($attributeValues);
         $this->proposalService->update($proposal);
     }
 

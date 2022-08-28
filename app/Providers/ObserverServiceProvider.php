@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Proposal\Models\Proposal;
+use App\Observers\Proposal\ProposalObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Location;
@@ -41,5 +43,6 @@ class ObserverServiceProvider extends ServiceProvider
         SupportDocument::observe(SupportDocumentObserver::class);
         Beneficiary::observe(BeneficiaryObserver::class);
         BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
+        Proposal::observe(ProposalObserver::class);
     }
 }

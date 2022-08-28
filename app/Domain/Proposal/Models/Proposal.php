@@ -21,6 +21,10 @@ class Proposal extends Model
      * @var string[]
      */
     protected $fillable = [
+        'sector_id',
+        'location_id',
+        'beneficiary_id',
+        'stakeholder_id',
         'proposal_number',
         'title',
         'type',

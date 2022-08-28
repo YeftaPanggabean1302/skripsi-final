@@ -12,7 +12,7 @@ use App\Shareds\ApplicationLayer;
  * Docs request from frontend:
  * - Method: POST
  * - Request `keyword`: search from input
- * - Request `columns`: separate by comma if more than one column
+ * - Request `columns`: separate by comma if more than one column, etc: name,title,body
  */
 class SelectOptionController extends Controller
 {
@@ -41,7 +41,9 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        return ApplicationLayer::responseJsonSuccess($query);
+        $data = convertToSelectOptions($query, 'id', 'name');
+
+        return ApplicationLayer::responseJsonSuccess($data);
     }
 
     /**
@@ -62,6 +64,8 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        return ApplicationLayer::responseJsonSuccess($query);
+        $data = convertToSelectOptions($query, 'id', ['province', 'village', 'district', 'city', 'postal_code']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
     }
 }

@@ -26,20 +26,19 @@ class ProposalCreateRequest extends FormRequest
     {
         return [
             'proposal_number' => ['required'],
-            'sector_id' => ['required'],
+            'sector_id' => ['required', 'integer'],
 
             // TODO: jika sudah ada tabel nya maka di pasang required
-            'stakeholder_id' => ['nullable'],
-            'beneficary_id' => ['nullable'],
+            'stakeholder_id' => ['nullable', 'integer'],
+            'beneficary_id' => ['nullable', 'integer'],
 
             'title' => ['required'],
             'type' => ['required'],
             'description' => ['required'],
             'number_of_beneficary' => ['required', 'numeric'],
-            'location_id' => ['required'],
+            'location_id' => ['required', 'integer'],
             'proposed_budget' => ['required', 'numeric'],
-            'approved_budget' => ['required', 'numeric'],
-            'need_a_survey' => ['required'],
+            'need_a_survey' => ['nullable', 'boolean'],
         ];
     }
 
@@ -64,7 +63,6 @@ class ProposalCreateRequest extends FormRequest
             'number_of_beneficary' => 'Jumlah penerima bantuan',
             'location_id' => 'Wilayah',
             'proposed_budget' => 'Anggaran usulan',
-            'approved_budget' => 'Anggaran disetujui',
             'need_a_survey' => 'Memerlukan survey',
         ];
     }
@@ -82,7 +80,9 @@ class ProposalCreateRequest extends FormRequest
             parent::validated(),
             [
                 'phase' => $phase,
-                'is_draft' => $this->input('is_draft'),
+                'is_draft' => $this->input('is_draft') ?? false,
+                'need_a_survey' => $this->input('need_a_survey') ?? false,
+                'approved_budget' => 0,
             ]
         );
     }
