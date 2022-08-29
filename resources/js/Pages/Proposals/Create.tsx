@@ -63,9 +63,10 @@ const Create = (props: TPropsCreatePage) => {
         });
     });
 
+    // TODO: ini perlu di provide FE karna useState nya gak jalan
     const handleIsDraftButton = () => {
         setIsDraft(true);
-        // return onSubmit();
+        return onSubmit();
     };
 
     // Handle Server Validation Errors

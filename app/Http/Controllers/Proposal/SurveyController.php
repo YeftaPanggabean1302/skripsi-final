@@ -57,7 +57,7 @@ class SurveyController extends Controller
         $this->surveyApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
-            // event send email to approval user
+            // TODO: event send email to approval user
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -99,7 +99,7 @@ class SurveyController extends Controller
         $this->surveyApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
-            // event send email to approval user
+            // TODO: event send email to approval user
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil diperbaharui');

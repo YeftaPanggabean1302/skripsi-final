@@ -57,7 +57,7 @@ class FsaController extends Controller
         $this->fsaApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
-            // event send email to approval user
+            // TODO: event send email to approval user
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
@@ -99,7 +99,7 @@ class FsaController extends Controller
         $this->fsaApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
-            // event send email to approval user
+            // TODO: event send email to approval user
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
