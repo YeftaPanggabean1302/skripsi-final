@@ -14,7 +14,6 @@ use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
