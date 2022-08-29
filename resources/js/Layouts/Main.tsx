@@ -70,66 +70,72 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const items = userInfo
         ? [
-              getItem(
-                  "Dashboard",
-                  Route.Dashboard,
-                  <img src="/images/dashboard-icon.svg" alt="" />,
-              ),
-              getItem(
-                  "Data Pengguna",
-                  "#IAM",
-                  <img src="/images/user-icon.svg" alt="" />,
-                  [
-                      permissionKeys.includes(Permission.ShowUser.toString()) &&
-                          getItem("Pengguna", Route.User),
-                      permissionKeys.includes(
-                          Permission.ShowRolePermission.toString(),
-                      ) && getItem("Peran & Akses", Route.RolePermission),
-                  ],
-              ),
-              getItem(
-                  "Master Data",
-                  "#MD",
-                  <img src="/images/masterdata-icon.svg" alt="" />,
-                  [
-                      permissionKeys.includes(
-                          Permission.ShowLocation.toString(),
-                      ) && getItem("Wilayah", Route.Locations),
-                      permissionKeys.includes(
-                          Permission.ShowTemplateForm.toString(),
-                      ) && getItem("Template Form", Route.TemplateForm),
-                      permissionKeys.includes(
-                          Permission.ShowSupportDocument.toString(),
-                      ) && getItem("Dokumen Pendukung", Route.SupportDocument),
-                      permissionKeys.includes(
-                          Permission.ShowBeneficiary.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
-                  ],
-              ),
-              permissionKeys.includes(Permission.ShowProposal.toString()) &&
-                  getItem(
-                      "Proposals",
-                      Route.Proposals,
-                      <img src="/images/proposals-icon.svg" alt="" />,
-                  ),
-          ].filter((item) => {
-              // check if it has child/sub menu
-              if (!item.children) {
-                  return item !== null;
-              }
+            getItem(
+                "Dashboard",
+                Route.Dashboard,
+                <img src="/images/dashboard-icon.svg" alt="" />,
+            ),
+            getItem(
+                "Data Pengguna",
+                "#IAM",
+                <img src="/images/user-icon.svg" alt="" />,
+                [
+                    permissionKeys.includes(Permission.ShowUser.toString()) &&
+                    getItem("Pengguna", Route.User),
+                    permissionKeys.includes(
+                        Permission.ShowRolePermission.toString(),
+                    ) && getItem("Peran & Akses", Route.RolePermission),
+                ],
+            ),
+            getItem(
+                "Master Data",
+                "#MD",
+                <img src="/images/masterdata-icon.svg" alt="" />,
+                [
+                    permissionKeys.includes(
+                        Permission.ShowLocation.toString(),
+                    ) && getItem("Wilayah", Route.Locations),
+                    permissionKeys.includes(
+                        Permission.ShowTemplateForm.toString(),
+                    ) && getItem("Template Form", Route.TemplateForm),
+                    permissionKeys.includes(
+                        Permission.ShowSupportDocument.toString(),
+                    ) && getItem("Dokumen Pendukung", Route.SupportDocument),
+                    permissionKeys.includes(
+                        Permission.ShowBeneficiary.toString(),
+                    ) && getItem("Penerima Bantuan", Route.Beneficiary),
+                ],
+            ),
+            permissionKeys.includes(Permission.ShowProposal.toString()) &&
+            getItem(
+                "Proposals",
+                Route.Proposals,
+                <img src="/images/proposals-icon.svg" alt="" />,
+            ),
+            permissionKeys.includes(Permission.ShowDistributionMemos.toString()) &&
+            getItem(
+                "Memo Penyaluran",
+                Route.DistributionMemo,
+                <img src="/images/memo-icon.svg" alt="" />,
+            ),
+        ].filter((item) => {
+            // check if it has child/sub menu
+            if (!item.children) {
+                return item !== null;
+            }
 
-              // run when there is child/sub menu
-              const childMenu = item.children.filter(
-                  (child: boolean | MenuItem) => child !== false,
-              );
+            // run when there is child/sub menu
+            const childMenu = item.children.filter(
+                (child: boolean | MenuItem) => child !== false,
+            );
 
-              if (childMenu.length > 0) {
-                  return true;
-              }
+            if (childMenu.length > 0) {
+                return true;
+            }
 
-              // default return false
-              return false;
-          })
+            // default return false
+            return false;
+        })
         : [];
 
     const [collapsed, setCollapsed] = useState(false);

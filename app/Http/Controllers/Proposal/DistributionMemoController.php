@@ -21,8 +21,7 @@ class DistributionMemoController extends Controller
     public function __construct(
         private readonly DistributionMemoIndexApplication $distributionMemoIndexApplication,
         private readonly DistributionMemoCrudApplication  $distributionMemoCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -74,7 +73,7 @@ class DistributionMemoController extends Controller
     public function edit(int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        if (! $distributionMemo->status == DistributionMemoStatus::DRAFT) {
+        if (!$distributionMemo->status == DistributionMemoStatus::DRAFT) {
             abort(404);
         }
 

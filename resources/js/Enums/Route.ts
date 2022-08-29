@@ -40,6 +40,11 @@ export const Route = {
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
     // UpdateProposal: "/proposals/update",
+
+    DistributionMemo: "/distribution-memos",
+    CreatDistributionMemo: "/distribution-memos/create",
+    UpdatDistributionMemo: "/distribution-memos/update",
+    DeletDistributionMemo: "/distribution-memos/delete",
 };
 
 export const EndpointRoute = {
@@ -88,4 +93,9 @@ export const EndpointRoute = {
     CreateProposal: "/proposals/create",
     // UpdateProposal: "/proposals/update",
     // DeleteProposal: "/proposals/delete",
+
+
+    CreatDistributionMemo: "/distribution-memos/create",
+    UpdatDistributionMemo: "/distribution-memos/update",
+    DeletDistributionMemo: "/distribution-memos/delete",
 };

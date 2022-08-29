@@ -42,4 +42,11 @@ export enum Permission {
     UpdateProposal = "backoffice-update-proposal",
     CreateProposal = "backoffice-create-proposal",
     DeleteProposal = "backoffice-delete-proposal",
+
+
+    ShowDistributionMemos = "backoffice-show-distribution-memo",
+    DetailDistShowDistributionMemos = "backoffice-detail-distribution-memo",
+    CreateDistShowDistributionMemos = "backoffice-create-distribution-memo",
+    UpdateDistShowDistributionMemos = "backoffice-update-distribution-memo",
+    DeleteDistShowDistributionMemos = "backoffice-delete-distribution-memo",
 }
