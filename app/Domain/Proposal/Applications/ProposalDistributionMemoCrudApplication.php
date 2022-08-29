@@ -40,26 +40,28 @@ class ProposalDistributionMemoCrudApplication
     {
         $proposalMemoIds = ProposalDistributionMemo::select('proposal_id')->where('distribution_memo_id', $id)->toArray();
 
-            for($i = 0; $i <= (count($proposalArray) - 1); $i++){
-                if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
-                    if(count($proposalMemoIds) > count($proposalArray)){
-                        $this->proposalMemoService->forceDelete($proposalArray[$i]['id_proposal']);
-                    }elseif(count($proposalMemoIds) < count($proposalArray)){
-                        $this->proposalMemoService->createMultiProposal([
-                            'distribution_memo_id' => $id,
-                            'proposal_id' => $proposalArray[$i]['id_proposal'],
-                            'budget_realization' => $proposalArray[$i]['total']
-                        ]);
-                    }
-                }
-            };
+        for($i = 0; $i < (count($proposalMemoIds)); $i++) {
+            if(!in_array($proposalMemoIds[$i], $proposalArray['id_proposal'])){
+                $this->proposalMemoService->forceDelete($proposalMemoIds[$i]);
+            }
+        };
+        
+        for($i = 0; $i < (count($proposalArray)); $i++){
+            if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
+                $this->proposalMemoService->createMultiProposal([
+                    'distribution_memo_id' => $id,
+                    'proposal_id' => $proposalArray[$i]['id_proposal'],
+                    'budget_realization' => $proposalArray[$i]['total']
+                ]);
+            }
+        };
     }
 
     // /** TODO: Uncomment after assesment functionality is done
     //  * Function to calculate realization budget, based on proposals and their assesments
     //  *
     //  * if proposal is termin = Total Budget * Termin Precentage
-    //  * else = return 
+    //  * else = return default approved budget
     //  * 
     //  * @param float $totalBudget 
     //  * @param int $id
