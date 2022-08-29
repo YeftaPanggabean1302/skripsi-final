@@ -12,7 +12,7 @@ class ProposalService extends BaseService
      *
      * @var array
      */
-    protected $with = ['sector', 'location'];
+    protected $with = ['sector', 'location', 'fsa'];
 
     public function __construct(Proposal $proposal)
     {

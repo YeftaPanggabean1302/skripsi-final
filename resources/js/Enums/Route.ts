@@ -25,6 +25,8 @@ export const Route = {
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
 
+    AttachmentShow: "/attachment/show",
+
     SupportDocument: "/support-documents",
     CreateSupportDocument: "/support-documents/create",
     UpdateSupportDocument: "/support-documents/update",
@@ -39,7 +41,10 @@ export const Route = {
 
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
-    // UpdateProposal: "/proposals/update",
+    UpdateProposal: "/proposals/update",
+
+    ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
 };
 
 export const EndpointRoute = {
@@ -86,6 +91,12 @@ export const EndpointRoute = {
     DeleteBeneficiaryDocument: "/beneficiaries/documents/delete",
 
     CreateProposal: "/proposals/create",
-    // UpdateProposal: "/proposals/update",
-    // DeleteProposal: "/proposals/delete",
+    UpdateProposal: "/proposals/update",
+    DeleteProposal: "/proposals/delete",
+
+    ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
+
+    SelectOptionsSector: "/components/select-options/sectors",
+    SelectOptionsLocation: "/components/select-options/locations",
 };

@@ -21,11 +21,37 @@ export type TDataFormProposal = {
     description: string | null;
     number_of_beneficary: number;
     proposed_budget: number;
-    approved_budget: number;
     need_a_survey: boolean;
     stakeholderDepartment: string | null;
+};
+
+export type TDataProposalDetail = {
+    approved_budget: string;
+    beneficary_company_name: string | null;
+    created_at: string | Date;
+    created_by_name: string;
+    description: string;
+    id: number;
+    is_draft: boolean;
+    location_province: string;
+    need_a_survey: boolean;
+    number_of_beneficary: string;
+    proposal_number: string;
+    proposed_budget: string;
+    sector_name: string;
+    stakeholder_name: string | null;
+    stakeholder_proposer: string | null;
+    status: string;
+    title: string;
+    type: string;
+    updated_at: string | Date;
 };
 
 export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
 };
+
+export enum EProposalType {
+    TJSL = "TJSL",
+    SMI_SHARE = "SMI Berbagi",
+}

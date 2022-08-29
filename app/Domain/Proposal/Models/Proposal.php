@@ -21,6 +21,10 @@ class Proposal extends Model
      * @var string[]
      */
     protected $fillable = [
+        'sector_id',
+        'location_id',
+        'beneficiary_id',
+        'stakeholder_id',
         'proposal_number',
         'title',
         'type',
@@ -63,6 +67,16 @@ class Proposal extends Model
     public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Location::class);
+    }
+
+    /**
+     * Relasi one to one ke tabel fsas
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function fsa(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Fsa::class);
     }
 
     /**

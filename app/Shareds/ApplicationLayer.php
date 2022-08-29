@@ -2,6 +2,8 @@
 
 namespace App\Shareds;
 
+use Illuminate\Database\Eloquent\Collection;
+
 class ApplicationLayer
 {
     /**
@@ -55,10 +57,10 @@ class ApplicationLayer
     /**
      * Response json success
      *
-     * @param array $data
+     * @param Collection|array $data
      * @return \Illuminate\Http\JsonResponse
      */
-    public static function responseJsonSuccess(array $data): \Illuminate\Http\JsonResponse
+    public static function responseJsonSuccess(Collection|array $data): \Illuminate\Http\JsonResponse
     {
         return response()->json([
             'status' => 'success',

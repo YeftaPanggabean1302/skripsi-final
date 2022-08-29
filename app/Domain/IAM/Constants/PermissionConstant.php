@@ -59,13 +59,19 @@ class PermissionConstant
     const BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT = 'backoffice-create-beneficiary-document';
     const BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT = 'backoffice-update-beneficiary-document';
     const BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT = 'backoffice-delete-beneficiary-document';
-    
+
     /** Data Proposals */
     const BACKOFFICE_SHOW_PROPOSAL = 'backoffice-show-proposal';
     const BACKOFFICE_DETAIL_PROPOSAL = 'backoffice-detail-proposal';
     const BACKOFFICE_CREATE_PROPOSAL = 'backoffice-create-proposal';
     const BACKOFFICE_UPDATE_PROPOSAL = 'backoffice-update-proposal';
     const BACKOFFICE_DELETE_PROPOSAL = 'backoffice-delete-proposal';
+
+    /** Data Proposals FSA & SURVEY */
+    const BACKOFFICE_FSA_PROCESS = 'backoffice-fsa-process';
+    const BACKOFFICE_FSA_UPDATE = 'backoffice-fsa-update';
+    const BACKOFFICE_SURVEY_PROCESS = 'backoffice-survey-process';
+    const BACKOFFICE_SURVEY_UPDATE = 'backoffice-survey-update';
 
     /** Data Distribution Memos */
     const BACKOFFICE_SHOW_DISTRIBUTION_MEMO = 'backoffice-show-distribution-memo';
