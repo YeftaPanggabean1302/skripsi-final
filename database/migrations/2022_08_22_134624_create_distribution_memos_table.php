@@ -17,7 +17,7 @@ class CreateDistributionMemosTable extends Migration
             $table->id();
             $table->string('memo_number');
             $table->string('batch', 20);
-            $table->tinyInteger('year', 4);
+            $table->tinyInteger('year', false);
             $table->integer('total');
             $table->decimal('commitment', 15, 0)->comment('total komitmen');
             $table->text('description')->comment('perihal');
