@@ -18,7 +18,6 @@ use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
-use App\Observers\Proposal\ProposalDistributionMemoObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -46,6 +45,5 @@ class ObserverServiceProvider extends ServiceProvider
         Beneficiary::observe(BeneficiaryObserver::class);
         BeneficiaryDocument::observe(BeneficiaryDocumentObserver::class);
         DistributionMemo::observe(DistributionMemoObserver::class);
-        ProposalDistributionMemo::observe(ProposalDistributionMemoObserver::class);
     }
 }
