@@ -2,6 +2,8 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
@@ -31,6 +33,23 @@ class DistributionMemoCrudApplication
             ],
             ['upload_file' => $request->attachment]
         );
+    }
+
+    /**
+     * This function will always be called after the creation of a new Proposal 
+     * Distribution Memo data
+     *
+     * @return void
+     */
+    public function updateTotalAndCommitment(int $id): void
+    {
+        $commitment = ProposalDistributionMemo::select('budget_realization')->where('distribution_memo_id', $id)->sum();
+        $total = ProposalDistributionMemo::select('id')->where('distribution_memo_id', $id)->count();
+
+        DistributionMemo::where('id', $id)->update([
+            'total' => $total,
+            'commitment' => $commitment
+        ]);
     }
 
     /**

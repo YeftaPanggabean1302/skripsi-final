@@ -87,8 +87,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Status",
-                    createDataLink: Route.CreateProposal,
-                    createDataText: "Tambah Proposal",
+                    createDataLink: Route.CreateDistributionMemo,
+                    createDataText: "Tambah Memo Penyaluran",
                     hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
