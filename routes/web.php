@@ -143,6 +143,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
     });
+
+    Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO)->get('/', 'DistributionMemoController@index');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->get('/create', 'DistributionMemoController@create');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_DISTRIBUTION_MEMO)->get('/{id}', 'DistributionMemoController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->get('/update/{id}', 'DistributionMemoController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->post('/create', 'DistributionMemoController@store');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->put('/update/{id}', 'DistributionMemoController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO)->delete('/delete/{id}', 'DistributionMemoController@delete');
+    });
 });
 
 Route::middleware('auth')->group(function () {

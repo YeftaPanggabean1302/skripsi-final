@@ -72,4 +72,11 @@ return [
         PermissionConstant::BACKOFFICE_SURVEY_PROCESS,
         PermissionConstant::BACKOFFICE_SURVEY_UPDATE,
     ],
+    'DataDistributionMemos' => [
+        PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO,
+        PermissionConstant::BACKOFFICE_DETAIL_DISTRIBUTION_MEMO,
+        PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO,
+        PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO,
+        PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO,
+    ],
 ];

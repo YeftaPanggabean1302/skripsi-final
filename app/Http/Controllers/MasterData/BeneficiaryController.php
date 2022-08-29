@@ -53,7 +53,7 @@ class BeneficiaryController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary');
+        return Inertia::render('MasterData/Beneficiaries/FormBeneficiary');
     }
 
     /**
@@ -67,7 +67,7 @@ class BeneficiaryController extends Controller
             'supportDocument' => SupportDocument::all(),
         ];
 
-        return Inertia::render('MasterData/Beneficiariess/formBeneficiary', $props);
+        return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
     }
 
     /**
@@ -82,9 +82,10 @@ class BeneficiaryController extends Controller
         $props = [
             'data' => $data,
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
+            'isUpdate' => true
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/formBeneficiary', $props);
+        return Inertia::render('MasterData/Beneficiaries/FormBeneficiary', $props);
     }
 
     /**
@@ -104,7 +105,7 @@ class BeneficiaryController extends Controller
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
         ];
 
-        return Inertia::render('MasterData/Beneficiaries/Show', $props);
+        return Inertia::render('MasterData/Beneficiaries/Detail', $props);
     }
 
     /**
@@ -144,7 +145,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
     }
 
     /**
@@ -157,6 +158,6 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryCrudApplication->delete($id);
 
-        return ApplicationLayer::responseSuccess('/Beneficiaries', 'Data penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
     }
 }

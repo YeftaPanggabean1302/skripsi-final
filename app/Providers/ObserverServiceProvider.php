@@ -19,8 +19,10 @@ use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
+use App\Observers\Proposal\DistributionMemoObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -50,5 +52,6 @@ class ObserverServiceProvider extends ServiceProvider
         Proposal::observe(ProposalObserver::class);
         Fsa::observe(FsaObserver::class);
         Survey::observe(SurveyObserver::class);
+        DistributionMemo::observe(DistributionMemoObserver::class);
     }
 }
