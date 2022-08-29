@@ -78,7 +78,7 @@ class FsaController extends Controller
         return Inertia::render('Proposals/Fsas/Edit', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
             'proposal' => new DetailResource($proposal),
-            'conditions' => ConditionType::getValues(),
+            'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'fsa' => new EditResource($fsa),
         ]);
     }
