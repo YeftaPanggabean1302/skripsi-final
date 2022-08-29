@@ -17,7 +17,7 @@ class TemplateFormService extends BaseService
         'attachments',
     ];
 
-    public function __construct(private TemplateForm $templateForm)
+    public function __construct(private readonly TemplateForm $templateForm)
     {
         parent::__construct($this->templateForm);
     }
@@ -28,6 +28,7 @@ class TemplateFormService extends BaseService
      * @param array $attrTemplateForms
      * @param array $attrAttachments
      * @return void
+     * @throws \Throwable
      */
     public function createWithAttachment(array $attrTemplateForms, array $attrAttachments): void
     {
@@ -47,6 +48,7 @@ class TemplateFormService extends BaseService
      * @param array $attrTemplateForms
      * @param array $attrAttachments
      * @return void
+     * @throws \Throwable
      */
     public function updateWithAttachment(TemplateForm $templateForm, array $attrTemplateForms, array $attrAttachments): void
     {
@@ -57,5 +59,16 @@ class TemplateFormService extends BaseService
 
             return $this->templateForm;
         });
+    }
+
+    /**
+     * Dapatkan data berdasarkan field name
+     *
+     * @param string $name
+     * @return TemplateForm
+     */
+    public function findByName(string $name): TemplateForm
+    {
+        return $this->templateForm->whereName($name)->with($this->with)->firstOrFail();
     }
 }

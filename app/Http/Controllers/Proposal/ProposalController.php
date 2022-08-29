@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Applications\ProposalIndexApplication;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Proposal\ProposalCreateRequest;
@@ -47,11 +48,7 @@ class ProposalController extends Controller
     public function create(): Response
     {
         return Inertia::render('Proposals/Create', [
-            'sectors' => [],
-            'stakeholder_departements' => [],
-            'stakeholder_proposers' => [],
-            'beneficiary_company_name' => [],
-            'location_provinces' => [],
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
         ]);
     }
 
@@ -84,6 +81,7 @@ class ProposalController extends Controller
         }
 
         return Inertia::render('Proposals/Edit', [
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'data' => new EditResource($proposal),
         ]);
     }

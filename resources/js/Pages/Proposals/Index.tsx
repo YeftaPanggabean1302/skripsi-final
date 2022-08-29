@@ -63,12 +63,26 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     : {
                           ...el,
                           render: (p, record) => {
-                              return <Tag color={`green`}>{record.status}</Tag>;
+                              return (
+                                  <Tag
+                                      color={
+                                          record.status == "SURVEY"
+                                              ? `green`
+                                              : "purple"
+                                      }
+                                  >
+                                      {record.status}
+                                  </Tag>
+                              );
                           },
                       },
             ),
         [],
     );
+
+    const handleOnSelectRow = (record: TDataProposal) => {
+        Inertia.visit(`${Route.Proposals}/${record.id}`);
+    };
 
     return (
         <Main
@@ -90,6 +104,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
+                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

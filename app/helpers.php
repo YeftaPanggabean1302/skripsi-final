@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Eloquent\Collection;
+
 if (! function_exists('getValueOrDefault'))
 {
     /**
@@ -68,5 +70,45 @@ if (! function_exists('resolveConcat'))
         $splitJoin = implode("], ' ', [", $columns);
 
         return "concat([" . $splitJoin . "], ' ')";
+    }
+}
+
+if (! function_exists('convertToSelectOptions'))
+{
+    /**
+     * Convert data array to frontend component select options
+     *
+     * @param Collection|array $collection
+     * @param string|null $column_value
+     * @param string|array|null $column_label
+     * @return array
+     */
+    function convertToSelectOptions(Collection|array $collection, ?string $column_value = null, string|array|null $column_label = null): array
+    {
+        if (is_array($collection)) {
+            $collection = collect($collection);
+        }
+
+        return $collection
+            ->map(function ($datum) use ($column_value, $column_label) {
+                $label = "";
+                if (isset($column_label)) {
+                    if (is_array($column_label)) {
+                        foreach ($column_label as $item) {
+                            $label .= next($column_label) ? "{$datum[$item]} - " : $datum[$item];
+                        }
+                    } else {
+                        $label = $datum[$column_label];
+                    }
+                } else {
+                    $label = $datum;
+                }
+
+                return [
+                    'value' => isset($column_value) ? $datum[$column_value] : $datum,
+                    'label' => $label,
+                ];
+            })
+            ->toArray();
     }
 }
