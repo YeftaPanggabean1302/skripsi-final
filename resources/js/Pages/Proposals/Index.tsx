@@ -66,7 +66,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                               return (
                                   <Tag
                                       color={
-                                          record.status == "SURVEY"
+                                          record.status == "Proses SURVEY"
                                               ? `green`
                                               : "purple"
                                       }
@@ -86,7 +86,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
 
     return (
         <Main
-            title="Proposal"
+            title="hallo"
             breadcrumbs={[{ label: "Daftar Proposal", href: null }]}
         >
             <DataTable
