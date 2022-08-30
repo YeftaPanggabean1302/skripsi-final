@@ -25,6 +25,22 @@ export type TDataFormProposal = {
     stakeholderDepartment: string | null;
 };
 
+export type TDataEditProposal = {
+    id: number;
+    proposal_number: string;
+    sector_id: number;
+    location_id: number;
+    stakeholder_id: number | null;
+    beneficiary_id: number | null;
+    title: string;
+    type: string;
+    description: string | null;
+    number_of_beneficary: number;
+    proposed_budget: number;
+    need_a_survey: boolean;
+    stakeholderDepartment: string | null;
+};
+
 export type TDataProposalDetail = {
     approved_budget: string;
     beneficary_company_name: string | null;

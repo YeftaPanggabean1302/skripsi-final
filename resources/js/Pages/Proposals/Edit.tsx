@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
-import { TDataFormProposal } from "@/Modules/Proposals";
+import { TDataEditProposal, TDataFormProposal } from "@/Modules/Proposals";
 import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -35,26 +35,32 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 });
 
 type TPropsCreatePage = {
-    data: TDataFormProposal;
+    data: TDataEditProposal;
     proposal_types: [];
 };
+
+const dummyData = [
+    { value: "1", label: "coba" },
+    { value: "2", label: "coba" },
+];
 
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
-    console.log("ini props", props, "ini data", data);
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
     const [isDraft, setIsDraft] = React.useState(false);
+    const [idData, setIdData] = React.useState(data.id);
 
     const {
         handleSubmit,
         control,
         setError,
         formState: { isValid },
-    } = useForm<TDataFormProposal>({
+        getValues,
+    } = useForm<TDataEditProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
@@ -75,8 +81,8 @@ const Edit = (props: TPropsCreatePage) => {
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
-        Inertia.post(
-            `${EndpointRoute.CreateProposal}?is_draft=${isDraft}`,
+        Inertia.put(
+            `${EndpointRoute.UpdateProposal}/${idData}?is_draft=${isDraft}`,
             data,
             {
                 onFinish: () => {
@@ -167,6 +173,8 @@ const Edit = (props: TPropsCreatePage) => {
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
+                                    // value={data.sector_id}
+                                    // defaultValue={data.sector_id}
                                 />
                             </Col>
                             <Col className="gutter-row" span={12}>
@@ -224,6 +232,8 @@ const Edit = (props: TPropsCreatePage) => {
                             labelCol={{ xs: 24 }}
                             placeholder="Rincian Kegiatan"
                             disabled={isLoading}
+                            value={data.description}
+                            defaultValue={data.description}
                         />
 
                         <ControlledTextInput
@@ -274,7 +284,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="dashed"
                                     htmlType="button"
-                                    disabled={!isValid}
+                                    // disabled={!isValid}
                                     loading={isLoading}
                                     onClick={handleIsDraftButton}
                                 >
@@ -283,7 +293,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid}
+                                    // disabled={!isValid}
                                     loading={isLoading}
                                 >
                                     Kirim
