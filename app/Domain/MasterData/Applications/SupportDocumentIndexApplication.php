@@ -27,13 +27,14 @@ class SupportDocumentIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $module = $request->module;
 
         $queryData = $this->supportDocument->when($request->search, function ($query, $search) {
             $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
             $concat = "concat([" . $splitJoin . "], ' ')";
             return $query->whereRaw("{$concat} like '%{$search}%'");
-        })->when($request->module, function($query, $request) {
-            return $query->orWhere('module', 'like', "%{$request->module}%");
+        })->when($module, function($query, $module) {
+            return $query->where('module', 'like', "%{$module}%");
         })
         ->orderBy($sort, $order);
 
