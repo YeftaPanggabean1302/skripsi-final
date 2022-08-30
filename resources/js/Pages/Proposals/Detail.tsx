@@ -22,12 +22,9 @@ type TPropsProposalDetail = {
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
-    console.log("gakk");
 
     const handleButtonFSA = () => {
-        console.log("kesini hrusnya");
         if (data.type === EProposalType.TJSL) {
-            console.log("kesini hrusnya");
             return Inertia.replace(
                 `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`,
             );
@@ -36,6 +33,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
         return Inertia.replace(
             `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`,
         );
+    };
+
+    const handleButtonEdit = () => {
+        return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
     };
 
     return (
@@ -68,9 +69,13 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             type="primary"
                                             onClick={handleButtonFSA}
                                         >
-                                            {data.status} ada disini
+                                            {data.status}
                                         </Button>
-                                        {data.is_draft && <Button>Edit</Button>}
+                                        {data.is_draft && (
+                                            <Button onClick={handleButtonEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
                                         <Button type="primary" danger>
                                             Batalkan
                                         </Button>
@@ -91,7 +96,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    hallo aku disini ga berubah
+                                                    No
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>

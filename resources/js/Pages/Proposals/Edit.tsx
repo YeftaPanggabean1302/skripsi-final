@@ -15,6 +15,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -56,6 +57,20 @@ const Edit = (props: TPropsCreatePage) => {
     } = useForm<TDataFormProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
+        defaultValues: {
+            proposal_number: data.proposal_number,
+            sector_id: data.sector_id,
+            location_id: data.location_id,
+            stakeholder_id: data.stakeholder_id,
+            beneficiary_id: data.beneficiary_id,
+            stakeholderDepartment: data.stakeholderDepartment,
+            title: data.title,
+            type: data.type,
+            description: data.description,
+            number_of_beneficary: data.number_of_beneficary,
+            proposed_budget: data.proposed_budget,
+            need_a_survey: data.need_a_survey,
+        },
     });
 
     const onSubmit = handleSubmit((data) => {
@@ -71,10 +86,12 @@ const Edit = (props: TPropsCreatePage) => {
         );
     });
 
-    // TODO: ini perlu di provide FE karna useState nya gak jalan
+    useDidUpdateEffect(() => {
+        onSubmit();
+    }, [isDraft]);
+
     const handleIsDraftButton = () => {
         setIsDraft(true);
-        return onSubmit();
     };
 
     // Handle Server Validation Errors
@@ -110,13 +127,13 @@ const Edit = (props: TPropsCreatePage) => {
     return (
         <>
             <Main
-                title="Tambah Proposal"
+                title="Edit Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Tambah", href: null },
+                    { label: "Edit", href: null },
                 ]}
             >
-                <Container title="Tambah Proposal">
+                <Container title="Edit Proposal">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}

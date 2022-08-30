@@ -86,7 +86,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
 
     return (
         <Main
-            title="hallo"
+            title="Proposal"
             breadcrumbs={[{ label: "Daftar Proposal", href: null }]}
         >
             <DataTable
