@@ -32,8 +32,8 @@ class SupportDocumentIndexApplication
             $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
             $concat = "concat([" . $splitJoin . "], ' ')";
             return $query->whereRaw("{$concat} like '%{$search}%'");
-        })->when($request->module, function($query, $module) {
-            return $query->orWhere('module', 'like', "%{$module}%");
+        })->when($request->module, function($query, $request) {
+            return $query->orWhere('module', 'like', "%{$request->module}%");
         })
         ->orderBy($sort, $order);
 
