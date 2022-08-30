@@ -4,7 +4,7 @@ namespace App\Domain\Approval\Enums;
 
 use BenSampo\Enum\Enum;
 
-class ApprovalStage extends Enum
+class ApprovalState extends Enum
 {
     const PENDING = 'Tentunda';
     const APPROVED = 'Disetujui';
