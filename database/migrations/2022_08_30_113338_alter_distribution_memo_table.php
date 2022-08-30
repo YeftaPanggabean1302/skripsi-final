@@ -26,7 +26,7 @@ class AlterDistributionMemoTable extends Migration
     public function down()
     {
         Schema::table('distribution_memos', function (Blueprint $table) {
-            $table->tinyInteger('year', false)->change();
+            $table->integer('year')->change();
         });
     }
 }
