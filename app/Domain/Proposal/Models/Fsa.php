@@ -6,11 +6,14 @@ use App\Domain\Common\Models\Attachment;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Fsa extends Model
 {
     use HasFactory,
-        HasByUser;
+        HasByUser,
+        LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -41,5 +44,16 @@ class Fsa extends Model
     public function proposal(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Proposal::class);
+    }
+
+    /**
+     * @return LogOptions
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logFillable()
+            ->logOnlyDirty()
+            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
     }
 }

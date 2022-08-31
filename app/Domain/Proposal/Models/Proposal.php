@@ -8,12 +8,15 @@ use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Proposal extends Model
 {
     use HasFactory,
         HasByUser,
-        SoftDeletes;
+        SoftDeletes,
+        LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -97,5 +100,16 @@ class Proposal extends Model
     public function proposalMemo(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(ProposalDistributionMemo::class, 'proposal_id');
+    }
+
+    /**
+     * @return LogOptions
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logFillable()
+            ->logOnlyDirty()
+            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data proposal');
     }
 }

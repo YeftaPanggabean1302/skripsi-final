@@ -17,6 +17,7 @@ class ProposalService extends BaseService
         'location',
         'fsa',
         'survey',
+        'activities',
     ];
 
     public function __construct(Proposal $proposal)
