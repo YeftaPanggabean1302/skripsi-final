@@ -133,14 +133,14 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
 
         // FSA
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
         // SURVEY
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->get('/{proposal_id}/survey-process', 'SurveyController@process');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
     });
 
