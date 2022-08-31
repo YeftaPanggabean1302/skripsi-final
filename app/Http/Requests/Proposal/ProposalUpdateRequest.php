@@ -38,7 +38,6 @@ class ProposalUpdateRequest extends FormRequest
             'number_of_beneficary' => ['required', 'numeric'],
             'location_id' => ['required'],
             'proposed_budget' => ['required', 'numeric'],
-            'approved_budget' => ['required', 'numeric'],
             'need_a_survey' => ['required'],
         ];
     }
@@ -64,7 +63,6 @@ class ProposalUpdateRequest extends FormRequest
             'number_of_beneficary' => 'Jumlah penerima bantuan',
             'location_id' => 'Wilayah',
             'proposed_budget' => 'Anggaran usulan',
-            'approved_budget' => 'Anggaran disetujui',
             'need_a_survey' => 'Memerlukan survey',
         ];
     }
@@ -82,7 +80,7 @@ class ProposalUpdateRequest extends FormRequest
             parent::validated(),
             [
                 'phase' => $phase,
-                'is_draft' => $this->input('is_draft'),
+                'is_draft' => $this->get('is_draft'),
                 'need_a_survey' => $this->input('type') === ProposalType::TJSL
                     ? $this->input('need_a_survey') ?? false
                     : false,

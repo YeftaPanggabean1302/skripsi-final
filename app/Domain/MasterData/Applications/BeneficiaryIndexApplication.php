@@ -33,12 +33,16 @@ class BeneficiaryIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $companyName = $request->company_name;
 
         $queryData = $this->beneficiary
             ->when($request->search, function ($query, $search) {
                 $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
                 $concat = "concat([" . $splitJoin . "], ' ')";
                 return $query->whereRaw("{$concat} like '%{$search}%'");
+            })
+            ->when($companyName, function($query, $companyName){
+                return $query->where('company_name', 'like', "%{$companyName}%");
             })
             ->orderBy($sort, $order);
 

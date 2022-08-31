@@ -80,6 +80,16 @@ class Proposal extends Model
     }
 
     /**
+     * Relasi one to one ke tabel surveys
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function survey(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Survey::class);
+    }
+
+    /**
      * Relasi one to many ke tabel proposal distribution memo
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany

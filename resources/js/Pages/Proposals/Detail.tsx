@@ -1,20 +1,25 @@
-import {EProposalType, TDataProposalDetail} from "@/Modules/Proposals/Entity/Proposal";
+import {
+    EProposalType,
+    TDataProposalDetail,
+} from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     Button,
     Card,
     Checkbox,
     Col,
+    Modal,
     Row,
     Space,
     Tag,
     Typography,
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -31,10 +36,32 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     const handleButtonFSA = () => {
         if (data.type === EProposalType.TJSL) {
-            return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`);
+            return Inertia.replace(
+                `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`,
+            );
         }
 
-        return Inertia.replace(`${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`);
+        return Inertia.replace(
+            `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`,
+        );
+    };
+
+    const handleButtonEdit = () => {
+        return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteProposal}/${data.id}`);
+            },
+        });
     };
 
     return (
@@ -69,10 +96,20 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             {data.status}
                                         </Button>
-                                        {data.is_draft && <Button>Edit</Button>}
-                                        <Button type="primary" danger>
-                                            Batalkan
-                                        </Button>
+                                        {data.is_draft && (
+                                            <Button onClick={handleButtonEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {data.is_draft && (
+                                            <Button
+                                                type="primary"
+                                                danger
+                                                onClick={handleDelete}
+                                            >
+                                                Hapus
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>
@@ -212,6 +249,21 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
+                                                    Penerima Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    Dummy Data
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
                                                     Jumlah Penerima
                                                 </Typography.Text>
                                             </Col>
@@ -306,23 +358,27 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        {data.type === EProposalType.TJSL && <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Survey Lapangan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Checkbox
-                                                    checked={data.need_a_survey}
-                                                >
-                                                    Survey
-                                                </Checkbox>
-                                            </Col>
-                                        </Row>}
+                                        {data.type === EProposalType.TJSL && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Survey Lapangan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Checkbox
+                                                        checked={
+                                                            data.need_a_survey
+                                                        }
+                                                    >
+                                                        Survey
+                                                    </Checkbox>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>

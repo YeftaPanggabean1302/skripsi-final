@@ -30,6 +30,8 @@ class DistributionMemoFactory extends Factory
             'description' => $this->faker->sentence(),
             'commitment' => 0,
             'status' => DistributionMemoStatus::DRAFT,
+            'created_by' => 1,
+            'updated_by' => 1
         ];
     }
 }

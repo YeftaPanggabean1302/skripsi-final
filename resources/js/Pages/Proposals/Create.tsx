@@ -15,6 +15,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -26,7 +27,9 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
-    number_of_beneficary: yup.number().required("Field penerima manfaat wajib diisi"),
+    number_of_beneficary: yup
+        .number()
+        .required("Field penerima manfaat wajib diisi"),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
     need_a_survey: yup.boolean(),
 });
@@ -37,7 +40,7 @@ type TPropsCreatePage = {
 
 const Create = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const {proposal_types} = props;
+    const { proposal_types } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
@@ -56,17 +59,23 @@ const Create = (props: TPropsCreatePage) => {
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.CreateProposal}?is_draft=${isDraft}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${EndpointRoute.CreateProposal}?is_draft=${isDraft}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
 
-    // TODO: ini perlu di provide FE karna useState nya gak jalan
+    useDidUpdateEffect(() => {
+        onSubmit();
+    }, [isDraft]);
+
     const handleIsDraftButton = () => {
         setIsDraft(true);
-        return onSubmit();
     };
 
     // Handle Server Validation Errors
@@ -92,7 +101,7 @@ const Create = (props: TPropsCreatePage) => {
         if (keyword.length > 2) {
             Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
                 keyword: keyword,
-                columns: 'province,village,district,city,postal_code',
+                columns: "province,village,district,city,postal_code",
             }).then((res) => {
                 setLocationOptions(res.data.data);
             });
@@ -165,6 +174,19 @@ const Create = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
+                            options={[]}
+                            disabled={isLoading}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
+                        />
+
+                        <ControlledSelectInput
+                            name="beneficiary_id"
+                            label="Penerima Bantuan"
+                            control={control}
+                            placeholder="Pilih Penerima Bantuan"
                             options={[]}
                             disabled={isLoading}
                             showSearch
@@ -250,8 +272,10 @@ const Create = (props: TPropsCreatePage) => {
                                     type="dashed"
                                     htmlType="button"
                                     disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={handleIsDraftButton}
+                                    loading={isDraft && isLoading}
+                                    onClick={() => {
+                                        handleIsDraftButton();
+                                    }}
                                 >
                                     Draft
                                 </Button>
@@ -259,7 +283,7 @@ const Create = (props: TPropsCreatePage) => {
                                     type="primary"
                                     htmlType="submit"
                                     disabled={!isValid}
-                                    loading={isLoading}
+                                    loading={!isDraft && isLoading}
                                 >
                                     Kirim
                                 </Button>
