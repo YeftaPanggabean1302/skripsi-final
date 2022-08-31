@@ -58,7 +58,7 @@ class DetailResource extends JsonResource
      */
     private function urlToFsa(): string
     {
-        $fsa = $this->fsa()->statusProcess()->first();
+        $fsa = $this->fsa()->first();
 
         return $fsa
             ? route('proposals.fsa.edit', ['proposal_id' => $this->id, 'id' => $fsa->id])
@@ -72,7 +72,7 @@ class DetailResource extends JsonResource
      */
     private function urlToSurvey(): string
     {
-        $survey = $this->survey()->statusProcess()->first();
+        $survey = $this->survey()->first();
 
         return $survey
             ? route('proposals.survey.edit', ['proposal_id' => $this->id, 'id' => $survey->id])
