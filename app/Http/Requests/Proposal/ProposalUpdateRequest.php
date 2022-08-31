@@ -83,7 +83,9 @@ class ProposalUpdateRequest extends FormRequest
             [
                 'phase' => $phase,
                 'is_draft' => $this->input('is_draft'),
-                'need_a_survey' => $this->input('type') === ProposalType::TJSL ? $this->input('type') : false,
+                'need_a_survey' => $this->input('type') === ProposalType::TJSL
+                    ? $this->input('need_a_survey') ?? false
+                    : false,
             ]
         );
     }
