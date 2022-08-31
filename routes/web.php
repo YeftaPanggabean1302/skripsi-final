@@ -136,6 +136,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_DETAIL)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL . '|' . PermissionConstant::BACKOFFICE_FSA_DETAIL)
             ->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
@@ -144,6 +145,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_DETAIL)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL . '|' . PermissionConstant::BACKOFFICE_SURVEY_DETAIL)
+            ->post('/{proposal_id}/survey-approval/{id}', 'SurveyController@approval');
     });
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {

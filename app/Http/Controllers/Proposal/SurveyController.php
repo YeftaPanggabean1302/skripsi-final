@@ -7,9 +7,11 @@ use App\Domain\Proposal\Applications\SurveyApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Proposal\Survey\SurveyApprovalRequest;
 use App\Http\Requests\Proposal\Survey\SurveyProcessRequest;
 use App\Http\Requests\Proposal\Survey\SurveyUpdateRequest;
-use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
+use App\Http\Resources\Proposal\Survey\DetailResource as SurveyDetailResource;
 use App\Http\Resources\Proposal\Survey\EditResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +40,7 @@ class SurveyController extends Controller
 
         return Inertia::render('Proposals/Surveys/Process', [
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
-            'proposal' => new DetailResource($proposal),
+            'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
         ]);
     }
@@ -48,16 +50,18 @@ class SurveyController extends Controller
      *
      * @param SurveyProcessRequest $request
      * @param int $proposal_id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processSubmited(SurveyProcessRequest $request, int $proposal_id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function processSubmited(SurveyProcessRequest $request, int $proposal_id): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
+            // ...
+            $this->surveyApplication->createNewApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -75,9 +79,13 @@ class SurveyController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $survey = $this->surveyApplication->find($id);
 
+        if ($survey->status !== ProposalStatus::DRAFT) {
+            abort(403);
+        }
+
         return Inertia::render('Proposals/Surveys/Edit', [
             'download_template_fsa' => $this->surveyApplication->getFileLinkTemplateForm(),
-            'proposal' => new DetailResource($proposal),
+            'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'survey' => new EditResource($survey),
         ]);
@@ -92,7 +100,7 @@ class SurveyController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(SurveyUpdateRequest $request, int $proposal_id, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(SurveyUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->find($id);
@@ -100,8 +108,55 @@ class SurveyController extends Controller
 
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
+            // ...
+            $this->surveyApplication->createNewApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil diperbaharui');
+    }
+
+    /**
+     * Menampilkan halaman detail
+     *
+     * @param int $proposal_id
+     * @param int $id
+     * @return Response
+     */
+    public function show(int $proposal_id, int $id): Response
+    {
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $survey = $this->surveyApplication->find($id);
+
+        return Inertia::render('Proposals/Fsas/Edit', [
+            'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
+            'proposal' => new ProposalDetailResource($proposal),
+            'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'fsa' => new SurveyDetailResource($survey),
+        ]);
+    }
+
+    /**
+     * Aksi approval
+     *
+     * @param SurveyApprovalRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(SurveyApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    {
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->surveyApplication->find($id);
+
+        if ($request->input('is_approve')) {
+            $this->surveyApplication->approved($id);
+        } else {
+            $this->surveyApplication->rejected($id, $request->only('upload_file'));
+        }
+
+        $label = $request->input('is_approve') ? 'disetujui' : 'ditolak';
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$label}");
     }
 }

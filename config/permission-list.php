@@ -72,6 +72,7 @@ return [
         // SURVEY
         PermissionConstant::BACKOFFICE_SURVEY_PROCESS,
         PermissionConstant::BACKOFFICE_SURVEY_UPDATE,
+        PermissionConstant::BACKOFFICE_SURVEY_DETAIL,
     ],
     'DataDistributionMemos' => [
         PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO,
