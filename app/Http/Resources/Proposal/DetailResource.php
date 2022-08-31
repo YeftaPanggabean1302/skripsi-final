@@ -2,8 +2,13 @@
 
 namespace App\Http\Resources\Proposal;
 
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @method \App\Domain\Proposal\Models\Survey survey()
+ * @method \App\Domain\Proposal\Models\Fsa fsa()
+ */
 class DetailResource extends JsonResource
 {
     /**
@@ -41,6 +46,36 @@ class DetailResource extends JsonResource
             'created_by_name' => $this->createdBy->name,
             'created_at' => $this->created_at->format('d-m-Y'),
             'updated_at' => $this->updated_at->format('d-m-Y'),
+            'url_to_fsa' => $this->phase === ProposalPhaseType::FSA ? $this->urlToFsa() : null,
+            'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY ? $this->urlToSurvey() : null,
         ];
+    }
+
+    /**
+     * Get Url to fsa
+     *
+     * @return string
+     */
+    private function urlToFsa(): string
+    {
+        $fsa = $this->fsa()->statusProcess()->first();
+
+        return $fsa
+            ? route('proposals.fsa.edit', ['proposal_id' => $this->id, 'id' => $fsa->id])
+            : route('proposals.fsa.process', ['proposal_id' => $this->id]);
+    }
+
+    /**
+     * Get Url to survey
+     *
+     * @return string
+     */
+    private function urlToSurvey(): string
+    {
+        $survey = $this->survey()->statusProcess()->first();
+
+        return $survey
+            ? route('proposals.survey.edit', ['proposal_id' => $this->id, 'id' => $survey->id])
+            : route('proposals.survey.process', ['proposal_id' => $this->id]);
     }
 }
