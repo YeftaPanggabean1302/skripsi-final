@@ -13,6 +13,7 @@ use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryDocumentCrudApplication;
 use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
@@ -41,6 +42,7 @@ class BeneficiaryController extends Controller
         $data = $this->beneficiaryIndexApplication->fetch($request);
         $props = [
             'data' => $data,
+            'companyName' => Beneficiary::select('company_name')->distinct()->get(),
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Index', $props);
