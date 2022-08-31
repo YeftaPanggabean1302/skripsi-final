@@ -182,6 +182,19 @@ const Create = (props: TPropsCreatePage) => {
                             filterOption={false}
                         />
 
+                        <ControlledSelectInput
+                            name="beneficiary_id"
+                            label="Penerima Bantuan"
+                            control={control}
+                            placeholder="Pilih Penerima Bantuan"
+                            options={[]}
+                            disabled={isLoading}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
+                        />
+
                         <ControlledTextInput
                             control={control}
                             name="title"

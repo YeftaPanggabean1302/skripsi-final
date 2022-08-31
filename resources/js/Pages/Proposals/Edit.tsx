@@ -39,11 +39,6 @@ type TPropsCreatePage = {
     proposal_types: [];
 };
 
-const dummyData = [
-    { value: "1", label: "coba" },
-    { value: "2", label: "coba" },
-];
-
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
@@ -91,6 +86,13 @@ const Edit = (props: TPropsCreatePage) => {
             },
         );
     });
+
+    React.useEffect(() => {
+        setSectorOptions([{ value: data.sector_id, label: data.sector_name }]);
+        setLocationOptions([
+            { value: data.location_id, label: data.location_name },
+        ]);
+    }, []);
 
     useDidUpdateEffect(() => {
         onSubmit();
@@ -173,8 +175,6 @@ const Edit = (props: TPropsCreatePage) => {
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
-                                    // value={data.sector_id}
-                                    // defaultValue={data.sector_id}
                                 />
                             </Col>
                             <Col className="gutter-row" span={12}>
@@ -198,6 +198,19 @@ const Edit = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
+                            options={[]}
+                            disabled={isLoading}
+                            showSearch
+                            notFoundContent={null}
+                            defaultActiveFirstOption={false}
+                            filterOption={false}
+                        />
+
+                        <ControlledSelectInput
+                            name="beneficiary_id"
+                            label="Penerima Bantuan"
+                            control={control}
+                            placeholder="Pilih Penerima Bantuan"
                             options={[]}
                             disabled={isLoading}
                             showSearch
@@ -233,7 +246,7 @@ const Edit = (props: TPropsCreatePage) => {
                             placeholder="Rincian Kegiatan"
                             disabled={isLoading}
                             value={data.description}
-                            defaultValue={data.description}
+                            initialValue={data.description}
                         />
 
                         <ControlledTextInput

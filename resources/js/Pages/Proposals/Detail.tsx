@@ -5,10 +5,21 @@ import {
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { Button, Card, Checkbox, Col, Row, Space, Tag, Typography } from "antd";
+import {
+    Button,
+    Card,
+    Checkbox,
+    Col,
+    Modal,
+    Row,
+    Space,
+    Tag,
+    Typography,
+} from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -37,6 +48,20 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteProposal}/${data.id}`);
+            },
+        });
     };
 
     return (
@@ -76,9 +101,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 Edit
                                             </Button>
                                         )}
-                                        <Button type="primary" danger>
-                                            Batalkan
-                                        </Button>
+                                        {data.is_draft && (
+                                            <Button
+                                                type="primary"
+                                                danger
+                                                onClick={handleDelete}
+                                            >
+                                                Hapus
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>
@@ -212,6 +243,21 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         </Row>
                                     </Col>
                                     <Col span={12}>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Penerima Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    Dummy Data
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
