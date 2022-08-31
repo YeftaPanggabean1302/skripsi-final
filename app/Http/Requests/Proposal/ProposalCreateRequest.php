@@ -81,7 +81,9 @@ class ProposalCreateRequest extends FormRequest
             [
                 'phase' => $phase,
                 'is_draft' => $this->input('is_draft') ?? false,
-                'need_a_survey' => $this->input('type') === ProposalType::TJSL ? $this->input('type') : false,
+                'need_a_survey' => $this->input('type') === ProposalType::TJSL
+                    ? $this->input('need_a_survey') ?? false
+                    : false,
                 'approved_budget' => 0,
             ]
         );

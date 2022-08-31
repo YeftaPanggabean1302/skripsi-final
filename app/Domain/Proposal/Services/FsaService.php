@@ -8,6 +8,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Fsa;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -69,11 +70,11 @@ class FsaService extends BaseService
      * Fungsi ini untuk mencari data berdasarkan proposal_id
      *
      * @param int $proposal_id
-     * @return Builder|Fsa
+     * @return Model|Builder|Fsa
      */
-    public function findByProposalId(int $proposal_id): Builder|Fsa
+    public function findByProposalId(int $proposal_id): Model|Builder|Fsa
     {
-        return $this->fsa->where('proposal_id', $proposal_id);
+        return $this->fsa->where('proposal_id', $proposal_id)->firstOrFail();
     }
 
     /**

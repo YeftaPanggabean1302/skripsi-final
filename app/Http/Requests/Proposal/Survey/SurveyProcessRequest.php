@@ -44,6 +44,19 @@ class SurveyProcessRequest extends FormRequest
     }
 
     /**
+     * Handle a passed validation attempt.
+     *
+     * @return void
+     */
+    protected function passedValidation(): void
+    {
+        $this->merge([
+            'proposal_id' => (int)$this->proposal_id,
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS
+        ]);
+    }
+
+    /**
      * Get the validated data from the request.
      *
      * @return array
@@ -53,8 +66,8 @@ class SurveyProcessRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
-                'proposal_id' => $this->proposal_id,
-                'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS,
+                'proposal_id' => $this->input('proposal_id'),
+                'status' => $this->input('status'),
             ]
         );
     }

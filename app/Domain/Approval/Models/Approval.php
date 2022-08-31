@@ -17,7 +17,7 @@ class Approval extends Model
      * @var string[]
      */
     protected $fillable = [
-        'stage',
+        'state',
         'notes',
         'created_by',
     ];

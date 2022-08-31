@@ -8,6 +8,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Survey;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -69,11 +70,11 @@ class SurveyService extends BaseService
      * Fungsi ini untuk mencari data berdasarkan proposal_id
      *
      * @param int $proposal_id
-     * @return Builder|Survey
+     * @return Model|Builder|Survey
      */
-    public function findByProposalId(int $proposal_id): Builder|Survey
+    public function findByProposalId(int $proposal_id): Model|Builder|Survey
     {
-        return $this->survey->where('proposal_id', $proposal_id);
+        return $this->survey->where('proposal_id', $proposal_id)->firstOrFail();
     }
 
     /**
