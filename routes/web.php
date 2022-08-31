@@ -136,7 +136,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_DETAIL)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL . '|' . PermissionConstant::BACKOFFICE_FSA_DETAIL)
+            ->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
         // SURVEY
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->get('/{proposal_id}/survey-process', 'SurveyController@process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
@@ -159,7 +161,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
         Route::post('/attachment/store', 'AttachmentController@store');
-        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show');
+        Route::get('/attachment/show/{module}/{filename}', 'AttachmentController@show')->name('common.attachment.show');
         Route::delete('/attachment/delete/{module}/{filename}', 'AttachmentController@delete');
     });
 

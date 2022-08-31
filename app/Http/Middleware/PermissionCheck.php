@@ -19,7 +19,7 @@ class PermissionCheck
      */
     public function handle(Request $request, \Closure $next, string $permissionKey)
     {
-        $permissionsArray = explode(',', $permissionKey);
+        $permissionsArray = explode('|', $permissionKey);
         $user = Auth::user();
         $permissions = $user->role->permissions;
         $permissionKeys = collect($permissions)->map(function ($permission) {
