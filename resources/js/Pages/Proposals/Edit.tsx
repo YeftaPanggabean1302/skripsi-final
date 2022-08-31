@@ -43,7 +43,6 @@ const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
     const { isLoading, setIsLoading } = useLoading();
-    const [isDraftLoading, setIsDraftLoading] = React.useState(false);
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
@@ -76,7 +75,6 @@ const Edit = (props: TPropsCreatePage) => {
     });
 
     const onSubmit = handleSubmit((data) => {
-        setIsDraftLoading(false);
         setIsLoading(true);
         Inertia.put(
             `${EndpointRoute.UpdateProposal}/${idData}?is_draft=${isDraft}`,
@@ -97,7 +95,6 @@ const Edit = (props: TPropsCreatePage) => {
     }, []);
 
     useDidUpdateEffect(() => {
-        setIsDraftLoading(true);
         onSubmit();
     }, [isDraft]);
 
@@ -300,7 +297,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="dashed"
                                     htmlType="button"
-                                    loading={isDraftLoading}
+                                    loading={isDraft && isLoading}
                                     onClick={handleIsDraftButton}
                                 >
                                     Draft
@@ -308,7 +305,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    loading={isLoading}
+                                    loading={!isDraft && isLoading}
                                 >
                                     Kirim
                                 </Button>
