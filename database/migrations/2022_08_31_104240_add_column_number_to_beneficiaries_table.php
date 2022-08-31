@@ -14,7 +14,7 @@ class AddColumnNumberToBeneficiariesTable extends Migration
     public function up()
     {
         Schema::table('beneficiaries', function (Blueprint $table) {
-            $table->string('number')->after('company_name')->default('-');
+            $table->string('number')->after('id')->default('-');
         });
     }
 
