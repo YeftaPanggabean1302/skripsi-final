@@ -25,7 +25,7 @@ class Survey extends Model
     ];
 
     /**
-     * Relasi one-to-many ke tabel attachments
+     * Relasi one-to-many ke tabel attachments, dengan ordering DESC
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
@@ -45,7 +45,7 @@ class Survey extends Model
     }
 
     /**
-     * Relasi one-to-many ke tabel approvals
+     * Relasi one-to-many ke tabel approvals, dengan ordering DESC
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
