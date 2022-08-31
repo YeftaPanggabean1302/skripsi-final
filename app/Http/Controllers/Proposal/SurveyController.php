@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Applications\SurveyApplication;
 use App\Domain\Proposal\Enums\ConditionType;
@@ -127,11 +128,12 @@ class SurveyController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $survey = $this->surveyApplication->find($id);
 
-        return Inertia::render('Proposals/Fsas/Edit', [
+        return Inertia::render('Proposals/Fsas/Show', [
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'fsa' => new SurveyDetailResource($survey),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
         ]);
     }
 
