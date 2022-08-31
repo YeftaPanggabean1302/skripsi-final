@@ -17,18 +17,19 @@ class Approval extends Model
      * @var string[]
      */
     protected $fillable = [
-        'stage',
+        'state',
         'notes',
+        'created_by',
     ];
 
     /**
-     * Relasi one-to-many ke tabel attachments
+     * Relasi one-to-one ke tabel attachments
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     * @return \Illuminate\Database\Eloquent\Relations\MorphOne
      */
-    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function attachment(): \Illuminate\Database\Eloquent\Relations\MorphOne
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
+        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
     /**
@@ -49,5 +50,15 @@ class Approval extends Model
     public function approvedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Define a polymorphic, inverse one-to-one or many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
+     */
+    public function approvalable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    {
+        return $this->morphTo();
     }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Services\FsaService;
 
 class FsaApplication
@@ -52,9 +54,9 @@ class FsaApplication
      * Get data by ID
      *
      * @param int $id
-     * @return \App\Domain\Proposal\Models\Fsa
+     * @return Fsa
      */
-    public function find(int $id): \App\Domain\Proposal\Models\Fsa
+    public function find(int $id): Fsa
     {
         return $this->fsaService->findById($id);
     }
@@ -76,5 +78,45 @@ class FsaApplication
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param int $proposal_id
+     * @return void
+     */
+    public function createNewApproval(int $proposal_id): void
+    {
+        $fsa = $this->fsaService->findByProposalId($proposal_id);
+        $fsa->approvals()->create([
+            'state' => ApprovalState::PENDING,
+            'created_by' => $fsa->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(int $id): void
+    {
+        $this->fsaService->approved($id);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function rejected(int $id, array $attributes): void
+    {
+        $this->fsaService->rejected($id, $attributes);
     }
 }
