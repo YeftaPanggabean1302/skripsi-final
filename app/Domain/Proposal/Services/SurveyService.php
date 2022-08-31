@@ -91,9 +91,7 @@ class SurveyService extends BaseService
             $survey->update(['status' => ProposalStatus::DONE]);
 
             $survey->proposal->update([
-                'phase' => $survey->proposal->need_a_survey
-                    ? ProposalPhaseType::SURVEY
-                    : ProposalPhaseType::ASSESSMENT,
+                'phase' => ProposalPhaseType::ASSESSMENT,
             ]);
 
             $survey->approvals()->update([
