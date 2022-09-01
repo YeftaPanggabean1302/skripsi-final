@@ -18,8 +18,8 @@ class AttachmentApplication
      */
     public function uploaded(AttachmentRequest $request): array
     {
-        $filename = $request->file('file')->hashName();
-        $path = $request->file('file')->storeAs($request->module, $filename, 'public');
+        $filename = $request->file('upload_file')->hashName();
+        $path = $request->file('upload_file')->storeAs($request->module, $filename, 'public');
 
         return [
             'filename' => $filename,
