@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @method \App\Domain\Proposal\Models\Survey survey()
  * @method \App\Domain\Proposal\Models\Fsa fsa()
+ * @method \Spatie\Activitylog\Models\Activity activities()
  */
 class DetailResource extends JsonResource
 {
@@ -48,6 +49,8 @@ class DetailResource extends JsonResource
             'updated_at' => $this->updated_at->format('d-m-Y'),
             'url_to_fsa' => $this->phase === ProposalPhaseType::FSA ? $this->urlToFsa() : null,
             'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY ? $this->urlToSurvey() : null,
+            // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
+            'activities' => $this->activities()->get(),
         ];
     }
 

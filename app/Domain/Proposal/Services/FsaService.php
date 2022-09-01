@@ -22,7 +22,8 @@ class FsaService extends BaseService
     protected $with = [
         'attachments',
         'proposal',
-        'approvals'
+        'approvals',
+        'activities',
     ];
 
     public function __construct(public readonly Fsa $fsa)

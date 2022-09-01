@@ -63,10 +63,11 @@ class BeneficiaryController extends Controller
      *
      * @return Response
      */
-    public function createDocument(): Response
+    public function createDocument(int $id): Response
     {
         $props = [
             'supportDocument' => SupportDocument::all(),
+            'beneficiary_id' => $id
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);

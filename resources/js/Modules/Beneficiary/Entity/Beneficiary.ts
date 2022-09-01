@@ -1,6 +1,7 @@
 import { CommonType, IPaginateResponse } from "../../Common";
 
 export type TDataBeneficiary = CommonType & {
+    number: string;
     company_name: string;
     address: string;
     pic_name1: string;
@@ -9,11 +10,12 @@ export type TDataBeneficiary = CommonType & {
     position2: string;
     bank_ref_name: string;
     bank_name: string;
-    bank_account_number: string;
+    bank_account_number: number | string;
     bank_branch_office: string;
 };
 
 export type TFormBeneficiary = {
+    number: string;
     company_name: string;
     address: string;
     pic_name1: string;
@@ -22,14 +24,46 @@ export type TFormBeneficiary = {
     position2: string;
     bank_ref_name: string;
     bank_name: string;
-    bank_account_number: string;
+    bank_account_number: number | string;
     bank_branch_office: string;
 };
 
 export type TPropsBeneficieries = {
     data: IPaginateResponse<TDataBeneficiary>;
+    companyName: {
+        company_name: string;
+    }[];
 };
 
 export type TPropsBeneficiary = {
     data: TDataBeneficiary;
+};
+
+export type TBeneficiaryDocument = {
+    attachment: {
+        created_at: Date;
+        created_by: string;
+        id: number;
+        module_id: string;
+        module_type: string;
+        updated_at: Date;
+        updated_by: string;
+        upload_file: string;
+    };
+    id: number;
+    name: string | null;
+    revision: number;
+    support_document: {
+        created_at: Date;
+        created_by: string;
+        deleted_at: Date | null;
+        deleted_by: Date | null;
+        document_types: string;
+        id: number;
+        is_active: boolean;
+        module: string;
+        name: string;
+        updated_at: Date;
+        updated_by: string;
+    };
 };
