@@ -16,14 +16,16 @@ import { useLoading } from "../../../Modules/Common";
 import { setServerError, useServerError } from "../../../Utils/error";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
+    number: yup.string().required("Field No wajib diisi"),
     company_name: yup.string().required("Field name wajib diisi"),
     pic_name1: yup.string().required("Field PIC 1 wajib diisi"),
     pic_name2: yup.string().required("Field PIC 2 wajib diisi"),
     bank_ref_name: yup.string().required("Field Nama Akun wajib diisi"),
     address: yup.string().required("Field Alamat wajib diisi"),
     bank_account_number: yup
-        .string()
-        .required("Field Nomor Rekening wajib diisi"),
+        .number()
+        .required("Field Nomor Rekening wajib diisi")
+        .typeError("Field Nomor Rekening harus berupa angka "),
     bank_name: yup.string().required("Field Bank wajib diisi"),
     bank_branch_office: yup.string().required("Field Cabang wajib diisi"),
     position1: yup.string().required("Field Jabatan 1 wajib diisi"),
@@ -55,6 +57,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
+        beneficiary.bank_account_number =
+            beneficiary.bank_account_number.toString();
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
@@ -70,7 +74,11 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(Route.Beneficiary);
+        Inertia.get(
+            isUpdate
+                ? `${Route.Beneficiary}/${data?.id}`
+                : `${Route.Beneficiary}`,
+        );
     };
 
     return (
@@ -165,6 +173,17 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                         />
                                     </Col>
                                 </Row>
+
+                                <Row justify="start">
+                                    <Col md={{ span: 24 }}>
+                                        <ControlledTextInput
+                                            control={control}
+                                            name="number"
+                                            label="No"
+                                            placeholder="No"
+                                        />
+                                    </Col>
+                                </Row>
                             </Col>
 
                             <Col md={{ span: 12 }}>
@@ -225,6 +244,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                             control={control}
                                             name="bank_account_number"
                                             label="Nomor Rekening"
+                                            type="number"
                                             placeholder="Nomor Rekening"
                                         />
                                     </Col>
