@@ -80,7 +80,7 @@ class ProposalUpdateRequest extends FormRequest
             parent::validated(),
             [
                 'phase' => $phase,
-                'is_draft' => $this->get('is_draft'),
+                'is_draft' => $this->get('is_draft') ?? false,
                 'need_a_survey' => $this->input('type') === ProposalType::TJSL
                     ? $this->input('need_a_survey') ?? false
                     : false,
