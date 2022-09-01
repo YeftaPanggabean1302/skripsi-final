@@ -20,8 +20,6 @@ import {
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
-import { checkPermission } from "@/Utils/utils";
-import { Permission } from "@/Enums/Permission";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -30,30 +28,20 @@ const dummyFilter = [
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
-    user;
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
-    const { data, user } = props;
+    const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
-    React.useEffect(() => {
-        const coba = checkPermission(
-            user.info.role.permissions,
-            Permission.FSADetail,
-        );
-    }, []);
+    const handleButtonProcess = () => {
+        let url = `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`;
 
-    const handleButtonFSA = () => {
         if (data.type === EProposalType.TJSL) {
-            return Inertia.replace(
-                `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`,
-            );
+            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`;
         }
 
-        return Inertia.replace(
-            `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`,
-        );
+        return Inertia.replace(url);
     };
 
     const handleButtonEdit = () => {
@@ -103,7 +91,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         {!data.is_draft && (
                                             <Button
                                                 type="primary"
-                                                onClick={handleButtonFSA}
+                                                onClick={handleButtonProcess}
                                             >
                                                 {data.status}
                                             </Button>

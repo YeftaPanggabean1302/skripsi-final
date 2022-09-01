@@ -63,6 +63,8 @@ export type TDataProposalDetail = {
     title: string;
     type: string;
     updated_at: string | Date;
+    url_to_fsa: string;
+    url_to_survey: string;
 };
 
 export type TPropsProposals = {

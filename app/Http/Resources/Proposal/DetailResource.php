@@ -64,7 +64,7 @@ class DetailResource extends JsonResource
         $fsa = $this->fsa()->first();
 
         return $fsa
-            ? route('proposals.fsa.edit', ['proposal_id' => $this->id, 'id' => $fsa->id])
+            ? route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id])
             : route('proposals.fsa.process', ['proposal_id' => $this->id]);
     }
 
@@ -78,7 +78,7 @@ class DetailResource extends JsonResource
         $survey = $this->survey()->first();
 
         return $survey
-            ? route('proposals.survey.edit', ['proposal_id' => $this->id, 'id' => $survey->id])
+            ? route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id])
             : route('proposals.survey.process', ['proposal_id' => $this->id]);
     }
 }

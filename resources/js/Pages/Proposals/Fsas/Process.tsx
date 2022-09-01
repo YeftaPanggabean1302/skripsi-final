@@ -6,7 +6,6 @@ import {
     Card,
     Col,
     DatePicker,
-    Divider,
     Form,
     Row,
     Space,
@@ -39,7 +38,6 @@ type TPropsFsa = {
 
 const ProcessFsaDetail = (props: TPropsFsa) => {
     const { download_template_fsa, proposal, conditions } = props;
-    console.log("props", props);
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();

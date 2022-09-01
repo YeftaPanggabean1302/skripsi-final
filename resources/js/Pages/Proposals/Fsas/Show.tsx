@@ -31,6 +31,7 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
+import {DownloadOutlined} from "@ant-design/icons";
 
 const schema: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
     upload_file: yup.string(),
@@ -58,7 +59,6 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
         control,
         setError,
         formState: { isValid },
-        getValues,
         setValue,
     } = useForm<TApprovalFSA>({
         mode: "onChange",
@@ -199,64 +199,47 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         padding: "1.5rem 1.5rem 0",
                                     }}
                                 >
-                                    <Col
-                                        span={12}
-                                        style={{
-                                            display: "inline-flex",
-                                        }}
-                                    >
-                                        <Title
-                                            level={5}
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                            }}
-                                        >
-                                            Kesimpulan FSA
-                                        </Title>
-                                        <ControlledSelectInput
-                                            name="approve"
-                                            label=""
-                                            control={control}
-                                            placeholder="Pilih Keputusan FSA"
-                                            options={approval_state_options}
-                                            disabled={isLoading}
-                                            defaultActiveFirstOption={false}
-                                            onChange={(e) =>
-                                                handleOnChangeApprove(e)
-                                            }
-                                        />
-                                    </Col>
-
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        {!isApprove && (
-                                            <ControlledFileInput
-                                                placeholder="Tambah File Penolakan"
+                                    <Col span={24} style={{display: "inline-flex"}}>
+                                        <Col span={12} style={{marginRight: "12px"}}>
+                                            <Typography.Text style={{marginBottom: "5px"}}>Kesimpulan FSA</Typography.Text>
+                                            <ControlledSelectInput
+                                                name="approve"
                                                 label=""
                                                 control={control}
-                                                name="upload_file"
-                                                labelCol={{ xs: 24 }}
-                                                module="fsas"
+                                                placeholder="Pilih Keputusan FSA"
+                                                options={approval_state_options}
+                                                disabled={isLoading}
+                                                defaultActiveFirstOption={false}
+                                                onChange={(e) =>
+                                                    handleOnChangeApprove(e)
+                                                }
                                             />
-                                        )}
+                                        </Col>
+
+                                        <Col span={12}>
+                                            {!isApprove && (
+                                                <>
+                                                    <Typography.Text style={{marginBottom: "5px"}}>Tambah File Penolakan</Typography.Text>
+                                                    <ControlledFileInput
+                                                        placeholder="Upload"
+                                                        label=""
+                                                        control={control}
+                                                        name="upload_file"
+                                                        labelCol={{ xs: 24 }}
+                                                        module="fsas"
+                                                    />
+                                                </>
+                                            )}
+                                        </Col>
                                     </Col>
                                 </Row>
 
                                 <Row style={{ marginTop: "3rem" }}>
-                                    <Col
-                                        span={24}
-                                        style={{ marginBottom: "1rem" }}
-                                    >
-                                        <b>File FSA</b>
-                                    </Col>
                                     <Col span={24}>
                                         {fsa.data.attachments.map((dt, i) => (
-                                            <a
-                                                href="upload_file_url"
-                                                target="_blank"
-                                                key={i}
-                                            >
-                                                {dt.upload_file}
-                                            </a>
+                                            <Button type="primary" shape="round" icon={<DownloadOutlined />} key={i} target="_blank" href={dt.upload_file_url}>
+                                                Unduh File FSA
+                                            </Button>
                                         ))}
                                     </Col>
                                 </Row>

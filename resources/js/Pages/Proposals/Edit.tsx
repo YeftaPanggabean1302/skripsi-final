@@ -15,7 +15,6 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -46,15 +45,11 @@ const Edit = (props: TPropsCreatePage) => {
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
-    const [isDraft, setIsDraft] = React.useState(false);
-    const [idData, setIdData] = React.useState(data.id);
 
     const {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
-        getValues,
     } = useForm<TDataEditProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -74,11 +69,20 @@ const Edit = (props: TPropsCreatePage) => {
         },
     });
 
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = handleSubmit((fData) => {
         setIsLoading(true);
-        Inertia.put(
-            `${EndpointRoute.UpdateProposal}/${idData}?is_draft=${isDraft}`,
-            data,
+        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, fData,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    });
+
+    const onSubmitDraft = handleSubmit((fData) => {
+        setIsLoading(true);
+        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, {...fData, is_draft: true},
             {
                 onFinish: () => {
                     setIsLoading(false);
@@ -93,14 +97,6 @@ const Edit = (props: TPropsCreatePage) => {
             { value: data.location_id, label: data.location_name },
         ]);
     }, []);
-
-    useDidUpdateEffect(() => {
-        onSubmit();
-    }, [isDraft]);
-
-    const handleIsDraftButton = () => {
-        setIsDraft(true);
-    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -297,15 +293,16 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="dashed"
                                     htmlType="button"
-                                    loading={isDraft && isLoading}
-                                    onClick={handleIsDraftButton}
+                                    loading={isLoading}
+                                    onClick={onSubmitDraft}
                                 >
                                     Draft
                                 </Button>
                                 <Button
                                     type="primary"
-                                    htmlType="submit"
-                                    loading={!isDraft && isLoading}
+                                    htmlType="button"
+                                    loading={isLoading}
+                                    onClick={onSubmit}
                                 >
                                     Kirim
                                 </Button>

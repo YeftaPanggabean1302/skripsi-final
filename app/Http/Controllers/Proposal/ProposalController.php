@@ -110,7 +110,7 @@ class ProposalController extends Controller
     {
         $this->proposalCrudApplication->update($id, $request->validated());
 
-        return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$id}", 'Data proposal berhasil di perbaharui');
     }
 
     /**
