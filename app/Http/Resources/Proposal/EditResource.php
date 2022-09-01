@@ -27,7 +27,7 @@ class EditResource extends JsonResource
             'title' => $this->title,
             'stakeholder_name' => null,
             'stakeholder_id' => null,
-            'beneficiary_id' => null,
+            'beneficiary_id' => $this->beneficiary->id,
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_id' => $this->sector_id,
