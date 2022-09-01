@@ -126,7 +126,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
-                                        {proposal.beneficary_company_name}
+                                        {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
                                 <Col span={8}>

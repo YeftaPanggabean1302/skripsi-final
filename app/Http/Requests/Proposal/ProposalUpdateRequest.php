@@ -30,12 +30,12 @@ class ProposalUpdateRequest extends FormRequest
 
             // TODO: jika sudah ada tabel nya maka di pasang required
             'stakeholder_id' => ['nullable'],
-            'beneficary_id' => ['nullable'],
+            'beneficiary_id' => ['required'],
 
             'title' => ['required'],
             'type' => ['required'],
             'description' => ['required'],
-            'number_of_beneficary' => ['required', 'numeric'],
+            'number_of_beneficiary' => ['required', 'numeric'],
             'location_id' => ['required'],
             'proposed_budget' => ['required', 'numeric'],
             'need_a_survey' => ['required'],
@@ -55,12 +55,12 @@ class ProposalUpdateRequest extends FormRequest
 
             // TODO: jika sudah ada tabel nya maka di pasang required
             'stakeholder_id' => 'Stakeholder',
-            'beneficary_id' => 'Penerima bantuan',
+            'beneficiary_id' => 'Penerima bantuan',
 
             'title' => 'Judul proposal',
             'type' => 'Tipe proposal',
             'description' => 'Rincian kegiatan',
-            'number_of_beneficary' => 'Jumlah penerima bantuan',
+            'number_of_beneficiary' => 'Jumlah penerima bantuan',
             'location_id' => 'Wilayah',
             'proposed_budget' => 'Anggaran usulan',
             'need_a_survey' => 'Memerlukan survey',

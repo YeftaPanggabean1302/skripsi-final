@@ -254,7 +254,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Dummy Data
+                                                    {data.beneficiary_company_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -269,7 +269,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.number_of_beneficary}
+                                                    {data.number_of_beneficiary}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>

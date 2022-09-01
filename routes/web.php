@@ -172,5 +172,6 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/components', 'namespace' => 'App\Http\Controllers\Component'], function () {
         Route::post('/select-options/sectors', 'SelectOptionController@sectors');
         Route::post('/select-options/locations', 'SelectOptionController@locations');
+        Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
     });
 });

@@ -18,15 +18,15 @@ import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/Controll
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
-    sector_id: yup.number().required("Field nomor proposal wajib diisi"),
-    location_id: yup.number().required("Field nomor proposal wajib diisi"),
+    sector_id: yup.number().required("Field sektor wajib diisi"),
+    location_id: yup.number().required("Field lokasi wajib diisi"),
     stakeholder_id: yup.number().nullable(),
-    beneficiary_id: yup.number().nullable(),
+    beneficiary_id: yup.number().required("Field penerima bantuan wajib diisi"),
     stakeholderDepartment: yup.string().nullable(),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
-    number_of_beneficary: yup
+    number_of_beneficiary: yup
         .number()
         .required("Field penerima manfaat wajib diisi"),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
@@ -45,6 +45,7 @@ const Edit = (props: TPropsCreatePage) => {
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
+    const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
     const {
         handleSubmit,
@@ -63,7 +64,7 @@ const Edit = (props: TPropsCreatePage) => {
             title: data.title,
             type: data.type,
             description: data.description,
-            number_of_beneficary: data.number_of_beneficary,
+            number_of_beneficiary: data.number_of_beneficiary,
             proposed_budget: data.proposed_budget,
             need_a_survey: data.need_a_survey,
         },
@@ -96,6 +97,7 @@ const Edit = (props: TPropsCreatePage) => {
         setLocationOptions([
             { value: data.location_id, label: data.location_name },
         ]);
+        setBeneficiaryOptions([{ value: data.beneficiary_id, label: data.beneficiary_company_name }]);
     }, []);
 
     // Handle Server Validation Errors
@@ -124,6 +126,16 @@ const Edit = (props: TPropsCreatePage) => {
                 columns: "province,village,district,city,postal_code",
             }).then((res) => {
                 setLocationOptions(res.data.data);
+            });
+        }
+    };
+
+    const handleBeneficiaryOptions = (keyword: string) => {
+        if (keyword.length > 2) {
+            Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
+                keyword: keyword,
+            }).then((res) => {
+                setBeneficiaryOptions(res.data.data);
             });
         }
     };
@@ -207,8 +219,9 @@ const Edit = (props: TPropsCreatePage) => {
                             label="Penerima Bantuan"
                             control={control}
                             placeholder="Pilih Penerima Bantuan"
-                            options={[]}
+                            options={beneficiaryOptions}
                             disabled={isLoading}
+                            onSearch={handleBeneficiaryOptions}
                             showSearch
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
@@ -247,7 +260,7 @@ const Edit = (props: TPropsCreatePage) => {
 
                         <ControlledTextInput
                             control={control}
-                            name="number_of_beneficary"
+                            name="number_of_beneficiary"
                             label="Jumlah Penerima Manfaat"
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Penerima Manfaat"

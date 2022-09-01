@@ -19,7 +19,7 @@ class IndexResource extends JsonResource
             'title' => $this->title,
             'stakeholder_name' => null,
             'stakeholder_proposer' => null,
-            'beneficary_company_name' => null,
+            'beneficiary_company_name' => $this->beneficiary->company_name,
             'location_province' => $this->location->province,
             'status' => 'Proses ' . $this->phase,
         ];
