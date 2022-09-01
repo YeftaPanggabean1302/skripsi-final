@@ -13,7 +13,11 @@ class SurveyService extends BaseService
      *
      * @var array
      */
-    protected $with = ['attachments', 'proposal'];
+    protected $with = [
+        'attachments',
+        'proposal',
+        'activities',
+    ];
 
     public function __construct(private readonly Survey $survey)
     {
