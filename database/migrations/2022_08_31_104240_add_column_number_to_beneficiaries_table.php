@@ -14,7 +14,7 @@ class AddColumnNumberToBeneficiariesTable extends Migration
     public function up()
     {
         Schema::table('beneficiaries', function (Blueprint $table) {
-            $table->string('number')->after('id')->nullable()->unique();
+            $table->string('beneficiary_number')->after('id')->nullable()->unique();
         });
     }
 
