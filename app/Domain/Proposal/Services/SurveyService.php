@@ -23,6 +23,7 @@ class SurveyService extends BaseService
         'attachments',
         'proposal',
         'approvals',
+        'activities',
     ];
 
     public function __construct(private readonly Survey $survey)

@@ -31,7 +31,7 @@ class BeneficiaryDocument extends Model
      */
     public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasMany(SupportDocument::class);
+        return $this->hasMany(SupportDocument::class, 'id', 'support_document_id');
     }
 
     /**

@@ -75,6 +75,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   Route.Dashboard,
                   <img src="/images/dashboard-icon.svg" alt="" />,
               ),
+              permissionKeys.includes(Permission.ShowBeneficiary.toString()) &&
+                  getItem(
+                      "Penerima Bantuan",
+                      Route.Beneficiary,
+                      <img src="/images/user-icon.svg" alt="" />,
+                  ),
               getItem(
                   "Data Pengguna",
                   "#IAM",
@@ -101,9 +107,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.ShowSupportDocument.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),
-                      permissionKeys.includes(
-                          Permission.ShowBeneficiary.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
               permissionKeys.includes(Permission.ShowProposal.toString()) &&

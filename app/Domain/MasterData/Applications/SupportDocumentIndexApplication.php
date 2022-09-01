@@ -25,6 +25,8 @@ class SupportDocumentIndexApplication
      */
     public function fetch(Request $request): Paginator
     {
+
+        $module = $request->module;
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
         $module = $request->module;

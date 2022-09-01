@@ -17,46 +17,42 @@ import Container from "../../../../Components/Container/Container";
 import { EndpointRoute, Route } from "../../../../Enums/Route";
 import { useLoading } from "../../../../Modules/Common";
 import { setServerError, useServerError } from "../../../../Utils/error";
+import { TDataSupportDocument } from "@/Modules/SupportDocument";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
-    name: yup.string().required("Field nama dokumen pendukung wajib diisi"),
+    name: yup.number().required("Field nama dokumen pendukung wajib diisi"),
     module: yup.string().required("Field modul wajib diisi"),
-    attachment: yup.string().required("Field lampiran wajib diisi"),
+    attachment: yup.mixed().required("Field lampiran wajib diisi"),
 });
 
 type TPropsBeneficiaryDocument = {
     data: TDataBeneficiary;
-    isUpdate: boolean;
-    // TODO change type
-    beneficieryDocuments: any;
+    beneficiary_id: number;
+    supportDocument: TDataSupportDocument[];
 };
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
-    const { data, isUpdate = false, beneficieryDocuments } = props;
+    const { data, supportDocument, beneficiary_id } = props;
+
     const { isLoading, setIsLoading } = useLoading();
+    const [choosenDocument, setChoosenDocument] =
+        React.useState<TDataSupportDocument | null>(null);
 
     const {
         handleSubmit,
         control,
+        watch,
+        setValue,
+        getValues,
         formState: { isValid },
         setError,
     } = useForm<TFormBeneficiaryDocument>({
         mode: "onChange",
         resolver: yupResolver(schema),
-        defaultValues: isUpdate
-            ? {
-                  //  TODO add default values
-              }
-            : {},
     });
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
-        if (isUpdate) {
-            return Inertia.put(
-                `${EndpointRoute.UpdateBeneficiaryDocument}/${data.id}`,
-                beneficieryDocument,
-            );
-        }
         return Inertia.post(
             EndpointRoute.CreateBeneficiaryDocument,
             beneficieryDocument,
@@ -69,20 +65,50 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        // TODO change route
-        Inertia.get(Route.Beneficiary);
+        Inertia.get(`${Route.Beneficiary}/${beneficiary_id}`);
     };
 
     const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
         return (
-            beneficieryDocuments?.map((beneficieryDocuments) => {
+            supportDocument?.map((beneficieryDocuments) => {
                 return {
-                    value: beneficieryDocuments,
-                    label: beneficieryDocuments,
+                    value: beneficieryDocuments.id,
+                    label: beneficieryDocuments.name,
                 };
             }) || []
         );
     }, []);
+
+    const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
+        return (
+            supportDocument?.map((beneficieryDocuments) => {
+                return {
+                    value: beneficieryDocuments.module,
+                    label: beneficieryDocuments.module,
+                };
+            }) || []
+        );
+    }, []);
+
+    React.useEffect(() => {
+        if (watch("name")) {
+            const choosenDocs = supportDocument.find(
+                (supportDoc) => supportDoc.id === watch("name"),
+            );
+
+            setChoosenDocument(choosenDocs);
+        }
+    }, [watch("name")]);
+
+    React.useEffect(() => {
+        if (choosenDocument) {
+            setValue("module", choosenDocument?.module);
+        }
+    }, [choosenDocument]);
+
+    React.useEffect(() => {
+        // TODO set error
+    }, [watch("attachment")]);
 
     return (
         <Main
@@ -93,21 +119,12 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                     href: `${Route.Beneficiary}`,
                 },
                 {
-                    label: isUpdate
-                        ? "Edit Penerima Bantuan"
-                        : "Tambah Penerima Bantuan",
-                    href: isUpdate
-                        ? // TODO change route
-                          `${Route.UpdateBeneficiary}/${data.id}`
-                        : `${Route.CreateBeneficiary}`,
+                    label: "Tambah Penerima Bantuan",
+                    href: Route.CreateBeneficiary,
                 },
                 {
-                    label: isUpdate
-                        ? "Edit Dokumen Pendukung"
-                        : "Tambah Dokumen Pendukung",
-                    href: isUpdate
-                        ? `${Route.UpdateBeneficiaryDocument}/${data.id}`
-                        : `${Route.CreateBeneficiaryDocument}`,
+                    label: "Tambah Dokumen Pendukung",
+                    href: `${Route.Beneficiary}/${data?.id}/add_document`,
                 },
             ]}
         >
@@ -139,16 +156,58 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                         />
                                     </Col>
                                 </Row>
+
                                 <Row justify="start">
                                     <Col md={{ span: 24 }}>
                                         <ControlledSelectInput
                                             showSearch
                                             name="module"
                                             label="Modul"
+                                            disabled={true}
                                             placeholder="Pilih Modul"
                                             control={control}
-                                            options={beneficieryDocumentsOption}
+                                            options={beneficiaryModuleOptions}
                                         />
+                                    </Col>
+                                </Row>
+
+                                <Row
+                                    justify="start"
+                                    style={{ marginBottom: "20px" }}
+                                >
+                                    <Col md={{ span: 24 }}>
+                                        <Row align="middle">
+                                            <Col md={{ span: 10 }}>
+                                                <Space direction="vertical">
+                                                    <label
+                                                        htmlFor="attachment"
+                                                        style={{
+                                                            color: "#8777D9",
+                                                        }}
+                                                    >
+                                                        Lampiran
+                                                    </label>
+
+                                                    <Typography.Text type="secondary">
+                                                        Pastikan tipe dokumen
+                                                        sesuai ini (
+                                                        {choosenDocument?.document_types ||
+                                                            "PDF, Word, Excel, PNG, JPG, ZIP"}
+                                                        )
+                                                    </Typography.Text>
+                                                </Space>
+                                            </Col>
+                                            <Col md={{ span: 14 }}>
+                                                <ControlledFileInput
+                                                    placeholder="Tambah File"
+                                                    label=""
+                                                    control={control}
+                                                    name="attachment"
+                                                    labelCol={{ xs: 24 }}
+                                                    module="attachment"
+                                                />
+                                            </Col>
+                                        </Row>
                                     </Col>
                                 </Row>
 
