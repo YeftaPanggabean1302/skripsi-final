@@ -28,7 +28,8 @@ class TestSeeder extends Seeder
             TestBeneficiarySeeder::class,
             TestBeneficiaryDocumentSeeder::class,
             TestProposalSeeder::class,
-            TestDistributionMemoSeeder::class,
+            // TODO: dimatikan karna seeder ini error krn kolom value tidak sesuai tipe
+            // TestDistributionMemoSeeder::class,
         ]);
     }
 }

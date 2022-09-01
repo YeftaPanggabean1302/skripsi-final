@@ -68,9 +68,11 @@ return [
         // FSA
         PermissionConstant::BACKOFFICE_FSA_PROCESS,
         PermissionConstant::BACKOFFICE_FSA_UPDATE,
+        PermissionConstant::BACKOFFICE_FSA_DETAIL,
         // SURVEY
         PermissionConstant::BACKOFFICE_SURVEY_PROCESS,
         PermissionConstant::BACKOFFICE_SURVEY_UPDATE,
+        PermissionConstant::BACKOFFICE_SURVEY_DETAIL,
     ],
     'DataDistributionMemos' => [
         PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO,
@@ -78,5 +80,8 @@ return [
         PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO,
+    ],
+    'DataApprovals' => [
+        PermissionConstant::BACKOFFICE_APPROVAL,
     ],
 ];

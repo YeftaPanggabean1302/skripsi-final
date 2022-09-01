@@ -70,8 +70,10 @@ class PermissionConstant
     /** Data Proposals FSA & SURVEY */
     const BACKOFFICE_FSA_PROCESS = 'backoffice-fsa-process';
     const BACKOFFICE_FSA_UPDATE = 'backoffice-fsa-update';
+    const BACKOFFICE_FSA_DETAIL = 'backoffice-fsa-detail';
     const BACKOFFICE_SURVEY_PROCESS = 'backoffice-survey-process';
     const BACKOFFICE_SURVEY_UPDATE = 'backoffice-survey-update';
+    const BACKOFFICE_SURVEY_DETAIL = 'backoffice-survey-detail';
 
     /** Data Distribution Memos */
     const BACKOFFICE_SHOW_DISTRIBUTION_MEMO = 'backoffice-show-distribution-memo';
@@ -79,4 +81,7 @@ class PermissionConstant
     const BACKOFFICE_CREATE_DISTRIBUTION_MEMO = 'backoffice-create-distribution-memo';
     const BACKOFFICE_UPDATE_DISTRIBUTION_MEMO = 'backoffice-update-distribution-memo';
     const BACKOFFICE_DELETE_DISTRIBUTION_MEMO = 'backoffice-delete-distribution-memo';
+
+    /** Approvals */
+    const BACKOFFICE_APPROVAL = 'backoffice-approval';
 }

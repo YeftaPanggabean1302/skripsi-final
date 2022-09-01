@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
 use App\Http\Requests\Proposal\FSA\FsaProcessRequest;
 use App\Http\Requests\Proposal\FSA\FsaUpdateRequest;
-use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
+use App\Http\Resources\Proposal\FSA\DetailResource as FsaDetailResource;
 use App\Http\Resources\Proposal\FSA\EditResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +41,7 @@ class FsaController extends Controller
 
         return Inertia::render('Proposals/Fsas/Process', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
-            'proposal' => new DetailResource($proposal),
+            'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
         ]);
     }
@@ -48,16 +51,18 @@ class FsaController extends Controller
      *
      * @param FsaProcessRequest $request
      * @param int $proposal_id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processSubmited(FsaProcessRequest $request, int $proposal_id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function processSubmited(FsaProcessRequest $request, int $proposal_id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
+            // ...
+            $this->fsaApplication->createNewApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
@@ -75,9 +80,13 @@ class FsaController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $fsa = $this->fsaApplication->find($id);
 
+        if ($fsa->status !== ProposalStatus::DRAFT) {
+            abort(403);
+        }
+
         return Inertia::render('Proposals/Fsas/Edit', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
-            'proposal' => new DetailResource($proposal),
+            'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
             'fsa' => new EditResource($fsa),
         ]);
@@ -92,7 +101,7 @@ class FsaController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(FsaUpdateRequest $request, int $proposal_id, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(FsaUpdateRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->find($id);
@@ -100,8 +109,56 @@ class FsaController extends Controller
 
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
+            // ...
+            $this->fsaApplication->createNewApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
+    }
+
+    /**
+     * Menampilkan halaman detail
+     *
+     * @param int $proposal_id
+     * @param int $id
+     * @return Response
+     */
+    public function show(int $proposal_id, int $id): Response
+    {
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $fsa = $this->fsaApplication->find($id);
+
+        return Inertia::render('Proposals/Fsas/Show', [
+            'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
+            'proposal' => new ProposalDetailResource($proposal),
+            'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'fsa' => new FsaDetailResource($fsa),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+        ]);
+    }
+
+    /**
+     * Aksi approval
+     *
+     * @param FsaApprovalRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(FsaApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    {
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->fsaApplication->find($id);
+
+        if ($request->input('is_approve')) {
+            $this->fsaApplication->approved($id);
+        } else {
+            $this->fsaApplication->rejected($id, $request->only('upload_file'));
+        }
+
+        $label = $request->input('is_approve') ? 'disetujui' : 'ditolak';
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$label}");
     }
 }
