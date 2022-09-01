@@ -19,7 +19,7 @@ class Beneficiary extends Model
      * @var string[]
      */
     protected $fillable = [
-        'number',
+        'beneficiary_number',
         'company_name',
         'address',
         'pic_name1',
