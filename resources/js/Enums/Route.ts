@@ -93,7 +93,14 @@ export const EndpointRoute = {
     DeleteProposal: "/proposals/delete",
 
     ProsesFsaProposal: "/fsa-process",
+    DetailFsaProposal: "/fsa-detail",
+    UpdateFsaProposal: "/fsa-update",
+    ApprovalFsaPropsal: "/fsa-approval",
+
     ProsesSurveyProposal: "/survey-process",
+    DetailSurveyProposal: "/survey-detail",
+    UpdateSurveyProposal: "/survey-update",
+    ApprovalSurveyPropsal: "/survey-approval",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",

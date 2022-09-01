@@ -107,7 +107,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                         <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kembali
                                 </Button>
                                 <Button
                                     type="primary"

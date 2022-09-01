@@ -19,6 +19,7 @@ import {
     TApprovalFSA,
     TDataProposalDetail,
     TFormFsa,
+    TDataFSA,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -29,31 +30,36 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
+import { TDataUser } from "@/Modules/User";
 
 const schema: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
-    condition: yup.string().required("Field tahapan wajib diisi"),
-    upload_file: yup.string().required("Field file FSA wajib diisi"),
-    is_approve: yup.string().nullable(),
+    upload_file: yup.string(),
+    approve: yup.string().required("Field Keputusan wajib diisi"),
 });
 
 type TPropsFsa = {
     download_template_fsa: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
+    fsa: TDataFSA;
+    approval_state_options: SelectOption[];
+    user: TDataUser;
 };
 
-const ProcessFsaDetail = (props: TPropsFsa) => {
-    const { download_template_fsa, proposal, conditions } = props;
-    console.log("props", props);
+const AprrovalFsaDetail = (props: TPropsFsa) => {
+    const { proposal, fsa, approval_state_options, user } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isApprove, setIsApprove] = React.useState(true);
 
     const {
         handleSubmit,
         control,
         setError,
         formState: { isValid },
+        getValues,
+        setValue,
     } = useForm<TApprovalFSA>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -62,7 +68,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProsesFsaProposal}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ApprovalFsaPropsal}/${fsa.data.id}`,
             data,
             {
                 onFinish: () => {
@@ -79,6 +85,16 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
 
     const handleCancel = () => {
         Inertia.replace(`${Route.Proposals}/${proposal.id}`);
+    };
+
+    const handleOnChangeApprove = (value: string) => {
+        setValue("approve", value);
+        if (value === "Ditolak") {
+            setIsApprove(false);
+        } else {
+            setIsApprove(true);
+            setValue("upload_file", "Di");
+        }
     };
 
     return (
@@ -113,13 +129,14 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                         <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kembali
                                 </Button>
                                 <Button
                                     type="primary"
-                                    htmlType="submit"
+                                    htmlType="button"
                                     disabled={!isValid}
                                     loading={isLoading}
+                                    onClick={onSubmit}
                                 >
                                     Kirim
                                 </Button>
@@ -131,7 +148,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                         <Col span={16} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
-                                    <Title level={4}>Title Dummy</Title>
+                                    <Title level={4}>{proposal.title}</Title>
                                 </Col>
                                 <Col span={8}>
                                     <Typography.Text type="secondary">
@@ -173,17 +190,17 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     >
                                         <b>Tahapan</b>
                                     </Col>
-                                    <Col span={24}>Dummy Data</Col>
+                                    <Col span={24}>{fsa.data.condition}</Col>
                                 </Row>
                                 <Row
                                     style={{
-                                        marginTop: "3.75rem",
+                                        marginTop: "1.5rem",
                                         backgroundColor: "#F5F6FF",
                                         padding: "1.5rem 1.5rem 0",
                                     }}
                                 >
                                     <Col
-                                        span={24}
+                                        span={12}
                                         style={{
                                             display: "inline-flex",
                                         }}
@@ -197,35 +214,51 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             Kesimpulan FSA
                                         </Title>
                                         <ControlledSelectInput
-                                            name="is_approve"
+                                            name="approve"
                                             label=""
                                             control={control}
                                             placeholder="Pilih Keputusan FSA"
-                                            options={[]}
+                                            options={approval_state_options}
                                             disabled={isLoading}
                                             defaultActiveFirstOption={false}
+                                            onChange={(e) =>
+                                                handleOnChangeApprove(e)
+                                            }
                                         />
                                     </Col>
-                                    {/* <Col span={12} style={{ textAlign: "end" }}>
-                                        <Button
-                                            type="primary"
-                                            target="_blank"
-                                            className="btn-success"
-                                            href={download_template_fsa}
-                                        >
-                                            Download Template FSA
-                                        </Button>
-                                    </Col> */}
+
+                                    <Col span={12} style={{ textAlign: "end" }}>
+                                        {!isApprove && (
+                                            <ControlledFileInput
+                                                placeholder="Tambah File Penolakan"
+                                                label=""
+                                                control={control}
+                                                name="upload_file"
+                                                labelCol={{ xs: 24 }}
+                                                module="fsas"
+                                            />
+                                        )}
+                                    </Col>
                                 </Row>
 
-                                <Row style={{ marginTop: "2rem" }}>
+                                <Row style={{ marginTop: "3rem" }}>
                                     <Col
                                         span={24}
                                         style={{ marginBottom: "1rem" }}
                                     >
                                         <b>File FSA</b>
                                     </Col>
-                                    <Col span={24}>Dummy Data</Col>
+                                    <Col span={24}>
+                                        {fsa.data.attachments.map((dt, i) => (
+                                            <a
+                                                href="upload_file_url"
+                                                target="_blank"
+                                                key={i}
+                                            >
+                                                {dt.upload_file}
+                                            </a>
+                                        ))}
+                                    </Col>
                                 </Row>
                             </Form>
                         </Col>
@@ -261,4 +294,4 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
     );
 };
 
-export default ProcessFsaDetail;
+export default AprrovalFsaDetail;

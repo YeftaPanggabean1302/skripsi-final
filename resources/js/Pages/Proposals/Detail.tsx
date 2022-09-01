@@ -20,6 +20,8 @@ import {
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -28,11 +30,19 @@ const dummyFilter = [
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
+    user;
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
-    const { data } = props;
+    const { data, user } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
+
+    React.useEffect(() => {
+        const coba = checkPermission(
+            user.info.role.permissions,
+            Permission.FSADetail,
+        );
+    }, []);
 
     const handleButtonFSA = () => {
         if (data.type === EProposalType.TJSL) {
@@ -90,12 +100,14 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button
-                                            type="primary"
-                                            onClick={handleButtonFSA}
-                                        >
-                                            {data.status}
-                                        </Button>
+                                        {!data.is_draft && (
+                                            <Button
+                                                type="primary"
+                                                onClick={handleButtonFSA}
+                                            >
+                                                {data.status}
+                                            </Button>
+                                        )}
                                         {data.is_draft && (
                                             <Button onClick={handleButtonEdit}>
                                                 Edit

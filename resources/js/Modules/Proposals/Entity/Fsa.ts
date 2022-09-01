@@ -1,10 +1,28 @@
+import { number } from "yup";
+
 export type TFormFsa = {
     condition: string;
     upload_file: string;
 };
 
 export type TApprovalFSA = {
-    condition: string;
     upload_file: string;
-    is_approve: string;
+    approve: string;
+};
+
+export type TDataFSA = {
+    data: {
+        attachments: [
+            {
+                created_at: string;
+                updated_at: string;
+                upload_file: string;
+                upload_file_url: string;
+                version: number;
+            },
+        ];
+        condition: string | null;
+        id: number;
+        status: string | null;
+    };
 };
