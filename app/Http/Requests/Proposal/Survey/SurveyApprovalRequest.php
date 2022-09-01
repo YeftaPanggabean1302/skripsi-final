@@ -24,7 +24,7 @@ class SurveyApprovalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'is_approve' => ['required', 'boolean'],
+            'approve' => ['required', 'string'],
             'upload_file' => ['required_if:is_approve,0', 'mimes:pdf,doc,docx'],
         ];
     }

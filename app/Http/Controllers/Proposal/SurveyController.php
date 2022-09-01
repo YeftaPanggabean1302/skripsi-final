@@ -151,14 +151,12 @@ class SurveyController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->find($id);
 
-        if ($request->input('is_approve')) {
+        if ($request->input('approve')) {
             $this->surveyApplication->approved($id);
         } else {
             $this->surveyApplication->rejected($id, $request->only('upload_file'));
         }
 
-        $label = $request->input('is_approve') ? 'disetujui' : 'ditolak';
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");
     }
 }

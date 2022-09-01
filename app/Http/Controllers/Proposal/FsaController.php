@@ -151,14 +151,12 @@ class FsaController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->find($id);
 
-        if ($request->input('is_approve')) {
+        if ($request->input('approve')) {
             $this->fsaApplication->approved($id);
         } else {
             $this->fsaApplication->rejected($id, $request->only('upload_file'));
         }
 
-        $label = $request->input('is_approve') ? 'disetujui' : 'ditolak';
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$request->input('approve')}");
     }
 }
