@@ -35,9 +35,8 @@ export const Route = {
     CreateBeneficiary: "/beneficiaries/create",
     UpdateBeneficiary: "/beneficiaries/update",
 
-    CreateBeneficiaryDocument: "/beneficiaries/documents/create",
-    UpdateBeneficiaryDocument: "/beneficiaries/documents/update",
-    DeleteBeneficiaryDocument: "/beneficiaries/documents/delete",
+    UpdateBeneficiaryDocument: "/beneficiary_documents/update",
+    DeleteBeneficiaryDocument: "/beneficiary_documents/delete",
 
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
@@ -86,9 +85,8 @@ export const EndpointRoute = {
     UpdateBeneficiary: "/beneficiaries/update",
     DeleteBeneficiary: "/beneficiaries/delete",
 
-    CreateBeneficiaryDocument: "/beneficiaries/documents/create",
-    UpdateBeneficiaryDocument: "/beneficiaries/documents/update",
-    DeleteBeneficiaryDocument: "/beneficiaries/documents/delete",
+    CreateBeneficiaryDocument: "/beneficiary_documents/create",
+    UpdateBeneficiaryDocument: "/beneficiary_documents/update",
 
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",

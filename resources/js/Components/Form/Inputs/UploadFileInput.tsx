@@ -14,11 +14,20 @@ type UploadFileInputProps = UploadProps & {
 
 const UploadFileInput = forwardRef(
     (
-        { error, label, labelCol, placeholder, onChange, module, ...rest }: UploadFileInputProps,
+        {
+            error,
+            label,
+            labelCol,
+            placeholder,
+            onChange,
+            module,
+            name = "file",
+            ...rest
+        }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
         const uploadProps: UploadProps = {
-            name: "file",
+            name: name,
             action: EndpointRoute.UploadFile,
             data: { module: module },
             headers: {
@@ -38,12 +47,13 @@ const UploadFileInput = forwardRef(
             maxCount: 1,
             onRemove: (file) => {
                 if (file.status !== "uploading") {
-                    Axios.delete(`${EndpointRoute.DeleteFile}/${module}/${file.response.name}`)
-                        .then((res) => {
-                            onChange(res.data);
-                        });
+                    Axios.delete(
+                        `${EndpointRoute.DeleteFile}/${module}/${file.response.name}`,
+                    ).then((res) => {
+                        onChange(res.data);
+                    });
                 }
-            }
+            },
         };
 
         return (
