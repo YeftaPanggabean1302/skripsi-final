@@ -10,7 +10,7 @@ export type TDataBeneficiary = CommonType & {
     position2: string;
     bank_ref_name: string;
     bank_name: string;
-    bank_account_number: number;
+    bank_account_number: number | string;
     bank_branch_office: string;
 };
 
@@ -24,7 +24,7 @@ export type TFormBeneficiary = {
     position2: string;
     bank_ref_name: string;
     bank_name: string;
-    bank_account_number: number;
+    bank_account_number: number | string;
     bank_branch_office: string;
 };
 

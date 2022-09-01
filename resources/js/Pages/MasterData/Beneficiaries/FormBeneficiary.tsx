@@ -57,6 +57,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
+        beneficiary.bank_account_number =
+            beneficiary.bank_account_number.toString();
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
@@ -72,7 +74,11 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(`${Route.Beneficiary}/${data?.id}`);
+        Inertia.get(
+            isUpdate
+                ? `${Route.Beneficiary}/${data?.id}`
+                : `${Route.Beneficiary}`,
+        );
     };
 
     return (
@@ -141,16 +147,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                     <Col md={{ span: 24 }}>
                                         <ControlledTextInput
                                             control={control}
-                                            name="number"
-                                            label="No"
-                                            placeholder="No"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
                                             name="company_name"
                                             label="Nama Penerima Bantuan"
                                             placeholder="Nama Penerima Bantuan"
@@ -174,6 +170,17 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                             name="pic_name2"
                                             label="PIC 2"
                                             placeholder="PIC 2"
+                                        />
+                                    </Col>
+                                </Row>
+
+                                <Row justify="start">
+                                    <Col md={{ span: 24 }}>
+                                        <ControlledTextInput
+                                            control={control}
+                                            name="number"
+                                            label="No"
+                                            placeholder="No"
                                         />
                                     </Col>
                                 </Row>
