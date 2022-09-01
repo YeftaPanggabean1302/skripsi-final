@@ -1,32 +1,34 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
-import {EndpointRoute, Route} from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import {
     Button,
     Card,
     Col,
-    DatePicker, Divider,
+    DatePicker,
+    Divider,
     Form,
-    Row, Space,
+    Row,
+    Space,
     Tag,
     Typography,
 } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import {TDataProposalDetail, TFormFsa} from "@/Modules/Proposals";
+import { TDataProposalDetail, TFormFsa } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import {SelectOption} from "@/Components/Form/Inputs/SelectInput";
-import {useLoading} from "@/Modules/Common";
-import {Inertia} from "@inertiajs/inertia";
-import {setServerError, useServerError} from "@/Utils/error";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { useLoading } from "@/Modules/Common";
+import { Inertia } from "@inertiajs/inertia";
+import { setServerError, useServerError } from "@/Utils/error";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
-   condition: yup.string().required("Field tahapan wajib diisi"),
-   upload_file: yup.string().required("Field file FSA wajib diisi"),
+    condition: yup.string().required("Field tahapan wajib diisi"),
+    upload_file: yup.string().required("Field file FSA wajib diisi"),
 });
 
 type TPropsFsa = {
@@ -36,7 +38,8 @@ type TPropsFsa = {
 };
 
 const ProcessFsaDetail = (props: TPropsFsa) => {
-    const {download_template_fsa, proposal, conditions} = props;
+    const { download_template_fsa, proposal, conditions } = props;
+    console.log("props", props);
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -53,11 +56,15 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
-        Inertia.post(`${Route.Proposals}/${proposal.id}${EndpointRoute.ProsesFsaProposal}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProsesFsaProposal}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
 
     // Handle Server Validation Errors
@@ -75,7 +82,10 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                 title="Detail Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: proposal.title, href: `${Route.Proposals}/${proposal.id}` },
+                    {
+                        label: proposal.title,
+                        href: `${Route.Proposals}/${proposal.id}`,
+                    },
                     { label: "Form Screaning Awal", href: null },
                 ]}
             >
@@ -94,16 +104,33 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                     headStyle={{
                         borderBottom: "1.5px solid #dadada",
                     }}
+                    actions={[
+                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    disabled={!isValid}
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </Row>,
+                    ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
                         <Col span={16} style={{ padding: "2rem" }}>
                             <Row>
-                                <Col span={18}>
+                                <Col span={16}>
                                     <Title level={4}>
                                         {proposal.beneficary_company_name}
                                     </Title>
                                 </Col>
-                                <Col span={6}>
+                                <Col span={8}>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
@@ -172,28 +199,15 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                         />
                                     </Col>
                                     <Col span={12} style={{ textAlign: "end" }}>
-                                        <Button type="primary" target="_blank" className="btn-success" href={download_template_fsa}>
+                                        <Button
+                                            type="primary"
+                                            target="_blank"
+                                            className="btn-success"
+                                            href={download_template_fsa}
+                                        >
                                             Download Template FSA
                                         </Button>
                                     </Col>
-                                </Row>
-
-                                <Divider />
-
-                                <Row justify="end">
-                                    <Space>
-                                        <Button type="ghost" onClick={handleCancel}>
-                                            Batalkan
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="submit"
-                                            disabled={!isValid}
-                                            loading={isLoading}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </Space>
                                 </Row>
                             </Form>
                         </Col>
