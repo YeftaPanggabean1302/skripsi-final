@@ -26,7 +26,7 @@ class AddColumnNumberToBeneficiariesTable extends Migration
     public function down()
     {
         Schema::table('beneficiaries', function (Blueprint $table) {
-            $table->dropColumn('number');
+            $table->dropColumn('beneficiary_number');
         });
     }
 }
