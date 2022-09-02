@@ -44,11 +44,12 @@ class DetailResource extends JsonResource
             'approved_budget' => $this->approved_budget,
             'need_a_survey' => $this->need_a_survey,
             'is_draft' => $this->is_draft,
+            'is_rejected' => $this->is_rejected,
             'created_by_name' => $this->createdBy->name,
             'created_at' => $this->created_at->format('d-m-Y'),
             'updated_at' => $this->updated_at->format('d-m-Y'),
-            'url_to_fsa' => $this->phase === ProposalPhaseType::FSA ? $this->urlToFsa() : null,
-            'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY ? $this->urlToSurvey() : null,
+            'url_to_fsa' => $this->phase === ProposalPhaseType::FSA && !$this->is_rejected ? $this->urlToFsa() : null,
+            'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY && !$this->is_rejected ? $this->urlToSurvey() : null,
             // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
         ];
