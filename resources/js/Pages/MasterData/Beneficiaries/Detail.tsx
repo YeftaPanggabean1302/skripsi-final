@@ -146,7 +146,10 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                             size={20}
                             style={{ width: "100%" }}
                         >
-                            <TextInfo title="No" value={data?.number} />
+                            <TextInfo
+                                title="No"
+                                value={data?.beneficiary_number}
+                            />
                             <TextInfo title="Alamat" value={data?.address} />
                             <TextInfo
                                 title="Nama PIC 1"
