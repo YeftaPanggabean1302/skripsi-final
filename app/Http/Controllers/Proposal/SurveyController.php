@@ -151,7 +151,7 @@ class SurveyController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->find($id);
 
-        if ($request->input('approve')) {
+        if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->surveyApplication->approved($id);
         } else {
             $this->surveyApplication->rejected($id, $request->only('upload_file'));

@@ -151,7 +151,7 @@ class FsaController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->find($id);
 
-        if ($request->input('approve')) {
+        if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->fsaApplication->approved($id);
         } else {
             $this->fsaApplication->rejected($id, $request->only('upload_file'));
