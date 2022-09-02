@@ -132,7 +132,7 @@ class SurveyController extends Controller
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
-            'fsa' => new SurveyDetailResource($survey),
+            'survey' => new SurveyDetailResource($survey),
             'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
         ]);
     }
