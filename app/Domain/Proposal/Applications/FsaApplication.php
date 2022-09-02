@@ -5,8 +5,12 @@ namespace App\Domain\Proposal\Applications;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Services\FsaService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class FsaApplication
 {
@@ -104,7 +108,20 @@ class FsaApplication
      */
     public function approved(int $id): void
     {
-        $this->fsaService->approved($id);
+        DB::transaction(function () use ($id) {
+            $fsa = $this->find($id);
+
+            $fsa->update(['status' => ProposalStatus::UPLOAD]);
+
+            $fsa->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+
+            $fsa->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $fsa;
+        });
     }
 
     /**
@@ -117,6 +134,46 @@ class FsaApplication
      */
     public function rejected(int $id, array $attributes): void
     {
-        $this->fsaService->rejected($id, $attributes);
+        DB::transaction(function () use ($id, $attributes) {
+            $fsa = $this->find($id);
+
+            $fsa->update(['status' => ApprovalState::REJECTED]);
+
+            $fsa->proposal->update(['is_rejected' => true]);
+
+            $fsa->approvals()->update([
+                'state' => ApprovalState::REJECTED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            $fsa->approvals()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+
+            return $fsa;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $fsa = $this->find($id);
+
+            $fsa->update(['status' => ProposalStatus::DONE]);
+
+            $fsa->proposal->update(['phase' => $fsa->proposal->need_a_survey ? ProposalPhaseType::SURVEY : ProposalPhaseType::ASSESSMENT]);
+
+            if (!empty($attributes['upload_file'])) {
+                $fsa->attachments()->create($attributes);
+            }
+
+            return $fsa;
+        });
     }
 }

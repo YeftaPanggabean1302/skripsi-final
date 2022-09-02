@@ -9,6 +9,7 @@ use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\Survey\SurveyApprovalRequest;
+use App\Http\Requests\Proposal\Survey\SurveyFinalUploadRequest;
 use App\Http\Requests\Proposal\Survey\SurveyProcessRequest;
 use App\Http\Requests\Proposal\Survey\SurveyUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
@@ -158,5 +159,21 @@ class SurveyController extends Controller
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");
+    }
+
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param SurveyFinalUploadRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(SurveyFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    {
+        $this->surveyApplication->finalUpload($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload survey berhasil");
     }
 }

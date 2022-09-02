@@ -135,6 +135,7 @@ Route::middleware('auth')->group(function () {
         // FSA
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_FINAL_UPLOAD)->post('/{proposal_id}/fsa-final-upload', 'FsaController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_DETAIL)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show')->name('proposals.fsa.show');
@@ -143,6 +144,7 @@ Route::middleware('auth')->group(function () {
         // SURVEY
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_FINAL_UPLOAD)->post('/{proposal_id}/survey-final-upload', 'SurveyController@finalUpload');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_DETAIL)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show')->name('proposals.survey.show');
