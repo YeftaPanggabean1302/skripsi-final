@@ -63,12 +63,10 @@ class DetailResource extends JsonResource
     private function urlToFsa(): ?string
     {
         $url = null;
+        $fsa = $this->fsa()->first();
 
-        if (!$this->is_rejected) {
-            $fsa = $this->fsa()->first();
-            $url = $fsa && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])
-                ? route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id])
-                : route('proposals.fsa.process', ['proposal_id' => $this->id]);
+        if ($fsa && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
         }
 
         return $url;
@@ -82,12 +80,10 @@ class DetailResource extends JsonResource
     private function urlToSurvey(): ?string
     {
         $url = null;
+        $survey = $this->survey()->first();
 
-        if (!$this->is_rejected) {
-            $survey = $this->survey()->first();
-            $url = $survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])
-                ? route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id])
-                : route('proposals.survey.process', ['proposal_id' => $this->id]);
+        if ($survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
         }
 
         return $url;

@@ -145,7 +145,7 @@ class SurveyApplication
                 'approved_by' => Auth::id(),
             ]);
 
-            $survey->approvals()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+            $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
 
             return $survey;
         });

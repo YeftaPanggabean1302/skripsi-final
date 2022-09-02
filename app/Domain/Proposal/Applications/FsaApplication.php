@@ -146,7 +146,7 @@ class FsaApplication
                 'approved_by' => Auth::id(),
             ]);
 
-            $fsa->approvals()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+            $fsa->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
 
             return $fsa;
         });
