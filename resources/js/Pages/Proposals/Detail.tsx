@@ -35,10 +35,17 @@ const DetailPage = (props: TPropsProposalDetail) => {
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
     const handleButtonProcess = () => {
-        let url = `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`;
+        let url = `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
 
         if (data.type === EProposalType.TJSL) {
-            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`;
+            url =
+                data.url_to_fsa ??
+                `${Route.Proposals}/${data.id}${Route.ProcessFsaProposal}`;
+            if (data.url_to_fsa === null) {
+                url =
+                    data.url_to_survey ??
+                    `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
+            }
         }
 
         return Inertia.replace(url);
@@ -254,7 +261,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.beneficiary_company_name}
+                                                    {
+                                                        data.beneficiary_company_name
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>

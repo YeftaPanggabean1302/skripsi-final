@@ -56,7 +56,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProsesSurveyProposal}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessSurveyProposal}`,
             data,
             {
                 onFinish: () => {
@@ -114,6 +114,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                     htmlType="submit"
                                     disabled={!isValid}
                                     loading={isLoading}
+                                    onClick={onSubmit}
                                 >
                                     Kirim
                                 </Button>

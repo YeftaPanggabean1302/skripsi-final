@@ -42,16 +42,13 @@ const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [isDraftLoading, setIsDraftLoading] = React.useState(false);
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TDataEditProposal>({
+    const { handleSubmit, control, setError } = useForm<TDataEditProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
@@ -72,21 +69,21 @@ const Edit = (props: TPropsCreatePage) => {
 
     const onSubmit = handleSubmit((fData) => {
         setIsLoading(true);
-        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, fData,
-            {
-                onFinish: () => {
-                    setIsLoading(false);
-                },
+        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, fData, {
+            onFinish: () => {
+                setIsLoading(false);
             },
-        );
+        });
     });
 
     const onSubmitDraft = handleSubmit((fData) => {
-        setIsLoading(true);
-        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, {...fData, is_draft: true},
+        setIsDraftLoading(true);
+        Inertia.put(
+            `${EndpointRoute.UpdateProposal}/${data.id}`,
+            { ...fData, is_draft: true },
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsDraftLoading(false);
                 },
             },
         );
@@ -97,7 +94,12 @@ const Edit = (props: TPropsCreatePage) => {
         setLocationOptions([
             { value: data.location_id, label: data.location_name },
         ]);
-        setBeneficiaryOptions([{ value: data.beneficiary_id, label: data.beneficiary_company_name }]);
+        setBeneficiaryOptions([
+            {
+                value: data.beneficiary_id,
+                label: data.beneficiary_company_name,
+            },
+        ]);
     }, []);
 
     // Handle Server Validation Errors
@@ -306,7 +308,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="dashed"
                                     htmlType="button"
-                                    loading={isLoading}
+                                    loading={isDraftLoading}
                                     onClick={onSubmitDraft}
                                 >
                                     Draft

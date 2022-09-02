@@ -20,6 +20,8 @@ import {
     TDataProposalDetail,
     TFormFsa,
     TDataFSA,
+    TDataSurvey,
+    TApprovalSurvey,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -41,13 +43,13 @@ type TPropsFsa = {
     download_template_fsa: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
-    fsa: TDataFSA;
+    survey: TDataSurvey;
     approval_state_options: SelectOption[];
     user: TDataUser;
 };
 
 const ApprovalSurveyDetail = (props: TPropsFsa) => {
-    const { proposal, fsa, approval_state_options, user } = props;
+    const { proposal, survey, approval_state_options, user } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -60,7 +62,7 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
         formState: { isValid },
         getValues,
         setValue,
-    } = useForm<TApprovalFSA>({
+    } = useForm<TApprovalSurvey>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
@@ -68,7 +70,7 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.ApprovalSurveyPropsal}/${fsa.data.id}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ApprovalSurveyPropsal}/${survey.data.id}`,
             data,
             {
                 onFinish: () => {
@@ -88,26 +90,25 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
     };
 
     const handleOnChangeApprove = (value: string) => {
-        setValue("approve", value);
         if (value === "Ditolak") {
             setIsApprove(false);
         } else {
             setIsApprove(true);
-            setValue("upload_file", "Di");
+            setValue("upload_file", "");
         }
     };
 
     return (
         <>
             <Main
-                title="Detail Proposal"
+                title="Detail Survey"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: proposal.title,
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Form Screaning Awal", href: null },
+                    { label: "Survey", href: null },
                 ]}
             >
                 <Card
@@ -190,7 +191,7 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
                                     >
                                         <b>Tahapan</b>
                                     </Col>
-                                    <Col span={24}>{fsa.data.condition}</Col>
+                                    <Col span={24}>{survey.data.condition}</Col>
                                 </Row>
                                 <Row
                                     style={{
@@ -200,7 +201,7 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
                                     }}
                                 >
                                     <Col
-                                        span={12}
+                                        span={14}
                                         style={{
                                             display: "inline-flex",
                                         }}
@@ -211,23 +212,23 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
                                                 margin: "5px 1rem 5px 0",
                                             }}
                                         >
-                                            Kesimpulan FSA
+                                            Kesimpulan Survey
                                         </Title>
                                         <ControlledSelectInput
                                             name="approve"
                                             label=""
                                             control={control}
-                                            placeholder="Pilih Keputusan FSA"
+                                            placeholder="Pilih Keputusan Survey"
                                             options={approval_state_options}
                                             disabled={isLoading}
                                             defaultActiveFirstOption={false}
-                                            onChange={(e) =>
+                                            onSelect={(e) =>
                                                 handleOnChangeApprove(e)
                                             }
                                         />
                                     </Col>
 
-                                    <Col span={12} style={{ textAlign: "end" }}>
+                                    <Col span={10} style={{ textAlign: "end" }}>
                                         {!isApprove && (
                                             <ControlledFileInput
                                                 placeholder="Tambah File Penolakan"
@@ -235,7 +236,7 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="fsas"
+                                                module="survey"
                                             />
                                         )}
                                     </Col>
@@ -246,18 +247,20 @@ const ApprovalSurveyDetail = (props: TPropsFsa) => {
                                         span={24}
                                         style={{ marginBottom: "1rem" }}
                                     >
-                                        <b>File FSA</b>
+                                        <b>File Survey</b>
                                     </Col>
                                     <Col span={24}>
-                                        {fsa.data.attachments.map((dt, i) => (
-                                            <a
-                                                href="upload_file_url"
-                                                target="_blank"
-                                                key={i}
-                                            >
-                                                {dt.upload_file}
-                                            </a>
-                                        ))}
+                                        {survey.data.attachments.map(
+                                            (dt, i) => (
+                                                <a
+                                                    href="upload_file_url"
+                                                    target="_blank"
+                                                    key={i}
+                                                >
+                                                    {dt.upload_file}
+                                                </a>
+                                            ),
+                                        )}
                                     </Col>
                                 </Row>
                             </Form>

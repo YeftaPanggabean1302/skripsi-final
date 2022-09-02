@@ -50,12 +50,13 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
     } = useForm<TFormFsa>({
         mode: "onChange",
         resolver: yupResolver(schema),
+        defaultValues: {},
     });
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProsesFsaProposal}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessFsaProposal}`,
             data,
             {
                 onFinish: () => {
@@ -77,7 +78,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
     return (
         <>
             <Main
-                title="Detail Proposal"
+                title="Detail FSA"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
@@ -133,12 +134,27 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
+
                                     <Tag
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.status}
                                     </Tag>
+                                    {/* {proposal.is_rejected !== null && (
+                                        <Tag
+                                            color={
+                                                proposal.is_rejected
+                                                    ? "green"
+                                                    : "red"
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
+                                        >
+                                            {proposal.is_rejected
+                                                ? "FSA Approve"
+                                                : "Reject Proposal"}
+                                        </Tag>
+                                    )} */}
                                 </Col>
                             </Row>
                             <Row style={{ marginTop: "0.875rem" }}>

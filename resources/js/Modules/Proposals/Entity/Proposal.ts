@@ -52,6 +52,7 @@ export type TDataProposalDetail = {
     description: string;
     id: number;
     is_draft: boolean;
+    is_rejected: boolean;
     location_province: string;
     need_a_survey: boolean;
     number_of_beneficiary: string;
