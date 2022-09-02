@@ -25,7 +25,7 @@ class BeneficiaryFactory extends Factory
         $created_at = $this->faker->dateTime()->format('Y-m-d H:i:s');
 
         return [
-            'number' => $this->faker->randomNumber(3) . '/SMI/TJSL/' . $this->faker->year(),
+            'beneficiary_number' => $this->faker->randomNumber(3) . '/SMI/TJSL/' . $this->faker->year(),
             'company_name' => $this->faker->company,
             'address' => $this->faker->address,
             'pic_name1' => $this->faker->name,
