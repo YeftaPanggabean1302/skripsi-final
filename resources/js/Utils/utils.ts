@@ -154,20 +154,20 @@ export const rememberUser = ({
     remember,
 }: RememberUserParams) : void => {
     const credentials = JSON.stringify({ username, password, remember });
-    sessionStorage.setItem("_ur", window.btoa(credentials));
+    localStorage.setItem("_ur", window.btoa(credentials));
 };
 
 export const isUserRemembered = (): boolean => {
-    return sessionStorage.getItem("_ur") ? true : false;
+    return localStorage.getItem("_ur") ? true : false;
 };
 
 export const clearRememberedUser = (): void => {
-    sessionStorage.removeItem("_ur");
+    localStorage.removeItem("_ur");
 };
 
 export const getRememberedUser = (): RememberUserParams | null => {
     if (isUserRemembered()) {
-        const credentials = sessionStorage.getItem("_ur");
+        const credentials = localStorage.getItem("_ur");
         const decodedCredentials = window.atob(credentials);
         return JSON.parse(decodedCredentials);
     }
