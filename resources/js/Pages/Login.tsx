@@ -10,7 +10,7 @@ import {
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import { Head } from '@inertiajs/inertia-react';
 
@@ -18,6 +18,7 @@ import "../../css/login.css";
 
 import { useLoading } from "../Modules/Common";
 import { useServerError, setServerError } from "../Utils/error";
+import { clearRememberedUser, getRememberedUser, rememberUser } from "../Utils/utils";
 import { EndpointRoute } from "../Enums/Route";
 import ControlledTextInput from "../Components/Form/ControlledInputs/ControlledTextInput";
 
@@ -36,27 +37,33 @@ const schema: yup.SchemaOf<TFormLogin> = yup.object().shape({
 const Login = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
+    const rememberedUser = getRememberedUser();
+
     const {
         handleSubmit,
         control,
         setError,
         formState: { isValid },
-        getValues,
         setValue
     } = useForm<TFormLogin>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
-            username: "",
-            password: "",
-            remember: false,
+            username: rememberedUser?.username || "",
+            password: rememberedUser?.password || "",
+            remember: rememberedUser?.remember || false,
         },
     });
 
-    const { remember } = getValues();
-
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
+
+        clearRememberedUser();
+
+        if (data.remember) {
+            rememberUser(data);
+        }
+
         return Inertia.post(EndpointRoute.Login, data, {
             onFinish: (data) => {
                 setIsLoading(false);
@@ -142,14 +149,23 @@ const Login = (): JSX.Element => {
                                         label="Password"
                                         placeholder="Password"
                                     />
-                                    <Checkbox
-                                        disabled={isLoading}
-                                        onChange={onChangeRemberMe}
+                                    <Controller
                                         name="remember"
-                                        style={{marginBottom: '1rem'}}
-                                    >
-                                            Ingat Saya
-                                    </Checkbox>
+                                        control={control}
+                                        render={({ field }) => {
+                                            return (
+                                                <Checkbox
+                                                    disabled={isLoading}
+                                                    onChange={onChangeRemberMe}
+                                                    name={field.name}
+                                                    checked={field.value}
+                                                    style={{marginBottom: '1rem'}}
+                                                >
+                                                        Ingat Saya
+                                                </Checkbox>
+                                            );
+                                        }}
+                                    />
                                     <Button
                                         type="primary"
                                         htmlType="submit"
@@ -169,7 +185,7 @@ const Login = (): JSX.Element => {
                 </Col>
             </Row>
         </>
-    )
+    );
 };
 
 export default Login;

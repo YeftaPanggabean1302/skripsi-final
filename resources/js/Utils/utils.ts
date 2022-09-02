@@ -141,3 +141,36 @@ export const checkFilterActive = (
 
     return !!find;
 };
+
+type RememberUserParams = {
+    username: string,
+    password: string,
+    remember: boolean,
+}
+
+export const rememberUser = ({
+    username,
+    password,
+    remember,
+}: RememberUserParams) : void => {
+    const credentials = JSON.stringify({ username, password, remember });
+    sessionStorage.setItem("_ur", window.btoa(credentials));
+};
+
+export const isUserRemembered = (): boolean => {
+    return sessionStorage.getItem("_ur") ? true : false;
+};
+
+export const clearRememberedUser = (): void => {
+    sessionStorage.removeItem("_ur");
+};
+
+export const getRememberedUser = (): RememberUserParams | null => {
+    if (isUserRemembered()) {
+        const credentials = sessionStorage.getItem("_ur");
+        const decodedCredentials = window.atob(credentials);
+        return JSON.parse(decodedCredentials);
+    }
+
+    return null;
+};
