@@ -180,7 +180,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                             control={control}
                                             name="number"
                                             label="No"
-                                            placeholder="No"
+                                            placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
                                         />
                                     </Col>
                                 </Row>
