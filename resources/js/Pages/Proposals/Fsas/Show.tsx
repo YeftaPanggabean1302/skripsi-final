@@ -223,13 +223,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 options={approval_state_options}
                                                 disabled={isLoading}
                                                 defaultActiveFirstOption={false}
-                                                // onChange={(e) =>
-                                                //     handleOnChangeApprove(e)
-                                                // }
                                                 onSelect={(e) =>
                                                     handleOnChangeApprove(e)
                                                 }
-                                                // value="approve"
                                             />
                                         </Col>
 
