@@ -48,8 +48,8 @@ class DetailResource extends JsonResource
             'created_by_name' => $this->createdBy->name,
             'created_at' => $this->created_at->format('d-m-Y'),
             'updated_at' => $this->updated_at->format('d-m-Y'),
-            'url_to_fsa' => $this->phase === ProposalPhaseType::FSA && !$this->is_rejected ? $this->urlToFsa() : null,
-            'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY && !$this->is_rejected ? $this->urlToSurvey() : null,
+            'url_to_fsa' => $this->urlToFsa(),
+            'url_to_survey' => $this->urlToSurvey(),
             // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
         ];
@@ -58,28 +58,38 @@ class DetailResource extends JsonResource
     /**
      * Get Url to fsa
      *
-     * @return string
+     * @return string|null
      */
-    private function urlToFsa(): string
+    private function urlToFsa(): ?string
     {
-        $fsa = $this->fsa()->first();
+        $url = null;
 
-        return $fsa
-            ? route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id])
-            : route('proposals.fsa.process', ['proposal_id' => $this->id]);
+        if (!$this->is_rejected) {
+            $fsa = $this->fsa()->first();
+            $url = $fsa && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])
+                ? route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id])
+                : route('proposals.fsa.process', ['proposal_id' => $this->id]);
+        }
+
+        return $url;
     }
 
     /**
      * Get Url to survey
      *
-     * @return string
+     * @return string|null
      */
-    private function urlToSurvey(): string
+    private function urlToSurvey(): ?string
     {
-        $survey = $this->survey()->first();
+        $url = null;
 
-        return $survey
-            ? route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id])
-            : route('proposals.survey.process', ['proposal_id' => $this->id]);
+        if (!$this->is_rejected) {
+            $survey = $this->survey()->first();
+            $url = $survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])
+                ? route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id])
+                : route('proposals.survey.process', ['proposal_id' => $this->id]);
+        }
+
+        return $url;
     }
 }
