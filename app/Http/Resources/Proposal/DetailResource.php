@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Proposal;
 
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -79,6 +80,10 @@ class DetailResource extends JsonResource
      */
     private function urlToSurvey(): ?string
     {
+        if ($this->type !== ProposalType::SMI_SHARE || $this->need_a_survey) {
+            return null;
+        }
+
         $url = null;
         $survey = $this->survey()->first();
 

@@ -6,7 +6,6 @@ import {
     Card,
     Col,
     DatePicker,
-    Divider,
     Form,
     Row,
     Space,
@@ -18,8 +17,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import {
     TApprovalFSA,
     TDataProposalDetail,
-    TFormFsa,
-    TDataFSA,
+    TDataFSA, EFsaStatus,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -32,7 +30,6 @@ import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
-import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
     upload_file: yup.string(),
@@ -49,7 +46,7 @@ type TPropsFsa = {
 };
 
 const AprrovalFsaDetail = (props: TPropsFsa) => {
-    const { proposal, fsa, approval_state_options, user } = props;
+    const { proposal, fsa, approval_state_options } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -61,7 +58,6 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
         setError,
         formState: { isValid },
         setValue,
-        getValues,
     } = useForm<TApprovalFSA>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -101,18 +97,18 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     return (
         <>
             <Main
-                title="Detail Proposal"
+                title="Detail Form Screaning Awal (FSA) Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: proposal.title,
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Form Screaning Awal", href: null },
+                    { label: "Detail (FSA)", href: null },
                 ]}
             >
                 <Card
-                    title="Form Screening Awal (FSA)"
+                    title="Detail Form Screening Awal (FSA)"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -127,22 +123,24 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Simpan
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>,
+                        !proposal.is_rejected && fsa.data.status === EFsaStatus.Process && (
+                            <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="button"
+                                        disabled={!isValid}
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        ),
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
@@ -158,10 +156,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={`purple`}
+                                        color={proposal.is_rejected ? `red` : `blue`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected ? `Ditolak` : proposal.status}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -195,63 +193,68 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     </Col>
                                     <Col span={24}>{fsa.data.condition}</Col>
                                 </Row>
-                                <Row
-                                    style={{
-                                        marginTop: "1.5rem",
-                                        backgroundColor: "#F5F6FF",
-                                        padding: "1.5rem 1.5rem 0",
-                                    }}
-                                >
-                                    <Col
-                                        span={24}
-                                        style={{ display: "inline-flex" }}
+
+                                {!proposal.is_rejected && fsa.data.status === EFsaStatus.Process && (
+                                    <Row
+                                        style={{
+                                            marginTop: "1.5rem",
+                                            backgroundColor: "#F5F6FF",
+                                            padding: "1.5rem 1.5rem 0",
+                                        }}
                                     >
                                         <Col
-                                            span={12}
-                                            style={{ marginRight: "12px" }}
+                                            span={24}
+                                            style={{ display: "inline-flex" }}
                                         >
-                                            <Typography.Text
-                                                style={{ marginBottom: "5px" }}
+                                            <Col
+                                                span={12}
+                                                style={{ marginRight: "12px" }}
                                             >
-                                                Kesimpulan FSA
-                                            </Typography.Text>
-                                            <ControlledSelectInput
-                                                name="approve"
-                                                label=""
-                                                control={control}
-                                                placeholder="Pilih Keputusan FSA"
-                                                options={approval_state_options}
-                                                disabled={isLoading}
-                                                defaultActiveFirstOption={false}
-                                                onSelect={(e) =>
-                                                    handleOnChangeApprove(e)
-                                                }
-                                            />
-                                        </Col>
+                                                <Typography.Text
+                                                    style={{ marginBottom: "5px" }}
+                                                >
+                                                    Kesimpulan FSA
+                                                </Typography.Text>
+                                                <ControlledSelectInput
+                                                    name="approve"
+                                                    label=""
+                                                    control={control}
+                                                    placeholder="Pilih Keputusan FSA"
+                                                    options={approval_state_options}
+                                                    disabled={isLoading}
+                                                    defaultActiveFirstOption={false}
+                                                    onSelect={(e) =>
+                                                        handleOnChangeApprove(e)
+                                                    }
+                                                />
+                                            </Col>
 
-                                        <Col span={12}>
-                                            {!isApprove && (
-                                                <>
-                                                    <Typography.Text
-                                                        style={{
-                                                            marginBottom: "5px",
-                                                        }}
-                                                    >
-                                                        Tambah File Penolakan
-                                                    </Typography.Text>
-                                                    <ControlledFileInput
-                                                        placeholder="Upload"
-                                                        label=""
-                                                        control={control}
-                                                        name="upload_file"
-                                                        labelCol={{ xs: 24 }}
-                                                        module="fsas"
-                                                    />
-                                                </>
-                                            )}
+                                            <Col span={12}>
+                                                {!isApprove && (
+                                                    <>
+                                                        <Typography.Text
+                                                            style={{
+                                                                marginBottom: "5px",
+                                                            }}
+                                                        >
+                                                            Tambah File Penolakan
+                                                        </Typography.Text>
+                                                        <ControlledFileInput
+                                                            placeholder="Upload"
+                                                            label=""
+                                                            control={control}
+                                                            name="upload_file"
+                                                            labelCol={{ xs: 24 }}
+                                                            module="fsas"
+                                                        />
+                                                    </>
+                                                )}
+                                            </Col>
                                         </Col>
-                                    </Col>
-                                </Row>
+                                    </Row>
+                                )}
+
+                                {/* TODO: Add input upload final */}
 
                                 <Row style={{ marginTop: "3rem" }}>
                                     <Col span={24}>

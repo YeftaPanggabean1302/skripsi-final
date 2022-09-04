@@ -38,14 +38,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
         let url = `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
 
         if (data.type === EProposalType.TJSL) {
-            url =
-                data.url_to_fsa ??
-                `${Route.Proposals}/${data.id}${Route.ProcessFsaProposal}`;
-            if (data.url_to_fsa === null) {
-                url =
-                    data.url_to_survey ??
-                    `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
-            }
+            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProcessFsaProposal}`;
+        } else if (data.type === EProposalType.SMI_SHARE) {
+            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
         }
 
         return Inertia.replace(url);
@@ -87,21 +82,34 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={`blue`}
+                                        color={data.is_rejected ? `red` : `blue`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.status}
+                                        {data.is_rejected ? `Ditolak` : data.status}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
                                         {!data.is_draft && (
-                                            <Button
-                                                type="primary"
-                                                onClick={handleButtonProcess}
-                                            >
-                                                {data.status}
-                                            </Button>
+                                            <>
+                                                {data.type === EProposalType.TJSL && (
+                                                    <Button
+                                                        type="primary"
+                                                        onClick={handleButtonProcess}
+                                                    >
+                                                        {data.url_to_fsa ? `Detail FSA` : data.status}
+                                                    </Button>
+                                                )}
+
+                                                {data.type === EProposalType.SMI_SHARE && (
+                                                    <Button
+                                                        type="primary"
+                                                        onClick={handleButtonProcess}
+                                                    >
+                                                        {data.url_to_survey ? `Detail Survey` : data.status}
+                                                    </Button>
+                                                )}
+                                            </>
                                         )}
                                         {data.is_draft && (
                                             <Button onClick={handleButtonEdit}>

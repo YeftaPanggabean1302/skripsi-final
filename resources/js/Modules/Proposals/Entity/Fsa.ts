@@ -1,5 +1,3 @@
-import { number } from "yup";
-
 export type TFormFsa = {
     condition: string;
     upload_file: string;
@@ -26,3 +24,10 @@ export type TDataFSA = {
         status: string | null;
     };
 };
+
+export enum EFsaStatus {
+    Process = "Proses",
+    Draft = "Draft",
+    Upload = "Upload",
+    Done = "Done",
+}
