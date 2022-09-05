@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { TableColumnsType } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
+    FilterValue,
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
@@ -15,7 +16,7 @@ import ActionButton from "../../../Components/DataTable/ActionButton";
 import { TDataLocation, TPropsLocations, TableColumn } from "../../../Modules/Locations/index";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
-    const {data} = props;
+    const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -24,7 +25,6 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -40,6 +40,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataLocation>
     ) => {
         const sort = sorter.field?.toString();
@@ -60,7 +61,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         Inertia.delete(`${EndpointRoute.DeleteLocation}/${data.id}`);
     };
 
-    const columns: TableColumnsType<TDataLocation> = React.useMemo(()=> TableColumn.map((el) => el.key !== "action" ? el : {
+    const columns: TableColumnsType<TDataLocation> = React.useMemo(() => TableColumn.map((el) => el.key !== "action" ? el : {
         ...el,
         render: (_, record) => {
             return (
@@ -71,7 +72,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 />
             );
         },
-    } ), []);
+    }), []);
 
     return (
         <Main

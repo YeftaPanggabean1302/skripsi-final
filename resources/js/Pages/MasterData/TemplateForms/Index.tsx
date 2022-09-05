@@ -7,6 +7,7 @@ import {
 } from "@/Modules/TemplateForms";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TableColumnsType, TablePaginationConfig, Tag } from "antd";
 import { FilterValue, SorterResult } from "antd/lib/table/interface";
 import React from "react";
@@ -17,6 +18,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
     const [loading, setLoading] = React.useState(false);
     const [filters, setFilters] = React.useState({
         search: queryParams.get("search"),
+        is_active: queryParams.get("is_active"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -54,6 +56,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            is_active: queryParams.get("is_active"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -102,6 +105,27 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
         Inertia.visit(`${Route.TemplateForm}/${record.id}`);
     };
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: 'Aktif',
+                value: 'true',
+            },
+            {
+                label: 'Tidak Aktif',
+                value: 'false',
+            },
+        ];
+    }, []);
+
+    const handleFilterByStatus = (id: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            is_active: id, 
+        });
+    };
+
     return (
         <Main
             title="Template Form"
@@ -119,9 +143,11 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
+                    filterText: "Filter By",
+                    optionsFilter: statusFilterOptions,
+                    onChangeFilter: handleFilterByStatus,
                     createDataLink: Route.CreateTemplateForm,
                     createDataText: "Tambah Template Form",
-                    hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}

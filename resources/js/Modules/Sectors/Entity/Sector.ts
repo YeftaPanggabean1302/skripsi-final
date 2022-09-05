@@ -10,7 +10,8 @@ export type TDataSector = {
     modified_by: number,
     modified_at: string,
     year: number,
-    budget: number,
+    budget_amount: number,
+    is_active: boolean,
 }
 
 export type TFormSectors = Omit<TDataSector, "id" | "created_at" | "created_by" | "modified_at" | "modified_by">;

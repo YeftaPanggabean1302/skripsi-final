@@ -16,7 +16,7 @@ import { useLoading } from "../../../Modules/Common";
 import { setServerError, useServerError } from "../../../Utils/error";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
-    number: yup.string().required("Field No wajib diisi"),
+    beneficiary_number: yup.string().required("Field No wajib diisi"),
     company_name: yup.string().required("Field name wajib diisi"),
     pic_name1: yup.string().required("Field PIC 1 wajib diisi"),
     pic_name2: yup.string().required("Field PIC 2 wajib diisi"),
@@ -178,9 +178,9 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                                     <Col md={{ span: 24 }}>
                                         <ControlledTextInput
                                             control={control}
-                                            name="number"
+                                            name="beneficiary_number"
                                             label="No"
-                                            placeholder="No"
+                                            placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
                                         />
                                     </Col>
                                 </Row>
