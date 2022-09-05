@@ -37,10 +37,10 @@ class ProposalDistributionMemoIndexApplication
         $queryData = $this->proposal
             ->with('location')
             ->with('sector')
-            
-            /**TODO: un-comment if stakeholder functionality is done 
+
+            /**TODO: un-comment if stakeholder functionality is done
             ->with('stakeholder')
-            */
+             */
 
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
@@ -50,7 +50,7 @@ class ProposalDistributionMemoIndexApplication
                         return $query->where('province', 'like', "%{$search}%");
                     });
             })
-            ->where('type', ProposalType::TJSL)->where('phase', ProposalPhaseType::UPLOAD_FINAL)->where('is_active', true)->orderBy($sort, $order);
+            ->where('type', ProposalType::TJSL)->where('phase', ProposalPhaseType::UPLOAD_FINAL)->where('is_rejected', false)->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Services\SurveyService;
@@ -76,5 +77,45 @@ class SurveyApplication
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param int $proposal_id
+     * @return void
+     */
+    public function createNewApproval(int $proposal_id): void
+    {
+        $survey = $this->surveyService->findByProposalId($proposal_id);
+        $survey->approvals()->create([
+            'state' => ApprovalState::PENDING,
+            'created_by' => $survey->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(int $id): void
+    {
+        $this->surveyService->approved($id);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function rejected(int $id, array $attributes): void
+    {
+        $this->surveyService->rejected($id, $attributes);
     }
 }

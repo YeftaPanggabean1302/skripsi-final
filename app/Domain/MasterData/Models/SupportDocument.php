@@ -41,6 +41,6 @@ class SupportDocument extends Model
      */
     public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(BeneficiaryDocument::class, 'support_documents_id');
+        return $this->belongsTo(BeneficiaryDocument::class, 'support_document_id');
     }
 }

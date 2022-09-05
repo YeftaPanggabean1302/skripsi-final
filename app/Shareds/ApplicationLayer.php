@@ -3,6 +3,9 @@
 namespace App\Shareds;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 
 class ApplicationLayer
 {
@@ -11,9 +14,9 @@ class ApplicationLayer
      *
      * @param string $path redirect to path
      * @param string $message display message after redirect
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public static function responseSuccess(string $path, string $message): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public static function responseSuccess(string $path, string $message): Redirector|RedirectResponse
     {
         return redirect($path)->with('success', [
             'statusCode' => 200,
@@ -27,9 +30,9 @@ class ApplicationLayer
      * @param string $path redirect to path
      * @param integer $statusCode status error code
      * @param string $message display message error
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public static function responseError(string $path, int $statusCode, string $message): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public static function responseError(string $path, int $statusCode, string $message): Redirector|RedirectResponse
     {
         return redirect($path, 'error', [
             'statusCode' => $statusCode,
@@ -42,9 +45,9 @@ class ApplicationLayer
      *
      * @param string $filename
      * @param string $path
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public static function responseUploadSuccess(string $filename, string $path): \Illuminate\Http\JsonResponse
+    public static function responseUploadSuccess(string $filename, string $path): JsonResponse
     {
         return response()->json([
             'uid' => $filename,
@@ -58,9 +61,9 @@ class ApplicationLayer
      * Response json success
      *
      * @param Collection|array $data
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public static function responseJsonSuccess(Collection|array $data): \Illuminate\Http\JsonResponse
+    public static function responseJsonSuccess(Collection|array $data): JsonResponse
     {
         return response()->json([
             'status' => 'success',

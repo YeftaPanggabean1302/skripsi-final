@@ -66,7 +66,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                               return (
                                   <Tag
                                       color={
-                                          record.status == "SURVEY"
+                                          record.status == "Proses SURVEY"
                                               ? `green`
                                               : "purple"
                                       }
