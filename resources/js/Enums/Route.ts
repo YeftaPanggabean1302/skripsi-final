@@ -96,11 +96,13 @@ export const EndpointRoute = {
     DetailFsaProposal: "/fsa-detail",
     UpdateFsaProposal: "/fsa-update",
     ApprovalFsaPropsal: "/fsa-approval",
+    FinalUploadFsaProposal: "/fsa-final-upload",
 
     ProcessSurveyProposal: "/survey-process",
     DetailSurveyProposal: "/survey-detail",
     UpdateSurveyProposal: "/survey-update",
-    ApprovalSurveyPropsal: "/survey-approval",
+    ApprovalSurveyProposal: "/survey-approval",
+    FinalUploadSurveyProposal: "/survey-final-upload",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",

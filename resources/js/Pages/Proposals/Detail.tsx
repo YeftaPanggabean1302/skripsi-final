@@ -34,18 +34,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
-    const handleButtonProcess = () => {
-        let url = `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
-
-        if (data.type === EProposalType.TJSL) {
-            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProcessFsaProposal}`;
-        } else if (data.type === EProposalType.SMI_SHARE) {
-            url = data.url_to_fsa ?? `${Route.Proposals}/${data.id}${Route.ProcessSurveyProposal}`;
-        }
-
-        return Inertia.replace(url);
-    };
-
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
     };
@@ -95,18 +83,18 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 {data.type === EProposalType.TJSL && (
                                                     <Button
                                                         type="primary"
-                                                        onClick={handleButtonProcess}
+                                                        onClick={() => Inertia.replace(data.url_to_fsa)}
                                                     >
-                                                        {data.url_to_fsa ? `Detail FSA` : data.status}
+                                                        {data.phase}
                                                     </Button>
                                                 )}
 
                                                 {data.type === EProposalType.SMI_SHARE && (
                                                     <Button
                                                         type="primary"
-                                                        onClick={handleButtonProcess}
+                                                        onClick={() => Inertia.replace(data.url_to_survey)}
                                                     >
-                                                        {data.url_to_survey ? `Detail Survey` : data.status}
+                                                        {data.phase}
                                                     </Button>
                                                 )}
                                             </>

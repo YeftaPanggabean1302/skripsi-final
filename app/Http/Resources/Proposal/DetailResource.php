@@ -39,6 +39,7 @@ class DetailResource extends JsonResource
             'sector_name' => $this->sector->name,
             'location_province' => $this->location->province,
             'status' => 'Proses ' . $this->phase,
+            'phase' => $this->phase,
             'type' => $this->type,
             'description' => $this->description,
             'proposed_budget' => $this->proposed_budget,
@@ -63,11 +64,23 @@ class DetailResource extends JsonResource
      */
     private function urlToFsa(): ?string
     {
-        $url = null;
-        $fsa = $this->fsa()->first();
+        if ($this->type !== ProposalType::TJSL) {
+            return null;
+        }
+
+        $fsa = $this->fsa()->statusNotDone()->first();
+        $survey = $this->survey()->statusNotDone()->first();
 
         if ($fsa && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
+        } elseif ($this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            if ($survey) {
+                $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+            } else {
+                $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
+            }
+        } else {
+            $url = route('proposals.fsa.process', ['proposal_id' => $this->id]);
         }
 
         return $url;
@@ -80,15 +93,16 @@ class DetailResource extends JsonResource
      */
     private function urlToSurvey(): ?string
     {
-        if ($this->type !== ProposalType::SMI_SHARE || $this->need_a_survey) {
+        if ($this->type !== ProposalType::SMI_SHARE) {
             return null;
         }
 
-        $url = null;
-        $survey = $this->survey()->first();
+        $survey = $this->survey()->statusNotDone()->first();
 
         if ($survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } else {
+            $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
         }
 
         return $url;

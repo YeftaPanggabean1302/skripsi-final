@@ -4,7 +4,9 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
@@ -68,5 +70,16 @@ class Fsa extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
+    }
+
+    /**
+     * Scope to get data status is not done
+     *
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeStatusNotDone(Builder $query): Builder
+    {
+        return $query->where('status', '!=', ProposalStatus::DONE);
     }
 }

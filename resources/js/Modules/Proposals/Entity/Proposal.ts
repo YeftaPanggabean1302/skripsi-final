@@ -8,6 +8,7 @@ export type TDataProposal = {
     stakeholder_proposer: string | null;
     status: string | null;
     title: string;
+    is_rejected: boolean;
 };
 
 export type TDataFormProposal = {
@@ -62,6 +63,7 @@ export type TDataProposalDetail = {
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
     status: string;
+    phase: string;
     title: string;
     type: string;
     updated_at: string | Date;

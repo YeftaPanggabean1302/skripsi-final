@@ -8,6 +8,10 @@ export type TApprovalFSA = {
     approve: string;
 };
 
+export type TUploadFinalFSA = {
+    upload_file: string;
+};
+
 export type TDataFSA = {
     data: {
         attachments: [

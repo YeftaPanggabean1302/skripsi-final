@@ -8,6 +8,10 @@ export type TApprovalSurvey = {
     approve: string;
 };
 
+export type TUploadFinalSurvey = {
+    upload_file: string;
+};
+
 export type TDataSurvey = {
     data: {
         attachments: [
@@ -24,3 +28,10 @@ export type TDataSurvey = {
         status: string | null;
     };
 };
+
+export enum ESurveyStatus {
+    Process = "Proses",
+    Draft = "Draft",
+    Upload = "Upload",
+    Done = "Done",
+}
