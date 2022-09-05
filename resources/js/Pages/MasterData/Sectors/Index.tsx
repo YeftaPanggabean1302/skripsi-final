@@ -37,7 +37,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        year: queryParams.get("year"),
+        year: queryParams.get("year") || new Date().getFullYear(),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
@@ -61,7 +61,6 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
         filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataSector>,
     ) => {
-        console.log(sorter);
         const sort = sorter.field?.toString();
         let order = "";
         if (sorter.order) {
@@ -73,7 +72,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
             order,
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10", 
-            year: queryParams.get("year"),
+            year: queryParams.get("year") || new Date().getFullYear(),
         });
     };
 

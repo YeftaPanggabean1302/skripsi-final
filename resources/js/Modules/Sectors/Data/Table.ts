@@ -6,7 +6,7 @@ export const TableColumn = [
         sorter: true,
     },
     {
-        title: "Anggaran",
+        title: "Alokasi",
         key: "budget_amount",
         dataIndex: "budget_amount",
         sorter: true,
