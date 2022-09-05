@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { TableColumnsType } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     SorterResult,
+    FilterValue,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
 
@@ -13,6 +14,7 @@ import DataTable from "../../../Components/DataTable/DataTable";
 import ActionButton from "../../../Components/DataTable/ActionButton";
 
 import { TPropsSectors, TDataSector, TableColumn } from "../../../Modules/Sectors";
+import { MoneyFormatter } from "@/Utils/utils";
 
 const DummyYears = [
     {
@@ -31,11 +33,12 @@ const DummyYears = [
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
     const {data} = props;
+    const [loading, setLoading] = React.useState(false);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        year: queryParams.get("year") || 2022,
+        year: queryParams.get("year") || new Date().getFullYear(),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
@@ -47,6 +50,12 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onBefore: () => {
+                setLoading(true);
+            },
+            onFinish: () => {
+                setLoading(false);
+            },
         });
     }, [filters]);
 
@@ -56,39 +65,68 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataSector>
+        filterTable: Record<string, FilterValue>,
+        sorter: SorterResult<TDataSector>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
         if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
+            order = filters.order === "asc" ? "desc" : "asc";
         }
-        setFilters(prev => ({
-            ...prev,
+        setFilters({
             search: queryParams.get("search"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10", 
-        }));
+            year: queryParams.get("year") || new Date().getFullYear(),
+        });
     };
 
     const onDelete = (data: TDataSector) => {
         Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
     };
 
-    const columns: TableColumnsType<TDataSector> = React.useMemo(()=> TableColumn.map((el) => el.key !== "action" ? el : {
-        ...el,
-        render: (_, record) => {
-            return (
-                <ActionButton
-                    detailLink={`${Route.Sectors}/${record.id}`}
-                    updateLink={`${Route.UpdateSector}/${record.id}`}
-                    onDelete={() => onDelete(record)}
-                />
-            );
-        },
-    } ), []);
+    const columns: TableColumnsType<TDataSector> = React.useMemo(()=> TableColumn.map((el) => {
+        if (el.key === "action") {
+            return {
+                ...el,
+                render: (_, record) => {
+                    return (
+                        <ActionButton
+                            detailLink={`${Route.Sectors}/${record.id}`}
+                            updateLink={`${Route.UpdateSector}/${record.id}`}
+                            onDelete={() => onDelete(record)}
+                        />
+                    );
+                },
+            };
+        }
+
+        if (el.key === "budget_amount") {
+            return {
+                ...el,
+                render: (p, record) => {
+                    return MoneyFormatter.format(record.budget_amount);
+                },
+            };
+        }
+
+        if (el.key === "is_active") {
+            return {
+                ...el,
+                render: (p, record) => {
+                    return (
+                        <Tag color={record.is_active ? `green` : `red`}>
+                            {record.is_active ? "Aktif" : "Tidak Aktif"}
+                        </Tag>
+                    );
+                },
+            };
+        }
+
+        return el;
+    }), []);
 
     const handleFilterByYear = (year: string) => {
         return setFilters({ ...filters, page: "1", year  });
@@ -103,7 +141,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
             ]}
         >
             <DataTable
-                loading={false}
+                loading={loading}
                 columns={columns}
                 data={data}
                 enableRowSelection={false}

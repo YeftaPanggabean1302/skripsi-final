@@ -7,6 +7,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
 import { TPropsSector } from "../../../Modules/Sectors";
+import { MoneyFormatter } from "@/Utils/utils";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {
 
@@ -44,14 +45,14 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 <Space direction="horizontal" size={10}>
                     <Button
                         type="ghost"
-                        >
+                    >
                         <Link href={`${Route.UpdateSector}/${data.id}`}>Edit</Link>
                     </Button>
                     <Button
                         danger
                         onClick={deleteHandler}
                         type="primary"
-                        >
+                    >
                         Hapus
                     </Button>
                 </Space>
@@ -72,10 +73,10 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {data.year}
                         </Descriptions.Item>
                         <Descriptions.Item label="Anggaran">
-                            {data.budget}
+                            {MoneyFormatter.format(data.budget_amount)}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
-                            {data.status ? 'Aktif' : 'Tidak Aktif'}
+                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
                         </Descriptions.Item>
                     </Descriptions>
                 </Col>

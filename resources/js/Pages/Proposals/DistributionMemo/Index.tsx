@@ -23,8 +23,9 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    console.log(data, 'ini data harusnya')
-
+    const handleOnSelectRow = (record: TDataMemo) => {
+        Inertia.visit(`${Route.DistributionMemo}/${record.id}`);
+    };
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -91,6 +92,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                     createDataText: "Tambah Memo Penyaluran",
                     hideFilter: true,
                 }}
+                onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
             />
         </Main>
