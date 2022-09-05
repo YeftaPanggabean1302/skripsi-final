@@ -99,6 +99,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <img src="/images/masterdata-icon.svg" alt="" />,
                   [
                       permissionKeys.includes(
+                          Permission.ShowSector.toString(),
+                      ) && getItem("Sektor", Route.Sectors),
+                      permissionKeys.includes(
                           Permission.ShowLocation.toString(),
                       ) && getItem("Wilayah", Route.Locations),
                       permissionKeys.includes(

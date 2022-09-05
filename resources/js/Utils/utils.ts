@@ -174,3 +174,5 @@ export const getRememberedUser = (): RememberUserParams | null => {
 
     return null;
 };
+
+export const MoneyFormatter = new Intl.NumberFormat('id-ID');
