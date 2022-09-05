@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Proposal;
 
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -10,6 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @method \App\Domain\Proposal\Models\Survey survey()
  * @method \App\Domain\Proposal\Models\Fsa fsa()
  * @method \Spatie\Activitylog\Models\Activity activities()
+ * @method \App\Domain\Proposal\Models\Assessment assessment()
  */
 class DetailResource extends JsonResource
 {
@@ -50,35 +52,34 @@ class DetailResource extends JsonResource
             'created_by_name' => $this->createdBy->name,
             'created_at' => $this->created_at->format('d-m-Y'),
             'updated_at' => $this->updated_at->format('d-m-Y'),
-            'url_to_fsa' => $this->urlToFsa(),
-            'url_to_survey' => $this->urlToSurvey(),
+            'url_type_tjsl' => $this->type === ProposalType::TJSL ? $this->urlTypeTjsl() : null,
+            'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
             // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
         ];
     }
 
     /**
-     * Get Url to fsa
+     * Get url by type TJSL
      *
      * @return string|null
      */
-    private function urlToFsa(): ?string
+    private function urlTypeTjsl(): ?string
     {
-        if ($this->type !== ProposalType::TJSL) {
-            return null;
-        }
+        $fsa = $this->fsa()->first();
+        $survey = $this->survey()->first();
+        $assessment = $this->assessment()->first();
 
-        $fsa = $this->fsa()->statusNotDone()->first();
-        $survey = $this->survey()->statusNotDone()->first();
-
-        if ($fsa && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
+        if ($fsa && $fsa->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
+        } elseif ($survey && $survey->status !== ProposalStatus::DONE && $this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
         } elseif ($this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
-            if ($survey) {
-                $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
-            } else {
-                $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
-            }
+            $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
+        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.fsa.process', ['proposal_id' => $this->id]);
         }
@@ -87,20 +88,21 @@ class DetailResource extends JsonResource
     }
 
     /**
-     * Get Url to survey
+     * Get url by type SMI_Share
      *
      * @return string|null
      */
-    private function urlToSurvey(): ?string
+    private function urlTypeSmiShare(): ?string
     {
-        if ($this->type !== ProposalType::SMI_SHARE) {
-            return null;
-        }
+        $survey = $this->survey()->first();
+        $assessment = $this->assessment()->first();
 
-        $survey = $this->survey()->statusNotDone()->first();
-
-        if ($survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+        if ($survey && $survey->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
         }

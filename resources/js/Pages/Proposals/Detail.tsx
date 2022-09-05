@@ -83,7 +83,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 {data.type === EProposalType.TJSL && (
                                                     <Button
                                                         type="primary"
-                                                        onClick={() => Inertia.replace(data.url_to_fsa)}
+                                                        onClick={() => Inertia.replace(data.url_type_tjsl)}
                                                     >
                                                         {data.phase}
                                                     </Button>
@@ -92,7 +92,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 {data.type === EProposalType.SMI_SHARE && (
                                                     <Button
                                                         type="primary"
-                                                        onClick={() => Inertia.replace(data.url_to_survey)}
+                                                        onClick={() => Inertia.replace(data.url_type_smi_share)}
                                                     >
                                                         {data.phase}
                                                     </Button>
