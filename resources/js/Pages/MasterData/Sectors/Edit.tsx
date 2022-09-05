@@ -34,8 +34,9 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
-    budget: yup.number().required("Field anggaran wajib diisi"),
+    budget_amount: yup.number().required("Field anggaran wajib diisi"),
     status: yup.boolean(),
+    is_active: yup.boolean(),
 });
 
 const CreatePage = ({ data }: TPropsSector) => {
@@ -56,7 +57,7 @@ const CreatePage = ({ data }: TPropsSector) => {
             name: data.name,
             description: data.description,
             year: data.year,
-            budget: data.budget,
+            budget_amount: data.budget_amount,
             status: data.status,
         }
     });
@@ -119,7 +120,7 @@ const CreatePage = ({ data }: TPropsSector) => {
                             initialValue={data.description}
                         />
 
-                        <ControlledSelectInput 
+                        <ControlledSelectInput
                             showSearch
                             name="year"
                             label="Tahun"
@@ -133,20 +134,20 @@ const CreatePage = ({ data }: TPropsSector) => {
                         <ControlledTextInput
                             type="number"
                             control={control}
-                            name="budget"
+                            name="budget_amount"
                             label="Anggaran"
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Anggaran"
                             disabled={isLoading}
-                            initialValue={data.budget.toString()}
+                            initialValue={data.budget_amount.toString()}
                         />
 
-                        <ControlledCheckboxInput 
+                        <ControlledCheckboxInput
                             control={control}
                             name="status"
                             label="Status"
                             defaultChecked={data.status}
-                             />
+                        />
 
                         <Row justify="start">
                             <Space>

@@ -44,14 +44,14 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 <Space direction="horizontal" size={10}>
                     <Button
                         type="ghost"
-                        >
+                    >
                         <Link href={`${Route.UpdateSector}/${data.id}`}>Edit</Link>
                     </Button>
                     <Button
                         danger
                         onClick={deleteHandler}
                         type="primary"
-                        >
+                    >
                         Hapus
                     </Button>
                 </Space>
@@ -72,7 +72,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {data.year}
                         </Descriptions.Item>
                         <Descriptions.Item label="Anggaran">
-                            {data.budget}
+                            {data.budget_amount}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
                             {data.status ? 'Aktif' : 'Tidak Aktif'}
