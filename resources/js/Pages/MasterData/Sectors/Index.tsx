@@ -33,6 +33,7 @@ const DummyYears = [
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
     const {data} = props;
+    const [loading, setLoading] = React.useState(false);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -49,6 +50,12 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onBefore: () => {
+                setLoading(true);
+            },
+            onFinish: () => {
+                setLoading(false);
+            },
         });
     }, [filters]);
 
@@ -134,7 +141,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
             ]}
         >
             <DataTable
-                loading={false}
+                loading={loading}
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
