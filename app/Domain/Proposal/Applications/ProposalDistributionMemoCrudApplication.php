@@ -89,36 +89,37 @@ class ProposalDistributionMemoCrudApplication
         };
     }
 
-    /** 
-     * if proposal is termin = Total Budget * Termin Precentage
-     * else = return default approved budget
-     * 
-     * @param float $totalBudget 
-     * @param int $id
-     * @param string $handoverType
-     * @param string $stagePercentage
-     * @return float
-     */
-    public function calculateRealizationBudget(float $totalBudget, int $id, string $handoverType, string $stagePercentage): float
-    {
-        if($handoverType != 'Lumpsum') {
-            $proposalCount = ProposalDistributionMemo::where('proposal_id', $id)->count();
-            $terminPercentages = explode(",", $stagePercentage);
+    // TODO: Uncomment when Assessment feature is finished
+    // /** 
+    //  * if proposal is termin = Total Budget * Termin Precentage
+    //  * else = return default approved budget
+    //  * 
+    //  * @param float $totalBudget 
+    //  * @param int $id
+    //  * @param string $handoverType
+    //  * @param string $stagePercentage
+    //  * @return float
+    //  */
+    // public function calculateRealizationBudget(float $totalBudget, int $id, string $handoverType, string $stagePercentage): float
+    // {
+    //     if($handoverType != 'Lumpsum') {
+    //         $proposalCount = ProposalDistributionMemo::where('proposal_id', $id)->count();
+    //         $terminPercentages = explode(",", $stagePercentage);
 
-            if($proposalCount > 0) {
-                if(count($terminPercentages) == $proposalCount) {
-                    Proposal::where('id', $id)->update([
-                        'is_assigned_to_memo' => true,
-                    ]);
-                }
-                return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
-            }
+    //         if($proposalCount > 0) {
+    //             if(count($terminPercentages) == $proposalCount) {
+    //                 Proposal::where('id', $id)->update([
+    //                     'is_assigned_to_memo' => true,
+    //                 ]);
+    //             }
+    //             return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
+    //         }
 
-            return $totalBudget * ($terminPercentages[0] / 100);
-        };
+    //         return $totalBudget * ($terminPercentages[0] / 100);
+    //     };
 
-        return $totalBudget;
-    }
+    //     return $totalBudget;
+    // }
 
     /**
      * Delete data by id
