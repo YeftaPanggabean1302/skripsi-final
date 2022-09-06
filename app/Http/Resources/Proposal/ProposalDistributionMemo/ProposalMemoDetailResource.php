@@ -16,16 +16,16 @@ class ProposalMemoDetailResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'title' => $this->title,
-            'type' => $this->type,
-            'sector' => $this->sector->name,
+            'id' => optional($this->id),
+            'title' => optional($this->proposal->title),
+            'type' => optional($this->proposal->type),
+            'sector' => optional($this->proposal->sector->name),
 
-            /** TODO: when stakeholder is done, set 'proposer' => $this->stakeholder->proposer */
+            /** TODO: when stakeholder is done, set 'proposer' => $this->proposal->stakeholder->proposer */
             'proposer' => null,
 
-            'total_budget' => $this->budget_realization,
-            'location_province' => $this->location->province,
+            'total_budget' => optional($this->budget_realization),
+            'location_province' => optional($this->proposal->location->province),
         ];
     }
 }
