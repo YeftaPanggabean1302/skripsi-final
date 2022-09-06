@@ -19,6 +19,12 @@ export enum Permission {
     CreateLocation = "backoffice-create-location",
     DeleteLocation = "backoffice-delete-location",
 
+    ShowSector = "backoffice-show-sector",
+    DetailSector = "backoffice-detail-sector",
+    CreateSector = "backoffice-create-sector",
+    UpdateSector = "backoffice-update-sector",
+    DeleteSector = "backoffice-delete-sector",
+
     ShowTemplateForm = "backoffice-show-template-form",
     DetailTemplateForm = "backoffice-detail-template-form",
     UpdateTemplateForm = "backoffice-update-template-form",

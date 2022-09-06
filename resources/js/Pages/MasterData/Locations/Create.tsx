@@ -24,7 +24,6 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
 const CreatePage = (props: any) => {
 
     const { isLoading, setIsLoading } = useLoading();
-    const [createMore, setCreateMore] = React.useState(false);
     const [form] = Form.useForm();
 
     const {
@@ -37,14 +36,23 @@ const CreatePage = (props: any) => {
         mode: "onChange",
         resolver: yupResolver(schema),
     });
-
-    const onSubmit = handleSubmit((data) => {
+    const createMoreHandler = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
+        let createMore = true;
         Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}`, data, {
             onFinish: () => {
                 setIsLoading(false);
-                setCreateMore(false);
+            },
+        });
+    });
+    const onSubmit = handleSubmit((data) => {
+        clearErrors();
+        setIsLoading(true);
+        let createMore = false;
+        Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}`, data, {
+            onFinish: () => {
+                setIsLoading(false);
             },
         });
     });
@@ -58,10 +66,7 @@ const CreatePage = (props: any) => {
         Inertia.replace(Route.Locations);
     };
 
-    const createMoreHandler = () => {
-        setCreateMore(true);
-        onSubmit();
-    }
+
 
     return (
         <>

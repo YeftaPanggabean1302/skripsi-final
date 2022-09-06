@@ -34,8 +34,9 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
-    budget: yup.number().required("Field anggaran wajib diisi"),
+    budget_amount: yup.number().required("Field anggaran wajib diisi"),
     status: yup.boolean(),
+    is_active: yup.boolean(),
 });
 
 const CreatePage = () => {
@@ -110,7 +111,7 @@ const CreatePage = () => {
                             disabled={isLoading}
                         />
 
-                        <ControlledSelectInput 
+                        <ControlledSelectInput
                             showSearch
                             name="year"
                             label="Tahun"
@@ -121,18 +122,18 @@ const CreatePage = () => {
 
                         <ControlledTextInput
                             control={control}
-                            name="budget"
+                            name="budget_amount"
                             label="Anggaran"
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Anggaran"
                             disabled={isLoading}
                         />
 
-                        <ControlledCheckboxInput 
+                        <ControlledCheckboxInput
                             control={control}
                             name="status"
                             label="Status"
-                             />
+                        />
 
                         <Row justify="start">
                             <Space>
