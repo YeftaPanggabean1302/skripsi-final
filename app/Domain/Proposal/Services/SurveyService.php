@@ -2,14 +2,10 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Survey;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SurveyService extends BaseService
@@ -76,60 +72,5 @@ class SurveyService extends BaseService
     public function findByProposalId(int $proposal_id): Model|Builder|Survey
     {
         return $this->survey->where('proposal_id', $proposal_id)->firstOrFail();
-    }
-
-    /**
-     * Fungsi ini untuk update data yang di setujui
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function approved(int $id): void
-    {
-        DB::transaction(function () use ($id) {
-            $survey = $this->survey->findOrFail($id);
-
-            $survey->update(['status' => ProposalStatus::DONE]);
-
-            $survey->proposal->update([
-                'phase' => ProposalPhaseType::ASSESSMENT,
-            ]);
-
-            $survey->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-
-            return $survey;
-        });
-    }
-
-    /**
-     * Fungsi ini untuk update data yang di tolak
-     *
-     * @param int $id
-     * @param array $attributes
-     * @return void
-     * @throws \Throwable
-     */
-    public function rejected(int $id, array $attributes): void
-    {
-        DB::transaction(function () use ($id, $attributes) {
-            $survey = $this->survey->findOrFail($id);
-
-            $survey->update(['status' => ApprovalState::REJECTED]);
-
-            $survey->proposal->update(['is_rejected' => true]);
-
-            $survey->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-
-            $survey->approvals()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
-
-            return $survey;
-        });
     }
 }

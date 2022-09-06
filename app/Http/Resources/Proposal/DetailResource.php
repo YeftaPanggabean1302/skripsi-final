@@ -3,6 +3,8 @@
 namespace App\Http\Resources\Proposal;
 
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
@@ -33,52 +35,68 @@ class DetailResource extends JsonResource
             'title' => $this->title,
             'stakeholder_name' => null,
             'stakeholder_proposer' => null,
-            'beneficary_company_name' => null,
-            'number_of_beneficary' => $this->number_of_beneficary,
+            'beneficiary_company_name' => $this->beneficiary->company_name,
+            'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_name' => $this->sector->name,
             'location_province' => $this->location->province,
             'status' => 'Proses ' . $this->phase,
+            'phase' => $this->phase,
             'type' => $this->type,
             'description' => $this->description,
             'proposed_budget' => $this->proposed_budget,
             'approved_budget' => $this->approved_budget,
             'need_a_survey' => $this->need_a_survey,
             'is_draft' => $this->is_draft,
+            'is_rejected' => $this->is_rejected,
             'created_by_name' => $this->createdBy->name,
             'created_at' => $this->created_at->format('d-m-Y'),
             'updated_at' => $this->updated_at->format('d-m-Y'),
-            'url_to_fsa' => $this->phase === ProposalPhaseType::FSA ? $this->urlToFsa() : null,
-            'url_to_survey' => $this->phase === ProposalPhaseType::SURVEY ? $this->urlToSurvey() : null,
+            'url_type_tjsl' => $this->type === ProposalType::TJSL ? $this->urlTypeTjsl() : null,
+            'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
             // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
         ];
     }
 
     /**
-     * Get Url to fsa
+     * Get url by type TJSL
      *
-     * @return string
+     * @return string|null
      */
-    private function urlToFsa(): string
+    private function urlTypeTjsl(): ?string
     {
         $fsa = $this->fsa()->first();
+        $survey = $this->survey()->first();
 
-        return $fsa
-            ? route('proposals.fsa.edit', ['proposal_id' => $this->id, 'id' => $fsa->id])
-            : route('proposals.fsa.process', ['proposal_id' => $this->id]);
+        if ($fsa && $fsa->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
+        } elseif ($survey && $survey->status !== ProposalStatus::DONE && $this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } elseif ($this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
+        } else {
+            $url = route('proposals.fsa.process', ['proposal_id' => $this->id]);
+        }
+
+        return $url;
     }
 
     /**
-     * Get Url to survey
+     * Get url by type SMI_Share
      *
-     * @return string
+     * @return string|null
      */
-    private function urlToSurvey(): string
+    private function urlTypeSmiShare(): ?string
     {
         $survey = $this->survey()->first();
 
-        return $survey
-            ? route('proposals.survey.edit', ['proposal_id' => $this->id, 'id' => $survey->id])
-            : route('proposals.survey.process', ['proposal_id' => $this->id]);
+        if ($survey && $survey->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } else {
+            $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
+        }
+
+        return $url;
     }
+
 }

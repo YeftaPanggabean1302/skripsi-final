@@ -6,6 +6,7 @@ use App\Domain\Common\Applications\AttachmentApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Common\AttachmentRequest;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 
 class AttachmentController extends Controller
 {
@@ -34,6 +35,7 @@ class AttachmentController extends Controller
      * @param string $module
      * @param string $filename
      * @return \Illuminate\Http\Response
+     * @throws FileNotFoundException
      */
     public function show(string $module, string $filename): \Illuminate\Http\Response
     {

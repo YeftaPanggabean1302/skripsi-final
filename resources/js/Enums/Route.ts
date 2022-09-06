@@ -42,8 +42,8 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
-    ProsesFsaProposal: "/fsa-process",
-    ProsesSurveyProposal: "/survey-process",
+    ProcessFsaProposal: "/fsa-process",
+    ProcessSurveyProposal: "/survey-process",
 };
 
 export const EndpointRoute = {
@@ -92,9 +92,19 @@ export const EndpointRoute = {
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
 
-    ProsesFsaProposal: "/fsa-process",
-    ProsesSurveyProposal: "/survey-process",
+    ProcessFsaProposal: "/fsa-process",
+    DetailFsaProposal: "/fsa-detail",
+    UpdateFsaProposal: "/fsa-update",
+    ApprovalFsaPropsal: "/fsa-approval",
+    FinalUploadFsaProposal: "/fsa-final-upload",
+
+    ProcessSurveyProposal: "/survey-process",
+    DetailSurveyProposal: "/survey-detail",
+    UpdateSurveyProposal: "/survey-update",
+    ApprovalSurveyProposal: "/survey-approval",
+    FinalUploadSurveyProposal: "/survey-final-upload",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
+    SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
 };
