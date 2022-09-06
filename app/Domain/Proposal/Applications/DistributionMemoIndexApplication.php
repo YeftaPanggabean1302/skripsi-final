@@ -39,7 +39,7 @@ class DistributionMemoIndexApplication
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
                 return $query->whereRaw("{$concat} like '%{$search}%'");    
             })
-            ->when($year, function($query, $status) {
+            ->when($status, function($query, $status) {
                 return $query->where('status', 'like', "%{$status}%");
             })
             ->when($year, function($query, $year) {
