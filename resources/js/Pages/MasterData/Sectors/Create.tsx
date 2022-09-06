@@ -131,7 +131,7 @@ const CreatePage = () => {
 
                         <ControlledCheckboxInput
                             control={control}
-                            name="status"
+                            name="is_active"
                             label="Status"
                         />
 
