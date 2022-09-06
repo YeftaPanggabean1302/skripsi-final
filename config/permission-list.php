@@ -83,5 +83,6 @@ return [
     ],
     'DataApprovals' => [
         PermissionConstant::BACKOFFICE_APPROVAL,
+        PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO
     ],
 ];
