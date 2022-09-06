@@ -1,26 +1,40 @@
+import Container from "@/Components/Container/Container";
+import DataTable from "@/Components/DataTable/DataTable";
+import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { EProposalType } from "@/Modules/Proposals";
 import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
+    Card,
+    Checkbox,
+    Col,
     Modal,
     Row,
     Space,
+    Table,
+    TableColumnsType,
+    Tag,
+    Typography,
 } from "antd";
 import React from "react";
 import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
-import {
-    TDataMemo,
-    TPropsMemo
-} from "../../../Modules/DistributionMemo";
+import { TDataMemo, TPropsMemo } from "../../../Modules/DistributionMemo";
 
 type TDataMemos = {
     data: TDataMemo;
 };
 
+const dummyFilter = [
+    { value: 1, label: "Satu" },
+    { value: 2, label: "Dua" },
+];
+
 const DetailPage = (props: TDataMemos): JSX.Element => {
-    const { data } = props;
+    console.log("PROPS", props);
+    const { data, proposalMemo } = props;
 
     const onDelete = () => {
         Inertia.delete(`${EndpointRoute.DeleteDistributionMemo}/${data.id}`);
@@ -40,6 +54,76 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
         });
     };
 
+    // TODO change data type
+    const columns: TableColumnsType<any> = React.useMemo(
+        () => [
+            {
+                title: "Judul Proposal",
+                key: "title",
+                dataIndex: "title",
+                sorter: true,
+            },
+            {
+                title: "Tipe",
+                key: "type",
+                dataIndex: "type",
+                sorter: false,
+            },
+            {
+                title: "Sektor",
+                key: "sector",
+                dataIndex: "sector",
+                sorter: false,
+            },
+            {
+                title: "Jumlah",
+                key: "total",
+                dataIndex: "total",
+                sorter: false,
+            },
+            {
+                title: "Pengusul",
+                key: "proposer",
+                dataIndex: "proposer",
+                sorter: false,
+            },
+            {
+                title: "Wilayah",
+                key: "location",
+                dataIndex: "location",
+                sorter: false,
+            },
+        ],
+        [],
+    );
+
+    // TODO change data type
+    const recapColumns: TableColumnsType<any> = React.useMemo(
+        () => [
+            {
+                title: "Sektor",
+                key: "sector_name",
+                dataIndex: "sector_name",
+                sorter: false,
+                width: 300,
+            },
+            {
+                title: "Jumlah (RP)",
+                key: "total",
+                dataIndex: "total",
+                sorter: false,
+                width: 200,
+            },
+            {
+                title: "Sub Total (Rp)",
+                key: "subTotal",
+                dataIndex: "subTotal",
+                sorter: false,
+            },
+        ],
+        [],
+    );
+
     return (
         <Main
             title="Memo Penyaluran"
@@ -54,26 +138,287 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                 },
             ]}
         >
-            <Row
-                justify="space-between"
-                style={{
-                    width: "100%",
-                }}
-            >
+            <Container>
+                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                    <Col span={18}>
+                        <Row>
+                            <Col span={12}>
+                                <Typography.Text type="secondary">
+                                    Status Proposal :
+                                </Typography.Text>
+                                <Tag
+                                    color={"gold"}
+                                    style={{ marginLeft: "0.75rem" }}
+                                >
+                                    Draft Memo
+                                </Tag>
+                            </Col>
+                            <Col span={12} style={{ textAlign: "end" }}>
+                                <Space>
+                                    <Button>Edit</Button>
 
-                {/* <HeaderTitle /> */}
+                                    <Button
+                                        type="primary"
+                                        danger
+                                        onClick={handleDelete}
+                                    >
+                                        Hapus
+                                    </Button>
+                                </Space>
+                            </Col>
+                        </Row>
+                        <Card
+                            style={{
+                                border: "1px solid #dadada",
+                                marginTop: "2rem",
+                            }}
+                        >
+                            <Row gutter={[24, 24]}>
+                                <Col span={24}>
+                                    <Row
+                                        gutter={[16, 24]}
+                                        style={{ marginBottom: "1rem" }}
+                                    >
+                                        <Col span={9}>
+                                            <Typography.Text type="secondary">
+                                                No
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col span={15}>
+                                            <Typography.Text>
+                                                {data?.memo_number || "-"}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                    <Row
+                                        gutter={[16, 24]}
+                                        style={{ marginBottom: "1rem" }}
+                                    >
+                                        <Col span={9}>
+                                            <Typography.Text type="secondary">
+                                                Tahapan
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col span={15}>
+                                            <Typography.Text>
+                                                {`${data?.batch} - ${data?.year}`}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                    <Row
+                                        gutter={[16, 24]}
+                                        style={{ marginBottom: "1rem" }}
+                                    >
+                                        <Col span={9}>
+                                            <Typography.Text type="secondary">
+                                                Perihal
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col span={15}>
+                                            <Typography.Text>
+                                                {/* {data?.} */}
+                                                Earth is the third planet from
+                                                the Sun and the only
+                                                astronomical object known to
+                                                harbor life. According to
+                                                radiometric dating estimation
+                                                and other evidence, Earth formed
+                                                over 4.5 billion years ago.
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                    <Row
+                                        gutter={[16, 24]}
+                                        style={{ marginBottom: "1rem" }}
+                                    >
+                                        <Col span={9}>
+                                            <Typography.Text type="secondary">
+                                                Lampiran Memo
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col span={15}>
+                                            <Typography.Text
+                                                italic
+                                                style={{
+                                                    color: "#01058A",
+                                                }}
+                                            >
+                                                {data?.attachment}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </Card>
 
-                <Space direction="horizontal" size={10}>
-                    <Button type="ghost">
-                        <Link href={`${Route.UpdateDistributionMemo}/${data?.id}`}>
-                            Edit
-                        </Link>
-                    </Button>
-                    <Button danger onClick={handleDelete} type="primary">
-                        Hapus
-                    </Button>
-                </Space>
-            </Row>
+                        <Typography.Title
+                            level={4}
+                            style={{ marginTop: "20px" }}
+                        >
+                            Daftar Proposal (Status Approve Proposal)
+                        </Typography.Title>
+
+                        {/* <DataTable
+                            loading={false}
+                            columns={columns}
+                            data={proposalMemo}
+                            enableRowSelection={false}
+                            actions={{
+                                hideFilter: true,
+                            }}
+                        /> */}
+
+                        <Typography.Title
+                            level={4}
+                            style={{ marginTop: "20px" }}
+                        >
+                            Rekap per Sektor (Proposal yang Dipilih)
+                        </Typography.Title>
+
+                        <Table
+                            columns={recapColumns}
+                            expandable={{
+                                expandedRowRender: (record) => (
+                                    <div style={{ display: "flex" }}>
+                                        <span
+                                            style={{
+                                                width: "285px",
+                                                marginLeft: "60px",
+                                            }}
+                                        >
+                                            Alfreds Futterkiste
+                                        </span>
+                                        <span
+                                            style={{
+                                                width: "200px",
+                                            }}
+                                        >
+                                            Maria Anders
+                                        </span>
+                                        <span>Germany</span>
+                                    </div>
+                                ),
+                                rowExpandable: () => true,
+                            }}
+                            dataSource={[
+                                {
+                                    sector_name: "asdasd",
+                                    total: 25000,
+                                    subTotal: 25000,
+                                },
+                            ]}
+                            footer={() => (
+                                <div
+                                    style={{
+                                        backgroundColor: "#E7E8F2",
+                                        padding: "14px 16px",
+                                        display: "flex",
+                                        fontWeight: "bold",
+                                    }}
+                                >
+                                    <span
+                                        style={{
+                                            width: "300px",
+                                            textAlign: "right",
+                                        }}
+                                    >
+                                        Total
+                                    </span>
+                                    <span
+                                        style={{
+                                            textAlign: "right",
+                                            width: "102px",
+                                        }}
+                                    >
+                                        10
+                                    </span>
+                                    <span style={{ marginLeft: "127px" }}>
+                                        220.000.000
+                                    </span>
+                                </div>
+                            )}
+                        />
+                    </Col>
+                    <Col span={6}>
+                        <Card
+                            style={{
+                                border: "1px solid #dadada",
+                                height: "30rem",
+                            }}
+                            headStyle={{
+                                borderBottom: "1.5px solid #dadada",
+                            }}
+                            title="Workflow / Log Feedback Memo"
+                        >
+                            <SelectInput
+                                placeholder="Filter"
+                                label=""
+                                error=""
+                                labelCol={{ xs: 24 }}
+                                options={dummyFilter}
+                            />
+
+                            <Row gutter={5}>
+                                <Col span={7}>
+                                    <Typography.Text
+                                        style={{ color: "#01048A" }}
+                                    >
+                                        Anda
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={10}>
+                                    <Typography.Text type="secondary">
+                                        Menambahkan Proposal
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={7}>
+                                    <Typography.Text type="secondary">
+                                        13 April 2022
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
+                        </Card>
+                        <Card
+                            style={{
+                                border: "1px solid #dadada",
+                                height: "30rem",
+                            }}
+                            headStyle={{
+                                borderBottom: "1.5px solid #dadada",
+                            }}
+                            title="Log History File Memo"
+                        >
+                            <SelectInput
+                                placeholder="Filter"
+                                label=""
+                                error=""
+                                labelCol={{ xs: 24 }}
+                                options={dummyFilter}
+                            />
+
+                            <Row gutter={5}>
+                                <Col span={7}>
+                                    <Typography.Text
+                                        style={{ color: "#01048A" }}
+                                    >
+                                        Anda
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={10}>
+                                    <Typography.Text type="secondary">
+                                        Menambahkan Proposal
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={7}>
+                                    <Typography.Text type="secondary">
+                                        13 April 2022
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
+                        </Card>
+                    </Col>
+                </Row>
+            </Container>
         </Main>
     );
 };

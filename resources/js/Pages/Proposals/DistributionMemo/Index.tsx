@@ -1,16 +1,16 @@
+import { Inertia } from "@inertiajs/inertia";
+import { TableColumnsType, Tag, Typography } from "antd";
+import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
+import DataTable from "../../../Components/DataTable/DataTable";
 import { Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
-import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import DataTable from '../../../Components/DataTable/DataTable';
-import { useDidUpdateEffect } from "../../../Utils/hooks";
 import {
-    TableColumn,
+    MemoStatus,
     TDataMemo,
-    TPropsMemo
-} from "../../../Modules/DistributionMemo/index"
+    TPropsMemo,
+} from "../../../Modules/DistributionMemo/index";
+import { useDidUpdateEffect } from "../../../Utils/hooks";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
@@ -57,18 +57,75 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         });
     };
 
+    const getStatusMemoColor = (status: string) => {
+        switch (status) {
+            case MemoStatus.DraftMemo:
+                return "red";
+            case MemoStatus.ApproveMemo:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
     const columns: TableColumnsType<TDataMemo> = React.useMemo(
-        () =>
-            TableColumn.map((el) =>
-                el.key !== "status"
-                    ? el
-                    : {
-                        ...el,
-                        render: (p, record) => {
-                            return <Tag color={`green`}>{record.status}</Tag>;
-                        },
-                    },
-            ),
+        () => [
+            {
+                title: "Nomor Memo",
+                key: "memo_number",
+                dataIndex: "memo_number",
+                sorter: true,
+                render: (_, record) => (
+                    <Typography.Text>
+                        {record.memo_number || "-"}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Tahap",
+                key: "batch",
+                dataIndex: "batch",
+                sorter: true,
+                render: (_, record) => (
+                    <Typography.Text>
+                        {`${record.batch} - ${record.year}` || "-"}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Jumlah Proposal",
+                key: "total_proposal",
+                dataIndex: "total_proposal",
+                sorter: true,
+            },
+            {
+                title: "Lampiran Memo Penyaluran",
+                key: "attachment",
+                dataIndex: "attachment",
+                sorter: true,
+                render: (_, record) => (
+                    <Typography.Text
+                        italic
+                        style={{
+                            color: "#01058A",
+                        }}
+                    >
+                        {record.attachment || "-"}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Status",
+                key: "status",
+                dataIndex: "status",
+                sorter: false,
+                render: (_, record) => (
+                    <Tag color={getStatusMemoColor(record.status)}>
+                        {record.status}
+                    </Tag>
+                ),
+            },
+        ],
         [],
     );
 
@@ -77,7 +134,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
             title="Memo Penyaluran"
             breadcrumbs={[
                 { label: "Memo Penyaluran", href: Route.DistributionMemo },
-            ]}>
+            ]}
+        >
             <DataTable
                 loading={false}
                 columns={columns}

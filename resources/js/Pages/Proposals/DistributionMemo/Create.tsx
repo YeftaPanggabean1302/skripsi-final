@@ -9,23 +9,23 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-
-
+import { TDataFormProposal } from "@/Modules/Proposals";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 
 const Create = () => {
-
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    // const {
-    //     handleSubmit,
-    //     control,
-    //     setError,
-    //     formState: { isValid },
-    //     clearErrors,
-    // } = useForm<TDataFormProposal>({
-    //     mode: "onChange",
-    // });
+    const {
+        handleSubmit,
+        control,
+        setError,
+        formState: { isValid },
+        clearErrors,
+    } = useForm<TDataFormProposal>({
+        mode: "onChange",
+    });
 
     // const onSubmit = handleSubmit((data) => {
     //     clearErrors();
@@ -37,7 +37,6 @@ const Create = () => {
     //     });
     // });
 
-
     return (
         <>
             <Main
@@ -45,7 +44,8 @@ const Create = () => {
                 breadcrumbs={[
                     { label: "Memo Penyaluran", href: Route.DistributionMemo },
                     { label: "Tambah Memo Penyaluran", href: null },
-                ]}>
+                ]}
+            >
                 <Container title="Tambah Proposal">
                     <Form
                         form={form}
@@ -68,7 +68,7 @@ const Create = () => {
                         <Row gutter={[16, 24]}>
                             <Col className="gutter-row" span={12}>
                                 {/* https://ant.design/components/select/#components-select-demo-search-box */}
-                                <ControlledSelectInput
+                                {/* <ControlledSelectInput
                                     name="sector_id"
                                     label="Pilih Sektor"
                                     control={control}
@@ -80,7 +80,7 @@ const Create = () => {
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
                                     filterOption={false}
-                                />
+                                /> */}
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
@@ -133,7 +133,7 @@ const Create = () => {
                             disabled={isLoading}
                         />
 
-                        <ControlledSelectInput
+                        {/* <ControlledSelectInput
                             name="type"
                             label="Tipe Proposal"
                             control={control}
@@ -141,7 +141,7 @@ const Create = () => {
                             options={proposal_types}
                             disabled={isLoading}
                             defaultActiveFirstOption={false}
-                        />
+                        /> */}
 
                         <ControlledTextAreaInput
                             control={control}
@@ -161,7 +161,7 @@ const Create = () => {
                             disabled={isLoading}
                             type="number"
                         />
-
+                        {/* 
                         <ControlledSelectInput
                             name="location_id"
                             label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
@@ -174,7 +174,7 @@ const Create = () => {
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
                             filterOption={false}
-                        />
+                        /> */}
 
                         <ControlledTextInput
                             control={control}
@@ -186,15 +186,15 @@ const Create = () => {
                             type="number"
                         />
 
-                        <ControlledCheckboxInput
+                        {/* <ControlledCheckboxInput
                             label="Memerlukan survey"
                             control={control}
                             name="need_a_survey"
-                        />
+                        /> */}
 
                         <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleCancel}>
+                                {/* <Button type="ghost" onClick={handleCancel}>
                                     Batalkan
                                 </Button>
                                 <Button
@@ -215,7 +215,7 @@ const Create = () => {
                                     loading={!isDraft && isLoading}
                                 >
                                     Kirim
-                                </Button>
+                                </Button> */}
                             </Space>
                         </Row>
                     </Form>
