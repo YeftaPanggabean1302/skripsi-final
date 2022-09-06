@@ -30,12 +30,20 @@ class DistributionMemoIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $status = $request->status;
+        $year = $request->year;
 
         $queryData = $this->distributionMemo
             ->with('attachment')
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
                 return $query->whereRaw("{$concat} like '%{$search}%'");    
+            })
+            ->when($year, function($query, $status) {
+                return $query->where('status', 'like', "%{$status}%");
+            })
+            ->when($year, function($query, $year) {
+                return $query->where('year', 'like', "%{$year}%");
             })
             ->orderBy($sort, $order);
 
