@@ -5,22 +5,25 @@ namespace App\Http\Controllers\Proposal;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Routing\Redirector;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoEditResource;
 use App\Http\Resources\Proposal\DistributionMemo\MemoDetailResource;
 use App\Domain\Proposal\Applications\DistributionMemoCrudApplication;
 use App\Http\Requests\Proposal\ProposalDistributionMemoCreateRequest;
+use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
 use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
-use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailResource;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 
@@ -108,6 +111,20 @@ class DistributionMemoController extends Controller
     }
 
     /**
+     * Show approval page
+     *
+     * @return Response
+     */
+    public function decision(): Response
+    {
+        $props = [
+            'options' => ['Approve', 'Feedback'],
+        ];
+
+        return Inertia::render('Proposals/DistributionMemo/Approval', $props);
+    }
+
+    /**
      * Action create new data
      *
      * @param DistributionMemoCreateRequest $requestDistributionMemo
@@ -122,6 +139,8 @@ class DistributionMemoController extends Controller
         $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
+
+        $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
     }
@@ -159,5 +178,28 @@ class DistributionMemoController extends Controller
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di hapus');
+    }
+
+    /**
+     * Aksi approval penyaluran memo
+     *
+     * @param DistributionMemoApprovalRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(int $id, DistributionMemoApprovalRequest $request): RedirectResponse|Redirector
+    {
+        $this->distributionMemoCrudApplication->find($id);
+
+        if ($request->input('is_approve')) {
+            $this->distributionMemoCrudApplication->approved($id);
+        } else {
+            $this->distributionMemoCrudApplication->feedback($id, $request);
+        }
+
+        $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
+
+        return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Penyaluran memo berhasil {$label}");
     }
 }
