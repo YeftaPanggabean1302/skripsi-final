@@ -5,7 +5,11 @@ namespace App\Domain\Proposal\Applications;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\SurveyService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class SurveyApplication
 {
@@ -103,7 +107,20 @@ class SurveyApplication
      */
     public function approved(int $id): void
     {
-        $this->surveyService->approved($id);
+        DB::transaction(function () use ($id) {
+            $survey = $this->find($id);
+
+            $survey->update(['status' => ProposalStatus::UPLOAD]);
+
+            $survey->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+
+            $survey->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $survey;
+        });
     }
 
     /**
@@ -116,6 +133,46 @@ class SurveyApplication
      */
     public function rejected(int $id, array $attributes): void
     {
-        $this->surveyService->rejected($id, $attributes);
+        DB::transaction(function () use ($id, $attributes) {
+            $survey = $this->find($id);
+
+            $survey->update(['status' => ApprovalState::REJECTED]);
+
+            $survey->proposal->update(['is_rejected' => true]);
+
+            $survey->approvals()->update([
+                'state' => ApprovalState::REJECTED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+
+            return $survey;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $survey = $this->find($id);
+
+            $survey->update(['status' => ProposalStatus::DONE]);
+
+            $survey->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
+
+            if (!empty($attributes['upload_file'])) {
+                $survey->attachments()->create($attributes);
+            }
+
+            return $survey;
+        });
     }
 }

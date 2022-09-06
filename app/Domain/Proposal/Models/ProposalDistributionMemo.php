@@ -12,6 +12,17 @@ class ProposalDistributionMemo extends Model
         SoftDeletes;
 
     /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'distribution_memo_id',
+        'proposal_id',
+        'budget_realization'
+    ];
+
+    /**
      * Define an inverse one-to-many relationship
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

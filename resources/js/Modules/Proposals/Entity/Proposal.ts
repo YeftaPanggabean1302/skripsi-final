@@ -2,12 +2,13 @@ import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataProposal = {
     id: number;
-    beneficary_company_name: string | null;
+    beneficiary_company_name: string | null;
     location_province: string;
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
     status: string | null;
     title: string;
+    is_rejected: boolean;
 };
 
 export type TDataFormProposal = {
@@ -19,7 +20,7 @@ export type TDataFormProposal = {
     title: string;
     type: string;
     description: string | null;
-    number_of_beneficary: number;
+    number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
     stakeholderDepartment: string | null;
@@ -33,11 +34,12 @@ export type TDataEditProposal = {
     location_id: number;
     location_name: string | null;
     stakeholder_id: number | null;
-    beneficiary_id: number | null;
+    beneficiary_id: number;
+    beneficiary_company_name: string | null;
     title: string;
     type: string;
     description: string | null;
-    number_of_beneficary: number;
+    number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
     stakeholderDepartment: string | null;
@@ -45,24 +47,28 @@ export type TDataEditProposal = {
 
 export type TDataProposalDetail = {
     approved_budget: string;
-    beneficary_company_name: string | null;
+    beneficiary_company_name: string | null;
     created_at: string | Date;
     created_by_name: string;
     description: string;
     id: number;
     is_draft: boolean;
+    is_rejected: boolean;
     location_province: string;
     need_a_survey: boolean;
-    number_of_beneficary: string;
+    number_of_beneficiary: string;
     proposal_number: string;
     proposed_budget: string;
     sector_name: string;
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
     status: string;
+    phase: string;
     title: string;
     type: string;
     updated_at: string | Date;
+    url_type_tjsl: string | null;
+    url_type_smi_share: string | null;
 };
 
 export type TPropsProposals = {

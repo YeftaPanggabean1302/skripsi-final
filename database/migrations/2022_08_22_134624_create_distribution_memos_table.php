@@ -23,7 +23,6 @@ class CreateDistributionMemosTable extends Migration
             $table->text('description')->comment('perihal');
             $table->string('status')->comment('DRAFT | NEED APPROVAL | APPROVED | REJECTED');
             $table->foreignId('attachment_final_id')->nullable()->constrained('attachments');
-            // $table->foreignId('approval_id')->constrained('approvals');
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
             $table->foreignId('deleted_by')->nullable()->constrained('users');

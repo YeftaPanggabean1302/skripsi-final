@@ -46,6 +46,7 @@ class DistributionMemoController extends Controller
 
         return Inertia::render('Proposals/DistributionMemo/Index', [
             'data' => ((new MemoIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'memoStatus' => DistributionMemoStatus::getValues(),
         ]);
     }
 
@@ -73,8 +74,8 @@ class DistributionMemoController extends Controller
     public function show(int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->get();
-
+        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->get();
+        
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => new ProposalMemoDetailResource($proposalDistributionMemo),

@@ -23,6 +23,17 @@ class Approval extends Model
     ];
 
     /**
+     * The relations to eager load on every query.
+     *
+     * @var array
+     */
+    protected $with = [
+        'attachment',
+        'approvedBy',
+        'createdBy',
+    ];
+
+    /**
      * Relasi one-to-one ke tabel attachments
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphOne

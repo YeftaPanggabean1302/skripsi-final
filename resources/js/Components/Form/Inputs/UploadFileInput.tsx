@@ -30,14 +30,6 @@ const UploadFileInput = forwardRef(
             name: name,
             action: EndpointRoute.UploadFile,
             data: { module: module },
-            headers: {
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                "X-CSRF-TOKEN": document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute("content"),
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                "X-Requested-With": "XMLHttpRequest",
-            },
             onChange({ file }) {
                 if (file.status !== "uploading") {
                     onChange(file.response.url);

@@ -24,8 +24,8 @@ class ProposalDistributionMemoUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_proposal' => ['required'],
-            'total' => ['required', 'float']
+            'arrayProposal.*.id_proposal' => ['required'],
+            'arrayProposal.*.total' => ['required', 'float']
         ];
     }
 }

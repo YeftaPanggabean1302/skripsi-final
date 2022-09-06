@@ -49,10 +49,17 @@ export enum Permission {
     CreateProposal = "backoffice-create-proposal",
     DeleteProposal = "backoffice-delete-proposal",
 
-
     ShowDistributionMemos = "backoffice-show-distribution-memo",
     DetailDistShowDistributionMemos = "backoffice-detail-distribution-memo",
     CreateDistShowDistributionMemos = "backoffice-create-distribution-memo",
     UpdateDistShowDistributionMemos = "backoffice-update-distribution-memo",
     DeleteDistShowDistributionMemos = "backoffice-delete-distribution-memo",
+
+    FSAProcess = "backoffice-fsa-process",
+    FSADetail = "backoffice-fsa-detail",
+    FSAFinalUpload = "backoffice-fsa-final-upload",
+    SurveyProcess = "backoffice-survey-process",
+    SurveyUpdate = "backoffice-survey-update",
+    SurveyDetail = "backoffice-survey-detail",
+    SurveyFinalUpload = "backoffice-survey-final-upload",
 }

@@ -15,19 +15,18 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
-    sector_id: yup.number().required("Field nomor proposal wajib diisi"),
-    location_id: yup.number().required("Field nomor proposal wajib diisi"),
+    sector_id: yup.number().required("Field sektor wajib diisi"),
+    location_id: yup.number().required("Field lokasi wajib diisi"),
     stakeholder_id: yup.number().nullable(),
-    beneficiary_id: yup.number().nullable(),
+    beneficiary_id: yup.number().required("Field penerima bantuan wajib diisi"),
     stakeholderDepartment: yup.string().nullable(),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
-    number_of_beneficary: yup
+    number_of_beneficiary: yup
         .number()
         .required("Field penerima manfaat wajib diisi"),
     proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
@@ -43,19 +42,13 @@ const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [isDraftLoading, setIsDraftLoading] = React.useState(false);
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
-    const [isDraft, setIsDraft] = React.useState(false);
-    const [idData, setIdData] = React.useState(data.id);
+    const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        getValues,
-    } = useForm<TDataEditProposal>({
+    const { handleSubmit, control, setError } = useForm<TDataEditProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
@@ -68,20 +61,29 @@ const Edit = (props: TPropsCreatePage) => {
             title: data.title,
             type: data.type,
             description: data.description,
-            number_of_beneficary: data.number_of_beneficary,
+            number_of_beneficiary: data.number_of_beneficiary,
             proposed_budget: data.proposed_budget,
             need_a_survey: data.need_a_survey,
         },
     });
 
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = handleSubmit((fData) => {
         setIsLoading(true);
+        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, fData, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    });
+
+    const onSubmitDraft = handleSubmit((fData) => {
+        setIsDraftLoading(true);
         Inertia.put(
-            `${EndpointRoute.UpdateProposal}/${idData}?is_draft=${isDraft}`,
-            data,
+            `${EndpointRoute.UpdateProposal}/${data.id}`,
+            { ...fData, is_draft: true },
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsDraftLoading(false);
                 },
             },
         );
@@ -92,15 +94,13 @@ const Edit = (props: TPropsCreatePage) => {
         setLocationOptions([
             { value: data.location_id, label: data.location_name },
         ]);
+        setBeneficiaryOptions([
+            {
+                value: data.beneficiary_id,
+                label: data.beneficiary_company_name,
+            },
+        ]);
     }, []);
-
-    useDidUpdateEffect(() => {
-        onSubmit();
-    }, [isDraft]);
-
-    const handleIsDraftButton = () => {
-        setIsDraft(true);
-    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -128,6 +128,16 @@ const Edit = (props: TPropsCreatePage) => {
                 columns: "province,village,district,city,postal_code",
             }).then((res) => {
                 setLocationOptions(res.data.data);
+            });
+        }
+    };
+
+    const handleBeneficiaryOptions = (keyword: string) => {
+        if (keyword.length > 2) {
+            Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
+                keyword: keyword,
+            }).then((res) => {
+                setBeneficiaryOptions(res.data.data);
             });
         }
     };
@@ -211,8 +221,9 @@ const Edit = (props: TPropsCreatePage) => {
                             label="Penerima Bantuan"
                             control={control}
                             placeholder="Pilih Penerima Bantuan"
-                            options={[]}
+                            options={beneficiaryOptions}
                             disabled={isLoading}
+                            onSearch={handleBeneficiaryOptions}
                             showSearch
                             notFoundContent={null}
                             defaultActiveFirstOption={false}
@@ -251,7 +262,7 @@ const Edit = (props: TPropsCreatePage) => {
 
                         <ControlledTextInput
                             control={control}
-                            name="number_of_beneficary"
+                            name="number_of_beneficiary"
                             label="Jumlah Penerima Manfaat"
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Penerima Manfaat"
@@ -297,15 +308,16 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button
                                     type="dashed"
                                     htmlType="button"
-                                    loading={isDraft && isLoading}
-                                    onClick={handleIsDraftButton}
+                                    loading={isDraftLoading}
+                                    onClick={onSubmitDraft}
                                 >
                                     Draft
                                 </Button>
                                 <Button
                                     type="primary"
-                                    htmlType="submit"
-                                    loading={!isDraft && isLoading}
+                                    htmlType="button"
+                                    loading={isLoading}
+                                    onClick={onSubmit}
                                 >
                                     Kirim
                                 </Button>

@@ -35,7 +35,6 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
     budget_amount: yup.number().required("Field anggaran wajib diisi"),
-    status: yup.boolean(),
     is_active: yup.boolean(),
 });
 
@@ -131,7 +130,7 @@ const CreatePage = () => {
 
                         <ControlledCheckboxInput
                             control={control}
-                            name="status"
+                            name="is_active"
                             label="Status"
                         />
 
