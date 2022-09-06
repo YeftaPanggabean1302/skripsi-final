@@ -64,13 +64,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                           ...el,
                           render: (p, record) => {
                               return (
-                                  <Tag
-                                      color={
-                                          record.status == "Proses SURVEY"
-                                              ? `green`
-                                              : "purple"
-                                      }
-                                  >
+                                  <Tag color={record.is_rejected ? "red" : "blue"}>
                                       {record.status}
                                   </Tag>
                               );

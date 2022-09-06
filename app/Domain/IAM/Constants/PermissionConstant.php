@@ -69,9 +69,11 @@ class PermissionConstant
 
     /** Data Proposals FSA & SURVEY */
     const BACKOFFICE_FSA_PROCESS = 'backoffice-fsa-process';
+    const BACKOFFICE_FSA_FINAL_UPLOAD = 'backoffice-fsa-final-upload';
     const BACKOFFICE_FSA_UPDATE = 'backoffice-fsa-update';
     const BACKOFFICE_FSA_DETAIL = 'backoffice-fsa-detail';
     const BACKOFFICE_SURVEY_PROCESS = 'backoffice-survey-process';
+    const BACKOFFICE_SURVEY_FINAL_UPLOAD = 'backoffice-survey-final-upload';
     const BACKOFFICE_SURVEY_UPDATE = 'backoffice-survey-update';
     const BACKOFFICE_SURVEY_DETAIL = 'backoffice-survey-detail';
 

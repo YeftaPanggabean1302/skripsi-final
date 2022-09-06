@@ -48,4 +48,13 @@ export enum Permission {
     UpdateProposal = "backoffice-update-proposal",
     CreateProposal = "backoffice-create-proposal",
     DeleteProposal = "backoffice-delete-proposal",
+
+    FSAProcess = "backoffice-fsa-process",
+    FSAUpdate = "backoffice-fsa-update",
+    FSADetail = "backoffice-fsa-detail",
+    FSAFinalUpload = "backoffice-fsa-final-upload",
+    SurveyProcess = "backoffice-survey-process",
+    SurveyUpdate = "backoffice-survey-update",
+    SurveyDetail = "backoffice-survey-detail",
+    SurveyFinalUpload = "backoffice-survey-final-upload",
 }

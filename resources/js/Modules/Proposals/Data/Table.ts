@@ -19,8 +19,8 @@ export const TableColumn = [
     },
     {
         title: "Penerima Bantuan",
-        key: "beneficary_company_name",
-        dataIndex: "beneficary_company_name",
+        key: "beneficiary_company_name",
+        dataIndex: "beneficiary_company_name",
         sorter: true,
     },
     {

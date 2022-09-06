@@ -24,8 +24,8 @@ class FsaApprovalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'is_approve' => ['required', 'boolean'],
-            'upload_file' => ['required_if:is_approve,0', 'mimes:pdf,doc,docx'],
+            'approve' => ['required', 'string'],
+            'upload_file' => ['required_if:is_approve,0'],
         ];
     }
 }
