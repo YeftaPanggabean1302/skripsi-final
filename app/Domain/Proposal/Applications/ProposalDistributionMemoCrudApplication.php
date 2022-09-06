@@ -2,6 +2,9 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use Illuminate\Database\Query\Builder;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\ProposalDistributionMemoService;
 
@@ -9,81 +12,113 @@ class ProposalDistributionMemoCrudApplication
 {
     public function __construct(
         private ProposalDistributionMemoService $proposalMemoService,
+        private ProposalService $proposalService
     )
     {
     }
 
     /**
-     * Create new data from attributes
+     * Create new data from request and update the selected proposal
      *
      * @param array $attributeValues
      * @return void
      */
     public function create(array $proposalArray, int $id): void
     {
-            for($i = 0; $i <= (count($proposalArray) - 1); $i++){
-                $this->proposalMemoService->createMultiProposal([
-                    'distribution_memo_id' => $id,
-                    'proposal_id' => $proposalArray[$i]['id_proposal'],
-                    'budget_realization' => $proposalArray[$i]['total']
-                ]);
-            };
+        $lumpsumProposalIds = Proposal::select('id')->where('assessment', 
+        function (Builder $query) {
+            return $query->where('handover_type', 'Lumpsum');
+        })->get()->toArray();
+
+        for($i = 0; $i <= (count($proposalArray) - 1); $i++){
+            // TODO: Uncomment when Assessment feature is finished
+            // if(in_array($proposalArray[$i]->id_proposal, $lumpsumProposalIds)){
+            //     Proposal::where('id', $proposalArray[$i]->id_proposal)->update([
+            //         'is_assigned_to_memo' => true,
+            //     ]);
+            // }
+            $this->proposalMemoService->createMultiProposal([
+                'distribution_memo_id' => $id,
+                'proposal_id' => $proposalArray[$i]->id_proposal,
+                'budget_realization' => $proposalArray[$i]->total
+            ]);
+        };
     }
 
     /**
-     * Create new data from attributes
-     *
-     * @param array $attributeValues
+     * Update data from request and delete unused data
+     * Tahap 1 : Menghapus data proposal_distribution_memo yang proposal_id nya tidak ada pada request
+     * Tahap 2 : Menambahkan data dari request yang tidak terdapat pada table proposal_distribution_memo
+     * @param array $proposalArray
+     * @param int $id
      * @return void
      */
     public function update(array $proposalArray, int $id): void
     {
         $proposalMemoIds = ProposalDistributionMemo::select('proposal_id')->where('distribution_memo_id', $id)->toArray();
+        $lumpsumProposalIds = Proposal::select('id')->where('assessment', function (Builder $query) {
+            return $query->where('handover_type', 'Lumpsum');
+        })->get()->toArray();
 
         for($i = 0; $i < (count($proposalMemoIds)); $i++) {
-            if(!in_array($proposalMemoIds[$i], $proposalArray['id_proposal'])){
+            if(!in_array($proposalMemoIds[$i], $proposalArray)) {
+                // TODO: Uncomment when Assessment feature is finished
+                // if(in_array($proposalMemoIds[$i], $lumpsumProposalIds)) {
+                //     Proposal::where('id', $proposalMemoIds[$i])->update([
+                //         'is_assigned_to_memo' => false,
+                //     ]);
+                // }
                 $this->proposalMemoService->forceDelete($proposalMemoIds[$i]);
             }
         };
         
         for($i = 0; $i < (count($proposalArray)); $i++){
-            if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
+            if(!in_array($proposalArray[$i]->id_proposal, $proposalMemoIds)){
+                // TODO: Uncomment when Assessment feature is finished
+                // if(in_array($proposalArray[$i]->id_proposal, $lumpsumProposalIds)) {
+                //     Proposal::where('id', $proposalArray[$i]->id_proposal)->update([
+                //         'is_assigned_to_memo' => true,
+                //     ]);
+                // }
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
-                    'proposal_id' => $proposalArray[$i]['id_proposal'],
-                    'budget_realization' => $proposalArray[$i]['total']
+                    'proposal_id' => $proposalArray[$i]->id_proposal,
+                    'budget_realization' => $proposalArray[$i]->total
                 ]);
             }
         };
     }
 
-    // /** TODO: Uncomment after assesment functionality is done
-    //  * Function to calculate realization budget, based on proposals and their assesments
-    //  *
-    //  * if proposal is termin = Total Budget * Termin Precentage
-    //  * else = return default approved budget
-    //  * 
-    //  * @param float $totalBudget 
-    //  * @param int $id
-    //  * @return float
-    //  */
-    // public function calculateRealizationBudget(float $totalBudget, int $id): float
-    // {
-    //     $assesment = Assesment::select('termin_percent')->where('proposal_id', $id)->where('is_lumsum', false)->first();
+    /** 
+     * if proposal is termin = Total Budget * Termin Precentage
+     * else = return default approved budget
+     * 
+     * @param float $totalBudget 
+     * @param int $id
+     * @param string $handoverType
+     * @param string $stagePercentage
+     * @return float
+     */
+    public function calculateRealizationBudget(float $totalBudget, int $id, string $handoverType, string $stagePercentage): float
+    {
+        if($handoverType != 'Lumpsum') {
+            $proposalCount = ProposalDistributionMemo::where('proposal_id', $id)->count();
+            $terminPercentages = explode(",", $stagePercentage);
 
-    //     if($assesment) {
-    //         $proposalCount = ProposalDistributionMemo::where('proposal_id', $id)->count();
-    //         $terminPercentages = explode(",", $assesment->termin_percent);
+            if($proposalCount > 0) {
+                if(count($terminPercentages) == $proposalCount) {
+                    Proposal::where('id', $id)->update([
+                        'is_assigned_to_memo' => true,
+                    ]);
+                }
+                return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
+            }
 
-    //         if($proposalCount > 0) {
-    //             return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
-    //         }
+            return $totalBudget * ($terminPercentages[0] / 100);
+        };
 
-    //         return $totalBudget * ($terminPercentages[0] / 100);
-    //     };
-
-    //     return $totalBudget;
-    // }
+        return $totalBudget;
+    }
 
     /**
      * Delete data by id
