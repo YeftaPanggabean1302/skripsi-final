@@ -44,6 +44,9 @@ export const Route = {
 
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
+
+    FPKK: "/FPKK",
+    CreateFPKK: "/FPKK/create",
 };
 
 export const EndpointRoute = {
@@ -97,4 +100,8 @@ export const EndpointRoute = {
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
+
+    CreateFPKK: "/FPKK/create",
+    UpdateFPKK: "/FPKK/update",
+    DeleteFPKK: "/FPKK/delete",
 };

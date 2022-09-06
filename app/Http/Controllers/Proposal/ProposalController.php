@@ -35,7 +35,7 @@ class ProposalController extends Controller
     {
         $data = $this->proposalIndexApplication->fetch($request);
 
-        return Inertia::render('Proposals/Index', [
+        return Inertia::render('FPKK/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }
@@ -47,7 +47,7 @@ class ProposalController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Proposals/Create', [
+        return Inertia::render('FPKK/Create', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
         ]);
     }
@@ -62,7 +62,7 @@ class ProposalController extends Controller
     {
         $proposal = $this->proposalCrudApplication->find($id);
 
-        return Inertia::render('Proposals/Detail', [
+        return Inertia::render('FPKK/Detail', [
             'data' => new DetailResource($proposal),
         ]);
     }
