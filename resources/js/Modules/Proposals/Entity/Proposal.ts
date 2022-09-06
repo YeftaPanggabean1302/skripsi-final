@@ -48,6 +48,7 @@ export type TDataEditProposal = {
 export type TDataProposalDetail = {
     approved_budget: string;
     beneficiary_company_name: string | null;
+    beneficiary_address: string | null;
     created_at: string | Date;
     created_by_name: string;
     description: string;

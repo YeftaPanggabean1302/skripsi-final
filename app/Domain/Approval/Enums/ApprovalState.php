@@ -6,7 +6,8 @@ use BenSampo\Enum\Enum;
 
 class ApprovalState extends Enum
 {
-    const PENDING = 'Tentunda';
+    const PENDING = 'Ditunda';
     const APPROVED = 'Disetujui';
     const REJECTED = 'Ditolak';
+    const REVISION = 'Direvisi';
 }

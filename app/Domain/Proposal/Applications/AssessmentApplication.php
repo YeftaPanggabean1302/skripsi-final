@@ -153,6 +153,32 @@ class AssessmentApplication
     }
 
     /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function revision(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $assessment = $this->find($id);
+
+            // TODO: tanya ke QA: revisi itu apakah termasuk di tolak atau di setujui
+            $assessment->update(['status' => ApprovalState::REVISION]);
+
+            $assessment->approvals()->update([
+                'state' => ApprovalState::REVISION,
+                'approved_by' => Auth::id(),
+                'notes' => $attributes['notes'],
+            ]);
+
+            return $assessment;
+        });
+    }
+
+    /**
      * Fungsi ini untuk menjalankan update final upload
      *
      * @param int $id

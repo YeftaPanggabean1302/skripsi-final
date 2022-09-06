@@ -1,16 +1,12 @@
-import { Main } from "@/Layouts/Main";
-import React, { useState } from "react";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import {Main} from "@/Layouts/Main";
+import React from "react";
+import {EndpointRoute, Route} from "@/Enums/Route";
 import {
     Button,
     Card,
-    Checkbox,
     Col,
     DatePicker,
     Form,
-    Input,
-    InputNumber,
-    InputRef,
     Row,
     Space,
     Tag,
@@ -18,39 +14,45 @@ import {
 } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import {useForm} from "react-hook-form";
+import {yupResolver} from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
-import { Inertia } from "@inertiajs/inertia";
-import { setServerError, useServerError } from "@/Utils/error";
-import { TFormAssessment } from "@/Modules/Proposals/Entity/Assessment";
-import { CheckboxProps } from "antd/es/checkbox";
+import {SelectOption} from "@/Components/Form/Inputs/SelectInput";
+import {useLoading} from "@/Modules/Common";
+import {Inertia} from "@inertiajs/inertia";
+import {setServerError, useServerError} from "@/Utils/error";
+import {TFormAssessment} from "@/Modules/Proposals/Entity/Assessment";
+import {TDataProposalDetail} from "@/Modules/Proposals";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
-    condition: yup.string().required("Field tahapan wajib diisi"),
+    handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
+    handover_method: yup.string().required("Field metode serah terima wajib diisi"),
+    stage_percentage: yup.string().required("Field prosentase tahapan wajib diisi"),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
 
 type TPropsAssessment = {
-    // Types
+    download_template_assessment: string;
+    proposal: TDataProposalDetail;
+    handover_types: SelectOption[];
+    handover_methods: SelectOption[];
 };
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
-    const {} = props;
+    const {download_template_assessment, proposal, handover_types, handover_methods} = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
-    const { isLoading, setIsLoading } = useLoading();
-    const [prosentase, setProsentase] = useState("");
+    const {isLoading, setIsLoading} = useLoading();
     const [form] = Form.useForm();
+    const [isDraftLoading, setIsDraftLoading] = React.useState(false);
 
     const {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
+        formState: {isValid},
     } = useForm<TFormAssessment>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -60,12 +62,24 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            // TODO: Replace dummy api
-            "https://dummy/",
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessAssessmentProposal}`,
             data,
             {
                 onFinish: () => {
                     setIsLoading(false);
+                },
+            },
+        );
+    });
+
+    const onSubmitDraft = handleSubmit((data) => {
+        setIsDraftLoading(true);
+        Inertia.post(
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessAssessmentProposal}`,
+            {...data, is_draft: true},
+            {
+                onFinish: () => {
+                    setIsDraftLoading(false);
                 },
             },
         );
@@ -77,27 +91,24 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     });
 
     const handleCancel = () => {
-        // TODO: Replace dummy api
-        Inertia.replace("https://dummy/");
+        Inertia.replace(`${Route.Proposals}/${proposal.id}`);
     };
 
     return (
         <>
             <Main
-                title="Detail Assessment Proposal"
+                title="Form Proses Assessment Proposal"
                 breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
+                    {label: "Daftar Proposal", href: Route.Proposals},
                     {
-                        // TODO: Replace dummy title
-                        label: "Proposal Title",
-                        // TODO: Replace dummy proposal detail url
-                        href: `${Route.Proposals}/${1}`,
+                        label: "Detail Proposal",
+                        href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Assessment", href: null },
+                    {label: "Form Proses Assessment", href: null},
                 ]}
             >
                 <Card
-                    title="Form Assessment"
+                    title="Form Proses Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -112,10 +123,19 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
+                        <Row justify="end" style={{padding: "0.5rem 1.5rem"}}>
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
+                                </Button>
+                                <Button
+                                    type="default"
+                                    htmlType="button"
+                                    disabled={!isValid}
+                                    loading={isDraftLoading}
+                                    onClick={onSubmitDraft}
+                                >
+                                    Draft
                                 </Button>
                                 <Button
                                     type="primary"
@@ -130,242 +150,131 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row style={{minHeight: "38rem"}}>
+                        <Col span={16} style={{padding: "2rem"}}>
                             <Row>
-                                <Col span={16}>
+                                <Col flex="auto">
                                     <Title level={4}>
-                                        PT. Makmur Sejahtera
+                                        {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col span={8}>
+                                <Col flex="220px" style={{textAlignLast: "justify"}}>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
                                         color={`purple`}
-                                        style={{ marginLeft: "0.75rem" }}
+                                        style={{marginLeft: "0.75rem"}}
                                     >
-                                        Proses Assessment
+                                        {proposal.status}
                                     </Tag>
                                 </Col>
                             </Row>
-                            <Row style={{ marginTop: "0.875rem" }}>
-                                <Col span={3}>
+                            <Row style={{marginTop: "0.875rem"}}>
+                                <Col flex="110px">
                                     <Typography.Text type="secondary">
                                         Sektor
                                     </Typography.Text>
                                 </Col>
-                                <Col span={21}>
+                                <Col flex="auto">
                                     <Typography.Text>
-                                        Peningkatan Kesehatan
+                                        {proposal.sector_name}
                                     </Typography.Text>
                                 </Col>
                             </Row>
-                            <Row style={{ marginTop: "0.5rem" }}>
-                                <Col span={3}>
+                            <Row style={{marginTop: "0.5rem"}}>
+                                <Col flex="110px">
                                     <Typography.Text type="secondary">
-                                        Tema Proposal
+                                        Judul Proposal
                                     </Typography.Text>
                                 </Col>
-                                <Col span={21}>
+                                <Col flex="auto">
                                     <Typography.Text>
-                                        Peningkatan Kesehatan
+                                        {proposal.title}
                                     </Typography.Text>
                                 </Col>
                             </Row>
-                            <Row style={{ marginTop: "0.5rem" }}>
-                                <Col span={3}>
+                            <Row style={{marginTop: "0.5rem"}}>
+                                <Col flex="110px">
                                     <Typography.Text type="secondary">
                                         Alamat
                                     </Typography.Text>
                                 </Col>
-                                <Col span={21}>
+                                <Col flex="auto">
                                     <Typography.Text>
-                                        Jl. Semeru 27 Bojong Gede, Jakarta Timur
+                                        {proposal.beneficiary_address}
                                     </Typography.Text>
                                 </Col>
                             </Row>
 
                             <Form
                                 form={form}
-                                labelCol={{ span: 3 }}
+                                labelCol={{span: 3}}
                                 labelAlign="left"
                                 colon={false}
-                                style={{ width: "100%" }}
+                                style={{width: "100%"}}
                                 onFinish={onSubmit}
                                 layout="vertical"
                             >
-                                <Row style={{ marginTop: "1.5rem" }}>
+                                <Row style={{marginTop: "1.5rem"}}>
                                     <Col span={16}>
                                         <Title level={5}>Penyerahan</Title>
                                     </Col>
                                 </Row>
                                 <Row
-                                    style={{ marginTop: "0.5rem" }}
+                                    style={{marginTop: "0.5rem"}}
                                     gutter={24}
                                 >
                                     <Col span={12} className="gutter-row">
                                         <ControlledSelectInput
-                                            name="condition"
+                                            name="handover_type"
                                             label="Tipe Penyerahan"
                                             control={control}
                                             placeholder="PIlih tipe penyerahan"
-                                            options={[]}
+                                            options={handover_types}
                                         />
                                     </Col>
                                     <Col span={12} className="gutter-row">
                                         <ControlledSelectInput
-                                            name="condition"
+                                            name="handover_method"
                                             label="Metode Serah Terima"
                                             control={control}
                                             placeholder="PIlih metode serah terima"
-                                            options={[]}
+                                            options={handover_methods}
                                         />
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "1.5rem" }}>
+                                <Row>
                                     <Col span={24}>
-                                        <Title level={5}>
-                                            Prosentase Tahapan
-                                        </Title>
-                                        <Form.List name="prosentase">
-                                            {(
-                                                fields,
-                                                { add, remove },
-                                                error,
-                                            ) => (
-                                                <>
-                                                    {fields.map(
-                                                        (field, index) => (
-                                                            <Form.Item
-                                                                required={false}
-                                                                key={field.key}
-                                                                style={{
-                                                                    marginBottom:
-                                                                        "0.5rem",
-                                                                }}
-                                                            >
-                                                                <Form.Item
-                                                                    {...field}
-                                                                    noStyle
-                                                                >
-                                                                    <Checkbox
-                                                                        defaultChecked={
-                                                                            true
-                                                                        }
-                                                                        onChange={() =>
-                                                                            remove(
-                                                                                field.name,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            form.getFieldValue(
-                                                                                "prosentase",
-                                                                            )[
-                                                                                field
-                                                                                    .name
-                                                                            ]
-                                                                        }
-                                                                        %
-                                                                    </Checkbox>
-                                                                </Form.Item>
-                                                            </Form.Item>
-                                                        ),
-                                                    )}
-                                                    <InputNumber
-                                                        prefix={
-                                                            <Checkbox
-                                                                style={{
-                                                                    marginRight:
-                                                                        "7px",
-                                                                }}
-                                                                disabled
-                                                            />
-                                                        }
-                                                        addonAfter="%"
-                                                        max="100"
-                                                        min="0"
-                                                        value={prosentase}
-                                                        placeholder="Prosentase Contoh: 40"
-                                                        onChange={(val) =>
-                                                            setProsentase(val)
-                                                        }
-                                                        onPressEnter={(e) => {
-                                                            const event =
-                                                                e.target as HTMLInputElement;
-                                                            const isExist = form
-                                                                .getFieldValue(
-                                                                    "prosentase",
-                                                                )
-                                                                ?.includes(
-                                                                    event.value,
-                                                                );
-                                                            if (
-                                                                isNaN(
-                                                                    Number(
-                                                                        event.value,
-                                                                    ),
-                                                                ) ||
-                                                                Number(
-                                                                    event.value,
-                                                                ) <= 0 ||
-                                                                Number(
-                                                                    event.value,
-                                                                ) > 100 ||
-                                                                isExist
-                                                            )
-                                                                return;
-
-                                                            add(
-                                                                event.value,
-                                                                fields.length,
-                                                            );
-                                                            setProsentase("");
-                                                        }}
-                                                        style={{
-                                                            width: "100%",
-                                                        }}
-                                                    />
-                                                </>
-                                            )}
-                                        </Form.List>
+                                        <ControlledTextInput
+                                            control={control}
+                                            name="stage_percentage"
+                                            label="Prosentase Tahapan"
+                                            labelCol={{xs: 24}}
+                                            placeholder="Prosentase Tahapan: 40,30,20"
+                                        />
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "3.75rem" }}>
-                                    <Col
-                                        span={12}
-                                        style={{
-                                            display: "inline-flex",
-                                        }}
-                                    >
-                                        <Title
-                                            level={5}
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                            }}
-                                        >
-                                            File Assessment
-                                        </Title>
+                                <Row>
+                                    <Col span={12}>
                                         <ControlledFileInput
-                                            placeholder="File"
-                                            label=""
+                                            placeholder="Upload File Assessment"
+                                            label="Upload File Assessment"
                                             control={control}
                                             name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="surveys"
+                                            labelCol={{xs: 24}}
+                                            module="assessments"
                                         />
                                     </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
+                                    <Col span={12} style={{textAlign: "end"}}>
                                         <Button
                                             type="primary"
                                             target="_blank"
                                             className="btn-success"
-                                            // href={download_template_survey}
+                                            href={download_template_assessment}
                                         >
-                                            Download Template Assessment
+                                            Unduh Template Assessment
                                         </Button>
                                     </Col>
                                 </Row>
@@ -386,14 +295,14 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                             >
                                 Tanggal Assessment
                             </Typography.Text>
-                            <br />
+                            <br/>
                             <DatePicker
                                 defaultValue={moment(
                                     "01/01/2015",
                                     dateFormatList[0],
                                 )}
                                 format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
+                                style={{width: "100%", marginTop: "10px"}}
                             />
                         </Col>
                     </Row>

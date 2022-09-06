@@ -9,9 +9,16 @@ use App\Domain\Proposal\Enums\HandoverMethod;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Proposal\Assessment\AssessmentApprovalRequest;
+use App\Http\Requests\Proposal\Assessment\AssessmentFinalUploadRequest;
+use App\Http\Requests\Proposal\Assessment\AssessmentProcessRequest;
+use App\Http\Requests\Proposal\Assessment\AssessmentUpdateRequest;
 use App\Http\Resources\Proposal\Assessment\DetailResource as AssessmentDetailResource;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,6 +31,12 @@ class AssessmentController extends Controller
     {
     }
 
+    /**
+     * Menampilkan halaman form proses assessment
+     *
+     * @param int $proposal_id
+     * @return Response
+     */
     public function process(int $proposal_id): Response
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
@@ -36,11 +49,35 @@ class AssessmentController extends Controller
         ]);
     }
 
-    public function processSubmited(Request $request)
+    /**
+     * Aksi submited saat proses assessment
+     *
+     * @param AssessmentProcessRequest $request
+     * @param int $proposal_id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function processSubmited(AssessmentProcessRequest $request, int $proposal_id)
     {
-        //
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->assessmentApplication->create($request->validated());
+
+        if ($request->status == ProposalStatus::PROCESS) {
+            // TODO: event send email to approval user
+            // ...
+            $this->assessmentApplication->createNewApproval($proposal_id);
+        }
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
     }
 
+    /**
+     * Menampilkan halaman edit assessment
+     *
+     * @param int $proposal_id
+     * @param int $id
+     * @return Response
+     */
     public function edit(int $proposal_id, int $id): Response
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
@@ -59,11 +96,37 @@ class AssessmentController extends Controller
         ]);
     }
 
-    public function update(Request $request, int $proposal_id, int $id)
+    /**
+     * Aksi submited saat update proses assessment
+     *
+     * @param AssessmentUpdateRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function update(AssessmentUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
-        //
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->assessmentApplication->find($id);
+        $this->assessmentApplication->update($id, $request->validated());
+
+        if ($request->status == ProposalStatus::PROCESS) {
+            // TODO: event send email to approval user
+            // ...
+            $this->assessmentApplication->createNewApproval($proposal_id);
+        }
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil diperbaharui');
     }
 
+    /**
+     * Menampilkan halaman detail
+     *
+     * @param int $proposal_id
+     * @param int $id
+     * @return Response
+     */
     public function show(int $proposal_id, int $id): Response
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
@@ -73,13 +136,33 @@ class AssessmentController extends Controller
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'assessment' => new AssessmentDetailResource($assessment),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED, ApprovalState::REVISION]),
         ]);
     }
 
-    public function approval(Request $request, int $proposal_id, int $id)
+    /**
+     * Aksi approval
+     *
+     * @param AssessmentApprovalRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(AssessmentApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
-        //
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->assessmentApplication->find($id);
+
+        if ($request->input('approve') === ApprovalState::APPROVED) {
+            $this->assessmentApplication->approved($id);
+        } elseif ($request->input('approve') === ApprovalState::REJECTED) {
+            $this->assessmentApplication->rejected($id, $request->only('upload_file'));
+        } elseif ($request->input('approve') === ApprovalState::REVISION) {
+            $this->assessmentApplication->revision($id, $request->only('notes'));
+        }
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses assessment berhasil {$request->input('approve')}");
     }
 
     public function revision(Request $request, int $proposal_id, int $id)
@@ -87,8 +170,19 @@ class AssessmentController extends Controller
         //
     }
 
-    public function finalUpload(Request $request, int $proposal_id, int $id)
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param AssessmentFinalUploadRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(AssessmentFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
-        //
+        $this->assessmentApplication->finalUpload($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload assessment berhasil");
     }
 }
