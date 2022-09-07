@@ -43,7 +43,7 @@ class DistributionMemoCrudApplication
      */
     public function updateTotalAndCommitment(int $id): void
     {
-        $commitment = ProposalDistributionMemo::select('budget_realization')->where('distribution_memo_id', $id)->sum();
+        $commitment = ProposalDistributionMemo::where('distribution_memo_id', $id)->sum('budget_realization');
         $total = ProposalDistributionMemo::select('id')->where('distribution_memo_id', $id)->count();
 
         DistributionMemo::where('id', $id)->update([
