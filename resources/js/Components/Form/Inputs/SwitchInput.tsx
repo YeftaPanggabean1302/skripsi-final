@@ -37,6 +37,8 @@ const SwitchInput = forwardRef(
                 validateStatus={!!error ? "error" : ""}
                 help={error && error}
                 initialValue={initialValue}
+                // ref: https://github.com/ant-design/ant-design/issues/20803#issuecomment-601626759
+                valuePropName="checked"
             >
                 <Switch
                     defaultChecked={(value as boolean) || false}
