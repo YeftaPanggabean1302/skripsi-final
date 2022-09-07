@@ -37,10 +37,10 @@ const UploadFileInput = forwardRef(
                 const { file, onSuccess } = options;
                 const formData = new FormData();
                 formData.append("upload_file", file);
-                formData.append("module", module);
-                formData.append("prefix", prefix);
+                formData.append("module", module ?? "");
+                formData.append("prefix", prefix ?? "");
                 // @ts-ignore
-                formData.append("version", fileVersion);
+                formData.append("version", fileVersion ?? "");
                 Axios.post(EndpointRoute.UploadFile, formData)
                     .then((res) => {
                         onChange(res.data.url);
