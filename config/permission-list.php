@@ -83,7 +83,7 @@ return [
         PermissionConstant::BACKOFFICE_ASSESSMENT_UPDATE,
         PermissionConstant::BACKOFFICE_ASSESSMENT_DETAIL,
         PermissionConstant::BACKOFFICE_ASSESSMENT_APPROVAL,
-        PermissionConstant::BACKOFFICE_ASSESSMENT_REVISION,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_FEEDBACK,
     ],
     'DataDistributionMemos' => [
         PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO,

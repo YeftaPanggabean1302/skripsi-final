@@ -166,10 +166,10 @@ class AssessmentApplication
             $assessment = $this->find($id);
 
             // TODO: tanya ke QA: revisi itu apakah termasuk di tolak atau di setujui
-            $assessment->update(['status' => ApprovalState::REVISION]);
+            $assessment->update(['status' => ApprovalState::FEEDBACK]);
 
             $assessment->approvals()->update([
-                'state' => ApprovalState::REVISION,
+                'state' => ApprovalState::FEEDBACK,
                 'approved_by' => Auth::id(),
                 'notes' => $attributes['notes'],
             ]);

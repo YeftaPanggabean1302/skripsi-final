@@ -36,7 +36,7 @@ import { Link } from "@inertiajs/inertia-react";
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("approve", {
-        is: EApprovalState.Revision,
+        is: EApprovalState.Feedback,
         then: yup.string().required("Field catatan wajib diisi"),
     }),
     upload_file: yup.string().when("approve", {
@@ -63,7 +63,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isRejected, setIsRejected] = React.useState(false);
-    const [isRevision, setIsRevision] = React.useState(false);
+    const [isFeedback, setIsFeedback] = React.useState(false);
 
     const {
         handleSubmit,
@@ -101,13 +101,13 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const handleOnChangeApprove = (value: string) => {
         if (value === EApprovalState.Rejected) {
             setIsRejected(true);
-            setIsRevision(false);
-        } else if (value === EApprovalState.Revision) {
+            setIsFeedback(false);
+        } else if (value === EApprovalState.Feedback) {
             setIsRejected(false);
-            setIsRevision(true);
+            setIsFeedback(true);
         } else {
             setIsRejected(false);
-            setIsRevision(false);
+            setIsFeedback(false);
         }
     };
 
@@ -146,9 +146,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     Kembali
                                 </Button>
                                 {assessment.status ===
-                                EApprovalState.Revision ? (
+                                EApprovalState.Feedback ? (
                                     <Link
-                                        href={`${Route.Proposals}/${proposal.id}${Route.ReviewAssessmentProposal}/${assessment.id}`}
+                                        href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
                                     >
                                         <Button
                                             type="primary"
@@ -313,7 +313,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
-                                    assessment.status ===
+                                    proposal.status ===
                                         EAssessmentStatus.Process && (
                                         <Row
                                             style={{
@@ -385,7 +385,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         </>
                                                     )}
 
-                                                    {isRevision && (
+                                                    {isFeedback && (
                                                         <>
                                                             <Typography.Text
                                                                 style={{
@@ -410,8 +410,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         </Row>
                                     )}
                             </Form>
-                            {assessment.status ===
-                                EAssessmentStatus.Feedback && (
+                            {assessment.status === EApprovalState.Feedback && (
                                 <>
                                     <Row style={{ marginTop: "1.5rem" }}>
                                         <Col span={24}>

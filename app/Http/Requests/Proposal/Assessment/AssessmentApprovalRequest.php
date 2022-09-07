@@ -27,7 +27,7 @@ class AssessmentApprovalRequest extends FormRequest
         return [
             'approve' => ['required', 'string'],
             'upload_file' => ['required_if:approve,' . ApprovalState::REJECTED],
-            'notes' => ['required_if:approve,' . ApprovalState::REVISION]
+            'notes' => ['required_if:approve,' . ApprovalState::FEEDBACK]
         ];
     }
 }

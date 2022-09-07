@@ -83,7 +83,7 @@ class PermissionConstant
     const BACKOFFICE_ASSESSMENT_UPDATE = 'backoffice-assessment-update';
     const BACKOFFICE_ASSESSMENT_DETAIL = 'backoffice-assessment-detail';
     const BACKOFFICE_ASSESSMENT_APPROVAL = 'backoffice-assessment-approval';
-    const BACKOFFICE_ASSESSMENT_REVISION = 'backoffice-assessment-revision';
+    const BACKOFFICE_ASSESSMENT_FEEDBACK = 'backoffice-assessment-feedback';
 
     /** Data Distribution Memos */
     const BACKOFFICE_SHOW_DISTRIBUTION_MEMO = 'backoffice-show-distribution-memo';

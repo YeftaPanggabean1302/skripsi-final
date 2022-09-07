@@ -136,7 +136,7 @@ class AssessmentController extends Controller
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'assessment' => new AssessmentDetailResource($assessment),
-            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED, ApprovalState::REVISION]),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED, ApprovalState::FEEDBACK]),
         ]);
     }
 
@@ -158,7 +158,7 @@ class AssessmentController extends Controller
             $this->assessmentApplication->approved($id);
         } elseif ($request->input('approve') === ApprovalState::REJECTED) {
             $this->assessmentApplication->rejected($id, $request->only('upload_file'));
-        } elseif ($request->input('approve') === ApprovalState::REVISION) {
+        } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
             $this->assessmentApplication->revision($id, $request->only('notes'));
         }
 
@@ -172,12 +172,12 @@ class AssessmentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function revision(int $proposal_id, int $id): Response
+    public function feedback(int $proposal_id, int $id): Response
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $assessment = $this->assessmentApplication->find($id);
 
-        if ($assessment->status !== ApprovalState::REVISION) {
+        if ($assessment->status !== ApprovalState::FEEDBACK) {
             abort(404);
         }
 
@@ -190,7 +190,7 @@ class AssessmentController extends Controller
         ]);
     }
 
-    public function processRevision(Request $request, int $proposal_id, int $id)
+    public function processFeedback(Request $request, int $proposal_id, int $id)
     {
         dd($request->all());
     }

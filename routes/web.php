@@ -156,8 +156,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_UPDATE)->put('/{proposal_id}/assessment-update/{id}', 'AssessmentController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_DETAIL)->get('/{proposal_id}/assessment-detail/{id}', 'AssessmentController@show')->name('proposals.assessment.show');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_APPROVAL . '|' . PermissionConstant::BACKOFFICE_ASSESSMENT_DETAIL)->post('/{proposal_id}/assessment-approval/{id}', 'AssessmentController@approval');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_REVISION)->get('/{proposal_id}/assessment-revision/{id}', 'AssessmentController@revision');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_REVISION)->post('/{proposal_id}/assessment-revision/{id}', 'AssessmentController@processRevision');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_FEEDBACK)->get('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@feedback');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_ASSESSMENT_FEEDBACK)->post('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@processFeedback');
     });
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {

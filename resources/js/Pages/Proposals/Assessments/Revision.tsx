@@ -87,7 +87,7 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
         };
         setIsLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.RevisionAssessmentProposal}/${assessment.id}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.FeedbackAssessmentProposal}/${assessment.id}`,
             payload,
             {
                 onFinish: () => {
@@ -100,7 +100,7 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmitDraft = handleSubmit((data) => {
         setIsDraftLoading(true);
         Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.RevisionAssessmentProposal}/${assessment.id}`,
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.FeedbackAssessmentProposal}/${assessment.id}`,
             { ...data, is_draft: true },
             {
                 onFinish: () => {

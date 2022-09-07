@@ -9,5 +9,5 @@ class ApprovalState extends Enum
     const PENDING = 'Ditunda';
     const APPROVED = 'Disetujui';
     const REJECTED = 'Ditolak';
-    const REVISION = 'Direvisi';
+    const FEEDBACK = 'Masukan';
 }
