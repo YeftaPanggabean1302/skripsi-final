@@ -111,8 +111,9 @@ class ProposalDistributionMemoCrudApplication
     //                 Proposal::where('id', $id)->update([
     //                     'is_assigned_to_memo' => true,
     //                 ]);
+    //                 return $totalBudget;
     //             }
-    //             return $totalBudget * ($terminPercentages[$proposalCount - 1] / 100);
+    //             return $totalBudget * ($terminPercentages[$proposalCount] / 100);
     //         }
 
     //         return $totalBudget * ($terminPercentages[0] / 100);
