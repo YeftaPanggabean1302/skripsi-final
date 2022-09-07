@@ -165,9 +165,34 @@ class AssessmentController extends Controller
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses assessment berhasil {$request->input('approve')}");
     }
 
-    public function revision(Request $request, int $proposal_id, int $id)
+    /**
+     * Menampilkan halaman revisi assessment
+     *
+     * @param int $proposal_id
+     * @param int $id
+     * @return Response
+     */
+    public function revision(int $proposal_id, int $id): Response
     {
-        //
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $assessment = $this->assessmentApplication->find($id);
+
+        if ($assessment->status !== ProposalStatus::REVISION) {
+            abort(404);
+        }
+
+        return Inertia::render('Proposals/Assessments/Revision', [
+            'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
+            'proposal' => new ProposalDetailResource($proposal),
+            'handover_types' => convertToSelectOptions(HandoverType::getValues()),
+            'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
+            'assessment' => new AssessmentDetailResource($assessment),
+        ]);
+    }
+
+    public function processRevision(Request $request, int $proposal_id, int $id)
+    {
+        dd($request->all());
     }
 
     /**
