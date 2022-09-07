@@ -1,6 +1,6 @@
-import {Main} from "@/Layouts/Main";
+import { Main } from "@/Layouts/Main";
 import React from "react";
-import {EndpointRoute, Route} from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import {
     Button,
     Card,
@@ -14,23 +14,31 @@ import {
 } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import {useForm} from "react-hook-form";
-import {yupResolver} from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import {SelectOption} from "@/Components/Form/Inputs/SelectInput";
-import {useLoading} from "@/Modules/Common";
-import {Inertia} from "@inertiajs/inertia";
-import {setServerError, useServerError} from "@/Utils/error";
-import {TFormAssessment} from "@/Modules/Proposals/Entity/Assessment";
-import {TDataProposalDetail} from "@/Modules/Proposals";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { useLoading } from "@/Modules/Common";
+import { Inertia } from "@inertiajs/inertia";
+import { setServerError, useServerError } from "@/Utils/error";
+import { TFormAssessment } from "@/Modules/Proposals/Entity/Assessment";
+import { TDataProposalDetail } from "@/Modules/Proposals";
+import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
-    handover_method: yup.string().required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup.string().required("Field prosentase tahapan wajib diisi"),
+    handover_method: yup
+        .string()
+        .required("Field metode serah terima wajib diisi"),
+    stage_percentage: yup
+        .array()
+        .required("Field prosentase tahapan wajib diisi")
+        .test({
+            message: "Field prosentase tahapan wajib diisi",
+            test: (arr) => !!arr.length,
+        }),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
 
@@ -42,9 +50,14 @@ type TPropsAssessment = {
 };
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
-    const {download_template_assessment, proposal, handover_types, handover_methods} = props;
+    const {
+        download_template_assessment,
+        proposal,
+        handover_types,
+        handover_methods,
+    } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
-    const {isLoading, setIsLoading} = useLoading();
+    const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
 
@@ -52,7 +65,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         handleSubmit,
         control,
         setError,
-        formState: {isValid},
+        formState: { isValid },
     } = useForm<TFormAssessment>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -60,10 +73,14 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     });
 
     const onSubmit = handleSubmit((data) => {
+        const payload = {
+            ...data,
+            stage_percentage: data.stage_percentage.join(","),
+        };
         setIsLoading(true);
         Inertia.post(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessAssessmentProposal}`,
-            data,
+            payload,
             {
                 onFinish: () => {
                     setIsLoading(false);
@@ -76,7 +93,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         setIsDraftLoading(true);
         Inertia.post(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessAssessmentProposal}`,
-            {...data, is_draft: true},
+            { ...data, is_draft: true },
             {
                 onFinish: () => {
                     setIsDraftLoading(false);
@@ -99,12 +116,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
             <Main
                 title="Form Proses Assessment Proposal"
                 breadcrumbs={[
-                    {label: "Daftar Proposal", href: Route.Proposals},
+                    { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    {label: "Form Proses Assessment", href: null},
+                    { label: "Form Proses Assessment", href: null },
                 ]}
             >
                 <Card
@@ -123,7 +140,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        <Row justify="end" style={{padding: "0.5rem 1.5rem"}}>
+                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
@@ -150,28 +167,31 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{minHeight: "38rem"}}>
-                        <Col span={16} style={{padding: "2rem"}}>
+                    <Row style={{ minHeight: "38rem" }}>
+                        <Col span={16} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col flex="220px" style={{textAlignLast: "justify"}}>
+                                <Col
+                                    flex="220px"
+                                    style={{ textAlignLast: "justify" }}
+                                >
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
                                         color={`purple`}
-                                        style={{marginLeft: "0.75rem"}}
+                                        style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.status}
                                     </Tag>
                                 </Col>
                             </Row>
-                            <Row style={{marginTop: "0.875rem"}}>
+                            <Row style={{ marginTop: "0.875rem" }}>
                                 <Col flex="110px">
                                     <Typography.Text type="secondary">
                                         Sektor
@@ -183,7 +203,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
-                            <Row style={{marginTop: "0.5rem"}}>
+                            <Row style={{ marginTop: "0.5rem" }}>
                                 <Col flex="110px">
                                     <Typography.Text type="secondary">
                                         Judul Proposal
@@ -195,7 +215,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
-                            <Row style={{marginTop: "0.5rem"}}>
+                            <Row style={{ marginTop: "0.5rem" }}>
                                 <Col flex="110px">
                                     <Typography.Text type="secondary">
                                         Alamat
@@ -210,20 +230,20 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                             <Form
                                 form={form}
-                                labelCol={{span: 3}}
+                                labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
-                                style={{width: "100%"}}
+                                style={{ width: "100%" }}
                                 onFinish={onSubmit}
                                 layout="vertical"
                             >
-                                <Row style={{marginTop: "1.5rem"}}>
+                                <Row style={{ marginTop: "1.5rem" }}>
                                     <Col span={16}>
                                         <Title level={5}>Penyerahan</Title>
                                     </Col>
                                 </Row>
                                 <Row
-                                    style={{marginTop: "0.5rem"}}
+                                    style={{ marginTop: "0.5rem" }}
                                     gutter={24}
                                 >
                                     <Col span={12} className="gutter-row">
@@ -247,27 +267,42 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                                 <Row>
                                     <Col span={24}>
-                                        <ControlledTextInput
-                                            control={control}
+                                        <Title level={5}>
+                                            Prosentase Tahapan
+                                        </Title>
+                                        <ControlledPercentageCheckbox
+                                            label=""
                                             name="stage_percentage"
-                                            label="Prosentase Tahapan"
-                                            labelCol={{xs: 24}}
-                                            placeholder="Prosentase Tahapan: 40,30,20"
+                                            control={control}
+                                            onlyChecked
                                         />
                                     </Col>
                                 </Row>
-                                <Row>
-                                    <Col span={12}>
+                                <Row style={{ marginTop: "2rem" }}>
+                                    <Col
+                                        span={12}
+                                        style={{
+                                            display: "inline-flex",
+                                        }}
+                                    >
+                                        <Title
+                                            level={5}
+                                            style={{
+                                                margin: "5px 1rem 5px 0",
+                                            }}
+                                        >
+                                            File Assessment
+                                        </Title>
                                         <ControlledFileInput
                                             placeholder="Upload File Assessment"
-                                            label="Upload File Assessment"
+                                            label=""
                                             control={control}
                                             name="upload_file"
-                                            labelCol={{xs: 24}}
+                                            labelCol={{ xs: 24 }}
                                             module="assessments"
                                         />
                                     </Col>
-                                    <Col span={12} style={{textAlign: "end"}}>
+                                    <Col span={12} style={{ textAlign: "end" }}>
                                         <Button
                                             type="primary"
                                             target="_blank"
@@ -295,14 +330,14 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                             >
                                 Tanggal Assessment
                             </Typography.Text>
-                            <br/>
+                            <br />
                             <DatePicker
                                 defaultValue={moment(
                                     "01/01/2015",
                                     dateFormatList[0],
                                 )}
                                 format={dateFormatList}
-                                style={{width: "100%", marginTop: "10px"}}
+                                style={{ width: "100%", marginTop: "10px" }}
                             />
                         </Col>
                     </Row>
