@@ -52,7 +52,7 @@ class ProposalDistributionMemoIndexApplication
             })
             ->where([
                 ['phase', ProposalPhaseType::UPLOAD_FINAL],
-                ['is_active', true],
+                ['is_rejected', false],
                 ['type', ProposalType::TJSL],
                 
                 // TODO: Uncomment when Assessment feature is done 
