@@ -86,4 +86,5 @@ class PermissionConstant
 
     /** Approvals */
     const BACKOFFICE_APPROVAL = 'backoffice-approval';
+    const BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO = 'backoffice-approval-distribution-memo';
 }
