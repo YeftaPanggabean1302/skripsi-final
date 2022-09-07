@@ -118,7 +118,7 @@ class DistributionMemoController extends Controller
     {
         $this->distributionMemoCrudApplication->create($requestDistributionMemo);
 
-        $latestMemoId = DistributionMemo::select('id')->latest()->get();
+        $latestMemoId = DistributionMemo::select('id')->latest()->first();
         $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
