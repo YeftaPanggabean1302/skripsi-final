@@ -14,6 +14,16 @@ export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
 };
 
+export type TDataFormMemo = {
+    memo_number: string;
+    batch: string;
+    year: string;
+    description: string;
+    status: string;
+    attachment?: string;
+    upload_file?: string;
+};
+
 export enum MemoStatus {
     DraftMemo = "Draft Memo",
     ApproveMemo = "Approve Memo",

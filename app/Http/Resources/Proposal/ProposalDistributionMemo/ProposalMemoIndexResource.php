@@ -7,12 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProposalMemoIndexResource extends JsonResource
 {
-    public function __construct(
-        private ProposalDistributionMemoCrudApplication $proposalMemoCrudApp
-    )
-    {
-    }
-
+  
     /**
      * Transform the resource into an array.
      *

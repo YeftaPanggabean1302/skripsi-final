@@ -13,9 +13,9 @@ class DistributionMemoService extends BaseService
      *
      * @var array
      */
-    protected $with = ['attachment'];
+    protected $with = ['attachments'];
 
-    public function __construct(DistributionMemo $distributionMemo)
+    public function __construct(private readonly DistributionMemo $distributionMemo)
     {
         parent::__construct($distributionMemo);
     }

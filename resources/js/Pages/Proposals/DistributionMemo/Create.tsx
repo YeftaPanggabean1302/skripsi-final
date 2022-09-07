@@ -4,10 +4,12 @@ import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFi
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { TDataFormProposal } from "@/Modules/Proposals";
+import { MemoStatus, TDataFormMemo } from "@/Modules/DistributionMemo";
+import { TDataProposal } from "@/Modules/Proposals";
+import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
     Col,
@@ -19,13 +21,15 @@ import {
     TableColumnsType,
     Typography,
 } from "antd";
-import Search from "antd/lib/transfer/search";
 import React from "react";
 import { useForm } from "react-hook-form";
 
-const Create = () => {
+const Create = (props) => {
+    console.log("PROPS", props);
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const [selectedRows, setSelectedRows] = React.useState([]);
 
     const {
         handleSubmit,
@@ -33,21 +37,28 @@ const Create = () => {
         setError,
         formState: { isValid },
         clearErrors,
-    } = useForm<TDataFormProposal>({
+    } = useForm<TDataFormMemo>({
         mode: "onChange",
     });
 
-    // const onSubmit = handleSubmit((data) => {
-    //     clearErrors();
-    //     setIsLoading(true);
-    //     Inertia.post(`${EndpointRoute.CreateProposal}`, data, {
-    //         onFinish: () => {
-    //             setIsLoading(false);
-    //         },
-    //     });
-    // });
+    const onSubmit = handleSubmit((data) => {
+        const updatedData: any = {
+            ...data,
+            attachment: data.upload_file,
+            proposalArray: selectedRows?.map((row) => ({
+                id_proposal: row.id,
+                total: row.total_budget,
+            })),
+            status: MemoStatus.DraftMemo,
+        };
 
-    // TODO change data type
+        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    });
+
     const columns: TableColumnsType<any> = React.useMemo(
         () => [
             {
@@ -70,8 +81,8 @@ const Create = () => {
             },
             {
                 title: "Jumlah",
-                key: "total",
-                dataIndex: "total",
+                key: "total_budget",
+                dataIndex: "total_budget",
                 sorter: false,
             },
             {
@@ -82,8 +93,8 @@ const Create = () => {
             },
             {
                 title: "Wilayah",
-                key: "location",
-                dataIndex: "location",
+                key: "location_province",
+                dataIndex: "location_province",
                 sorter: false,
             },
         ],
@@ -133,7 +144,7 @@ const Create = () => {
                 <Form
                     colon={false}
                     style={{ width: "100%" }}
-                    // onFinish={onSubmit}
+                    onFinish={onSubmit}
                     layout="vertical"
                 >
                     <Row align="middle" justify="space-between">
@@ -231,9 +242,9 @@ const Create = () => {
                                         placeholder="Tambah File"
                                         label=""
                                         control={control}
-                                        name="attachment"
+                                        name="upload_file"
                                         labelCol={{ xs: 24 }}
-                                        // module="fsas"
+                                        module="upload_file"
                                     />
                                 </Col>
                             </Row>
@@ -261,30 +272,35 @@ const Create = () => {
                             </Row>
                         }
                     >
+                        {console.log(props.proposalMemo)}
                         <Table
                             columns={columns}
-                            dataSource={[
-                                {
-                                    title: "asd",
-                                },
-                            ]}
+                            dataSource={props.proposalMemo.items}
                             rowSelection={{
                                 type: "checkbox",
                                 onChange: (
                                     selectedRowKeys: React.Key[],
-                                    selectedRows: any[],
+                                    selectedRows: TDataProposal[],
                                 ) => {
-                                    console.log(
-                                        `selectedRowKeys: ${selectedRowKeys}`,
-                                        "selectedRows: ",
-                                        selectedRows,
-                                    );
+                                    setSelectedRows(selectedRows);
                                 },
+                            }}
+                            pagination={{
+                                current: props.proposalMemo.meta.page,
+                                pageSize: props.proposalMemo.meta.perPage,
+                                total: props.proposalMemo.meta.total,
+                                pageSizeOptions: [10, 20, 50],
+                                showSizeChanger: true,
+                                showTotal: (
+                                    total: number,
+                                    range: [number, number],
+                                ) =>
+                                    `${range[0]}-${range[1]} of ${total} items`,
                             }}
                         />
                     </BoxContainer>
 
-                    <BoxContainer
+                    {/* <BoxContainer
                         title={
                             <Typography.Title level={5}>
                                 Rekap per Sektor (Proposal yang Dipilih)
@@ -354,7 +370,7 @@ const Create = () => {
                                 </div>
                             )}
                         />
-                    </BoxContainer>
+                    </BoxContainer> */}
                 </Form>
             </Main>
         </>
