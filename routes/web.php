@@ -165,10 +165,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->get('/create', 'DistributionMemoController@create');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_DISTRIBUTION_MEMO)->get('/{id}', 'DistributionMemoController@show');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->get('/update/{id}', 'DistributionMemoController@edit');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO)->get('/{id}/approval', 'DistributionMemoController@decision');
 
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->post('/create', 'DistributionMemoController@store');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO)->delete('/delete/{id}', 'DistributionMemoController@delete');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO)->post('/{id}/approval', 'DistributionMemoController@approval');
     });
 });
 

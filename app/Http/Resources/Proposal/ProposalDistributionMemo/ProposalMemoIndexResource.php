@@ -30,8 +30,16 @@ class ProposalMemoIndexResource extends JsonResource
             /** TODO: when stakeholder is done, set 'proposer' => $this->stakeholder->proposer */
             'proposer' => null,
 
-            /**TODO: when assesment is done, change total budget into 'total_budget' => $this->proposalMemoCrudApp->calculateRealizationBudget($this->approved_budget, $this->id), */
+            /**TODO: when assesment is done, change total budget into 'total_budget' => $this->proposalMemoCrudApp->calculateRealizationBudget 
+             * (
+             * $this->approved_budget
+             * $this->id,
+             * $this->assessment->handover_type, 
+             * $this->assessment->stage_percentage,
+             * ), 
+            */
             'total_budget' => $this->approved_budget,
+
             'location_province' => $this->location->province,
         ];
     }

@@ -110,4 +110,5 @@ class DetailResource extends JsonResource
 
         return $url;
     }
+
 }

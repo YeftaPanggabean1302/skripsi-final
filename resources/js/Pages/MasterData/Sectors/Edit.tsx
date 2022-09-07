@@ -35,7 +35,6 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
     budget_amount: yup.number().required("Field anggaran wajib diisi"),
-    status: yup.boolean(),
     is_active: yup.boolean(),
 });
 
@@ -43,6 +42,7 @@ const CreatePage = ({ data }: TPropsSector) => {
 
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { id: sectorId } = data;
 
     const {
         handleSubmit,
@@ -58,14 +58,14 @@ const CreatePage = ({ data }: TPropsSector) => {
             description: data.description,
             year: data.year,
             budget_amount: data.budget_amount,
-            status: data.status,
+            is_active: data.is_active,
         }
     });
 
     const onSubmit = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
-        Inertia.post(EndpointRoute.UpdateSector, data, {
+        Inertia.put(`${EndpointRoute.UpdateSector}/${sectorId}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -144,9 +144,9 @@ const CreatePage = ({ data }: TPropsSector) => {
 
                         <ControlledCheckboxInput
                             control={control}
-                            name="status"
+                            name="is_active"
                             label="Status"
-                            defaultChecked={data.status}
+                            defaultChecked={data.is_active}
                         />
 
                         <Row justify="start">

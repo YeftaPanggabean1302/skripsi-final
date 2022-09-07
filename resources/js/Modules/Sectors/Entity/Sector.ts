@@ -4,7 +4,6 @@ export type TDataSector = {
     id: number,
     name: string,
     description: string,
-    status: boolean,
     created_by: number,
     created_at: string,
     modified_by: number,

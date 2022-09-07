@@ -91,4 +91,5 @@ class PermissionConstant
     const BACKOFFICE_CREATE_DISTRIBUTION_MEMO = 'backoffice-create-distribution-memo';
     const BACKOFFICE_UPDATE_DISTRIBUTION_MEMO = 'backoffice-update-distribution-memo';
     const BACKOFFICE_DELETE_DISTRIBUTION_MEMO = 'backoffice-delete-distribution-memo';
+    const BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO = 'backoffice-approval-distribution-memo';
 }

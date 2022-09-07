@@ -13,14 +13,16 @@ use App\Http\Resources\MasterData\TemplateForm\DetailResource;
 use App\Http\Resources\MasterData\TemplateForm\EditResource;
 use App\Http\Resources\MasterData\TemplateForm\IndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TemplateFormController extends Controller
 {
     public function __construct(
-        private TemplateFormIndexApplication $templateFormIndexApplication,
-        private TemplateFormCrudApplication $templateFormCrudApplication,
+        private readonly TemplateFormIndexApplication $templateFormIndexApplication,
+        private readonly TemplateFormCrudApplication  $templateFormCrudApplication,
     )
     {
     }
@@ -48,7 +50,8 @@ class TemplateFormController extends Controller
     public function create(): Response
     {
         return Inertia::render('MasterData/TemplateForms/FormTemplateForm', [
-            'templateFormNames' => TemplateFormNameType::getValues()
+            'template_form_options' => convertToSelectOptions(TemplateFormNameType::getValues()),
+            'file_version' => 1,
         ]);
     }
 
@@ -76,11 +79,12 @@ class TemplateFormController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = new EditResource($this->templateFormCrudApplication->find($id));
+        $template_form = $this->templateFormCrudApplication->find($id);
 
         return Inertia::render('MasterData/TemplateForms/FormTemplateForm', [
             'isUpdate' => true,
-            'data' => $data,
+            'data' => new EditResource($template_form),
+            'file_version' => $template_form->attachments()->count() + 1,
         ]);
     }
 
@@ -88,9 +92,9 @@ class TemplateFormController extends Controller
      * Fungsi untuk aksi tambah data
      *
      * @param TemplateFormCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(TemplateFormCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(TemplateFormCreateRequest $request): Redirector|RedirectResponse
     {
         $this->templateFormCrudApplication->create($request);
 
@@ -102,9 +106,9 @@ class TemplateFormController extends Controller
      *
      * @param TemplateFormUpdateRequest $request
      * @param integer $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(TemplateFormUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(TemplateFormUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
         $this->templateFormCrudApplication->update($request, $id);
 
@@ -115,9 +119,9 @@ class TemplateFormController extends Controller
      * Action delete with existing data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->templateFormCrudApplication->delete($id);
 

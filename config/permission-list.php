@@ -91,5 +91,6 @@ return [
         PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO,
+        PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO,
     ],
 ];
