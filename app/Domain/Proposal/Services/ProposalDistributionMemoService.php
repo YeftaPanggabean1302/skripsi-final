@@ -15,7 +15,7 @@ class ProposalDistributionMemoService extends BaseService
      */
     protected $with = ['distributionMemo', 'proposal'];
 
-    public function __construct(ProposalDistributionMemo $proposalMemo)
+    public function __construct(private readonly ProposalDistributionMemo $proposalMemo)
     {
         parent::__construct($proposalMemo);
     }

@@ -74,7 +74,7 @@ class DistributionMemoController extends Controller
     public function show(int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->get();
+        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->first();
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
@@ -118,7 +118,7 @@ class DistributionMemoController extends Controller
     {
         $this->distributionMemoCrudApplication->create($requestDistributionMemo);
 
-        $latestMemoId = DistributionMemo::latest()->first()->pluck('id');
+        $latestMemoId = DistributionMemo::latest()->value('id');
         $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
