@@ -2,8 +2,13 @@
 
 namespace App\Http\Resources\MasterData\TemplateForm;
 
+use App\Domain\Common\Models\Attachment;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @method Attachment attachments()
+ */
 class EditResource extends JsonResource
 {
     /**
@@ -17,9 +22,9 @@ class EditResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request)
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
             'id' => $this->id,

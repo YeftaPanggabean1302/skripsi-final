@@ -14,9 +14,10 @@ class PrivateUserSeeder extends Seeder
      */
     public function run()
     {
-        User::create([
-            'name' => 'Staff5',
+        User::updateOrCreate([
             'username' => 'staff5',
+        ], [
+            'name' => 'Staff5',
             'email' => 'staff5@ptsmi.co.id',
             'is_active' => true,
             'role_id' => 1

@@ -18,10 +18,10 @@ class TestSeeder extends Seeder
             PermissionSeeder::class,
             RolePermissionSeeder::class,
             UserSeeder::class,
-
-            TestUserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,
+
+            TestUserSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
             TestSupportDocumentSeeder::class,

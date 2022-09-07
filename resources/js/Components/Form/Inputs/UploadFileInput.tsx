@@ -1,7 +1,7 @@
 import React, { forwardRef, LegacyRef } from "react";
 import { DownOutlined } from "@ant-design/icons";
-import { Button, ColProps, Form, Upload, UploadProps } from "antd";
-import { EndpointRoute } from "../../../Enums/Route";
+import { Button, ColProps, Form, message, Upload, UploadProps } from "antd";
+import { EndpointRoute } from "@/Enums/Route";
 import Axios from "axios";
 
 type UploadFileInputProps = UploadProps & {
@@ -10,6 +10,8 @@ type UploadFileInputProps = UploadProps & {
     labelCol?: ColProps;
     placeholder: string;
     module: string;
+    prefix?: string | null;
+    fileVersion?: number | null;
 };
 
 const UploadFileInput = forwardRef(
@@ -21,30 +23,48 @@ const UploadFileInput = forwardRef(
             placeholder,
             onChange,
             module,
-            name = "file",
+            prefix,
+            fileVersion,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
+        const [fileList, setFileList] = React.useState([]);
+
         const uploadProps: UploadProps = {
-            name: name,
-            action: EndpointRoute.UploadFile,
-            data: { module: module },
-            onChange({ file }) {
-                if (file.status !== "uploading") {
-                    onChange(file.response.url);
-                }
-            },
-            defaultFileList: [],
             maxCount: 1,
-            onRemove: (file) => {
-                if (file.status !== "uploading") {
-                    Axios.delete(
-                        `${EndpointRoute.DeleteFile}/${module}/${file.response.name}`,
-                    ).then((res) => {
-                        onChange(res.data);
+            customRequest(options) {
+                const { file, onSuccess } = options;
+                const formData = new FormData();
+                formData.append("upload_file", file);
+                formData.append("module", module);
+                formData.append("prefix", prefix);
+                // @ts-ignore
+                formData.append("version", fileVersion);
+                Axios.post(EndpointRoute.UploadFile, formData)
+                    .then((res) => {
+                        onChange(res.data.url);
+                        setFileList([res.data]);
+                        onSuccess(null, res.data);
+                    })
+                    .catch((error) => {
+                        if (error.response.status === 422) {
+                            message.error(
+                                error.response.data.errors.upload_file[0],
+                            );
+                        } else {
+                            message.error("Fatal error in uploaded");
+                        }
                     });
-                }
+            },
+            onPreview: (file) => window.open(file.preview, "_blank"),
+            onRemove: (file) => {
+                Axios.delete(
+                    `${EndpointRoute.DeleteFile}/${module}/${file.name}`,
+                ).then((res) => {
+                    onChange(res.data);
+                    setFileList([]);
+                });
             },
         };
 
@@ -55,7 +75,7 @@ const UploadFileInput = forwardRef(
                 help={error && error}
                 labelCol={labelCol}
             >
-                <Upload {...uploadProps}>
+                <Upload {...uploadProps} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

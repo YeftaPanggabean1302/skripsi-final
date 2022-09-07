@@ -10,6 +10,8 @@ type ControlledFileProps<T> = UploadProps & {
     name: Path<T>;
     labelCol?: ColProps;
     module: string;
+    prefix?: string | null;
+    fileVersion?: number | null;
 };
 
 const ControlledFileInput = <T,>({
@@ -18,6 +20,8 @@ const ControlledFileInput = <T,>({
     placeholder,
     name,
     module,
+    prefix,
+    fileVersion,
     ...rest
 }: ControlledFileProps<T>): JSX.Element => {
     return (
@@ -32,6 +36,8 @@ const ControlledFileInput = <T,>({
                     error={error?.message}
                     placeholder={placeholder}
                     module={module}
+                    prefix={prefix}
+                    fileVersion={fileVersion}
                 />
             )}
         />
