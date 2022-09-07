@@ -23,20 +23,25 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
-import {EAssessmentStatus, TApprovalAssessment, TDataAssessment} from "@/Modules/Proposals/Entity/Assessment";
-import {TDataProposalDetail} from "@/Modules/Proposals";
-import {EApprovalState} from "@/Modules/Approvals";
+import {
+    EAssessmentStatus,
+    TFormApprovalAssessment,
+    TDataAssessment,
+} from "@/Modules/Proposals/Entity/Assessment";
+import { TDataProposalDetail } from "@/Modules/Proposals";
+import { EApprovalState } from "@/Modules/Approvals";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import { Link } from "@inertiajs/inertia-react";
 
-const schema: yup.SchemaOf<TApprovalAssessment> = yup.object().shape({
+const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("approve", {
         is: EApprovalState.Revision,
-        then: yup.string().required("Field catatan wajib diisi")
+        then: yup.string().required("Field catatan wajib diisi"),
     }),
     upload_file: yup.string().when("approve", {
         is: EApprovalState.Rejected,
-        then: yup.string().required("Field upload file wajib diisi")
+        then: yup.string().required("Field upload file wajib diisi"),
     }),
 });
 
@@ -48,7 +53,12 @@ type TPropsAssessment = {
 };
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
-    const {download_template_assessment, proposal, assessment, approval_state_options} = props;
+    const {
+        download_template_assessment,
+        proposal,
+        assessment,
+        approval_state_options,
+    } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -60,7 +70,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         control,
         setError,
         formState: { isValid },
-    } = useForm<TApprovalAssessment>({
+    } = useForm<TFormApprovalAssessment>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {},
@@ -135,15 +145,29 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {assessment.status ===
+                                EApprovalState.Revision ? (
+                                    <Link
+                                        href={`${Route.Proposals}/${proposal.id}${Route.ReviewAssessmentProposal}/${assessment.id}`}
+                                    >
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                        >
+                                            Revisi
+                                        </Button>
+                                    </Link>
+                                ) : (
+                                    <Button
+                                        type="primary"
+                                        htmlType="button"
+                                        disabled={!isValid}
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -156,7 +180,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col flex="220px" style={{textAlignLast: "justify"}}>
+                                <Col
+                                    flex="220px"
+                                    style={{ textAlignLast: "justify" }}
+                                >
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
@@ -220,7 +247,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Title level={5}>Penyerahan</Title>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.5rem" }} gutter={24}>
+                                <Row
+                                    style={{ marginTop: "0.5rem" }}
+                                    gutter={24}
+                                >
                                     <Col span={12}>
                                         <Typography.Text
                                             type="secondary"
@@ -257,98 +287,149 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         >
                                             Prosentase Tahapan
                                         </Typography.Text>
-                                        {assessment.stage_percentage.split(',').map((procentase, index) => (
-                                            <div key={index} style={{ marginTop: "16px" }}>
-                                                <span
+                                        {assessment.stage_percentage
+                                            .split(",")
+                                            .map((procentase, index) => (
+                                                <div
+                                                    key={index}
                                                     style={{
-                                                        width: "25px",
-                                                        display: "inline-block",
+                                                        marginTop: "16px",
                                                     }}
                                                 >
-                                                    {procentase}
-                                                </span>
-                                                %
-                                            </div>
-                                        ))}
+                                                    <span
+                                                        style={{
+                                                            width: "25px",
+                                                            display:
+                                                                "inline-block",
+                                                        }}
+                                                    >
+                                                        {procentase}
+                                                    </span>
+                                                    %
+                                                </div>
+                                            ))}
                                     </Col>
                                 </Row>
 
                                 {/* Input Approval */}
-                                {!proposal.is_rejected && assessment.status === EAssessmentStatus.Process && (
-                                    <Row
-                                        style={{
-                                            marginTop: "1.5rem",
-                                            backgroundColor: "#F5F6FF",
-                                            padding: "1.5rem 1.5rem 0",
-                                        }}
-                                    >
-                                        <Col
-                                            span={24}
-                                            style={{ display: "inline-flex" }}
+                                {!proposal.is_rejected &&
+                                    assessment.status ===
+                                        EAssessmentStatus.Process && (
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#F5F6FF",
+                                                padding: "1.5rem 1.5rem 0",
+                                            }}
                                         >
                                             <Col
-                                                span={12}
-                                                style={{ marginRight: "12px" }}
+                                                span={24}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
                                             >
-                                                <Typography.Text
-                                                    style={{ marginBottom: "5px" }}
+                                                <Col
+                                                    span={12}
+                                                    style={{
+                                                        marginRight: "12px",
+                                                    }}
                                                 >
-                                                    Kesimpulan Assessment
-                                                </Typography.Text>
-                                                <ControlledSelectInput
-                                                    name="approve"
-                                                    label=""
-                                                    control={control}
-                                                    placeholder="Pilih Keputusan Assessment"
-                                                    options={approval_state_options}
-                                                    disabled={isLoading}
-                                                    defaultActiveFirstOption={false}
-                                                    onSelect={(e) => handleOnChangeApprove(e)}
-                                                />
-                                            </Col>
+                                                    <Typography.Text
+                                                        style={{
+                                                            marginBottom: "5px",
+                                                        }}
+                                                    >
+                                                        Kesimpulan Assessment
+                                                    </Typography.Text>
+                                                    <ControlledSelectInput
+                                                        name="approve"
+                                                        label=""
+                                                        control={control}
+                                                        placeholder="Pilih Keputusan Assessment"
+                                                        options={
+                                                            approval_state_options
+                                                        }
+                                                        disabled={isLoading}
+                                                        defaultActiveFirstOption={
+                                                            false
+                                                        }
+                                                        onSelect={(e) =>
+                                                            handleOnChangeApprove(
+                                                                e,
+                                                            )
+                                                        }
+                                                    />
+                                                </Col>
 
-                                            <Col span={12}>
-                                                {isRejected && (
-                                                    <>
-                                                        <Typography.Text
-                                                            style={{
-                                                                marginBottom: "5px",
-                                                            }}
-                                                        >
-                                                            Tambah File Penolakan
-                                                        </Typography.Text>
-                                                        <ControlledFileInput
-                                                            placeholder="Upload"
-                                                            label=""
-                                                            control={control}
-                                                            name="upload_file"
-                                                            module="assessments"
-                                                        />
-                                                    </>
-                                                )}
+                                                <Col span={12}>
+                                                    {isRejected && (
+                                                        <>
+                                                            <Typography.Text
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "5px",
+                                                                }}
+                                                            >
+                                                                Tambah File
+                                                                Penolakan
+                                                            </Typography.Text>
+                                                            <ControlledFileInput
+                                                                placeholder="Upload"
+                                                                label=""
+                                                                control={
+                                                                    control
+                                                                }
+                                                                name="upload_file"
+                                                                module="assessments"
+                                                            />
+                                                        </>
+                                                    )}
 
-                                                {isRevision && (
-                                                    <>
-                                                        <Typography.Text
-                                                            style={{
-                                                                marginBottom: "5px",
-                                                            }}
-                                                        >
-                                                            Catatan
-                                                        </Typography.Text>
-                                                        <ControlledTextAreaInput
-                                                            control={control}
-                                                            name="notes"
-                                                            label=""
-                                                            placeholder="Catatan"
-                                                        />
-                                                    </>
-                                                )}
+                                                    {isRevision && (
+                                                        <>
+                                                            <Typography.Text
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "5px",
+                                                                }}
+                                                            >
+                                                                Catatan
+                                                            </Typography.Text>
+                                                            <ControlledTextAreaInput
+                                                                control={
+                                                                    control
+                                                                }
+                                                                name="notes"
+                                                                label=""
+                                                                placeholder="Catatan"
+                                                            />
+                                                        </>
+                                                    )}
+                                                </Col>
                                             </Col>
+                                        </Row>
+                                    )}
+                            </Form>
+                            {assessment.status ===
+                                EAssessmentStatus.Feedback && (
+                                <>
+                                    <Row style={{ marginTop: "1.5rem" }}>
+                                        <Col span={24}>
+                                            <Title level={5}>Feedback</Title>
                                         </Col>
                                     </Row>
-                                )}
-                            </Form>
+                                    <Row>
+                                        <Col span={24}>
+                                            {
+                                                assessment.approvals[
+                                                    assessment.approvals
+                                                        .length - 1
+                                                ].notes
+                                            }
+                                        </Col>
+                                    </Row>
+                                </>
+                            )}
                         </Col>
                         <Col
                             span={8}

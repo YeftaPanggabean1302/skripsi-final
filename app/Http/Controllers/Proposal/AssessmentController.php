@@ -177,7 +177,7 @@ class AssessmentController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $assessment = $this->assessmentApplication->find($id);
 
-        if ($assessment->status !== ProposalStatus::REVISION) {
+        if ($assessment->status !== ApprovalState::REVISION) {
             abort(404);
         }
 
