@@ -67,15 +67,23 @@ class PermissionConstant
     const BACKOFFICE_UPDATE_PROPOSAL = 'backoffice-update-proposal';
     const BACKOFFICE_DELETE_PROPOSAL = 'backoffice-delete-proposal';
 
-    /** Data Proposals FSA & SURVEY */
+    /** Data Proposals FSA & SURVEY & ASSESSMENT */
     const BACKOFFICE_FSA_PROCESS = 'backoffice-fsa-process';
     const BACKOFFICE_FSA_FINAL_UPLOAD = 'backoffice-fsa-final-upload';
     const BACKOFFICE_FSA_UPDATE = 'backoffice-fsa-update';
     const BACKOFFICE_FSA_DETAIL = 'backoffice-fsa-detail';
+    const BACKOFFICE_FSA_APPROVAL = 'backoffice-fsa-approval';
     const BACKOFFICE_SURVEY_PROCESS = 'backoffice-survey-process';
     const BACKOFFICE_SURVEY_FINAL_UPLOAD = 'backoffice-survey-final-upload';
     const BACKOFFICE_SURVEY_UPDATE = 'backoffice-survey-update';
     const BACKOFFICE_SURVEY_DETAIL = 'backoffice-survey-detail';
+    const BACKOFFICE_SURVEY_APPROVAL = 'backoffice-survey-approval';
+    const BACKOFFICE_ASSESSMENT_PROCESS = 'backoffice-assessment-process';
+    const BACKOFFICE_ASSESSMENT_FINAL_UPLOAD = 'backoffice-assessment-final-upload';
+    const BACKOFFICE_ASSESSMENT_UPDATE = 'backoffice-assessment-update';
+    const BACKOFFICE_ASSESSMENT_DETAIL = 'backoffice-assessment-detail';
+    const BACKOFFICE_ASSESSMENT_APPROVAL = 'backoffice-assessment-approval';
+    const BACKOFFICE_ASSESSMENT_FEEDBACK = 'backoffice-assessment-feedback';
 
     /** Data Distribution Memos */
     const BACKOFFICE_SHOW_DISTRIBUTION_MEMO = 'backoffice-show-distribution-memo';
@@ -83,8 +91,5 @@ class PermissionConstant
     const BACKOFFICE_CREATE_DISTRIBUTION_MEMO = 'backoffice-create-distribution-memo';
     const BACKOFFICE_UPDATE_DISTRIBUTION_MEMO = 'backoffice-update-distribution-memo';
     const BACKOFFICE_DELETE_DISTRIBUTION_MEMO = 'backoffice-delete-distribution-memo';
-
-    /** Approvals */
-    const BACKOFFICE_APPROVAL = 'backoffice-approval';
     const BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO = 'backoffice-approval-distribution-memo';
 }

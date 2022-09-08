@@ -70,11 +70,20 @@ return [
         PermissionConstant::BACKOFFICE_FSA_FINAL_UPLOAD,
         PermissionConstant::BACKOFFICE_FSA_UPDATE,
         PermissionConstant::BACKOFFICE_FSA_DETAIL,
+        PermissionConstant::BACKOFFICE_FSA_APPROVAL,
         // SURVEY
         PermissionConstant::BACKOFFICE_SURVEY_PROCESS,
         PermissionConstant::BACKOFFICE_SURVEY_FINAL_UPLOAD,
         PermissionConstant::BACKOFFICE_SURVEY_UPDATE,
         PermissionConstant::BACKOFFICE_SURVEY_DETAIL,
+        PermissionConstant::BACKOFFICE_SURVEY_APPROVAL,
+        // ASSESSMENT
+        PermissionConstant::BACKOFFICE_ASSESSMENT_PROCESS,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_FINAL_UPLOAD,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_UPDATE,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_DETAIL,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_APPROVAL,
+        PermissionConstant::BACKOFFICE_ASSESSMENT_FEEDBACK,
     ],
     'DataDistributionMemos' => [
         PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO,
@@ -82,9 +91,6 @@ return [
         PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO,
-    ],
-    'DataApprovals' => [
-        PermissionConstant::BACKOFFICE_APPROVAL,
-        PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO
+        PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO,
     ],
 ];

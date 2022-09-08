@@ -44,6 +44,8 @@ export const Route = {
 
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
+    ProcessAssessmentProposal: "/assessment-process",
+    FeedbackAssessmentProposal: "/assessment-feedback",
 };
 
 export const EndpointRoute = {
@@ -103,6 +105,13 @@ export const EndpointRoute = {
     UpdateSurveyProposal: "/survey-update",
     ApprovalSurveyProposal: "/survey-approval",
     FinalUploadSurveyProposal: "/survey-final-upload",
+
+    ProcessAssessmentProposal: "/assessment-process",
+    DetailAssessmentProposal: "/assessment-detail",
+    UpdateAssessmentProposal: "/assessment-update",
+    ApprovalAssessmentProposal: "/assessment-approval",
+    FeedbackAssessmentProposal: "/assessment-feedback",
+    FinalUploadAssessmentProposal: "/assessment-final-upload",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
