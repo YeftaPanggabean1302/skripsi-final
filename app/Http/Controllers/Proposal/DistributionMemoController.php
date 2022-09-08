@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
@@ -23,6 +22,7 @@ use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
 use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
@@ -33,6 +33,7 @@ class DistributionMemoController extends Controller
         private readonly DistributionMemoIndexApplication $distributionMemoIndexApplication,
         private readonly DistributionMemoCrudApplication  $distributionMemoCrudApplication,
         private readonly ProposalDistributionMemoIndexApplication $proposalMemoIndexApplication,
+        private readonly ProposalDistributionMemoDetailApplication $proposalMemoDetailApplication,
         private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
     ) {
     }
@@ -71,17 +72,18 @@ class DistributionMemoController extends Controller
     /**
      * Show detail page
      *
+     * @param DataTableRequest $request
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show(DataTableRequest $request, int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->get();
+        $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
-            'proposalMemo' => new ProposalMemoDetailCollection($proposalDistributionMemo),
+            'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);
