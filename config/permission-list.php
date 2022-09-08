@@ -81,7 +81,6 @@ return [
         PermissionConstant::BACKOFFICE_DETAIL_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO,
         PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO,
-        PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO,
     ],
     'DataApprovals' => [
         PermissionConstant::BACKOFFICE_APPROVAL,

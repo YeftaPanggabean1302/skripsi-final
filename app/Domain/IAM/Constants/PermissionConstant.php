@@ -82,7 +82,6 @@ class PermissionConstant
     const BACKOFFICE_DETAIL_DISTRIBUTION_MEMO = 'backoffice-detail-distribution-memo';
     const BACKOFFICE_CREATE_DISTRIBUTION_MEMO = 'backoffice-create-distribution-memo';
     const BACKOFFICE_UPDATE_DISTRIBUTION_MEMO = 'backoffice-update-distribution-memo';
-    const BACKOFFICE_DELETE_DISTRIBUTION_MEMO = 'backoffice-delete-distribution-memo';
 
     /** Approvals */
     const BACKOFFICE_APPROVAL = 'backoffice-approval';

@@ -128,15 +128,4 @@ class DistributionMemoCrudApplication
             'notes' => $request->notes,
         ]);
     }
-
-    /**
-     * Delete data by ID
-     *
-     * @param int $id
-     * @return void
-     */
-    public function delete(int $id): void
-    {
-        $this->distributionMemoService->delete($id);
-    }
 }
