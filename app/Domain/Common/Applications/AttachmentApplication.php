@@ -19,7 +19,7 @@ class AttachmentApplication
      */
     public function uploaded(AttachmentRequest $request): array
     {
-        $filename = $this->generateFilename($request->prefix, $request->version) . '.' . $request->file('upload_file')->getClientOriginalExtension();
+        $filename = $this->generateFilename($request->prefix ?? $request->module, $request->version) . '.' . $request->file('upload_file')->getClientOriginalExtension();
         $path = $request->file('upload_file')->storeAs($request->module, $filename, 'public');
 
         return [
@@ -69,16 +69,16 @@ class AttachmentApplication
     /**
      * Generate filename with params
      *
-     * @param $prefix
-     * @param int $version
+     * @param string|null $prefix
+     * @param int|null $version
      * @return string
      */
-    public function generateFilename($prefix, int $version = 1): string
+    public function generateFilename(?string $prefix, ?int $version = 0): string
     {
         if (!is_null($prefix) && $prefix !== 'null') {
-            $filename = Str::of($prefix)->slug('')->studly()->limit(5, '') . '_Ref' . $version . '_' . Str::slug(date('d-m-Y'), '');
+            $filename = Str::of($prefix)->slug('')->studly()->limit(5, '') . '_Ref' . $version . '_' . time();
         } else {
-            $filename = Str::random(5) . '_Ref' . $version . '_' . Str::slug(date('d-m-Y'), '');
+            $filename = Str::random(5) . '_Ref' . $version . '_' . time();
         }
 
         return $filename;
