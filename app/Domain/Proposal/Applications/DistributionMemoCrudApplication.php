@@ -33,7 +33,7 @@ class DistributionMemoCrudApplication
                 'description' => $request->description,
                 'status' => $request->status
             ],
-            ['upload_file' => $request->attachment]
+            ['upload_file' => $request->upload_file]
         );
     }
 
@@ -83,7 +83,7 @@ class DistributionMemoCrudApplication
             'description' => $request->description,
             'status' => $request->status
         ],
-        ['upload_file' => $request->attachment]
+        ['upload_file' => $request->upload_file]
         );
     }
 
