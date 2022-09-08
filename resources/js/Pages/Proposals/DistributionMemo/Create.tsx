@@ -9,6 +9,7 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { MemoStatus, TDataFormMemo } from "@/Modules/DistributionMemo";
 import { TDataProposal } from "@/Modules/Proposals";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -25,18 +26,32 @@ import React from "react";
 import { useForm } from "react-hook-form";
 
 const Create = (props) => {
-    console.log("PROPS", props);
     const { isLoading, setIsLoading } = useLoading();
-    const [form] = Form.useForm();
-
     const [selectedRows, setSelectedRows] = React.useState([]);
+
+    const queryParams = new URLSearchParams(window.location.search);
+    const [filters, setFilters] = React.useState({
+        search: queryParams.get("search"),
+        sort: queryParams.get("sort"),
+        order: queryParams.get("order") || "asc",
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const {
         handleSubmit,
         control,
-        setError,
+        watch,
         formState: { isValid },
-        clearErrors,
     } = useForm<TDataFormMemo>({
         mode: "onChange",
     });
@@ -50,6 +65,24 @@ const Create = (props) => {
                 total: row.total_budget,
             })),
             status: MemoStatus.DraftMemo,
+        };
+
+        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    });
+
+    const onSave = handleSubmit((data) => {
+        const updatedData: any = {
+            ...data,
+            attachment: data.upload_file,
+            proposalArray: selectedRows?.map((row) => ({
+                id_proposal: row.id,
+                total: row.total_budget,
+            })),
+            status: MemoStatus.NeedApproval,
         };
 
         Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
@@ -106,31 +139,55 @@ const Create = (props) => {
         () => [
             {
                 title: "Sektor",
-                key: "sector_name",
-                dataIndex: "sector_name",
+                key: "sector",
+                dataIndex: "sector",
                 sorter: false,
                 width: 300,
             },
             {
                 title: "Jumlah (RP)",
-                key: "total",
-                dataIndex: "total",
+                key: "total_budget",
+                dataIndex: "total_budget",
                 sorter: false,
                 width: 200,
             },
             {
                 title: "Sub Total (Rp)",
-                key: "subTotal",
-                dataIndex: "subTotal",
+                key: "sub_total",
+                dataIndex: "sub_total",
                 sorter: false,
             },
         ],
         [],
     );
 
-    const cancelHandler = () => {};
+    const onSearch = (text: string) => {
+        return setFilters({ ...filters, page: "1", search: text });
+    };
 
-    const onSearch = (value: string) => console.log(value);
+    const groupBy = function (xs, key) {
+        const result = xs.reduce(function (rv, x) {
+            (rv[x[key]] = rv[x[key]] || []).push(x);
+            return rv;
+        }, {});
+
+        const result2 = Object.keys(result).map(function (key, index) {
+            return {
+                sector: key,
+                sub_total: result[key].reduce(
+                    (a, b) => a + parseInt(b.total_budget),
+                    0,
+                ),
+                proposals: result[key],
+            };
+        });
+
+        return result2;
+    };
+
+    const recapData = React.useMemo(() => {
+        return groupBy(selectedRows, "sector");
+    }, [selectedRows]);
 
     return (
         <>
@@ -141,12 +198,7 @@ const Create = (props) => {
                     { label: "Tambah Memo Penyaluran", href: null },
                 ]}
             >
-                <Form
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                    layout="vertical"
-                >
+                <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
                         <HeaderTitle title="Tambah Penerima Bantuan" />
 
@@ -154,18 +206,13 @@ const Create = (props) => {
                             <Button
                                 loading={isLoading}
                                 disabled={!isValid}
-                                type="primary"
-                                className="btn-success"
-                                htmlType="submit"
+                                type="default"
+                                onClick={onSave}
                             >
-                                Kirim
+                                Simpan
                             </Button>
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
-                                Kembali
+                            <Button type="primary" onClick={onSubmit}>
+                                Kirim
                             </Button>
                         </Space>
                     </Row>
@@ -196,8 +243,8 @@ const Create = (props) => {
                                             <ControlledTextInput
                                                 control={control}
                                                 name="batch"
-                                                label="Nama Penerima Bantuan"
-                                                placeholder="Nama Penerima Bantuan"
+                                                label="Tahapan"
+                                                placeholder="Tahapan"
                                             />
                                         </Col>
                                     </Row>
@@ -245,6 +292,8 @@ const Create = (props) => {
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
                                         module="upload_file"
+                                        prefix={watch("batch")}
+                                        fileVersion={1}
                                     />
                                 </Col>
                             </Row>
@@ -272,10 +321,10 @@ const Create = (props) => {
                             </Row>
                         }
                     >
-                        {console.log(props.proposalMemo)}
                         <Table
                             columns={columns}
                             dataSource={props.proposalMemo.items}
+                            rowKey={(record) => record.id.toString()}
                             rowSelection={{
                                 type: "checkbox",
                                 onChange: (
@@ -284,6 +333,9 @@ const Create = (props) => {
                                 ) => {
                                     setSelectedRows(selectedRows);
                                 },
+                                getCheckboxProps: (record: TDataProposal) => ({
+                                    name: record.title,
+                                }),
                             }}
                             pagination={{
                                 current: props.proposalMemo.meta.page,
@@ -300,7 +352,7 @@ const Create = (props) => {
                         />
                     </BoxContainer>
 
-                    {/* <BoxContainer
+                    <BoxContainer
                         title={
                             <Typography.Title level={5}>
                                 Rekap per Sektor (Proposal yang Dipilih)
@@ -309,36 +361,42 @@ const Create = (props) => {
                     >
                         <Table
                             columns={recapColumns}
+                            rowKey={(record) => record.sector}
                             expandable={{
-                                expandedRowRender: (record) => (
-                                    <div style={{ display: "flex" }}>
-                                        <span
-                                            style={{
-                                                width: "285px",
-                                                marginLeft: "60px",
-                                            }}
-                                        >
-                                            Alfreds Futterkiste
-                                        </span>
-                                        <span
-                                            style={{
-                                                width: "200px",
-                                            }}
-                                        >
-                                            Maria Anders
-                                        </span>
-                                        <span>Germany</span>
-                                    </div>
-                                ),
+                                expandedRowRender: (record) => {
+                                    return record.proposals.map(
+                                        (proposal, index) => {
+                                            return (
+                                                <div
+                                                    style={{ display: "flex" }}
+                                                >
+                                                    <Typography.Text
+                                                        type="secondary"
+                                                        style={{
+                                                            width: "285px",
+                                                            marginLeft: "60px",
+                                                        }}
+                                                    >
+                                                        {index + 1} .{" "}
+                                                        {proposal.title}
+                                                    </Typography.Text>
+                                                    <Typography.Text
+                                                        type="secondary"
+                                                        style={{
+                                                            width: "200px",
+                                                        }}
+                                                    >
+                                                        {proposal.total_budget}
+                                                    </Typography.Text>
+                                                    <span></span>
+                                                </div>
+                                            );
+                                        },
+                                    );
+                                },
                                 rowExpandable: () => true,
                             }}
-                            dataSource={[
-                                {
-                                    sector_name: "asdasd",
-                                    total: 25000,
-                                    subTotal: 25000,
-                                },
-                            ]}
+                            dataSource={recapData}
                             footer={() => (
                                 <div
                                     style={{
@@ -362,15 +420,22 @@ const Create = (props) => {
                                             width: "102px",
                                         }}
                                     >
-                                        10
+                                        {selectedRows.length}
                                     </span>
                                     <span style={{ marginLeft: "127px" }}>
-                                        220.000.000
+                                        {selectedRows.reduce(
+                                            (prevValue, currValue) =>
+                                                prevValue +
+                                                parseInt(
+                                                    currValue.total_budget,
+                                                ),
+                                            0,
+                                        )}
                                     </span>
                                 </div>
                             )}
                         />
-                    </BoxContainer> */}
+                    </BoxContainer>
                 </Form>
             </Main>
         </>

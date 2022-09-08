@@ -26,6 +26,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const handleOnSelectRow = (record: TDataMemo) => {
         Inertia.visit(`${Route.DistributionMemo}/${record.id}`);
     };
+
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -61,6 +62,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         switch (status) {
             case MemoStatus.DraftMemo:
                 return "red";
+            case MemoStatus.NeedApproval:
+                return "orange";
             case MemoStatus.ApproveMemo:
                 return "green";
             default:

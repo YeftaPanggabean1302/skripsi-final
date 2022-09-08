@@ -27,4 +27,5 @@ export type TDataFormMemo = {
 export enum MemoStatus {
     DraftMemo = "Draft Memo",
     ApproveMemo = "Approve Memo",
+    NeedApproval = "Need Approval",
 }

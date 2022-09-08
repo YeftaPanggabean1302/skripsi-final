@@ -21,7 +21,11 @@ import {
 import React from "react";
 import { EndpointRoute, Route } from "../../../Enums/Route";
 import { Main } from "../../../Layouts/Main";
-import { TDataMemo, TPropsMemo } from "../../../Modules/DistributionMemo";
+import {
+    MemoStatus,
+    TDataMemo,
+    TPropsMemo,
+} from "../../../Modules/DistributionMemo";
 
 type TDataMemos = {
     data: TDataMemo;
@@ -34,10 +38,12 @@ const dummyFilter = [
 
 const DetailPage = (props: TDataMemos): JSX.Element => {
     console.log("PROPS", props);
-    const { data, proposalMemo } = props;
+    const { memo, proposalMemo } = props;
 
     const onDelete = () => {
-        Inertia.delete(`${EndpointRoute.DeleteDistributionMemo}/${data.id}`);
+        Inertia.delete(
+            `${EndpointRoute.DeleteDistributionMemo}/${memo?.data.id}`,
+        );
     };
 
     const handleDelete = () => {
@@ -124,6 +130,19 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
         [],
     );
 
+    const getStatusMemoColor = (status: string) => {
+        switch (status) {
+            case MemoStatus.DraftMemo:
+                return "gold";
+            case MemoStatus.NeedApproval:
+                return "orange";
+            case MemoStatus.ApproveMemo:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
     return (
         <Main
             title="Memo Penyaluran"
@@ -134,7 +153,7 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                 },
                 {
                     label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${data?.id}`,
+                    href: `${Route.DistributionMemo}/${memo?.data?.id}`,
                 },
             ]}
         >
@@ -147,10 +166,12 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                                     Status Proposal :
                                 </Typography.Text>
                                 <Tag
-                                    color={"gold"}
+                                    color={getStatusMemoColor(
+                                        memo?.data?.status,
+                                    )}
                                     style={{ marginLeft: "0.75rem" }}
                                 >
-                                    Draft Memo
+                                    {memo?.data?.status}
                                 </Tag>
                             </Col>
                             <Col span={12} style={{ textAlign: "end" }}>
@@ -186,7 +207,7 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                                         </Col>
                                         <Col span={15}>
                                             <Typography.Text>
-                                                {data?.memo_number || "-"}
+                                                {memo?.data?.memo_number || "-"}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -201,7 +222,7 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                                         </Col>
                                         <Col span={15}>
                                             <Typography.Text>
-                                                {`${data?.batch} - ${data?.year}`}
+                                                {`${memo?.data?.batch} - ${memo?.data?.year}`}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -216,14 +237,7 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                                         </Col>
                                         <Col span={15}>
                                             <Typography.Text>
-                                                {/* {data?.} */}
-                                                Earth is the third planet from
-                                                the Sun and the only
-                                                astronomical object known to
-                                                harbor life. According to
-                                                radiometric dating estimation
-                                                and other evidence, Earth formed
-                                                over 4.5 billion years ago.
+                                                {memo?.data?.description}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -243,7 +257,7 @@ const DetailPage = (props: TDataMemos): JSX.Element => {
                                                     color: "#01058A",
                                                 }}
                                             >
-                                                {data?.attachment}
+                                                {memo?.data?.attachment}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
