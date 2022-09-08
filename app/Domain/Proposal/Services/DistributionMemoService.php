@@ -104,4 +104,29 @@ class DistributionMemoService extends BaseService
             return $distributionMemo;
         });
     }
+
+     /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $distributionMemo = $this->distributionMemo->findOrFail($id);
+
+            if (!empty($attributes['upload_file'])) {
+                $distributionMemo->attachments()->create($attributes);
+            }
+
+            $distributionMemo->update([
+                'attachment_final_id' => $distributionMemo->attachments()->latest()->value('id'),
+            ]);
+
+            return $distributionMemo;
+        });
+    }
 }

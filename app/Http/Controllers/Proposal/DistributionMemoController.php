@@ -24,6 +24,7 @@ use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 
@@ -186,5 +187,20 @@ class DistributionMemoController extends Controller
         $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
 
         return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Penyaluran memo berhasil {$label}");
+    }
+
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param DistributionMemoFinalUploadRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(DistributionMemoFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    {
+        $this->distributionMemoCrudApplication->finalUpload($request, $id);
+
+        return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Final upload penyaluran memo berhasil");
     }
 }

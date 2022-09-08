@@ -6,9 +6,10 @@ use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
-use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 
 class DistributionMemoCrudApplication
 {
@@ -126,6 +127,22 @@ class DistributionMemoCrudApplication
         $this->distributionMemoService->feedback($id, 
         [
             'notes' => $request->notes,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     *
+     * @param DistributionMemoFinalUploadRequest $request
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(DistributionMemoFinalUploadRequest $request, $id): void
+    {
+        $this->distributionMemoService->finalUpload($id, 
+        [
+            'upload_file' => $request->upload_file,
         ]);
     }
 }
