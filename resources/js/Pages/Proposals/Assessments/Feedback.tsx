@@ -78,6 +78,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         defaultValues: {
             handover_method: assessment.handover_method,
             handover_type: assessment.handover_type,
+            stage_percentage: assessment.stage_percentage.split(","),
         },
     });
 
@@ -261,9 +262,6 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             label=""
                                             name="stage_percentage"
                                             control={control}
-                                            initialValue={assessment.stage_percentage.split(
-                                                ",",
-                                            )}
                                             onlyChecked
                                         />
                                     </Col>

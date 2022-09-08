@@ -8,7 +8,6 @@ type ControlledPercentageCheckboxProps<T> = InputProps & {
     control: Control<T, any>;
     name: Path<T>;
     labelCol?: ColProps;
-    initialValue?: string[];
     onlyChecked?: boolean;
 };
 
@@ -17,7 +16,6 @@ const ControlledPercentageCheckbox = <T,>({
     control,
     name,
     labelCol,
-    initialValue,
     onlyChecked,
     ...rest
 }: ControlledPercentageCheckboxProps<T>): JSX.Element => {
@@ -32,7 +30,7 @@ const ControlledPercentageCheckbox = <T,>({
                     label={label}
                     labelCol={labelCol}
                     error={error?.message}
-                    initialValue={initialValue}
+                    value={value as string[]}
                     onlyChecked={onlyChecked}
                 />
             )}

@@ -1,4 +1,11 @@
-import React, { forwardRef, Ref, useEffect, useRef, useState } from "react";
+import React, {
+    forwardRef,
+    Ref,
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import { Form, InputProps, ColProps, Checkbox, InputNumber } from "antd";
 
 type PercentageCheckboxInputProps = InputProps & {
@@ -6,7 +13,6 @@ type PercentageCheckboxInputProps = InputProps & {
     label?: string;
     labelCol?: ColProps;
     onlyChecked?: boolean;
-    initialValue: string[];
 };
 
 const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
@@ -17,8 +23,7 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
         {
             error,
             label,
-            name,
-            initialValue,
+            value,
             labelCol,
             onChange = () => null,
             onlyChecked = false,
@@ -57,7 +62,7 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
             }
         };
 
-        const handleAdd = (newValue) => {
+        const handleAdd = (newValue, sync = false) => {
             if (
                 !!listCheckbox.filter((checkbox) => checkbox.value === newValue)
                     .length
@@ -73,7 +78,9 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
                         value: newValue,
                     },
                 ];
-                handleOnChange(newData);
+                if (!sync) {
+                    handleOnChange(newData);
+                }
                 return newData;
             });
         };
@@ -83,16 +90,16 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
             onChange(values);
         };
 
-        useEffect(() => {
-            if (Array.isArray(initialValue)) {
-                initialValue.map((item) => handleAdd(item));
+        const initValue = useCallback(() => {
+            if (Array.isArray(value)) {
+                value.map((item) => handleAdd(item, true));
             }
-        }, []);
+        }, [value]);
+        useEffect(() => initValue(), [value]);
 
         return (
             <>
                 <Form.Item
-                    name={name}
                     label={label}
                     validateStatus={!!error ? "error" : ""}
                     help={error && error}
