@@ -1,4 +1,5 @@
 import {
+    EProposalPhaseType,
     EProposalType,
     TDataProposalDetail,
 } from "@/Modules/Proposals/Entity/Proposal";
@@ -78,7 +79,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {!data.is_draft && (
+                                        {!data.is_draft && data.phase !== EProposalPhaseType.DONE && (
                                             <>
                                                 {data.type === EProposalType.TJSL && (
                                                     <Button

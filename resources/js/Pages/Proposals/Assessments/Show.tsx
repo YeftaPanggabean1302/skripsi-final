@@ -28,7 +28,7 @@ import {
     TFormApprovalAssessment,
     TDataAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
-import { TDataProposalDetail } from "@/Modules/Proposals";
+import {EFsaStatus, TDataProposalDetail, TUploadFinalFSA} from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { Link } from "@inertiajs/inertia-react";
@@ -45,6 +45,10 @@ const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     }),
 });
 
+const schemaUploadFinal: yup.SchemaOf<TUploadFinalFSA> = yup.object().shape({
+    upload_file: yup.string(),
+});
+
 type TPropsAssessment = {
     download_template_assessment: string;
     proposal: TDataProposalDetail;
@@ -54,7 +58,6 @@ type TPropsAssessment = {
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const {
-        download_template_assessment,
         proposal,
         assessment,
         approval_state_options,
@@ -72,7 +75,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         formState: { isValid },
     } = useForm<TFormApprovalAssessment>({
         mode: "onChange",
-        resolver: yupResolver(schema),
+        resolver: !proposal.is_rejected && assessment.status === EAssessmentStatus.Upload ? yupResolver(schemaUploadFinal) : yupResolver(schema),
         defaultValues: {},
     });
 
@@ -80,6 +83,19 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         setIsLoading(true);
         Inertia.post(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.ApprovalAssessmentProposal}/${assessment.id}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    });
+
+    const onSubmitFinalUpload = handleSubmit((data) => {
+        setIsLoading(true);
+        Inertia.post(
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.FinalUploadAssessmentProposal}/${assessment.id}`,
             data,
             {
                 onFinish: () => {
@@ -146,7 +162,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     Kembali
                                 </Button>
                                 {assessment.status ===
-                                EApprovalState.Feedback ? (
+                                EAssessmentStatus.Feedback ? (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
                                     >
@@ -163,7 +179,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         htmlType="button"
                                         disabled={!isValid}
                                         loading={isLoading}
-                                        onClick={onSubmit}
+                                        onClick={!proposal.is_rejected && assessment.status === EAssessmentStatus.Upload ? onSubmitFinalUpload : onSubmit}
                                     >
                                         Kirim
                                     </Button>
@@ -313,7 +329,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
-                                    proposal.status ===
+                                    assessment.status ===
                                         EAssessmentStatus.Process && (
                                         <Row
                                             style={{
@@ -409,8 +425,51 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             </Col>
                                         </Row>
                                     )}
+
+                                {!proposal.is_rejected &&
+                                    assessment.status ===
+                                        EAssessmentStatus.Upload && (
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#E4F8DD",
+                                                padding: "1.5rem 1.5rem 0",
+                                            }}
+                                        >
+                                            <Col
+                                                span={24}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
+                                            >
+                                                <Col
+                                                    span={12}
+                                                    style={{
+                                                        marginRight: "12px",
+                                                    }}
+                                                >
+                                                    <Typography.Text
+                                                        style={{
+                                                            marginBottom: "5px",
+                                                        }}
+                                                    >
+                                                        Assessment Final Upload
+                                                    </Typography.Text>
+                                                    <ControlledFileInput
+                                                        placeholder="Final Upload"
+                                                        label=""
+                                                        control={control}
+                                                        name="upload_file"
+                                                        labelCol={{ xs: 24 }}
+                                                        module="fsas"
+                                                    />
+                                                </Col>
+                                            </Col>
+                                        </Row>
+                                    )}
                             </Form>
-                            {assessment.status === EApprovalState.Feedback && (
+                            {assessment.status ===
+                                EAssessmentStatus.Feedback && (
                                 <>
                                     <Row style={{ marginTop: "1.5rem" }}>
                                         <Col span={24}>

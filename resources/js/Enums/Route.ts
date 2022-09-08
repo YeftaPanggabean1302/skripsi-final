@@ -110,7 +110,7 @@ export const EndpointRoute = {
     DetailAssessmentProposal: "/assessment-detail",
     UpdateAssessmentProposal: "/assessment-update",
     ApprovalAssessmentProposal: "/assessment-approval",
-    FeedbackAssessmentProposal: "/assessment-revision",
+    FeedbackAssessmentProposal: "/assessment-feedback",
     FinalUploadAssessmentProposal: "/assessment-final-upload",
 
     SelectOptionsSector: "/components/select-options/sectors",

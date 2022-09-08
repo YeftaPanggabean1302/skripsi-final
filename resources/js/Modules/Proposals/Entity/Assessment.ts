@@ -1,4 +1,3 @@
-import { EApprovalState } from "@/Modules/Approvals";
 import { TDataAttachment } from "@/Modules/Attachments";
 
 export type TFormAssessment = {
@@ -19,7 +18,7 @@ export type TDataAssessment = {
     handover_type: string;
     handover_method: string;
     stage_percentage: string;
-    status: EApprovalState;
+    status: EAssessmentStatus;
     attachment: TDataAttachment;
     approvals: TAssessmentApproval[];
 };
@@ -37,6 +36,7 @@ export type TAssessmentApproval = {
 export enum EAssessmentStatus {
     Process = "Proses",
     Draft = "Draft",
+    Feedback = "Masukan",
     Upload = "Upload",
     Done = "Done",
 }

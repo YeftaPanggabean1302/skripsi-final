@@ -279,23 +279,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                 </Row>
                                 <Row style={{ marginTop: "2rem" }}>
-                                    <Col
-                                        span={12}
-                                        style={{
-                                            display: "inline-flex",
-                                        }}
-                                    >
-                                        <Title
-                                            level={5}
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                            }}
-                                        >
-                                            File Assessment
-                                        </Title>
+                                    <Col span={12}>
                                         <ControlledFileInput
                                             placeholder="Upload File Assessment"
-                                            label=""
+                                            label="File Assessment"
                                             control={control}
                                             name="upload_file"
                                             labelCol={{ xs: 24 }}

@@ -2,6 +2,7 @@ import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import {
+    Anchor,
     Button,
     Card,
     Col,
@@ -40,9 +41,9 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
         .required("Field prosentase tahapan wajib diisi")
         .test({
             message: "Field prosentase tahapan wajib diisi",
-            test: (arr) => !!arr.length,
+            test: (arr) => !!arr?.length,
         }),
-    upload_file: yup.string().required("Field file assessment wajib diisi"),
+    upload_file: yup.string().nullable(),
 });
 
 type TPropsAssessment = {
@@ -53,7 +54,7 @@ type TPropsAssessment = {
     handover_methods: SelectOption[];
 };
 
-const RevisionAssessmentDetail = (props: TPropsAssessment) => {
+const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     const {
         download_template_assessment,
         proposal,
@@ -64,7 +65,7 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const [isDraftLoading, setIsDraftLoading] = React.useState(false);
+    const { Link } = Anchor;
 
     const {
         handleSubmit,
@@ -97,19 +98,6 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
         );
     });
 
-    const onSubmitDraft = handleSubmit((data) => {
-        setIsDraftLoading(true);
-        Inertia.post(
-            `${Route.Proposals}/${proposal.id}${EndpointRoute.FeedbackAssessmentProposal}/${assessment.id}`,
-            { ...data, is_draft: true },
-            {
-                onFinish: () => {
-                    setIsDraftLoading(false);
-                },
-            },
-        );
-    });
-
     // Handle Server Validation Errors
     useServerError((error) => {
         setServerError(error, setError);
@@ -122,18 +110,18 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Form Proses Assessment Proposal"
+                title="Form Feedback Assessment Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Form Proses Assessment", href: null },
+                    { label: "Feedback Assessment", href: null },
                 ]}
             >
                 <Card
-                    title="Form Proses Assessment"
+                    title="Form Feedback Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -152,15 +140,6 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
                             <Space>
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
-                                </Button>
-                                <Button
-                                    type="default"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isDraftLoading}
-                                    onClick={onSubmitDraft}
-                                >
-                                    Draft
                                 </Button>
                                 <Button
                                     type="primary"
@@ -290,28 +269,28 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                 </Row>
                                 <Row style={{ marginTop: "2rem" }}>
-                                    <Col
-                                        span={12}
-                                        style={{
-                                            display: "inline-flex",
-                                        }}
-                                    >
-                                        <Title
-                                            level={5}
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                            }}
-                                        >
-                                            File Assessment
-                                        </Title>
+                                    <Col span={12}>
                                         <ControlledFileInput
                                             placeholder="Upload File Assessment"
-                                            label=""
+                                            label="File Assessment"
                                             control={control}
                                             name="upload_file"
                                             labelCol={{ xs: 24 }}
                                             module="assessments"
                                         />
+                                        <Anchor>
+                                            <Link
+                                                href={
+                                                    assessment.attachment
+                                                        .upload_file_url
+                                                }
+                                                title={
+                                                    assessment.attachment
+                                                        .upload_file
+                                                }
+                                                target="_blank"
+                                            />
+                                        </Anchor>
                                     </Col>
                                     <Col span={12} style={{ textAlign: "end" }}>
                                         <Button
@@ -358,4 +337,4 @@ const RevisionAssessmentDetail = (props: TPropsAssessment) => {
     );
 };
 
-export default RevisionAssessmentDetail;
+export default FeedbackAssessmentDetail;

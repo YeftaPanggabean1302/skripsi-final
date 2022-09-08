@@ -10,10 +10,12 @@ use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\Assessment\AssessmentApprovalRequest;
+use App\Http\Requests\Proposal\Assessment\AssessmentFeedbackRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentFinalUploadRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentProcessRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentUpdateRequest;
 use App\Http\Resources\Proposal\Assessment\DetailResource as AssessmentDetailResource;
+use App\Http\Resources\Proposal\Assessment\FeedbackResource;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
@@ -65,7 +67,7 @@ class AssessmentController extends Controller
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
             // ...
-            $this->assessmentApplication->createNewApproval($proposal_id);
+            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
@@ -114,7 +116,7 @@ class AssessmentController extends Controller
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
             // ...
-            $this->assessmentApplication->createNewApproval($proposal_id);
+            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil diperbaharui');
@@ -159,7 +161,7 @@ class AssessmentController extends Controller
         } elseif ($request->input('approve') === ApprovalState::REJECTED) {
             $this->assessmentApplication->rejected($id, $request->only('upload_file'));
         } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
-            $this->assessmentApplication->revision($id, $request->only('notes'));
+            $this->assessmentApplication->feedback($id, $request->only('notes'));
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses assessment berhasil {$request->input('approve')}");
@@ -181,18 +183,37 @@ class AssessmentController extends Controller
             abort(404);
         }
 
-        return Inertia::render('Proposals/Assessments/Revision', [
+        return Inertia::render('Proposals/Assessments/Feedback', [
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'handover_types' => convertToSelectOptions(HandoverType::getValues()),
             'handover_methods' => convertToSelectOptions(HandoverMethod::getValues()),
-            'assessment' => new AssessmentDetailResource($assessment),
+            'assessment' => new FeedbackResource($assessment),
         ]);
     }
 
-    public function processFeedback(Request $request, int $proposal_id, int $id)
+    /**
+     * Aksi submited saat update proses feedback assessment
+     *
+     * @param AssessmentFeedbackRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function processFeedback(AssessmentFeedbackRequest $request, int $proposal_id, int $id)
     {
-        dd($request->all());
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->assessmentApplication->find($id);
+        $this->assessmentApplication->update($id, $request->validated());
+
+        if ($request->status == ProposalStatus::PROCESS) {
+            // TODO: event send email to approval user
+            // ...
+            $this->assessmentApplication->updateOrCreateApproval($proposal_id, true);
+        }
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment feedback berhasil diperbaharui');
     }
 
     /**

@@ -88,15 +88,25 @@ class AssessmentApplication
      * Fungsi ini untuk membuat data approval baru
      *
      * @param int $proposal_id
+     * @param bool $is_update
      * @return void
      */
-    public function createNewApproval(int $proposal_id): void
+    public function updateOrCreateApproval(int $proposal_id, bool $is_update = false): void
     {
         $assessment = $this->assessmentService->findByProposalId($proposal_id);
-        $assessment->approvals()->create([
-            'state' => ApprovalState::PENDING,
-            'created_by' => $assessment->created_by,
-        ]);
+
+        if ($is_update) {
+            $assessment->approvals()->where('state', ApprovalState::FEEDBACK)
+                ->first()
+                ->update([
+                    'state' => ApprovalState::PENDING,
+                ]);
+        } else {
+            $assessment->approvals()->create([
+                'state' => ApprovalState::PENDING,
+                'created_by' => $assessment->created_by,
+            ]);
+        }
     }
 
     /**
@@ -153,19 +163,18 @@ class AssessmentApplication
     }
 
     /**
-     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di proses ulang dalam bentuk revisi
      *
      * @param int $id
      * @param array $attributes
      * @return void
      * @throws \Throwable
      */
-    public function revision(int $id, array $attributes): void
+    public function feedback(int $id, array $attributes): void
     {
         DB::transaction(function () use ($id, $attributes) {
             $assessment = $this->find($id);
 
-            // TODO: tanya ke QA: revisi itu apakah termasuk di tolak atau di setujui
             $assessment->update(['status' => ApprovalState::FEEDBACK]);
 
             $assessment->approvals()->update([

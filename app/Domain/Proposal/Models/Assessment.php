@@ -30,13 +30,13 @@ class Assessment extends Model
     ];
 
     /**
-     * Relasi one-to-many ke tabel attachments, dengan ordering DESC
+     * Relasi one-to-many ke tabel attachments
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
 
     /**

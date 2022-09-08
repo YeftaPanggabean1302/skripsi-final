@@ -80,3 +80,12 @@ export enum EProposalType {
     TJSL = "TJSL",
     SMI_SHARE = "SMI Berbagi",
 }
+
+export enum EProposalPhaseType {
+    FSA = "FSA",
+    SURVEY = "SURVEY",
+    ASSESSMENT = "ASSESSMENT",
+    AGREEMENT = "AGREEMENT",
+    UPLOAD_FINAL = "UPLOAD FINAL",
+    DONE = "DONE",
+}
