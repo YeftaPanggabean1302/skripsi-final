@@ -73,7 +73,7 @@ class AttachmentApplication
      * @param int|null $version
      * @return string
      */
-    public function generateFilename(?string $prefix, ?int $version = 1): string
+    public function generateFilename(?string $prefix, ?int $version = 0): string
     {
         if (!is_null($prefix) && $prefix !== 'null') {
             $filename = Str::of($prefix)->slug('')->studly()->limit(5, '') . '_Ref' . $version . '_' . time();
