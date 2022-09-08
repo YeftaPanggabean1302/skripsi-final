@@ -62,7 +62,8 @@ class UserCrudApplication
     public function update(int $id, UserUpdateRequest $request): void
     {
         $user = $this->find($id);
-        $user->fill([...$request->validated(), 'role_id' => $request->roleId]);
+        // FE code got isActive but database is_active
+        $user->fill([...$request->validated(), 'role_id' => $request->roleId, 'is_active' => $request->isActive]);
         $this->userService->update($user);
     }
 
