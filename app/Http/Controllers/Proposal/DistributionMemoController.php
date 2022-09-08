@@ -24,7 +24,7 @@ use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
 use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailResource;
+use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 
 class DistributionMemoController extends Controller
@@ -77,11 +77,11 @@ class DistributionMemoController extends Controller
     public function show(int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->first();
+        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->get();
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
-            'proposalMemo' => new ProposalMemoDetailResource($proposalDistributionMemo),
+            'proposalMemo' => new ProposalMemoDetailCollection($proposalDistributionMemo),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);

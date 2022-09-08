@@ -12,8 +12,6 @@ class ProposalDistributionMemoIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'title',
-        'type',
-        'name'
     ];
 
     public function __construct(private Proposal $proposal)
@@ -46,9 +44,17 @@ class ProposalDistributionMemoIndexApplication
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
                 return $query->whereRaw("{$concat} like '%{$search}%'")
-                    ->orWhereHas('location', function ($query, $search) {
+                    ->orWhereHas('location', function ($query) use ($search) {
                         return $query->where('province', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('sector', function ($query) use ($search) {
+                        return $query->where('name', 'like', "%{$search}%");
                     });
+                    // TODO: un-comment if stakeholder functionality is done
+                    // ->orWhereHas('stakeholder', function ($query) use ($search) {
+                    //     return $query->where('proposer', 'like', "%{$search}%");
+                    // });
+                    
             })
             ->where([
                 ['phase', ProposalPhaseType::UPLOAD_FINAL],
