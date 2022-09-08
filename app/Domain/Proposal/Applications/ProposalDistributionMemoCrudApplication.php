@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Query\Builder;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Services\ProposalService;
@@ -24,26 +25,29 @@ class ProposalDistributionMemoCrudApplication
      * @return void
      */
     public function create(array $proposalArray, int $id): void
-    {   
+    {     
         //TODO: Uncomment when Assessment feature is finished
         // $lumpsumProposalIds = Proposal::select('id')->where('assessment', 
         // function (Builder $query) {
         //     return $query->where('handover_type', 'Lumpsum');
         // })->get()->toArray();
-
-        for($i = 0; $i <= (count($proposalArray) - 1); $i++){
+            
+        $chunk = collect($proposalArray)->chunk(30);
+        foreach($chunk as $chunks) {
+            $chunks->each(function ($item) use ($id) {
             // TODO: Uncomment when Assessment feature is finished
             // if(in_array($proposalArray[$i]['id_proposal'], $lumpsumProposalIds)){
             //     Proposal::where('id', $proposalArray[$i]['id_proposal'])->update([
             //         'is_assigned_to_memo' => true,
             //     ]);
             // }
-            $this->proposalMemoService->createMultiProposal([
-                'distribution_memo_id' => $id,
-                'proposal_id' => $proposalArray[$i]['id_proposal'],
-                'budget_realization' => $proposalArray[$i]['total']
-            ]);
-        };
+                $this->proposalMemoService->createMultiProposal([
+                    'distribution_memo_id' => $id,
+                    'proposal_id' => $item['id_proposal'],
+                    'budget_realization' => $item['total']
+                ]);
+            });
+        }
     }
 
     /**
@@ -60,7 +64,7 @@ class ProposalDistributionMemoCrudApplication
         //TODO: Uncomment when Assessment feature is finished
         // $lumpsumProposalIds = Proposal::select('id')->where('assessment', function (Builder $query) {
         //     return $query->where('handover_type', 'Lumpsum');
-        // })->get()->toArray();
+        // })->get()->toArray();  
 
         for($i = 0; $i < (count($proposalMemoIds)); $i++) {
             if(!in_array($proposalMemoIds[$i], $proposalArray)) {

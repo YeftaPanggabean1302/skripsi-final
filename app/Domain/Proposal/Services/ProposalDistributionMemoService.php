@@ -3,7 +3,6 @@
 namespace App\Domain\Proposal\Services;
 
 use App\Shareds\BaseService;
-use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 
 class ProposalDistributionMemoService extends BaseService
@@ -28,11 +27,6 @@ class ProposalDistributionMemoService extends BaseService
      */
     public function createMultiProposal(array $attrProposalDistributionMemo): void
     {
-        DB::transaction(function () use ($attrProposalDistributionMemo) {
-            $this->proposalMemo->fill($attrProposalDistributionMemo);
-            $this->proposalMemo->saveOrFail();
-
-            return $this->proposalMemo;
-        });
+        $this->proposalMemo->create($attrProposalDistributionMemo);
     }
 }
