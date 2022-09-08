@@ -4,7 +4,10 @@ namespace App\Domain\Proposal\Services;
 
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Enums\DistributionMemoStatus;
 
 class DistributionMemoService extends BaseService
 {
@@ -54,6 +57,51 @@ class DistributionMemoService extends BaseService
             $distributionMemo->attachments()->updateOrCreate($attrAttachments);
 
             return $this->distributionMemo;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk mengubah status approval menjadi approved
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(int $id): void
+    {
+        DB::transaction(function () use ($id) {
+            $distributionMemo = $this->distributionMemo->findOrFail($id);
+
+            $distributionMemo->update(['status' => DistributionMemoStatus::APPROVED]);
+
+            $distributionMemo->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $distributionMemo;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk mengirim feedback memo penyaluran
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $distributionMemo = $this->distributionMemo->findOrFail($id);
+
+            $distributionMemo->approvals()->update([
+                'notes' => $attributes['notes'],
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $distributionMemo;
         });
     }
 }

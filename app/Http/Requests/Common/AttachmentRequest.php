@@ -11,7 +11,7 @@ class AttachmentRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -21,11 +21,13 @@ class AttachmentRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'module' => ['required'],
             'upload_file' => ['required', 'mimes:png,jpg,doc,docx,pdf'],
+            'prefix' => ['nullable'],
+            'version' => ['nullable', 'integer'],
         ];
     }
 }
