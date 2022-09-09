@@ -1,3 +1,5 @@
+import { Permission } from "@/Enums/Permission";
+import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
@@ -12,14 +14,14 @@ export const getCurrentQueryParams = () => {
     const params = new URLSearchParams(window.location.search);
 
     return Array.from(params.keys()).reduce(
-        (acc, val) => ({...acc, [val]: params.get(val)}),
-        {}
+        (acc, val) => ({ ...acc, [val]: params.get(val) }),
+        {},
     );
 };
 
 export const formatDate = (
     date: string | Date,
-    pattern = "dd MMMM YYY HH:mm 'WITA'"
+    pattern = "dd MMMM YYY HH:mm 'WITA'",
 ): string => {
     return format(new Date(date), pattern, {
         locale: id,
@@ -32,7 +34,6 @@ export const getBooleanValue = (value: 1 | 0): string => {
 
 export const formatCurrency = (number: number): string => {
     return number?.toLocaleString("id-Id", {
-        style: "currency",
         currency: "idr",
     });
 };
@@ -47,7 +48,7 @@ export const capitalizeEachWord = (text: string): string => {
 
 export const isHaveAnyItemIn = (
     arrayToSearch: string[],
-    items: string[]
+    items: string[],
 ): boolean => {
     return (
         arrayToSearch.filter(function (n) {
@@ -64,7 +65,7 @@ export const getInstersec = (itemsA: string[], itemsB: string[]): string[] => {
 
 export const deleteArrayByValues = (
     arr: string[],
-    delVal: string[]
+    delVal: string[],
 ): string[] => {
     for (let i = 0; i < delVal.length; i++) {
         var index = arr.indexOf(delVal[i]);
@@ -77,9 +78,10 @@ export const deleteArrayByValues = (
 };
 
 export const checkPermission = (
-    listKeys: string[],
-    namePermission: string
+    permissions: TDataPermission[],
+    namePermission: string,
 ): boolean => {
+    const listKeys = permissions.map((permission) => permission.key);
     return listKeys.includes(namePermission.toString());
 };
 
@@ -118,26 +120,26 @@ export const checkActiveUrl = (url: string, include = ""): boolean => {
 
 export const checkFilterActive = (
     filterData: Record<string, any>,
-    excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"]
+    excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"],
 ): boolean => {
     const find = Object.keys(filterData).find((key) => {
-        return !excludedKeys.includes(key) && !!filterData[key]
+        return !excludedKeys.includes(key) && !!filterData[key];
     });
 
     return !!find;
 };
 
 type RememberUserParams = {
-    username: string,
-    password: string,
-    remember: boolean,
-}
+    username: string;
+    password: string;
+    remember: boolean;
+};
 
 export const rememberUser = ({
     username,
     password,
     remember,
-}: RememberUserParams) : void => {
+}: RememberUserParams): void => {
     const credentials = JSON.stringify({ username, password, remember });
     localStorage.setItem("_ur", window.btoa(credentials));
 };
@@ -160,4 +162,4 @@ export const getRememberedUser = (): RememberUserParams | null => {
     return null;
 };
 
-export const MoneyFormatter = new Intl.NumberFormat('id-ID');
+export const MoneyFormatter = new Intl.NumberFormat("id-ID");
