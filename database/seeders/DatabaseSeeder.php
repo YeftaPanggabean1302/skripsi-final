@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,
+
+            TestUserSeeder::class,
         ]);
     }
 }
