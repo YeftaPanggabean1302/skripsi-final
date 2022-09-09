@@ -71,35 +71,51 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={data.is_rejected ? `red` : `blue`}
+                                        color={
+                                            data.is_rejected ? `red` : `blue`
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.is_rejected ? `Ditolak` : data.status}
+                                        {data.is_rejected
+                                            ? `Ditolak`
+                                            : data.status}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {!data.is_draft && data.phase !== EProposalPhaseType.DONE && (
-                                            <>
-                                                {data.type === EProposalType.TJSL && (
-                                                    <Button
-                                                        type="primary"
-                                                        onClick={() => Inertia.replace(data.url_type_tjsl)}
-                                                    >
-                                                        {data.phase}
-                                                    </Button>
-                                                )}
+                                        {!data.is_draft &&
+                                            data.phase !==
+                                                EProposalPhaseType.DONE && (
+                                                <>
+                                                    {data.type ===
+                                                        EProposalType.TJSL && (
+                                                        <Button
+                                                            type="primary"
+                                                            onClick={() =>
+                                                                Inertia.replace(
+                                                                    data.url_type_tjsl,
+                                                                )
+                                                            }
+                                                        >
+                                                            {data.phase}
+                                                        </Button>
+                                                    )}
 
-                                                {data.type === EProposalType.SMI_SHARE && (
-                                                    <Button
-                                                        type="primary"
-                                                        onClick={() => Inertia.replace(data.url_type_smi_share)}
-                                                    >
-                                                        {data.phase}
-                                                    </Button>
-                                                )}
-                                            </>
-                                        )}
+                                                    {data.type ===
+                                                        EProposalType.SMI_SHARE && (
+                                                        <Button
+                                                            type="primary"
+                                                            onClick={() =>
+                                                                Inertia.replace(
+                                                                    data.url_type_smi_share,
+                                                                )
+                                                            }
+                                                        >
+                                                            {data.phase}
+                                                        </Button>
+                                                    )}
+                                                </>
+                                            )}
                                         {data.is_draft && (
                                             <Button onClick={handleButtonEdit}>
                                                 Edit

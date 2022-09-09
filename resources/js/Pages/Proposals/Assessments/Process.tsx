@@ -281,6 +281,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={12}>
                                         <ControlledFileInput
+                                            accept=".docx,.doc"
                                             placeholder="Upload File Assessment"
                                             label="File Assessment"
                                             control={control}

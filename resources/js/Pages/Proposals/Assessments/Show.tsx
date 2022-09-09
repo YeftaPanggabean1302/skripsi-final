@@ -28,7 +28,11 @@ import {
     TFormApprovalAssessment,
     TDataAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
-import {EFsaStatus, TDataProposalDetail, TUploadFinalFSA} from "@/Modules/Proposals";
+import {
+    EFsaStatus,
+    TDataProposalDetail,
+    TUploadFinalFSA,
+} from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { Link } from "@inertiajs/inertia-react";
@@ -57,11 +61,7 @@ type TPropsAssessment = {
 };
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
-    const {
-        proposal,
-        assessment,
-        approval_state_options,
-    } = props;
+    const { proposal, assessment, approval_state_options } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -75,7 +75,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         formState: { isValid },
     } = useForm<TFormApprovalAssessment>({
         mode: "onChange",
-        resolver: !proposal.is_rejected && assessment.status === EAssessmentStatus.Upload ? yupResolver(schemaUploadFinal) : yupResolver(schema),
+        resolver:
+            !proposal.is_rejected &&
+            assessment.status === EAssessmentStatus.Upload
+                ? yupResolver(schemaUploadFinal)
+                : yupResolver(schema),
         defaultValues: {},
     });
 
@@ -179,7 +183,13 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         htmlType="button"
                                         disabled={!isValid}
                                         loading={isLoading}
-                                        onClick={!proposal.is_rejected && assessment.status === EAssessmentStatus.Upload ? onSubmitFinalUpload : onSubmit}
+                                        onClick={
+                                            !proposal.is_rejected &&
+                                            assessment.status ===
+                                                EAssessmentStatus.Upload
+                                                ? onSubmitFinalUpload
+                                                : onSubmit
+                                        }
                                     >
                                         Kirim
                                     </Button>
@@ -390,6 +400,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                                 Penolakan
                                                             </Typography.Text>
                                                             <ControlledFileInput
+                                                                accept=".docx,.doc"
                                                                 placeholder="Upload"
                                                                 label=""
                                                                 control={
@@ -456,6 +467,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         Assessment Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
+                                                        accept=".docx,.doc"
                                                         placeholder="Final Upload"
                                                         label=""
                                                         control={control}

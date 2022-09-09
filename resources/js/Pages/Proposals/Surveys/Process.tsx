@@ -190,6 +190,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             File Survey
                                         </Title>
                                         <ControlledFileInput
+                                            accept=".docx,.doc"
                                             placeholder="File"
                                             label=""
                                             control={control}

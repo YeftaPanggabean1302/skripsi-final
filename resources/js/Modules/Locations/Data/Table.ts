@@ -29,8 +29,4 @@ export const TableColumn = [
         dataIndex: "postal_code",
         sorter: true,
     },
-    {
-        title: "Aksi",
-        key: "action",
-    },
 ];
