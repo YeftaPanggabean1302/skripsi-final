@@ -28,7 +28,8 @@ class DistributionMemo extends Model
         'batch',
         'year',
         'description',
-        'status'
+        'status',
+        'attachment_final_id'
     ];
    
     /**

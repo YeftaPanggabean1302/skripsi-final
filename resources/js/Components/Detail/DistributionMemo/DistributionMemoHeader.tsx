@@ -1,0 +1,75 @@
+import { Permission } from "@/Enums/Permission";
+import { Route } from "@/Enums/Route";
+import { MemoStatus, TDataMemo } from "@/Modules/DistributionMemo";
+import { TDataPermission } from "@/Modules/Permission";
+import { checkPermission } from "@/Utils/utils";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Col, Row, Space, Tag, Typography } from "antd";
+import React from "react";
+
+interface DistributionMemoHeaderProps {
+    memo: TDataMemo;
+    permissions: TDataPermission[];
+}
+
+const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
+    memo,
+    permissions,
+}) => {
+    const getStatusMemoColor = (status: string) => {
+        switch (status) {
+            case MemoStatus.DraftMemo:
+                return "gold";
+            case MemoStatus.NeedApproval:
+                return "orange";
+            case MemoStatus.ApproveMemo:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
+    const handleEdit = () => {
+        return Inertia.get(`${Route.UpdateDistributionMemo}/${memo?.id}`);
+    };
+
+    const handleApproval = () => {
+        return Inertia.get(`${Route.DistributionMemo}/${memo?.id}/approval`);
+    };
+
+    return (
+        <Row>
+            <Col span={12}>
+                <Typography.Text type="secondary">
+                    Status Proposal :
+                </Typography.Text>
+                <Tag
+                    color={getStatusMemoColor(memo?.status)}
+                    style={{ marginLeft: "0.75rem" }}
+                >
+                    {memo?.status}
+                </Tag>
+            </Col>
+            <Col span={12} style={{ textAlign: "end" }}>
+                {memo?.status === MemoStatus.DraftMemo && (
+                    <Space>
+                        <Button onClick={handleEdit}>Edit</Button>
+                    </Space>
+                )}
+
+                {checkPermission(
+                    permissions,
+                    Permission.ApprovalDistributionMemos,
+                ) && (
+                    <Space>
+                        <Button onClick={handleApproval} type="primary">
+                            Kesimpulan Memo
+                        </Button>
+                    </Space>
+                )}
+            </Col>
+        </Row>
+    );
+};
+
+export default DistributionMemoHeader;

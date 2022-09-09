@@ -162,7 +162,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->post('/create', 'DistributionMemoController@store');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO)->post('/{id}/approval', 'DistributionMemoController@approval');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO)->post('/{id}/final-upload', 'DistributionMemoController@uploadFinal');
+        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL_DISTRIBUTION_MEMO)->post('/{id}/final-upload', 'DistributionMemoController@finalUpload');
     });
 });
 

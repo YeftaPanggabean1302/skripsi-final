@@ -54,6 +54,7 @@ export enum Permission {
     CreateDistShowDistributionMemos = "backoffice-create-distribution-memo",
     UpdateDistShowDistributionMemos = "backoffice-update-distribution-memo",
     DeleteDistShowDistributionMemos = "backoffice-delete-distribution-memo",
+    ApprovalDistributionMemos = "backoffice-approval-distribution-memo",
 
     FSAProcess = "backoffice-fsa-process",
     FSADetail = "backoffice-fsa-detail",

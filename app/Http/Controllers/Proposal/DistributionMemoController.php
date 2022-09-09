@@ -118,10 +118,11 @@ class DistributionMemoController extends Controller
      *
      * @return Response
      */
-    public function decision(): Response
+    public function decision(int $id): Response
     {
         $props = [
             'options' => ['Approve', 'Feedback'],
+            'id' => $id
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Approval', $props);
@@ -186,7 +187,7 @@ class DistributionMemoController extends Controller
 
         $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
 
-        return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Penyaluran memo berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Penyaluran memo berhasil {$label}");
     }
 
     /**
@@ -201,6 +202,6 @@ class DistributionMemoController extends Controller
     {
         $this->distributionMemoCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Final upload penyaluran memo berhasil");
     }
 }
