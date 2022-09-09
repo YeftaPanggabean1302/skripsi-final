@@ -17,6 +17,10 @@ export const Route = {
     CreateLocation: "/locations/create",
     UpdateLocation: "/locations/update",
 
+    Stakeholders: "/stakeholders-fe",
+    CreateStakeholder: "/stakeholders-fe/create",
+    UpdateStakeholder: "/stakeholders-fe/update",
+
     TemplateForm: "/template-forms",
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",

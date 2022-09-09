@@ -67,6 +67,11 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_WILAYAH)->delete('/delete/{id}', 'LocationController@delete');
     });
 
+    Route::group(['prefix' => '/stakeholders-fe', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::get('/', 'StakeholderFEController@index');
+        Route::get('/create', 'StakeholderFEController@create');
+    });
+
     Route::group(['prefix' => '/sectors', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_SEKTOR)->get('/', 'SectorController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SEKTOR)->get('/create', 'SectorController@create');
