@@ -22,6 +22,7 @@ class MemoDetailResource extends JsonResource
             'description' => $this->description,
             'status' => $this->status,
             'attachment' => $this->attachments()->latest()->value('upload_file'),
+            'attachment_final_id' => $this->attachment_final_id ? $this->attachment_final_id : null
         ];
     }
 }
