@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType } from "antd";
+import { Input, Select, TableColumnsType } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -13,7 +13,11 @@ import { useDidUpdateEffect } from "../../../Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
 import ActionButton from "../../../Components/DataTable/ActionButton";
 
-import { TDataLocation, TPropsLocations, TableColumn } from "../../../Modules/Locations/index";
+import {
+    TDataLocation,
+    TPropsLocations,
+    TableColumn,
+} from "../../../Modules/Locations/index";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
     const { data } = props;
@@ -24,6 +28,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        provinsi: queryParams.get("provinsi"),
     });
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -38,10 +43,14 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         return setFilters({ ...filters, page: "1", search: text });
     };
 
+    const handleProvinsiSearch = (text: string) => {
+        return setFilters({ ...filters, page: "1", provinsi: text });
+    };
+
     const handleTableChange = (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataLocation>
+        sorter: SorterResult<TDataLocation>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
@@ -49,6 +58,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
             order = filters.order == "asc" ? "desc" : "asc";
         }
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
@@ -57,22 +67,14 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         });
     };
 
-    const onDelete = (data: TDataLocation) => {
-        Inertia.delete(`${EndpointRoute.DeleteLocation}/${data.id}`);
+    const handleOnSelectRow = (record: TDataLocation) => {
+        Inertia.visit(`${Route.Locations}/${record.id}`);
     };
 
-    const columns: TableColumnsType<TDataLocation> = React.useMemo(() => TableColumn.map((el) => el.key !== "action" ? el : {
-        ...el,
-        render: (_, record) => {
-            return (
-                <ActionButton
-                    detailLink={`${Route.Locations}/${record.id}`}
-                    updateLink={`${Route.UpdateLocation}/${record.id}`}
-                    onDelete={() => onDelete(record)}
-                />
-            );
-        },
-    }), []);
+    const columns: TableColumnsType<TDataLocation> = React.useMemo(
+        () => TableColumn,
+        [],
+    );
 
     return (
         <Main
@@ -87,15 +89,26 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
+                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
                 actions={{
                     createDataLink: Route.CreateLocation,
-                    createDataText: 'Tambah Wilayah',
-                    hideFilter: true
+                    createDataText: "Tambah Wilayah",
+                    hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
+                extra={
+                    <Input
+                        placeholder="Provinsi"
+                        style={{ minWidth: "10rem" }}
+                        allowClear={true}
+                        onChange={(val) =>
+                            handleProvinsiSearch(val.target.value)
+                        }
+                    />
+                }
             />
         </Main>
     );
