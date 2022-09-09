@@ -205,6 +205,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             File FSA
                                         </Title>
                                         <ControlledFileInput
+                                            accept=".docx,.doc"
                                             placeholder="File"
                                             label=""
                                             control={control}

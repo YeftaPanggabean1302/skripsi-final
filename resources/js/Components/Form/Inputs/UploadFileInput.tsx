@@ -25,6 +25,7 @@ const UploadFileInput = forwardRef(
             module,
             prefix,
             fileVersion,
+            accept,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
@@ -32,6 +33,7 @@ const UploadFileInput = forwardRef(
         const [fileList, setFileList] = React.useState([]);
 
         const uploadProps: UploadProps = {
+            accept: accept,
             maxCount: 1,
             customRequest(options) {
                 const { file, onSuccess } = options;
