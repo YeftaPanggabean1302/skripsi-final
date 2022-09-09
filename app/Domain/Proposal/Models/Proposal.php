@@ -125,4 +125,14 @@ class Proposal extends Model
     {
         return $this->belongsTo(Beneficiary::class);
     }
+
+    /**
+     * Relasi one to one ke tabel assessments
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function assessment(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Assessment::class);
+    }
 }

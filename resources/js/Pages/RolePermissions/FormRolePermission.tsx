@@ -1,18 +1,18 @@
 import React from "react";
 import { Button, Row, Form, Space, Typography, Col, Table, Checkbox } from "antd";
-import { Main } from "../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
 import * as yup from "yup";
 import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Inertia } from "@inertiajs/inertia";
-import { EndpointRoute, Route } from "../../Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "../../Modules/Common";
-import { setServerError, useServerError } from "../../Utils/error";
+import { setServerError, useServerError } from "@/Utils/error";
 import { ColumnsType } from "antd/lib/table";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
-import { TDataGroupRolePermissionsWithTitle, TDataRolePermission, TFormRolePermissions } from "../../Modules/RolePermission";
+import { TDataGroupRolePermissionsWithTitle, TDataRolePermission, TFormRolePermissions } from "@/Modules/RolePermission";
 
 const schema: yup.SchemaOf<TFormRolePermissions> = yup.object().shape({
     roleName: yup.string().required("Field Nama wajib diisi"),
@@ -49,10 +49,16 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
     });
 
     const onSubmit = handleSubmit((fData) => {
+        setIsLoading(true)
         if (isUpdate) {
-            return Inertia.put(`${EndpointRoute.UpdateRolePermission}/${data.id}`, fData);
+            return Inertia.put(`${EndpointRoute.UpdateRolePermission}/${data.id}`, fData, {
+                onFinish: () => setIsLoading(false)
+            });
         }
-        return Inertia.post(EndpointRoute.CreateRolePermission, fData);
+
+        return Inertia.post(EndpointRoute.CreateRolePermission, fData, {
+            onFinish: () => setIsLoading(false)
+        });
     });
 
     // Handle Server Validation Errors
@@ -100,16 +106,17 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             key: "permissions",
             dataIndex: "permissions",
             render: (_, record) => (
-                <Row style={{ width: "100%" }} align="middle" justify="start">
-                    {record.permissions.map((permission) => (
-                        <Checkbox
-                            key={permission.key}
-                            name={permission.key}
-                            onChange={(e) => permissionClickHandler(e, record)}
-                            defaultChecked={data?.permissions.includes(permission.key)}
-                        >
-                            {permission.label}
-                        </Checkbox>
+                <Row gutter={[16, 16]}>
+                    {record.permissions.map((permission, index) => (
+                        <Col span={12} key={permission.key}>
+                            <Checkbox
+                                name={permission.key}
+                                onChange={(e) => permissionClickHandler(e, record)}
+                                defaultChecked={data?.permissions.includes(permission.key)}
+                            >
+                                {permission.label}
+                            </Checkbox>
+                        </Col>
                     ))}
                 </Row>
             ),
@@ -122,9 +129,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             breadcrumbs={[
                 { label: "Peran & Akses", href: `${Route.RolePermission}` },
                 {
-                    label: isUpdate
-                        ? "Edit Peran & Akses"
-                        : "Tambah Peran & Akses",
+                    label: isUpdate ? "Edit" : "Tambah",
                     href: `${Route.CreateRolePermission}`,
                 },
             ]}

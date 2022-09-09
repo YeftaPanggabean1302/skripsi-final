@@ -20,6 +20,7 @@ interface IDataTableProps<T> extends TableProps<T> {
     selectedRowKeys?: Array<React.Key>;
     onSelectRow?: (record: T) => void;
     onSelectedRowKeysChange?: React.Dispatch<React.SetStateAction<React.Key[]>>;
+    extra?: React.ReactNode;
 }
 
 const DataTable = <T extends { id: number }>({
@@ -33,6 +34,7 @@ const DataTable = <T extends { id: number }>({
     onSelectedRowKeysChange,
     enableRowSelection = true,
     onSelectRow,
+    extra,
 }: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
@@ -51,6 +53,7 @@ const DataTable = <T extends { id: number }>({
                           totalSelectedItems: selectedRowKeys.length,
                       }
                     : {})}
+                extra={extra}
             />
             <Table
                 loading={loading}

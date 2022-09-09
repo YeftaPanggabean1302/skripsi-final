@@ -33,13 +33,19 @@ class ProposalDistributionMemoIndexApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
+            ->where([
+                ['phase', ProposalPhaseType::UPLOAD_FINAL],
+                ['is_rejected', false],
+                ['type', ProposalType::TJSL],
+                ['is_assigned_to_memo', false]
+            ])
             ->with('location')
             ->with('sector')
+            ->with('assessment')
 
             /**TODO: un-comment if stakeholder functionality is done
             ->with('stakeholder')
              */
-
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
@@ -55,16 +61,7 @@ class ProposalDistributionMemoIndexApplication
                     //     return $query->where('proposer', 'like', "%{$search}%");
                     // });
                     
-            })
-            ->where([
-                ['phase', ProposalPhaseType::UPLOAD_FINAL],
-                ['is_rejected', false],
-                ['type', ProposalType::TJSL],
-                
-                // TODO: Uncomment when Assessment feature is done 
-                //['is_assigned_to_memo', false],
-            ])
-            ->orderBy($sort, $order);
+            })->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

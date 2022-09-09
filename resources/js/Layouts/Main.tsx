@@ -17,12 +17,12 @@ import {
     Link as InertiaLink,
     usePage,
 } from "@inertiajs/inertia-react";
-import { EndpointRoute, Route } from "../Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Inertia } from "@inertiajs/inertia";
-import { TUserInfo } from "../Modules/User";
-import { Permission } from "../Enums/Permission";
-import { checkActiveUrl, notifySuccess } from "../Utils/utils";
-import { SuccessType } from "../Modules/Common";
+import { TUserInfo } from "@/Modules/User";
+import { Permission } from "@/Enums/Permission";
+import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
+import { SuccessType } from "@/Modules/Common";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -70,62 +70,56 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const items = userInfo
         ? [
-            getItem(
-                "Dashboard",
-                Route.Dashboard,
-                <img src="/images/dashboard-icon.svg" alt="" />,
-            ),
-            permissionKeys.includes(Permission.ShowBeneficiary.toString()) &&
-            getItem(
-                "Penerima Bantuan",
-                Route.Beneficiary,
-                <img src="/images/user-icon.svg" alt="" />,
-            ),
-            getItem(
-                "Data Pengguna",
-                "#IAM",
-                <img src="/images/user-icon.svg" alt="" />,
-                [
-                    permissionKeys.includes(Permission.ShowUser.toString()) &&
-                    getItem("Pengguna", Route.User),
-                    permissionKeys.includes(
-                        Permission.ShowRolePermission.toString(),
-                    ) && getItem("Peran & Akses", Route.RolePermission),
-                ],
-            ),
-            getItem(
-                "Master Data",
-                "#MD",
-                <img src="/images/masterdata-icon.svg" alt="" />,
-                [
-                    permissionKeys.includes(
-                        Permission.ShowLocation.toString(),
-                    ) && getItem("Wilayah", Route.Locations),
-                    permissionKeys.includes(
-                        Permission.ShowTemplateForm.toString(),
-                    ) && getItem("Template Form", Route.TemplateForm),
-                    permissionKeys.includes(
-                        Permission.ShowSupportDocument.toString(),
-                    ) && getItem("Dokumen Pendukung", Route.SupportDocument),
-                ],
-            ),
-            permissionKeys.includes(Permission.ShowProposal.toString()) &&
-            getItem(
-                "Proposals",
-                Route.Proposals,
-                <img src="/images/proposals-icon.svg" alt="" />,
-            ),
-            permissionKeys.includes(Permission.ShowDistributionMemos.toString()) &&
-            getItem(
-                "Memo Penyaluran",
-                Route.DistributionMemo,
-                <img src="/images/memo-icon.svg" alt="" />,
-            ),
-        ].filter((item) => {
-            // check if it has child/sub menu
-            if (!item.children) {
-                return item !== null;
-            }
+              getItem(
+                  "Dashboard",
+                  Route.Dashboard,
+                  <img src="/images/dashboard-icon.svg" alt="" />,
+              ),
+              getItem(
+                  "Data Pengguna",
+                  "#IAM",
+                  <img src="/images/user-icon.svg" alt="" />,
+                  [
+                      permissionKeys.includes(Permission.daftarUser.toString()) &&
+                          getItem("Pengguna", Route.User),
+                      permissionKeys.includes(
+                          Permission.daftarRole.toString(),
+                      ) && getItem("Peran & Akses", Route.RolePermission),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
+                  ],
+              ),
+              getItem(
+                  "Master Data",
+                  "#MD",
+                  <img src="/images/masterdata-icon.svg" alt="" />,
+                  [
+                      permissionKeys.includes(
+                          Permission.daftarSektor.toString(),
+                      ) && getItem("Sektor", Route.Sectors),
+                      permissionKeys.includes(
+                          Permission.daftarWilayah.toString(),
+                      ) && getItem("Wilayah", Route.Locations),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateForm.toString(),
+                      ) && getItem("Template Form", Route.TemplateForm),
+                      permissionKeys.includes(
+                          Permission.daftarDokumenPendukung.toString(),
+                      ) && getItem("Dokumen Pendukung", Route.SupportDocument),
+                  ],
+              ),
+              permissionKeys.includes(Permission.daftarProposal.toString()) &&
+                  getItem(
+                      "Proposals",
+                      Route.Proposals,
+                      <img src="/images/proposals-icon.svg" alt="" />,
+                  ),
+          ].filter((item) => {
+              // check if it has child/sub menu
+              if (!item.children) {
+                  return true;
+              }
 
             // run when there is child/sub menu
             const childMenu = item.children.filter(

@@ -7,19 +7,16 @@ import { id } from "date-fns/locale";
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);
     const params = new URLSearchParams(currentUrl.search);
-    const paramsValue = params.get(paramsName); // 'chrome-instant'
-    return paramsValue;
+    return params.get(paramsName);
 };
 
 export const getCurrentQueryParams = () => {
     const params = new URLSearchParams(window.location.search);
 
-    const paramsObj = Array.from(params.keys()).reduce(
+    return Array.from(params.keys()).reduce(
         (acc, val) => ({ ...acc, [val]: params.get(val) }),
         {},
     );
-
-    return paramsObj;
 };
 
 export const formatDate = (
@@ -85,13 +82,10 @@ export const checkPermission = (
     namePermission: string,
 ): boolean => {
     const listKeys = permissions.map((permission) => permission.key);
-    return (
-        listKeys.includes(Permission.FullAccess) ||
-        listKeys.includes(namePermission.toString())
-    );
+    return listKeys.includes(namePermission.toString());
 };
 
-export const camelToSanake = (str: string) =>
+export const camelToSnake = (str: string) =>
     str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
 export const notifySuccess = (text: string) => {
@@ -107,11 +101,7 @@ export const confirmDelete = (): boolean => {
 
 // eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
 export const transformArrayToCommaSeparated = (data: any): string => {
-    const result = data
-        ?.replaceAll('"', "")
-        ?.replaceAll("[", "")
-        ?.replaceAll("]", "");
-    return result;
+    return data?.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
 };
 
 export const checkActiveUrl = (url: string, include = ""): boolean => {
@@ -155,7 +145,7 @@ export const rememberUser = ({
 };
 
 export const isUserRemembered = (): boolean => {
-    return localStorage.getItem("_ur") ? true : false;
+    return !!localStorage.getItem("_ur");
 };
 
 export const clearRememberedUser = (): void => {
