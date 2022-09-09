@@ -11,6 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @method \App\Domain\Proposal\Models\Survey survey()
  * @method \App\Domain\Proposal\Models\Fsa fsa()
  * @method \Spatie\Activitylog\Models\Activity activities()
+ * @method \App\Domain\Proposal\Models\Assessment assessment()
  */
 class DetailResource extends JsonResource
 {
@@ -36,6 +37,7 @@ class DetailResource extends JsonResource
             'stakeholder_name' => null,
             'stakeholder_proposer' => null,
             'beneficiary_company_name' => $this->beneficiary->company_name,
+            'beneficiary_address' => $this->beneficiary->address,
             'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_name' => $this->sector->name,
             'location_province' => $this->location->province,
@@ -67,6 +69,7 @@ class DetailResource extends JsonResource
     {
         $fsa = $this->fsa()->first();
         $survey = $this->survey()->first();
+        $assessment = $this->assessment()->first();
 
         if ($fsa && $fsa->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
@@ -74,6 +77,10 @@ class DetailResource extends JsonResource
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
         } elseif ($this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
+        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.fsa.process', ['proposal_id' => $this->id]);
         }
@@ -89,9 +96,14 @@ class DetailResource extends JsonResource
     private function urlTypeSmiShare(): ?string
     {
         $survey = $this->survey()->first();
+        $assessment = $this->assessment()->first();
 
         if ($survey && $survey->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+            $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
         }

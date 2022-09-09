@@ -48,6 +48,7 @@ export type TDataEditProposal = {
 export type TDataProposalDetail = {
     approved_budget: string;
     beneficiary_company_name: string | null;
+    beneficiary_address: string | null;
     created_at: string | Date;
     created_by_name: string;
     description: string;
@@ -78,4 +79,13 @@ export type TPropsProposals = {
 export enum EProposalType {
     TJSL = "TJSL",
     SMI_SHARE = "SMI Berbagi",
+}
+
+export enum EProposalPhaseType {
+    FSA = "FSA",
+    SURVEY = "SURVEY",
+    ASSESSMENT = "ASSESSMENT",
+    AGREEMENT = "AGREEMENT",
+    UPLOAD_FINAL = "UPLOAD FINAL",
+    DONE = "DONE",
 }

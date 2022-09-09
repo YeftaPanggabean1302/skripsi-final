@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType, Tag } from "antd";
+import { Input, Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import { Main } from "../../Layouts/Main";
@@ -64,7 +64,11 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                           ...el,
                           render: (p, record) => {
                               return (
-                                  <Tag color={record.is_rejected ? "red" : "blue"}>
+                                  <Tag
+                                      color={
+                                          record.is_rejected ? "red" : "blue"
+                                      }
+                                  >
                                       {record.status}
                                   </Tag>
                               );
@@ -99,6 +103,35 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}
+                extra={
+                    <>
+                        <Input
+                            placeholder="Stakeholder"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Input
+                            placeholder="Pengusul"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Input
+                            placeholder="Wilayah"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Select
+                            placeholder="Status"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                            options={[]}
+                        />
+                    </>
+                }
             />
         </Main>
     );

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal\Survey;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SurveyApprovalRequest extends FormRequest
@@ -25,7 +26,7 @@ class SurveyApprovalRequest extends FormRequest
     {
         return [
             'approve' => ['required', 'string'],
-            'upload_file' => ['required_if:is_approve,0'],
+            'upload_file' => ['required_if:approve,' . ApprovalState::REJECTED],
         ];
     }
 }

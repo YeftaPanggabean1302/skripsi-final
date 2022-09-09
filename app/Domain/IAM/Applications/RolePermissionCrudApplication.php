@@ -94,11 +94,9 @@ class RolePermissionCrudApplication
     public function withGroupingTitle(): array
     {
         return collect(config('permission-list'))->map(function ($values, $key) {
-            $title = (string) Str::of($key)->snake(' ')->title();
-
             return [
-                'label' => $title,
-                'key' => $key,
+                'label' => Str::title($key),
+                'key' => Str::slug($key),
                 'permissions' => collect($values)->map(function ($value) {
                     $title = (string) Str::of($value)->after('backoffice-')->slug(' ')->title();
 
