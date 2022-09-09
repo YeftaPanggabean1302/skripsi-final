@@ -31,10 +31,7 @@ class ProposalDistributionMemoDetailApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
-            ->where('proposalMemo', function ($query) use ($id) {
-                return $query->where('distribution_memo_id', $id);
-            })
-            ->with('proposalMemo.budget_realization')
+            ->with('proposalMemo')
             ->with('location')
             ->with('sector')
 
@@ -57,7 +54,8 @@ class ProposalDistributionMemoDetailApplication
                     //     return $query->where('proposer', 'like', "%{$search}%");
                     // });
                     
-            })->orderBy($sort, $order);
+            })
+            ->proposalMemo()->where('distribution_memo_id', $id)->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
