@@ -208,6 +208,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
+                                        accept=".pdf"
                                     />
                                 </Col>
                             </Row>

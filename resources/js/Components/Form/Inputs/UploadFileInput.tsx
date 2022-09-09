@@ -21,6 +21,7 @@ type UploadFileInputProps = UploadProps &
         module: string;
         prefix?: string | null;
         fileVersion?: number | null;
+        accept?: string;
     };
 
 const UploadFileInput = forwardRef(
@@ -34,6 +35,7 @@ const UploadFileInput = forwardRef(
             module,
             prefix,
             fileVersion,
+            accept,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
@@ -85,7 +87,7 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} fileList={fileList}>
+                <Upload {...uploadProps} accept={accept} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>
