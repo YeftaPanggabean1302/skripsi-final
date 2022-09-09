@@ -17,15 +17,15 @@ class ProposalMemoDetailResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'title' => $this->title,
-            'type' => $this->type,
-            'sector' => $this->sector->name,
+            'title' => $this->proposal->title,
+            'type' => $this->proposal->type,
+            'sector' => $this->proposal->sector->name,
 
             /** TODO: when stakeholder is done, set 'proposer' => $this->stakeholder->proposer */
             'proposer' => null,
 
-            'total_budget' => $this->proposalMemo->budget_realization,
-            'location_province' => $this->location->province,
+            'total_budget' => $this->budget_realization,
+            'location_province' => $this->proposal->location->province,
         ];
     }
 }
