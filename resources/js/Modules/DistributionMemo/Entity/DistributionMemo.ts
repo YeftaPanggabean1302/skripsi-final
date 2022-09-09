@@ -9,6 +9,7 @@ export type TDataMemo = {
     total_proposal: number;
     attachment: string;
     description: string;
+    attachment_final_id?: string;
 };
 
 export type TPropsMemo = {

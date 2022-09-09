@@ -109,37 +109,38 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
                         </Col>
                     </Row>
 
-                    {memo?.status === MemoStatus.ApproveMemo && (
-                        <Row
-                            gutter={[16, 24]}
-                            style={{
-                                margin: "1rem 0",
-                                backgroundColor: "#E4F8DD",
-                                padding: "10px",
-                            }}
-                            align="middle"
-                            justify="space-between"
-                        >
-                            <Col span={9}>
-                                <Typography.Text>
-                                    Upload Memo Penyaluran Final
-                                </Typography.Text>
-                            </Col>
-                            <Col span={6} style={{ flex: 0 }}>
-                                <Button
-                                    onClick={() => setIsOpen(true)}
-                                    type="primary"
-                                    icon={<img src="/images/file.svg" />}
-                                    style={{
-                                        backgroundColor: "#229A16",
-                                        borderRadius: "2px",
-                                    }}
-                                >
-                                    Tambah File
-                                </Button>
-                            </Col>
-                        </Row>
-                    )}
+                    {memo?.status === MemoStatus.ApproveMemo &&
+                        !memo?.attachment_final_id && (
+                            <Row
+                                gutter={[16, 24]}
+                                style={{
+                                    margin: "1rem 0",
+                                    backgroundColor: "#E4F8DD",
+                                    padding: "10px",
+                                }}
+                                align="middle"
+                                justify="space-between"
+                            >
+                                <Col span={9}>
+                                    <Typography.Text>
+                                        Upload Memo Penyaluran Final
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={6} style={{ flex: 0 }}>
+                                    <Button
+                                        onClick={() => setIsOpen(true)}
+                                        type="primary"
+                                        icon={<img src="/images/file.svg" />}
+                                        style={{
+                                            backgroundColor: "#229A16",
+                                            borderRadius: "2px",
+                                        }}
+                                    >
+                                        Tambah File
+                                    </Button>
+                                </Col>
+                            </Row>
+                        )}
 
                     {memo?.status === MemoStatus.ApproveMemo && isOpen && (
                         <ContainerForm title="Upload Memo Penyaluran File">
