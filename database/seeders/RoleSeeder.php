@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Domain\IAM\Models\Role;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class RoleSeeder extends Seeder
@@ -15,13 +15,30 @@ class RoleSeeder extends Seeder
      */
     public function run()
     {
-        $roles = ['admin', 'another-role-1', 'another-role-2'];
+        $filename = __DIR__ . '/../dummies/roles.csv';
+        $headers = ['name'];
+        $data = csvToArray($headers, $filename, ',');
+        $collections = collect($data)->map(function ($data) {
+            return [
+                'name' => trim($data['name']),
+                'key' => Str::slug(trim($data['name'])),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        });
 
-        foreach ($roles as $role) {
-            Role::updateOrCreate([
-                'name' => Str::headline($role),
-                'key' => $role,
-            ]);
+        foreach ($collections->chunk(50) as $items) {
+            $items->each(function ($item) {
+                DB::table('roles')->updateOrInsert($item);
+            });
         }
+
+        $superadmin = [
+            'name' => 'Super Admin',
+            'key' => 'super-admin',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+        DB::table('roles')->updateOrInsert($superadmin);
     }
 }

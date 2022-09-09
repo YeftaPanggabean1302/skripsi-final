@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -15,16 +16,16 @@ class UserSeeder extends Seeder
      */
     public function run()
     {
+        $role = Role::whereName('Super Admin')->first();
+
         User::updateOrCreate([
-            'email' => 'admin@admin.com',
+            'email' => 'superadmin@gmail.com',
         ], [
             'name' => 'Super Admin',
             'email_verified_at' => now(),
-            'password' => bcrypt('password'),
             'remember_token' => Str::random(10),
-            'role_id' => 1,
+            'role_id' => $role->id,
             'username' => 'admin',
-            'division' => null,
             'is_active' => true,
         ]);
     }

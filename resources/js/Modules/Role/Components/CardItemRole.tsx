@@ -47,7 +47,7 @@ const CardItemRole = ({
                 </Typography.Title>
                 <Dropdown overlay={menu} trigger={["click"]}>
                     <Button type="text">
-                        Action
+                        Aksi
                         <DownOutlined />
                     </Button>
                 </Dropdown>
