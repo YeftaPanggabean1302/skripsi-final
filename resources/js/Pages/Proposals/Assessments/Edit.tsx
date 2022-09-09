@@ -303,6 +303,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                             File Assessment
                                         </Title>
                                         <ControlledFileInput
+                                            accept=".docx,.doc"
                                             placeholder="Upload File Assessment"
                                             label=""
                                             control={control}
