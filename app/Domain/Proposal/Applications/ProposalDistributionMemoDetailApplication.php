@@ -55,7 +55,10 @@ class ProposalDistributionMemoDetailApplication
                     // });
                     
             })
-            ->proposalMemo()->where('distribution_memo_id', $id)->orderBy($sort, $order);
+            ->whereHas('proposalMemo', function ($query) use ($id) {
+                return $query->where('distribution_memo_id', $id);
+            })
+            ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
