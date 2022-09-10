@@ -67,11 +67,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_WILAYAH)->delete('/delete/{id}', 'LocationController@delete');
     });
 
-    Route::group(['prefix' => '/stakeholders-fe', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::get('/', 'StakeholderFEController@index');
-        Route::get('/create', 'StakeholderFEController@create');
-    });
-
     Route::group(['prefix' => '/sectors', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_SEKTOR)->get('/', 'SectorController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SEKTOR)->get('/create', 'SectorController@create');
@@ -176,6 +171,11 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_MEMO_PENYALURAN)->delete('/delete/{id}', 'DistributionMemoController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->post('/{id}/approval', 'DistributionMemoController@approval');
+    });
+
+    Route::group(['prefix' => '/stakeholders', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_STAKEHOLDER)->get('/', 'StakeholderController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER)->get('/create', 'StakeholderController@create');
     });
 });
 

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class StakeholderFEController extends Controller
+class StakeholderController extends Controller
 {
     /**
      * Show index page

@@ -24,6 +24,7 @@ class TestSeeder extends Seeder
             TestUserSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
+            TestStakeholderSeeder::class,
             TestSupportDocumentSeeder::class,
             TestBeneficiarySeeder::class,
             TestBeneficiaryDocumentSeeder::class,

@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\Survey;
+use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\Proposal\AssessmentObserver;
 use App\Observers\Proposal\FsaObserver;
 use App\Observers\Proposal\ProposalObserver;
@@ -56,5 +58,6 @@ class ObserverServiceProvider extends ServiceProvider
         Survey::observe(SurveyObserver::class);
         DistributionMemo::observe(DistributionMemoObserver::class);
         Assessment::observe(AssessmentObserver::class);
+        Stakeholder::observe(StakeholderObserver::class);
     }
 }

@@ -93,6 +93,21 @@ return [
             'trust_server_certificate' => true,
         ],
 
+        'sherma' => [
+            'driver' => 'sqlsrv',
+            'url' => env('SHERMA_DATABASE_URL'),
+            'host' => env('SHERMA_DB_HOST', 'localhost'),
+            'port' => env('SHERMA_DB_PORT', '1433'),
+            'database' => env('SHERMA_DB_DATABASE', 'forge'),
+            'username' => env('SHERMA_DB_USERNAME', 'forge'),
+            'password' => env('SHERMA_DB_PASSWORD', ''),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            // reference: https://stackoverflow.com/a/71494925/2905580
+            'trust_server_certificate' => true,
+        ],
+
     ],
 
     /*
