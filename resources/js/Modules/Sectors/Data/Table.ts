@@ -23,8 +23,4 @@ export const TableColumn = [
         dataIndex: "is_active",
         sorter: false,
     },
-    {
-        title: "Aksi",
-        key: "action",
-    },
 ];

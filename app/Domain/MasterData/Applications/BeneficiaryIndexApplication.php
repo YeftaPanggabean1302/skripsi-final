@@ -33,19 +33,35 @@ class BeneficiaryIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $companyName = $request->company_name;
 
         $queryData = $this->beneficiary
             ->when($request->search, function ($query, $search) {
-                $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
-                $concat = "concat([" . $splitJoin . "], ' ')";
+                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
                 return $query->whereRaw("{$concat} like '%{$search}%'");
             })
-            ->when($companyName, function($query, $companyName){
-                return $query->where('company_name', 'like', "%{$companyName}%");
+            ->when($request->company_name, function($query, $company_name){
+                return $query->orWhere('company_name', 'like', "%{$company_name}%");
             })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function companyNameOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->beneficiary->get()
+                ->pluck('company_name')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

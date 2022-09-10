@@ -28,11 +28,34 @@ class SectorIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
-        $queryData = $this->sector->when($request->search, function ($query, $search) {
-            $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "]. ' ')";
-            return $query->whereRaw("${$concat} like '%{$search}%'");
-        })->orderBy($sort, $order);
+        $queryData = $this->sector
+            ->when($request->search, function ($query, $search) {
+                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
+                return $query->whereRaw("${$concat} like '%{$search}%'");
+            })
+            ->when($request->year, function ($query, $year) {
+                return $query->orWhere('year', $year);
+            })
+            ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->sector->get()
+                ->pluck('year')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

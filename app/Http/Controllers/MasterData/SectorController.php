@@ -31,12 +31,10 @@ class SectorController extends Controller
      */
     public function index(Request $request): Response
     {
-        $data = $this->sectorIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-        ];
-
-        return Inertia::render('MasterData/Sectors/Index', $props);
+        return Inertia::render('MasterData/Sectors/Index', [
+            'data' => $this->sectorIndexApplication->fetch($request),
+            'year_options' => $this->sectorIndexApplication->yearOptions(),
+        ]);
     }
 
     /**

@@ -2,7 +2,7 @@ import React, { forwardRef, Ref } from "react";
 import { Form, SelectProps, InputRef, Select, ColProps } from "antd";
 
 export type SelectOption = {
-    label: string;
+    label: number | string;
     value: number | string;
 };
 
