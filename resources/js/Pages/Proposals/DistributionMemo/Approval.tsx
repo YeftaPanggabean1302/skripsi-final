@@ -12,9 +12,9 @@ import { TDataApprovalMemoForm } from "@/Modules/DistributionMemo";
 import { TDataTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
-import Container from "../../../Components/Container/Container";
-import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
-import { useLoading } from "../../../Modules/Common";
+import Container from "@/Components/Container/Container";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import { useLoading } from "@/Modules/Common";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 
 const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({

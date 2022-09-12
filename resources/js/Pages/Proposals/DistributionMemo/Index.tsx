@@ -2,15 +2,15 @@ import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
-import DataTable from "../../../Components/DataTable/DataTable";
-import { Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
+import DataTable from "@/Components/DataTable/DataTable";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
 import {
     MemoStatus,
     TDataMemo,
     TPropsMemo,
-} from "../../../Modules/DistributionMemo/index";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
+} from "@/Modules/DistributionMemo/index";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
