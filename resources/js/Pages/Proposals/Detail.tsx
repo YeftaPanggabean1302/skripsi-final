@@ -425,25 +425,42 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     options={dummyFilter}
                                 />
 
-                                <Row>
-                                    <Col span={7}>
-                                        <Typography.Text
-                                            style={{ color: "#01048A" }}
-                                        >
-                                            Anda
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={10}>
-                                        <Typography.Text type="secondary">
-                                            Menambahkan Proposal
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={7}>
-                                        <Typography.Text type="secondary">
-                                            13 April 2022
-                                        </Typography.Text>
-                                    </Col>
-                                </Row>
+                                <Space direction="vertical" size="middle">
+                                    {[
+                                        {
+                                            id: 1,
+                                            actor: "Anda",
+                                            action: "Menambahkan Proposal",
+                                            date: "13 April 2022",
+                                        },
+                                        {
+                                            id: 2,
+                                            actor: "Anda",
+                                            action: "Mengupdate Proposal",
+                                            date: "14 April 2022",
+                                        },
+                                    ].map((log) => (
+                                        <Row key={log.id}>
+                                            <Col span={7}>
+                                                <Typography.Text
+                                                    style={{ color: "#01048A" }}
+                                                >
+                                                    {log.actor}
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={10}>
+                                                <Typography.Text type="secondary">
+                                                    {log.action}
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    {log.date}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                    ))}
+                                </Space>
                             </Card>
                         </Col>
                     </Row>
