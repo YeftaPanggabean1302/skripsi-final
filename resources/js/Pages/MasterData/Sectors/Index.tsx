@@ -19,7 +19,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        year: queryParams.get("year") || new Date().getFullYear(),
+        year: queryParams.get("year"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",

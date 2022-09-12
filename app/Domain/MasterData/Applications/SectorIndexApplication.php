@@ -10,7 +10,6 @@ class SectorIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'name',
-        'is_active',
     ];
 
     public function __construct(public Sector $sector)
@@ -31,7 +30,7 @@ class SectorIndexApplication
 
         $queryData = $this->sector
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->year, fn($query, $year) => $query->orWhere('year', $year))
+            ->when($request->year, fn($query, $year) => $query->where('year', $year))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
