@@ -24,8 +24,8 @@ class DataTableRequest extends FormRequest
     public function rules()
     {
         return [
-            'search' => ['nullable', 'alpha_num'],
-            'sort' => ['nullable', 'alpha'],
+            'search' => ['nullable', 'regex:/^[a-zA-Z0-9\_\s\.\,]+$/i'],
+            'sort' => ['nullable', 'regex:/^[a-zA-Z0-9\_]+$/i'],
             'order' => ['nullable', 'in:desc,asc'],
             'page' => ['numeric'],
             'per_page' => ['numeric'],
