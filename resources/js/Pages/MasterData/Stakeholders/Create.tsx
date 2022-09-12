@@ -1,17 +1,16 @@
 import React from "react";
-import { Button, Row, Form, Space } from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { Button, Row, Form, Space, Input, Select } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "../../../Layouts/Main";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Route, EndpointRoute } from "../../../Enums/Route";
 import { useLoading } from "../../../Modules/Common";
 import { useServerError, setServerError } from "../../../Utils/error";
 import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormStakeholder } from "../../../Modules/Stakeholders";
+import { TFormStakeholder, titles } from "../../../Modules/Stakeholders";
+import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
+import { Rule } from "antd/lib/form";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     full_name: yup.string().required("Field nama lengkap wajib diisi"),
@@ -26,37 +25,34 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone1: yup.string().required("Field phone wajib diisi"),
-    phone2: yup.string(),
-    phone3: yup.string(),
-    phone4: yup.string(),
+    phone: yup.string().required("Field phone wajib diisi"),
     mobile: yup.string().required("Field mobile wajib diisi"),
-    fax1: yup.string(),
-    fax2: yup.string(),
-    email1: yup.string().email().required("Field email wajib diisi"),
-    email2: yup.string().email(),
-    email3: yup.string().email(),
-    email4: yup.string().email(),
+    fax: yup.string(),
+    email: yup.string().required("Field email wajib diisi"),
 });
 
-const CreatePage = (props: any) => {
+const formItemLayoutWithLabel = {
+    wrapperCol: { span: 24 },
+};
+const formItemLayoutWithOutLabel = {
+    wrapperCol: { span: 20, offset: 4 },
+};
+
+const yupSync = {
+    async validator({ field }, value) {
+        await schema.validateSyncAt(field.split(".")[0], {
+            [field.split(".")[0]]: value,
+        });
+    },
+} as unknown as Rule;
+
+const CreatePage = () => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        clearErrors,
-    } = useForm<TFormStakeholder>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
-    const createMoreHandler = handleSubmit((data) => {
-        clearErrors();
+    const onFormSubmit = (data) => {
         setIsLoading(true);
-        let createMore = true;
+        const createMore = false;
         Inertia.post(
             `${
                 EndpointRoute.CreateUser + createMore
@@ -70,11 +66,13 @@ const CreatePage = (props: any) => {
                 },
             },
         );
-    });
-    const onSubmit = handleSubmit((data) => {
-        clearErrors();
+    };
+
+    const onFormSubmitMore = async () => {
+        const data = form.getFieldsValue();
+        await form.validateFields();
         setIsLoading(true);
-        let createMore = false;
+        const createMore = true;
         Inertia.post(
             `${
                 EndpointRoute.CreateUser + createMore
@@ -88,11 +86,11 @@ const CreatePage = (props: any) => {
                 },
             },
         );
-    });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, setError);
+        setServerError(error, () => null);
     });
 
     const handleCancel = () => {
@@ -111,29 +109,269 @@ const CreatePage = (props: any) => {
                 <ContainerForm title="Tambah Stakeholder">
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
+                        labelCol={{ span: 4 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
-                        onFinish={onSubmit}
-                        layout="vertical"
+                        onFinish={onFormSubmit}
                     >
+                        <Form.Item label="Nama Lengkap">
+                            <Input.Group compact>
+                                <Form.Item
+                                    noStyle
+                                    name="title"
+                                    rules={[yupSync]}
+                                >
+                                    <Select
+                                        style={{ width: "150px" }}
+                                        placeholder="Pilih title"
+                                        options={titles.map((title) => ({
+                                            value: title,
+                                            label: title,
+                                        }))}
+                                    />
+                                </Form.Item>
+                                <Form.Item
+                                    noStyle
+                                    name="full_name"
+                                    rules={[yupSync]}
+                                >
+                                    <Input
+                                        style={{ width: "calc(100% - 150px)" }}
+                                    />
+                                </Form.Item>
+                            </Input.Group>
+                        </Form.Item>
+                        <Form.Item
+                            label="Jabatan"
+                            name="departement"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item label="SCR" name="scr" rules={[yupSync]}>
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            label="Institusi"
+                            name="institution"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            label="Direktorat"
+                            name="directorate"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            label="Alamat"
+                            name="address"
+                            rules={[yupSync]}
+                        >
+                            <Input.TextArea />
+                        </Form.Item>
+                        <Form.Item
+                            label="Divisi SCR"
+                            name="scr_division"
+                            initialValue="DSP"
+                            rules={[yupSync]}
+                        >
+                            <Input disabled />
+                        </Form.Item>
+                        <Form.Item
+                            label="Group Stakeholder"
+                            name="stakeholder_group"
+                            initialValue="TJSL"
+                            rules={[yupSync]}
+                        >
+                            <Input disabled />
+                        </Form.Item>
+                        <Form.Item
+                            label="CP Stakeholder"
+                            name="proposer"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.List name="phone" initialValue={[undefined]}>
+                            {(fields, { add, remove }) => (
+                                <>
+                                    {fields.map((field, i) => (
+                                        <Form.Item
+                                            key={field.key}
+                                            {...(i === 0
+                                                ? formItemLayoutWithLabel
+                                                : formItemLayoutWithOutLabel)}
+                                            label={i === 0 ? "No Telepon" : ""}
+                                        >
+                                            <Form.Item
+                                                {...field}
+                                                name={field.name}
+                                                noStyle
+                                                rules={[yupSync]}
+                                            >
+                                                <Input
+                                                    suffix={
+                                                        i === 0 ? (
+                                                            <Button
+                                                                type="primary"
+                                                                onClick={() =>
+                                                                    fields.length <
+                                                                        4 &&
+                                                                    add()
+                                                                }
+                                                            >
+                                                                <PlusOutlined />
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                type="primary"
+                                                                danger
+                                                                onClick={() =>
+                                                                    remove(
+                                                                        field.name,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <CloseOutlined />
+                                                            </Button>
+                                                        )
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Form.Item>
+                                    ))}
+                                </>
+                            )}
+                        </Form.List>
+                        <Form.Item
+                            label="Mobile"
+                            name="mobile"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.List name="fax" initialValue={[undefined]}>
+                            {(fields, { add, remove }) => (
+                                <>
+                                    {fields.map((field, i) => (
+                                        <Form.Item
+                                            key={field.key}
+                                            {...(i === 0
+                                                ? formItemLayoutWithLabel
+                                                : formItemLayoutWithOutLabel)}
+                                            label={i === 0 ? "Fax" : ""}
+                                        >
+                                            <Form.Item
+                                                {...field}
+                                                name={field.name}
+                                                noStyle
+                                                rules={[yupSync]}
+                                            >
+                                                <Input
+                                                    suffix={
+                                                        i === 0 ? (
+                                                            <Button
+                                                                type="primary"
+                                                                onClick={() =>
+                                                                    fields.length <
+                                                                        2 &&
+                                                                    add()
+                                                                }
+                                                            >
+                                                                <PlusOutlined />
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                type="primary"
+                                                                danger
+                                                                onClick={() =>
+                                                                    remove(
+                                                                        field.name,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <CloseOutlined />
+                                                            </Button>
+                                                        )
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Form.Item>
+                                    ))}
+                                </>
+                            )}
+                        </Form.List>
+                        <Form.List name="email" initialValue={[undefined]}>
+                            {(fields, { add, remove }) => (
+                                <>
+                                    {fields.map((field, i) => (
+                                        <Form.Item
+                                            key={field.key}
+                                            {...(i === 0
+                                                ? formItemLayoutWithLabel
+                                                : formItemLayoutWithOutLabel)}
+                                            label={i === 0 ? "Email" : ""}
+                                        >
+                                            <Form.Item
+                                                {...field}
+                                                name={field.name}
+                                                noStyle
+                                                rules={[yupSync]}
+                                            >
+                                                <Input
+                                                    suffix={
+                                                        i === 0 ? (
+                                                            <Button
+                                                                type="primary"
+                                                                onClick={() =>
+                                                                    fields.length <
+                                                                        4 &&
+                                                                    add()
+                                                                }
+                                                            >
+                                                                <PlusOutlined />
+                                                            </Button>
+                                                        ) : (
+                                                            <Button
+                                                                type="primary"
+                                                                danger
+                                                                onClick={() =>
+                                                                    remove(
+                                                                        field.name,
+                                                                    )
+                                                                }
+                                                            >
+                                                                <CloseOutlined />
+                                                            </Button>
+                                                        )
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Form.Item>
+                                    ))}
+                                </>
+                            )}
+                        </Form.List>
                         <Row justify="start">
                             <Space>
                                 {
                                     <Button
-                                        onClick={createMoreHandler}
+                                        onClick={onFormSubmitMore}
                                         type="primary"
                                         htmlType="button"
-                                        disabled={!isValid || isLoading}
+                                        disabled={isLoading}
                                     >
                                         Tambahkan Data Lain
                                     </Button>
                                 }
                                 <Button
+                                    disabled={isLoading}
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
                                 >
                                     Simpan
                                 </Button>

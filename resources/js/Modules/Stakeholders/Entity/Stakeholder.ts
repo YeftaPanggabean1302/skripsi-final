@@ -44,18 +44,12 @@ export type TFormStakeholder = Pick<
     | "scr_division"
     | "stakeholder_group"
     | "full_name"
-    | "phone1"
-    | "phone2"
-    | "phone3"
-    | "phone4"
     | "mobile"
-    | "fax1"
-    | "fax2"
-    | "email1"
-    | "email2"
-    | "email3"
-    | "email4"
->;
+> & {
+    phone: string;
+    email: string;
+    fax: string;
+};
 
 export type TPropsStakeholders = {
     data: IPaginateResponse<TDataStakeholder>;
