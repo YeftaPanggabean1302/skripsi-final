@@ -69,7 +69,7 @@ const DataTable = <T extends { id: number }>({
                 columns={columns}
                 onRow={(record) => {
                     return {
-                        onClick: () => onSelectRow(record), // click row
+                        onClick: () => onSelectRow && onSelectRow(record), // click row
                     };
                 }}
                 rowKey={(record) => record.id.toString()}
