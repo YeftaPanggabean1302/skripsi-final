@@ -1,15 +1,16 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button, Col } from "antd";
+import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
 import { Main } from "../../Layouts/Main";
 import { EndpointRoute, Route } from "../../Enums/Route";
 import { TDataUser } from "../../Modules/User";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 type TDataUserDetail = TDataUser & {
-    role_id: number,
-    is_active: boolean,
-}
+    role_id: number;
+    is_active: boolean;
+};
 
 type TPropsUser = {
     data: TDataUserDetail;
@@ -26,13 +27,23 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
             {},
             {
                 onError: (err) => console.log(err),
-            }
+            },
         );
-    }
+    };
 
     const deleteHandler = () => {
-        Inertia.delete(`${EndpointRoute.DeleteUser}/${data.id}`);
-    }
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteUser}/${data.id}`);
+            },
+        });
+    };
 
     return (
         <Main
@@ -42,13 +53,19 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                 { label: "Detail", href: `${Route.User}/${data.id}` },
             ]}
         >
-            <Row justify="space-between" style={{
-                width: '100%',
-                marginTop: '2rem',
-            }}>
-                <Typography.Title level={2} style={{
-                    color: '#01048A',
-                }}>
+            <Row
+                justify="space-between"
+                style={{
+                    width: "100%",
+                    marginTop: "2rem",
+                }}
+            >
+                <Typography.Title
+                    level={2}
+                    style={{
+                        color: "#01048A",
+                    }}
+                >
                     {/* {data.name} */}
                 </Typography.Title>
                 <Space direction="horizontal" size={10}>
@@ -56,21 +73,22 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                         onClick={syncHandler}
                         type="primary"
                         style={{
-                            backgroundColor: '#1890FF',
-                        }}>
-                        <img src="/images/sync-icon.svg" alt="sync" style={{marginRight: '12px'}} />
+                            backgroundColor: "#1890FF",
+                        }}
+                    >
+                        <img
+                            src="/images/sync-icon.svg"
+                            alt="sync"
+                            style={{ marginRight: "12px" }}
+                        />
                         Sync
                     </Button>
-                    <Button
-                        type="ghost"
-                        >
-                        <Link href={`${Route.UpdateUser}/${data.id}`}>Edit</Link>
+                    <Button type="ghost">
+                        <Link href={`${Route.UpdateUser}/${data.id}`}>
+                            Edit
+                        </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={deleteHandler}
-                        type="primary"
-                        >
+                    <Button danger onClick={deleteHandler} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -83,7 +101,6 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                         colon={false}
                         labelStyle={{ color: "#919EAB", width: 150 }}
                         bordered
-
                     >
                         <Descriptions.Item label="ID">
                             {data.id}
@@ -104,7 +121,7 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                             {data.email}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
-                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
+                            {data.is_active ? "Aktif" : "Tidak Aktif"}
                         </Descriptions.Item>
                     </Descriptions>
                 </Col>

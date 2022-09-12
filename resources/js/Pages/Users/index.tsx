@@ -1,5 +1,13 @@
 import React, { useState } from "react";
-import { TableColumnsType, Menu, Col, Row, Select, Typography, Space } from "antd";
+import {
+    TableColumnsType,
+    Menu,
+    Col,
+    Row,
+    Select,
+    Typography,
+    Space,
+} from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "../../Layouts/Main";
 import { TDataUser } from "../../Modules/User";
@@ -17,9 +25,9 @@ import ActionButton from "../../Components/DataTable/ActionButton";
 import BulkAction from "../../Components/DataTable/BulkAction";
 
 type TDataUserTable = TDataUser & {
-    role_id: number,
-    is_active: boolean,
-}
+    role_id: number;
+    is_active: boolean;
+};
 
 type TPropsUser = {
     data: IPaginateResponse<TDataUserTable>;
@@ -61,7 +69,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const handleTableChange = (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataUser>
+        sorter: SorterResult<TDataUser>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
@@ -99,82 +107,96 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     };
 
     const syncDataHandler = () => {
-        setLoading(true)
+        setLoading(true);
         return Inertia.post(
             EndpointRoute.SyncUsers,
             {},
             {
                 onError: (err) => console.log(err),
                 onFinish: () => setLoading(false),
-            }
-        );
-    }
-
-    const columns: TableColumnsType<TDataUserTable> = React.useMemo(()=> [
-        {
-            title: "Nama",
-            key: "name",
-            sorter: true,
-            render: (_, record) => (
-                <Space direction="vertical" size={0} >
-                    <Link href={`${Route.User}/${record.id}`}>{record.name}</Link>
-                    <Typography.Text style={{ color: 'gray' }}>
-                        {record.username}
-                    </Typography.Text>
-                </Space>
-            ),
-        },
-        {
-            title: "Divisi",
-            dataIndex: "division",
-            key: "division",
-            sorter: true,
-        },
-        {
-            title: "Email",
-            dataIndex: "email",
-            key: "email",
-            sorter: true,
-        },
-        {
-            title: "Peran",
-            dataIndex: "role_id",
-            key: "role_id",
-            sorter: true,
-            render: (_, record) => (
-                <Typography.Text style={{ color: 'gray' }}>
-                    {role_options.find((role) => role.value === parseInt(record.role_id.toString())).label}
-                </Typography.Text>
-            ),
-        },
-        {
-            title: "Status",
-            dataIndex: "is_active",
-            key: "is_active",
-            sorter: true,
-            render: (_, record) => (
-                <Typography.Text style={{ color: 'gray' }}>
-                    {record.is_active ? 'Aktif' : 'Tidak Aktif'}
-                </Typography.Text>
-            ),
-        },
-        {
-            title: "Aksi",
-            key: "action",
-            render: (_, record) => {
-                const onDelete = () => {
-                    Inertia.delete(`${EndpointRoute.DeleteUser}/${record.id}`);
-                };
-                return (
-                    <ActionButton
-                        detailLink={`${Route.User}/${record.id}`}
-                        updateLink={`${Route.UpdateUser}/${record.id}`}
-                        onDelete={onDelete}
-                    />
-                );
             },
-        },
-    ], []);
+        );
+    };
+
+    const columns: TableColumnsType<TDataUserTable> = React.useMemo(
+        () => [
+            {
+                title: "Nama",
+                dataIndex: "name",
+                key: "name",
+                sorter: true,
+                render: (_, record) => (
+                    <Space direction="vertical" size={0}>
+                        <Link href={`${Route.User}/${record.id}`}>
+                            {record.name}
+                        </Link>
+                        <Typography.Text style={{ color: "gray" }}>
+                            {record.username}
+                        </Typography.Text>
+                    </Space>
+                ),
+            },
+            {
+                title: "Divisi",
+                dataIndex: "division",
+                key: "division",
+                sorter: true,
+            },
+            {
+                title: "Email",
+                dataIndex: "email",
+                key: "email",
+                sorter: true,
+            },
+            {
+                title: "Peran",
+                dataIndex: "role_id",
+                key: "role_id",
+                sorter: true,
+                render: (_, record) => (
+                    <Typography.Text style={{ color: "gray" }}>
+                        {
+                            role_options.find(
+                                (role) =>
+                                    role.value ===
+                                    parseInt(record.role_id.toString()),
+                            ).label
+                        }
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Status",
+                dataIndex: "is_active",
+                key: "is_active",
+                sorter: true,
+                render: (_, record) => (
+                    <Typography.Text style={{ color: "gray" }}>
+                        {record.is_active ? "Aktif" : "Tidak Aktif"}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Aksi",
+                key: "action",
+                render: (_, record) => {
+                    const onDelete = () => {
+                        Inertia.delete(
+                            `${EndpointRoute.DeleteUser}/${record.id}`,
+                        );
+                    };
+                    return (
+                        <ActionButton
+                            detailLink={`${Route.User}/${record.id}`}
+                            updateLink={`${Route.UpdateUser}/${record.id}`}
+                            onDelete={onDelete}
+                        />
+                    );
+                },
+            },
+        ],
+        [],
+    );
 
     return (
         <Main
@@ -197,13 +219,13 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     bulkComponent: (
                         <BulkAction bulkActionMenu={bulkActionMenu} />
                     ),
-                    filterText: 'Peran',
+                    filterText: "Peran",
                     optionsFilter: role_options,
                     createDataLink: Route.CreateUser,
                     onChangeFilter: handleFilterByRole,
                     sync: true,
                     syncHandler: syncDataHandler,
-                    createDataText: "Tambah Pengguna"
+                    createDataText: "Tambah Pengguna",
                 }}
                 handleTableChange={handleTableChange}
             />
