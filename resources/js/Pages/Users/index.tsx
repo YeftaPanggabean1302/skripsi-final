@@ -1,28 +1,20 @@
-import React, { useState } from "react";
-import {
-    TableColumnsType,
-    Menu,
-    Col,
-    Row,
-    Select,
-    Typography,
-    Space,
-} from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { Main } from "../../Layouts/Main";
-import { TDataUser } from "../../Modules/User";
-import { useDidUpdateEffect } from "../../Utils/hooks";
-import { IPaginateResponse, TSelectOption } from "../../Modules/Common";
+import { Link } from "@inertiajs/inertia-react";
+import { Menu, Space, TableColumnsType, Typography } from "antd";
 import {
     FilterValue,
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import { Link } from "@inertiajs/inertia-react";
-import DataTable from "../../Components/DataTable/DataTable";
-import ActionButton from "../../Components/DataTable/ActionButton";
-import BulkAction from "../../Components/DataTable/BulkAction";
+import React, { useState } from "react";
+import ActionButton from "@/Components/DataTable/ActionButton";
+import BulkAction from "@/Components/DataTable/BulkAction";
+import DataTable from "@/Components/DataTable/DataTable";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 type TDataUserTable = TDataUser & {
     role_id: number;

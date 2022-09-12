@@ -1,8 +1,8 @@
 import React from "react";
 import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
-import { Main } from "../../Layouts/Main";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import { TDataUser } from "../../Modules/User";
+import { Main } from "@/Layouts/Main";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { TDataUser } from "@/Modules/User";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 import { ExclamationCircleFilled } from "@ant-design/icons";
