@@ -7,10 +7,12 @@ use App\Domain\IAM\Applications\RolePermissionIndexApplication;
 use App\Domain\IAM\Services\PermissionService;
 use App\Domain\IAM\Services\RoleService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\IAM\RolePermission\RolePermissionCreateRequest;
 use App\Http\Requests\IAM\RolePermission\RolePermissionUpdateRequest;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,17 +30,14 @@ class RolePermissionController extends Controller
     /**
      * Menampilkan halaman semua data
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
-        $data = $this->rolePermissionIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-        ];
-
-        return Inertia::render('RolePermissions', $props);
+        return Inertia::render('RolePermissions', [
+            'data' => $this->rolePermissionIndexApplication->fetch($request),
+        ]);
     }
 
     /**
@@ -61,11 +60,9 @@ class RolePermissionController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = $this->rolePermissionCrudApplication->showRolePermissionsById($id);
-
         return Inertia::render('RolePermissions/Detail', [
             'id' => $id,
-            'data' => $data
+            'data' => $this->rolePermissionCrudApplication->showRolePermissionsById($id)
         ]);
     }
 
@@ -77,11 +74,9 @@ class RolePermissionController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->rolePermissionCrudApplication->editRolePermissionsById($id);
-
         return Inertia::render('RolePermissions/FormRolePermission', [
             'isUpdate' => true,
-            'data' => $data,
+            'data' => $this->rolePermissionCrudApplication->editRolePermissionsById($id),
             'permissions' => $this->rolePermissionCrudApplication->withGroupingTitle()
         ]);
     }
@@ -90,9 +85,9 @@ class RolePermissionController extends Controller
      * Aksi simpan data baru
      *
      * @param RolePermissionCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(RolePermissionCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(RolePermissionCreateRequest $request): Redirector|RedirectResponse
     {
         $this->rolePermissionCrudApplication->create($request);
 
@@ -104,9 +99,9 @@ class RolePermissionController extends Controller
      *
      * @param int $id
      * @param RolePermissionUpdateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(int $id, RolePermissionUpdateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(int $id, RolePermissionUpdateRequest $request): Redirector|RedirectResponse
     {
         $this->rolePermissionCrudApplication->update($id, $request);
 
@@ -117,9 +112,9 @@ class RolePermissionController extends Controller
      * Aksi menghapus data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->rolePermissionCrudApplication->delete($id);
 

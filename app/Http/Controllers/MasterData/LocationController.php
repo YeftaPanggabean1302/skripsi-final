@@ -6,10 +6,12 @@ use App\Domain\MasterData\Applications\LocationCrudApplication;
 use App\Domain\MasterData\Applications\LocationIndexApplication;
 use App\Domain\MasterData\Services\LocationService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\MasterData\LocationCreateRequest;
 use App\Http\Requests\MasterData\LocationUpdateRequest;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,17 +28,14 @@ class LocationController extends Controller
     /**
      * Show index page
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
-        $data = $this->locationIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-        ];
-
-        return Inertia::render('MasterData/Locations/Index', $props);
+        return Inertia::render('MasterData/Locations/Index', [
+            'data' => $this->locationIndexApplication->fetch($request),
+        ]);
     }
 
     /**
@@ -57,10 +56,8 @@ class LocationController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->locationCrudApplication->find($id);
-
         return Inertia::render('MasterData/Locations/Edit', [
-            'data' => $data,
+            'data' => $this->locationCrudApplication->find($id),
         ]);
     }
 
@@ -86,9 +83,9 @@ class LocationController extends Controller
      * Action create new data
      *
      * @param LocationCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(LocationCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(LocationCreateRequest $request): Redirector|RedirectResponse
     {
         $this->locationCrudApplication->create($request);
 
@@ -104,9 +101,9 @@ class LocationController extends Controller
      *
      * @param LocationUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(LocationUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(LocationUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
         $this->locationCrudApplication->update($id, $request);
 
@@ -117,9 +114,9 @@ class LocationController extends Controller
      * Action delete with existing data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->locationCrudApplication->delete($id);
 

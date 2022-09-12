@@ -33,15 +33,11 @@ class BeneficiaryIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->beneficiary
-            ->when($request->search, function ($query, $search) {
-                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
-                return $query->whereRaw("{$concat} like '%{$search}%'");
-            })
-            ->when($request->company_name, function($query, $company_name){
-                return $query->orWhere('company_name', 'like', "%{$company_name}%");
-            })
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->company_name, fn($query, $company_name) => $query->orWhere('company_name', "%{$company_name}%"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

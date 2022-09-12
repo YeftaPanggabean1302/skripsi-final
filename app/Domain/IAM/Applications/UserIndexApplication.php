@@ -3,8 +3,8 @@
 namespace App\Domain\IAM\Applications;
 
 use App\Domain\IAM\Models\User;
+use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
-use Illuminate\Http\Request;
 
 class UserIndexApplication
 {
@@ -20,22 +20,18 @@ class UserIndexApplication
     /**
      * Menampilkan data semua lokasi berdasarkan request sort dan search
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Paginator
      */
-    public function fetch(Request $request): Paginator
+    public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order,['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->user
-            ->when($request->search, function ($query, $search) {
-                $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "]. ' ')";
-                return $query->whereRaw("${$concat} like '%{$search}%'");
-            })
-            ->when($request->role_id, function ($query, $role_id) {
-                return $query->whereRoleId($role_id);
-            })
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->role_id, fn($query, $role_id) => $query->whereRoleId($role_id))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

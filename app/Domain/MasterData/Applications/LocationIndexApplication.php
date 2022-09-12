@@ -3,8 +3,8 @@
 namespace App\Domain\MasterData\Applications;
 
 use App\Domain\MasterData\Models\Location;
+use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
-use Illuminate\Http\Request;
 
 class LocationIndexApplication
 {
@@ -23,18 +23,18 @@ class LocationIndexApplication
     /**
      * Menampilkan data semua lokasi berdasarkan request sort dan search
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Paginator
      */
-    public function fetch(Request $request): Paginator
+    public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
-        $queryData = $this->location->when($request->search, function ($query, $search) {
-            $concat = "concat([" . implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH) . "], ' ')";
-            return $query->whereRaw("{$concat} like '%{$search}%'");
-        })->orderBy($sort, $order);
+        $queryData = $this->location
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
