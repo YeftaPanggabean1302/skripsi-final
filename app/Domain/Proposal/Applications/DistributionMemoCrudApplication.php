@@ -6,9 +6,10 @@ use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
-use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 
 class DistributionMemoCrudApplication
 {
@@ -33,7 +34,7 @@ class DistributionMemoCrudApplication
                 'description' => $request->description,
                 'status' => $request->status
             ],
-            ['upload_file' => $request->attachment]
+            ['upload_file' => $request->upload_file]
         );
     }
 
@@ -45,7 +46,7 @@ class DistributionMemoCrudApplication
      */
     public function updateTotalAndCommitment(int $id): void
     {
-        $commitment = ProposalDistributionMemo::select('budget_realization')->where('distribution_memo_id', $id)->sum();
+        $commitment = ProposalDistributionMemo::where('distribution_memo_id', $id)->sum('budget_realization');
         $total = ProposalDistributionMemo::select('id')->where('distribution_memo_id', $id)->count();
 
         DistributionMemo::where('id', $id)->update([
@@ -83,7 +84,7 @@ class DistributionMemoCrudApplication
             'description' => $request->description,
             'status' => $request->status
         ],
-        ['upload_file' => $request->attachment]
+        ['upload_file' => $request->upload_file]
         );
     }
 
@@ -130,13 +131,18 @@ class DistributionMemoCrudApplication
     }
 
     /**
-     * Delete data by ID
+     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
      *
+     * @param DistributionMemoFinalUploadRequest $request
      * @param int $id
      * @return void
+     * @throws \Throwable
      */
-    public function delete(int $id): void
+    public function finalUpload(DistributionMemoFinalUploadRequest $request, $id): void
     {
-        $this->distributionMemoService->delete($id);
+        $this->distributionMemoService->finalUpload($id, 
+        [
+            'upload_file' => $request->upload_file,
+        ]);
     }
 }

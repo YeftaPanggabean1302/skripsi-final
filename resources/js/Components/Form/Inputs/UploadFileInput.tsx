@@ -1,18 +1,28 @@
 import React, { forwardRef, LegacyRef } from "react";
 import { DownOutlined } from "@ant-design/icons";
-import { Button, ColProps, Form, message, Upload, UploadProps } from "antd";
+import {
+    Button,
+    ColProps,
+    Form,
+    FormItemProps,
+    message,
+    Upload,
+    UploadProps,
+} from "antd";
 import { EndpointRoute } from "@/Enums/Route";
 import Axios from "axios";
 
-type UploadFileInputProps = UploadProps & {
-    error: string;
-    label: string;
-    labelCol?: ColProps;
-    placeholder: string;
-    module: string;
-    prefix?: string | null;
-    fileVersion?: number | null;
-};
+type UploadFileInputProps = UploadProps &
+    FormItemProps & {
+        error: string;
+        label: string;
+        labelCol?: ColProps;
+        placeholder: string;
+        module: string;
+        prefix?: string | null;
+        fileVersion?: number | null;
+        accept?: string;
+    };
 
 const UploadFileInput = forwardRef(
     (
@@ -76,8 +86,9 @@ const UploadFileInput = forwardRef(
                 validateStatus={!!error ? "error" : ""}
                 help={error && error}
                 labelCol={labelCol}
+                {...rest}
             >
-                <Upload {...uploadProps} fileList={fileList}>
+                <Upload {...uploadProps} accept={accept} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

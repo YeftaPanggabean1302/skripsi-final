@@ -121,18 +121,18 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   return true;
               }
 
-              // run when there is child/sub menu
-              const childMenu = item.children.filter(
-                  (child: boolean | MenuItem) => child !== false,
-              );
+            // run when there is child/sub menu
+            const childMenu = item.children.filter(
+                (child: boolean | MenuItem) => child !== false,
+            );
 
-              if (childMenu.length > 0) {
-                  return true;
-              }
+            if (childMenu.length > 0) {
+                return true;
+            }
 
-              // default return false
-              return false;
-          })
+            // default return false
+            return false;
+        })
         : [];
 
     const [collapsed, setCollapsed] = useState(false);
