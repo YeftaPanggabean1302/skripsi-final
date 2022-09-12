@@ -1,13 +1,8 @@
 export const TableColumn = [
     {
-        title: "No",
-        dataIndex: "no",
-        sorter: true,
-    },
-    {
-        title: "Stakeholder",
-        key: "stakeholder",
-        dataIndex: "stakeholder",
+        title: "Nama Lengkap",
+        key: "name",
+        dataIndex: "name",
         sorter: true,
     },
     {
@@ -18,8 +13,8 @@ export const TableColumn = [
     },
     {
         title: "Jabatan",
-        key: "departement",
-        dataIndex: "departement",
+        key: "department",
+        dataIndex: "department",
         sorter: true,
     },
     {

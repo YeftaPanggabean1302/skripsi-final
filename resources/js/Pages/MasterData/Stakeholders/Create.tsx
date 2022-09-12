@@ -3,19 +3,19 @@ import { Button, Row, Form, Space, Input, Select } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import { Route, EndpointRoute } from "../../../Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { Route, EndpointRoute } from "@/Enums/Route";
 import { useLoading } from "../../../Modules/Common";
-import { useServerError, setServerError } from "../../../Utils/error";
+import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormStakeholder, titles } from "../../../Modules/Stakeholders";
+import { TFormStakeholder, titles } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
-    full_name: yup.string().required("Field nama lengkap wajib diisi"),
+    name: yup.string().required("Field nama lengkap wajib diisi"),
     title: yup.string().required("Field title wajib diisi"),
-    departement: yup.string().required("Field jabatan wajib diisi"),
+    department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().required("Field SCR wajib diisi"),
     institution: yup.string(),
     directorate: yup.string(),
@@ -52,20 +52,11 @@ const CreatePage = () => {
 
     const onFormSubmit = (data) => {
         setIsLoading(true);
-        const createMore = false;
-        Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
-            }`,
-            data,
-            {
-                onFinish: () => {
-                    setIsLoading(false);
-                },
+        Inertia.post(`${EndpointRoute.CreateStakeholder}`, data, {
+            onFinish: () => {
+                setIsLoading(false);
             },
-        );
+        });
     };
 
     const onFormSubmitMore = async () => {
@@ -75,9 +66,8 @@ const CreatePage = () => {
         const createMore = true;
         Inertia.post(
             `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+                EndpointRoute.CreateStakeholder +
+                (createMore ? "?createmore=" + createMore : "")
             }`,
             data,
             {
@@ -133,7 +123,7 @@ const CreatePage = () => {
                                 </Form.Item>
                                 <Form.Item
                                     noStyle
-                                    name="full_name"
+                                    name="name"
                                     rules={[yupSync]}
                                 >
                                     <Input
@@ -144,7 +134,7 @@ const CreatePage = () => {
                         </Form.Item>
                         <Form.Item
                             label="Jabatan"
-                            name="departement"
+                            name="department"
                             rules={[yupSync]}
                         >
                             <Input />

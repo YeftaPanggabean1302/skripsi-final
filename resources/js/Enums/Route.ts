@@ -72,6 +72,10 @@ export const EndpointRoute = {
     UpdateLocation: "/locations/update",
     DeleteLocation: "/locations/delete",
 
+    CreateStakeholder: "/stakeholders/create",
+    UpdateStakeholder: "/stakeholders/update",
+    DeleteStakeholder: "/stakeholders/delete",
+
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
     DeleteTemplateForm: "/template-forms/delete",

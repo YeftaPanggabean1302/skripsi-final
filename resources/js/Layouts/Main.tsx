@@ -107,6 +107,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),
+                      permissionKeys.includes(
+                          Permission.daftarStakeholder.toString(),
+                      ) && getItem("Stakeholder", Route.Stakeholders),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&

@@ -6,20 +6,17 @@ import {
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
-import ActionButton from "../../../Components/DataTable/ActionButton";
-
 import {
     TableColumn,
     TDataStakeholder,
     TPropsStakeholders,
-} from "../../../Modules/Stakeholders";
+} from "@/Modules/Stakeholders";
 
-const IndexPage = (): JSX.Element => {
+const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -52,6 +49,7 @@ const IndexPage = (): JSX.Element => {
             order = filters.order == "asc" ? "desc" : "asc";
         }
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
@@ -76,10 +74,7 @@ const IndexPage = (): JSX.Element => {
             <DataTable
                 loading={false}
                 columns={columns}
-                data={{
-                    items: [],
-                    meta: { page: 0, perPage: 0, total: 0, totalPage: 0 },
-                }}
+                data={data}
                 enableRowSelection={false}
                 filters={{
                     handleSearch,

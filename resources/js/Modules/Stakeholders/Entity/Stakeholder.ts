@@ -2,8 +2,8 @@ import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataStakeholder = {
     id: number;
-    full_name: string;
-    departement: string;
+    name: string;
+    department: string;
     proposer: string;
     scr?: string;
     email1: string;
@@ -36,14 +36,14 @@ export type TFormStakeholder = Pick<
     TDataStakeholder,
     | "proposer"
     | "title"
-    | "departement"
+    | "department"
     | "scr"
     | "institution"
     | "directorate"
     | "address"
     | "scr_division"
     | "stakeholder_group"
-    | "full_name"
+    | "name"
     | "mobile"
 > & {
     phone: string;

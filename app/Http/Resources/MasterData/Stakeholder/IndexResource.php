@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\MasterData\Stakeholder;
 
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class IndexResource extends JsonResource
@@ -10,10 +11,17 @@ class IndexResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request)
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'proposer' => $this->proposer,
+            'department' => $this->department,
+            'directorate' => $this->directorate,
+            'scr_division' => $this->scr_division,
+        ];
     }
 }

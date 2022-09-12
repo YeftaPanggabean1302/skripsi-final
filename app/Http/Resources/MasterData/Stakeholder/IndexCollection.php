@@ -7,13 +7,9 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 class IndexCollection extends ResourceCollection
 {
     /**
-     * Transform the resource collection into an array.
+     * The "data" wrapper that should be applied.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @var string|null
      */
-    public function toArray($request)
-    {
-        return parent::toArray($request);
-    }
+    public static $wrap = 'items';
 }
