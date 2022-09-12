@@ -30,7 +30,7 @@ class SectorIndexApplication
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->sector
-            ->when($request->search, fn($query, $search) => $query->whereRaw("${$concat} like '%{$search}%'"))
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
             ->when($request->year, fn($query, $year) => $query->orWhere('year', $year))
             ->orderBy($sort, $order);
 
