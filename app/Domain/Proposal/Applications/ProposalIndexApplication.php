@@ -42,6 +42,9 @@ class ProposalIndexApplication
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
+            ->when($request->status, function ($query, $request) {
+                return $query->where('status', 'like', "%{$request['status']}%");
+            })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

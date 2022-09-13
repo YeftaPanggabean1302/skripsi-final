@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers\Proposal;
 
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Proposal\Applications\ProposalIndexApplication;
-use App\Domain\Proposal\Enums\ProposalType;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Proposal\ProposalCreateRequest;
-use App\Http\Requests\Proposal\ProposalUpdateRequest;
-use App\Http\Resources\Proposal\DetailResource;
-use App\Http\Resources\Proposal\EditResource;
-use App\Http\Resources\Proposal\IndexCollection;
-use App\Shareds\ApplicationLayer;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Routing\Redirector;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Http\Resources\Proposal\EditResource;
+use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\IndexCollection;
+use App\Http\Requests\Proposal\ProposalCreateRequest;
+use App\Http\Requests\Proposal\ProposalUpdateRequest;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
+use App\Domain\Proposal\Applications\ProposalIndexApplication;
 
 class ProposalController extends Controller
 {
@@ -39,6 +40,7 @@ class ProposalController extends Controller
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'proposal_status_options' => ProposalStatus::getValues(),
         ]);
     }
 
