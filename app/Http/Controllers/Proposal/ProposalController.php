@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Resources\Proposal\EditResource;
 use App\Http\Resources\Proposal\DetailResource;
@@ -41,6 +42,7 @@ class ProposalController extends Controller
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
             'proposal_status_options' => ProposalStatus::getValues(),
+            'proposal_phase_options' => ProposalPhaseType::getValues(),
         ]);
     }
 
