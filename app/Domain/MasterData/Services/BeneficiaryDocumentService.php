@@ -16,10 +16,10 @@ class BeneficiaryDocumentService extends BaseService
     protected $with = [
         'beneficiary',
         'supportDocument',
-        'attachment',
+        'attachments',
     ];
 
-    public function __construct(BeneficiaryDocument $beneficiaryDocument)
+    public function __construct(private BeneficiaryDocument $beneficiaryDocument)
     {
         parent::__construct($beneficiaryDocument);
     }
