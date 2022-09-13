@@ -24,8 +24,8 @@ class BeneficiaryDocumentUpdateRequest extends FormRequest
     public function rules()
     {
         return [
+            'support_document_id' => ['required', 'exists:support_documents,id'],
             'attachment' => ['required', 'string'],
-            'support_document' => ['required', 'exists:support_documents,id'],
         ];
     }
 }
