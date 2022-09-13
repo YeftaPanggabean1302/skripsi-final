@@ -25,7 +25,7 @@ class DistributionMemoApprovalRequest extends FormRequest
     {
         return [
             'is_approve' => ['required', 'boolean'],
-            'notes' => ['required_if:is_approve,0', 'text'],
+            'notes' => ['required_if:is_approve,0'],
         ];
     }
 }

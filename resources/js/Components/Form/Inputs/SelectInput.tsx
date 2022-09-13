@@ -26,7 +26,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             labelCol = { xs: 24 },
             ...rest
         }: SelectInputProps,
-        ref: Ref<InputRef>
+        ref: Ref<InputRef>,
     ) => (
         <Form.Item
             label={label}
@@ -49,7 +49,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
                 })}
             </Select>
         </Form.Item>
-    )
+    ),
 );
 
 export default SelectInput;

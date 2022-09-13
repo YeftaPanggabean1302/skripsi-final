@@ -78,7 +78,7 @@ const CreatePage = ({ data }: TPropsSector) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Sectors);
+        Inertia.visit(`${Route.Sectors}/${sectorId}`);
     };
 
     return (

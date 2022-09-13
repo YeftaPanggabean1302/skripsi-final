@@ -42,6 +42,13 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
+    DistributionMemo: "/distribution-memos",
+    CreateDistributionMemo: "/distribution-memos/create",
+    UpdateDistributionMemo: "/distribution-memos/update",
+    DeleteDistributionMemo: "/distribution-memos/delete",
+
+    ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
     ProcessAssessmentProposal: "/assessment-process",
@@ -94,6 +101,12 @@ export const EndpointRoute = {
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
 
+    CreateDistributionMemo: "/distribution-memos/create",
+    UpdateDistributionMemo: "/distribution-memos/update",
+    DeleteDistributionMemo: "/distribution-memos/delete",
+
+    ProsesFsaProposal: "/fsa-process",
+    ProsesSurveyProposal: "/survey-process",
     ProcessFsaProposal: "/fsa-process",
     DetailFsaProposal: "/fsa-detail",
     UpdateFsaProposal: "/fsa-update",
