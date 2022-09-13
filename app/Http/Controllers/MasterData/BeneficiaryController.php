@@ -131,7 +131,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryDocumentCrudApplication->create($request, $id);
 
-        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data dokumen penerima bantuan berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
     }
 
     /**

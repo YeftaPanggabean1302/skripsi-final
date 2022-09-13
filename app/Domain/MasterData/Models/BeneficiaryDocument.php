@@ -15,6 +15,16 @@ class BeneficiaryDocument extends Model
         HasByUser;
 
     /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'beneficiary_id',
+        'support_document_id',
+    ];
+
+    /**
      * Define an inverse one-to-many relationship.
      * 
      * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
