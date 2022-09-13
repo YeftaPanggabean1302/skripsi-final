@@ -111,7 +111,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->put('/update/{id}', 'BeneficiaryController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PENERIMA_BANTUAN)->delete('/delete/{id}', 'BeneficiaryController@delete');
         Route::middleware('permission:' . PermissionConstant::AKSI_TAMBAH_DOKUMEN_PENDUKUNG)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
-        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryDocumentController@delete');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryController@deleteDocument');
     });
 
     Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {

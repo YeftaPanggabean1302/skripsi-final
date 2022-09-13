@@ -160,4 +160,17 @@ class BeneficiaryController extends Controller
 
         return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
     }
+
+    /**
+     * Action delete with existing data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function deleteDocument(int $id, int $id_document): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->beneficiaryDocumentCrudApplication->delete($id_document);
+
+        return ApplicationLayer::responseSuccess("beneficiaries/{$id}" , 'Data dokumen penerima bantuan berhasil di hapus');
+    }
 }
