@@ -1,11 +1,5 @@
 export const TableColumn = [
     {
-        title: "No",
-        key: "no",
-        dataIndex: "no",
-        sorter: true,
-    },
-    {
         title: "Nama",
         key: "name",
         dataIndex: "name",
@@ -13,18 +7,20 @@ export const TableColumn = [
     },
     {
         title: "Alokasi",
-        key: "allocation",
-        dataIndex: "allocation",
+        key: "budget_amount",
+        dataIndex: "budget_amount",
         sorter: true,
     },
     {
-        title: "status",
-        key: "status",
-        dataIndex: "status",
+        title: "Tahun",
+        key: "year",
+        dataIndex: "year",
         sorter: true,
     },
     {
-        title: "Aksi",
-        key: "action",
+        title: "Status",
+        key: "is_active",
+        dataIndex: "is_active",
+        sorter: false,
     },
 ];

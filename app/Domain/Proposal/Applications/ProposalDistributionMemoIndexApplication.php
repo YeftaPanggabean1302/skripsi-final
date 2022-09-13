@@ -2,18 +2,16 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Shareds\Paginator;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 
 class ProposalDistributionMemoIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'title',
-        'type',
-        'name'
     ];
 
     public function __construct(private Proposal $proposal)
@@ -35,22 +33,35 @@ class ProposalDistributionMemoIndexApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
+            ->where([
+                ['phase', ProposalPhaseType::UPLOAD_FINAL],
+                ['is_rejected', false],
+                ['type', ProposalType::TJSL],
+                ['is_assigned_to_memo', false]
+            ])
             ->with('location')
             ->with('sector')
-            
-            /**TODO: un-comment if stakeholder functionality is done 
-            ->with('stakeholder')
-            */
+            ->with('assessment')
 
+            /**TODO: un-comment if stakeholder functionality is done
+            ->with('stakeholder')
+             */
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
                 return $query->whereRaw("{$concat} like '%{$search}%'")
-                    ->orWhereHas('location', function ($query, $search) {
+                    ->orWhereHas('location', function ($query) use ($search) {
                         return $query->where('province', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('sector', function ($query) use ($search) {
+                        return $query->where('name', 'like', "%{$search}%");
                     });
-            })
-            ->where('type', ProposalType::TJSL)->where('phase', ProposalPhaseType::UPLOAD_FINAL)->where('is_active', true)->orderBy($sort, $order);
+                    // TODO: un-comment if stakeholder functionality is done
+                    // ->orWhereHas('stakeholder', function ($query) use ($search) {
+                    //     return $query->where('proposer', 'like', "%{$search}%");
+                    // });
+                    
+            })->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

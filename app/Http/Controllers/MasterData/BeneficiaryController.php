@@ -39,13 +39,10 @@ class BeneficiaryController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        $data = $this->beneficiaryIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-            'companyName' => Beneficiary::select('company_name')->distinct()->get(),
-        ];
-
-        return Inertia::render('MasterData/Beneficiaries/Index', $props);
+        return Inertia::render('MasterData/Beneficiaries/Index', [
+            'data' => $this->beneficiaryIndexApplication->fetch($request),
+            'company_name_options' => $this->beneficiaryIndexApplication->companyNameOptions(),
+        ]);
     }
 
     /**

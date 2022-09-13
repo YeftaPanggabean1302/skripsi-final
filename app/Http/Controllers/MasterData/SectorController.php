@@ -6,10 +6,12 @@ use App\Domain\MasterData\Applications\SectorCrudApplication;
 use App\Domain\MasterData\Applications\SectorIndexApplication;
 use App\Domain\MasterData\Services\SectorService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\MasterData\SectorCreateRequest;
 use App\Http\Requests\MasterData\SectorUpdateRequest;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,17 +28,15 @@ class SectorController extends Controller
     /**
      * Show index page
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
-        $data = $this->sectorIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-        ];
-
-        return Inertia::render('MasterData/Sectors/Index', $props);
+        return Inertia::render('MasterData/Sectors/Index', [
+            'data' => $this->sectorIndexApplication->fetch($request),
+            'year_options' => $this->sectorIndexApplication->yearOptions(),
+        ]);
     }
 
     /**
@@ -57,10 +57,8 @@ class SectorController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->sectorCrudApplication->find($id);
-
         return Inertia::render('MasterData/Sectors/Edit', [
-            'data' => $data,
+            'data' => $this->sectorCrudApplication->find($id),
         ]);
     }
 
@@ -72,10 +70,8 @@ class SectorController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = $this->sectorCrudApplication->find($id);
-
         return Inertia::render('MasterData/Sectors/Show', [
-            'data' => $data,
+            'data' => $this->sectorCrudApplication->find($id),
         ]);
     }
 
@@ -83,9 +79,9 @@ class SectorController extends Controller
      * Action create new data
      *
      * @param SectorCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(SectorCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(SectorCreateRequest $request): Redirector|RedirectResponse
     {
         $this->sectorCrudApplication->create($request);
 
@@ -97,9 +93,9 @@ class SectorController extends Controller
      *
      * @param SectorUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(SectorUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(SectorUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
         $this->sectorCrudApplication->update($id, $request);
 
@@ -110,9 +106,9 @@ class SectorController extends Controller
      * Action delete with existing data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->sectorCrudApplication->delete($id);
 

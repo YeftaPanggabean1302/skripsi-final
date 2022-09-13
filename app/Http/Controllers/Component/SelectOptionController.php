@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Component;
 
+use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\MasterData\Services\LocationService;
 use App\Domain\MasterData\Services\SectorService;
 use App\Http\Controllers\Controller;
@@ -19,6 +20,7 @@ class SelectOptionController extends Controller
     public function __construct(
         private readonly SectorService $sectorService,
         private readonly LocationService $locationService,
+        private readonly BeneficiaryService $beneficiaryService,
     )
     {
     }
@@ -65,6 +67,29 @@ class SelectOptionController extends Controller
             ->get();
 
         $data = convertToSelectOptions($query, 'id', ['province', 'village', 'district', 'city', 'postal_code']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data beneficiaries by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function beneficiaries(SelectOptionRequest $request): \Illuminate\Http\JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'company_name');
+
+        $query = $this->beneficiaryService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['company_name']);
 
         return ApplicationLayer::responseJsonSuccess($data);
     }

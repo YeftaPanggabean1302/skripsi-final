@@ -2,11 +2,14 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 
 class DistributionMemoCrudApplication
 {
@@ -31,7 +34,7 @@ class DistributionMemoCrudApplication
                 'description' => $request->description,
                 'status' => $request->status
             ],
-            ['upload_file' => $request->attachment]
+            ['upload_file' => $request->upload_file]
         );
     }
 
@@ -43,7 +46,7 @@ class DistributionMemoCrudApplication
      */
     public function updateTotalAndCommitment(int $id): void
     {
-        $commitment = ProposalDistributionMemo::select('budget_realization')->where('distribution_memo_id', $id)->sum();
+        $commitment = ProposalDistributionMemo::where('distribution_memo_id', $id)->sum('budget_realization');
         $total = ProposalDistributionMemo::select('id')->where('distribution_memo_id', $id)->count();
 
         DistributionMemo::where('id', $id)->update([
@@ -81,18 +84,65 @@ class DistributionMemoCrudApplication
             'description' => $request->description,
             'status' => $request->status
         ],
-        ['upload_file' => $request->attachment]
+        ['upload_file' => $request->upload_file]
         );
     }
 
     /**
-     * Delete data by ID
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param int $proposal_id
+     * @return void
+     */
+    public function createNewApproval(int $id): void
+    {
+        $distributionMemo = $this->distributionMemoService->findById($id);
+        $distributionMemo->approvals()->create([
+            'state' => ApprovalState::PENDING,
+            'created_by' => $distributionMemo->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
      *
      * @param int $id
      * @return void
+     * @throws \Throwable
      */
-    public function delete(int $id): void
+    public function approved(int $id): void
     {
-        $this->distributionMemoService->delete($id);
+        $this->distributionMemoService->approved($id);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini perlu revisi
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(int $id, DistributionMemoApprovalRequest $request): void
+    {
+        $this->distributionMemoService->feedback($id, 
+        [
+            'notes' => $request->notes,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     *
+     * @param DistributionMemoFinalUploadRequest $request
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(DistributionMemoFinalUploadRequest $request, $id): void
+    {
+        $this->distributionMemoService->finalUpload($id, 
+        [
+            'upload_file' => $request->upload_file,
+        ]);
     }
 }

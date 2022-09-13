@@ -1,41 +1,25 @@
 import React, { useState } from "react";
-import { TableColumnsType } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     SorterResult,
+    FilterValue,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
-import ActionButton from "../../../Components/DataTable/ActionButton";
-
-import { TPropsSectors, TDataSector, TableColumn } from "../../../Modules/Sectors";
-
-const DummyYears = [
-    {
-        label: 2020,
-        value: 2020,
-    },
-    {
-        label: 2021,
-        value: 2021,
-    },
-    {
-        label: 2022,
-        value: 2022,
-    },
-]
+import { TPropsSectors, TDataSector, TableColumn } from "@/Modules/Sectors";
+import { MoneyFormatter } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
-    const {data} = props;
+    const { data, year_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        year: queryParams.get("year") || 2022,
+        year: queryParams.get("year"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
@@ -56,42 +40,60 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataSector>
+        filterTable: Record<string, FilterValue>,
+        sorter: SorterResult<TDataSector>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
         if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
+            order = filters.order === "asc" ? "desc" : "asc";
         }
-        setFilters(prev => ({
-            ...prev,
+        setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10", 
-        }));
+            per_page: pagination.pageSize?.toString() || "10",
+        });
     };
 
-    const onDelete = (data: TDataSector) => {
-        Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
-    };
+    const columns: TableColumnsType<TDataSector> = React.useMemo(
+        () =>
+            TableColumn.map((el) => {
+                if (el.key === "budget_amount") {
+                    return {
+                        ...el,
+                        render: (p, record) => {
+                            return MoneyFormatter.format(record.budget_amount);
+                        },
+                    };
+                }
 
-    const columns: TableColumnsType<TDataSector> = React.useMemo(()=> TableColumn.map((el) => el.key !== "action" ? el : {
-        ...el,
-        render: (_, record) => {
-            return (
-                <ActionButton
-                    detailLink={`${Route.Sectors}/${record.id}`}
-                    updateLink={`${Route.UpdateSector}/${record.id}`}
-                    onDelete={() => onDelete(record)}
-                />
-            );
-        },
-    } ), []);
+                if (el.key === "is_active") {
+                    return {
+                        ...el,
+                        render: (p, record) => {
+                            return (
+                                <Tag color={record.is_active ? `green` : `red`}>
+                                    {record.is_active ? "Aktif" : "Tidak Aktif"}
+                                </Tag>
+                            );
+                        },
+                    };
+                }
+
+                return el;
+            }),
+        [],
+    );
 
     const handleFilterByYear = (year: string) => {
-        return setFilters({ ...filters, page: "1", year  });
+        return setFilters({ ...filters, page: "1", year });
+    };
+
+    const handleOnSelectRow = (record: TDataSector) => {
+        Inertia.visit(`${Route.Sectors}/${record.id}`);
     };
 
     return (
@@ -107,18 +109,18 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
+                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
+                handleTableChange={handleTableChange}
                 actions={{
-                    filterText: 'Tahun',
-                    optionsFilter: DummyYears,
+                    filterText: "Tahun",
+                    optionsFilter: year_options,
                     onChangeFilter: handleFilterByYear,
                     createDataLink: Route.CreateSector,
-                    createDataText: 'Tambah Sektor',
-                    hideFilter: false
+                    createDataText: "Tambah Sektor",
                 }}
-                handleTableChange={handleTableChange}
             />
         </Main>
     );

@@ -17,6 +17,7 @@ export interface DataTableMenuProps {
     onChangeFilter?: (value: string) => void;
     optionsFilter?: DefaultOptionType[];
     createDataText?: string;
+    extra?: React.ReactNode;
 }
 
 const DataTableMenu: React.FC<DataTableMenuProps> = ({
@@ -31,6 +32,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     onChangeFilter,
     optionsFilter,
     createDataText,
+    extra,
 }) => {
     const hasSelected = totalSelectedItems > 0;
 
@@ -74,6 +76,8 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 options={optionsFilter}
                             />
                         )}
+
+                        {extra}
                     </Space>
                 </Row>
 

@@ -34,14 +34,15 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
-    budget: yup.number().required("Field anggaran wajib diisi"),
-    status: yup.boolean(),
+    budget_amount: yup.number().required("Field anggaran wajib diisi"),
+    is_active: yup.boolean(),
 });
 
 const CreatePage = ({ data }: TPropsSector) => {
 
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { id: sectorId } = data;
 
     const {
         handleSubmit,
@@ -56,15 +57,15 @@ const CreatePage = ({ data }: TPropsSector) => {
             name: data.name,
             description: data.description,
             year: data.year,
-            budget: data.budget,
-            status: data.status,
+            budget_amount: data.budget_amount,
+            is_active: data.is_active,
         }
     });
 
     const onSubmit = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
-        Inertia.post(EndpointRoute.UpdateSector, data, {
+        Inertia.put(`${EndpointRoute.UpdateSector}/${sectorId}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -77,7 +78,7 @@ const CreatePage = ({ data }: TPropsSector) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Sectors);
+        Inertia.visit(`${Route.Sectors}/${sectorId}`);
     };
 
     return (
@@ -119,7 +120,7 @@ const CreatePage = ({ data }: TPropsSector) => {
                             initialValue={data.description}
                         />
 
-                        <ControlledSelectInput 
+                        <ControlledSelectInput
                             showSearch
                             name="year"
                             label="Tahun"
@@ -133,20 +134,20 @@ const CreatePage = ({ data }: TPropsSector) => {
                         <ControlledTextInput
                             type="number"
                             control={control}
-                            name="budget"
+                            name="budget_amount"
                             label="Anggaran"
                             labelCol={{ xs: 24 }}
                             placeholder="Jumlah Anggaran"
                             disabled={isLoading}
-                            initialValue={data.budget.toString()}
+                            initialValue={data.budget_amount.toString()}
                         />
 
-                        <ControlledCheckboxInput 
+                        <ControlledCheckboxInput
                             control={control}
-                            name="status"
+                            name="is_active"
                             label="Status"
-                            defaultChecked={data.status}
-                             />
+                            defaultChecked={data.is_active}
+                        />
 
                         <Row justify="start">
                             <Space>

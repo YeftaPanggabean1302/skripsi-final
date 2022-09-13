@@ -1,5 +1,5 @@
 import { Link } from "@inertiajs/inertia-react";
-import { TTemplateFormDetail } from "../../../Modules/TemplateForms";
+import { TTemplateFormDetail } from "@/Modules/TemplateForms";
 import {
     Button,
     Row,
@@ -13,8 +13,8 @@ import React from "react";
 import Container from "../../../Components/Container/Container";
 import DetailText from "../../../Components/Detail/DetailText";
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -52,7 +52,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                 key: "upload_file",
             },
         ],
-        []
+        [],
     );
 
     const deleteHandler = () => {
@@ -87,11 +87,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                             Edit
                         </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={deleteHandler}
-                        type="primary"
-                    >
+                    <Button danger onClick={deleteHandler} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -102,14 +98,19 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                     direction="vertical"
                     style={{ width: "100%" }}
                 >
+                    <DetailText title="Nama Template" value={data.name} />
                     <DetailText
-                        title="Nama Template"
-                        value={data.name}
+                        title="Lampiran"
+                        value={data.last_revision_file}
+                        isItalic
                     />
-                    <DetailText title="Lampiran" value={data.last_revision_file} isItalic />
                     <DetailText
                         title="Status"
-                        value={<Tag color={data.is_active ? 'green' : 'red'}>{data.is_active ? 'Aktif' : 'Tidak Aktif'}</Tag>}
+                        value={
+                            <Tag color={data.is_active ? "green" : "red"}>
+                                {data.is_active ? "Aktif" : "Tidak Aktif"}
+                            </Tag>
+                        }
                     />
                 </Space>
             </Container>

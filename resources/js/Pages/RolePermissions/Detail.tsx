@@ -33,11 +33,16 @@ const DetailPage = (props: TPropsRolePermission): JSX.Element => {
                             {data.name}
                         </Descriptions.Item>
                         <Descriptions.Item label="Akses">
-                            {data.permissions.map((permission, index) => (
-                                <div key={index}>
-                                    <Badge color={'black'} text={permission} />
-                                </div>
-                            ))}
+                            <Row gutter={[16, 16]}>
+                                {data.permissions.map((permission, index) => (
+                                    <Col span={12} key={index}>
+                                        <Badge color={'black'} text={permission} />
+                                    </Col>
+                                    // <div key={index}>
+                                    //     <Badge color={'black'} text={permission} />
+                                    // </div>
+                                ))}
+                            </Row>
                         </Descriptions.Item>
                     </Descriptions>
                 </Col>

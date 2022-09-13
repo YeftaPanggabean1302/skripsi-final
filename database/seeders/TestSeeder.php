@@ -18,18 +18,17 @@ class TestSeeder extends Seeder
             PermissionSeeder::class,
             RolePermissionSeeder::class,
             UserSeeder::class,
-
-            TestUserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,
+
+            TestUserSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
             TestSupportDocumentSeeder::class,
             TestBeneficiarySeeder::class,
             TestBeneficiaryDocumentSeeder::class,
             TestProposalSeeder::class,
-            // TODO: dimatikan karna seeder ini error krn kolom value tidak sesuai tipe
-            // TestDistributionMemoSeeder::class,
+            TestDistributionMemoSeeder::class,
         ]);
     }
 }

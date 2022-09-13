@@ -1,20 +1,20 @@
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import React, { useState } from "react";
-
 import DataTable from "../../../Components/DataTable/DataTable";
-import { Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import { TDataBeneficiary, TPropsBeneficieries } from "@/Modules/Beneficiary";
-import { TDataSupportDocument } from "../../../Modules/SupportDocument/index";
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 const BeneficieriesPage = ({
     data,
-    companyName,
+    company_name_options,
 }: TPropsBeneficieries): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -41,34 +41,26 @@ const BeneficieriesPage = ({
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataSupportDocument>,
+        filterTable: Record<string, FilterValue>,
+        sorter: SorterResult<TDataBeneficiary>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
         if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
+            order = filters.order === "asc" ? "desc" : "asc";
         }
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10",
-            company_name: queryParams.get("company_name"),
         });
     };
 
-    const beneficiaryFilterOptions = React.useMemo<SelectOption[]>(() => {
-        return companyName.map((module) => {
-            return {
-                label: module.company_name,
-                value: module.company_name,
-            };
-        });
-    }, []);
-
-    const handleFilterByCompanyName = (id: string) => {
-        return setFilters({ ...filters, page: "1", company_name: id });
+    const handleFilterByCompanyName = (name: string) => {
+        return setFilters({ ...filters, page: "1", company_name: name });
     };
 
     const columns: TableColumnsType<TDataBeneficiary> = React.useMemo(
@@ -132,18 +124,18 @@ const BeneficieriesPage = ({
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
+                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
-                onSelectRow={handleOnSelectRow}
+                handleTableChange={handleTableChange}
                 actions={{
-                    filterText: "Filter By",
-                    optionsFilter: beneficiaryFilterOptions,
+                    filterText: "Filter: Nama Perusahaan",
+                    optionsFilter: company_name_options,
                     onChangeFilter: handleFilterByCompanyName,
                     createDataLink: Route.CreateBeneficiary,
                     createDataText: "Tambah Penerima Bantuan",
                 }}
-                handleTableChange={handleTableChange}
             />
         </Main>
     );

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Domain\IAM\Models\Permission;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
@@ -15,13 +15,22 @@ class PermissionSeeder extends Seeder
      */
     public function run()
     {
-        foreach (config('permission-list') as $permissions) {
-            foreach ($permissions as $permission) {
-                Permission::updateOrCreate([
-                    'name' => Str::headline($permission),
-                    'key' => $permission,
-                ]);
-            }
+        $filename = __DIR__ . '/../dummies/permissions.csv';
+        $headers = ['module', 'name'];
+        $data = csvToArray($headers, $filename, ',');
+        $collections = collect($data)->map(function ($data) {
+            return [
+                'name' => trim($data['name']),
+                'key' => Str::slug(trim($data['name'])),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        });
+
+        foreach ($collections->chunk(50) as $items) {
+            $items->each(function ($item) {
+                DB::table('permissions')->updateOrInsert($item);
+            });
         }
     }
 }

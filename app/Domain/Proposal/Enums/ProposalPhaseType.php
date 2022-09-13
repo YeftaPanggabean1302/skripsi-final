@@ -11,4 +11,5 @@ class ProposalPhaseType extends Enum
     const ASSESSMENT = 'ASSESSMENT';
     const AGREEMENT = 'AGREEMENT';
     const UPLOAD_FINAL = 'UPLOAD FINAL';
+    const DONE = 'DONE';
 }

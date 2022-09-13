@@ -29,16 +29,18 @@ class ProposalIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
+        // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->proposal
-            ->with('location')
-            ->when($request->search, function ($query, $search) {
-                $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
-
-                return $query->whereRaw("{$concat} like '%{$search}%'")
-                    ->orWhereHas('location', function ($query, $search) {
-                        return $query->where('province', 'like', "%{$search}%");
-                    });
+            ->select(['proposals.*', 'beneficiaries.company_name as beneficiary_company_name', 'locations.province as location_province'])
+            ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('locations', 'proposals.location_id', '=', 'locations.id')
+            ->when($request->search, function ($query, $search) use ($concat) {
+                return $query
+                    ->whereRaw("{$concat} like '%{$search}%'")
+                    ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
+                    ->orWhere('locations.province', 'like', "%{$search}%");
             })
             ->orderBy($sort, $order);
 

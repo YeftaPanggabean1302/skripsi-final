@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Illuminate\Support\Str;
 
 class ApplicationLayer
 {
@@ -49,11 +50,16 @@ class ApplicationLayer
      */
     public static function responseUploadSuccess(string $filename, string $path): JsonResponse
     {
+        $split = explode('/', $path);
         return response()->json([
-            'uid' => $filename,
+            'uid' => Str::random(10),
             'name' => $filename,
             'status' => 'done',
             'url' => $path,
+            'preview' => route('common.attachment.show', [
+                'module' => $split[0],
+                'filename' => $split[1],
+            ])
         ]);
     }
 

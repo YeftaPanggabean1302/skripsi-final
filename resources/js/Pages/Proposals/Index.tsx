@@ -1,16 +1,16 @@
 import React, { useState } from "react";
-import { TableColumnsType, Tag } from "antd";
+import { Input, Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import { Main } from "../../Layouts/Main";
-import { useDidUpdateEffect } from "../../Utils/hooks";
+import {FilterValue, SorterResult, TablePaginationConfig} from "antd/lib/table/interface";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "../../Components/DataTable/DataTable";
 
 import {
     TDataProposal,
     TPropsProposals,
     TableColumn,
-} from "../../Modules/Proposals/index";
+} from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
@@ -39,6 +39,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataProposal>,
     ) => {
         const sort = sorter.field?.toString();
@@ -47,6 +48,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
             order = filters.order == "asc" ? "desc" : "asc";
         }
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
@@ -66,9 +68,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                               return (
                                   <Tag
                                       color={
-                                          record.status == "Proses SURVEY"
-                                              ? `green`
-                                              : "purple"
+                                          record.is_rejected ? "red" : "blue"
                                       }
                                   >
                                       {record.status}
@@ -105,6 +105,35 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}
+                extra={
+                    <>
+                        <Input
+                            placeholder="Stakeholder"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Input
+                            placeholder="Pengusul"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Input
+                            placeholder="Wilayah"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                        />
+                        <Select
+                            placeholder="Status"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            onChange={() => null}
+                            options={[]}
+                        />
+                    </>
+                }
             />
         </Main>
     );

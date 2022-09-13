@@ -9,6 +9,7 @@ use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
+use App\Http\Requests\Proposal\FSA\FsaFinalUploadRequest;
 use App\Http\Requests\Proposal\FSA\FsaProcessRequest;
 use App\Http\Requests\Proposal\FSA\FsaUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
@@ -151,14 +152,28 @@ class FsaController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->find($id);
 
-        if ($request->input('is_approve')) {
+        if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->fsaApplication->approved($id);
         } else {
             $this->fsaApplication->rejected($id, $request->only('upload_file'));
         }
 
-        $label = $request->input('is_approve') ? 'disetujui' : 'ditolak';
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$request->input('approve')}");
+    }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$label}");
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param FsaFinalUploadRequest $request
+     * @param int $proposal_id
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(FsaFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    {
+        $this->fsaApplication->finalUpload($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload FSA berhasil");
     }
 }

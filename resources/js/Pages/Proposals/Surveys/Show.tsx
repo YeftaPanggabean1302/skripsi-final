@@ -1,0 +1,425 @@
+import { Main } from "@/Layouts/Main";
+import React from "react";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import {
+    Button,
+    Card,
+    Col,
+    DatePicker,
+    Form,
+    Row,
+    Space,
+    Tag,
+    Typography,
+} from "antd";
+import Title from "antd/lib/typography/Title";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import {
+    TDataProposalDetail,
+    TDataSurvey,
+    TApprovalSurvey,
+    TUploadFinalSurvey,
+    ESurveyStatus,
+    EFsaStatus,
+} from "@/Modules/Proposals";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import moment from "moment";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { useLoading } from "@/Modules/Common";
+import { Inertia } from "@inertiajs/inertia";
+import { setServerError, useServerError } from "@/Utils/error";
+import { TDataUser } from "@/Modules/User";
+import { DownloadOutlined } from "@ant-design/icons";
+
+const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
+    upload_file: yup.string(),
+    approve: yup.string().required("Field Keputusan wajib diisi"),
+});
+
+const schemaUploadFinal: yup.SchemaOf<TUploadFinalSurvey> = yup.object().shape({
+    upload_file: yup.string(),
+});
+
+type TPropsSurvey = {
+    download_template_fsa: string;
+    proposal: TDataProposalDetail;
+    conditions: SelectOption[];
+    survey: TDataSurvey;
+    approval_state_options: SelectOption[];
+    user: TDataUser;
+};
+
+const ApprovalSurveyDetail = (props: TPropsSurvey) => {
+    const { proposal, survey, approval_state_options } = props;
+    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
+    const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
+    const [isApprove, setIsApprove] = React.useState(true);
+
+    const {
+        handleSubmit,
+        control,
+        setError,
+        formState: { isValid },
+        setValue,
+    } = useForm<TApprovalSurvey>({
+        mode: "onChange",
+        resolver:
+            !proposal.is_rejected && survey.data.status === ESurveyStatus.Upload
+                ? yupResolver(schemaUploadFinal)
+                : yupResolver(schemaApproval),
+    });
+
+    const onSubmitApproval = handleSubmit((data) => {
+        setIsLoading(true);
+        Inertia.post(
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.ApprovalSurveyProposal}/${survey.data.id}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    });
+
+    const onSubmitFinalUpload = handleSubmit((data) => {
+        setIsLoading(true);
+        Inertia.post(
+            `${Route.Proposals}/${proposal.id}${EndpointRoute.FinalUploadSurveyProposal}/${survey.data.id}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    });
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, setError);
+    });
+
+    const handleCancel = () => {
+        Inertia.replace(`${Route.Proposals}/${proposal.id}`);
+    };
+
+    const handleOnChangeApprove = (value: string) => {
+        if (value === "Ditolak") {
+            setIsApprove(false);
+        } else {
+            setIsApprove(true);
+            setValue("upload_file", "");
+        }
+    };
+
+    return (
+        <>
+            <Main
+                title="Detail Survey"
+                breadcrumbs={[
+                    { label: "Daftar Proposal", href: Route.Proposals },
+                    {
+                        label: proposal.title,
+                        href: `${Route.Proposals}/${proposal.id}`,
+                    },
+                    { label: "Detail Survey", href: null },
+                ]}
+            >
+                <Card
+                    title="Detail Survey"
+                    style={{
+                        borderRadius: "5px",
+                        border: " 1px solid #DADADA",
+                        width: "100%",
+                        marginTop: "1.5rem",
+                    }}
+                    bodyStyle={{
+                        padding: "0",
+                        background: "#FBFBFB",
+                    }}
+                    headStyle={{
+                        borderBottom: "1.5px solid #dadada",
+                    }}
+                    actions={[
+                        !proposal.is_rejected &&
+                            survey.data.status === ESurveyStatus.Process && (
+                                <Row
+                                    justify="end"
+                                    style={{ padding: "0.5rem 1.5rem" }}
+                                >
+                                    <Space>
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleCancel}
+                                        >
+                                            Simpan
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isLoading}
+                                            onClick={onSubmitApproval}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </Space>
+                                </Row>
+                            ),
+                        !proposal.is_rejected &&
+                            survey.data.status === ESurveyStatus.Upload && (
+                                <Row
+                                    justify="end"
+                                    style={{ padding: "0.5rem 1.5rem" }}
+                                >
+                                    <Space>
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleCancel}
+                                        >
+                                            Simpan
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isLoading}
+                                            onClick={onSubmitFinalUpload}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </Space>
+                                </Row>
+                            ),
+                    ]}
+                >
+                    <Row style={{ minHeight: "38rem" }}>
+                        <Col span={16} style={{ padding: "2rem" }}>
+                            <Row>
+                                <Col span={16}>
+                                    <Title level={4}>{proposal.title}</Title>
+                                </Col>
+                                <Col span={8}>
+                                    <Typography.Text type="secondary">
+                                        Status :
+                                    </Typography.Text>
+                                    <Tag
+                                        color={`purple`}
+                                        style={{ marginLeft: "0.75rem" }}
+                                    >
+                                        {proposal.status}
+                                    </Tag>
+                                </Col>
+                            </Row>
+                            <Row style={{ marginTop: "0.875rem" }}>
+                                <Col span={3}>
+                                    <Typography.Text type="secondary">
+                                        Sektor
+                                    </Typography.Text>
+                                </Col>
+                                <Col span={21}>
+                                    <Typography.Text>
+                                        {proposal.sector_name}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
+                            <Form
+                                form={form}
+                                labelCol={{ span: 3 }}
+                                labelAlign="left"
+                                colon={false}
+                                style={{ width: "100%" }}
+                                layout="vertical"
+                            >
+                                <Row style={{ marginTop: "2rem" }}>
+                                    <Col
+                                        span={24}
+                                        style={{ marginBottom: "0.5rem" }}
+                                    >
+                                        <b>Tahapan</b>
+                                    </Col>
+                                    <Col span={24}>{survey.data.condition}</Col>
+                                </Row>
+
+                                {!proposal.is_rejected &&
+                                    survey.data.status ===
+                                        ESurveyStatus.Process && (
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#F5F6FF",
+                                                padding: "1.5rem 1.5rem 0",
+                                            }}
+                                        >
+                                            <Col
+                                                span={24}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
+                                            >
+                                                <Col
+                                                    span={12}
+                                                    style={{
+                                                        marginRight: "12px",
+                                                    }}
+                                                >
+                                                    <Typography.Text
+                                                        style={{
+                                                            marginBottom: "5px",
+                                                        }}
+                                                    >
+                                                        Kesimpulan FSA
+                                                    </Typography.Text>
+                                                    <ControlledSelectInput
+                                                        name="approve"
+                                                        label=""
+                                                        control={control}
+                                                        placeholder="Pilih Keputusan Survey"
+                                                        options={
+                                                            approval_state_options
+                                                        }
+                                                        disabled={isLoading}
+                                                        defaultActiveFirstOption={
+                                                            false
+                                                        }
+                                                        onSelect={(e) =>
+                                                            handleOnChangeApprove(
+                                                                e,
+                                                            )
+                                                        }
+                                                    />
+                                                </Col>
+
+                                                <Col span={12}>
+                                                    {!isApprove && (
+                                                        <>
+                                                            <Typography.Text
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "5px",
+                                                                }}
+                                                            >
+                                                                Tambah File
+                                                                Penolakan
+                                                            </Typography.Text>
+                                                            <ControlledFileInput
+                                                                accept=".docx,.doc"
+                                                                placeholder="Upload"
+                                                                label=""
+                                                                control={
+                                                                    control
+                                                                }
+                                                                name="upload_file"
+                                                                labelCol={{
+                                                                    xs: 24,
+                                                                }}
+                                                                module="fsas"
+                                                            />
+                                                        </>
+                                                    )}
+                                                </Col>
+                                            </Col>
+                                        </Row>
+                                    )}
+
+                                {!proposal.is_rejected &&
+                                    survey.data.status ===
+                                        EFsaStatus.Upload && (
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#E4F8DD",
+                                                padding: "1.5rem 1.5rem 0",
+                                            }}
+                                        >
+                                            <Col
+                                                span={24}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
+                                            >
+                                                <Col
+                                                    span={12}
+                                                    style={{
+                                                        marginRight: "12px",
+                                                    }}
+                                                >
+                                                    <Typography.Text
+                                                        style={{
+                                                            marginBottom: "5px",
+                                                        }}
+                                                    >
+                                                        Survey Final Upload
+                                                    </Typography.Text>
+                                                    <ControlledFileInput
+                                                        accept=".docx,.doc"
+                                                        placeholder="Upload"
+                                                        label=""
+                                                        control={control}
+                                                        name="upload_file"
+                                                        labelCol={{ xs: 24 }}
+                                                        module="fsas"
+                                                    />
+                                                </Col>
+                                            </Col>
+                                        </Row>
+                                    )}
+
+                                <Row style={{ marginTop: "3rem" }}>
+                                    <Col span={24}>
+                                        {survey.data.attachments.map(
+                                            (dt, i) => (
+                                                <Button
+                                                    type="primary"
+                                                    shape="round"
+                                                    icon={<DownloadOutlined />}
+                                                    key={i}
+                                                    target="_blank"
+                                                    href={dt.upload_file_url}
+                                                >
+                                                    Unduh File Survey
+                                                </Button>
+                                            ),
+                                        )}
+                                    </Col>
+                                </Row>
+                            </Form>
+                        </Col>
+                        <Col
+                            span={8}
+                            style={{
+                                borderLeft: "1px solid #dadada",
+                                padding: "2rem",
+                            }}
+                        >
+                            <Typography.Text
+                                type="secondary"
+                                style={{
+                                    fontSize: "12px",
+                                }}
+                            >
+                                Tanggal Pre Screening
+                            </Typography.Text>
+                            <br />
+                            <DatePicker
+                                defaultValue={moment(
+                                    "01/01/2015",
+                                    dateFormatList[0],
+                                )}
+                                format={dateFormatList}
+                                style={{ width: "100%", marginTop: "10px" }}
+                            />
+                        </Col>
+                    </Row>
+                </Card>
+            </Main>
+        </>
+    );
+};
+
+export default ApprovalSurveyDetail;

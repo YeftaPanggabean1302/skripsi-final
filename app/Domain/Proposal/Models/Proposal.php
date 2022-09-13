@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Models;
 
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\MasterData\Models\Sector;
 use App\Shareds\Traits\HasByUser;
@@ -31,7 +32,7 @@ class Proposal extends Model
         'proposal_number',
         'title',
         'type',
-        'number_of_beneficary',
+        'number_of_beneficiary',
         'proposed_budget',
         'approved_budget',
         'description',
@@ -113,5 +114,25 @@ class Proposal extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data proposal');
+    }
+
+    /**
+     * Relasi many to one ke tabel beneficiaries
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function beneficiary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Beneficiary::class);
+    }
+
+    /**
+     * Relasi one to one ke tabel assessments
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function assessment(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Assessment::class);
     }
 }

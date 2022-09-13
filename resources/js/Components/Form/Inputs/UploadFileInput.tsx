@@ -1,16 +1,28 @@
 import React, { forwardRef, LegacyRef } from "react";
 import { DownOutlined } from "@ant-design/icons";
-import { Button, ColProps, Form, Upload, UploadProps } from "antd";
-import { EndpointRoute } from "../../../Enums/Route";
+import {
+    Button,
+    ColProps,
+    Form,
+    FormItemProps,
+    message,
+    Upload,
+    UploadProps,
+} from "antd";
+import { EndpointRoute } from "@/Enums/Route";
 import Axios from "axios";
 
-type UploadFileInputProps = UploadProps & {
-    error: string;
-    label: string;
-    labelCol?: ColProps;
-    placeholder: string;
-    module: string;
-};
+type UploadFileInputProps = UploadProps &
+    FormItemProps & {
+        error: string;
+        label: string;
+        labelCol?: ColProps;
+        placeholder: string;
+        module: string;
+        prefix?: string | null;
+        fileVersion?: number | null;
+        accept?: string;
+    };
 
 const UploadFileInput = forwardRef(
     (
@@ -21,38 +33,50 @@ const UploadFileInput = forwardRef(
             placeholder,
             onChange,
             module,
-            name = "file",
+            prefix,
+            fileVersion,
+            accept,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
+        const [fileList, setFileList] = React.useState([]);
+
         const uploadProps: UploadProps = {
-            name: name,
-            action: EndpointRoute.UploadFile,
-            data: { module: module },
-            headers: {
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                "X-CSRF-TOKEN": document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute("content"),
-                // eslint-disable-next-line @typescript-eslint/naming-convention
-                "X-Requested-With": "XMLHttpRequest",
-            },
-            onChange({ file }) {
-                if (file.status !== "uploading") {
-                    onChange(file.response.url);
-                }
-            },
-            defaultFileList: [],
+            accept: accept,
             maxCount: 1,
-            onRemove: (file) => {
-                if (file.status !== "uploading") {
-                    Axios.delete(
-                        `${EndpointRoute.DeleteFile}/${module}/${file.response.name}`,
-                    ).then((res) => {
-                        onChange(res.data);
+            customRequest(options) {
+                const { file, onSuccess } = options;
+                const formData = new FormData();
+                formData.append("upload_file", file);
+                formData.append("module", module ?? "OTHER");
+                formData.append("prefix", prefix ?? "OTHER");
+                // @ts-ignore
+                formData.append("version", fileVersion ?? 0);
+                Axios.post(EndpointRoute.UploadFile, formData)
+                    .then((res) => {
+                        onChange(res.data.url);
+                        setFileList([res.data]);
+                        onSuccess(null, res.data);
+                    })
+                    .catch((error) => {
+                        if (error.response.status === 422) {
+                            message.error(
+                                error.response.data.errors.upload_file[0],
+                            );
+                        } else {
+                            message.error("Fatal error in uploaded");
+                        }
                     });
-                }
+            },
+            onPreview: (file) => window.open(file.preview, "_blank"),
+            onRemove: (file) => {
+                Axios.delete(
+                    `${EndpointRoute.DeleteFile}/${module}/${file.name}`,
+                ).then((res) => {
+                    onChange(res.data);
+                    setFileList([]);
+                });
             },
         };
 
@@ -62,8 +86,9 @@ const UploadFileInput = forwardRef(
                 validateStatus={!!error ? "error" : ""}
                 help={error && error}
                 labelCol={labelCol}
+                {...rest}
             >
-                <Upload {...uploadProps}>
+                <Upload {...uploadProps} accept={accept} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

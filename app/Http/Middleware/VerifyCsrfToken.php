@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-        //
+        // Fix: only attachment route not validate csrf-token, because if not reload the page csrf-token has expired (419)
+        '/commons/attachment/*',
     ];
 }

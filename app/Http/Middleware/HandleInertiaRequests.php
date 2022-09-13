@@ -82,7 +82,7 @@ class HandleInertiaRequests extends Middleware
                         'name' => $user->name,
                         'role' => $user->role
                     ];
-                    $userInfo['role']['permissions'] = $role->permissions->toArray();
+                    $userInfo['role']['permissions'] = $role->permissions->pluck('key');
                 }
                 return [
                     'info' => $userInfo

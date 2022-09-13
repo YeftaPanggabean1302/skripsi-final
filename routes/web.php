@@ -31,134 +31,146 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::group(['prefix' => '/users', 'namespace' => 'App\Http\Controllers\IAM'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_USER)->get('/', 'UserController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/create', 'UserController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_USER)->get('/{id}', 'UserController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->get('/update/{id}', 'UserController@edit');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/ldap-find/{search}', 'UserController@ldapFind');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->get('/ldap-get/{username}', 'UserController@ldapGet');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_USER)->get('/', 'UserController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER)->get('/create', 'UserController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_USER)->get('/{id}', 'UserController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_USER)->get('/update/{id}', 'UserController@edit');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->get('/ldap-find/{search}', 'UserController@ldapFind');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->get('/ldap-get/{username}', 'UserController@ldapGet');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_USER)->post('/create', 'UserController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_USER)->put('/update/{id}', 'UserController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_USER)->delete('/delete/{id}', 'UserController@delete');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_USER)->post('/sync-all', 'UserController@syncAll');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_USER)->post('/sync-single/{id}', 'UserController@syncSingle');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER)->post('/create', 'UserController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_USER)->put('/update/{id}', 'UserController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_USER)->delete('/delete/{id}', 'UserController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-all', 'UserController@syncAll');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_USER . '|' . PermissionConstant::EDIT_USER)->post('/sync-single/{id}', 'UserController@syncSingle');
     });
 
     Route::group(['prefix' => '/role-permissions', 'namespace' => 'App\Http\Controllers\IAM'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_ROLE_PERMISSION)->get('/', 'RolePermissionController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_ROLE_PERMISSION)->get('/create', 'RolePermissionController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_ROLE_PERMISSION)->get('/{id}', 'RolePermissionController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_ROLE_PERMISSION)->get('/update/{id}', 'RolePermissionController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_ROLE)->get('/', 'RolePermissionController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_ROLE)->get('/create', 'RolePermissionController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ROLE)->get('/{id}', 'RolePermissionController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ROLE)->get('/update/{id}', 'RolePermissionController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_ROLE_PERMISSION)->post('/create', 'RolePermissionController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_ROLE_PERMISSION)->put('/update/{id}', 'RolePermissionController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_ROLE_PERMISSION)->delete('/delete/{id}', 'RolePermissionController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_ROLE)->post('/create', 'RolePermissionController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ROLE)->put('/update/{id}', 'RolePermissionController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_ROLE)->delete('/delete/{id}', 'RolePermissionController@delete');
     });
 
     Route::group(['prefix' => '/locations', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_LOCATION)->get('/', 'LocationController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_LOCATION)->get('/create', 'LocationController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_LOCATION)->get('/{id}', 'LocationController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_LOCATION)->get('/update/{id}', 'LocationController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_WILAYAH)->get('/', 'LocationController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_WILAYAH)->get('/create', 'LocationController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_WILAYAH)->get('/{id}', 'LocationController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_WILAYAH)->get('/update/{id}', 'LocationController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_LOCATION)->post('/create', 'LocationController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_LOCATION)->put('/update/{id}', 'LocationController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_LOCATION)->delete('/delete/{id}', 'LocationController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_WILAYAH)->post('/create', 'LocationController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_WILAYAH)->put('/update/{id}', 'LocationController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_WILAYAH)->delete('/delete/{id}', 'LocationController@delete');
     });
 
     Route::group(['prefix' => '/sectors', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SECTOR)->get('/', 'SectorController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SECTOR)->get('/create', 'SectorController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SECTOR)->get('/{id}', 'SectorController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SECTOR)->get('/update/{id}', 'SectorController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_SEKTOR)->get('/', 'SectorController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SEKTOR)->get('/create', 'SectorController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SEKTOR)->get('/{id}', 'SectorController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SEKTOR)->get('/update/{id}', 'SectorController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SECTOR)->post('/create', 'SectorController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SECTOR)->put('/update/{id}', 'SectorController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SECTOR)->delete('/delete/{id}', 'SectorController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SEKTOR)->post('/create', 'SectorController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SEKTOR)->put('/update/{id}', 'SectorController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_SEKTOR)->delete('/delete/{id}', 'SectorController@delete');
     });
 
     Route::group(['prefix' => '/template-forms', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_TEMPLATE_FORM)->get('/', 'TemplateFormController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_TEMPLATE_FORM)->get('/create', 'TemplateFormController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_TEMPLATE_FORM)->get('/{id}', 'TemplateFormController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->get('/update/{id}', 'TemplateFormController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_TEMPLATE_FORM)->get('/', 'TemplateFormController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_FORM)->get('/create', 'TemplateFormController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_TEMPLATE_FORM)->get('/{id}', 'TemplateFormController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_FORM)->get('/update/{id}', 'TemplateFormController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_TEMPLATE_FORM)->post('/create', 'TemplateFormController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_TEMPLATE_FORM)->put('/update/{id}', 'TemplateFormController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_FORM)->post('/create', 'TemplateFormController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_FORM)->put('/update/{id}', 'TemplateFormController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_TEMPLATE_FORM)->delete('/delete/{id}', 'TemplateFormController@delete');
     });
 
     Route::group(['prefix' => '/support-documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_SUPPORT_DOCUMENT)->get('/', 'SupportDocumentController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->get('/create', 'SupportDocumentController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_SUPPORT_DOCUMENT)->get('/{id}', 'SupportDocumentController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->get('/update/{id}', 'SupportDocumentController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_DOKUMEN_PENDUKUNG)->get('/', 'SupportDocumentController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DOKUMEN_PENDUKUNG)->get('/create', 'SupportDocumentController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_DOKUMEN_PENDUKUNG)->get('/{id}', 'SupportDocumentController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_DOKUMEN_PENDUKUNG)->get('/update/{id}', 'SupportDocumentController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_SUPPORT_DOCUMENT)->post('/create', 'SupportDocumentController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_SUPPORT_DOCUMENT)->put('/update/{id}', 'SupportDocumentController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_SUPPORT_DOCUMENT)->delete('/delete/{id}', 'SupportDocumentController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DOKUMEN_PENDUKUNG)->post('/create', 'SupportDocumentController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_DOKUMEN_PENDUKUNG)->put('/update/{id}', 'SupportDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_DOKUMEN_PENDUKUNG)->delete('/delete/{id}', 'SupportDocumentController@delete');
     });
 
     Route::group(['prefix' => '/beneficiaries', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_BENEFICIARY)->get('/', 'BeneficiaryController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->get('/create', 'BeneficiaryController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_BENEFICIARY)->get('/{id}', 'BeneficiaryController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->get('/update/{id}', 'BeneficiaryController@edit');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->get('/{id}/add_document', 'BeneficiaryController@createDocument');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENERIMA_BANTUAN)->get('/', 'BeneficiaryController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENERIMA_BANTUAN)->get('/create', 'BeneficiaryController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENERIMA_BANTUAN)->get('/{id}', 'BeneficiaryController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->get('/update/{id}', 'BeneficiaryController@edit');
+        Route::middleware('permission:' . PermissionConstant::AKSI_TAMBAH_DOKUMEN_PENDUKUNG)->get('/{id}/add_document', 'BeneficiaryController@createDocument');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY)->post('/create', 'BeneficiaryController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY)->put('/update/{id}', 'BeneficiaryController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY)->delete('/delete/{id}', 'BeneficiaryController@delete');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_BENEFICIARY_DOCUMENT)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_BENEFICIARY_DOCUMENT)->delete('{id}/delete/{id_document}', 'BeneficiaryDocumentController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENERIMA_BANTUAN)->post('/create', 'BeneficiaryController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->put('/update/{id}', 'BeneficiaryController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PENERIMA_BANTUAN)->delete('/delete/{id}', 'BeneficiaryController@delete');
+        Route::middleware('permission:' . PermissionConstant::AKSI_TAMBAH_DOKUMEN_PENDUKUNG)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryDocumentController@delete');
     });
 
     Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_BENEFICIARY_DOCUMENT)->get('/', 'BeneficiaryDocumentController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_BENEFICIARY_DOCUMENT)->get('/{id}', 'BeneficiaryDocumentController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT)->get('/update/{id}', 'BeneficiaryDocumentController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENERIMA_BANTUAN)->get('/', 'BeneficiaryDocumentController@index');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENERIMA_BANTUAN)->get('/{id}', 'BeneficiaryDocumentController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->get('/update/{id}', 'BeneficiaryDocumentController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_BENEFICIARY_DOCUMENT)->put('/update/{id}', 'BeneficiaryDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->put('/update/{id}', 'BeneficiaryDocumentController@update');
     });
 
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_PROPOSAL)->get('/', 'ProposalController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->get('/create', 'ProposalController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL)->get('/', 'ProposalController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->get('/create', 'ProposalController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PROPOSAL)->get('/{id}', 'ProposalController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->get('/update/{id}', 'ProposalController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_PROPOSAL)->post('/create', 'ProposalController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->post('/create', 'ProposalController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
 
         // FSA
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_PROCESS)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_UPDATE)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_FSA_DETAIL)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL . '|' . PermissionConstant::BACKOFFICE_FSA_DETAIL)
-            ->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
+        Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
+        Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_FSA_FINAL)->post('/{proposal_id}/fsa-final-upload/{id}', 'FsaController@finalUpload');
+        Route::middleware('permission:' . PermissionConstant::EDIT_FSA)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_FSA)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show')->name('proposals.fsa.show');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_FSA . '|' . PermissionConstant::KEPUTUSAN_FSA)->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
         // SURVEY
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_PROCESS)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_UPDATE)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SURVEY_DETAIL)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_APPROVAL . '|' . PermissionConstant::BACKOFFICE_SURVEY_DETAIL)
-            ->post('/{proposal_id}/survey-approval/{id}', 'SurveyController@approval');
+        Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
+        Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_SURVEY_LAPANGAN_FINAL)->post('/{proposal_id}/survey-final-upload/{id}', 'SurveyController@finalUpload');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SURVEY_LAPANGAN)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show')->name('proposals.survey.show');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN . '|' . PermissionConstant::KEPUTUSAN_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-approval/{id}', 'SurveyController@approval');
+        // ASSESSMENT
+        Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->get('/{proposal_id}/assessment-process', 'AssessmentController@process')->name('proposals.assessment.process');
+        Route::middleware('permission:' . PermissionConstant::PROSES_ASSESSMENT)->post('/{proposal_id}/assessment-process', 'AssessmentController@processSubmited');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_ASSESSMENT_FINAL)->post('/{proposal_id}/assessment-final-upload/{id}', 'AssessmentController@finalUpload');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ASSESSMENT)->get('/{proposal_id}/assessment-update/{id}', 'AssessmentController@edit')->name('proposals.assessment.edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_ASSESSMENT)->put('/{proposal_id}/assessment-update/{id}', 'AssessmentController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT)->get('/{proposal_id}/assessment-detail/{id}', 'AssessmentController@show')->name('proposals.assessment.show');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::KEPUTUSAN_ASSESSMENT)->post('/{proposal_id}/assessment-approval/{id}', 'AssessmentController@approval');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::EDIT_ASSESSMENT)->get('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@feedback');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_ASSESSMENT . '|' . PermissionConstant::EDIT_ASSESSMENT)->post('/{proposal_id}/assessment-feedback/{id}', 'AssessmentController@processFeedback');
     });
 
     Route::group(['prefix' => '/distribution-memos', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_SHOW_DISTRIBUTION_MEMO)->get('/', 'DistributionMemoController@index');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->get('/create', 'DistributionMemoController@create');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DETAIL_DISTRIBUTION_MEMO)->get('/{id}', 'DistributionMemoController@show');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->get('/update/{id}', 'DistributionMemoController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_MEMO_PENYALURAN)->get('/', 'DistributionMemoController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->get('/create', 'DistributionMemoController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_MEMO_PENYALURAN)->get('/{id}', 'DistributionMemoController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->get('/update/{id}', 'DistributionMemoController@edit');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->get('/{id}/approval', 'DistributionMemoController@decision');
 
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_CREATE_DISTRIBUTION_MEMO)->post('/create', 'DistributionMemoController@store');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_UPDATE_DISTRIBUTION_MEMO)->put('/update/{id}', 'DistributionMemoController@update');
-        Route::middleware('permission:' . PermissionConstant::BACKOFFICE_DELETE_DISTRIBUTION_MEMO)->delete('/delete/{id}', 'DistributionMemoController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->post('/{id}/approval', 'DistributionMemoController@approval');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/upload-final', 'DistributionMemoController@uploadFinal');
     });
 });
 
@@ -172,5 +184,6 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/components', 'namespace' => 'App\Http\Controllers\Component'], function () {
         Route::post('/select-options/sectors', 'SelectOptionController@sectors');
         Route::post('/select-options/locations', 'SelectOptionController@locations');
+        Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
     });
 });

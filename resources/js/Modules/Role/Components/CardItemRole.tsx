@@ -30,7 +30,7 @@ const CardItemRole = ({
                     onClick: () => editHandler(data),
                 },
                 {
-                    label: "Delete",
+                    label: "Hapus",
                     key: "2",
                     onClick: () => deleteHandler(data),
                     danger: true,
@@ -47,7 +47,7 @@ const CardItemRole = ({
                 </Typography.Title>
                 <Dropdown overlay={menu} trigger={["click"]}>
                     <Button type="text">
-                        Action
+                        Aksi
                         <DownOutlined />
                     </Button>
                 </Dropdown>

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AttachmentApplication
 {
@@ -18,8 +19,8 @@ class AttachmentApplication
      */
     public function uploaded(AttachmentRequest $request): array
     {
-        $filename = $request->file('file')->hashName();
-        $path = $request->file('file')->storeAs($request->module, $filename, 'public');
+        $filename = $this->generateFilename($request->prefix ?? $request->module, $request->version) . '.' . $request->file('upload_file')->getClientOriginalExtension();
+        $path = $request->file('upload_file')->storeAs($request->module, $filename, 'public');
 
         return [
             'filename' => $filename,
@@ -63,5 +64,23 @@ class AttachmentApplication
         }
 
         File::delete($path);
+    }
+
+    /**
+     * Generate filename with params
+     *
+     * @param string|null $prefix
+     * @param int|null $version
+     * @return string
+     */
+    public function generateFilename(?string $prefix, ?int $version = 0): string
+    {
+        if (!is_null($prefix) && $prefix !== 'null') {
+            $filename = Str::of($prefix)->slug('')->studly()->limit(5, '') . '_Ref' . $version . '_' . time();
+        } else {
+            $filename = Str::random(5) . '_Ref' . $version . '_' . time();
+        }
+
+        return $filename;
     }
 }

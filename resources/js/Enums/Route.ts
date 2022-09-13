@@ -42,11 +42,21 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
+    DistributionMemo: "/distribution-memos",
+    CreateDistributionMemo: "/distribution-memos/create",
+    UpdateDistributionMemo: "/distribution-memos/update",
+    DeleteDistributionMemo: "/distribution-memos/delete",
+
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
 
-    FPKK: "/FPKK",
-    CreateFPKK: "/FPKK/create",
+    FPKK: "/fpkk",
+    CreateFPKK: "/fpkk/create",
+
+    ProcessFsaProposal: "/fsa-process",
+    ProcessSurveyProposal: "/survey-process",
+    ProcessAssessmentProposal: "/assessment-process",
+    FeedbackAssessmentProposal: "/assessment-feedback",
 };
 
 export const EndpointRoute = {
@@ -95,11 +105,34 @@ export const EndpointRoute = {
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
 
+    CreateDistributionMemo: "/distribution-memos/create",
+    UpdateDistributionMemo: "/distribution-memos/update",
+    DeleteDistributionMemo: "/distribution-memos/delete",
+
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
+    ProcessFsaProposal: "/fsa-process",
+    DetailFsaProposal: "/fsa-detail",
+    UpdateFsaProposal: "/fsa-update",
+    ApprovalFsaPropsal: "/fsa-approval",
+    FinalUploadFsaProposal: "/fsa-final-upload",
+
+    ProcessSurveyProposal: "/survey-process",
+    DetailSurveyProposal: "/survey-detail",
+    UpdateSurveyProposal: "/survey-update",
+    ApprovalSurveyProposal: "/survey-approval",
+    FinalUploadSurveyProposal: "/survey-final-upload",
+
+    ProcessAssessmentProposal: "/assessment-process",
+    DetailAssessmentProposal: "/assessment-detail",
+    UpdateAssessmentProposal: "/assessment-update",
+    ApprovalAssessmentProposal: "/assessment-approval",
+    FeedbackAssessmentProposal: "/assessment-feedback",
+    FinalUploadAssessmentProposal: "/assessment-final-upload",
 
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
+    SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
 
     CreateFPKK: "/FPKK/create",
     UpdateFPKK: "/FPKK/update",

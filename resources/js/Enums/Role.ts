@@ -1,3 +1,4 @@
 export enum Role {
-    Administrator = 'admin',
+    Administrator = "admin",
+    KepalaFungsiTJSL = "kepala fungsi TJSL",
 }

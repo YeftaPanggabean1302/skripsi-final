@@ -1,4 +1,5 @@
 import {
+    EProposalPhaseType,
     EProposalType,
     TDataProposalDetail,
 } from "@/Modules/Proposals/Entity/Proposal";
@@ -33,18 +34,6 @@ type TPropsProposalDetail = {
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
-
-    const handleButtonFSA = () => {
-        if (data.type === EProposalType.TJSL) {
-            return Inertia.replace(
-                `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`,
-            );
-        }
-
-        return Inertia.replace(
-            `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`,
-        );
-    };
 
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
@@ -82,20 +71,51 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={`blue`}
+                                        color={
+                                            data.is_rejected ? `red` : `blue`
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.status}
+                                        {data.is_rejected
+                                            ? `Ditolak`
+                                            : data.status}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button
-                                            type="primary"
-                                            onClick={handleButtonFSA}
-                                        >
-                                            {data.status}
-                                        </Button>
+                                        {!data.is_draft &&
+                                            data.phase !==
+                                                EProposalPhaseType.DONE && (
+                                                <>
+                                                    {data.type ===
+                                                        EProposalType.TJSL && (
+                                                        <Button
+                                                            type="primary"
+                                                            onClick={() =>
+                                                                Inertia.replace(
+                                                                    data.url_type_tjsl,
+                                                                )
+                                                            }
+                                                        >
+                                                            {data.phase}
+                                                        </Button>
+                                                    )}
+
+                                                    {data.type ===
+                                                        EProposalType.SMI_SHARE && (
+                                                        <Button
+                                                            type="primary"
+                                                            onClick={() =>
+                                                                Inertia.replace(
+                                                                    data.url_type_smi_share,
+                                                                )
+                                                            }
+                                                        >
+                                                            {data.phase}
+                                                        </Button>
+                                                    )}
+                                                </>
+                                            )}
                                         {data.is_draft && (
                                             <Button onClick={handleButtonEdit}>
                                                 Edit
@@ -254,7 +274,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Dummy Data
+                                                    {
+                                                        data.beneficiary_company_name
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -269,7 +291,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.number_of_beneficary}
+                                                    {data.number_of_beneficiary}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -403,25 +425,42 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     options={dummyFilter}
                                 />
 
-                                <Row>
-                                    <Col span={7}>
-                                        <Typography.Text
-                                            style={{ color: "#01048A" }}
-                                        >
-                                            Anda
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={10}>
-                                        <Typography.Text type="secondary">
-                                            Menambahkan Proposal
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={7}>
-                                        <Typography.Text type="secondary">
-                                            13 April 2022
-                                        </Typography.Text>
-                                    </Col>
-                                </Row>
+                                <Space direction="vertical" size="middle">
+                                    {[
+                                        {
+                                            id: 1,
+                                            actor: "Anda",
+                                            action: "Menambahkan Proposal",
+                                            date: "13 April 2022",
+                                        },
+                                        {
+                                            id: 2,
+                                            actor: "Anda",
+                                            action: "Mengupdate Proposal",
+                                            date: "14 April 2022",
+                                        },
+                                    ].map((log) => (
+                                        <Row key={log.id}>
+                                            <Col span={7}>
+                                                <Typography.Text
+                                                    style={{ color: "#01048A" }}
+                                                >
+                                                    {log.actor}
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={10}>
+                                                <Typography.Text type="secondary">
+                                                    {log.action}
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    {log.date}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                    ))}
+                                </Space>
                             </Card>
                         </Col>
                     </Row>

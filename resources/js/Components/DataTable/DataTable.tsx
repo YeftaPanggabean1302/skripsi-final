@@ -1,11 +1,11 @@
 import { Table } from "antd";
-import { ColumnsType, TablePaginationConfig } from "antd/lib/table";
+import { ColumnsType, TablePaginationConfig, TableProps } from "antd/lib/table";
 import { FilterValue, SorterResult } from "antd/lib/table/interface";
 import React from "react";
 import { IPaginateResponse } from "resources/js/Modules/Common";
 import DataTableMenu, { DataTableMenuProps } from "./DataTableMenu";
 
-interface IDataTableProps<T> {
+interface IDataTableProps<T> extends TableProps<T> {
     loading?: boolean;
     columns: ColumnsType<T>;
     data: IPaginateResponse<T>;
@@ -20,6 +20,7 @@ interface IDataTableProps<T> {
     selectedRowKeys?: Array<React.Key>;
     onSelectRow?: (record: T) => void;
     onSelectedRowKeysChange?: React.Dispatch<React.SetStateAction<React.Key[]>>;
+    extra?: React.ReactNode;
 }
 
 const DataTable = <T extends { id: number }>({
@@ -33,6 +34,7 @@ const DataTable = <T extends { id: number }>({
     onSelectedRowKeysChange,
     enableRowSelection = true,
     onSelectRow,
+    extra,
 }: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
@@ -51,6 +53,7 @@ const DataTable = <T extends { id: number }>({
                           totalSelectedItems: selectedRowKeys.length,
                       }
                     : {})}
+                extra={extra}
             />
             <Table
                 loading={loading}
@@ -66,7 +69,7 @@ const DataTable = <T extends { id: number }>({
                 columns={columns}
                 onRow={(record) => {
                     return {
-                        onClick: () => onSelectRow(record), // click row
+                        onClick: () => onSelectRow && onSelectRow(record), // click row
                     };
                 }}
                 rowKey={(record) => record.id.toString()}

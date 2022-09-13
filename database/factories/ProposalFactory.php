@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -32,7 +33,7 @@ class ProposalFactory extends Factory
             'type' => $type,
             'sector_id' => Sector::inRandomOrder()->first()->id,
             'location_id' => Location::inRandomOrder()->first()->id,
-            'number_of_beneficary' => rand(20, 90),
+            'number_of_beneficiary' => rand(20, 90),
             'proposed_budget' => (float) $this->faker->randomNumber(8, true),
             'approved_budget' => (float) $this->faker->randomNumber(8, true),
             'description' => $this->faker->sentence(rand(10, 20)),
@@ -43,9 +44,9 @@ class ProposalFactory extends Factory
             'created_by' => 1,
             'updated_at' => now(),
             'updated_by' => 1,
+            'beneficiary_id' => Beneficiary::inRandomOrder()->first()->id,
             // TODO: masukkan random id jika tabel sudah tersedia
             'stakeholder_id' => null,
-            'beneficiary_id' => null,
         ];
     }
 }

@@ -2,23 +2,20 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
 
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import {
-    TDataTemplateForm,
-    TFormTemplateForm,
-} from "../../../Modules/TemplateForms";
+import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import * as yup from "yup";
 import Container from "../../../Components/Container/Container";
 import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
-import { SelectOption } from "../../../Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "../../../Enums/Route";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "../../../Modules/Common";
-import { setServerError, useServerError } from "../../../Utils/error";
+import { setServerError, useServerError } from "@/Utils/error";
 import ControlledFileInput from "../../../Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
@@ -31,11 +28,17 @@ const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
 type TPropsTemplateForm = {
     data: TDataTemplateForm;
     isUpdate: boolean;
-    templateFormNames: [];
+    template_form_options: SelectOption[];
+    file_version: number;
 };
 
-const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
-    const { data, isUpdate = false, templateFormNames } = props;
+const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
+    const {
+        data,
+        isUpdate = false,
+        template_form_options,
+        file_version,
+    } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -45,6 +48,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
         formState: { isValid },
         setError,
         setValue,
+        watch,
     } = useForm<TFormTemplateForm>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -85,17 +89,6 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     const cancelHandler = () => {
         Inertia.get(Route.TemplateForm);
     };
-
-    const templateFormNameOptions = React.useMemo<SelectOption[]>(() => {
-        return !isUpdate
-            ? templateFormNames.map((value) => {
-                  return {
-                      value: value,
-                      label: value,
-                  };
-              })
-            : [];
-    }, []);
 
     const isActiveOnChange = (checked: boolean) => {
         setValue("isActive", checked);
@@ -139,7 +132,7 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                     label="Nama Template"
                                     placeholder="Pilih Template Form"
                                     control={control}
-                                    options={templateFormNameOptions}
+                                    options={template_form_options}
                                     labelCol={{ xs: 6 }}
                                     disabled={isLoading}
                                 />
@@ -168,6 +161,8 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
                                 module="template-forms"
                                 maxCount={1}
                                 disabled={isLoading}
+                                prefix={watch("name")}
+                                fileVersion={file_version}
                             />
                         </Col>
                     </Row>
@@ -209,4 +204,4 @@ const FormSupportDocument = (props: TPropsTemplateForm): JSX.Element => {
     );
 };
 
-export default FormSupportDocument;
+export default FormTemplateForm;
