@@ -13,6 +13,8 @@ use App\Http\Resources\Proposal\DetailResource;
 use App\Http\Resources\Proposal\EditResource;
 use App\Http\Resources\Proposal\IndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -60,10 +62,10 @@ class ProposalController extends Controller
      */
     public function show(int $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($id);
-
         return Inertia::render('Proposals/Detail', [
-            'data' => new DetailResource($proposal),
+            'data' => new DetailResource(
+                $this->proposalCrudApplication->find($id)
+            ),
         ]);
     }
 
@@ -90,9 +92,9 @@ class ProposalController extends Controller
      * Action create new data
      *
      * @param ProposalCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(ProposalCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->create($request->validated());
 
@@ -104,9 +106,9 @@ class ProposalController extends Controller
      *
      * @param ProposalUpdateRequest $request
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(ProposalUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(ProposalUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->update($id, $request->validated());
 
@@ -117,9 +119,9 @@ class ProposalController extends Controller
      * Action delete exists data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->delete($id);
 

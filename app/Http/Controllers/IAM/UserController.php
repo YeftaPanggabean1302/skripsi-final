@@ -6,10 +6,13 @@ use App\Domain\IAM\Applications\UserCrudApplication;
 use App\Domain\IAM\Applications\UserIndexApplication;
 use App\Domain\IAM\Applications\UserLdapApplication;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\IAM\User\UserCreateRequest;
 use App\Http\Requests\IAM\User\UserUpdateRequest;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Services\RoleService;
@@ -17,10 +20,10 @@ use App\Domain\IAM\Services\RoleService;
 class UserController extends Controller
 {
     public function __construct(
-        private UserCrudApplication $userCrudApplication,
-        private UserIndexApplication $userIndexApplication,
-        private UserLdapApplication $userLdapApplication,
-        private RoleService $roleService,
+        private readonly UserCrudApplication  $userCrudApplication,
+        private readonly UserIndexApplication $userIndexApplication,
+        private readonly UserLdapApplication  $userLdapApplication,
+        private readonly RoleService          $roleService,
     )
     {
     }
@@ -28,19 +31,16 @@ class UserController extends Controller
     /**
      * Menampilkan halaman semua data
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
-        $users = $this->userIndexApplication->fetch($request);
-        $props =  [
-            'data' => $users,
+        return Inertia::render('Users', [
+            'data' => $this->userIndexApplication->fetch($request),
             'roles' => $this->roleService->findAll(),
             'role_options' => $this->roleService->toSelectOptions()
-        ];
-
-        return Inertia::render('Users', $props);
+        ]);
     }
 
     /**
@@ -63,10 +63,8 @@ class UserController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = $this->userCrudApplication->find($id);
-
         return Inertia::render('Users/Detail', [
-            'data' => $data
+            'data' => $this->userCrudApplication->find($id)
         ]);
     }
 
@@ -78,13 +76,11 @@ class UserController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->userCrudApplication->find($id);
-
         return Inertia::render('Users/FormUser', [
             'isUpdate' => true,
             'id' => $id,
             'roles' => $this->roleService->findAll(),
-            'data' => $data->toArray()
+            'data' => $this->userCrudApplication->find($id)
         ]);
     }
 
@@ -92,9 +88,9 @@ class UserController extends Controller
      * Aksi simpan data baru
      *
      * @param UserCreateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function store(UserCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function store(UserCreateRequest $request): Redirector|RedirectResponse
     {
         $this->userCrudApplication->create($request);
 
@@ -110,9 +106,9 @@ class UserController extends Controller
      *
      * @param int $id
      * @param UserUpdateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function update(int $id, UserUpdateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(int $id, UserUpdateRequest $request): Redirector|RedirectResponse
     {
         $this->userCrudApplication->update($id, $request);
 
@@ -123,9 +119,9 @@ class UserController extends Controller
      * Aksi menghapus data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): Redirector|RedirectResponse
     {
         $this->userCrudApplication->delete($id);
 
@@ -135,9 +131,9 @@ class UserController extends Controller
     /**
      * Aksi menyinkron data dari LDAP
      *
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function syncAll(): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function syncAll(): Redirector|RedirectResponse
     {
         $this->userLdapApplication->ldapSync();
 
@@ -148,9 +144,9 @@ class UserController extends Controller
      * Aksi menyinkron data berdasarkan ID dari LDAP
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function syncSingle(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function syncSingle(int $id): Redirector|RedirectResponse
     {
         $this->userLdapApplication->ldapSync($id);
 
@@ -161,9 +157,9 @@ class UserController extends Controller
      * Menampatkan respon data LDAP dengan mencari berdasarkan username
      *
      * @param string $search
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function ldapFind(string $search): \Illuminate\Http\JsonResponse
+    public function ldapFind(string $search): JsonResponse
     {
         $users = $this->userLdapApplication->searchLdapUsers($search);
 
@@ -174,9 +170,9 @@ class UserController extends Controller
      * Mendapatkan respon detail keseluruhan pengguna dari LDAP berdasarkan username
      *
      * @param string $username
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function ldapGet(string $username): \Illuminate\Http\JsonResponse
+    public function ldapGet(string $username): JsonResponse
     {
         $user = $this->userLdapApplication->getLdapByUsername($username);
 

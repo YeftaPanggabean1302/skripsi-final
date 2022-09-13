@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Http\Requests\DataTableRequest;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\Request;
 use App\Shareds\ApplicationLayer;
 use App\Http\Controllers\Controller;
 use App\Domain\MasterData\Enums\SupportDocumentModuleEnum;
@@ -27,10 +27,10 @@ class SupportDocumentController extends Controller
     /**
      * Show index page
      *
-     * @param Request $request
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function index(Request $request): Response
+    public function index(DataTableRequest $request): Response
     {
         $data = $this->supportDocumentIndexApplication->fetch($request);
         $props = [

@@ -1,20 +1,18 @@
+import React, { useState } from "react";
+import { TableColumnsType, Typography, Space } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { Link } from "@inertiajs/inertia-react";
-import { Menu, Space, TableColumnsType, Typography } from "antd";
+import { Main } from "@/Layouts/Main";
+import { TDataUser } from "@/Modules/User";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 import {
     FilterValue,
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-import React, { useState } from "react";
-import ActionButton from "@/Components/DataTable/ActionButton";
-import BulkAction from "@/Components/DataTable/BulkAction";
-import DataTable from "@/Components/DataTable/DataTable";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Main } from "@/Layouts/Main";
-import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
-import { TDataUser } from "@/Modules/User";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { Link } from "@inertiajs/inertia-react";
+import DataTable from "../../Components/DataTable/DataTable";
 
 type TDataUserTable = TDataUser & {
     role_id: number;
@@ -30,8 +28,6 @@ type TPropsUser = {
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     const { data, role_options } = propsUser;
-
-    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
     const [loading, setLoading] = useState(false);
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -69,30 +65,14 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             order = filters.order == "asc" ? "desc" : "asc";
         }
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
-            role_id: queryParams.get("role_id"),
-            sort,
+            sort: sort || null,
             order,
             page: pagination.current.toString() || "1",
             per_page: pagination.pageSize.toString() || "10",
         });
     };
-
-    const handleBulkDelete = () => {
-        // TODO handle bulk Delete
-        // ID of selected row can be obtained from selectedRowKeys
-    };
-
-    const bulkActionMenu = (
-        <Menu
-            items={[
-                {
-                    label: <span onClick={handleBulkDelete}>Delete</span>,
-                    key: "0",
-                },
-            ]}
-        />
-    );
 
     const handleFilterByRole = (id: string) => {
         return setFilters({ ...filters, page: "1", role_id: id });
@@ -114,7 +94,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         () => [
             {
                 title: "Nama",
-                dataIndex: "name",
                 key: "name",
                 sorter: true,
                 render: (_, record) => (
@@ -168,27 +147,13 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     </Typography.Text>
                 ),
             },
-            {
-                title: "Aksi",
-                key: "action",
-                render: (_, record) => {
-                    const onDelete = () => {
-                        Inertia.delete(
-                            `${EndpointRoute.DeleteUser}/${record.id}`,
-                        );
-                    };
-                    return (
-                        <ActionButton
-                            detailLink={`${Route.User}/${record.id}`}
-                            updateLink={`${Route.UpdateUser}/${record.id}`}
-                            onDelete={onDelete}
-                        />
-                    );
-                },
-            },
         ],
         [],
     );
+
+    const handleOnSelectRow = (record: TDataUser) => {
+        Inertia.visit(`${Route.User}/${record.id}`);
+    };
 
     return (
         <Main
@@ -202,15 +167,13 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 loading={loading}
                 columns={columns}
                 data={data}
-                selectedRowKeys={selectedRowKeys}
-                onSelectedRowKeysChange={setSelectedRowKeys}
+                enableRowSelection={false}
+                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
+                handleTableChange={handleTableChange}
                 actions={{
-                    bulkComponent: (
-                        <BulkAction bulkActionMenu={bulkActionMenu} />
-                    ),
                     filterText: "Peran",
                     optionsFilter: role_options,
                     createDataLink: Route.CreateUser,
@@ -219,7 +182,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                     syncHandler: syncDataHandler,
                     createDataText: "Tambah Pengguna",
                 }}
-                handleTableChange={handleTableChange}
             />
         </Main>
     );

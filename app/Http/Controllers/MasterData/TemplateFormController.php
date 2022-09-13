@@ -63,11 +63,9 @@ class TemplateFormController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = new DetailResource($this->templateFormCrudApplication->find($id));
-
         return Inertia::render('MasterData/TemplateForms/Detail', [
             'id' => $id,
-            'data' => $data,
+            'data' => new DetailResource($this->templateFormCrudApplication->find($id)),
         ]);
     }
 
