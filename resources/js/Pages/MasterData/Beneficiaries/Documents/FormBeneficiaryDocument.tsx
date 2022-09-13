@@ -55,7 +55,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
         return Inertia.post(
-            `/beneficiaries/${beneficiary_id}/add_document`,
+            `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiary_id}/add_document`,
             beneficieryDocument,
         );
     });
