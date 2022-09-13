@@ -94,8 +94,7 @@ export const EndpointRoute = {
     UpdateBeneficiary: "/beneficiaries/update",
     DeleteBeneficiary: "/beneficiaries/delete",
 
-    CreateBeneficiaryDocument: "/beneficiary_documents/create",
-    UpdateBeneficiaryDocument: "/beneficiary_documents/update",
+    UpdateBeneficiaryDocument: "/beneficiaries/update",
 
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
