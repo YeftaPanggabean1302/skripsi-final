@@ -50,9 +50,23 @@ const CreatePage = () => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const onFormSubmit = (data) => {
+    const onFormSubmit = ({ phone, fax, email, ...rest }) => {
+        const payload = {
+            ...rest,
+            phone1: phone[0],
+            phone2: phone[1],
+            phone3: phone[2],
+            phone4: phone[3],
+            fax1: fax[0],
+            fax2: fax[1],
+            email1: email[0],
+            email2: email[1],
+            email3: email[2],
+            email4: email[3],
+        };
+
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.CreateStakeholder}`, data, {
+        Inertia.post(`${EndpointRoute.CreateStakeholder}`, payload, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -60,8 +74,22 @@ const CreatePage = () => {
     };
 
     const onFormSubmitMore = async () => {
-        const data = form.getFieldsValue();
         await form.validateFields();
+
+        const { phone, fax, email, ...rest } = form.getFieldsValue();
+        const payload = {
+            ...rest,
+            phone1: phone[0],
+            phone2: phone[1],
+            phone3: phone[2],
+            phone4: phone[3],
+            fax1: fax[0],
+            fax2: fax[1],
+            email1: email[0],
+            email2: email[1],
+            email3: email[2],
+            email4: email[3],
+        };
         setIsLoading(true);
         const createMore = true;
         Inertia.post(
@@ -69,7 +97,7 @@ const CreatePage = () => {
                 EndpointRoute.CreateStakeholder +
                 (createMore ? "?createmore=" + createMore : "")
             }`,
-            data,
+            payload,
             {
                 onFinish: () => {
                     setIsLoading(false);

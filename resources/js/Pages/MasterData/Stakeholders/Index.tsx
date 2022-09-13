@@ -63,6 +63,10 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
         [],
     );
 
+    const handleOnSelectRow = (record: TDataStakeholder) => {
+        Inertia.visit(`${Route.Stakeholders}/${record.id}`);
+    };
+
     return (
         <Main
             title="Stakeholder"
@@ -76,6 +80,7 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
+                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
