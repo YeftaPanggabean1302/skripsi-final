@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
-import { Main } from "../../Layouts/Main";
-import { TDataRole } from "../../Modules/Role";
-import { useDidUpdateEffect } from "../../Utils/hooks";
-import { IPaginateResponse } from "../../Modules/Common";
-import { EndpointRoute, Route } from "../../Enums/Route";
-import DataGrid from "../../Components/DataGrid/DataGrid";
-import CardItemRole from "../../Modules/Role/Components/CardItemRole";
+import { Main } from "@/Layouts/Main";
+import { TDataRole } from "@/Modules/Role";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { IPaginateResponse } from "@/Modules/Common";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import DataGrid from "@/Components/DataGrid/DataGrid";
+import CardItemRole from "@/Modules/Role/Components/CardItemRole";
+import { Modal } from "antd";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 type TPropsRole = {
     data: IPaginateResponse<TDataRole>;
@@ -41,15 +43,27 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
 
     const detailHandler = (data: TDataRole) => {
         Inertia.get(`${Route.RolePermission}/${data.id}`);
-    }
+    };
 
     const deleteRoleHandler = (data: TDataRole) => {
-        Inertia.delete(`${EndpointRoute.DeleteRolePermission}/${data.id}`);
-    }
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `${EndpointRoute.DeleteRolePermission}/${data.id}`,
+                );
+            },
+        });
+    };
 
     const editRoleHandler = (data: TDataRole) => {
         Inertia.get(`${Route.UpdateRolePermission}/${data.id}`);
-    }
+    };
 
     return (
         <Main
@@ -67,7 +81,7 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                 actions={{
                     hideFilter: true,
                     createDataLink: Route.CreateRolePermission,
-                    createDataText: 'Tambah Peran & Akses',
+                    createDataText: "Tambah Peran & Akses",
                 }}
                 renderItem={(item: TDataRole) => (
                     <CardItemRole
@@ -75,7 +89,8 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                         deleteHandler={deleteRoleHandler}
                         editHandler={editRoleHandler}
                         key={item.id}
-                        data={item} />
+                        data={item}
+                    />
                 )}
             />
         </Main>

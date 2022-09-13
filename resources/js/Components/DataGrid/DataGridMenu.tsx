@@ -56,8 +56,8 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                         {!hasSelected && (
                             <Input.Search
                                 onChange={(e) => handleSearch(e.target.value)}
-                                placeholder="Input Search Text"
-                                style={{width: '15rem'}}
+                                placeholder="Pencarian Data"
+                                style={{ width: "15rem" }}
                             />
                         )}
 
@@ -65,9 +65,10 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             <Select
                                 placeholder={filterText}
                                 onChange={onChangeFilter}
-                                style={{minWidth: '10rem'}}
+                                style={{ minWidth: "10rem" }}
                                 allowClear={true}
-                                options={optionsFilter} />
+                                options={optionsFilter}
+                            />
                         )}
                     </Space>
                 </Row>
@@ -77,7 +78,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                         <Button type="primary">
                             <Link href={createDataLink}>
                                 <PlusOutlined className="data-table-menu__add-button__icon" />
-                                {createDataText || 'Add New'}
+                                {createDataText || "Add New"}
                             </Link>
                         </Button>
                     )}
