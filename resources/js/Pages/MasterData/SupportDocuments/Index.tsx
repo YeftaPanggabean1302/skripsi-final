@@ -93,15 +93,19 @@ const SupportDocumentsPage = ({
                 dataIndex: "document_types",
                 key: "document_types",
                 sorter: true,
+                render: (_, record) => (
+                    <Tag color={record.is_active ? "green" : "red"}>
+                        {record.is_active ? "Active" : "Not Active"}
+                    </Tag>
+                ),
             },
             {
                 title: "Status",
                 dataIndex: "status",
                 key: "is_active",
                 render: (_, record) => (
-                    <Tag color={record.is_active ? "green" : "red"}>
-                        {record.is_active ? "Active" : "Not Active"}
-                    </Tag>
+                    <Typography.Text>{record.document_types.split(',').join(', ')}</Typography.Text>
+
                 ),
             },
         ],
@@ -129,7 +133,7 @@ const SupportDocumentsPage = ({
         <Main
             title="Daftar Dokumen Pendukung"
             breadcrumbs={[
-                { label: "Home", href: null },
+                { label: "Master Data", href: null },
                 {
                     label: "Daftar Dokumen Pendukung",
                     href: Route.SupportDocument,
