@@ -6,9 +6,14 @@ use App\Domain\MasterData\Applications\StakeholderCrudApplication;
 use App\Domain\MasterData\Applications\StakeholderIndexApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\MasterData\StakeholderCreateRequest;
+use App\Http\Requests\MasterData\StakeholderUpdateRequest;
 use App\Http\Resources\MasterData\Stakeholder\DetailResource;
 use App\Http\Resources\MasterData\Stakeholder\EditResource;
 use App\Http\Resources\MasterData\Stakeholder\IndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,9 +51,20 @@ class StakeholderController extends Controller
         return Inertia::render('MasterData/Stakeholders/Create');
     }
 
-    public function store(\Illuminate\Http\Request $request)
+    /**
+     * Fungsi ini untuk menjalankan aksi simpan data baru
+     *
+     * @param StakeholderCreateRequest $request
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function store(StakeholderCreateRequest $request): RedirectResponse|Redirector
     {
-        dd($request->all());
+        $this->stakeholderCrudApplication->create($request->validated());
+
+        $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : '/stakeholders';
+
+        return ApplicationLayer::responseSuccess($path, 'Data stakeholder berhasil disimpan.');
     }
 
     /**
@@ -81,13 +97,45 @@ class StakeholderController extends Controller
         ]);
     }
 
-    public function update(\Illuminate\Http\Request $request, int $id)
+    /**
+     * Fungsi ini untuk menjalankan aksi update data berdasarkan ID
+     *
+     * @param StakeholderUpdateRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function update(StakeholderUpdateRequest $request, int $id)
     {
-        dd($request->all());
+        $this->stakeholderCrudApplication->update($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/stakeholders/{$id}", 'Data stakeholder berhasil diperbaharui.');
     }
 
+    /**
+     * Fungsi ini untuk menjalankan aksi hapus data berdasarkan ID
+     *
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
     public function delete(int $id)
     {
-        dd($id);
+        $this->stakeholderCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil dihapus.');
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan aksi sync ke db sherma
+     *
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function syncToSherma(): RedirectResponse|Redirector
+    {
+        $this->stakeholderCrudApplication->syncToSherma();
+
+        return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil sync ke sherma.');
     }
 }

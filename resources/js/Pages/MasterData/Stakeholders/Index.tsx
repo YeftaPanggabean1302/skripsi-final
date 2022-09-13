@@ -6,7 +6,7 @@ import {
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-import { Route } from "@/Enums/Route";
+import {EndpointRoute, Route} from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
@@ -67,6 +67,10 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
         Inertia.visit(`${Route.Stakeholders}/${record.id}`);
     };
 
+    const handleSyncToSherma = async () => {
+        Inertia.post(`${EndpointRoute.SyncStakeholder}`);
+    };
+
     return (
         <Main
             title="Stakeholder"
@@ -89,7 +93,8 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
                     createDataText: "Tambah Stakeholder",
                     hideFilter: true,
                     sync: true,
-                    syncText: "Update to Sherma",
+                    syncText: "Sync ke Sherma",
+                    syncHandler: handleSyncToSherma,
                 }}
                 handleTableChange={handleTableChange}
             />

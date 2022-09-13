@@ -75,6 +75,7 @@ export const EndpointRoute = {
     CreateStakeholder: "/stakeholders/create",
     UpdateStakeholder: "/stakeholders/update",
     DeleteStakeholder: "/stakeholders/delete",
+    SyncStakeholder: "/stakeholders/sync",
 
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",

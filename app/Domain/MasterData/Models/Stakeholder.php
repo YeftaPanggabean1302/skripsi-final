@@ -5,6 +5,7 @@ namespace App\Domain\MasterData\Models;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Stakeholder extends Model
@@ -19,6 +20,7 @@ class Stakeholder extends Model
      * @var string[]
      */
     protected $fillable = [
+        'sherma_stakeholder_id',
         'proposer',
         'department',
         'scr',
@@ -41,6 +43,8 @@ class Stakeholder extends Model
         'fax1',
         'fax2',
         'is_active',
+        'created_by',
+        'updated_by',
     ];
 
     /**
@@ -51,4 +55,14 @@ class Stakeholder extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Method ini untuk deklasi relasi ke tabel db sherma stakeholders
+     *
+     * @return BelongsTo
+     */
+    public function shermaStackholder(): BelongsTo
+    {
+        return $this->belongsTo(ShermaStakeholder::class, 'sherma_stakeholder_id');
+    }
 }

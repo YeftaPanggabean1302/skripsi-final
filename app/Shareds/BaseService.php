@@ -37,7 +37,7 @@ class BaseService
      */
     public function findAll(): Collection
     {
-        return $this->model->all();
+        return $this->model->with($this->with)->get();
     }
 
     /**
@@ -45,6 +45,7 @@ class BaseService
      *
      * @param Model $model
      * @return void
+     * @throws \Throwable
      */
     public function create(Model $model): void
     {
@@ -56,6 +57,7 @@ class BaseService
      *
      * @param Model $model
      * @return void
+     * @throws \Throwable
      */
     public function update(Model $model): void
     {
@@ -67,6 +69,7 @@ class BaseService
      *
      * @param int $id
      * @return void
+     * @throws \Throwable
      */
     public function delete(int $id): void
     {

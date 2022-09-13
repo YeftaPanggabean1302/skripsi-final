@@ -182,6 +182,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER)->post('/create', 'StakeholderController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_STAKEHOLDER)->put('/update/{id}', 'StakeholderController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_STAKEHOLDER)->delete('/delete/{id}', 'StakeholderController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
     });
 });
 

@@ -11,9 +11,9 @@ class StakeholderCreateRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,10 +21,62 @@ class StakeholderCreateRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
-            //
+            'title' => ['required'],
+            'name' => ['required'],
+            'department' => ['required'],
+            'scr' => ['required'],
+            'institution' => ['nullable'],
+            'directorate' => ['nullable'],
+            'address' => ['required'],
+            'scr_division' => ['required'],
+            'stakeholder_group' => ['required'],
+            'proposer' => ['required'],
+            'phone1' => ['required'],
+            'phone2' => ['nullable'],
+            'phone3' => ['nullable'],
+            'phone4' => ['nullable'],
+            'fax1' => ['nullable'],
+            'fax2' => ['nullable'],
+            'mobile' => ['required'],
+            'email1' => ['required'],
+            'email2' => ['nullable'],
+            'email3' => ['nullable'],
+            'email4' => ['nullable'],
+        ];
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'title' => 'Gelar',
+            'name' => 'Nama',
+            'department' => 'Jabatan',
+            'scr' => 'SCR',
+            'institution' => 'Institusi',
+            'directorate' => 'Direktorat',
+            'address' => 'Alamat',
+            'scr_division' => 'SCR Divisi',
+            'stakeholder_group' => 'Grup Stakeholder',
+            'proposer' => 'CP Stakeholder',
+            'phone1' => 'Nomor Telepon',
+            'phone2' => 'Nomor Telepon',
+            'phone3' => 'Nomor Telepon',
+            'phone4' => 'Nomor Telepon',
+            'fax1' => 'Fax',
+            'fax2' => 'Fax',
+            'mobile' => 'Nomor HP',
+            'email1' => 'Email',
+            'email2' => 'Email',
+            'email3' => 'Email',
+            'email4' => 'Email',
         ];
     }
 }
