@@ -114,14 +114,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryController@deleteDocument');
     });
 
-    Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENERIMA_BANTUAN)->get('/', 'BeneficiaryDocumentController@index');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_PENERIMA_BANTUAN)->get('/{id}', 'BeneficiaryDocumentController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->get('/update/{id}', 'BeneficiaryDocumentController@edit');
-
-        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->put('/update/{id}', 'BeneficiaryDocumentController@update');
-    });
-
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL)->get('/', 'ProposalController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->get('/create', 'ProposalController@create');
