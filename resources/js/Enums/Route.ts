@@ -42,6 +42,9 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
+    LegalReview: "/legal-review",
+    LegalReviewDecision: "/decision",
+
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
     UpdateDistributionMemo: "/distribution-memos/update",
