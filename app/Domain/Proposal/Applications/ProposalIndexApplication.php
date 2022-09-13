@@ -30,6 +30,10 @@ class ProposalIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
+        if(isset($request->status)) {
+            $phase = strtolower($request['phase']);
+            $status = $request['status'];
+        };
 
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->proposal
@@ -42,8 +46,13 @@ class ProposalIndexApplication
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
-            ->when($request->status, function ($query, $request) {
-                return $query->where('status', 'like', "%{$request['status']}%");
+            ->when($request->phase, function ($query, $phase) {
+                return $query->where('phase', 'like', $phase);
+            })
+            ->when($request->phase && $request->status, function ($query) use ($phase, $status) {
+                return $query->whereHas($phase, function ($query) use ($status) {
+                    return $query->where('status', $status);
+                });
             })
             ->orderBy($sort, $order);
 
