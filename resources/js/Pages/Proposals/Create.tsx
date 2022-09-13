@@ -52,6 +52,7 @@ const Create = (props: TPropsCreatePage) => {
         handleSubmit,
         control,
         setError,
+        watch,
         formState: { isValid },
     } = useForm<TDataFormProposal>({
         mode: "onChange",
@@ -62,7 +63,10 @@ const Create = (props: TPropsCreatePage) => {
         setIsLoading(true);
         Inertia.post(
             `${EndpointRoute.CreateProposal}?is_draft=${isDraft}`,
-            data,
+            {
+                ...data,
+                need_a_survey: data.type === "TJSL" ? data.type : false,
+            },
             {
                 onFinish: () => {
                     setIsLoading(false);
@@ -269,11 +273,13 @@ const Create = (props: TPropsCreatePage) => {
                             type="number"
                         />
 
-                        <ControlledCheckboxInput
-                            label="Memerlukan survey"
-                            control={control}
-                            name="need_a_survey"
-                        />
+                        {watch("type") === "TJSL" && (
+                            <ControlledCheckboxInput
+                                label="Memerlukan survey"
+                                control={control}
+                                name="need_a_survey"
+                            />
+                        )}
 
                         <Row justify="start">
                             <Space>
