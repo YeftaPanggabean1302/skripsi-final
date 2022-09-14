@@ -14,6 +14,8 @@ class TestSectorSeeder extends Seeder
      */
     public function run()
     {
-        Sector::factory(200)->create();
+        Sector::withoutEvents(function () {
+            Sector::factory(13)->create();
+        });
     }
 }
