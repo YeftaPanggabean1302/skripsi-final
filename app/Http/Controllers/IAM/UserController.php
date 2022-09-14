@@ -36,6 +36,7 @@ class UserController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
+        dd(auth()->user()->unreadNotifications);
         return Inertia::render('Users', [
             'data' => $this->userIndexApplication->fetch($request),
             'roles' => $this->roleService->findAll(),

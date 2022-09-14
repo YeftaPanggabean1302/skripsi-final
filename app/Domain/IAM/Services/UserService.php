@@ -7,6 +7,7 @@ use Adldap\Models\Model;
 use Adldap\Query\Builder;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Collection;
 
 class UserService extends BaseService
 {
@@ -17,6 +18,17 @@ class UserService extends BaseService
     public function __construct(User $user)
     {
         parent::__construct($user);
+    }
+
+    /**
+     * Fungsi ini untuk mendapatkan detail pnegguna berdasarkan ID
+     *
+     * @param int $role
+     * @return Collection
+     */
+    public function findByRole(int $role): Collection
+    {
+        return User::where('role_id', $role)->get();
     }
 
     /**

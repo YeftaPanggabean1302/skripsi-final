@@ -80,7 +80,9 @@ class HandleInertiaRequests extends Middleware
                     $userInfo = [
                         'email' => $user->email,
                         'name' => $user->name,
-                        'role' => $user->role
+                        'role' => $user->role,
+                        'notifications' => auth()->user()->notifications,
+                        'unreadNotifications' => auth()->user()->unreadNotifications
                     ];
                     $userInfo['role']['permissions'] = $role->permissions->pluck('key');
                 }
