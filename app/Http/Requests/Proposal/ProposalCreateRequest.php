@@ -27,11 +27,8 @@ class ProposalCreateRequest extends FormRequest
         return [
             'proposal_number' => ['required'],
             'sector_id' => ['required', 'integer'],
-
-            // TODO: jika sudah ada tabel nya maka di pasang required
-            'stakeholder_id' => ['nullable', 'integer'],
+            'stakeholder_id' => ['required', 'integer'],
             'beneficiary_id' => ['required', 'integer'],
-
             'title' => ['required'],
             'type' => ['required'],
             'description' => ['required'],
@@ -52,11 +49,8 @@ class ProposalCreateRequest extends FormRequest
         return [
             'proposal_number' => 'Nomor proposal',
             'sector_id' => 'Sektor',
-
-            // TODO: jika sudah ada tabel nya maka di pasang required
-            'stakeholder_id' => 'Stakeholder',
+            'stakeholder_id' => 'Pengusul',
             'beneficiary_id' => 'Penerima bantuan',
-
             'title' => 'Judul proposal',
             'type' => 'Tipe proposal',
             'description' => 'Rincian kegiatan',

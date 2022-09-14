@@ -27,7 +27,6 @@ class TestSeeder extends Seeder
             TestSupportDocumentSeeder::class,
             TestBeneficiarySeeder::class,
             TestBeneficiaryDocumentSeeder::class,
-            TestProposalSeeder::class,
             TestDistributionMemoSeeder::class,
         ]);
     }

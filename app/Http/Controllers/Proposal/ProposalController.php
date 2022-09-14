@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Applications\ProposalIndexApplication;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
@@ -39,6 +40,12 @@ class ProposalController extends Controller
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'status_options' => convertToSelectOptions(
+                array_merge(
+                    ProposalPhaseType::getValues(),
+                    ['Ditolak' => 'Ditolak'],
+                )
+            ),
         ]);
     }
 
@@ -93,6 +100,7 @@ class ProposalController extends Controller
      *
      * @param ProposalCreateRequest $request
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
     {
@@ -107,6 +115,7 @@ class ProposalController extends Controller
      * @param ProposalUpdateRequest $request
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function update(ProposalUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
@@ -120,6 +129,7 @@ class ProposalController extends Controller
      *
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function delete(int $id): Redirector|RedirectResponse
     {

@@ -29,16 +29,24 @@ class ProposalIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->proposal
-            ->select(['proposals.*', 'beneficiaries.company_name as beneficiary_company_name', 'locations.province as location_province'])
+            ->select([
+                'proposals.*',
+                'beneficiaries.company_name as beneficiary_company_name',
+                'locations.province as location_province',
+                'stakeholders.department as stakeholder_department',
+                'stakeholders.proposer as stakeholder_proposer',
+            ])
+            ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('locations', 'proposals.location_id', '=', 'locations.id')
-            ->when($request->search, function ($query, $search) use ($concat) {
+            ->when($request->search, function ($query, $search) {
                 return $query
-                    ->whereRaw("{$concat} like '%{$search}%'")
+                    ->where('proposals.title', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.department', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.proposer', 'like', "%{$search}%")
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
