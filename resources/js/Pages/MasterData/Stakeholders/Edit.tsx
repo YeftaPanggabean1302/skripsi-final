@@ -113,7 +113,7 @@ const EditPage = (props: TPropsStakeholder) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Locations);
+        Inertia.replace(`${Route.Stakeholders}/${data.id}`);
     };
 
     return (
@@ -122,7 +122,8 @@ const EditPage = (props: TPropsStakeholder) => {
                 title="Tambah Stakeholder"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: "Tambah", href: Route.CreateStakeholder },
+                    { label: "Daftar Stakeholder", href: Route.Stakeholders },
+                    { label: "Edit", href: null },
                 ]}
             >
                 <ContainerForm title="Tambah Stakeholder">

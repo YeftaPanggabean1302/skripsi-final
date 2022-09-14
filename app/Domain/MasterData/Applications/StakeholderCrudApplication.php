@@ -68,7 +68,7 @@ class StakeholderCrudApplication
     {
         DB::transaction(function () use ($id) {
             $stakeholder = $this->find($id);
-            $stakeholder->shermaStackholder->delete();
+            $stakeholder->shermaStakeholder()->delete();
 
             $this->stakeholderService->delete($id);
         });
@@ -85,7 +85,7 @@ class StakeholderCrudApplication
         $stakeholders = $this->stakeholderService->findAll();
         foreach ($stakeholders->chunk(30) as $items) {
             foreach ($items as $item) {
-                if (!$item->shermaStackholder) {
+                if (!$item->shermaStakeholder) {
                     $shermaStakeholder = new ShermaStakeholder();
                     $shermaStakeholder->fill([
                         'id' => $item->sherma_stakeholder_id,

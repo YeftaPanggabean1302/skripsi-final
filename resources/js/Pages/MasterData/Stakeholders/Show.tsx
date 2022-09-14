@@ -36,16 +36,11 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
 
     return (
         <Main
-            title="Detail Dokumen Pendukung"
+            title="Detail Stakeholder"
             breadcrumbs={[
-                {
-                    label: "Daftar Dokumen Pendukung",
-                    href: `${Route.Stakeholders}`,
-                },
-                {
-                    label: "Detail Dokumen Pendukung",
-                    href: `${Route.Stakeholders}/${data?.id}`,
-                },
+                { label: "Master Data", href: null },
+                { label: "Daftar Stakeholder", href: Route.Stakeholders },
+                { label: "Detail", href: null },
             ]}
         >
             <Row

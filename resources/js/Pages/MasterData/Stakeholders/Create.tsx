@@ -112,7 +112,7 @@ const CreatePage = () => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Locations);
+        Inertia.replace(Route.Stakeholders);
     };
 
     return (
@@ -121,7 +121,8 @@ const CreatePage = () => {
                 title="Tambah Stakeholder"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: "Tambah", href: Route.CreateStakeholder },
+                    { label: "Daftar Stakeholder", href: Route.Stakeholders },
+                    { label: "Tambah", href: null },
                 ]}
             >
                 <ContainerForm title="Tambah Stakeholder">

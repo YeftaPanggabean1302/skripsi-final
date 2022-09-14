@@ -73,10 +73,10 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
 
     return (
         <Main
-            title="Stakeholder"
+            title="Daftar Stakeholder"
             breadcrumbs={[
                 { label: "Master Data", href: null },
-                { label: "Stakeholder", href: Route.Stakeholders },
+                { label: "Daftar Stakeholder", href: null },
             ]}
         >
             <DataTable

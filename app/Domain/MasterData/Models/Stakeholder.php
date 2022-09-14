@@ -61,7 +61,7 @@ class Stakeholder extends Model
      *
      * @return BelongsTo
      */
-    public function shermaStackholder(): BelongsTo
+    public function shermaStakeholder(): BelongsTo
     {
         return $this->belongsTo(ShermaStakeholder::class, 'sherma_stakeholder_id');
     }
