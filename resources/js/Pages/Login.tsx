@@ -108,6 +108,7 @@ const Login = (): JSX.Element => {
                                         color: '#ffffff',
                                         textAlign: 'center',
                                         marginTop: '2rem',
+                                        padding: '0 3.5rem'
                                     }}>
                                     Sistem Manajemen Program Tanggung Jawab Sosial Lingkungan (SMPTJSL)
                                 </Typography.Title>
