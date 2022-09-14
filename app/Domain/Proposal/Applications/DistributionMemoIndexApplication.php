@@ -34,7 +34,7 @@ class DistributionMemoIndexApplication
         $year = $request->year;
 
         $queryData = $this->distributionMemo
-            ->with('attachment')
+            ->with('attachments')
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
                 return $query->whereRaw("{$concat} like '%{$search}%'");    

@@ -16,12 +16,12 @@ class MemoIndexResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'memo_number' => $this->number,
+            'memo_number' => $this->memo_number,
             'batch' => $this->batch,
             'year' => $this->year,
             'status' => $this->status,
             'total_proposal' => $this->total,
-            'attachment' => $this->attahchment
+            'attachment' => $this->attachments()->latest()->value('upload_file'),
         ];
     }
 }

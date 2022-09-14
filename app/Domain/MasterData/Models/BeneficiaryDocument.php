@@ -15,6 +15,16 @@ class BeneficiaryDocument extends Model
         HasByUser;
 
     /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
+    protected $fillable = [
+        'beneficiary_id',
+        'support_document_id',
+    ];
+
+    /**
      * Define an inverse one-to-many relationship.
      * 
      * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -39,7 +49,7 @@ class BeneficiaryDocument extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
-    public function attachment(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }

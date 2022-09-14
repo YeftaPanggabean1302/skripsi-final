@@ -2,7 +2,7 @@ import React, { forwardRef, Ref } from "react";
 import { Form, SelectProps, InputRef, Select, ColProps } from "antd";
 
 export type SelectOption = {
-    label: string;
+    label: number | string;
     value: number | string;
 };
 
@@ -26,7 +26,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             labelCol = { xs: 24 },
             ...rest
         }: SelectInputProps,
-        ref: Ref<InputRef>
+        ref: Ref<InputRef>,
     ) => (
         <Form.Item
             label={label}
@@ -49,7 +49,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
                 })}
             </Select>
         </Form.Item>
-    )
+    ),
 );
 
 export default SelectInput;

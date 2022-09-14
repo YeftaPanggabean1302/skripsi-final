@@ -28,7 +28,7 @@ class BeneficiaryDocumentCrudApplication
         $this->beneficiaryDocumentService->createWithAttachment(
             [
                 'beneficiary_id' => $id,
-                'support_document_id' => $request->support_document,
+                'support_document_id' => $request->support_document_id,
             ],
             ['upload_file' => $request->attachment]
         );
@@ -45,7 +45,7 @@ class BeneficiaryDocumentCrudApplication
     {
         $this->beneficiaryDocumentService->updateWithAttachment(
             $this->find($id),
-            ['support_document_id' => $request->support_document],
+            ['support_document_id' => $request->support_document_id],
             ['upload_file' => $request->attachment]
         );
     }

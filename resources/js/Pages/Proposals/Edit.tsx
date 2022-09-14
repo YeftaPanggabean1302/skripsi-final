@@ -48,24 +48,25 @@ const Edit = (props: TPropsCreatePage) => {
     const [locationOptions, setLocationOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
-    const { handleSubmit, control, setError } = useForm<TDataEditProposal>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            proposal_number: data.proposal_number,
-            sector_id: data.sector_id,
-            location_id: data.location_id,
-            stakeholder_id: data.stakeholder_id,
-            beneficiary_id: data.beneficiary_id,
-            stakeholderDepartment: data.stakeholderDepartment,
-            title: data.title,
-            type: data.type,
-            description: data.description,
-            number_of_beneficiary: data.number_of_beneficiary,
-            proposed_budget: data.proposed_budget,
-            need_a_survey: data.need_a_survey,
-        },
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataEditProposal>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+            defaultValues: {
+                proposal_number: data.proposal_number,
+                sector_id: data.sector_id,
+                location_id: data.location_id,
+                stakeholder_id: data.stakeholder_id,
+                beneficiary_id: data.beneficiary_id,
+                stakeholderDepartment: data.stakeholderDepartment,
+                title: data.title,
+                type: data.type,
+                description: data.description,
+                number_of_beneficiary: data.number_of_beneficiary,
+                proposed_budget: data.proposed_budget,
+                need_a_survey: data.need_a_survey,
+            },
+        });
 
     const onSubmit = handleSubmit((fData) => {
         setIsLoading(true);
@@ -108,7 +109,7 @@ const Edit = (props: TPropsCreatePage) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Proposals);
+        Inertia.replace(`${Route.Proposals}/${data.id}`);
     };
 
     const handleSectorOptions = (keyword: string) => {
@@ -294,11 +295,13 @@ const Edit = (props: TPropsCreatePage) => {
                             type="number"
                         />
 
-                        <ControlledCheckboxInput
-                            label="Memerlukan survey"
-                            control={control}
-                            name="need_a_survey"
-                        />
+                        {watch("type") === "TJSL" && (
+                            <ControlledCheckboxInput
+                                label="Memerlukan survey"
+                                control={control}
+                                name="need_a_survey"
+                            />
+                        )}
 
                         <Row justify="start">
                             <Space>

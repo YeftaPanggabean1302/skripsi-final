@@ -2,7 +2,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 
 import BoxContainer from "@/Components/Container/BoxContainer";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
@@ -13,15 +13,17 @@ import {
 } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-import Container from "../../../../Components/Container/Container";
-import { EndpointRoute, Route } from "../../../../Enums/Route";
-import { useLoading } from "../../../../Modules/Common";
-import { setServerError, useServerError } from "../../../../Utils/error";
+import Container from "@/Components/Container/Container";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
 import { TDataSupportDocument } from "@/Modules/SupportDocument";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
-    name: yup.number().required("Field nama dokumen pendukung wajib diisi"),
+    support_document_id: yup
+        .number()
+        .required("Field nama dokumen pendukung wajib diisi"),
     module: yup.string().required("Field modul wajib diisi"),
     attachment: yup.mixed().required("Field lampiran wajib diisi"),
 });
@@ -44,7 +46,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         control,
         watch,
         setValue,
-        getValues,
         formState: { isValid },
         setError,
     } = useForm<TFormBeneficiaryDocument>({
@@ -54,7 +55,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
         return Inertia.post(
-            EndpointRoute.CreateBeneficiaryDocument,
+            `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiary_id}/add_document`,
             beneficieryDocument,
         );
     });
@@ -91,14 +92,14 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     }, []);
 
     React.useEffect(() => {
-        if (watch("name")) {
+        if (watch("support_document_id")) {
             const choosenDocs = supportDocument.find(
-                (supportDoc) => supportDoc.id === watch("name"),
+                (supportDoc) => supportDoc.id === watch("support_document_id"),
             );
 
             setChoosenDocument(choosenDocs);
         }
-    }, [watch("name")]);
+    }, [watch("support_document_id")]);
 
     React.useEffect(() => {
         if (choosenDocument) {
@@ -148,7 +149,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                     <Col md={{ span: 24 }}>
                                         <ControlledSelectInput
                                             showSearch
-                                            name="name"
+                                            name="support_document_id"
                                             label="Nama Dokumen Pendukung"
                                             placeholder="Pilih Dokumen Pendukung"
                                             control={control}

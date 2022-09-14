@@ -1,4 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
+import {SelectOption} from "@/Components/Form/Inputs/SelectInput";
 
 export type TDataSector = {
     id: number,
@@ -17,6 +18,7 @@ export type TFormSectors = Omit<TDataSector, "id" | "created_at" | "created_by" 
 
 export type TPropsSectors = {
     data: IPaginateResponse<TDataSector>;
+    year_options: SelectOption[];
 };
 
 export type TPropsSector = {

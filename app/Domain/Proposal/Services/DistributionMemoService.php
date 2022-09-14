@@ -16,9 +16,9 @@ class DistributionMemoService extends BaseService
      *
      * @var array
      */
-    protected $with = ['attachment'];
+    protected $with = ['attachments'];
 
-    public function __construct(DistributionMemo $distributionMemo)
+    public function __construct(private readonly DistributionMemo $distributionMemo)
     {
         parent::__construct($distributionMemo);
     }
@@ -99,6 +99,31 @@ class DistributionMemoService extends BaseService
             $distributionMemo->approvals()->update([
                 'notes' => $attributes['notes'],
                 'approved_by' => Auth::id(),
+            ]);
+
+            return $distributionMemo;
+        });
+    }
+
+     /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $distributionMemo = $this->distributionMemo->findOrFail($id);
+
+            if (!empty($attributes['upload_file'])) {
+                $distributionMemo->attachments()->create($attributes);
+            }
+
+            $distributionMemo->update([
+                'attachment_final_id' => $distributionMemo->attachments()->latest()->value('id'),
             ]);
 
             return $distributionMemo;

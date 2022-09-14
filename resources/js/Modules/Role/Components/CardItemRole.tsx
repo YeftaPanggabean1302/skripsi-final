@@ -30,7 +30,7 @@ const CardItemRole = ({
                     onClick: () => editHandler(data),
                 },
                 {
-                    label: "Delete",
+                    label: "Hapus",
                     key: "2",
                     onClick: () => deleteHandler(data),
                     danger: true,

@@ -11,10 +11,11 @@ use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Domain\Proposal\Services\ProposalDistributionMemoService;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoEditResource;
 use App\Http\Resources\Proposal\DistributionMemo\MemoDetailResource;
 use App\Domain\Proposal\Applications\DistributionMemoCrudApplication;
@@ -24,18 +25,20 @@ use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
 use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailResource;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
+use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 
 class DistributionMemoController extends Controller
 {
     public function __construct(
         private readonly DistributionMemoIndexApplication $distributionMemoIndexApplication,
         private readonly DistributionMemoCrudApplication  $distributionMemoCrudApplication,
+        private readonly ProposalDistributionMemoService $proposalMemoService,
         private readonly ProposalDistributionMemoIndexApplication $proposalMemoIndexApplication,
+        private readonly ProposalDistributionMemoDetailApplication $proposalMemoDetailApplication,
         private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -72,17 +75,18 @@ class DistributionMemoController extends Controller
     /**
      * Show detail page
      *
+     * @param DataTableRequest $request
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show(DataTableRequest $request, int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
-        $proposalDistributionMemo = ProposalDistributionMemo::where('distribution_memo_id', $id)->with('proposal')->get();
+        $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
-            'proposalMemo' => new ProposalMemoDetailResource($proposalDistributionMemo),   
+            'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);
@@ -99,12 +103,12 @@ class DistributionMemoController extends Controller
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
         $proposalDistributionMemo = $this->proposalMemoIndexApplication->fetch($request);
 
-        if (! $distributionMemo->status == DistributionMemoStatus::DRAFT) {
+        if (!$distributionMemo->status == DistributionMemoStatus::DRAFT) {
             abort(404);
         }
 
         $props = [
-            'memo' => new MemoEditResource($distributionMemo), 
+            'memo' => new MemoEditResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoIndexCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
         ];
 
@@ -116,10 +120,11 @@ class DistributionMemoController extends Controller
      *
      * @return Response
      */
-    public function decision(): Response
+    public function decision(int $id): Response
     {
         $props = [
             'options' => ['Approve', 'Feedback'],
+            'id' => $id
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Approval', $props);
@@ -135,9 +140,14 @@ class DistributionMemoController extends Controller
     public function store(DistributionMemoCreateRequest $requestDistributionMemo, ProposalDistributionMemoCreateRequest $requestProposalDistributionMemo): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->distributionMemoCrudApplication->create($requestDistributionMemo);
-        
-        $latestMemoId = DistributionMemo::select('id')->latest()->first();
-        $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
+
+        $latestMemoId = DistributionMemo::latest()->value('id');
+
+        if($requestDistributionMemo->status == DistributionMemoStatus::NEED_APPROVAL) {
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
+        } else {
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId, DistributionMemoStatus::DRAFT);
+        }
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
 
@@ -157,28 +167,15 @@ class DistributionMemoController extends Controller
     {
         $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
 
-        $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+        if($requestDistributionMemo->status == DistributionMemoStatus::NEED_APPROVAL) {
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+        } else {
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id, DistributionMemoStatus::DRAFT);
+        }
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di perbaharui');
-    }
-
-    /**
-     * Action delete exists data
-     *
-     * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-     */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-    {
-        $this->proposalMemoCrudApplication->deleteAll($id);
-
-        $this->distributionMemoCrudApplication->delete($id);
-        
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
-
-        return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di hapus');
     }
 
     /**
@@ -201,6 +198,21 @@ class DistributionMemoController extends Controller
 
         $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
 
-        return ApplicationLayer::responseSuccess("/distribution-memo/{$id}", "Penyaluran memo berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Penyaluran memo berhasil {$label}");
+    }
+
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param DistributionMemoFinalUploadRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(DistributionMemoFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    {
+        $this->distributionMemoCrudApplication->finalUpload($request, $id);
+
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Final upload penyaluran memo berhasil");
     }
 }

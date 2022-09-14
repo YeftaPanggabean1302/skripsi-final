@@ -39,13 +39,10 @@ class BeneficiaryController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        $data = $this->beneficiaryIndexApplication->fetch($request);
-        $props = [
-            'data' => $data,
-            'companyName' => Beneficiary::select('company_name')->distinct()->get(),
-        ];
-
-        return Inertia::render('MasterData/Beneficiaries/Index', $props);
+        return Inertia::render('MasterData/Beneficiaries/Index', [
+            'data' => $this->beneficiaryIndexApplication->fetch($request),
+            'company_name_options' => $this->beneficiaryIndexApplication->companyNameOptions(),
+        ]);
     }
 
     /**
@@ -134,7 +131,7 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryDocumentCrudApplication->create($request, $id);
 
-        return ApplicationLayer::responseSuccess('/beneficiaries', 'Data dokumen penerima bantuan berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
     }
 
     /**
@@ -162,5 +159,18 @@ class BeneficiaryController extends Controller
         $this->beneficiaryCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
+    }
+
+    /**
+     * Action delete with existing data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function deleteDocument(int $id, int $id_document): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->beneficiaryDocumentCrudApplication->delete($id_document);
+
+        return ApplicationLayer::responseSuccess("beneficiaries/{$id}" , 'Data dokumen penerima bantuan berhasil di hapus');
     }
 }

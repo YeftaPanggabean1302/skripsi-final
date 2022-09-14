@@ -2,17 +2,11 @@
 
 namespace App\Http\Resources\Proposal\ProposalDistributionMemo;
 
-use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Domain\Proposal\Services\ProposalMemoService;
 
 class ProposalMemoIndexResource extends JsonResource
 {
-    public function __construct(
-        private ProposalDistributionMemoCrudApplication $proposalMemoCrudApp
-    )
-    {
-    }
-
     /**
      * Transform the resource into an array.
      *
@@ -21,6 +15,8 @@ class ProposalMemoIndexResource extends JsonResource
      */
     public function toArray($request)
     {
+        $proposalMemoService = new ProposalMemoService;
+
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -30,15 +26,12 @@ class ProposalMemoIndexResource extends JsonResource
             /** TODO: when stakeholder is done, set 'proposer' => $this->stakeholder->proposer */
             'proposer' => null,
 
-            /**TODO: when assesment is done, change total budget into 'total_budget' => $this->proposalMemoCrudApp->calculateRealizationBudget 
-             * (
-             * $this->approved_budget
-             * $this->id,
-             * $this->assessment->handover_type, 
-             * $this->assessment->stage_percentage,
-             * ), 
-            */
-            'total_budget' => $this->approved_budget,
+            'total_budget' => $proposalMemoService->calculateRealizationBudget(
+                $this->approved_budget,
+                $this->assessment->handover_type,
+                $this->assessment->stage_percentage,
+                $this->id
+            ),
 
             'location_province' => $this->location->province,
         ];

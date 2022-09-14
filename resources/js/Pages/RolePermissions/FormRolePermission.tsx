@@ -1,28 +1,40 @@
-import React from "react";
-import { Button, Row, Form, Space, Typography, Col, Table, Checkbox } from "antd";
 import { Main } from "@/Layouts/Main";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import {
+    Button,
+    Checkbox,
+    Col,
+    Form,
+    Row,
+    Space,
+    Table,
+    Typography,
+} from "antd";
+import React from "react";
+import { Controller, useForm } from "react-hook-form";
 
-import * as yup from "yup";
-import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
-import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "../../Modules/Common";
+import {
+    TDataGroupRolePermissionsWithTitle,
+    TDataRolePermission,
+    TFormRolePermissions,
+} from "@/Modules/RolePermission";
 import { setServerError, useServerError } from "@/Utils/error";
+import { Inertia } from "@inertiajs/inertia";
 import { ColumnsType } from "antd/lib/table";
-import { CheckboxChangeEvent } from "antd/lib/checkbox";
-import { TDataGroupRolePermissionsWithTitle, TDataRolePermission, TFormRolePermissions } from "@/Modules/RolePermission";
+import * as yup from "yup";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { useLoading } from "@/Modules/Common";
 
 const schema: yup.SchemaOf<TFormRolePermissions> = yup.object().shape({
     roleName: yup.string().required("Field Nama wajib diisi"),
-    groupPermissions: yup.array(),
+    groupPermissions: yup.array().min(1, "Field Group Permission wajib diisi"),
 });
 
 type TPropsRolePermissions = {
-    data: TDataRolePermission,
-    isUpdate: boolean,
-    permissions: TDataGroupRolePermissionsWithTitle[],
+    data: TDataRolePermission;
+    isUpdate: boolean;
+    permissions: TDataGroupRolePermissionsWithTitle[];
 };
 
 const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
@@ -39,25 +51,31 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
     } = useForm<TFormRolePermissions>({
         mode: "onChange",
         resolver: yupResolver(schema),
-        defaultValues: isUpdate ? {
-            roleName: data.name,
-            groupPermissions: data.permissions,
-        } : {
-            roleName: "",
-            groupPermissions: [],
-        },
+        defaultValues: isUpdate
+            ? {
+                  roleName: data.name,
+                  groupPermissions: data.permissions,
+              }
+            : {
+                  roleName: "",
+                  groupPermissions: [],
+              },
     });
 
     const onSubmit = handleSubmit((fData) => {
-        setIsLoading(true)
+        setIsLoading(true);
         if (isUpdate) {
-            return Inertia.put(`${EndpointRoute.UpdateRolePermission}/${data.id}`, fData, {
-                onFinish: () => setIsLoading(false)
-            });
+            return Inertia.put(
+                `${EndpointRoute.UpdateRolePermission}/${data.id}`,
+                fData,
+                {
+                    onFinish: () => setIsLoading(false),
+                },
+            );
         }
 
         return Inertia.post(EndpointRoute.CreateRolePermission, fData, {
-            onFinish: () => setIsLoading(false)
+            onFinish: () => setIsLoading(false),
         });
     });
 
@@ -71,14 +89,16 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
     };
 
     const permissionClickHandler = (
-        e: CheckboxChangeEvent,
-        module: TDataGroupRolePermissionsWithTitle
+        permissionKey: string,
+        module: TDataGroupRolePermissionsWithTitle,
+        onChange: (...event: any[]) => void,
     ) => {
-        const permissionKey = e.target.name;
         module.permissions.map((permission) => {
             if (permission.key === permissionKey) {
                 if (getValues().groupPermissions.includes(permission.key)) {
-                    const index = getValues().groupPermissions.indexOf(permission.key);
+                    const index = getValues().groupPermissions.indexOf(
+                        permission.key,
+                    );
                     if (index !== -1) {
                         getValues().groupPermissions.splice(index, 1);
                     }
@@ -86,8 +106,9 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                     getValues().groupPermissions.push(permission.key);
                 }
             }
-        })
-        setValue("groupPermissions", getValues().groupPermissions);
+        });
+
+        onChange(getValues().groupPermissions);
     };
 
     const columns: ColumnsType<TDataGroupRolePermissionsWithTitle> = [
@@ -109,13 +130,28 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 <Row gutter={[16, 16]}>
                     {record.permissions.map((permission, index) => (
                         <Col span={12} key={permission.key}>
-                            <Checkbox
-                                name={permission.key}
-                                onChange={(e) => permissionClickHandler(e, record)}
-                                defaultChecked={data?.permissions.includes(permission.key)}
-                            >
-                                {permission.label}
-                            </Checkbox>
+                            <Controller
+                                control={control}
+                                name="groupPermissions"
+                                render={({ field, fieldState: { error } }) => (
+                                    <Checkbox
+                                        name="groupPermissions"
+                                        value={permission.key}
+                                        onChange={(e) =>
+                                            permissionClickHandler(
+                                                e.target.value,
+                                                record,
+                                                field.onChange,
+                                            )
+                                        }
+                                        defaultChecked={data?.permissions.includes(
+                                            permission.key,
+                                        )}
+                                    >
+                                        {permission.label}
+                                    </Checkbox>
+                                )}
+                            />
                         </Col>
                     ))}
                 </Row>
@@ -125,7 +161,9 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
 
     return (
         <Main
-            title={`${isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"}`}
+            title={`${
+                isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"
+            }`}
             breadcrumbs={[
                 { label: "Peran & Akses", href: `${Route.RolePermission}` },
                 {
