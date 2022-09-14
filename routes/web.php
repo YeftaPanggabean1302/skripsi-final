@@ -170,6 +170,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}', 'LegalReviewFEController@show');
         Route::get('/{id}/decision', 'LegalReviewFEController@decision');
     });
+
+    Route::group(['prefix' => '/stakeholders', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_STAKEHOLDER)->get('/', 'StakeholderController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER)->get('/create', 'StakeholderController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_STAKEHOLDER)->get('/{id}', 'StakeholderController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_STAKEHOLDER)->get('/update/{id}', 'StakeholderController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER)->post('/create', 'StakeholderController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_STAKEHOLDER)->put('/update/{id}', 'StakeholderController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_STAKEHOLDER)->delete('/delete/{id}', 'StakeholderController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
+    });
 });
 
 

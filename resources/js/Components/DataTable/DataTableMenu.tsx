@@ -17,6 +17,7 @@ export interface DataTableMenuProps {
     onChangeFilter?: (value: string) => void;
     optionsFilter?: DefaultOptionType[];
     createDataText?: string;
+    syncText?: string;
     extra?: React.ReactNode;
 }
 
@@ -32,6 +33,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
     onChangeFilter,
     optionsFilter,
     createDataText,
+    syncText,
     extra,
 }) => {
     const hasSelected = totalSelectedItems > 0;
@@ -96,7 +98,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                     alt="sync"
                                     style={{ marginRight: "12px" }}
                                 />
-                                Sync Semua
+                                {syncText ? syncText : "Sync Semua"}
                             </Button>
                         )}
                         {createDataLink && (
