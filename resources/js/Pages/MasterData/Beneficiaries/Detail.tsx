@@ -51,6 +51,22 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
         });
     };
 
+    const handleDeleteBeneficiaryDocument = (documentId: number) => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `/beneficiaries/${data?.id}/delete/${documentId}`,
+                );
+            },
+        });
+    };
+
     const columns: TableColumnsType<TBeneficiaryDocument> = React.useMemo(
         () => [
             {
@@ -96,6 +112,19 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                     <Typography.Text type="secondary">
                         V{record.revision}
                     </Typography.Text>
+                ),
+            },
+            {
+                title: "Aksi",
+                dataIndex: "action",
+                key: "action",
+                render: (value, record) => (
+                    <img
+                        src="/images/remove-icon.svg"
+                        onClick={() =>
+                            handleDeleteBeneficiaryDocument(record?.id)
+                        }
+                    />
                 ),
             },
         ],

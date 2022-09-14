@@ -111,15 +111,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->put('/update/{id}', 'BeneficiaryController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PENERIMA_BANTUAN)->delete('/delete/{id}', 'BeneficiaryController@delete');
         Route::middleware('permission:' . PermissionConstant::AKSI_TAMBAH_DOKUMEN_PENDUKUNG)->post('/{id}/add_document', 'BeneficiaryController@storeDocument');
-        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryDocumentController@delete');
-    });
-
-    Route::group(['prefix' => '/beneficiary_documents', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENERIMA_BANTUAN)->get('/', 'BeneficiaryDocumentController@index');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_PENERIMA_BANTUAN)->get('/{id}', 'BeneficiaryDocumentController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PENERIMA_BANTUAN)->get('/update/{id}', 'BeneficiaryDocumentController@edit');
-
-        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->put('/update/{id}', 'BeneficiaryDocumentController@update');
+        Route::middleware('permission:' . PermissionConstant::AKSI_UPDATE_DOKUMEN_PENDUKUNG)->delete('{id}/delete/{id_document}', 'BeneficiaryController@deleteDocument');
     });
 
     Route::group(['prefix' => '/proposals', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
