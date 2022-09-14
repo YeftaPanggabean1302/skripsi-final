@@ -1,53 +1,25 @@
-import {
-    EProposalType,
-    TDataProposalDetail,
-} from "@/Modules/Proposals/Entity/Proposal";
-import React from "react";
-import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
+import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import {
-    Button,
-    Card,
-    Checkbox,
-    Col,
-    Modal,
-    Row,
-    Space,
-    Tag,
-    Typography,
-} from "antd";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { FPKKStatus, TPropsFPKK } from "@/Modules/FPKK";
+import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
+import { formatCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import React from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
     { value: 2, label: "Dua" },
 ];
 
-type TPropsProposalDetail = {
-    data: TDataProposalDetail;
-};
-
-const DetailPage = (props: TPropsProposalDetail) => {
+const DetailPage = (props: TPropsFPKK) => {
     const { data } = props;
-    const idnCurrency = new Intl.NumberFormat("id-ID");
-
-    const handleButtonFSA = () => {
-        if (data.type === EProposalType.TJSL) {
-            return Inertia.replace(
-                `${Route.Proposals}/${data.id}${Route.ProsesFsaProposal}`,
-            );
-        }
-
-        return Inertia.replace(
-            `${Route.Proposals}/${data.id}${Route.ProsesSurveyProposal}`,
-        );
-    };
 
     const handleButtonEdit = () => {
-        return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
+        return Inertia.replace(`${Route.UpdateFPKK}/${data.id}`);
     };
 
     const handleDelete = () => {
@@ -59,18 +31,36 @@ const DetailPage = (props: TPropsProposalDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.delete(`${EndpointRoute.DeleteProposal}/${data.id}`);
+                Inertia.delete(`${EndpointRoute.DeleteFPKK}/${data.id}`);
             },
         });
     };
 
+    const getStatusFpkkColor = (status: string) => {
+        switch (status) {
+            case FPKKStatus.DraftFPKK:
+                return "red";
+            case FPKKStatus.FeedbackFPKK:
+                return "gold";
+            case FPKKStatus.ApproveFPKK:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
+    const handleEdit = () => {};
+
+    const handleUploadFPKK = () => {};
+
     return (
         <>
             <Main
-                title="Detail Proposal"
+                title="Detail Formulir Persetujan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Detail", href: null },
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar FPKK", href: Route.FPKK },
+                    { label: "Detail FPKK", href: `${Route.FPKK}/${data?.id}` },
                 ]}
             >
                 <Container>
@@ -82,35 +72,51 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={`blue`}
+                                        color={getStatusFpkkColor(data.status)}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.status}
+                                        Feedback FPKK
                                     </Tag>
                                 </Col>
+
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button
-                                            type="primary"
-                                            onClick={handleButtonFSA}
-                                        >
-                                            {data.status}
-                                        </Button>
-                                        {data.is_draft && (
-                                            <Button onClick={handleButtonEdit}>
-                                                Edit
-                                            </Button>
-                                        )}
-                                        {data.is_draft && (
+                                        {true && (
                                             <Button
                                                 type="primary"
-                                                danger
-                                                onClick={handleDelete}
+                                                style={{
+                                                    backgroundColor: "#01048A",
+                                                }}
+                                                onClick={handleUploadFPKK}
                                             >
-                                                Hapus
+                                                Upload FPKK
                                             </Button>
                                         )}
+
+                                        <Button onClick={handleEdit}>
+                                            Edit
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            className="btn-danger"
+                                            onClick={handleEdit}
+                                        >
+                                            Hapus
+                                        </Button>
                                     </Space>
+                                    {/* {checkPermission(
+                                        permissions,
+                                        Permission.keputusanMemoPenyaluran,
+                                    ) && (
+                                        <Space>
+                                            <Button
+                                                onClick={handleApproval}
+                                                type="primary"
+                                            >
+                                                Kesimpulan Memo
+                                            </Button>
+                                        </Space>
+                                    )} */}
                                 </Col>
                             </Row>
                             <Card
@@ -120,19 +126,19 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 }}
                             >
                                 <Row gutter={[24, 24]}>
-                                    <Col span={12}>
+                                    <Col span={24}>
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
                                                     No
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.proposal_number}
+                                                    29/SMI/TJSL/2022
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -140,14 +146,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Tanggal
+                                                    Nomor / Judul
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.created_at}
+                                                    29/SMI/TJSL/2022 - Bantuan
+                                                    Peralatan Pendukung
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -155,14 +162,17 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Sektor
+                                                    Lampiran Assessment
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.sector_name}
+                                                <Typography.Text
+                                                    className="purple-text"
+                                                    italic
+                                                >
+                                                    assessment_pt_antarajaya.pdf
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -170,14 +180,17 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Pengusul
+                                                    Lampiran Memo Penyaluran
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.stakeholder_proposer}
+                                                <Typography.Text
+                                                    className="purple-text"
+                                                    italic
+                                                >
+                                                    memo_penyaluran_tahap_2_rev_3_2022.pdf
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -185,14 +198,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder
+                                                    Nama Kegiatan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.stakeholder_name}
+                                                    Kerjasama Vaksin Jimpitan di
+                                                    DIY
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -200,14 +214,29 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Judul Proposal
+                                                    RIncian Kegiatan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.title}
+                                                    Penyaluran Anggaraan CSR PT
+                                                    SMI dalam bentuk Bantuan
+                                                    Pendidikan dan atau
+                                                    Pelatihan berupa bantuan
+                                                    penyediaan sarana
+                                                    pembelajaran Tas Bakti Guru
+                                                    Kunjung kepada 200 (dua
+                                                    ratus) orang guru di Jawa
+                                                    Barat, Banten dan Riau.
+                                                    Penyaluran bantuan akan
+                                                    dilaksanakan dengan 2 termin
+                                                    terdiri: Termin I sebesar
+                                                    70% sebesar Rp245.000.000
+                                                    dan Termin II sebesar 30%
+                                                    senilai Rp105.000.000 dari
+                                                    total dana bantuan.
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -215,14 +244,14 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Tipe Proposal
+                                                    Waktu Pelaksanaan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.type}
+                                                    Maret 2022-Juli 2022
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -230,155 +259,103 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Rincian Kegiatan
+                                                    Lampiran FPKK
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.description}
+                                                <Typography.Text
+                                                    className="purple-text"
+                                                    italic
+                                                >
+                                                    fpkk_mesuji_rev_3_2022.pdf
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
                                     </Col>
-                                    <Col span={12}>
+                                </Row>
+                            </Card>
+
+                            <Typography.Title
+                                level={4}
+                                style={{ marginTop: "30px" }}
+                            >
+                                Headcount
+                            </Typography.Title>
+
+                            <Card
+                                style={{
+                                    border: "1px solid #dadada",
+                                    marginTop: "2rem",
+                                }}
+                            >
+                                <Row gutter={[24, 24]}>
+                                    <Col span={24}>
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Penerima Bantuan
+                                                    Beban Headcount
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Dummy Data
+                                                    DSP (310) - Beban Bina
+                                                    Lingkungan (509030107)
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Jumlah Penerima
+                                                    Terpakai
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.number_of_beneficary}
+                                                    {formatCurrency(800000)}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Wilayah
+                                                    Jumlah
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.location_province}
+                                                    {formatCurrency(800000)}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
-                                            <Col span={9}>
+                                            <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Anggaran Usulan
+                                                    Sisa
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
-                                                        parseInt(
-                                                            data.proposed_budget,
-                                                        ),
-                                                    )}
+                                                    {formatCurrency(800000)}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Anggaran Disetujui
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
-                                                        parseInt(
-                                                            data.approved_budget,
-                                                        ),
-                                                    )}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    PIC Staff TJLS
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    Dummy Data
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Keterangan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.description}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        {data.type === EProposalType.TJSL && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Survey Lapangan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Checkbox
-                                                        checked={
-                                                            data.need_a_survey
-                                                        }
-                                                    >
-                                                        Survey
-                                                    </Checkbox>
-                                                </Col>
-                                            </Row>
-                                        )}
                                     </Col>
                                 </Row>
                             </Card>
