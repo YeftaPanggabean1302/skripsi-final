@@ -23,6 +23,11 @@ export type TPropsFPKK = {
     data: TDataFPKK;
 };
 
+export type TDataApprovalFPKKForm = {
+    is_approve: boolean | number;
+    notes?: string;
+};
+
 export enum FPKKStatus {
     FeedbackFPKK = "Feedback FPKK",
     DraftFPKK = "Draft FPKK",

@@ -3,7 +3,6 @@ import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { FPKKStatus, TPropsFPKK } from "@/Modules/FPKK";
-import { TDataProposalDetail } from "@/Modules/Proposals/Entity/Proposal";
 import { formatCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
@@ -53,6 +52,10 @@ const DetailPage = (props: TPropsFPKK) => {
 
     const handleUploadFPKK = () => {};
 
+    const handleFPKKApproval = () => {};
+
+    const handleAddHeadcount = () => {};
+
     return (
         <>
             <Main
@@ -67,21 +70,38 @@ const DetailPage = (props: TPropsFPKK) => {
                     <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
                         <Col span={18}>
                             <Row>
-                                <Col span={12}>
+                                <Col span={8}>
                                     <Typography.Text type="secondary">
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={getStatusFpkkColor(data.status)}
+                                        color={getStatusFpkkColor(data?.status)}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         Feedback FPKK
                                     </Tag>
                                 </Col>
 
-                                <Col span={12} style={{ textAlign: "end" }}>
+                                <Col span={16} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {true && (
+                                        <Button
+                                            type="primary"
+                                            onClick={handleAddHeadcount}
+                                        >
+                                            Tambah Headcount
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            style={{
+                                                backgroundColor: "#01048A",
+                                            }}
+                                            onClick={handleFPKKApproval}
+                                        >
+                                            Keputusan FPKK
+                                        </Button>
+
+                                        {data?.status ===
+                                            FPKKStatus.ApproveFPKK && (
                                             <Button
                                                 type="primary"
                                                 style={{
@@ -104,19 +124,6 @@ const DetailPage = (props: TPropsFPKK) => {
                                             Hapus
                                         </Button>
                                     </Space>
-                                    {/* {checkPermission(
-                                        permissions,
-                                        Permission.keputusanMemoPenyaluran,
-                                    ) && (
-                                        <Space>
-                                            <Button
-                                                onClick={handleApproval}
-                                                type="primary"
-                                            >
-                                                Kesimpulan Memo
-                                            </Button>
-                                        </Space>
-                                    )} */}
                                 </Col>
                             </Row>
                             <Card
