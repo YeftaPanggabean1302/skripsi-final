@@ -5,9 +5,9 @@ import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { Route, EndpointRoute } from "@/Enums/Route";
-import { useLoading } from "../../../Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
-import ContainerForm from "../../../Components/Form/Components/Container";
+import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormStakeholder, titles } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
