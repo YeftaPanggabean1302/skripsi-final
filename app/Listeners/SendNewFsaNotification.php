@@ -32,7 +32,6 @@ class SendNewFsaNotification
         $notification = auth()->user()->unreadNotifications;
         $notification->when($id, function ($query) use ($id) {
             return $query->where('id', $id);
-        })
-        ->markAsRead();
+        })->markAsRead();
     }
 }
