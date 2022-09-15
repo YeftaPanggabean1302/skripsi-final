@@ -24,7 +24,7 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
-    TDataAssessment,
+    TDataAssessmentDetail,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
@@ -49,7 +49,7 @@ type TPropsAssessment = {
     download_template_assessment: string;
     proposal: TDataProposalDetail;
     handover_types: SelectOption[];
-    assessment: TDataAssessment;
+    assessment: TDataAssessmentDetail;
     handover_methods: SelectOption[];
 };
 
@@ -78,16 +78,21 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
             handover_method: assessment.handover_method,
             handover_type: assessment.handover_type,
             stage_percentage: assessment.stage_percentage.split(","),
+            upload_file:
+                assessment.attachments[assessment.attachments.length - 1]
+                    .upload_file,
         },
     });
-
     const onSubmit = handleSubmit((data) => {
         const payload = {
             ...data,
-            stage_percentage: data.stage_percentage.join(","),
+            stage_percentage:
+                data.handover_type === "Lupsum"
+                    ? data.stage_percentage.join(",")
+                    : undefined,
         };
         setIsLoading(true);
-        Inertia.post(
+        Inertia.put(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.UpdateAssessmentProposal}/${assessment.id}`,
             payload,
             {
@@ -99,10 +104,18 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
     });
 
     const onSubmitDraft = handleSubmit((data) => {
+        const payload = {
+            ...data,
+            stage_percentage:
+                data.handover_type === "Lupsum"
+                    ? data.stage_percentage.join(",")
+                    : undefined,
+            is_draft: true,
+        };
         setIsDraftLoading(true);
-        Inertia.post(
+        Inertia.put(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.UpdateAssessmentProposal}/${assessment.id}`,
-            { ...data, is_draft: true },
+            payload,
             {
                 onFinish: () => {
                     setIsDraftLoading(false);
