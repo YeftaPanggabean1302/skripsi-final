@@ -35,7 +35,7 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     description: yup.string().required("Field keterangan wajib diisi"),
     year: yup.number().required("Field tahun wajib diisi"),
     budget_amount: yup.number().required("Field anggaran wajib diisi"),
-    is_active: yup.boolean(),
+    is_active: yup.boolean().default(false),
 });
 
 const CreatePage = () => {
