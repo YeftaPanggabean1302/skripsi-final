@@ -16,7 +16,7 @@ class TestBeneficiaryDocumentSeeder extends Seeder
     {
         BeneficiaryDocument::withoutEvents(function () {
             for ($i = 1; $i <= 10; $i++) {
-                BeneficiaryDocument::factory()->hasattachment(rand(1, 5))->create();
+                BeneficiaryDocument::factory()->hasAttachments(rand(1, 5))->create();
             }
         });
     }

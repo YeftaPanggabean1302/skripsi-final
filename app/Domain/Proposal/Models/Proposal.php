@@ -5,9 +5,13 @@ namespace App\Domain\Proposal\Models;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\MasterData\Models\Stakeholder;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -56,9 +60,9 @@ class Proposal extends Model
     /**
      * Relasi many to one ke tabel sectors
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
-    public function sector(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function sector(): BelongsTo
     {
         return $this->belongsTo(Sector::class);
     }
@@ -66,9 +70,9 @@ class Proposal extends Model
     /**
      * Relasi many to one ke tabel locations
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
-    public function location(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
     }
@@ -76,9 +80,9 @@ class Proposal extends Model
     /**
      * Relasi one to one ke tabel fsas
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
-    public function fsa(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function fsa(): HasOne
     {
         return $this->hasOne(Fsa::class);
     }
@@ -86,9 +90,9 @@ class Proposal extends Model
     /**
      * Relasi one to one ke tabel surveys
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
-    public function survey(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function survey(): HasOne
     {
         return $this->hasOne(Survey::class);
     }
@@ -96,9 +100,9 @@ class Proposal extends Model
     /**
      * Relasi one to many ke tabel proposal distribution memo
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     * @return HasMany
      */
-    public function proposalMemo(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function proposalMemo(): HasMany
     {
         return $this->hasMany(ProposalDistributionMemo::class, 'proposal_id');
     }
@@ -119,9 +123,9 @@ class Proposal extends Model
     /**
      * Relasi many to one ke tabel beneficiaries
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
-    public function beneficiary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function beneficiary(): BelongsTo
     {
         return $this->belongsTo(Beneficiary::class);
     }
@@ -129,10 +133,20 @@ class Proposal extends Model
     /**
      * Relasi one to one ke tabel assessments
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return HasOne
      */
-    public function assessment(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function assessment(): HasOne
     {
         return $this->hasOne(Assessment::class);
+    }
+
+    /**
+     * Relasi many to one ke tabel stakeholder
+     *
+     * @return BelongsTo
+     */
+    public function stakeholder(): BelongsTo
+    {
+        return $this->belongsTo(Stakeholder::class);
     }
 }

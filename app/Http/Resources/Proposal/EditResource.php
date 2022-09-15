@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal;
 
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class EditResource extends JsonResource
@@ -17,16 +18,16 @@ class EditResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request): array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
             'title' => $this->title,
-            'stakeholder_name' => null,
-            'stakeholder_id' => null,
+            'stakeholder_department' => $this->stakeholder->department,
+            'stakeholder_id' => $this->stakeholder->id,
             'beneficiary_id' => $this->beneficiary->id,
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'number_of_beneficiary' => $this->number_of_beneficiary,

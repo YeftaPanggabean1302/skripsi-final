@@ -97,6 +97,7 @@ class ProposalController extends Controller
      *
      * @param ProposalCreateRequest $request
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
     {
@@ -111,6 +112,7 @@ class ProposalController extends Controller
      * @param ProposalUpdateRequest $request
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function update(ProposalUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
@@ -124,6 +126,7 @@ class ProposalController extends Controller
      *
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function delete(int $id): Redirector|RedirectResponse
     {

@@ -26,19 +26,16 @@ class ProposalUpdateRequest extends FormRequest
     {
         return [
             'proposal_number' => ['required'],
-            'sector_id' => ['required'],
-
-            // TODO: jika sudah ada tabel nya maka di pasang required
-            'stakeholder_id' => ['nullable'],
-            'beneficiary_id' => ['required'],
-
+            'sector_id' => ['required', 'integer'],
+            'stakeholder_id' => ['required', 'integer'],
+            'beneficiary_id' => ['required', 'integer'],
             'title' => ['required'],
             'type' => ['required'],
             'description' => ['required'],
             'number_of_beneficiary' => ['required', 'numeric'],
-            'location_id' => ['required'],
+            'location_id' => ['required', 'integer'],
             'proposed_budget' => ['required', 'numeric'],
-            'need_a_survey' => ['required'],
+            'need_a_survey' => ['nullable', 'boolean'],
         ];
     }
 
@@ -52,11 +49,8 @@ class ProposalUpdateRequest extends FormRequest
         return [
             'proposal_number' => 'Nomor proposal',
             'sector_id' => 'Sektor',
-
-            // TODO: jika sudah ada tabel nya maka di pasang required
-            'stakeholder_id' => 'Stakeholder',
+            'stakeholder_id' => 'Pengusul',
             'beneficiary_id' => 'Penerima bantuan',
-
             'title' => 'Judul proposal',
             'type' => 'Tipe proposal',
             'description' => 'Rincian kegiatan',

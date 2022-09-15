@@ -18,6 +18,7 @@ class ProposalCrudApplication
      *
      * @param array $attributeValues
      * @return void
+     * @throws \Throwable
      */
     public function create(array $attributeValues): void
     {
@@ -30,9 +31,9 @@ class ProposalCrudApplication
      * Get single data by ID
      *
      * @param int $id
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return Proposal
      */
-    public function find(int $id): \Illuminate\Database\Eloquent\Model
+    public function find(int $id): Proposal
     {
         return $this->proposalService->findById($id);
     }
@@ -43,6 +44,7 @@ class ProposalCrudApplication
      * @param int $id
      * @param array $attributeValues
      * @return void
+     * @throws \Throwable
      */
     public function update(int $id, array $attributeValues): void
     {
@@ -56,6 +58,7 @@ class ProposalCrudApplication
      *
      * @param int $id
      * @return void
+     * @throws \Throwable
      */
     public function delete(int $id): void
     {

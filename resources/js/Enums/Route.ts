@@ -17,6 +17,10 @@ export const Route = {
     CreateLocation: "/locations/create",
     UpdateLocation: "/locations/update",
 
+    Stakeholders: "/stakeholders",
+    CreateStakeholder: "/stakeholders/create",
+    UpdateStakeholder: "/stakeholders/update",
+
     TemplateForm: "/template-forms",
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
@@ -41,6 +45,9 @@ export const Route = {
     Proposals: "/proposals",
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
+
+    LegalReview: "/legal-review",
+    LegalReviewDecision: "/decision",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
@@ -75,6 +82,11 @@ export const EndpointRoute = {
     UpdateLocation: "/locations/update",
     DeleteLocation: "/locations/delete",
 
+    CreateStakeholder: "/stakeholders/create",
+    UpdateStakeholder: "/stakeholders/update",
+    DeleteStakeholder: "/stakeholders/delete",
+    SyncStakeholder: "/stakeholders/sync",
+
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
     DeleteTemplateForm: "/template-forms/delete",
@@ -94,7 +106,7 @@ export const EndpointRoute = {
     UpdateBeneficiary: "/beneficiaries/update",
     DeleteBeneficiary: "/beneficiaries/delete",
 
-    CreateBeneficiaryDocument: "/beneficiary_documents/create",
+    CreateBeneficiaryDocument: "/beneficiaries",
     UpdateBeneficiaryDocument: "/beneficiary_documents/update",
 
     CreateProposal: "/proposals/create",
