@@ -5,13 +5,18 @@ namespace App\Http\Resources\Proposal;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\Fsa;
+use App\Domain\Proposal\Models\Survey;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Spatie\Activitylog\Models\Activity;
 
 /**
- * @method \App\Domain\Proposal\Models\Survey survey()
- * @method \App\Domain\Proposal\Models\Fsa fsa()
- * @method \Spatie\Activitylog\Models\Activity activities()
- * @method \App\Domain\Proposal\Models\Assessment assessment()
+ * @method Survey survey()
+ * @method Fsa fsa()
+ * @method Activity activities()
+ * @method Assessment assessment()
  */
 class DetailResource extends JsonResource
 {
@@ -26,16 +31,16 @@ class DetailResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request): array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
             'title' => $this->title,
-            'stakeholder_name' => null,
-            'stakeholder_proposer' => null,
+            'stakeholder_department' => $this->stakeholder->department,
+            'stakeholder_proposer' => $this->stakeholder->proposer,
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'beneficiary_address' => $this->beneficiary->address,
             'number_of_beneficiary' => $this->number_of_beneficiary,

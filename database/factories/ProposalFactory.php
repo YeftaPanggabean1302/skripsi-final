@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\Proposal;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -45,8 +46,7 @@ class ProposalFactory extends Factory
             'updated_at' => now(),
             'updated_by' => 1,
             'beneficiary_id' => Beneficiary::inRandomOrder()->first()->id,
-            // TODO: masukkan random id jika tabel sudah tersedia
-            'stakeholder_id' => null,
+            'stakeholder_id' => Stakeholder::inRandomOrder()->first()->id,
         ];
     }
 }

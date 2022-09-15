@@ -16,7 +16,7 @@ class StakeholderSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('stakeholders')->truncate();
+        DB::table('stakeholders')->delete();
 
         // sync db sherma to stakeholders table
         $shermaStakeholders = ShermaStakeholder::all();
