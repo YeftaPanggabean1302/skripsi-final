@@ -30,6 +30,16 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         status: queryParams.get("status"),
     });
 
+    const proposalStatusOptions = useMemo(() => {
+        if (!filters.phase) return [];
+        if (filters.phase !== "ASSESSMENT") {
+            return proposal_status_options.filter(
+                (status) => status.value !== "Masukan",
+            );
+        }
+        return proposal_status_options;
+    }, [filters.phase]);
+
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -40,15 +50,27 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     }, [filters]);
 
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            search: text,
+        }));
     };
 
     const handleStatusFilter = (text: string) => {
-        return setFilters({ ...filters, page: "1", status: text });
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            status: text,
+        }));
     };
 
     const handlePhaseFilter = (text: string) => {
-        return setFilters({ ...filters, page: "1", phase: text });
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            phase: text,
+        }));
     };
 
     const handleTableChange = (
@@ -125,15 +147,25 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                             placeholder="Tahap"
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
+                            value={filters.phase}
                             onChange={handlePhaseFilter}
                             options={proposal_phase_options}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    status: "",
+                                }));
+                            }}
                         />
+
                         <Select
                             placeholder="Status"
+                            disabled={!filters.phase}
+                            value={filters.status}
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             onChange={handleStatusFilter}
-                            options={proposal_status_options}
+                            options={proposalStatusOptions}
                         />
                     </>
                 }
