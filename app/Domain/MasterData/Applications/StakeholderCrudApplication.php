@@ -93,7 +93,7 @@ class StakeholderCrudApplication
                         'phone_number' => $item->phone1,
                         'email' => $item->email1,
                         'additional' => json_encode([]),
-                        'name' => $item->name,
+                        'name' => $item->proposer,
                         'scr_division' => $item->scr_division,
                     ]);
                     $this->shermaStakeholderService->create($shermaStakeholder);

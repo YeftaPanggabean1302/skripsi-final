@@ -25,7 +25,7 @@ class StakeholderSeeder extends Seeder
                 Stakeholder::withoutEvents(function () use ($item) {
                     Stakeholder::updateOrCreate([
                         'sherma_stakeholder_id' => $item->id,
-                        'name' => $item->name,
+                        'proposer' => $item->name,
                         'scr_division' => $item->scr_division,
                         'email1' => $item->email,
                         'phone1' => $item->phone_number,
