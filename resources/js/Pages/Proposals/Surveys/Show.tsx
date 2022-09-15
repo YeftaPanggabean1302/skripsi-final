@@ -327,6 +327,55 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         </Row>
                                     )}
 
+                                {proposal.is_rejected && (
+                                    <Row
+                                        style={{
+                                            marginTop: "1.5rem",
+                                            backgroundColor: "#FEF1F1",
+                                            padding: "1.5rem 1.5rem",
+                                        }}
+                                    >
+                                        <Col
+                                            span={24}
+                                            style={{
+                                                display: "inline-flex",
+                                            }}
+                                        >
+                                            <Space size="large">
+                                                <Typography.Text>
+                                                    Kesimpulan :
+                                                </Typography.Text>
+                                                <Typography.Text
+                                                    style={{
+                                                        color: "#BD5B52",
+                                                    }}
+                                                >
+                                                    Survey Tidak Dilanjutkan
+                                                </Typography.Text>
+                                                <a
+                                                    href={
+                                                        survey.data.approvals[
+                                                            survey.data
+                                                                .approvals
+                                                                .length - 1
+                                                        ].attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                >
+                                                    <Typography.Text
+                                                        style={{
+                                                            color: "#1890FF",
+                                                        }}
+                                                    >
+                                                        Download Surat Penolakan
+                                                    </Typography.Text>
+                                                </a>
+                                            </Space>
+                                        </Col>
+                                    </Row>
+                                )}
+
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
                                         EFsaStatus.Upload && (

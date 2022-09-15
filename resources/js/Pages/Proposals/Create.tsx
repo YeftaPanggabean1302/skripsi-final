@@ -62,10 +62,12 @@ const Create = (props: TPropsCreatePage) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         Inertia.post(
-            `${EndpointRoute.CreateProposal}?is_draft=${isDraft}`,
+            EndpointRoute.CreateProposal,
             {
                 ...data,
-                need_a_survey: data.type === "TJSL" ? data.type : false,
+                need_a_survey:
+                    data.type === "TJSL" ? data.need_a_survey : false,
+                is_draft: isDraft,
             },
             {
                 onFinish: () => {

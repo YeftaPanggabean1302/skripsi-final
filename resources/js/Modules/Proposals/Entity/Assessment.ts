@@ -23,14 +23,29 @@ export type TDataAssessment = {
     approvals: TAssessmentApproval[];
 };
 
+export type TDataAssessmentDetail = {
+    id: number;
+    handover_type: string;
+    handover_method: string;
+    stage_percentage: string;
+    status: EAssessmentStatus;
+    attachments: TDataAttachment[];
+    approvals: TAssessmentApproval[];
+};
+
 export type TAssessmentApproval = {
     approved_by_id: number;
     approved_by_name: string;
-    attachment?: string;
+    attachment?: Attachment;
     created_at: string;
     id: number;
     notes: string;
     state: EAssessmentStatus;
+};
+
+type Attachment = {
+    upload_file: string;
+    upload_file_url: string;
 };
 
 export enum EAssessmentStatus {
