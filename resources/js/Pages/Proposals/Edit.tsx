@@ -41,6 +41,7 @@ type TPropsCreatePage = {
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
+
     const { isLoading, setIsLoading } = useLoading();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
     const [form] = Form.useForm();
@@ -60,7 +61,7 @@ const Edit = (props: TPropsCreatePage) => {
                 location_id: data.location_id,
                 stakeholder_id: data.stakeholder_id,
                 beneficiary_id: data.beneficiary_id,
-                stakeholderDepartment: data.stakeholderDepartment,
+                stakeholder_department: data.stakeholder_department,
                 title: data.title,
                 type: data.type,
                 description: data.description,
@@ -107,6 +108,9 @@ const Edit = (props: TPropsCreatePage) => {
 
     React.useEffect(() => {
         setSectorOptions([{ value: data.sector_id, label: data.sector_name }]);
+        setProposerOptions([
+            { value: data.stakeholder_id, label: data.stakeholder_proposer },
+        ]);
         setLocationOptions([
             { value: data.location_id, label: data.location_name },
         ]);
@@ -223,9 +227,10 @@ const Edit = (props: TPropsCreatePage) => {
                                     filterOption={false}
                                 />
                             </Col>
+                            {console.log(sectorOptions)}
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
-                                    name="stakeholderDepartment"
+                                    name="stakeholder_department"
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"

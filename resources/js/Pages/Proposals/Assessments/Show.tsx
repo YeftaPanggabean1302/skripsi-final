@@ -324,40 +324,42 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <div>{assessment.handover_method}</div>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "1.5rem" }}>
-                                    <Col span={24}>
-                                        <Typography.Text
-                                            type="secondary"
-                                            style={{
-                                                fontSize: "12px",
-                                                marginBottom: "0.5rem",
-                                            }}
-                                        >
-                                            Prosentase Tahapan
-                                        </Typography.Text>
-                                        {assessment.stage_percentage
-                                            .split(",")
-                                            .map((procentase, index) => (
-                                                <div
-                                                    key={index}
-                                                    style={{
-                                                        marginTop: "16px",
-                                                    }}
-                                                >
-                                                    <span
+                                {assessment.stage_percentage && (
+                                    <Row style={{ marginTop: "1.5rem" }}>
+                                        <Col span={24}>
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{
+                                                    fontSize: "12px",
+                                                    marginBottom: "0.5rem",
+                                                }}
+                                            >
+                                                Prosentase Tahapan
+                                            </Typography.Text>
+                                            {assessment.stage_percentage
+                                                .split(",")
+                                                .map((procentase, index) => (
+                                                    <div
+                                                        key={index}
                                                         style={{
-                                                            width: "25px",
-                                                            display:
-                                                                "inline-block",
+                                                            marginTop: "16px",
                                                         }}
                                                     >
-                                                        {procentase}
-                                                    </span>
-                                                    %
-                                                </div>
-                                            ))}
-                                    </Col>
-                                </Row>
+                                                        <span
+                                                            style={{
+                                                                width: "25px",
+                                                                display:
+                                                                    "inline-block",
+                                                            }}
+                                                        >
+                                                            {procentase}
+                                                        </span>
+                                                        %
+                                                    </div>
+                                                ))}
+                                        </Col>
+                                    </Row>
+                                )}
 
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
@@ -550,26 +552,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         </Row>
                                     )}
                             </Form>
-                            {assessment.status ===
-                                EAssessmentStatus.Feedback && (
-                                <>
-                                    <Row style={{ marginTop: "1.5rem" }}>
-                                        <Col span={24}>
-                                            <Title level={5}>Feedback</Title>
-                                        </Col>
-                                    </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            {
-                                                assessment.approvals[
-                                                    assessment.approvals
-                                                        .length - 1
-                                                ].notes
-                                            }
-                                        </Col>
-                                    </Row>
-                                </>
-                            )}
                         </Col>
                         <Col
                             span={8}

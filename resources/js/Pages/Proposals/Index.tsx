@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Input, Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -18,7 +18,6 @@ import {
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
-    console.log(props);
     const { data, proposal_phase_options, proposal_status_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({

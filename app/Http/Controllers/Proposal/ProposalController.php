@@ -47,7 +47,7 @@ class ProposalController extends Controller
                     ['Ditolak']
                 )
             ),
-            'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
+            'proposal_phase_options' => convertToSelectOptions([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE]),
         ]);
     }
 
@@ -94,6 +94,13 @@ class ProposalController extends Controller
         return Inertia::render('Proposals/Edit', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'data' => new EditResource($proposal),
+            'proposal_status_options' => convertToSelectOptions(
+                array_merge(
+                    ProposalStatus::getValues(),
+                    ['Ditolak']
+                )
+            ),
+            'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
         ]);
     }
 
