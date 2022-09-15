@@ -59,6 +59,7 @@ export const Route = {
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
     ProcessAssessmentProposal: "/assessment-process",
+    UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
 };
 

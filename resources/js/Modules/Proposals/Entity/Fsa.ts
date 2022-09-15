@@ -14,6 +14,11 @@ export type TUploadFinalFSA = {
 
 export type TDataFSA = {
     data: {
+        approvals: {
+            attachment: {
+                upload_file_url: string;
+            };
+        }[];
         attachments: [
             {
                 created_at: string;

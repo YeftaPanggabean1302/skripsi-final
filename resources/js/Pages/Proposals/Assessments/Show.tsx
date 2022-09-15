@@ -166,7 +166,20 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     Kembali
                                 </Button>
                                 {assessment.status ===
-                                EAssessmentStatus.Feedback ? (
+                                    EAssessmentStatus.Draft && (
+                                    <Link
+                                        href={`${Route.Proposals}/${proposal.id}${Route.UpdateAssessmentProposal}/${assessment.id}`}
+                                    >
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                        >
+                                            Edit
+                                        </Button>
+                                    </Link>
+                                )}
+                                {assessment.status ===
+                                    EAssessmentStatus.Feedback && (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
                                     >
@@ -177,23 +190,32 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             Revisi
                                         </Button>
                                     </Link>
-                                ) : (
+                                )}
+                                {assessment.status ===
+                                    EAssessmentStatus.Process && (
                                     <Button
                                         type="primary"
                                         htmlType="button"
                                         disabled={!isValid}
                                         loading={isLoading}
-                                        onClick={
-                                            !proposal.is_rejected &&
-                                            assessment.status ===
-                                                EAssessmentStatus.Upload
-                                                ? onSubmitFinalUpload
-                                                : onSubmit
-                                        }
+                                        onClick={onSubmit}
                                     >
                                         Kirim
                                     </Button>
                                 )}
+                                {!proposal.is_rejected &&
+                                    assessment.status ===
+                                        EAssessmentStatus.Upload && (
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isLoading}
+                                            onClick={onSubmitFinalUpload}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    )}
                             </Space>
                         </Row>,
                     ]}
@@ -436,6 +458,54 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             </Col>
                                         </Row>
                                     )}
+
+                                {proposal.is_rejected && (
+                                    <Row
+                                        style={{
+                                            marginTop: "1.5rem",
+                                            backgroundColor: "#FEF1F1",
+                                            padding: "1.5rem 1.5rem",
+                                        }}
+                                    >
+                                        <Col
+                                            span={24}
+                                            style={{
+                                                display: "inline-flex",
+                                            }}
+                                        >
+                                            <Space size="large">
+                                                <Typography.Text>
+                                                    Kesimpulan :
+                                                </Typography.Text>
+                                                <Typography.Text
+                                                    style={{
+                                                        color: "#BD5B52",
+                                                    }}
+                                                >
+                                                    Assessment Tidak Dilanjutkan
+                                                </Typography.Text>
+                                                <a
+                                                    href={
+                                                        assessment.approvals[
+                                                            assessment.approvals
+                                                                .length - 1
+                                                        ].attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                >
+                                                    <Typography.Text
+                                                        style={{
+                                                            color: "#1890FF",
+                                                        }}
+                                                    >
+                                                        Download Surat Penolakan
+                                                    </Typography.Text>
+                                                </a>
+                                            </Space>
+                                        </Col>
+                                    </Row>
+                                )}
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===

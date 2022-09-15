@@ -72,18 +72,31 @@ const Edit = (props: TPropsCreatePage) => {
 
     const onSubmit = handleSubmit((fData) => {
         setIsLoading(true);
-        Inertia.put(`${EndpointRoute.UpdateProposal}/${data.id}`, fData, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.put(
+            `${EndpointRoute.UpdateProposal}/${data.id}`,
+            {
+                ...fData,
+                need_a_survey:
+                    fData.type === "TJSL" ? fData.need_a_survey : false,
             },
-        });
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
     });
 
     const onSubmitDraft = handleSubmit((fData) => {
         setIsDraftLoading(true);
         Inertia.put(
             `${EndpointRoute.UpdateProposal}/${data.id}`,
-            { ...fData, is_draft: true },
+            {
+                ...fData,
+                need_a_survey:
+                    fData.type === "TJSL" ? fData.need_a_survey : false,
+                is_draft: true,
+            },
             {
                 onFinish: () => {
                     setIsDraftLoading(false);
