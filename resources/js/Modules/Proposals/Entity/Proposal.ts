@@ -74,8 +74,14 @@ export type TDataProposalDetail = {
 
 export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
-    proposal_status_options: string[];
-    proposal_phase_options: EProposalPhaseType[];
+    proposal_status_options: {
+        label: string;
+        value: string;
+    }[];
+    proposal_phase_options: {
+        label: string;
+        value: string;
+    }[];
 };
 
 export enum EProposalType {

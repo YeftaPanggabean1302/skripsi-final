@@ -41,8 +41,13 @@ class ProposalController extends Controller
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
-            'proposal_status_options' => ProposalStatus::getValues(),
-            'proposal_phase_options' => ProposalPhaseType::getValues(),
+            'proposal_status_options' => convertToSelectOptions(
+                array_merge(
+                    ProposalStatus::getValues(),
+                    ['Ditolak']
+                )
+            ),
+            'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
         ]);
     }
 

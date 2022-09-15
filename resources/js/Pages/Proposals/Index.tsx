@@ -18,6 +18,7 @@ import {
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
+    console.log(props);
     const { data, proposal_phase_options, proposal_status_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -126,20 +127,14 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             onChange={handlePhaseFilter}
-                            options={proposal_phase_options.map((phase) => ({
-                                label: phase,
-                                value: phase,
-                            }))}
+                            options={proposal_phase_options}
                         />
                         <Select
                             placeholder="Status"
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             onChange={handleStatusFilter}
-                            options={proposal_status_options.map((phase) => ({
-                                label: phase,
-                                value: phase,
-                            }))}
+                            options={proposal_status_options}
                         />
                     </>
                 }

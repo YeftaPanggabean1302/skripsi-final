@@ -46,9 +46,11 @@ const Edit = (props: TPropsCreatePage) => {
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
+    const [departmentOptions, setDepartmentOptions] = React.useState([]);
+    const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
-    const { handleSubmit, control, setError, watch } =
+    const { handleSubmit, control, setError, watch, getValues } =
         useForm<TDataEditProposal>({
             mode: "onChange",
             resolver: yupResolver(schema),
@@ -143,6 +145,26 @@ const Edit = (props: TPropsCreatePage) => {
         }
     };
 
+    const handleDepartmentOptions = (keyword: string) => {
+        if (keyword.length > 2) {
+            Axios.post(`${EndpointRoute.SelectOptionsStakeholderDepartments}`, {
+                keyword: keyword,
+            }).then((res) => {
+                setDepartmentOptions(res.data.data);
+            });
+        }
+    };
+
+    const handleProposerOptions = (keyword: string) => {
+        Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
+            keyword: keyword,
+            condition_column: "department",
+            condition_value: getValues("stakeholderDepartment"),
+        }).then((res) => {
+            setProposerOptions(res.data.data);
+        });
+    };
+
     return (
         <>
             <Main
@@ -194,7 +216,8 @@ const Edit = (props: TPropsCreatePage) => {
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
-                                    options={[]}
+                                    onSearch={handleDepartmentOptions}
+                                    options={departmentOptions}
                                     disabled={isLoading}
                                     showSearch
                                     notFoundContent={null}
@@ -209,7 +232,8 @@ const Edit = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
-                            options={[]}
+                            onSearch={handleProposerOptions}
+                            options={proposerOptions}
                             disabled={isLoading}
                             showSearch
                             notFoundContent={null}

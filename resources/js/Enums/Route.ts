@@ -141,4 +141,8 @@ export const EndpointRoute = {
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
+    SelectOptionsStakeholderDepartments:
+        "/components/select-options/stakeholder-departments",
+    SelectOptionsStakeholderProposers:
+        "/components/select-options/stakeholder-proposers",
 };

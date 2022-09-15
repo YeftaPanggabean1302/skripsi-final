@@ -30,10 +30,8 @@ class ProposalIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
-        if(isset($request->status)) {
-            $phase = strtolower($request['phase']);
-            $status = $request['status'];
-        };
+        $phase = $request->phase ? strtolower($request['phase']) : null;
+        $status = $request->status ? $request['status'] : null;
 
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->proposal
@@ -43,10 +41,16 @@ class ProposalIndexApplication
                 'locations.province as location_province',
                 'stakeholders.department as stakeholder_department',
                 'stakeholders.proposer as stakeholder_proposer',
+                'fsas.status as fsas_status',
+                'surveys.status as surveys_status',
+                'assessments.status as assessments_status',
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('locations', 'proposals.location_id', '=', 'locations.id')
+            ->leftJoin('fsas', 'fsas.proposal_id', '=', 'proposals.id')
+            ->leftJoin('surveys', 'surveys.proposal_id', '=', 'surveys.id')
+            ->leftJoin('assessments', 'assessments.proposal_id', '=', 'assessments.id')
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%")
@@ -56,12 +60,10 @@ class ProposalIndexApplication
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
             ->when($request->phase, function ($query, $phase) {
-                return $query->where('phase', 'like', $phase);
+                return $query->where('phase', $phase);
             })
             ->when($request->phase && $request->status, function ($query) use ($phase, $status) {
-                return $query->whereHas($phase, function ($query) use ($status) {
-                    return $query->where('status', $status);
-                });
+                return $query->where("{$phase}s.status", $status);
             })
             ->orderBy($sort, $order);
 
