@@ -72,6 +72,15 @@ export type TDataProposalDetail = {
     updated_at: string | Date;
     url_type_tjsl: string | null;
     url_type_smi_share: string | null;
+    url_file_assessment?: {
+        upload_file_url: string;
+    };
+    url_file_fsa?: {
+        upload_file_url: string;
+    };
+    url_file_survey?: {
+        upload_file_url: string;
+    };
 };
 
 export type TPropsProposals = {

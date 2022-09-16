@@ -32,6 +32,7 @@ type TPropsProposalDetail = {
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
+    console.log(props);
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
@@ -81,55 +82,107 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             : data.status}
                                     </Tag>
                                 </Col>
-                                <Col span={12} style={{ textAlign: "end" }}>
-                                    <Space>
-                                        {!data.is_draft &&
-                                            data.phase !==
-                                                EProposalPhaseType.DONE && (
-                                                <>
-                                                    {data.type ===
-                                                        EProposalType.TJSL && (
-                                                        <Button
-                                                            type="primary"
-                                                            onClick={() =>
-                                                                Inertia.replace(
-                                                                    data.url_type_tjsl,
-                                                                )
-                                                            }
-                                                        >
-                                                            {data.phase}
-                                                        </Button>
-                                                    )}
+                                <Col
+                                    span={12}
+                                    style={{
+                                        textAlign: "end",
+                                        display: "block",
+                                    }}
+                                >
+                                    <Space direction="vertical">
+                                        <Space>
+                                            <Button>Final upload FSA</Button>
+                                            {!data.is_draft &&
+                                                data.phase !==
+                                                    EProposalPhaseType.DONE && (
+                                                    <>
+                                                        {data.type ===
+                                                            EProposalType.TJSL && (
+                                                            <Button
+                                                                type="primary"
+                                                                onClick={() =>
+                                                                    Inertia.replace(
+                                                                        data.url_type_tjsl,
+                                                                    )
+                                                                }
+                                                            >
+                                                                {data.phase}
+                                                            </Button>
+                                                        )}
 
-                                                    {data.type ===
-                                                        EProposalType.SMI_SHARE && (
-                                                        <Button
-                                                            type="primary"
-                                                            onClick={() =>
-                                                                Inertia.replace(
-                                                                    data.url_type_smi_share,
-                                                                )
-                                                            }
-                                                        >
-                                                            {data.phase}
-                                                        </Button>
-                                                    )}
-                                                </>
+                                                        {data.type ===
+                                                            EProposalType.SMI_SHARE && (
+                                                            <Button
+                                                                type="primary"
+                                                                onClick={() =>
+                                                                    Inertia.replace(
+                                                                        data.url_type_smi_share,
+                                                                    )
+                                                                }
+                                                            >
+                                                                {data.phase}
+                                                            </Button>
+                                                        )}
+                                                    </>
+                                                )}
+                                            {data.is_draft && (
+                                                <Button
+                                                    onClick={handleButtonEdit}
+                                                >
+                                                    Edit
+                                                </Button>
                                             )}
-                                        {data.is_draft && (
-                                            <Button onClick={handleButtonEdit}>
-                                                Edit
-                                            </Button>
-                                        )}
-                                        {data.is_draft && (
-                                            <Button
-                                                type="primary"
-                                                danger
-                                                onClick={handleDelete}
-                                            >
-                                                Hapus
-                                            </Button>
-                                        )}
+                                            {data.is_draft && (
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={handleDelete}
+                                                >
+                                                    Hapus
+                                                </Button>
+                                            )}
+                                        </Space>
+                                        <Space>
+                                            {data.url_file_fsa
+                                                ?.upload_file_url && (
+                                                <Button
+                                                    type="link"
+                                                    href={
+                                                        data.url_file_fsa
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                >
+                                                    Final upload FSA
+                                                </Button>
+                                            )}
+                                            {data.url_file_survey
+                                                ?.upload_file_url && (
+                                                <Button
+                                                    type="link"
+                                                    href={
+                                                        data.url_file_survey
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                >
+                                                    Final upload Survey
+                                                </Button>
+                                            )}
+                                            {data.url_file_assessment
+                                                ?.upload_file_url && (
+                                                <Button
+                                                    type="link"
+                                                    href={
+                                                        data.url_file_assessment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                >
+                                                    Final upload Assessment
+                                                </Button>
+                                            )}
+                                        </Space>
                                     </Space>
                                 </Col>
                             </Row>
