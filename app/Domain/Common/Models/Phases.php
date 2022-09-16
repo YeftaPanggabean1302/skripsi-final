@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Phase\Models;
+namespace App\Domain\Common\Models;
 
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
