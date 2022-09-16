@@ -34,7 +34,7 @@ class LocationIndexApplication
 
         $queryData = $this->location
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->provinsi, fn($query) => $query->where('province', 'like', "%{$request['provinsi']}%"))
+            ->when($request->provinsi, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
