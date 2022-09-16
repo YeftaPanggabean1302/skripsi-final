@@ -8,7 +8,7 @@ import {
 } from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import DataTable from "../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataProposal,
