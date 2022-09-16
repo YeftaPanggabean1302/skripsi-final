@@ -32,7 +32,6 @@ type TPropsProposalDetail = {
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
-    console.log(props);
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
 
