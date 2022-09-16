@@ -131,7 +131,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
             title="Template Form"
             breadcrumbs={[
                 { label: "Master Data", href: null },
-                { label: "Template Form", href: Route.TemplateForm },
+                { label: "Daftar Template Form", href: Route.TemplateForm },
             ]}
         >
             <DataTable
