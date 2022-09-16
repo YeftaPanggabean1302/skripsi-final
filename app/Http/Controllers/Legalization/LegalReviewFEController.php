@@ -21,6 +21,17 @@ class LegalReviewFEController extends Controller
     }
 
     /**
+     * Show create page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function create(): Response
+    {
+        return Inertia::render('Legalization/LegalReview/Create');
+    }
+
+    /**
      * Show detail page
      *
      * @param int $id
