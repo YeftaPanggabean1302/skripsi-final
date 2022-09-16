@@ -175,6 +175,7 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/legal-review', 'namespace' => 'App\Http\Controllers\Legalization'], function () {
         Route::get('/', 'LegalReviewFEController@index');
+        Route::get('/create', 'LegalReviewFEController@create');
         Route::get('/{id}', 'LegalReviewFEController@show');
         Route::get('/{id}/decision', 'LegalReviewFEController@decision');
     });
