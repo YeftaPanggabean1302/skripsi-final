@@ -81,7 +81,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
             title="Wilayah"
             breadcrumbs={[
                 { label: "Master Data", href: null },
-                { label: "Wilayah", href: Route.Locations },
+                { label: "Daftar Wilayah", href: Route.Locations },
             ]}
         >
             <DataTable

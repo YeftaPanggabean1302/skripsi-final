@@ -119,6 +119,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.Proposals,
                       <img src="/images/proposals-icon.svg" alt="" />,
                   ),
+              permissionKeys.includes(
+                  Permission.daftarMemoPenyaluran.toString(),
+              ) &&
+                  getItem(
+                      "Memo Penyaluran",
+                      Route.DistributionMemo,
+                      <img src="/images/memo-icon.svg" alt="" />,
+                  ),
               getItem(
                   "Pengajuan Legal Review",
                   "#LG",

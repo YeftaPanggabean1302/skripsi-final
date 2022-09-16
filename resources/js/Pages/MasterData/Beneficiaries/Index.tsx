@@ -116,7 +116,8 @@ const BeneficieriesPage = ({
         <Main
             title="Penerima Bantuan"
             breadcrumbs={[
-                { label: "Penerima Bantuan", href: Route.Beneficiary },
+                { label: "Master Data", href: null },
+                { label: "Daftar Penerima Bantuan", href: Route.Beneficiary },
             ]}
         >
             <DataTable

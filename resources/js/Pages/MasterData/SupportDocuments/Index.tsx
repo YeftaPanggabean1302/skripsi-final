@@ -140,8 +140,6 @@ const SupportDocumentsPage = ({
                 },
             ]}
         >
-            <HeaderTitle title=" Daftar Dokumen Pendukung" />
-
             <DataTable
                 loading={false}
                 columns={columns}

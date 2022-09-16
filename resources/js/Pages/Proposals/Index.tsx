@@ -1,10 +1,14 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Input, Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import {FilterValue, SorterResult, TablePaginationConfig} from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import DataTable from "../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataProposal,
@@ -14,7 +18,7 @@ import {
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
-    const { data } = props;
+    const { data, proposal_phase_options, proposal_status_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -22,7 +26,19 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        phase: queryParams.get("phase"),
+        status: queryParams.get("status"),
     });
+
+    const proposalStatusOptions = useMemo(() => {
+        if (!filters.phase) return [];
+        if (filters.phase !== "ASSESSMENT") {
+            return proposal_status_options.filter(
+                (status) => status.value !== "Masukan",
+            );
+        }
+        return proposal_status_options;
+    }, [filters.phase]);
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -34,7 +50,27 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     }, [filters]);
 
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            search: text,
+        }));
+    };
+
+    const handleStatusFilter = (text: string) => {
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            status: text,
+        }));
+    };
+
+    const handlePhaseFilter = (text: string) => {
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            phase: text,
+        }));
     };
 
     const handleTableChange = (
@@ -107,30 +143,29 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 onSelectRow={handleOnSelectRow}
                 extra={
                     <>
-                        <Input
-                            placeholder="Stakeholder"
+                        <Select
+                            placeholder="Tahap"
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
-                            onChange={() => null}
+                            value={filters.phase}
+                            onChange={handlePhaseFilter}
+                            options={proposal_phase_options}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    status: "",
+                                }));
+                            }}
                         />
-                        <Input
-                            placeholder="Pengusul"
-                            style={{ minWidth: "10rem" }}
-                            allowClear={true}
-                            onChange={() => null}
-                        />
-                        <Input
-                            placeholder="Wilayah"
-                            style={{ minWidth: "10rem" }}
-                            allowClear={true}
-                            onChange={() => null}
-                        />
+
                         <Select
                             placeholder="Status"
+                            disabled={!filters.phase}
+                            value={filters.status}
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
-                            onChange={() => null}
-                            options={[]}
+                            onChange={handleStatusFilter}
+                            options={proposalStatusOptions}
                         />
                     </>
                 }

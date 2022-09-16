@@ -1,17 +1,17 @@
-import React from "react";
-import { Button, Row, Form, Space } from "antd";
+import React, { useEffect } from "react";
+import { Button, Row, Form, Space, Input } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import { Route, EndpointRoute } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { useServerError, setServerError } from "../../../Utils/error";
-import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormLocation } from "../../../Modules/Locations";
+import { Main } from "@/Layouts/Main";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { Route, EndpointRoute } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { useServerError, setServerError } from "@/Utils/error";
+import ContainerForm from "@/Components/Form/Components/Container";
+import { TFormLocation } from "@/Modules/Locations";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     village: yup.string().required("Field desa wajib diisi"),
@@ -21,15 +21,18 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
 });
 
-const CreatePage = (props: any) => {
-
+const CreatePage = () => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const [numberOfCreatedMore, setNumberOfCreatedMore] = React.useState(0);
 
     const {
         handleSubmit,
         control,
         setError,
+        reset,
+        setValue,
         formState: { isValid },
         clearErrors,
     } = useForm<TFormLocation>({
@@ -40,21 +43,42 @@ const CreatePage = (props: any) => {
         clearErrors();
         setIsLoading(true);
         let createMore = true;
-        Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
+            }`,
+            data,
+            {
+                onSuccess: () => {
+                    setNumberOfCreatedMore(() => numberOfCreatedMore + 1);
+                    form.resetFields();
+                    reset();
+                },
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
     const onSubmit = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
         let createMore = false;
-        Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
+            }`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
 
     // Handle Server Validation Errors
@@ -66,7 +90,10 @@ const CreatePage = (props: any) => {
         Inertia.replace(Route.Locations);
     };
 
-
+    useEffect(() => {
+        form.resetFields();
+        reset();
+    }, [numberOfCreatedMore]);
 
     return (
         <>
@@ -74,20 +101,20 @@ const CreatePage = (props: any) => {
                 title="Tambah Wilayah"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: 'Tambah', href: Route.CreateLocation },
+                    { label: "Tambah", href: Route.CreateLocation },
                 ]}
             >
-                <ContainerForm title="Tambah Wilayah" >
+                <ContainerForm title="Tambah Wilayah">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
                         labelAlign="left"
+                        name="form"
                         colon={false}
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-
                         <ControlledTextInput
                             control={control}
                             name="village"
@@ -136,14 +163,15 @@ const CreatePage = (props: any) => {
 
                         <Row justify="start">
                             <Space>
-                                {<Button
+                                <Button
                                     onClick={createMoreHandler}
                                     type="primary"
                                     htmlType="button"
                                     disabled={!isValid || isLoading}
                                 >
                                     Tambahkan Data Lain
-                                </Button>}
+                                </Button>
+
                                 <Button
                                     type="primary"
                                     htmlType="submit"
