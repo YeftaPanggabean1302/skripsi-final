@@ -7,6 +7,7 @@ import { IPaginateResponse } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import DataGrid from "@/Components/DataGrid/DataGrid";
 import CardItemRole from "@/Modules/Role/Components/CardItemRole";
+import type { PaginationProps } from 'antd';
 import { Modal } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 
@@ -27,6 +28,17 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+
+    const handlePageChange: PaginationProps["onChange"] = (
+        page,
+        pageSize,
+    ) => {
+        setFilters({
+            ...filters,
+            page: page.toString() || "1",
+            per_page: pageSize.toString() || queryParams.get("per_page") || "10",
+        });
+    };
 
     const handleSearch = (text: string) => {
         return setFilters({ ...filters, search: text, page: "1" });
@@ -78,6 +90,7 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
                 filters={{
                     handleSearch,
                 }}
+                handlePageChange={handlePageChange}
                 actions={{
                     hideFilter: true,
                     createDataLink: Route.CreateRolePermission,
