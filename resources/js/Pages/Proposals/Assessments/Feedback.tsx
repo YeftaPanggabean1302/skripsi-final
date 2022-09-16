@@ -55,6 +55,7 @@ type TPropsAssessment = {
 };
 
 const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
+    console.log(props);
     const {
         download_template_assessment,
         proposal,
@@ -72,13 +73,15 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         control,
         setError,
         formState: { isValid },
+        watch,
     } = useForm<TFormAssessment>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {
             handover_method: assessment.handover_method,
             handover_type: assessment.handover_type,
-            stage_percentage: assessment.stage_percentage.split(","),
+            stage_percentage: assessment.stage_percentage?.split(","),
+            upload_file: assessment.attachment.upload_file,
         },
     });
 
@@ -253,19 +256,21 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                <Row>
-                                    <Col span={24}>
-                                        <Title level={5}>
-                                            Prosentase Tahapan
-                                        </Title>
-                                        <ControlledPercentageCheckbox
-                                            label=""
-                                            name="stage_percentage"
-                                            control={control}
-                                            onlyChecked
-                                        />
-                                    </Col>
-                                </Row>
+                                {watch("handover_type") === "Lupsum" && (
+                                    <Row>
+                                        <Col span={24}>
+                                            <Title level={5}>
+                                                Prosentase Tahapan
+                                            </Title>
+                                            <ControlledPercentageCheckbox
+                                                label=""
+                                                name="stage_percentage"
+                                                control={control}
+                                                onlyChecked
+                                            />
+                                        </Col>
+                                    </Row>
+                                )}
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={12}>
                                         <ControlledFileInput

@@ -8,7 +8,7 @@ class ProposalStatus extends Enum
 {
     const PROCESS = 'Proses';
     const DRAFT = 'Draft';
-    const REVISION = 'Revisi';
+    const FEEDBACK = 'Masukan';
     const UPLOAD = 'Upload';
     const DONE = 'Done';
 }

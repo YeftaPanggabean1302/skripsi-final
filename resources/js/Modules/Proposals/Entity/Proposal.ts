@@ -42,7 +42,8 @@ export type TDataEditProposal = {
     number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
-    stakeholderDepartment: string | null;
+    stakeholder_department: string | null;
+    stakeholder_proposer: string | null;
 };
 
 export type TDataProposalDetail = {
@@ -74,6 +75,14 @@ export type TDataProposalDetail = {
 
 export type TPropsProposals = {
     data: IPaginateResponse<TDataProposal>;
+    proposal_status_options: {
+        label: string;
+        value: string;
+    }[];
+    proposal_phase_options: {
+        label: string;
+        value: string;
+    }[];
 };
 
 export enum EProposalType {
