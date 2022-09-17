@@ -7,7 +7,9 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\Survey;
 use App\Domain\Proposal\Services\SurveyService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -57,9 +59,9 @@ class SurveyApplication
      * Get data by ID
      *
      * @param int $id
-     * @return \App\Domain\Proposal\Models\Survey
+     * @return Model|Survey
      */
-    public function find(int $id): \App\Domain\Proposal\Models\Survey
+    public function find(int $id): Model|Survey
     {
         return $this->surveyService->findById($id);
     }

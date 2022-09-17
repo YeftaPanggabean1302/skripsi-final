@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -22,15 +23,14 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
-        $number = $this->faker->unique()->randomNumber();
         return [
-            'name' => 'User ' . $number,
-            'email' => 'user' . $number . '@gmail.com',
+            'name' => $this->faker->name,
+            'email' => $this->faker->companyEmail,
             'email_verified_at' => now(),
             'remember_token' => Str::random(10),
-            'role_id' => 2,
-            'username' => 'user' . $number,
-            'is_active' => 0,
+            'role_id' => Role::inRandomOrder()->first()->id,
+            'username' => $this->faker->userName,
+            'is_active' => 1,
         ];
     }
 }

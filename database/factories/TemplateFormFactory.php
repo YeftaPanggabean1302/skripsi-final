@@ -19,12 +19,27 @@ class TemplateFormFactory extends Factory
      *
      * @return array
      */
-    public function definition()
+    public function definition(): array
     {
         return [
             'is_active' => true,
             'created_by' => 1,
             'updated_by' => 1,
         ];
+    }
+
+    /**
+     * Set name attribute
+     *
+     * @param string $name
+     * @return Factory
+     */
+    public function setName(string $name): Factory
+    {
+        return $this->state(function () use ($name) {
+            return [
+                'name' => $name,
+            ];
+        });
     }
 }
