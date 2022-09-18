@@ -41,14 +41,17 @@ type TPropsCreatePage = {
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
+
     const { isLoading, setIsLoading } = useLoading();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
+    const [departmentOptions, setDepartmentOptions] = React.useState([]);
+    const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
-    const { handleSubmit, control, setError, watch } =
+    const { handleSubmit, control, setError, watch, getValues } =
         useForm<TDataEditProposal>({
             mode: "onChange",
             resolver: yupResolver(schema),
@@ -58,7 +61,7 @@ const Edit = (props: TPropsCreatePage) => {
                 location_id: data.location_id,
                 stakeholder_id: data.stakeholder_id,
                 beneficiary_id: data.beneficiary_id,
-                stakeholderDepartment: data.stakeholderDepartment,
+                stakeholder_department: data.stakeholder_department,
                 title: data.title,
                 type: data.type,
                 description: data.description,
@@ -105,6 +108,9 @@ const Edit = (props: TPropsCreatePage) => {
 
     React.useEffect(() => {
         setSectorOptions([{ value: data.sector_id, label: data.sector_name }]);
+        setProposerOptions([
+            { value: data.stakeholder_id, label: data.stakeholder_proposer },
+        ]);
         setLocationOptions([
             { value: data.location_id, label: data.location_name },
         ]);
@@ -156,6 +162,26 @@ const Edit = (props: TPropsCreatePage) => {
         }
     };
 
+    const handleDepartmentOptions = (keyword: string) => {
+        if (keyword.length > 2) {
+            Axios.post(`${EndpointRoute.SelectOptionsStakeholderDepartments}`, {
+                keyword: keyword,
+            }).then((res) => {
+                setDepartmentOptions(res.data.data);
+            });
+        }
+    };
+
+    const handleProposerOptions = (keyword: string) => {
+        Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
+            keyword: keyword,
+            condition_column: "department",
+            condition_value: getValues("stakeholder_department"),
+        }).then((res) => {
+            setProposerOptions(res.data.data);
+        });
+    };
+
     return (
         <>
             <Main
@@ -201,13 +227,15 @@ const Edit = (props: TPropsCreatePage) => {
                                     filterOption={false}
                                 />
                             </Col>
+                            {console.log(sectorOptions)}
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
-                                    name="stakeholderDepartment"
+                                    name="stakeholder_department"
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
-                                    options={[]}
+                                    onSearch={handleDepartmentOptions}
+                                    options={departmentOptions}
                                     disabled={isLoading}
                                     showSearch
                                     notFoundContent={null}
@@ -222,7 +250,8 @@ const Edit = (props: TPropsCreatePage) => {
                             label="Pengusul"
                             control={control}
                             placeholder="Pilih Pengusul Stakeholder"
-                            options={[]}
+                            onSearch={handleProposerOptions}
+                            options={proposerOptions}
                             disabled={isLoading}
                             showSearch
                             notFoundContent={null}

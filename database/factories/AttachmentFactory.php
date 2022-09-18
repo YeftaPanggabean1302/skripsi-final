@@ -21,16 +21,16 @@ class AttachmentFactory extends Factory
      *
      * @return array
      */
-    public function definition()
+    public function definition(): array
     {
         $created_at = $this->faker->dateTime()->format('Y-m-d H:i:s');
 
         return [
-            'upload_file' => Str::random() . '.' . $this->faker->randomElement(['pdf', 'docx', 'jpg', 'png']),
+            'upload_file' => Str::random() . '.' . $this->faker->randomElement(['doc', 'docx']),
             'created_by' => 1,
             'updated_by' => 1,
             'created_at' => $created_at,
-            'updated_at' => Carbon::parse($created_at)->addDays($this->faker->randomDigit()),
+            'updated_at' => Carbon::parse($created_at)->addDays($this->faker->randomDigit),
         ];
     }
 }

@@ -212,7 +212,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.stakeholder_name}
+                                                    {
+                                                        data.stakeholder_department
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -365,21 +367,32 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Keterangan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.description}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
+                                        {/* TODO: ask mas pace provide data assessment feedback */}
+                                        {/* {assessment?.status ===
+                                            EAssessmentStatus.Feedback && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Keterangan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            assessment
+                                                                ?.approvals[
+                                                                assessment
+                                                                    ?.approvals
+                                                                    .length - 1
+                                                            ].notes
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )} */}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}

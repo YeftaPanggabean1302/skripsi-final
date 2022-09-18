@@ -7,6 +7,8 @@ use App\Domain\Common\Models\Attachment;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -32,9 +34,9 @@ class Assessment extends Model
     /**
      * Relasi one-to-many ke tabel attachments
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     * @return MorphMany
      */
-    public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function attachments(): MorphMany
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
@@ -42,9 +44,9 @@ class Assessment extends Model
     /**
      * Relasi many-to-one ke tabel proposals
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return BelongsTo
      */
-    public function proposal(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function proposal(): BelongsTo
     {
         return $this->belongsTo(Proposal::class);
     }
@@ -52,9 +54,9 @@ class Assessment extends Model
     /**
      * Relasi one-to-many ke tabel approvals, dengan ordering DESC
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     * @return MorphMany
      */
-    public function approvals(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function approvals(): MorphMany
     {
         return $this->morphMany(Approval::class, 'approvalable', 'module_type', 'module_id')->orderByDesc('id');
     }

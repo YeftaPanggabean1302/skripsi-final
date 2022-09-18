@@ -21,7 +21,7 @@ class IndexResource extends JsonResource
             'stakeholder_proposer' => $this->stakeholder_proposer,
             'beneficiary_company_name' => $this->beneficiary_company_name,
             'location_province' => $this->location_province,
-            'status' => $this->is_rejected ? 'Ditolak' : 'Proses ' . $this->phase,
+            'status' => $this->phase,
             'is_rejected' => $this->is_rejected,
         ];
     }
