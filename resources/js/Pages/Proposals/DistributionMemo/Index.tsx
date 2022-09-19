@@ -1,5 +1,5 @@
 import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag, Typography } from "antd";
+import { TableColumnsType, Tag, Typography, Select } from "antd";
 import { 
     SorterResult,
     FilterValue,
@@ -23,6 +23,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         status: queryParams.get("status"),
+        year: queryParams.get("year"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -59,6 +60,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         setFilters({
             search: queryParams.get("search"),
             status: queryParams.get("status"),
+            year: queryParams.get("year"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -165,6 +167,35 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         });
     };
 
+    const statusFilterYearOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: '2019',
+                value: '2019',
+            },
+            {
+                label: '2020',
+                value: '2020',
+            },
+            {
+                label: '2021',
+                value: '2021',
+            },
+            {
+                label: '2022',
+                value: '2022',
+            },
+        ];
+    }, []);
+
+    const handleFilterByYear = (year: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            year, 
+        });
+    };
+
     return (
         <Main
             title="Memo Penyaluran"
@@ -181,14 +212,45 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Status",
-                    optionsFilter: statusFilterOptions,
-                    onChangeFilter: handleFilterByStatus,
+                    hideFilter: true,
                     createDataLink: Route.CreateDistributionMemo,
                     createDataText: "Tambah Memo Penyaluran",
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
+                extra={
+                    <>
+                        <Select
+                            placeholder="Tahun"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.year}
+                            onChange={handleFilterByYear}
+                            options={statusFilterYearOptions}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    year: "",
+                                }));
+                            }}
+                        />
+
+                        <Select
+                            placeholder="Status"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.status}
+                            onChange={handleFilterByStatus}
+                            options={statusFilterOptions}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    status: "",
+                                }));
+                            }}
+                        />
+                    </>
+                }
             />
         </Main>
     );
