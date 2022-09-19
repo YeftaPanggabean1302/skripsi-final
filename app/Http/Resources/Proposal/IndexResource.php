@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Proposal;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class IndexResource extends JsonResource
@@ -9,10 +11,10 @@ class IndexResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request)
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
             'id' => $this->id,
@@ -21,7 +23,10 @@ class IndexResource extends JsonResource
             'stakeholder_proposer' => $this->stakeholder_proposer,
             'beneficiary_company_name' => $this->beneficiary_company_name,
             'location_province' => $this->location_province,
-            'status' => $this->phase,
+            'phase' => $this->phase,
+            'status_fsa' => $this->fsas_status,
+            'status_survey' => $this->surveys_status,
+            'status_assessment' => $this->assessments_status,
             'is_rejected' => $this->is_rejected,
         ];
     }
