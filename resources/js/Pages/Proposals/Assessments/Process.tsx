@@ -23,7 +23,10 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TFormAssessment } from "@/Modules/Proposals/Entity/Assessment";
+import {
+    EAssessmentType,
+    TFormAssessment,
+} from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
 
@@ -36,7 +39,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
         return yup.array().test({
             message: "Field prosentase tahapan wajib diisi",
             test: (arr) => {
-                return handover_type === "Lupsum" ? !!arr?.length : true;
+                return handover_type === "Lumpsum" ? !!arr?.length : true;
             },
         });
     }),
@@ -78,7 +81,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
         };
@@ -98,7 +101,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === "Lumpsum"
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
@@ -278,7 +281,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                {watch("handover_type") === "Lupsum" && (
+                                {watch("handover_type") ===
+                                    EAssessmentType.Lumpsum && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>

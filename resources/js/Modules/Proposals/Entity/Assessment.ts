@@ -55,3 +55,8 @@ export enum EAssessmentStatus {
     Upload = "Upload",
     Done = "Done",
 }
+
+export enum EAssessmentType {
+    Lumpsum = "Lumpsum",
+    Termin = "Termin",
+}

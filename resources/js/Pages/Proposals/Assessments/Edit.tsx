@@ -24,6 +24,7 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
+    EAssessmentType,
     TDataAssessmentDetail,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
@@ -88,7 +89,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
         };
@@ -108,7 +109,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
@@ -288,7 +289,8 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                {watch("handover_type") === "Lupsum" && (
+                                {watch("handover_type") ===
+                                    EAssessmentType.Lumpsum && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>

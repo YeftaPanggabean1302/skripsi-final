@@ -14,6 +14,7 @@ import {
     TDataProposal,
     TPropsProposals,
     TableColumn,
+    EProposalPhaseType,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
 
@@ -29,6 +30,17 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         phase: queryParams.get("phase"),
         status: queryParams.get("status"),
     });
+
+    const getStatusByPhase = (record: TDataProposal) => {
+        let status = "";
+        if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
+        if (record.phase === EProposalPhaseType.SURVEY)
+            status = record.status_survey;
+        if (record.phase === EProposalPhaseType.ASSESSMENT)
+            status = record.status_assessment;
+        if (status === null) status = "Proses";
+        return `${status}${status === undefined ? "" : " "}${record.phase}`;
+    };
 
     const proposalStatusOptions = useMemo(() => {
         if (!filters.phase) return [];
@@ -107,7 +119,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                                           record.is_rejected ? "red" : "blue"
                                       }
                                   >
-                                      {record.status}
+                                      {getStatusByPhase(record)}
                                   </Tag>
                               );
                           },

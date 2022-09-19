@@ -25,6 +25,7 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
+    EAssessmentType,
     TDataAssessment,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
@@ -255,7 +256,8 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                {watch("handover_type") === "Lupsum" && (
+                                {watch("handover_type") ===
+                                    EAssessmentType.Lumpsum && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>
