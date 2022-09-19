@@ -32,7 +32,6 @@ class ProposalIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
         $phase = $request->phase ? strtolower($request->phase) : null;
 
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277

@@ -19,9 +19,7 @@ class CreateProposalsTable extends Migration
             $table->string('title');
             $table->string('type');
             $table->foreignId('sector_id')->constrained();
-            // TODO: stakeholder_id di kasih null dulu krn belum ada tabel nya
             $table->unsignedBigInteger('stakeholder_id')->nullable();
-            // TODO: beneficiary_id di kasih null dulu krn belum ada tabel nya
             $table->unsignedBigInteger('beneficiary_id')->nullable();
             $table->integer('number_of_beneficary');
             $table->foreignId('location_id')->constrained();
