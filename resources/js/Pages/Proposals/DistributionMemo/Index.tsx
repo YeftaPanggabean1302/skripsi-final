@@ -1,8 +1,13 @@
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { 
+    SorterResult,
+    FilterValue,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import React, { useState } from "react";
 import DataTable from "@/Components/DataTable/DataTable";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -17,6 +22,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
+        status: queryParams.get("status"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -42,6 +48,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataMemo>,
     ) => {
         const sort = sorter.field?.toString();
@@ -51,6 +58,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            status: queryParams.get("status"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -132,6 +140,31 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         [],
     );
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: MemoStatus.DraftMemo,
+                value: MemoStatus.DraftMemo,
+            },
+            {
+                label: MemoStatus.NeedApproval,
+                value: MemoStatus.NeedApproval,
+            },
+            {
+                label: MemoStatus.ApproveMemo,
+                value: MemoStatus.ApproveMemo,
+            },
+        ];
+    }, []);
+
+    const handleFilterByStatus = (status: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            status, 
+        });
+    };
+
     return (
         <Main
             title="Memo Penyaluran"
@@ -149,9 +182,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Status",
+                    optionsFilter: statusFilterOptions,
+                    onChangeFilter: handleFilterByStatus,
                     createDataLink: Route.CreateDistributionMemo,
                     createDataText: "Tambah Memo Penyaluran",
-                    hideFilter: true,
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
