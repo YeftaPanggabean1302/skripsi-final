@@ -12,6 +12,7 @@ export type TDataProposal = {
     status_assessment: string | null;
     title: string;
     is_rejected: boolean;
+    is_draft: boolean;
 };
 
 export type TDataFormProposal = {

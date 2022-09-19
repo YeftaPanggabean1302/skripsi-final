@@ -38,8 +38,9 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
             status = record.status_survey;
         if (record.phase === EProposalPhaseType.ASSESSMENT)
             status = record.status_assessment;
-        if (status === null) status = "Proses";
-        return `${status}${status === undefined ? "" : " "}${record.phase}`;
+        if (status === null && !record.is_draft) status = "Proses";
+        if (status === null && record.is_draft) status = "Draft";
+        return `${status}${status === undefined ? "" : " "}${!record.is_draft ? record.phase : ""}`;
     };
 
     const proposalStatusOptions = useMemo(() => {

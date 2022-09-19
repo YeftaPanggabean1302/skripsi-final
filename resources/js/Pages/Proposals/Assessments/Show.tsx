@@ -133,7 +133,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Detail Assessment Proposal"
+                title="Detail Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
@@ -144,7 +144,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 ]}
             >
                 <Card
-                    title="Detail Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",

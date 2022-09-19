@@ -119,18 +119,17 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     return (
         <>
             <Main
-                title="Detail Form Screaning Awal (FSA) Proposal"
+                title="Detail Form Screaning Awal (FSA)"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Detail (FSA)", href: null },
+                    { label: "Detail Form Screaning Awal (FSA)", href: null },
                 ]}
             >
                 <Card
-                    title="Detail Form Screening Awal (FSA)"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",

@@ -32,6 +32,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
+import {EApprovalState} from "@/Modules/Approvals";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     upload_file: yup.string(),
@@ -124,14 +125,13 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
                     { label: "Detail Survey", href: null },
                 ]}
             >
                 <Card
-                    title="Detail Survey"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -209,10 +209,10 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={`purple`}
+                                        color={survey.data.status === EApprovalState.Rejected ? `red` : `blue`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {survey.data.status}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -358,7 +358,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             survey.data
                                                                 .approvals
                                                                 .length - 1
-                                                        ].attachment
+                                                        ]?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"

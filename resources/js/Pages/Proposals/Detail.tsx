@@ -59,7 +59,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 title="Detail Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Detail", href: null },
+                    { label: "Detail Proposal", href: null },
                 ]}
             >
                 <Container>

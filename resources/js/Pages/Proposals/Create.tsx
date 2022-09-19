@@ -60,21 +60,6 @@ const Create = (props: TPropsCreatePage) => {
     } = useForm<TDataFormProposal>({
         mode: "onChange",
         resolver: yupResolver(schema),
-        defaultValues: {
-            need_a_survey: true,
-            proposed_budget: 1000000,
-            number_of_beneficiary: 1,
-            description:
-                "Fabio vel iudice vincam, sunt in culpa qui officia. Inmensae subtilitatis, obscuris et malesuada fames. Ambitioni dedisse scripsisse iudicaretur. Nec dubitamus multa iter quae et nos invenerat. Petierunt uti sibi concilium totius Galliae in diem certam indicere.",
-            type: "TJSL",
-            title: "proposal ami 21",
-            stakeholder_department: "inventore",
-            beneficiary_id: 6,
-            stakeholder_id: 13,
-            location_id: 27542,
-            sector_id: 2,
-            proposal_number: "123412",
-        },
     });
 
     const onSubmit = handleSubmit((data) => {

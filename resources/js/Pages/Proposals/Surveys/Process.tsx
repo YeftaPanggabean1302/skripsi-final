@@ -6,7 +6,6 @@ import {
     Card,
     Col,
     DatePicker,
-    Divider,
     Form,
     Row,
     Space,
@@ -82,14 +81,13 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
                     { label: "Survey Lapangan", href: null },
                 ]}
             >
                 <Card
-                    title="Survey Lapangan"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",

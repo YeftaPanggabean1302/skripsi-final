@@ -28,6 +28,7 @@ class IndexResource extends JsonResource
             'status_survey' => $this->surveys_status,
             'status_assessment' => $this->assessments_status,
             'is_rejected' => $this->is_rejected,
+            'is_draft' => $this->is_draft,
         ];
     }
 }

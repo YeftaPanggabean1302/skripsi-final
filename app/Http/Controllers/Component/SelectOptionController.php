@@ -16,7 +16,8 @@ use Illuminate\Http\JsonResponse;
  * - Method: POST
  * - Request `keyword`: search from input
  * - Request `columns`: separate by comma if more than one column, etc: name,title,body
- * - Request `raw`: query raw, etc: "column_name = 'value'"
+ * - Request `condition_column`: spesifik nama kolom
+ * - Request `condition_value`: spesifik value dari nama kolom
  */
 class SelectOptionController extends Controller
 {
@@ -44,7 +45,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -68,7 +69,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -92,7 +93,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -113,10 +114,12 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'department');
 
         $query = $this->stakeholderService->model
+            ->select('department')
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
+            ->distinct()
             ->take(10)
             ->get();
 
@@ -140,7 +143,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 

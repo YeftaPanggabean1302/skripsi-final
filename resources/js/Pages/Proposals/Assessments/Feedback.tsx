@@ -114,18 +114,17 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Form Feedback Assessment Proposal"
+                title="Form Feedback Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Feedback Assessment", href: null },
+                    { label: "Form Feedback Assessment", href: null },
                 ]}
             >
                 <Card
-                    title="Form Feedback Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
