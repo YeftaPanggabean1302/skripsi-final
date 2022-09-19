@@ -27,7 +27,6 @@ export type TDataFormMemo = {
     batch: string;
     year: string;
     description: string;
-    status: string;
     attachment?: string;
     upload_file?: string;
 };
