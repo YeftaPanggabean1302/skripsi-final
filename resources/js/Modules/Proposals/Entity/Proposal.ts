@@ -62,7 +62,7 @@ export type TDataProposalDetail = {
     proposal_number: string;
     proposed_budget: string;
     sector_name: string;
-    stakeholder_name: string | null;
+    stakeholder_department: string | null;
     stakeholder_proposer: string | null;
     status: string;
     phase: string;
