@@ -9,6 +9,7 @@ use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Services\FsaService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -58,9 +59,9 @@ class FsaApplication
      * Get data by ID
      *
      * @param int $id
-     * @return Fsa
+     * @return Model|Fsa
      */
-    public function find(int $id): Fsa
+    public function find(int $id): Model|Fsa
     {
         return $this->fsaService->findById($id);
     }

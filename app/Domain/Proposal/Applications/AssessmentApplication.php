@@ -9,6 +9,7 @@ use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Services\AssessmentService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -58,9 +59,9 @@ class AssessmentApplication
      * Get data by ID
      *
      * @param int $id
-     * @return Assessment
+     * @return Model|Assessment
      */
-    public function find(int $id): Assessment
+    public function find(int $id): Model|Assessment
     {
         return $this->assessmentService->findById($id);
     }

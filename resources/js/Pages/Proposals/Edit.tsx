@@ -176,7 +176,7 @@ const Edit = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
             keyword: keyword,
             condition_column: "department",
-            condition_value: getValues("stakeholderDepartment"),
+            condition_value: getValues("stakeholder_department"),
         }).then((res) => {
             setProposerOptions(res.data.data);
         });

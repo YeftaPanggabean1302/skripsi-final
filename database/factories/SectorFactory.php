@@ -19,13 +19,13 @@ class SectorFactory extends Factory
      *
      * @return array
      */
-    public function definition()
+    public function definition(): array
     {
         return [
-            'name' => 'Sektor ' . $this->faker->randomNumber(),
-            'description' => $this->faker->sentence(50),
-            'year' => $this->faker->numberBetween(2019, 2022),
-            'budget_amount' => $this->faker->numberBetween(1000000000, 5000000000),
+            'name' => $this->faker->city,
+            'description' => $this->faker->paragraph(rand(1, 3)),
+            'year' => $this->faker->numberBetween(1989, 2022),
+            'budget_amount' => (float) $this->faker->numberBetween(1000000000, 5000000000),
             'is_active' => true,
             'created_by' => 1,
             'created_at' => now(),
