@@ -1,4 +1,4 @@
-import { EDecision } from "../Entity/BAST";
+import { EDecision } from "@/Modules/Bast/Entity/BAST";
 
 export const TableColumn = [
     {
