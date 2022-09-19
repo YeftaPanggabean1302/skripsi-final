@@ -120,21 +120,36 @@ class DetailResource extends JsonResource
         return $url;
     }
 
-    public function urlFileFsa()
+    /**
+     * Get url file FSA
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileFsa(): ?AttachmentResource
     {
         $fsa = $this->fsa()->where('status', ProposalStatus::DONE)->first();
 
         return $fsa ? new AttachmentResource($fsa->attachments()->latest()->first()) : null;
     }
 
-    public function urlFileSurvey()
+    /**
+     * Get url file Survey
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileSurvey(): ?AttachmentResource
     {
         $survey = $this->survey()->where('status', ProposalStatus::DONE)->first();
 
         return $survey ? new AttachmentResource($survey->attachments()->latest()->first()) : null;
     }
 
-    public function urlFileAssessment()
+    /**
+     * Get url file Assessment
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileAssessment(): ?AttachmentResource
     {
         $assessment = $this->assessment()->where('status', ProposalStatus::DONE)->first();
 

@@ -57,7 +57,7 @@ class AssessmentFeedbackRequest extends FormRequest
         $this->merge([
             'id' => (int)$this->id,
             'proposal_id' => (int)$this->proposal_id,
-            'status' => ProposalStatus::PROCESS,
+            'status' => ProposalStatus::APPROVAL,
         ]);
     }
 
