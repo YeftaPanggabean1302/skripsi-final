@@ -70,7 +70,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             status: MemoStatus.NeedApproval,
         };
 
-        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
+        Inertia.put(`${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`, updatedData, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -88,7 +88,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             status: MemoStatus.DraftMemo,
         };
 
-        Inertia.post(`${EndpointRoute.CreateDistributionMemo}`, updatedData, {
+        Inertia.put(`${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`, updatedData, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -101,12 +101,12 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                 title="Memo Penyaluran"
                 breadcrumbs={[
                     { label: "Memo Penyaluran", href: Route.DistributionMemo },
-                    { label: "Tambah Memo Penyaluran", href: null },
+                    { label: "Edit Memo Penyaluran", href: null },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Memo Penyaluran" />
+                        <HeaderTitle title="Edit Memo Penyaluran" />
 
                         <Space direction="horizontal">
                             <Button
@@ -130,7 +130,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Detail Memo Penyaluran
+                                Edit Memo Penyaluran
                             </Typography.Title>
                         }
                     >
