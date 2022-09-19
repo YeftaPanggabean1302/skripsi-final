@@ -61,6 +61,12 @@ export const Route = {
     ProcessAssessmentProposal: "/assessment-process",
     UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
+
+    PKS: "/pks",
+    CreatePKS: "/pks/create",
+    UpdatePKS: "/pks/update",
+    DeletePKS: "/pks/delete",
+    UploadPKS: "/pks/upload",
 };
 
 export const EndpointRoute = {
@@ -146,4 +152,8 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+
+    CreatePKS: "/pks/create",
+    UpdatePKS: "/pks/update",
+    DeletePKS: "/pks/delete",
 };
