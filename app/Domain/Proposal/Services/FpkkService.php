@@ -20,6 +20,7 @@ use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 
@@ -144,9 +145,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, int $role_id, array $attributes): void
+    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, int $roleId, array $attributes): void
     {
-        DB::transaction(function () use ($fpkk, $request, $role_id, $attributes) {
+        DB::transaction(function () use ($fpkk, $request, $roleId, $attributes) {
             if ($request['user_ids'] != null) {
                 $requiredUserIds = explode(",", $request['user_ids']);
                 $requiredUserIdsLength = count($requiredUserIds);
@@ -165,41 +166,41 @@ class FpkkService extends BaseService
                 $fpkk->attachments()->create(['upload_file' => $request['attachment']]);
             }
 
-            if($role_id) {
-                $user_id = User::where('role_id', $role_id)->value('id');
+            if ($roleId) {
+                $userId = User::where('role_id', $roleId)->value('id');
             }
 
             $fpkk->phases()
                 ->where([
-                    ['role_id', $role_id],
-                    ['user_id', $user_id ? $user_id : null]
+                    ['role_id', $roleId],
+                    ['user_id', $userId ? $userId : null]
                 ])
                 ->update([
                     'status' => PhaseStatus::APPROVED,
                 ]);
 
             $approvedPhasesCount = $fpkk->phases()->approved()->count();
-        if($requiredUserIdsLength > 0) {
-            if ($requiredUserIdsLength == 1 && $approvedPhasesCount == 5) {
+            if ($requiredUserIdsLength > 0) {
+                if ($requiredUserIdsLength == 1 && $approvedPhasesCount == 5) {
+                    $fpkk->update([
+                        'status' => ProposalStatus::UPLOAD,
+                    ]);
+                }
+                if ($requiredUserIdsLength == 2 && $approvedPhasesCount == 6) {
+                    $fpkk->update([
+                        'status' => ProposalStatus::UPLOAD,
+                    ]);
+                }
+                if ($requiredUserIdsLength == 3 && $approvedPhasesCount == 7) {
+                    $fpkk->update([
+                        'status' => ProposalStatus::UPLOAD,
+                    ]);
+                }
+            } elseif ($approvedPhasesCount == 4) {
                 $fpkk->update([
                     'status' => ProposalStatus::UPLOAD,
                 ]);
             }
-            if ($requiredUserIdsLength == 2 && $approvedPhasesCount == 6) {
-                $fpkk->update([
-                    'status' => ProposalStatus::UPLOAD,
-                ]);
-            }
-            if ($requiredUserIdsLength == 3 && $approvedPhasesCount == 7) {
-                $fpkk->update([
-                    'status' => ProposalStatus::UPLOAD,
-                ]);
-            }
-        } elseif($approvedPhasesCount == 4) {
-            $fpkk->update([
-                'status' => ProposalStatus::UPLOAD,
-            ]);
-        }
         });
     }
     /**
@@ -209,9 +210,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function feedback(Fpkk $fpkk, array $attributes, int $role_id, int $user_id = null): void
+    public function feedback(Fpkk $fpkk, array $attributes, int $roleId, int $userId = null): void
     {
-        DB::transaction(function () use ($fpkk, $attributes, $role_id, $user_id) {
+        DB::transaction(function () use ($fpkk, $attributes, $roleId, $userId) {
 
             $fpkk->approvals()->update([
                 'notes' => $attributes['notes'],
@@ -219,7 +220,7 @@ class FpkkService extends BaseService
             ]);
 
             $fpkk->phases()
-                ->where([['role_id', $role_id], ['user_id', $user_id]])
+                ->where([['role_id', $roleId], ['user_id', $userId]])
                 ->update([
                     'status' => PhaseStatus::FEEDBACK,
                 ]);
@@ -427,11 +428,11 @@ class FpkkService extends BaseService
      */
     public function determineFpkkType(float $budget): int
     {
-        if ($budget > 500000000) {
+        if ($budget > FpkkBudgetThreshold::FIVE_HUNDRED_MILLION) {
             return 4;
-        } elseif ($budget <= 500000000 && $budget > 200000000) {
+        } elseif ($budget <= FpkkBudgetThreshold::FIVE_HUNDRED_MILLION && $budget > FpkkBudgetThreshold::TWO_HUNDRED_MILLION) {
             return 3;
-        } elseif ($budget > 50000000 && $budget <= 200000000) {
+        } elseif ($budget > FpkkBudgetThreshold::FIFTY_MILLION && $budget <= FpkkBudgetThreshold::TWO_HUNDRED_MILLION) {
             return 2;
         }
     }
