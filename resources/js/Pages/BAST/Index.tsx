@@ -76,10 +76,10 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
 
     return (
         <Main
-            title="Legal Review"
+            title="Daftar Berita Acara Serah Terima"
             breadcrumbs={[
                 { label: "Dashboard", href: Route.Dashboard },
-                { label: "Legal Review", href: null },
+                { label: "Daftar BAST", href: null },
             ]}
         >
             <DataTable
@@ -99,6 +99,11 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     filterText: "Filter",
                     optionsFilter: [],
                     onChangeFilter: () => null,
+                    // TODO: need handle permission
+                    ...(true && {
+                        createDataText: "Tambah BAST",
+                        createDataLink: Route.CreateBAST,
+                    }),
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}

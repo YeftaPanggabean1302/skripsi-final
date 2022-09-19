@@ -6,38 +6,19 @@ import { Main } from "@/Layouts/Main";
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
-import { TDataLegalReview } from "@/Modules/LegalReview";
+import { TDataBAST } from "@/Modules/BAST";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
     { value: 2, label: "Dua" },
 ];
 
-type TPropsLegalReviewDetail = {
-    data: TDataLegalReview;
+type TPropsBASTDetail = {
+    data: TDataBAST;
 };
 
-const DetailPage = (props: TPropsLegalReviewDetail) => {
+const DetailPage = (props: TPropsBASTDetail) => {
     const { data } = props;
-    const idnCurrency = new Intl.NumberFormat("id-ID");
-
-    const handleButtonEdit = () => {
-        return Inertia.replace(`${Route.UpdateProposal}/${data}`);
-    };
-
-    const handleDelete = () => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(`${EndpointRoute.DeleteProposal}/${data}`);
-            },
-        });
-    };
 
     return (
         <>
@@ -45,8 +26,8 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 title="Detail Proposal"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Detail Legal Review", href: null },
+                    { label: "Daftar BAST", href: Route.BAST },
+                    { label: "Detail BAST", href: null },
                 ]}
             >
                 <Container>
@@ -61,23 +42,60 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         color={`yellow`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {`Feedback LR`}
+                                        {`Feedback FPKK`}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button
-                                            type="primary"
-                                            onClick={() =>
-                                                Inertia.replace(
-                                                    `${Route.LegalReview}/${1}${
-                                                        Route.LegalReviewDecision
-                                                    }`,
-                                                )
-                                            }
-                                        >
-                                            Keputusan Legal Review
-                                        </Button>
+                                        {/* TODO: handle permission */}
+                                        {true ? (
+                                            <>
+                                                <Button
+                                                    type="primary"
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${
+                                                                Route.DecisionBAST
+                                                            }/${1}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Upload BAST Final
+                                                </Button>
+                                                <Button
+                                                    type="ghost"
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${
+                                                                Route.UpdateBAST
+                                                            }/${1}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Edit
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={() => null}
+                                                >
+                                                    Hapus
+                                                </Button>
+                                            </>
+                                        ) : (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${
+                                                            Route.DecisionBAST
+                                                        }/${1}`,
+                                                    )
+                                                }
+                                            >
+                                                Keputusan BAST
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>

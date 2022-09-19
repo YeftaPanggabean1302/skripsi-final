@@ -21,6 +21,18 @@ class BASTFEController extends Controller
     }
 
     /**
+     * Show create page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function create(): Response
+    {
+        return Inertia::render('BAST/Create');
+    }
+
+
+    /**
      * Show detail page
      *
      * @param int $id
@@ -32,7 +44,18 @@ class BASTFEController extends Controller
     }
 
     /**
-     * Show edit page
+     * Show update page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function update(int $id): Response
+    {
+        return Inertia::render('BAST/Edit');
+    }
+
+    /**
+     * Show decision page
      *
      * @param int $id
      * @return Response
@@ -40,5 +63,16 @@ class BASTFEController extends Controller
     public function decision(int $id): Response
     {
         return Inertia::render('BAST/Decision');
+    }
+
+    /**
+     * Show final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        return Inertia::render('BAST/Final');
     }
 }

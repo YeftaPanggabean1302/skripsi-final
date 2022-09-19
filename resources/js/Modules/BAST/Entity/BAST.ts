@@ -1,12 +1,12 @@
 import { IPaginateResponse } from "@/Modules/Common";
 
-export type TDataLegalReview = {
+export type TDataBAST = {
     id: number;
     status: string;
 };
 
-export type TPropsLegalReview = {
-    data: IPaginateResponse<TDataLegalReview>;
+export type TPropsBAST = {
+    data: IPaginateResponse<TDataBAST>;
 };
 
 export enum EDecision {
