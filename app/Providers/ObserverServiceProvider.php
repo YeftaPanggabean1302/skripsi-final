@@ -27,8 +27,10 @@ use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
+use App\Observers\Proposal\FpkkObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -62,5 +64,6 @@ class ObserverServiceProvider extends ServiceProvider
         DistributionMemo::observe(DistributionMemoObserver::class);
         Assessment::observe(AssessmentObserver::class);
         Stakeholder::observe(StakeholderObserver::class);
+        Fpkk::observe(FpkkObserver::class);
     }
 }
