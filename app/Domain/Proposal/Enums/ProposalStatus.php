@@ -7,6 +7,7 @@ use BenSampo\Enum\Enum;
 class ProposalStatus extends Enum
 {
     const PROCESS = 'Proses';
+    const APPROVAL = 'Persetujuan';
     const DRAFT = 'Draft';
     const FEEDBACK = 'Masukan';
     const UPLOAD = 'Upload';
