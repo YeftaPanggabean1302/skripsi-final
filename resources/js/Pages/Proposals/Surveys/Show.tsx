@@ -19,8 +19,7 @@ import {
     TDataSurvey,
     TApprovalSurvey,
     TUploadFinalSurvey,
-    ESurveyStatus,
-    EFsaStatus,
+    EProposalStatus,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -68,7 +67,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
     } = useForm<TApprovalSurvey>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && survey.data.status === ESurveyStatus.Upload
+            !proposal.is_rejected &&
+            survey.data.status === EProposalStatus.Upload
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -147,7 +147,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                     }}
                     actions={[
                         !proposal.is_rejected &&
-                            survey.data.status === ESurveyStatus.Process && (
+                            survey.data.status === EProposalStatus.Approval && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -172,7 +172,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            survey.data.status === ESurveyStatus.Upload && (
+                            survey.data.status === EProposalStatus.Upload && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -248,7 +248,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        ESurveyStatus.Process && (
+                                        EProposalStatus.Approval && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -378,7 +378,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EFsaStatus.Upload && (
+                                        EProposalStatus.Upload && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

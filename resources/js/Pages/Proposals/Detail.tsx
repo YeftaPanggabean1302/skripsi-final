@@ -90,7 +90,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 >
                                     <Space direction="vertical">
                                         <Space>
-                                            <Button>Final upload FSA</Button>
                                             {!data.is_draft &&
                                                 data.phase !==
                                                     EProposalPhaseType.DONE && (
@@ -421,7 +420,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         </Row>
                                         {/* TODO: ask mas pace provide data assessment feedback */}
                                         {/* {assessment?.status ===
-                                            EAssessmentStatus.Feedback && (
+                                            EProposalStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}

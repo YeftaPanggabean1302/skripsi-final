@@ -24,12 +24,11 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
-    EAssessmentStatus,
     TFormApprovalAssessment,
     TDataAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import {
-    EFsaStatus,
+    EProposalStatus,
     TDataProposalDetail,
     TUploadFinalFSA,
 } from "@/Modules/Proposals";
@@ -77,7 +76,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            assessment.status === EAssessmentStatus.Upload
+            assessment.status === EProposalStatus.Upload
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schema),
         defaultValues: {},
@@ -166,7 +165,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     Kembali
                                 </Button>
                                 {assessment.status ===
-                                    EAssessmentStatus.Draft && (
+                                    EProposalStatus.Draft && (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.UpdateAssessmentProposal}/${assessment.id}`}
                                     >
@@ -179,7 +178,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Link>
                                 )}
                                 {assessment.status ===
-                                    EAssessmentStatus.Feedback && (
+                                    EProposalStatus.Feedback && (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
                                     >
@@ -192,7 +191,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Link>
                                 )}
                                 {assessment.status ===
-                                    EAssessmentStatus.Process && (
+                                    EProposalStatus.Approval && (
                                     <Button
                                         type="primary"
                                         htmlType="button"
@@ -205,7 +204,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Upload && (
+                                        EProposalStatus.Upload && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
@@ -364,7 +363,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Process && (
+                                        EProposalStatus.Approval && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -511,7 +510,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Upload && (
+                                        EProposalStatus.Upload && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

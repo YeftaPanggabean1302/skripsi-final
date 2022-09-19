@@ -18,7 +18,7 @@ export type TDataAssessment = {
     handover_type: string;
     handover_method: string;
     stage_percentage: string;
-    status: EAssessmentStatus;
+    status: string;
     attachment: TDataAttachment;
     approvals: TAssessmentApproval[];
 };
@@ -28,7 +28,7 @@ export type TDataAssessmentDetail = {
     handover_type: string;
     handover_method: string;
     stage_percentage: string;
-    status: EAssessmentStatus;
+    status: string;
     attachments: TDataAttachment[];
     approvals: TAssessmentApproval[];
 };
@@ -40,21 +40,13 @@ export type TAssessmentApproval = {
     created_at: string;
     id: number;
     notes: string;
-    state: EAssessmentStatus;
+    state: string;
 };
 
 type Attachment = {
     upload_file: string;
     upload_file_url: string;
 };
-
-export enum EAssessmentStatus {
-    Process = "Proses",
-    Draft = "Draft",
-    Feedback = "Masukan",
-    Upload = "Upload",
-    Done = "Done",
-}
 
 export enum EAssessmentType {
     Lumpsum = "Lumpsum",

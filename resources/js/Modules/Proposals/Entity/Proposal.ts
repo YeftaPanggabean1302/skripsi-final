@@ -110,3 +110,12 @@ export enum EProposalPhaseType {
     UPLOAD_FINAL = "UPLOAD FINAL",
     DONE = "DONE",
 }
+
+export enum EProposalStatus {
+    Process = "Proses",
+    Feedback = "Masukan",
+    Approval = "Persetujuan",
+    Draft = "Draft",
+    Upload = "Upload",
+    Done = "Done",
+}
