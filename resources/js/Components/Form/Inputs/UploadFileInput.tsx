@@ -53,6 +53,15 @@ const UploadFileInput = forwardRef(
                 formData.append("prefix", prefix ?? "OTHER");
                 // @ts-ignore
                 formData.append("version", fileVersion ?? 0);
+
+                if (accept) {
+                    const acc = accept.split(", ");
+                    if (!acc.some(str => file['name'].includes(str))) {
+                        message.error(`File type must be ${accept}`);
+                        return;
+                    }
+                }
+
                 Axios.post(EndpointRoute.UploadFile, formData)
                     .then((res) => {
                         onChange(res.data.url);
