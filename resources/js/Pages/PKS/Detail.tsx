@@ -1,6 +1,11 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
-import TextInfo from "@/Components/Text/TextInfo";
-import { TDataSupportDocument } from "@/Modules/SupportDocument";
+import Container from "@/Components/Container/Container";
+import PKSCard from "@/Components/Detail/PKS/PKSCard";
+import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
+import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { PKSDocumentStatus, TDataPKS, TPKSDocument } from "@/Modules/PKS";
 import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -10,26 +15,12 @@ import {
     Col,
     Modal,
     Row,
-    Space,
     Table,
     TableColumnsType,
     Tag,
     Typography,
 } from "antd";
-import React, { memo } from "react";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { Main } from "@/Layouts/Main";
-import { TBeneficiaryDocument, TDataBeneficiary } from "@/Modules/Beneficiary";
-import { PKSDocumentStatus, TDataPKS, TPKSDocument } from "@/Modules/PKS";
-import Container from "@/Components/Container/Container";
-import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
-import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
-import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/DistributionMemoProposalList";
-import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
-import PKSCard from "@/Components/Detail/PKS/PKSCard";
+import React from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -45,20 +36,6 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
 
     const onDelete = () => {
         Inertia.delete(`${EndpointRoute.DeletePKS}/${data.id}`);
-    };
-
-    const handleDelete = () => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                onDelete();
-            },
-        });
     };
 
     const getStatusFPKKDocumentColor = (status: string) => {

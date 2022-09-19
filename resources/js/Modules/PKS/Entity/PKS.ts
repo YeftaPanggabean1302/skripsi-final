@@ -32,3 +32,8 @@ export enum PKSDocumentStatus {
 export type TCreatePKS = {};
 
 export type TPKSDocument = {};
+
+export type TDataApprovalPKSForm = {
+    is_approve: boolean | number;
+    notes?: string;
+};

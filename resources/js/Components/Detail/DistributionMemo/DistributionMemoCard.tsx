@@ -1,15 +1,15 @@
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { Button, Card, Col, Form, Row, Space, Typography } from "antd";
-import React, { memo } from "react";
 import ContainerForm from "@/Components/Form/Components/Container";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import { useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataMemo,
     TDataUploadFinal,
 } from "@/Modules/DistributionMemo";
-import { useLoading } from "@/Modules/Common";
-import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
+import { Button, Card, Col, Form, Row, Space, Typography } from "antd";
+import React from "react";
+import { useForm } from "react-hook-form";
 
 interface DistributionMemoCardProps {
     memo: TDataMemo;
