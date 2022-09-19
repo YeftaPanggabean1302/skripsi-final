@@ -50,7 +50,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
     const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
         memo_number: yup.string().required("Field nomor wajib diisi"),
         batch: yup.string().required("Field tahapan wajib diisi"),
-        year: yup.number().required("Field tahun Wajib diisi"),
+        year: yup.string().required("Field tahun Wajib diisi"),
         description: yup.string().required("Field perihal wajib diisi"),
         attachment: yup.string(),
         upload_file: yup.string(),
@@ -176,6 +176,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledTextInput
                                                 control={control}
+                                                type="number"
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"

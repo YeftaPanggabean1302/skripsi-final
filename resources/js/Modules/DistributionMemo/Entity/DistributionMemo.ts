@@ -25,7 +25,7 @@ export type TPropsMemo = {
 export type TDataFormMemo = {
     memo_number: string;
     batch: string;
-    year: number;
+    year: string;
     description: string;
     attachment?: string;
     upload_file?: string;
