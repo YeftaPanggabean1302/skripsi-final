@@ -172,6 +172,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/decision', 'LegalReviewFEController@decision');
     });
 
+    Route::group(['prefix' => '/bast', 'namespace' => 'App\Http\Controllers\BAST'], function () {
+        Route::get('/', 'BASTFEController@index');
+        Route::get('/create', 'BASTFEController@create');
+        Route::get('/{id}', 'BASTFEController@show');
+        Route::get('/update/{id}', 'BASTFEController@update');
+        Route::get('/decision/{id}', 'BASTFEController@decision');
+        Route::get('/final/{id}', 'BASTFEController@final');
+    });
+
     Route::group(['prefix' => '/stakeholders', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_STAKEHOLDER)->get('/', 'StakeholderController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER)->get('/create', 'StakeholderController@create');

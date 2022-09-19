@@ -1,16 +1,11 @@
 import React from "react";
-import { Button, Row, Form, Space, Col, Select, Input } from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import { Button, Row, Form, Space, Select, Input } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { TDataFormProposal } from "@/Modules/Proposals";
 import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
-import { useDidUpdateEffect } from "@/Utils/hooks";
 import { decisions, EDecision, TDataLegalReview } from "@/Modules/LegalReview";
 
 type TPropsLegalReviewDecision = {
