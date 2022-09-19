@@ -183,6 +183,23 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_STAKEHOLDER)->delete('/delete/{id}', 'StakeholderController@delete');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
     });
+
+    Route::group(['prefix' => '/fpkk', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_FPKK)->get('/', 'FpkkController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->get('/create', 'FpkkController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_FPKK)->get('/{id}', 'FpkkController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->get('/update/{id}', 'FpkkController@edit');
+        Route::middleware('permission:' . PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT)->get('/{id}/create-headcount', 'FpkkController@createHeadcount');
+        Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->get('/{id}/headcount-approval', 'FpkkController@decisionHeadcount');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/approval/{id}', 'FpkkController@decision');
+        Route::middleware('permission:' . PermissionConstant::DOWNLOAD_FPKK_FINAL)->get('/{id}', 'FpkkController@show');
+        
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/create', 'FpkkController@create');
+        Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->put('/update/{id}', 'FpkkController@edit');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/approval/{id}', 'FpkkController@approval');
+        Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->post('/{id}/headcount-approval', 'FpkkController@approvalHeadcount');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
+    });
 });
 
 
