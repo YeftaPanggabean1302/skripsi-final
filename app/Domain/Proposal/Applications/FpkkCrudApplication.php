@@ -8,6 +8,7 @@ use App\Domain\Proposal\Models\Headcount;
 use App\Domain\Proposal\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Services\FpkkService;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
@@ -41,7 +42,7 @@ class FpkkCrudApplication
      */
     public function create(FpkkCreateRequest $request): void
     {
-        if ($request['allocated_budget'] > 50000000) {
+        if ($request['allocated_budget'] > FpkkBudgetThreshold::FIVE_HUNDRED_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
         }
 
