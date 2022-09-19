@@ -22,11 +22,11 @@ class FpkkDetailResource extends JsonResource
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
             'proposal_name' => $this->proposal->name,
-            'assessmentAttachment' => Assessment::where('proposal_id', $this->proposal_id)
+            'assessment_attachment' => Assessment::where('proposal_id', $this->proposal_id)
                 ->attachments()
                 ->latest()
                 ->value('upload_file'),
-            'memoAttachment' => optional(DistributionMemo::
+            'memo_attachment' => optional(DistributionMemo::
             whereHas('proposalMemo', function ($query) {
                 return $query->where('proposal_id', $this->proposal_id);
             })
