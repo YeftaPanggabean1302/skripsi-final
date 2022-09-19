@@ -167,27 +167,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         });
     };
 
-    const statusFilterYearOptions = React.useMemo<SelectOption[]>(() => {
-        return [
-            {
-                label: '2019',
-                value: '2019',
-            },
-            {
-                label: '2020',
-                value: '2020',
-            },
-            {
-                label: '2021',
-                value: '2021',
-            },
-            {
-                label: '2022',
-                value: '2022',
-            },
-        ];
-    }, []);
-
     const handleFilterByYear = (year: string) => {
         return setFilters({
             ...filters,
@@ -226,7 +205,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
-                            options={statusFilterYearOptions}
+                            options={props.yearList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
