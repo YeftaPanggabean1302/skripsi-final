@@ -10,6 +10,8 @@ class DistributionMemoIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'memo_number',
+        'batch',
+        'year',
         'status'
     ];
 
@@ -30,8 +32,6 @@ class DistributionMemoIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $status = $request->status;
-        $year = $request->year;
 
         $queryData = $this->distributionMemo
             ->with('attachments')
@@ -39,14 +39,32 @@ class DistributionMemoIndexApplication
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
                 return $query->whereRaw("{$concat} like '%{$search}%'");    
             })
-            ->when($status, function($query, $status) {
-                return $query->where('status', 'like', "%{$status}%");
+            ->when($request->status, function($query, $request) {
+                return $query->where('status', 'like', "%{$request['status']}%");
             })
-            ->when($year, function($query, $year) {
-                return $query->where('year', 'like', "%{$year}%");
+            ->when($request->year, function($query, $request) {
+                return $query->where('year', 'like', "%{$request['year']}%");
             })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearList(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo->get()
+                ->pluck('year')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

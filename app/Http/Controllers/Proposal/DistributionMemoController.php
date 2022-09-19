@@ -54,6 +54,7 @@ class DistributionMemoController extends Controller
         return Inertia::render('Proposals/DistributionMemo/Index', [
             'data' => ((new MemoIndexCollection($data->items))->additional(['meta' => $data->meta])),
             'memoStatus' => DistributionMemoStatus::getValues(),
+            'yearList' => $this->distributionMemoIndexApplication->yearList(),
         ]);
     }
 
