@@ -4,6 +4,7 @@ namespace App\Domain\MasterData\Services;
 
 use App\Domain\MasterData\Models\Stakeholder;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Model;
 
 class StakeholderService extends BaseService
 {
@@ -21,5 +22,10 @@ class StakeholderService extends BaseService
     )
     {
         parent::__construct($this->stakeholder);
+    }
+
+    public function findById(int $id): Model
+    {
+        return Stakeholder::where('id', $id)->firstOrFail();
     }
 }
