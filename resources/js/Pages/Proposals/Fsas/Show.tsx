@@ -67,7 +67,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     } = useForm<TApprovalFSA | TUploadFinalFSA>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && fsa.data.status === EProposalStatus.Upload
+            !proposal.is_rejected && fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -170,7 +170,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.Upload && (
+                            fsa.data.status === EProposalStatus.UploadFinal && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -385,7 +385,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
 
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                        EProposalStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

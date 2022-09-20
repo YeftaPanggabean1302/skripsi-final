@@ -69,7 +69,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            survey.data.status === EProposalStatus.Upload
+            survey.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -172,7 +172,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            survey.data.status === EProposalStatus.Upload && (
+                            survey.data.status === EProposalStatus.UploadFinal && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -388,7 +388,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EProposalStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

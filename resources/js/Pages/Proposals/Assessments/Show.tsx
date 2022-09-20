@@ -76,7 +76,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            assessment.status === EProposalStatus.Upload
+            assessment.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schema),
         defaultValues: {},
@@ -203,7 +203,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
@@ -514,7 +514,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

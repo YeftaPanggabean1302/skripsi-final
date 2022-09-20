@@ -119,6 +119,6 @@ export enum EProposalStatus {
     Feedback = "Masukan",
     Approval = "Persetujuan",
     Draft = "Draft",
-    Upload = "Upload Final",
+    UploadFinal = "Upload Final",
     Done = "Done",
 }
