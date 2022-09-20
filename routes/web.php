@@ -206,5 +206,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
         Route::post('/select-options/stakeholder-departments', 'SelectOptionController@stakeholderDepartments');
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
+        Route::post('/select-options/proposals', 'SelectOptionController@proposals');
     });
 });
