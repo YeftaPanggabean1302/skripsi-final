@@ -133,6 +133,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <img src="/images/legalization-icon.svg" alt="" />,
                   [getItem("Legal Review", Route.LegalReview)],
               ),
+              getItem(
+                  "PKS",
+                  Route.PKS,
+                  <img src="/images/pks-icon.svg" alt="" />,
+              ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {
