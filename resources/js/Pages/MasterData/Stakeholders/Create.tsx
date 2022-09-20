@@ -11,6 +11,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormStakeholder, titles } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
+import { phoneRegExp } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     name: yup.string().required("Field nama lengkap wajib diisi"),
@@ -25,8 +26,8 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field phone wajib diisi"),
-    mobile: yup.string().required("Field mobile wajib diisi"),
+    phone: yup.string().required("Field no telepon wajib diisi").matches(phoneRegExp, 'Field no telepon tidak valid'),
+    mobile: yup.string().required("Field mobile wajib diisi").matches(phoneRegExp, 'Field mobile tidak valid'),
     fax: yup.string(),
     email: yup.string().required("Field email wajib diisi"),
 });
@@ -101,6 +102,7 @@ const CreatePage = () => {
             {
                 onFinish: () => {
                     setIsLoading(false);
+                    form.resetFields();
                 },
             },
         );
