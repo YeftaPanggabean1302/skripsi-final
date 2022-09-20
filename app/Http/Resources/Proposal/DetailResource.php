@@ -66,6 +66,9 @@ class DetailResource extends JsonResource
             'url_file_fsa' => $this->urlFileFsa(),
             'url_file_survey' => $this->urlFileSurvey(),
             'url_file_assessment' => $this->urlFileAssessment(),
+            'status_fsa' => optional($this->fsa)->status,
+            'status_survey' => optional($this->survey)->status,
+            'status_assessment' => optional($this->assessment)->status,
         ];
     }
 
