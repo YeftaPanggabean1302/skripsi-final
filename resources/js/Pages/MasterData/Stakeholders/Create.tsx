@@ -101,6 +101,7 @@ const CreatePage = () => {
             {
                 onFinish: () => {
                     setIsLoading(false);
+                    form.resetFields();
                 },
             },
         );
