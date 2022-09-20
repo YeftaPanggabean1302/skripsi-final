@@ -24,11 +24,13 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
+    EAssessmentType,
     TDataAssessmentDetail,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
+import {EApprovalState} from "@/Modules/Approvals";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
@@ -88,7 +90,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
         };
@@ -108,7 +110,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
@@ -137,7 +139,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Form Proses Assessment Proposal"
+                title="Form Proses Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
@@ -148,7 +150,6 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                 ]}
             >
                 <Card
-                    title="Form Proses Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -210,7 +211,12 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                proposal.status_assessment ||
+                                                "Proses"
+                                            } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -288,7 +294,8 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                {watch("handover_type") === "Lupsum" && (
+                                {watch("handover_type") ===
+                                    EAssessmentType.Lumpsum && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>

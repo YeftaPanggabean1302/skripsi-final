@@ -78,18 +78,17 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
     return (
         <>
             <Main
-                title="Detail FSA"
+                title="Form Screening Awal (FSA)"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Form Screaning Awal", href: null },
+                    { label: "Form Screening Awal (FSA)", href: null },
                 ]}
             >
                 <Card
-                    title="Form Screening Awal (FSA)"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -134,12 +133,16 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
-
                                     <Tag
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? `Ditolak`
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                     {/* {proposal.is_rejected !== null && (
                                         <Tag

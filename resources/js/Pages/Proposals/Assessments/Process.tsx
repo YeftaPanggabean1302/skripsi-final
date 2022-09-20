@@ -23,9 +23,13 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TFormAssessment } from "@/Modules/Proposals/Entity/Assessment";
+import {
+    EAssessmentType,
+    TFormAssessment,
+} from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
+import { EApprovalState } from "@/Modules/Approvals";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
@@ -36,7 +40,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
         return yup.array().test({
             message: "Field prosentase tahapan wajib diisi",
             test: (arr) => {
-                return handover_type === "Lupsum" ? !!arr?.length : true;
+                return handover_type === "Lumpsum" ? !!arr?.length : true;
             },
         });
     }),
@@ -78,7 +82,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === EAssessmentType.Lumpsum
                     ? data.stage_percentage.join(",")
                     : undefined,
         };
@@ -98,7 +102,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lupsum"
+                data.handover_type === "Lumpsum"
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
@@ -127,7 +131,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Form Proses Assessment Proposal"
+                title="Form Proses Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
@@ -138,7 +142,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 ]}
             >
                 <Card
-                    title="Form Proses Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -195,12 +198,16 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
-
                                     <Tag
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_assessment ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -278,7 +285,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                {watch("handover_type") === "Lupsum" && (
+                                {watch("handover_type") ===
+                                    EAssessmentType.Lumpsum && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>

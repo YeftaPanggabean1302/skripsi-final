@@ -18,8 +18,8 @@ import {
     TApprovalFSA,
     TDataProposalDetail,
     TDataFSA,
-    EFsaStatus,
     TUploadFinalFSA,
+    EProposalStatus,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -67,7 +67,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     } = useForm<TApprovalFSA | TUploadFinalFSA>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && fsa.data.status === EFsaStatus.Upload
+            !proposal.is_rejected && fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -119,18 +119,17 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     return (
         <>
             <Main
-                title="Detail Form Screaning Awal (FSA) Proposal"
+                title="Detail Form Screaning Awal (FSA)"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Detail (FSA)", href: null },
+                    { label: "Detail Form Screaning Awal (FSA)", href: null },
                 ]}
             >
                 <Card
-                    title="Detail Form Screening Awal (FSA)"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -146,7 +145,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                     }}
                     actions={[
                         !proposal.is_rejected &&
-                            fsa.data.status === EFsaStatus.Process && (
+                            fsa.data.status === EProposalStatus.Approval && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -171,7 +170,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            fsa.data.status === EFsaStatus.Upload && (
+                            fsa.data.status === EProposalStatus.UploadFinal && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -219,7 +218,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : proposal.status}
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -300,9 +302,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         </Col>
                                     </Row>
                                 )}
-
                                 {!proposal.is_rejected &&
-                                    fsa.data.status === EFsaStatus.Process && (
+                                    fsa.data.status ===
+                                        EProposalStatus.Approval && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -382,7 +384,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     )}
 
                                 {!proposal.is_rejected &&
-                                    fsa.data.status === EFsaStatus.Upload && (
+                                    fsa.data.status ===
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

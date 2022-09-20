@@ -52,7 +52,7 @@ class FsaProcessRequest extends FormRequest
     {
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
         ]);
     }
 

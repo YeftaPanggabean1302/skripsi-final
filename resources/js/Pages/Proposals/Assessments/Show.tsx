@@ -24,12 +24,11 @@ import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
-    EAssessmentStatus,
     TFormApprovalAssessment,
     TDataAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import {
-    EFsaStatus,
+    EProposalStatus,
     TDataProposalDetail,
     TUploadFinalFSA,
 } from "@/Modules/Proposals";
@@ -77,7 +76,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            assessment.status === EAssessmentStatus.Upload
+            assessment.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schema),
         defaultValues: {},
@@ -134,7 +133,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Detail Assessment Proposal"
+                title="Detail Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
@@ -145,7 +144,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 ]}
             >
                 <Card
-                    title="Detail Assessment"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -166,7 +164,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     Kembali
                                 </Button>
                                 {assessment.status ===
-                                    EAssessmentStatus.Draft && (
+                                    EProposalStatus.Draft && (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.UpdateAssessmentProposal}/${assessment.id}`}
                                     >
@@ -179,7 +177,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Link>
                                 )}
                                 {assessment.status ===
-                                    EAssessmentStatus.Feedback && (
+                                    EProposalStatus.Feedback && (
                                     <Link
                                         href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
                                     >
@@ -192,7 +190,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Link>
                                 )}
                                 {assessment.status ===
-                                    EAssessmentStatus.Process && (
+                                    EProposalStatus.Approval && (
                                     <Button
                                         type="primary"
                                         htmlType="button"
@@ -205,7 +203,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
@@ -240,7 +238,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_assessment ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -364,7 +367,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Process && (
+                                        EProposalStatus.Approval && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -491,7 +494,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         assessment.approvals[
                                                             assessment.approvals
                                                                 .length - 1
-                                                        ].attachment
+                                                        ]?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -511,7 +514,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EAssessmentStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
