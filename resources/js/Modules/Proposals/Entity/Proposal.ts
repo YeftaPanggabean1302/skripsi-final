@@ -86,6 +86,7 @@ export type TDataProposalDetail = {
     url_file_survey?: {
         upload_file_url: string;
     };
+    assessment_feedback: string | null;
 };
 
 export type TPropsProposals = {
@@ -109,8 +110,6 @@ export enum EProposalPhaseType {
     FSA = "FSA",
     SURVEY = "SURVEY",
     ASSESSMENT = "ASSESSMENT",
-    AGREEMENT = "AGREEMENT",
-    UPLOAD_FINAL = "UPLOAD FINAL",
     DONE = "DONE",
 }
 

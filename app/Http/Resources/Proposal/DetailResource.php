@@ -168,8 +168,12 @@ class DetailResource extends JsonResource
      */
     public function getAssessmentFeedback(): ?string
     {
-        $assessment = optional($this->assessment)->approvals()->where('state', ApprovalState::FEEDBACK)->first();
+        $assessment = $this->assessment()
+        ->with('approvals')
+        ->has('approvals')
+        ->whereHas('approvals', fn($query) => $query->where('state', ApprovalState::FEEDBACK))
+        ->first();
 
-        return $assessment ? $assessment->notes : null;
+        return $assessment?->approvals->first()->notes;
     }
 }

@@ -494,7 +494,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         assessment.approvals[
                                                             assessment.approvals
                                                                 .length - 1
-                                                        ].attachment
+                                                        ]?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"

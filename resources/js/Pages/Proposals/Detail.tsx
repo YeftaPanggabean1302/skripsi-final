@@ -1,5 +1,6 @@
 import {
     EProposalPhaseType,
+    EProposalStatus,
     EProposalType,
     TDataProposalDetail,
 } from "@/Modules/Proposals/Entity/Proposal";
@@ -430,8 +431,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        {/* TODO: ask mas pace provide data assessment feedback */}
-                                        {/* {assessment?.status ===
+
+                                        {data.status_assessment ===
                                             EProposalStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
@@ -445,17 +446,12 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Text>
                                                         {
-                                                            assessment
-                                                                ?.approvals[
-                                                                assessment
-                                                                    ?.approvals
-                                                                    .length - 1
-                                                            ].notes
+                                                            data.assessment_feedback
                                                         }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
-                                        )} */}
+                                        )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
