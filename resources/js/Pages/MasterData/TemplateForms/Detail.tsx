@@ -8,7 +8,9 @@ import {
     TableColumnsType,
     Tag,
     Typography,
+    Modal,
 } from "antd";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
 import Container from "../../../Components/Container/Container";
 import DetailText from "../../../Components/Detail/DetailText";
@@ -56,7 +58,17 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
     );
 
     const deleteHandler = () => {
-        return Inertia.delete(`${EndpointRoute.DeleteTemplateForm}/${id}`);
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteTemplateForm}/${id}`);
+            },
+        });
     };
 
     return (
