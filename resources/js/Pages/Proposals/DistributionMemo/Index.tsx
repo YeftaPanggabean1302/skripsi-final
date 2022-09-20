@@ -1,8 +1,13 @@
 import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { TableColumnsType, Tag, Typography, Select } from "antd";
+import { 
+    SorterResult,
+    FilterValue,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import React, { useState } from "react";
 import DataTable from "@/Components/DataTable/DataTable";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -17,6 +22,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
+        status: queryParams.get("status"),
+        year: queryParams.get("year"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -42,6 +49,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataMemo>,
     ) => {
         const sort = sorter.field?.toString();
@@ -51,6 +59,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            status: queryParams.get("status"),
+            year: queryParams.get("year"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -132,6 +142,39 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         [],
     );
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: MemoStatus.DraftMemo,
+                value: MemoStatus.DraftMemo,
+            },
+            {
+                label: MemoStatus.NeedApproval,
+                value: MemoStatus.NeedApproval,
+            },
+            {
+                label: MemoStatus.ApproveMemo,
+                value: MemoStatus.ApproveMemo,
+            },
+        ];
+    }, []);
+
+    const handleFilterByStatus = (status: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            status, 
+        });
+    };
+
+    const handleFilterByYear = (year: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            year, 
+        });
+    };
+
     return (
         <Main
             title="Memo Penyaluran"
@@ -148,13 +191,45 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Status",
+                    hideFilter: true,
                     createDataLink: Route.CreateDistributionMemo,
                     createDataText: "Tambah Memo Penyaluran",
-                    hideFilter: true,
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
+                extra={
+                    <>
+                        <Select
+                            placeholder="Tahun"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.year}
+                            onChange={handleFilterByYear}
+                            options={props.yearList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    year: "",
+                                }));
+                            }}
+                        />
+
+                        <Select
+                            placeholder="Status"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.status}
+                            onChange={handleFilterByStatus}
+                            options={statusFilterOptions}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    status: "",
+                                }));
+                            }}
+                        />
+                    </>
+                }
             />
         </Main>
     );

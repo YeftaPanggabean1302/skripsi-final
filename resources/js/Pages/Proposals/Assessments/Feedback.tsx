@@ -55,7 +55,6 @@ type TPropsAssessment = {
 };
 
 const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
-    console.log(props);
     const {
         download_template_assessment,
         proposal,
