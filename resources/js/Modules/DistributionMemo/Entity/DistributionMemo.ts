@@ -12,8 +12,14 @@ export type TDataMemo = {
     attachment_final_id?: string;
 };
 
+type YearOption = {
+    label: string,
+    value: string,
+}
+
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
+    yearList: YearOption[]
 };
 
 export type TDataFormMemo = {
@@ -21,7 +27,6 @@ export type TDataFormMemo = {
     batch: string;
     year: string;
     description: string;
-    status: string;
     attachment?: string;
     upload_file?: string;
 };

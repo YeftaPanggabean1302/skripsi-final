@@ -23,7 +23,7 @@ export type TDataFormProposal = {
     number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
-    stakeholderDepartment: string | null;
+    stakeholder_department: string | null;
 };
 
 export type TDataEditProposal = {
@@ -64,6 +64,7 @@ export type TDataProposalDetail = {
     sector_name: string;
     stakeholder_department: string | null;
     stakeholder_proposer: string | null;
+    stakeholder_department: string | null;
     status: string;
     phase: string;
     title: string;
@@ -71,6 +72,15 @@ export type TDataProposalDetail = {
     updated_at: string | Date;
     url_type_tjsl: string | null;
     url_type_smi_share: string | null;
+    url_file_assessment?: {
+        upload_file_url: string;
+    };
+    url_file_fsa?: {
+        upload_file_url: string;
+    };
+    url_file_survey?: {
+        upload_file_url: string;
+    };
 };
 
 export type TPropsProposals = {

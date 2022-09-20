@@ -163,6 +163,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 disabled={isLoading}
                                 prefix={watch("name")}
                                 fileVersion={file_version}
+                                accept=".docx, .doc"
                             />
                         </Col>
                     </Row>

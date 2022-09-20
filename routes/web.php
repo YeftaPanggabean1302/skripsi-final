@@ -162,7 +162,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->post('/{id}/approval', 'DistributionMemoController@approval');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/upload-final', 'DistributionMemoController@uploadFinal');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/final-upload', 'DistributionMemoController@finalUpload');
     });
 
     Route::group(['prefix' => '/legal-review', 'namespace' => 'App\Http\Controllers\Legalization'], function () {
@@ -170,6 +170,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/create', 'LegalReviewFEController@create');
         Route::get('/{id}', 'LegalReviewFEController@show');
         Route::get('/{id}/decision', 'LegalReviewFEController@decision');
+    });
+
+    Route::group(['prefix' => '/bast', 'namespace' => 'App\Http\Controllers\BAST'], function () {
+        Route::get('/', 'BASTFEController@index');
+        Route::get('/create', 'BASTFEController@create');
+        Route::get('/{id}', 'BASTFEController@show');
+        Route::get('/update/{id}', 'BASTFEController@update');
+        Route::get('/decision/{id}', 'BASTFEController@decision');
+        Route::get('/final/{id}', 'BASTFEController@final');
     });
 
     Route::group(['prefix' => '/stakeholders', 'namespace' => 'App\Http\Controllers\MasterData'], function () {

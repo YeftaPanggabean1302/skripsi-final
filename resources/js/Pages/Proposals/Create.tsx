@@ -23,7 +23,7 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     location_id: yup.number().required("Field lokasi wajib diisi"),
     stakeholder_id: yup.number().nullable(),
     beneficiary_id: yup.number().required("Field penerima bantuan wajib diisi"),
-    stakeholderDepartment: yup.string().nullable(),
+    stakeholder_department: yup.string().nullable(),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
@@ -142,7 +142,7 @@ const Create = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
             keyword: keyword,
             condition_column: "department",
-            condition_value: getValues("stakeholderDepartment"),
+            condition_value: getValues("stakeholder_department"),
         }).then((res) => {
             setProposerOptions(res.data.data);
         });
@@ -195,7 +195,7 @@ const Create = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
-                                    name="stakeholderDepartment"
+                                    name="stakeholder_department"
                                     label="Stakeholder"
                                     control={control}
                                     placeholder="Pilih Departemen Stakeholder"
