@@ -73,12 +73,7 @@ const CreatePage = (props) => {
         clearErrors();
         setIsLoading(true);
 
-        data.status = "PROCESS";
-        data.implementation_start_date = new Date();
-        data.implementation_end_date = new Date();
-        data.proposal_id = 6;
-        data.allocated_budget = 7500000000;
-        data.attachment = "http:asdaiosdjios.com";
+        data.attachment = data.upload_file;
 
         Inertia.post(EndpointRoute.CreateFPKK, data, {
             onFinish: () => {
