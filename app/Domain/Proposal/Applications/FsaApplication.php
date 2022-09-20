@@ -112,9 +112,7 @@ class FsaApplication
         DB::transaction(function () use ($id) {
             $fsa = $this->find($id);
 
-            $fsa->update(['status' => ProposalStatus::UPLOAD]);
-
-            $fsa->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+            $fsa->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $fsa->approvals()->update([
                 'state' => ApprovalState::APPROVED,

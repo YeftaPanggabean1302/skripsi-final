@@ -112,9 +112,7 @@ class SurveyApplication
         DB::transaction(function () use ($id) {
             $survey = $this->find($id);
 
-            $survey->update(['status' => ProposalStatus::UPLOAD]);
-
-            $survey->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+            $survey->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $survey->approvals()->update([
                 'state' => ApprovalState::APPROVED,

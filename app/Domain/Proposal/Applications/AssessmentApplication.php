@@ -122,9 +122,7 @@ class AssessmentApplication
         DB::transaction(function () use ($id) {
             $assessment = $this->find($id);
 
-            $assessment->update(['status' => ProposalStatus::UPLOAD]);
-
-            $assessment->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+            $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,

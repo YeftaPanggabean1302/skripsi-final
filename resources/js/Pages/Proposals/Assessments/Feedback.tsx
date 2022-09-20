@@ -31,6 +31,7 @@ import {
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
+import {EApprovalState} from "@/Modules/Approvals";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
@@ -177,7 +178,12 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                proposal.status_assessment ||
+                                                "Proses"
+                                            } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

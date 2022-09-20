@@ -10,6 +10,6 @@ class ProposalStatus extends Enum
     const APPROVAL = 'Persetujuan';
     const DRAFT = 'Draft';
     const FEEDBACK = 'Masukan';
-    const UPLOAD = 'Upload';
+    const UPLOAD_FINAL = 'Upload Final';
     const DONE = 'Done';
 }
