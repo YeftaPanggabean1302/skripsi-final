@@ -38,9 +38,9 @@ class StakeholderController extends Controller
 
         return Inertia::render('MasterData/Stakeholders/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
-            'departmentList' => null,
-            'directorateList' => null,
-            'scrDivisionList' => null,
+            'departmentList' => $this->stakeholderIndexApplication->departmentList(),
+            'directorateList' => $this->stakeholderIndexApplication->directorateList(),
+            'scrDivisionList' => $this->stakeholderIndexApplication->scrDivisionList(),
         ]);
     }
 
