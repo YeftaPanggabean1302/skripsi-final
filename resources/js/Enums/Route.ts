@@ -62,9 +62,9 @@ export const Route = {
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
 
-    FPKK: "/fpkk",
-    CreateFPKK: "/fpkk/create",
-    UpdateFPKK: "/fpkk/update",
+    FPKK: "/fpkks",
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
 
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
@@ -157,7 +157,7 @@ export const EndpointRoute = {
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
 
-    CreateFPKK: "/FPKK/create",
-    UpdateFPKK: "/FPKK/update",
-    DeleteFPKK: "/FPKK/delete",
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
+    DeleteFPKK: "/fpkks/delete",
 };

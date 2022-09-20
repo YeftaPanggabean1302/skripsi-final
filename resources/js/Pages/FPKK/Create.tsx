@@ -66,13 +66,21 @@ const CreatePage = (props) => {
         clearErrors,
     } = useForm<TFormFPKK>({
         mode: "onChange",
-        resolver: yupResolver(schema),
+        // resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
         clearErrors();
         setIsLoading(true);
-        Inertia.post(EndpointRoute.CreateSector, data, {
+
+        data.status = "PROCESS";
+        data.implementation_start_date = new Date();
+        data.implementation_end_date = new Date();
+        data.proposal_id = 6;
+        data.allocated_budget = 7500000000;
+        data.attachment = "http:asdaiosdjios.com";
+
+        Inertia.post(EndpointRoute.CreateFPKK, data, {
             onFinish: () => {
                 setIsLoading(false);
             },

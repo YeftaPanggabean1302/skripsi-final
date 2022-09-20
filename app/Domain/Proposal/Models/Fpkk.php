@@ -4,7 +4,7 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\Common\Models\Phases;
+use App\Domain\Common\Models\Phase;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,10 +30,7 @@ class Fpkk extends Model
         'activity_name',
         'activity_description',
         'status',
-        'phase',
-        'phase_role_id',
-        'phase_last_feedback',
-        'distribution_memo_id',
+        'proposal_id',
         'attachment_final_id',
     ];
 

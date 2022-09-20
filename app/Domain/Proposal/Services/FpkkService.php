@@ -286,10 +286,13 @@ class FpkkService extends BaseService
     {
         $availableProposals = [];
 
-        $smiShareProposals = Proposal::with('assessment')
+        $smiShareProposals = Proposal::whereHas('assessment', function($query) {
+            $query->where('status', ProposalStatus::DONE);
+            })
+            ->with('assessment')
             ->where('type', ProposalType::SMI_SHARE)
             ->get();
-
+            
         foreach ($smiShareProposals as $smiShareProposal) {
 
             $smiShareProposalAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\Assessment')
