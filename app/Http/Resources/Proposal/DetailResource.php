@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -69,6 +70,7 @@ class DetailResource extends JsonResource
             'status_fsa' => optional($this->fsa)->status,
             'status_survey' => optional($this->survey)->status,
             'status_assessment' => optional($this->assessment)->status,
+            'assessment_feedback' => $this->getAssessmentFeedback(),
         ];
     }
 
@@ -157,5 +159,17 @@ class DetailResource extends JsonResource
         $assessment = $this->assessment()->where('status', ProposalStatus::DONE)->first();
 
         return $assessment ? new AttachmentResource($assessment->attachments()->latest()->first()) : null;
+    }
+
+    /**
+     * Get assessment feedback notes
+     *
+     * @return string|null
+     */
+    public function getAssessmentFeedback(): ?string
+    {
+        $assessment = optional($this->assessment)->approvals()->where('state', ApprovalState::FEEDBACK)->first();
+
+        return $assessment ? $assessment->notes : null;
     }
 }
