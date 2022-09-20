@@ -31,7 +31,7 @@ class PksController extends Controller
     {
         $data = $this->pksIndexApplication->fetch($request);
 
-        return Inertia::render('Transactions/Pks/Index', [
+        return Inertia::render('PKS/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }
@@ -43,7 +43,7 @@ class PksController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Transactions/Pks/Create');
+        return Inertia::render('PKS/Create');
     }
 
     /**
@@ -56,7 +56,7 @@ class PksController extends Controller
     {
         $pks = $this->pksCrudApplication->find($id);
 
-        return Inertia::render('Transactions/Pks/Detail', [
+        return Inertia::render('PKS/Detail', [
             'data' => new DetailResource($pks),
         ]);
     }
@@ -71,7 +71,7 @@ class PksController extends Controller
     {
         $pks = $this->pksCrudApplication->find($id);
 
-        return Inertia::render('Transactions/Pks/Edit', [
+        return Inertia::render('PKS/Edit', [
             'data' => new EditResource($pks),
         ]);
     }
