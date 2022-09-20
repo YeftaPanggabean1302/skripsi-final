@@ -302,7 +302,6 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         </Col>
                                     </Row>
                                 )}
-
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
                                         EProposalStatus.Approval && (
