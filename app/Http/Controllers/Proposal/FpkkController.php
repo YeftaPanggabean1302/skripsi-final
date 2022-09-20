@@ -21,7 +21,7 @@ use App\Http\Requests\Proposal\Fpkk\HeadcountCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\HeadcountUpdateRequest;
 use App\Http\Requests\Proposal\Fpkk\HeadcountApprovalRequest;
 use App\Http\Resources\Proposal\Fpkk\HeadcountDetailResource;
-use App\Domain\MasterData\Proposal\Applications\FpkkIndexApplication;
+use App\Domain\Proposal\Applications\FpkkIndexApplication;
 use App\Domain\Proposal\Enums\PhaseStatus;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
