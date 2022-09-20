@@ -17,7 +17,6 @@ import {
 } from "@/Modules/Stakeholders";
 
 const IndexPage = (props: TPropsStakeholders): JSX.Element => {
-    console.log(props);
     const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -137,7 +136,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             allowClear={true}
                             value={filters.department}
                             onChange={handleFilterByDepartment}
-                            // options={props.departmentList}
+                            options={props.departmentList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
@@ -152,7 +151,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             allowClear={true}
                             value={filters.directorate}
                             onChange={handleFilterByDirectorate}
-                            // options={props.directorateList}
+                            options={props.directorateList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
@@ -167,7 +166,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             allowClear={true}
                             value={filters.scr_division}
                             onChange={handleFilterBySCRDivision}
-                            // options={props.scrDivisionList}
+                            options={props.scrDivisionList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
