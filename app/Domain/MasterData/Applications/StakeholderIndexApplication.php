@@ -38,4 +38,58 @@ class StakeholderIndexApplication
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
+
+    /**
+     * Fungsi ini untuk mengirim data department berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function departmentList(): array
+    {
+        return convertToSelectOptions(
+            $this->stakeholder->get()
+            ->pluck('department')
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data direktorat berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function directorateList(): array
+    {
+        return convertToSelectOptions(
+            $this->stakeholder->get()
+            ->pluck('directorate')
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data divisi berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function scrDivisionList(): array
+    {
+        return convertToSelectOptions(
+            $this->stakeholder->get()
+            ->pluck('scr_division')
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray()
+        );
+    }
 }
