@@ -34,7 +34,6 @@ class ProposalDistributionMemoIndexApplication
 
         $queryData = $this->proposal
             ->where([
-                ['phase', ProposalPhaseType::UPLOAD_FINAL],
                 ['is_rejected', false],
                 ['type', ProposalType::TJSL],
                 ['is_assigned_to_memo', false]

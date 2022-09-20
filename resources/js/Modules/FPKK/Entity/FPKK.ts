@@ -8,10 +8,15 @@ export type TDataFPKK = CommonType & {
 };
 
 export type TFormFPKK = {
-    number: string;
-    name: string;
-    attachment: boolean;
+    fpkk_number: string;
+    allocated_budget: string;
+    implementation_start_date: Date;
+    implementation_end_date: Date;
+    activity_name: string;
+    activity_description: string;
     status: string;
+    proposal_id: number;
+    upload_file: string;
 };
 
 export type TPropsFPKKs = {

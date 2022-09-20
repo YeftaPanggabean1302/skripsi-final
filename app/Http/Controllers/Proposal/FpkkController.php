@@ -45,7 +45,7 @@ class FpkkController extends Controller
     {
         $data = $this->fpkkIndexApplication->fetch($request);
 
-        return Inertia::render('Proposals/Fpkk/Index', [
+        return Inertia::render('FPKK/Index', [
             'data' => ((new FpkkIndexCollection($data->items))->additional(['meta' => $data->meta])),
         ]);
     }
@@ -57,7 +57,7 @@ class FpkkController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Proposals/Fpkk/Create', [
+        return Inertia::render('FPKK/Create', [
             'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
         ]);
     }
@@ -69,7 +69,7 @@ class FpkkController extends Controller
      */
     public function createHeadcount(): Response
     {
-        return Inertia::render('Proposals/Fpkk/Headcount/Create');
+        return Inertia::render('FPKK/Headcount/Create');
     }
 
     /**
@@ -90,7 +90,7 @@ class FpkkController extends Controller
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
-        return Inertia::render('Proposals/Fpkk/Show', $props);
+        return Inertia::render('FPKK/Show', $props);
     }
 
     /**
@@ -112,7 +112,7 @@ class FpkkController extends Controller
             'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
         ];
 
-        return Inertia::render('Proposals/fpkk/Edit', $props);
+        return Inertia::render('FPKK/Edit', $props);
     }
 
     /**
@@ -123,7 +123,7 @@ class FpkkController extends Controller
      */
     public function editHeadcount(int $id): Response
     {
-        return Inertia::render('Proposals/fpkk/Edit', [
+        return Inertia::render('FPKK/Edit', [
             'data' => new HeadcountDetailResource(Headcount::where('fpkk_id', $id)->first()),
         ]);
     }
@@ -142,7 +142,7 @@ class FpkkController extends Controller
             'id' => $id
         ];
 
-        return Inertia::render('Proposals/Fpkk/Approval', $props);
+        return Inertia::render('FPKK/Approval', $props);
     }
     
     /**
@@ -158,7 +158,7 @@ class FpkkController extends Controller
             'id' => $id
         ];
 
-        return Inertia::render('Proposals/Fpkk/Approval', $props);
+        return Inertia::render('FPKK/Approval', $props);
     }
 
     /**

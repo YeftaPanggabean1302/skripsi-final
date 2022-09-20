@@ -1,22 +1,22 @@
-import React from "react";
-import { Button, Row, Form, Space, Col } from "antd";
-import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
+import { Button, Col, Form, Row, Space } from "antd";
+import React from "react";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
 
-import { Main } from "@/Layouts/Main";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import { Route, EndpointRoute } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
-import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
-import { TFormSectors } from "@/Modules/Sectors";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import FileInfo from "@/Components/Text/FileInfo";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useLoading } from "@/Modules/Common";
+import { TFormSectors } from "@/Modules/Sectors";
+import { setServerError, useServerError } from "@/Utils/error";
+import { TFormFPKK } from "@/Modules/FPKK";
 
 const dummyProposalNumber = [
     {
@@ -33,15 +33,28 @@ const dummyProposalNumber = [
     },
 ];
 
-const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
-    name: yup.string().required("Field nama wajib diisi"),
-    description: yup.string().required("Field keterangan wajib diisi"),
-    year: yup.number().required("Field tahun wajib diisi"),
-    budget_amount: yup.number().required("Field anggaran wajib diisi"),
-    is_active: yup.boolean(),
+const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
+    fpkk_number: yup.string().required("Field Nomor wajib diisi"),
+    allocated_budget: yup
+        .string()
+        .required("Field Allocated Budget wajib diisi"),
+    implementation_start_date: yup
+        .date()
+        .required("Field Mulai Pelaksanaan wajib diisi"),
+    implementation_end_date: yup
+        .date()
+        .required("Field Selesai Pelaksanaan wajib diisi"),
+    activity_name: yup.string().required("Field Nama Kegiatan wajib diisi"),
+    activity_description: yup
+        .string()
+        .required("Field Uraian Kegiatan wajib diisi"),
+    status: yup.string().required("Field Status wajib diisi"),
+    proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
+    upload_file: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
-const CreatePage = () => {
+const CreatePage = (props) => {
+    console.log("PROPS", props);
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -51,7 +64,7 @@ const CreatePage = () => {
         setError,
         formState: { isValid },
         clearErrors,
-    } = useForm<TFormSectors>({
+    } = useForm<TFormFPKK>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
@@ -70,10 +83,6 @@ const CreatePage = () => {
     useServerError((error) => {
         setServerError(error, setError);
     });
-
-    const handleCancel = () => {
-        Inertia.replace(Route.Sectors);
-    };
 
     return (
         <>
@@ -96,7 +105,7 @@ const CreatePage = () => {
                     >
                         <ControlledTextInput
                             control={control}
-                            name="number"
+                            name="fpkk_number"
                             label="Nomor"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Nomor"
@@ -105,7 +114,7 @@ const CreatePage = () => {
 
                         <ControlledSelectInput
                             showSearch
-                            name="proposal_number"
+                            name="proposal_id"
                             label="Nomor Proposal"
                             placeholder="Pilih"
                             optionFilterProp="children"
@@ -140,7 +149,7 @@ const CreatePage = () => {
 
                         <ControlledTextAreaInput
                             control={control}
-                            name="description"
+                            name="activity_description"
                             label="Uraian Kegiatan"
                             placeholder="Masukkan Uraian Kegiatan"
                             disabled={isLoading}
@@ -151,7 +160,7 @@ const CreatePage = () => {
                             <Col span={12}>
                                 <ControlledSelectInput
                                     showSearch
-                                    name="mulai_pelaksanaan"
+                                    name="implementation_start_date"
                                     label="Mulai Pelaksanaan"
                                     placeholder="Mulai Pelaksanaan"
                                     optionFilterProp="children"
@@ -163,7 +172,7 @@ const CreatePage = () => {
                             <Col span={12}>
                                 <ControlledSelectInput
                                     showSearch
-                                    name="selesai_pelaksanaan"
+                                    name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
                                     placeholder="Selesai Pelaksanaan"
                                     optionFilterProp="children"

@@ -18,6 +18,7 @@ import HeaderTitle from "../../Components/Text/HeaderTitle";
 import { TDataSupportDocument } from "../../Modules/SupportDocument/index";
 
 const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
+    console.log("DATA", data);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
