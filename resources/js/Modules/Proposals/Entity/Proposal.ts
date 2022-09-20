@@ -68,7 +68,9 @@ export type TDataProposalDetail = {
     sector_name: string;
     stakeholder_department: string | null;
     stakeholder_proposer: string | null;
-    status: string;
+    status_survey: string;
+    status_fsa: string;
+    status_assessment: string;
     phase: string;
     title: string;
     type: string;

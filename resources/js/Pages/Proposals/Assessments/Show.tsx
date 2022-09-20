@@ -238,7 +238,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_assessment ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

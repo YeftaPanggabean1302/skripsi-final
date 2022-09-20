@@ -218,7 +218,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : proposal.status}
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

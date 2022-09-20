@@ -133,12 +133,16 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
-
                                     <Tag
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? `Ditolak`
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                     {/* {proposal.is_rejected !== null && (
                                         <Tag

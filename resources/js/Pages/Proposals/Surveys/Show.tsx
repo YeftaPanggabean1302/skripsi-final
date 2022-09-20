@@ -32,7 +32,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
-import {EApprovalState} from "@/Modules/Approvals";
+import { EApprovalState } from "@/Modules/Approvals";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     upload_file: yup.string(),
@@ -209,10 +209,20 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={survey.data.status === EApprovalState.Rejected ? `red` : `blue`}
+                                        color={
+                                            survey.data.status ===
+                                            EApprovalState.Rejected
+                                                ? `red`
+                                                : `blue`
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {survey.data.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_survey ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

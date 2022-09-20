@@ -53,6 +53,20 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
+    const getStatusByPhase = (record: TDataProposalDetail) => {
+        let status = "";
+        if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
+        if (record.phase === EProposalPhaseType.SURVEY)
+            status = record.status_survey;
+        if (record.phase === EProposalPhaseType.ASSESSMENT)
+            status = record.status_assessment;
+        if (status === null && !record.is_draft) status = "Proses";
+        if (status === null && record.is_draft) status = "Draft";
+        return `${status}${status === undefined ? "" : " "}${
+            !record.is_draft ? record.phase : ""
+        }`;
+    };
+
     return (
         <>
             <Main
@@ -76,9 +90,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.is_rejected
-                                            ? `Ditolak`
-                                            : data.status}
+                                        {getStatusByPhase(data)}
                                     </Tag>
                                 </Col>
                                 <Col
