@@ -26,6 +26,17 @@ class UserCrudApplication
     }
 
     /**
+     * Fungsi ini untuk mendapatkan detail pnegguna berdasarkan ID
+     *
+     * @param int $role
+     * @return Collection
+     */
+    public function findRole(int $role): Collection
+    {
+        return $this->userService->findByRole($role);
+    }
+
+    /**
      * Fungsi ini untuk mendapatkan semua data pengguna
      *
      * @return Collection

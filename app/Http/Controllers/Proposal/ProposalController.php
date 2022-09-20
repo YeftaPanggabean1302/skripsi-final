@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers\Proposal;
 
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Proposal\Applications\ProposalIndexApplication;
-use App\Domain\Proposal\Enums\ProposalType;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Proposal\ProposalCreateRequest;
-use App\Http\Requests\Proposal\ProposalUpdateRequest;
-use App\Http\Resources\Proposal\DetailResource;
-use App\Http\Resources\Proposal\EditResource;
-use App\Http\Resources\Proposal\IndexCollection;
-use App\Shareds\ApplicationLayer;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Routing\Redirector;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Http\Resources\Proposal\EditResource;
+use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\IndexCollection;
+use App\Http\Requests\Proposal\ProposalCreateRequest;
+use App\Http\Requests\Proposal\ProposalUpdateRequest;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
+use App\Domain\Proposal\Applications\ProposalIndexApplication;
 
 class ProposalController extends Controller
 {
@@ -39,6 +41,13 @@ class ProposalController extends Controller
 
         return Inertia::render('FPKK/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'proposal_status_options' => convertToSelectOptions(
+                array_merge(
+                    ProposalStatus::getValues(),
+                    ['Ditolak']
+                )
+            ),
+            'proposal_phase_options' => convertToSelectOptions([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE]),
         ]);
     }
 
@@ -85,6 +94,13 @@ class ProposalController extends Controller
         return Inertia::render('Proposals/Edit', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'data' => new EditResource($proposal),
+            'proposal_status_options' => convertToSelectOptions(
+                array_merge(
+                    ProposalStatus::getValues(),
+                    ['Ditolak']
+                )
+            ),
+            'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
         ]);
     }
 
@@ -93,6 +109,7 @@ class ProposalController extends Controller
      *
      * @param ProposalCreateRequest $request
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
     {
@@ -107,6 +124,7 @@ class ProposalController extends Controller
      * @param ProposalUpdateRequest $request
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function update(ProposalUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
@@ -120,6 +138,7 @@ class ProposalController extends Controller
      *
      * @param int $id
      * @return Redirector|RedirectResponse
+     * @throws \Throwable
      */
     public function delete(int $id): Redirector|RedirectResponse
     {

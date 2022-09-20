@@ -26,6 +26,8 @@ class SelectOptionRequest extends FormRequest
         return [
             'keyword' => ['nullable', 'alpha_num'],
             'columns' => ['nullable', 'regex:/^[a-z0-9\,\_]+$/i'],
+            'condition_column' => ['nullable'],
+            'condition_value' => ['nullable', 'required_with:condition_column'],
         ];
     }
 }

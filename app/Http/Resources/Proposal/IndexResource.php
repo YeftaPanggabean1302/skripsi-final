@@ -17,11 +17,11 @@ class IndexResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'stakeholder_name' => null,
-            'stakeholder_proposer' => null,
+            'stakeholder_department' => $this->stakeholder_department,
+            'stakeholder_proposer' => $this->stakeholder_proposer,
             'beneficiary_company_name' => $this->beneficiary_company_name,
             'location_province' => $this->location_province,
-            'status' => $this->is_rejected ? 'Ditolak' : 'Proses ' . $this->phase,
+            'status' => $this->phase,
             'is_rejected' => $this->is_rejected,
         ];
     }

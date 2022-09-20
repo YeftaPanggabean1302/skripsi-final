@@ -20,7 +20,7 @@ class BeneficiaryFactory extends Factory
      *
      * @return array
      */
-    public function definition()
+    public function definition(): array
     {
         $created_at = $this->faker->dateTime()->format('Y-m-d H:i:s');
 
@@ -33,13 +33,13 @@ class BeneficiaryFactory extends Factory
             'position1' => $this->faker->jobTitle,
             'position2' => $this->faker->jobTitle,
             'bank_ref_name' => $this->faker->name,
-            'bank_name' => $this->faker->name,
-            'bank_account_number' => $this->faker->bankAccountNumber,
-            'bank_branch_office' => $this->faker->name,
+            'bank_name' => $this->faker->creditCardType,
+            'bank_account_number' => $this->faker->creditCardNumber,
+            'bank_branch_office' => $this->faker->city,
             'created_by' => 1,
             'updated_by' => 1,
             'created_at' => $created_at,
-            'updated_at' => Carbon::parse($created_at)->addDays($this->faker->randomDigit()),
+            'updated_at' => Carbon::parse($created_at)->addDays($this->faker->randomDigit),
         ];
     }
 }

@@ -1,20 +1,17 @@
 <?php
 
-namespace App\Domain\MasterData\Applications;
+namespace App\Domain\MasterData\Proposal\Applications;
 
-use App\Domain\MasterData\Models\BeneficiaryDocument;
-use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use App\Http\Requests\DataTableRequest;
 
-class BeneficiaryDocumentIndexApplication
+class FpkkIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
-        'beneficiary_id',
+        'fpkk_number',
+        'activity_name',
+        'status'
     ];
-
-    public function __construct(public BeneficiaryDocument $beneficiaryDocument)
-    {
-    }
 
     /**
      * Menampilkan data semua berdasarkan request sort dan search
@@ -29,13 +26,11 @@ class BeneficiaryDocumentIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
-        $queryData = $this->beneficiaryDocument
-            ->when($request->search, function ($query, $search) {
-                $splitJoin = implode("], ' ', [", self::ALLOW_TO_SORT_AND_SEARCH);
-                $concat = "concat([" . $splitJoin . "], ' ')";
-                return $query->whereRaw("{$concat} like '%{$search}%'");
-            })
+        $queryData = $this->fpkk
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->status, fn($query, $status) => $query->orWhere('status', "%{$status}%"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

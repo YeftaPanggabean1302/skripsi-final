@@ -7,8 +7,8 @@ export const TableColumn = [
     },
     {
         title: "Stakeholder",
-        key: "stakeholder_name",
-        dataIndex: "stakeholder_name",
+        key: "stakeholder_department",
+        dataIndex: "stakeholder_department",
         sorter: true,
     },
     {

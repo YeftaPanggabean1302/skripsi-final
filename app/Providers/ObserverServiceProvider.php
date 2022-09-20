@@ -2,29 +2,35 @@
 
 namespace App\Providers;
 
+use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
-use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\Survey;
+use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\Proposal\AssessmentObserver;
 use App\Observers\Proposal\FsaObserver;
-use App\Observers\Proposal\ProposalObserver;
-use App\Observers\Proposal\SurveyObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
+use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Location;
+use App\Observers\Proposal\SurveyObserver;
 use App\Observers\Common\AttachmentObserver;
+use App\Observers\MasterData\SectorObserver;
+use App\Observers\Proposal\ProposalObserver;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\BeneficiaryObserver;
 use App\Observers\MasterData\TemplateFormObserver;
+use App\Observers\Proposal\DistributionMemoObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
-use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
-use App\Observers\Proposal\DistributionMemoObserver;
+use App\Observers\Proposal\FpkkObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -46,6 +52,7 @@ class ObserverServiceProvider extends ServiceProvider
     public function boot()
     {
         Location::observe(LocationObserver::class);
+        Sector::observe(SectorObserver::class);
         TemplateForm::observe(TemplateFormObserver::class);
         Attachment::observe(AttachmentObserver::class);
         SupportDocument::observe(SupportDocumentObserver::class);
@@ -56,5 +63,7 @@ class ObserverServiceProvider extends ServiceProvider
         Survey::observe(SurveyObserver::class);
         DistributionMemo::observe(DistributionMemoObserver::class);
         Assessment::observe(AssessmentObserver::class);
+        Stakeholder::observe(StakeholderObserver::class);
+        Fpkk::observe(FpkkObserver::class);
     }
 }

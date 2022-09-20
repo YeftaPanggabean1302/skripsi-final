@@ -17,6 +17,10 @@ export const Route = {
     CreateLocation: "/locations/create",
     UpdateLocation: "/locations/update",
 
+    Stakeholders: "/stakeholders",
+    CreateStakeholder: "/stakeholders/create",
+    UpdateStakeholder: "/stakeholders/update",
+
     TemplateForm: "/template-forms",
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
@@ -42,6 +46,9 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
+    LegalReview: "/legal-review",
+    LegalReviewDecision: "/decision",
+
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
     UpdateDistributionMemo: "/distribution-memos/update",
@@ -57,6 +64,7 @@ export const Route = {
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
     ProcessAssessmentProposal: "/assessment-process",
+    UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
 };
 
@@ -80,6 +88,11 @@ export const EndpointRoute = {
     UpdateLocation: "/locations/update",
     DeleteLocation: "/locations/delete",
 
+    CreateStakeholder: "/stakeholders/create",
+    UpdateStakeholder: "/stakeholders/update",
+    DeleteStakeholder: "/stakeholders/delete",
+    SyncStakeholder: "/stakeholders/sync",
+
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
     DeleteTemplateForm: "/template-forms/delete",
@@ -99,7 +112,7 @@ export const EndpointRoute = {
     UpdateBeneficiary: "/beneficiaries/update",
     DeleteBeneficiary: "/beneficiaries/delete",
 
-    CreateBeneficiaryDocument: "/beneficiary_documents/create",
+    CreateBeneficiaryDocument: "/beneficiaries",
     UpdateBeneficiaryDocument: "/beneficiary_documents/update",
 
     CreateProposal: "/proposals/create",
@@ -134,6 +147,10 @@ export const EndpointRoute = {
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
+    SelectOptionsStakeholderDepartments:
+        "/components/select-options/stakeholder-departments",
+    SelectOptionsStakeholderProposers:
+        "/components/select-options/stakeholder-proposers",
 
     CreateFPKK: "/FPKK/create",
     UpdateFPKK: "/FPKK/update",

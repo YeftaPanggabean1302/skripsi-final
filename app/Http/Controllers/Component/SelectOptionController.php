@@ -5,15 +5,18 @@ namespace App\Http\Controllers\Component;
 use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\MasterData\Services\LocationService;
 use App\Domain\MasterData\Services\SectorService;
+use App\Domain\MasterData\Services\StakeholderService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 
 /**
  * Docs request from frontend:
  * - Method: POST
  * - Request `keyword`: search from input
  * - Request `columns`: separate by comma if more than one column, etc: name,title,body
+ * - Request `raw`: query raw, etc: "column_name = 'value'"
  */
 class SelectOptionController extends Controller
 {
@@ -21,6 +24,7 @@ class SelectOptionController extends Controller
         private readonly SectorService $sectorService,
         private readonly LocationService $locationService,
         private readonly BeneficiaryService $beneficiaryService,
+        private readonly StakeholderService $stakeholderService,
     )
     {
     }
@@ -29,9 +33,9 @@ class SelectOptionController extends Controller
      * Component select options get data sectors by keyword
      *
      * @param SelectOptionRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function sectors(SelectOptionRequest $request): \Illuminate\Http\JsonResponse
+    public function sectors(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'name');
@@ -40,6 +44,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->take(10)
             ->get();
 
@@ -52,9 +57,9 @@ class SelectOptionController extends Controller
      * Component select options get data locations by keyword
      *
      * @param SelectOptionRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function locations(SelectOptionRequest $request): \Illuminate\Http\JsonResponse
+    public function locations(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'province');
@@ -63,6 +68,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->take(10)
             ->get();
 
@@ -75,9 +81,9 @@ class SelectOptionController extends Controller
      * Component select options get data beneficiaries by keyword
      *
      * @param SelectOptionRequest $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
-    public function beneficiaries(SelectOptionRequest $request): \Illuminate\Http\JsonResponse
+    public function beneficiaries(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'company_name');
@@ -86,10 +92,59 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->take(10)
             ->get();
 
         $data = convertToSelectOptions($query, 'id', ['company_name']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data stakeholder departments by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function stakeholderDepartments(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'department');
+
+        $query = $this->stakeholderService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'department', ['department']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data stakeholder proposers by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function stakeholderProposers(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'proposer');
+
+        $query = $this->stakeholderService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposer']);
 
         return ApplicationLayer::responseJsonSuccess($data);
     }

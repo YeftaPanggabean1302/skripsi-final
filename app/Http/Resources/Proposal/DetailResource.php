@@ -5,13 +5,19 @@ namespace App\Http\Resources\Proposal;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\Fsa;
+use App\Domain\Proposal\Models\Survey;
+use App\Http\Resources\Common\Attachment\AttachmentResource;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Spatie\Activitylog\Models\Activity;
 
 /**
- * @method \App\Domain\Proposal\Models\Survey survey()
- * @method \App\Domain\Proposal\Models\Fsa fsa()
- * @method \Spatie\Activitylog\Models\Activity activities()
- * @method \App\Domain\Proposal\Models\Assessment assessment()
+ * @method Survey survey()
+ * @method Fsa fsa()
+ * @method Activity activities()
+ * @method Assessment assessment()
  */
 class DetailResource extends JsonResource
 {
@@ -26,16 +32,16 @@ class DetailResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @return array|Arrayable|\JsonSerializable
      */
-    public function toArray($request): array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable
+    public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
             'title' => $this->title,
-            'stakeholder_name' => null,
-            'stakeholder_proposer' => null,
+            'stakeholder_department' => $this->stakeholder->department,
+            'stakeholder_proposer' => $this->stakeholder->proposer,
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'beneficiary_address' => $this->beneficiary->address,
             'number_of_beneficiary' => $this->number_of_beneficiary,
@@ -57,6 +63,9 @@ class DetailResource extends JsonResource
             'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
             // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
+            'url_file_fsa' => $this->urlFileFsa(),
+            'url_file_survey' => $this->urlFileSurvey(),
+            'url_file_assessment' => $this->urlFileAssessment(),
         ];
     }
 
@@ -101,7 +110,7 @@ class DetailResource extends JsonResource
         if ($survey && $survey->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
         } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
-            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
+            $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
         } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
             $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
@@ -111,4 +120,24 @@ class DetailResource extends JsonResource
         return $url;
     }
 
+    public function urlFileFsa()
+    {
+        $fsa = $this->fsa()->where('status', ProposalStatus::DONE)->first();
+
+        return $fsa ? new AttachmentResource($fsa->attachments()->latest()->first()) : null;
+    }
+
+    public function urlFileSurvey()
+    {
+        $survey = $this->survey()->where('status', ProposalStatus::DONE)->first();
+
+        return $survey ? new AttachmentResource($survey->attachments()->latest()->first()) : null;
+    }
+
+    public function urlFileAssessment()
+    {
+        $assessment = $this->assessment()->where('status', ProposalStatus::DONE)->first();
+
+        return $assessment ? new AttachmentResource($assessment->attachments()->latest()->first()) : null;
+    }
 }

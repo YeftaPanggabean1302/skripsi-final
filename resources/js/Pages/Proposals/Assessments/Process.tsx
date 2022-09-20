@@ -32,13 +32,14 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_method: yup
         .string()
         .required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup
-        .array()
-        .required("Field prosentase tahapan wajib diisi")
-        .test({
+    stage_percentage: yup.array().when("handover_type", (handover_type) => {
+        return yup.array().test({
             message: "Field prosentase tahapan wajib diisi",
-            test: (arr) => !!arr.length,
-        }),
+            test: (arr) => {
+                return handover_type === "Lupsum" ? !!arr?.length : true;
+            },
+        });
+    }),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
 
@@ -65,6 +66,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         handleSubmit,
         control,
         setError,
+        watch,
         formState: { isValid },
     } = useForm<TFormAssessment>({
         mode: "onChange",
@@ -75,7 +77,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmit = handleSubmit((data) => {
         const payload = {
             ...data,
-            stage_percentage: data.stage_percentage.join(","),
+            stage_percentage:
+                data.handover_type === "Lupsum"
+                    ? data.stage_percentage.join(",")
+                    : undefined,
         };
         setIsLoading(true);
         Inertia.post(
@@ -90,10 +95,18 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     });
 
     const onSubmitDraft = handleSubmit((data) => {
+        const payload = {
+            ...data,
+            stage_percentage:
+                data.handover_type === "Lupsum"
+                    ? data.stage_percentage.join(",")
+                    : undefined,
+            is_draft: true,
+        };
         setIsDraftLoading(true);
         Inertia.post(
             `${Route.Proposals}/${proposal.id}${EndpointRoute.ProcessAssessmentProposal}`,
-            { ...data, is_draft: true },
+            payload,
             {
                 onFinish: () => {
                     setIsDraftLoading(false);
@@ -265,19 +278,21 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         />
                                     </Col>
                                 </Row>
-                                <Row>
-                                    <Col span={24}>
-                                        <Title level={5}>
-                                            Prosentase Tahapan
-                                        </Title>
-                                        <ControlledPercentageCheckbox
-                                            label=""
-                                            name="stage_percentage"
-                                            control={control}
-                                            onlyChecked
-                                        />
-                                    </Col>
-                                </Row>
+                                {watch("handover_type") === "Lupsum" && (
+                                    <Row>
+                                        <Col span={24}>
+                                            <Title level={5}>
+                                                Prosentase Tahapan
+                                            </Title>
+                                            <ControlledPercentageCheckbox
+                                                label=""
+                                                name="stage_percentage"
+                                                control={control}
+                                                onlyChecked
+                                            />
+                                        </Col>
+                                    </Row>
+                                )}
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={12}>
                                         <ControlledFileInput

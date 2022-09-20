@@ -34,8 +34,27 @@ class LocationIndexApplication
 
         $queryData = $this->location
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->provinsi, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data provinsi berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function provinceOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->location->get()
+                ->pluck('province')
+                ->unique()
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

@@ -14,6 +14,8 @@ use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Domain\Proposal\Services\ProposalDistributionMemoService;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoEditResource;
 use App\Http\Resources\Proposal\DistributionMemo\MemoDetailResource;
 use App\Domain\Proposal\Applications\DistributionMemoCrudApplication;
@@ -22,17 +24,17 @@ use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
 use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
 use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
-use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
-use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
+use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 
 class DistributionMemoController extends Controller
 {
     public function __construct(
         private readonly DistributionMemoIndexApplication $distributionMemoIndexApplication,
         private readonly DistributionMemoCrudApplication  $distributionMemoCrudApplication,
+        private readonly ProposalDistributionMemoService $proposalMemoService,
         private readonly ProposalDistributionMemoIndexApplication $proposalMemoIndexApplication,
         private readonly ProposalDistributionMemoDetailApplication $proposalMemoDetailApplication,
         private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
@@ -140,7 +142,12 @@ class DistributionMemoController extends Controller
         $this->distributionMemoCrudApplication->create($requestDistributionMemo);
 
         $latestMemoId = DistributionMemo::latest()->value('id');
-        $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
+
+        if($requestDistributionMemo->status == DistributionMemoStatus::NEED_APPROVAL) {
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
+        } else {
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId, DistributionMemoStatus::DRAFT);
+        }
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
 
@@ -160,7 +167,11 @@ class DistributionMemoController extends Controller
     {
         $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
 
-        $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+        if($requestDistributionMemo->status == DistributionMemoStatus::NEED_APPROVAL) {
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+        } else {
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id, DistributionMemoStatus::DRAFT);
+        }
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 

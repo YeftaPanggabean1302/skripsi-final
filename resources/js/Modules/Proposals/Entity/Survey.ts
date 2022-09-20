@@ -14,6 +14,11 @@ export type TUploadFinalSurvey = {
 
 export type TDataSurvey = {
     data: {
+        approvals: {
+            attachment: {
+                upload_file_url: string;
+            };
+        }[];
         attachments: [
             {
                 created_at: string;

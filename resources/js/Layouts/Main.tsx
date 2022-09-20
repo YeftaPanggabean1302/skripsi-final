@@ -108,6 +108,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),
+                      permissionKeys.includes(
+                          Permission.daftarStakeholder.toString(),
+                      ) && getItem("Stakeholder", Route.Stakeholders),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
@@ -116,6 +119,20 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.Proposals,
                       <img src="/images/proposals-icon.svg" alt="" />,
                   ),
+              permissionKeys.includes(
+                  Permission.daftarMemoPenyaluran.toString(),
+              ) &&
+                  getItem(
+                      "Memo Penyaluran",
+                      Route.DistributionMemo,
+                      <img src="/images/memo-icon.svg" alt="" />,
+                  ),
+              getItem(
+                  "Pengajuan Legal Review",
+                  "#LG",
+                  <img src="/images/legalization-icon.svg" alt="" />,
+                  [getItem("Legal Review", Route.LegalReview)],
+              ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {
