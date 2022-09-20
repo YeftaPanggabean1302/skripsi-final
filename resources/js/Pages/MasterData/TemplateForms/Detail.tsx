@@ -12,9 +12,9 @@ import {
 } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
-import Container from "../../../Components/Container/Container";
-import DetailText from "../../../Components/Detail/DetailText";
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
+import Container from "@/Components/Container/Container";
+import DetailText from "@/Components/Detail/DetailText";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
