@@ -5,7 +5,7 @@ namespace App\Http\Resources\Proposal\Fpkk;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class MemoIndexResource extends JsonResource
+class FpkkIndexResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

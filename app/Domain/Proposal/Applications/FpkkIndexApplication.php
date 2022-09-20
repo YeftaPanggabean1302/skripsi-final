@@ -3,6 +3,7 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Shareds\Paginator;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Http\Requests\DataTableRequest;
 
 class FpkkIndexApplication
@@ -12,6 +13,10 @@ class FpkkIndexApplication
         'activity_name',
         'status'
     ];
+
+    public function __construct(public Fpkk $fpkk)
+    {
+    }
 
     /**
      * Menampilkan data semua berdasarkan request sort dan search
