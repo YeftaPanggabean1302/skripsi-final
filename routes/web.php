@@ -184,7 +184,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
     });
 
-    Route::group(['prefix' => '/fpkk', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
+    Route::group(['prefix' => '/fpkk', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_FPKK)->get('/', 'FpkkController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->get('/create', 'FpkkController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FPKK)->get('/{id}', 'FpkkController@show');
