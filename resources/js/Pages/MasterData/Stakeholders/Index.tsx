@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType } from "antd";
+import { TableColumnsType, Select } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -20,6 +20,9 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
+        department : queryParams.get("department"),
+        directorate : queryParams.get("directorate"),
+        scr_division : queryParams.get("scr_division"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -51,6 +54,9 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
         setFilters({
             ...filters,
             search: queryParams.get("search"),
+            department : queryParams.get("department"),
+            directorate : queryParams.get("directorate"),
+            scr_division : queryParams.get("scr_division"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -97,6 +103,54 @@ const IndexPage = ({ data }: TPropsStakeholders): JSX.Element => {
                     syncHandler: handleSyncToSherma,
                 }}
                 handleTableChange={handleTableChange}
+                extra={
+                    <>
+                        <Select
+                            placeholder="Jabatan"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.department}
+                            // onChange={handleFilterByDepartment}
+                            // options={props.departmentList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    department: "",
+                                }));
+                            }}
+                        />
+
+                        <Select
+                            placeholder="Direktorat"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.directorate}
+                            // onChange={handleFilterByDirectorate}
+                            // options={props.directorateList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    directorate: "",
+                                }));
+                            }}
+                        />
+
+                        <Select
+                            placeholder="Divisi SCR"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.scr_division}
+                            // onChange={handleFilterBySCRDivision}
+                            // options={props.scr_divisionList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    scr_division: "",
+                                }));
+                            }}
+                        />
+                    </>
+                }
             />
         </Main>
     );
