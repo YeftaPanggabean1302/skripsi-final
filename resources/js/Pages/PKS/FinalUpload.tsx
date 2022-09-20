@@ -9,19 +9,15 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { TDataApprovalPKSForm } from "@/Modules/PKS";
+import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
-const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-    notes: yup.string().when("is_approve", {
-        is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
-    }),
+const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
+    upload_file: yup.string(),
 });
 
 type PKSFinalUploadProps = {
@@ -39,7 +35,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
         formState: { isValid },
         setError,
         watch,
-    } = useForm<TDataApprovalPKSForm>({
+    } = useForm<TDataFinalUploadPKSForm>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });

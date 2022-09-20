@@ -6,14 +6,13 @@ export type TDataPKS = {
     title: string;
     beneficiary: string;
     attachment: string;
+    about: string;
     status: string;
 };
 
 export type TPropsPKS = {
     data: IPaginateResponse<TDataPKS>;
 };
-
-export type TDataFormPKS = {};
 
 export enum PKSStatus {
     DraftPKS = "Draft PKS",
@@ -29,11 +28,28 @@ export enum PKSDocumentStatus {
     Verified = "Verified",
 }
 
-export type TCreatePKS = {};
+export type TCreatePKS = {
+    about: string;
+    pic_name2: string;
+    number_pks: string;
+    upload_file: string;
+    proposal_number: string;
+};
 
-export type TPKSDocument = {};
+export type TPKSDocument = {
+    id: number;
+    name: string;
+    attachment: {
+        upload_file: string;
+    };
+    status: string;
+};
 
 export type TDataApprovalPKSForm = {
-    is_approve: boolean | number;
-    notes?: string;
+    is_approve: boolean;
+    notes: string;
+};
+
+export type TDataFinalUploadPKSForm = {
+    upload_file: string;
 };

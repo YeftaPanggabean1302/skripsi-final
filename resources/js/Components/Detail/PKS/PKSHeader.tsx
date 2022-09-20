@@ -5,12 +5,12 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
-interface PKSHeaderProps {
+interface IPKSHeaderProps {
     pks: TDataPKS;
     permissions: TDataPermission[];
 }
 
-const PKSHeader: React.FC<PKSHeaderProps> = ({ pks, permissions }) => {
+const PKSHeader: React.FC<IPKSHeaderProps> = ({ pks, permissions }) => {
     const getStatusFPKKColor = (status: string) => {
         switch (status) {
             case PKSStatus.DraftPKS:

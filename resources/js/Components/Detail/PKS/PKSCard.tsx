@@ -2,11 +2,11 @@ import { TDataPKS } from "@/Modules/PKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
 
-interface PKSCardProps {
+interface IPKSCardProps {
     pks: TDataPKS;
 }
 
-const PKSCard: React.FC<PKSCardProps> = ({ pks }) => {
+const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
     return (
         <Card
             style={{

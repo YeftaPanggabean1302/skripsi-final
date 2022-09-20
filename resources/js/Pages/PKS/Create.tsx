@@ -36,7 +36,13 @@ import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFi
 import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 
-const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({});
+const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({
+    about: yup.string(),
+    pic_name2: yup.string(),
+    number_pks: yup.string(),
+    upload_file: yup.string(),
+    proposal_number: yup.string(),
+});
 
 type TPropsPKS = {
     data: TDataPKS;
@@ -65,9 +71,9 @@ const CreatePKS = (props: TPropsPKS): JSX.Element => {
         setServerError(error, setError);
     });
 
-    const saveHandler = () => {};
+    const saveHandler = () => null;
 
-    const sendHandler = () => {};
+    const sendHandler = () => null;
 
     const getStatusFPKKDocumentColor = (status: string) => {
         switch (status) {

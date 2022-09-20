@@ -123,7 +123,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                         </Col>
                     </Row>
 
-                    {watch("is_approve") === 0 && (
+                    {watch("is_approve") === false && (
                         <Row justify="center">
                             <Col xl={12}>
                                 <ControlledTextAreaInput
