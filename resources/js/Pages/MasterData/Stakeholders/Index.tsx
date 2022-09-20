@@ -79,6 +79,30 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
         Inertia.post(`${EndpointRoute.SyncStakeholder}`);
     };
 
+    const handleFilterByDepartment = (department: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            department, 
+        });
+    };
+
+    const handleFilterByDirectorate = (directorate: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            directorate, 
+        });
+    };
+
+    const handleFilterBySCRDivision = (scrDivision: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            scr_division: scrDivision, 
+        });
+    };
+
     return (
         <Main
             title="Daftar Stakeholder"
@@ -112,7 +136,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             value={filters.department}
-                            // onChange={handleFilterByDepartment}
+                            onChange={handleFilterByDepartment}
                             // options={props.departmentList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
@@ -127,7 +151,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             value={filters.directorate}
-                            // onChange={handleFilterByDirectorate}
+                            onChange={handleFilterByDirectorate}
                             // options={props.directorateList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
@@ -142,7 +166,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             value={filters.scr_division}
-                            // onChange={handleFilterBySCRDivision}
+                            onChange={handleFilterBySCRDivision}
                             // options={props.scrDivisionList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
