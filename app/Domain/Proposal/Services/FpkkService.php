@@ -293,21 +293,21 @@ class FpkkService extends BaseService
         foreach ($smiShareProposals as $smiShareProposal) {
 
             $smiShareProposalAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\Assessment')
-                ->where('module_id', $smiShareProposal['assessment']['id'])
+                ->where('module_id', $smiShareProposal->assessment->id)
                 ->latest()
                 ->value('upload_file');
 
             $approvedBudget = $smiShareProposal['approved_budget'];
 
-            if ($smiShareProposal['assessment']['handover_type'] == HandoverType::TERMIN) {
+            if ($smiShareProposal->assessment->handover_type == HandoverType::TERMIN) {
                 $terminPercentages = explode(",", $smiShareProposal['assessment']['stage_percentage']);
 
                 $approvedBudget = $approvedBudget * ($terminPercentages[($smiShareProposal['assessment']['payment_stage']) - 1] / 100);
             }
 
             $availableProposals[] = [
-                'id' => $smiShareProposal['id'],
-                'name' => $smiShareProposal['name'],
+                'id' => $smiShareProposal->id,
+                'name' => $smiShareProposal->name,
                 'budget' => $approvedBudget,
                 'assessmentAttachment' => $smiShareProposalAttachment,
                 'memoAttachment' => null
@@ -335,9 +335,9 @@ class FpkkService extends BaseService
                 ->value('upload_file');
 
             $availableProposals[] = [
-                'id' => $memoProposal['proposal_id'],
-                'name' => $memoProposal['proposal']['name'],
-                'budget' => $memoProposal['budget_realization'],
+                'id' => $memoProposal->proposal_id,
+                'name' => $memoProposal->proposal->name,
+                'budget' => $memoProposal->budget_realization,
                 'assessmentAttachment' => $assessmentAttachment,
                 'memoAttachment' => $distributionMemoAttachment
             ];
