@@ -1,1 +1,1 @@
-export const titles = ["Mr", "Ms"];
+export const titles = ["Mr", "Mrs", "Ms"];

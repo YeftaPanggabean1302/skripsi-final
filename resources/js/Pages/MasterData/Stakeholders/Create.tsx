@@ -218,7 +218,7 @@ const CreatePage = () => {
                             <Input />
                         </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
-                            {(fields, { add, remove }) => (
+                            {(fields, { add, remove, move }) => (
                                 <>
                                     {fields.map((field, i) => (
                                         <Form.Item
@@ -239,11 +239,24 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
+                                                                onClick={() => {
+                                                                    if (fields.length <4) {
+                                                                        form.validateFields(["phone"]);
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentPhoneVal = currentFieldVal.phone;
+
+                                                                        const filteredPhone = currentPhoneVal.filter((phone) => phone);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            phone: [
+                                                                                null,
+                                                                                ...filteredPhone.reverse(),
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
@@ -297,11 +310,24 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        2 &&
-                                                                    add()
-                                                                }
+                                                                onClick={() => {
+                                                                    if (fields.length <2) {
+                                                                        form.validateFields(["fax"]);
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentFaxVal = currentFieldVal.fax;
+
+                                                                        const filteredFax = currentFaxVal.filter((fax) => fax);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            fax: [
+                                                                                null,
+                                                                                ...filteredFax.reverse(),
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
@@ -348,11 +374,24 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
+                                                                onClick={() =>{
+                                                                    if (fields.length < 4) {
+                                                                        form.validateFields(["email"]);
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentEmailVal = currentFieldVal.email;
+
+                                                                        const filteredEmail = currentEmailVal.filter((email) => email);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            email: [
+                                                                                null,
+                                                                                ...filteredEmail.reverse(),
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
