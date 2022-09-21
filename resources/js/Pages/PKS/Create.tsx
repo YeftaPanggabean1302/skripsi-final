@@ -1,19 +1,5 @@
-import { yupResolver } from "@hookform/resolvers/yup";
-import {
-    Button,
-    Col,
-    Form,
-    Input,
-    Row,
-    Select,
-    Space,
-    Table,
-    TableColumnsType,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
@@ -21,25 +7,14 @@ import { Main } from "@/Layouts/Main";
 
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import {
-    PKSDocumentStatus,
-    TCreatePKS,
-    TDataPKS,
-    TPKSDocument,
-} from "@/Modules/PKS";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { PlusOutlined } from "@ant-design/icons";
-import { Link } from "@inertiajs/inertia-react";
+import { TCreatePKS } from "@/Modules/PKS";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
-import { Rule } from "antd/lib/form";
 import Axios from "axios";
-import { TDataProposalDetail } from "@/Modules/Proposals";
+import { createYupSync } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({
     about: yup.string(),
@@ -49,31 +24,42 @@ const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({
     proposal_number: yup.string(),
 });
 
-const yupSync = {
-    async validator({ field }, value) {
-        await schema.validateSyncAt(field.split(".")[0], {
-            [field.split(".")[0]]: value,
-        });
-    },
-} as unknown as Rule;
+const yupSync = createYupSync(schema);
 
 const CreatePKS = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [proposals, setProposals] = useState([]);
     const [selectedProposal, setSelectedProposal] = useState<string>("");
 
-    const onSubmit = (pks) => {
-        return Inertia.post(EndpointRoute.CreatePKS, pks);
-    };
-
     // Handle Server Validation Errors
     useServerError((error) => {
         setServerError(error, () => null);
     });
 
-    const saveHandler = () => null;
+    const handleSubmit = (pks) => {
+        setIsLoading(true);
+        return Inertia.post(EndpointRoute.CreatePKS, pks, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    };
 
-    const sendHandler = () => null;
+    const handleDraft = (pks) => {
+        setIsLoading(true);
+        return Inertia.post(
+            EndpointRoute.CreatePKS,
+            {
+                ...pks,
+                is_draft: true,
+            },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
 
     const handleSearchProposal = (keyword: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsProposals}`, {
@@ -108,16 +94,17 @@ const CreatePKS = (): JSX.Element => {
             <Form
                 colon={false}
                 style={{ width: "100%" }}
-                onFinish={onSubmit}
+                onFinish={handleSubmit}
                 layout="vertical"
             >
                 <Row align="middle" justify="space-between">
                     <HeaderTitle title="Tambah Perjanjian Kerjasama (PKS)" />
 
                     <Space direction="horizontal">
-                        <Button loading={isLoading} onClick={saveHandler}>
-                            Simpan
-                        </Button>
+                        <Button
+                            loading={isLoading}
+                            onClick={handleDraft}
+                        ></Button>
                         <Button
                             loading={isLoading}
                             type="primary"
