@@ -30,7 +30,7 @@ class FsaApplication
     public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FSA);
-        $attachment = $templateForm->attachments->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
         return count($split) > 1

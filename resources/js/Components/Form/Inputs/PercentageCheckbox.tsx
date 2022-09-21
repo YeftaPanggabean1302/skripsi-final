@@ -63,11 +63,6 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
         };
 
         const handleAdd = (newValue, sync = false) => {
-            if (
-                !!listCheckbox.filter((checkbox) => checkbox.value === newValue)
-                    .length
-            )
-                return;
             setListCheckbox((old) => {
                 checkboxCounter.current = checkboxCounter.current + 1;
                 const newData = [
@@ -92,6 +87,7 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
 
         const initValue = useCallback(() => {
             if (Array.isArray(value)) {
+                setListCheckbox([]);
                 value.map((item) => handleAdd(item, true));
             }
         }, [value]);

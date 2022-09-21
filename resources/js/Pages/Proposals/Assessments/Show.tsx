@@ -342,12 +342,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             {assessment.stage_percentage
                                                 .split(",")
                                                 .map((procentase, index) => (
-                                                    <div
-                                                        key={index}
-                                                        style={{
-                                                            marginTop: "16px",
-                                                        }}
-                                                    >
+                                                    <div key={index}>
                                                         <span
                                                             style={{
                                                                 width: "25px",

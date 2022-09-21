@@ -30,7 +30,7 @@ class AssessmentApplication
     public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::ASSESSMENT);
-        $attachment = $templateForm->attachments->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
         return count($split) > 1
