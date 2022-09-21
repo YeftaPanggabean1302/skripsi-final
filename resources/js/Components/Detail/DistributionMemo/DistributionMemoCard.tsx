@@ -37,6 +37,7 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
             {
                 onFinish: () => {
                     setIsLoading(false);
+                    setIsOpen(false);
                 },
             },
         );
@@ -175,6 +176,7 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
                                         module="upload_file"
                                         prefix="memo"
                                         fileVersion={1}
+                                        accept=".pdf"
                                     />
                                 </Form.Item>
 
