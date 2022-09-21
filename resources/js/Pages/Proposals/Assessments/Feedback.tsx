@@ -31,20 +31,28 @@ import {
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
-import {EApprovalState} from "@/Modules/Approvals";
+import { EApprovalState } from "@/Modules/Approvals";
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
     handover_method: yup
         .string()
         .required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup
-        .array()
-        .required("Field prosentase tahapan wajib diisi")
-        .test({
-            message: "Field prosentase tahapan wajib diisi",
-            test: (arr) => !!arr?.length,
-        }),
+    stage_percentage: yup.array().when("handover_type", {
+        is: EAssessmentType.Termin,
+        then: yup
+            .array()
+            .test({
+                message: "Field prosentase tahapan wajib diisi",
+                test: (arr) => {
+                    return !!arr?.length;
+                },
+            })
+            .test({
+                message: "Field Prosentase is not added equals to 100%",
+                test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
+            }),
+    }),
     upload_file: yup.string().nullable(),
 });
 
@@ -89,7 +97,10 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmit = handleSubmit((data) => {
         const payload = {
             ...data,
-            stage_percentage: data.stage_percentage.join(","),
+            stage_percentage:
+                data.handover_type === EAssessmentType.Termin
+                    ? data.stage_percentage.join(",")
+                    : undefined,
         };
         setIsLoading(true);
         Inertia.post(
@@ -181,9 +192,9 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
                                             : `${
-                                                proposal.status_assessment ||
-                                                "Proses"
-                                            } ${proposal.phase}`}
+                                                  proposal.status_assessment ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

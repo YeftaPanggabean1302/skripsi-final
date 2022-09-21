@@ -36,13 +36,20 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_method: yup
         .string()
         .required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup.array().when("handover_type", (handover_type) => {
-        return yup.array().test({
-            message: "Field prosentase tahapan wajib diisi",
-            test: (arr) => {
-                return handover_type === "Lumpsum" ? !!arr?.length : true;
-            },
-        });
+    stage_percentage: yup.array().when("handover_type", {
+        is: EAssessmentType.Termin,
+        then: yup
+            .array()
+            .test({
+                message: "Field prosentase tahapan wajib diisi",
+                test: (arr) => {
+                    return !!arr?.length;
+                },
+            })
+            .test({
+                message: "Field Prosentase is not added equals to 100%",
+                test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
+            }),
     }),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
@@ -82,7 +89,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === EAssessmentType.Lumpsum
+                data.handover_type === EAssessmentType.Termin
                     ? data.stage_percentage.join(",")
                     : undefined,
         };
@@ -102,7 +109,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === "Lumpsum"
+                data.handover_type === EAssessmentType.Termin
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
