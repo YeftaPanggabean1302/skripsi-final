@@ -34,11 +34,13 @@ class ProposalDistributionMemoIndexApplication
 
         $queryData = $this->proposal
             ->where([
-                ['phase', ProposalStatus::UPLOAD_FINAL],
                 ['is_rejected', false],
                 ['type', ProposalType::TJSL],
                 ['is_assigned_to_memo', false]
             ])
+            ->whereHas('assessment', function($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })
             ->with('location')
             ->with('sector')
             ->with('assessment')
