@@ -60,7 +60,7 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
                 {checkPermission(
                     permissions,
                     Permission.keputusanMemoPenyaluran,
-                ) && (
+                ) && memo?.status !== MemoStatus.ApproveMemo && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
                             Kesimpulan Memo
