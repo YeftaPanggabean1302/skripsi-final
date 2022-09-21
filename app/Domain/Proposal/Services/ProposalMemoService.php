@@ -37,11 +37,11 @@ class ProposalMemoService
      * @param int $id
      * @return float
      */
-    public function calculateRealizationBudget(float $totalBudget, string $handoverType, string $stagePercentage, int $id): float
+    public function calculateRealizationBudget(float $totalBudget, string $handoverType, string $stagePercentage = null, int $id): float
     {
         $approvedProposalMemo = $this->countApproved($id);
 
-        if($handoverType != 'Lumpsum') {
+        if($handoverType != 'Lumpsum' && $stagePercentage != null) {
             $terminPercentages = explode(",", $stagePercentage);
 
             if($approvedProposalMemo > 0) {
