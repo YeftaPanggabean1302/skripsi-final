@@ -56,7 +56,6 @@ type TPropsStakeholder = {
 
 const EditPage = (props: TPropsStakeholder) => {
     const { data } = props;
-    console.log(data);
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -122,14 +121,14 @@ const EditPage = (props: TPropsStakeholder) => {
     return (
         <>
             <Main
-                title="Tambah Stakeholder"
+                title="Edit Stakeholder"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
                     { label: "Daftar Stakeholder", href: Route.Stakeholders },
                     { label: "Edit", href: null },
                 ]}
             >
-                <ContainerForm title="Tambah Stakeholder">
+                <ContainerForm title="Edit Stakeholder">
                     <Form
                         form={form}
                         labelCol={{ span: 4 }}
