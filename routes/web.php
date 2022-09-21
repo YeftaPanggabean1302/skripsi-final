@@ -189,6 +189,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->get('/create', 'PksController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
+
+        Route::post('/get-proposal-detail/{id}', 'PksController@getProposalDetail');
     });
 });
 

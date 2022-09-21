@@ -26,22 +26,22 @@ class BeneficiaryDocument extends Model
 
     /**
      * Define an inverse one-to-many relationship.
-     * 
+     *
      * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function beneficiary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Beneficiary::class);
     }
-    
+
     /**
      * Define a one-to-many relationship.
-     * 
-     * @return  \Illuminate\Database\Eloquent\Relations\HasMany
+     *
+     * @return  \Illuminate\Database\Eloquent\Relations\HasOne
      */
-    public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasMany(SupportDocument::class, 'id', 'support_document_id');
+        return $this->hasOne(SupportDocument::class, 'id', 'support_document_id');
     }
 
     /**

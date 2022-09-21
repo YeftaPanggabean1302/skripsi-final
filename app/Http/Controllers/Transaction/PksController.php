@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
 use App\Http\Controllers\Controller;
@@ -9,6 +10,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Http\Resources\Transaction\Pks\DetailResource;
 use App\Http\Resources\Transaction\Pks\EditResource;
 use App\Http\Resources\Transaction\Pks\IndexCollection;
+use App\Shareds\ApplicationLayer;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,7 +18,8 @@ class PksController extends Controller
 {
     public function __construct(
         private readonly PksIndexApplication $pksIndexApplication,
-        private readonly PksCrudApplication $pksCrudApplication
+        private readonly PksCrudApplication $pksCrudApplication,
+        private readonly ProposalCrudApplication $proposalCrudApplication,
     )
     {
     }
@@ -73,6 +76,21 @@ class PksController extends Controller
 
         return Inertia::render('PKS/Edit', [
             'data' => new EditResource($pks),
+        ]);
+    }
+
+    /**
+     * API get proposal detail
+     *
+     * @param int $id
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getProposalDetail(int $id)
+    {
+        $proposal = $this->proposalCrudApplication->find($id);
+
+        return ApplicationLayer::responseJsonSuccess([
+            'data' => new \App\Http\Resources\Proposal\DetailResource($proposal),
         ]);
     }
 }

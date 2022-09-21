@@ -21,7 +21,7 @@ class BeneficiaryDocumentResource extends JsonResource
             'name' => $this->name,
             'revision' => count($files),
             'attachment' => $this->attachments()->latest()->first(),
-            'support_document' => $this->supportDocument()->latest()->first(),
+            'support_document' => $this->supportDocument,
         ];
     }
 }
