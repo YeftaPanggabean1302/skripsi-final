@@ -92,32 +92,6 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     </Typography.Text>
                 ),
             },
-            {
-                title: "Status",
-                dataIndex: "status",
-                key: "status",
-                render: (value, record) => (
-                    <Tag color={getStatusFPKKDocumentColor(record.status)}>
-                        {record.status}
-                    </Tag>
-                ),
-            },
-            {
-                title: "Feedback Dokumen Pendukung",
-                dataIndex: "feedback",
-                key: "feedback",
-            },
-            {
-                title: "Aksi",
-                dataIndex: "action",
-                key: "action",
-                render: (value, record) => (
-                    <img
-                        src="/images/remove-icon.svg"
-                        onClick={() => handleDeletePKSDocument(record?.id)}
-                    />
-                ),
-            },
         ],
         [],
     );

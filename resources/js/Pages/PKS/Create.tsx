@@ -3,15 +3,16 @@ import {
     Button,
     Col,
     Form,
-    Modal,
+    Input,
     Row,
+    Select,
     Space,
     Table,
     TableColumnsType,
     Tag,
     Typography,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
@@ -33,8 +34,12 @@ import {
 } from "@/Modules/PKS";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import { Rule } from "antd/lib/form";
+import Axios from "axios";
+import { TDataProposalDetail } from "@/Modules/Proposals";
 
 const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({
     about: yup.string(),
@@ -44,120 +49,47 @@ const schema: yup.SchemaOf<TCreatePKS> = yup.object().shape({
     proposal_number: yup.string(),
 });
 
-type TPropsPKS = {
-    data: TDataPKS;
-};
+const yupSync = {
+    async validator({ field }, value) {
+        await schema.validateSyncAt(field.split(".")[0], {
+            [field.split(".")[0]]: value,
+        });
+    },
+} as unknown as Rule;
 
-const CreatePKS = (props: TPropsPKS): JSX.Element => {
-    const { data } = props;
+const CreatePKS = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
+    const [proposals, setProposals] = useState([]);
+    const [selectedProposal, setSelectedProposal] = useState<string>("");
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-    } = useForm<TCreatePKS>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
-
-    const onSubmit = handleSubmit((pks) => {
+    const onSubmit = (pks) => {
         return Inertia.post(EndpointRoute.CreatePKS, pks);
-    });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, setError);
+        setServerError(error, () => null);
     });
 
     const saveHandler = () => null;
 
     const sendHandler = () => null;
 
-    const getStatusFPKKDocumentColor = (status: string) => {
-        switch (status) {
-            case PKSDocumentStatus.Draft:
-                return "red";
-            case PKSDocumentStatus.Feedback:
-                return "yellow";
-            case PKSDocumentStatus.Verified:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
-
-    const handleDeletePKSDocument = (documentId: number) => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(`/pks/${data?.id}/delete/${documentId}`);
-            },
+    const handleSearchProposal = (keyword: string) => {
+        Axios.post(`${EndpointRoute.SelectOptionsProposals}`, {
+            keyword: keyword,
+            columns: "proposal_number",
+        }).then((res) => {
+            setProposals(res.data.data);
         });
     };
 
-    const columns: TableColumnsType<TPKSDocument> = React.useMemo(
-        () => [
-            {
-                title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
-                render: (value, record) => (
-                    <Typography.Text type="secondary" underline>
-                        {record.name}
-                    </Typography.Text>
-                ),
-            },
-            {
-                title: "Lampiran Dokumen",
-                dataIndex: "attachment",
-                key: "attachment",
-                render: (value, record) => (
-                    <Typography.Text
-                        italic
-                        style={{
-                            color: "#01058A",
-                        }}
-                    >
-                        {record.attachment?.upload_file}
-                    </Typography.Text>
-                ),
-            },
-            {
-                title: "Status",
-                dataIndex: "status",
-                key: "status",
-                render: (value, record) => (
-                    <Tag color={getStatusFPKKDocumentColor(record.status)}>
-                        {record.status}
-                    </Tag>
-                ),
-            },
-            {
-                title: "Feedback Dokumen Pendukung",
-                dataIndex: "feedback",
-                key: "feedback",
-            },
-            {
-                title: "Aksi",
-                dataIndex: "action",
-                key: "action",
-                render: (value, record) => (
-                    <img
-                        src="/images/remove-icon.svg"
-                        onClick={() => handleDeletePKSDocument(record?.id)}
-                    />
-                ),
-            },
-        ],
-        [],
-    );
+    const handleSelectProposal = (id: number) => {
+        setSelectedProposal("");
+        Axios.post(`${EndpointRoute.GetProposalDetail}/${id}`).then((res) => {
+            setSelectedProposal(res.data.data?.data?.beneficiary_company_name);
+        });
+    };
 
     return (
         <Main
@@ -165,15 +97,11 @@ const CreatePKS = (props: TPropsPKS): JSX.Element => {
             breadcrumbs={[
                 {
                     label: "Dashboard",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Daftar FPKK",
-                    href: `${Route.PKS}/${data.id}`,
+                    href: Route.Dashboard,
                 },
                 {
                     label: "Tambah FPKK",
-                    href: `${Route.PKS}/create`,
+                    href: null,
                 },
             ]}
         >
@@ -187,14 +115,14 @@ const CreatePKS = (props: TPropsPKS): JSX.Element => {
                     <HeaderTitle title="Tambah Perjanjian Kerjasama (PKS)" />
 
                     <Space direction="horizontal">
-                        <Button
-                            loading={isLoading}
-                            disabled={!isValid}
-                            onClick={saveHandler}
-                        >
+                        <Button loading={isLoading} onClick={saveHandler}>
                             Simpan
                         </Button>
-                        <Button type="primary" onClick={sendHandler}>
+                        <Button
+                            loading={isLoading}
+                            type="primary"
+                            htmlType="submit"
+                        >
                             Kirim
                         </Button>
                     </Space>
@@ -209,97 +137,52 @@ const CreatePKS = (props: TPropsPKS): JSX.Element => {
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="number_pks"
-                                            label="Nomor"
-                                            placeholder="SPM-34/SMI/DU/DSP/0422"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="proposal_number"
-                                            label="Nomor Proposal - Judul Proposal"
-                                            placeholder="234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="pic_name2"
-                                            label="Nomor Proposal - Judul Proposal"
-                                            placeholder="234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung"
-                                        />
-                                    </Col>
-                                </Row>
+                                <Form.Item label="Nomor" rules={[yupSync]}>
+                                    <Input placeholder="436/PKS/WR III/UI/2021" />
+                                </Form.Item>
+                                <Form.Item
+                                    label="Nomor/Judul Proposal"
+                                    rules={[yupSync]}
+                                >
+                                    <Select
+                                        showSearch
+                                        placeholder="Pilih proposal"
+                                        optionFilterProp="label"
+                                        onSearch={handleSearchProposal}
+                                        onSelect={handleSelectProposal}
+                                        options={proposals}
+                                    />
+                                </Form.Item>
+                                <Form.Item
+                                    label="Penerima Bantuan"
+                                    rules={[yupSync]}
+                                >
+                                    <Input value={selectedProposal} disabled />
+                                </Form.Item>
                             </Col>
 
                             <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextAreaInput
-                                            control={control}
-                                            name="about"
-                                            label="Tentang"
-                                            placeholder="Tentang"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledFileInput
-                                            placeholder="Tambah File"
-                                            label="Lampiran SPM"
-                                            control={control}
-                                            name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="upload_file"
-                                            prefix="pks"
-                                            fileVersion={1}
-                                        />
-                                    </Col>
-                                </Row>
+                                <Form.Item label="Tentang" rules={[yupSync]}>
+                                    <Input.TextArea />
+                                </Form.Item>
+                                <Form.Item
+                                    name="upload_file"
+                                    label="Lampiran PKS"
+                                    rules={[yupSync]}
+                                >
+                                    <UploadFileInput
+                                        accept=".docx,.doc"
+                                        module="pks"
+                                        error=""
+                                        label=""
+                                        placeholder="Upload File"
+                                    />
+                                </Form.Item>
                             </Col>
                         </Row>
                     </Container>
                 </BoxContainer>
             </Form>
-
-            <BoxContainer
-                title={
-                    <Row justify="space-between" align="middle">
-                        <Col>
-                            <Typography.Title
-                                level={5}
-                                style={{ marginBottom: 0 }}
-                            >
-                                Daftar Dokumen Pendukung
-                            </Typography.Title>
-                        </Col>
-                        <Col>
-                            <Button type="primary" className="btn-primary">
-                                <Link
-                                    href={`${Route.PKS}/${data.id}/add_document`}
-                                >
-                                    <PlusOutlined className="data-table-menu__add-button__icon" />
-                                    Tambah Dokumen
-                                </Link>
-                            </Button>
-                        </Col>
-                    </Row>
-                }
-                style={{ marginTop: "20px" }}
-                className="support-document-list"
-            >
-                <Table columns={columns} dataSource={[]} />
-            </BoxContainer>
         </Main>
     );
 };

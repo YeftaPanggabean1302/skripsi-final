@@ -152,6 +152,9 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    SelectOptionsProposals: "/components/select-options/proposals",
+
+    GetProposalDetail: "/pks/get-proposal-detail",
 
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
