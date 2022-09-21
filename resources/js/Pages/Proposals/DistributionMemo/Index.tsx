@@ -109,13 +109,11 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Jumlah Proposal",
                 key: "total_proposal",
                 dataIndex: "total_proposal",
-                sorter: true,
             },
             {
                 title: "Lampiran Memo Penyaluran",
                 key: "attachment",
                 dataIndex: "attachment",
-                sorter: true,
                 render: (_, record) => (
                     <Typography.Text
                         italic
