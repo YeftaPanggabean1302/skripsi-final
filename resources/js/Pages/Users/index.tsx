@@ -131,7 +131,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                                 (role) =>
                                     role.value ===
                                     parseInt(record.role_id.toString()),
-                            ).label
+                            )?.label
                         }
                     </Typography.Text>
                 ),

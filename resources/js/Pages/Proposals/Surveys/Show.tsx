@@ -19,8 +19,7 @@ import {
     TDataSurvey,
     TApprovalSurvey,
     TUploadFinalSurvey,
-    ESurveyStatus,
-    EFsaStatus,
+    EProposalStatus,
 } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -33,6 +32,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
+import { EApprovalState } from "@/Modules/Approvals";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     upload_file: yup.string(),
@@ -68,7 +68,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
     } = useForm<TApprovalSurvey>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && survey.data.status === ESurveyStatus.Upload
+            !proposal.is_rejected &&
+            survey.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -124,14 +125,13 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
                     { label: "Detail Survey", href: null },
                 ]}
             >
                 <Card
-                    title="Detail Survey"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -147,7 +147,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                     }}
                     actions={[
                         !proposal.is_rejected &&
-                            survey.data.status === ESurveyStatus.Process && (
+                            survey.data.status === EProposalStatus.Approval && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -172,7 +172,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            survey.data.status === ESurveyStatus.Upload && (
+                            survey.data.status === EProposalStatus.UploadFinal && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -209,10 +209,20 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            survey.data.status ===
+                                            EApprovalState.Rejected
+                                                ? `red`
+                                                : `blue`
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_survey ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -248,7 +258,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        ESurveyStatus.Process && (
+                                        EProposalStatus.Approval && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -358,7 +368,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             survey.data
                                                                 .approvals
                                                                 .length - 1
-                                                        ].attachment
+                                                        ]?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -378,7 +388,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EFsaStatus.Upload && (
+                                        EProposalStatus.UploadFinal && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",

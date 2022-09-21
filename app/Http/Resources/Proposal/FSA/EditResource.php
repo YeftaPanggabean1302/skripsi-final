@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal\FSA;
 
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class EditResource extends JsonResource
@@ -18,14 +19,7 @@ class EditResource extends JsonResource
             'id' => $this->id,
             'status' => $this->status,
             'condition' => $this->condition,
-            'attachments' => $this->attachments()->get()->map(function ($attachment, $index) {
-                return [
-                    'version' => $index + 1,
-                    'upload_file' => $attachment->upload_file,
-                    'created_at' => $attachment->created_at->format('d-m-Y'),
-                    'updated_at' => $attachment->updated_at->format('d-m-Y'),
-                ];
-            })->sortByDesc('version')->toArray()
+            'attachments' => new AttachmentCollection($this->whenLoaded('attachments'))
         ];
     }
 }

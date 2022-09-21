@@ -28,7 +28,8 @@ class RolePermissionIndexApplication
 
         $queryData = $this->role
             ->with('permissions')
-            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"));
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->orderBy('id', 'desc');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

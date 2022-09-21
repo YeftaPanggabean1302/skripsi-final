@@ -55,8 +55,8 @@ const UploadFileInput = forwardRef(
                 formData.append("version", fileVersion ?? 0);
 
                 if (accept) {
-                    const acc = accept.split(", ");
-                    if (!acc.some(str => file['name'].includes(str))) {
+                    const acc = accept.split(",");
+                    if (!acc.some((str) => file["name"].includes(str))) {
                         message.error(`File type must be ${accept}`);
                         return;
                     }
