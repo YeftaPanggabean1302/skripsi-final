@@ -3,7 +3,7 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
-use App\Domain\Proposal\Enums\RoleList;
+use App\Domain\IAM\Enum\RoleList;
 use App\Domain\Proposal\Models\Headcount;
 use App\Domain\Proposal\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
