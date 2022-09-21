@@ -129,7 +129,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: false,
+                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusMemoColor(record.status)}>
                         {record.status}

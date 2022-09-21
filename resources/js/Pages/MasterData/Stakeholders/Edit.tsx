@@ -76,11 +76,13 @@ const EditPage = (props: TPropsStakeholder) => {
         form.setFieldsValue({
             ...rest,
             phone: [phone1, phone2, phone3, phone4].filter(
-                (phone) => phone !== undefined,
+                (phone) => phone,
             ),
-            fax: [fax1, fax2].filter((fax) => fax !== undefined),
+            fax: [fax1, fax2].filter(
+                (fax) => !fax
+            ),
             email: [email1, email2, email3, email4].filter(
-                (email) => email !== undefined,
+                (email) => email,
             ),
         });
     }, []);
@@ -119,14 +121,14 @@ const EditPage = (props: TPropsStakeholder) => {
     return (
         <>
             <Main
-                title="Tambah Stakeholder"
+                title="Edit Stakeholder"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
                     { label: "Daftar Stakeholder", href: Route.Stakeholders },
                     { label: "Edit", href: null },
                 ]}
             >
-                <ContainerForm title="Tambah Stakeholder">
+                <ContainerForm title="Edit Stakeholder">
                     <Form
                         form={form}
                         labelCol={{ span: 4 }}
@@ -217,55 +219,58 @@ const EditPage = (props: TPropsStakeholder) => {
                             <Input />
                         </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
-                            {(fields, { add, remove }) => (
-                                <>
-                                    {fields.map((field, i) => (
-                                        <Form.Item
-                                            key={field.key}
-                                            {...(i === 0
-                                                ? formItemLayoutWithLabel
-                                                : formItemLayoutWithOutLabel)}
-                                            label={i === 0 ? "No Telepon" : ""}
-                                        >
+                            {(fields, { add, remove }) => {
+                                console.log(fields);
+                                return (
+                                    <>
+                                        {fields.map((field, i) => (
                                             <Form.Item
-                                                {...field}
-                                                name={field.name}
-                                                noStyle
-                                                rules={[yupSync]}
+                                                key={field.key}
+                                                {...(i === 0
+                                                    ? formItemLayoutWithLabel
+                                                    : formItemLayoutWithOutLabel)}
+                                                label={i === 0 ? "No Telepon" : ""}
                                             >
-                                                <Input
-                                                    suffix={
-                                                        i === 0 ? (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
-                                                            >
-                                                                <PlusOutlined />
-                                                            </Button>
-                                                        ) : (
-                                                            <Button
-                                                                type="primary"
-                                                                danger
-                                                                onClick={() =>
-                                                                    remove(
-                                                                        field.name,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <CloseOutlined />
-                                                            </Button>
-                                                        )
-                                                    }
-                                                />
+                                                <Form.Item
+                                                    {...field}
+                                                    name={field.name}
+                                                    noStyle
+                                                    rules={[yupSync]}
+                                                >
+                                                    <Input
+                                                        suffix={
+                                                            i === 0 ? (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        fields.length <
+                                                                            4 &&
+                                                                        add()
+                                                                    }
+                                                                >
+                                                                    <PlusOutlined />
+                                                                </Button>
+                                                            ) : (
+                                                                <Button
+                                                                    type="primary"
+                                                                    danger
+                                                                    onClick={() =>
+                                                                        remove(
+                                                                            field.name,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <CloseOutlined />
+                                                                </Button>
+                                                            )
+                                                        }
+                                                    />
+                                                </Form.Item>
                                             </Form.Item>
-                                        </Form.Item>
-                                    ))}
-                                </>
-                            )}
+                                        ))}
+                                    </>
+                                );
+                            }}
                         </Form.List>
                         <Form.Item
                             label="Mobile"
