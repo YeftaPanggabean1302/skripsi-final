@@ -262,7 +262,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                 </Row>
                                 {watch("handover_type") ===
-                                    EAssessmentType.Lumpsum && (
+                                    EAssessmentType.Termin && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>
