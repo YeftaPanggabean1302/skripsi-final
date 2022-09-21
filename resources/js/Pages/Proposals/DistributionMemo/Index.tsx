@@ -209,7 +209,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    year: "",
+                                    year: null,
                                 }));
                             }}
                         />
@@ -224,7 +224,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    status: "",
+                                    status: null,
                                 }));
                             }}
                         />
