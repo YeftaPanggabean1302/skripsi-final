@@ -218,7 +218,7 @@ const CreatePage = () => {
                             <Input />
                         </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
-                            {(fields, { add, remove, move }) => (
+                            {(fields, { add, remove }) => (
                                 <>
                                     {fields.map((field, i) => (
                                         <Form.Item
@@ -239,9 +239,8 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() => {
-                                                                    if (fields.length <4) {
-                                                                        form.validateFields(["phone"]);
+                                                                onClick={async () => {
+                                                                    if (fields.length < 4) {
                                                                         add();
                                                                         const currentFieldVal = form.getFieldsValue();
                                                                         const currentPhoneVal = currentFieldVal.phone;
@@ -252,7 +251,7 @@ const CreatePage = () => {
                                                                             currentFieldVal, 
                                                                             phone: [
                                                                                 null,
-                                                                                ...filteredPhone.reverse(),
+                                                                                ...filteredPhone,
                                                                             ],
                                                                         });
                                                                     }
@@ -310,9 +309,8 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() => {
+                                                                onClick={async () => {
                                                                     if (fields.length <2) {
-                                                                        form.validateFields(["fax"]);
                                                                         add();
                                                                         const currentFieldVal = form.getFieldsValue();
                                                                         const currentFaxVal = currentFieldVal.fax;
@@ -323,7 +321,7 @@ const CreatePage = () => {
                                                                             currentFieldVal, 
                                                                             fax: [
                                                                                 null,
-                                                                                ...filteredFax.reverse(),
+                                                                                ...filteredFax,
                                                                             ],
                                                                         });
                                                                     }
@@ -374,9 +372,8 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>{
+                                                                onClick={async () =>{
                                                                     if (fields.length < 4) {
-                                                                        form.validateFields(["email"]);
                                                                         add();
                                                                         const currentFieldVal = form.getFieldsValue();
                                                                         const currentEmailVal = currentFieldVal.email;
@@ -387,7 +384,7 @@ const CreatePage = () => {
                                                                             currentFieldVal, 
                                                                             email: [
                                                                                 null,
-                                                                                ...filteredEmail.reverse(),
+                                                                                ...filteredEmail,
                                                                             ],
                                                                         });
                                                                     }
