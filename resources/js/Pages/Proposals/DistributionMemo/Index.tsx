@@ -109,13 +109,13 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Jumlah Proposal",
                 key: "total_proposal",
                 dataIndex: "total_proposal",
-                sorter: true,
+                sorter: false,
             },
             {
                 title: "Lampiran Memo Penyaluran",
                 key: "attachment",
                 dataIndex: "attachment",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text
                         italic
@@ -131,7 +131,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: false,
+                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusMemoColor(record.status)}>
                         {record.status}

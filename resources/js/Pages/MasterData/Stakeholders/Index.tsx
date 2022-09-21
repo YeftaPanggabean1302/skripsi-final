@@ -140,7 +140,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    department: "",
+                                    department: null,
                                 }));
                             }}
                         />
@@ -155,7 +155,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    directorate: "",
+                                    directorate: null,
                                 }));
                             }}
                         />
@@ -170,7 +170,7 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    scr_division: "",
+                                    scr_division: null,
                                 }));
                             }}
                         />
