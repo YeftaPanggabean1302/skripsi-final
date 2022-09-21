@@ -34,6 +34,15 @@ class StakeholderIndexApplication
 
         $queryData = $this->stakeholder
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->department, function($query, $department) {
+                return $query->where('department', '=', "$department");
+            })
+            ->when($request->directorate, function($query, $directorate) {
+                return $query->where('directorate', '=', "$directorate");
+            })
+            ->when($request->scr_division, function($query, $scrDivision) {
+                return $query->where('scr_division', '=', "$scrDivision");
+            })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
