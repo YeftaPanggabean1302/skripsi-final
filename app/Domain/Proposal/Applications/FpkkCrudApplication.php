@@ -42,7 +42,9 @@ class FpkkCrudApplication
      */
     public function create(FpkkCreateRequest $request): void
     {
-        if ($request['allocated_budget'] > FpkkBudgetThreshold::FIVE_HUNDRED_MILLION) {
+        $fpkkType = 1;
+
+        if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
             $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
         }
 
@@ -50,7 +52,7 @@ class FpkkCrudApplication
             [
                 'fpkk_number' => $request->fpkk_number,
                 'allocated_budget' => $request->allocated_budget,
-                'fpkk_type' => $fpkkType ? $fpkkType : 1,
+                'fpkk_type' => $fpkkType,
                 'implementation_start_date' => $request->implementation_start_date,
                 'implementation_end_date' => $request->implementation_end_date,
                 'activity_name' => $request->activity_name,
