@@ -52,7 +52,7 @@ class FpkkController extends Controller
 
     /**
      * Show create page
-     * 
+     *
      * @return Response
      */
     public function create(): Response
@@ -90,7 +90,7 @@ class FpkkController extends Controller
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
-        return Inertia::render('FPKK/Show', $props);
+        return Inertia::render('FPKK/Detail', $props);
     }
 
     /**
@@ -144,7 +144,7 @@ class FpkkController extends Controller
 
         return Inertia::render('FPKK/Approval', $props);
     }
-    
+
     /**
      * Show approval page
      *

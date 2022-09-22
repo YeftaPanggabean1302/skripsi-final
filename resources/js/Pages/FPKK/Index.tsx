@@ -14,11 +14,8 @@ import { useDidUpdateEffect } from "../../Utils/hooks";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
-import HeaderTitle from "../../Components/Text/HeaderTitle";
-import { TDataSupportDocument } from "../../Modules/SupportDocument/index";
 
 const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
-    console.log("DATA", data);
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
