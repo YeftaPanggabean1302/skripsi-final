@@ -21,6 +21,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 
 const Edit = (props: TDistributionMemoUpdateProps) => {
+    console.log(props);
     const { isLoading, setIsLoading } = useLoading();
     const [selectedRows, setSelectedRows] = React.useState({
         items: props?.proposalMemo?.items,
@@ -199,9 +200,17 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     >
                                         Lampiran Memo
                                     </Typography.Text>
+                                    
                                     <ControlledFileInput
                                         placeholder="Tambah File"
                                         label=""
+                                        defaultFileList={[{
+                                            uid: props?.memo?.data?.id.toString(),
+                                            name: props?.memo?.data?.attachment,
+                                            fileName: props?.memo?.data?.attachment,
+                                            status: "done",
+                                            url: `/attachment/show/${props?.memo?.data?.attachment}`,
+                                        }]}
                                         control={control}
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
