@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\Headcount;
-use App\Domain\Common\Enum\PhaseStatus;
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -183,22 +183,22 @@ class FpkkService extends BaseService
             if ($requiredUserIdsLength > 0) {
                 if ($requiredUserIdsLength == 1 && $approvedPhasesCount == 5) {
                     $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD,
+                        'status' => ProposalStatus::UPLOAD_FINAL,
                     ]);
                 }
                 if ($requiredUserIdsLength == 2 && $approvedPhasesCount == 6) {
                     $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD,
+                        'status' => ProposalStatus::UPLOAD_FINAL,
                     ]);
                 }
                 if ($requiredUserIdsLength == 3 && $approvedPhasesCount == 7) {
                     $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD,
+                        'status' => ProposalStatus::UPLOAD_FINAL,
                     ]);
                 }
             } elseif ($approvedPhasesCount == 4) {
                 $fpkk->update([
-                    'status' => ProposalStatus::UPLOAD,
+                    'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
             }
         });

@@ -5,7 +5,7 @@ namespace App\Domain\Proposal\Applications;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enum\RoleList;
 use App\Domain\Proposal\Models\Headcount;
-use App\Domain\Proposal\Enums\PhaseStatus;
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
@@ -99,6 +99,8 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
+        $currentStatus = $this->fpkkService->findById($id)->status;
+
         $this->fpkkService->updateWithAttachment(
             $this->find($id),
             [
@@ -114,7 +116,7 @@ class FpkkCrudApplication
             [
                 'upload_file' => $request->attachment
             ],
-            $request['current_status']
+            $currentStatus
         );
     }
 
