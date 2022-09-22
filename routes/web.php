@@ -172,13 +172,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/{id}/decision', 'LegalReviewFEController@decision');
     });
 
-    Route::group(['prefix' => '/bast', 'namespace' => 'App\Http\Controllers\BAST'], function () {
-        Route::get('/', 'BASTFEController@index');
-        Route::get('/create', 'BASTFEController@create');
-        Route::get('/{id}', 'BASTFEController@show');
-        Route::get('/update/{id}', 'BASTFEController@update');
-        Route::get('/decision/{id}', 'BASTFEController@decision');
-        Route::get('/final/{id}', 'BASTFEController@final');
+    Route::group(['prefix' => '/basts', 'namespace' => 'App\Http\Controllers\Bast'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_BAST)->get('/', 'BastController@index');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_BAST)->get('/{id}', 'BastController@show');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@create');
+        Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->get('/decision/{id}', 'BastController@decision');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->get('/final/{id}', 'BastController@final');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->put('/update/{id}', 'BastController@update');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->post('/decision/{id}', 'BastController@approval');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->post('/final/{id}', 'BastController@finalUpload');
     });
 
     Route::group(['prefix' => '/stakeholders', 'namespace' => 'App\Http\Controllers\MasterData'], function () {
