@@ -71,7 +71,7 @@ class Fpkk extends Model
      */
     public function proposal(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasOne(Proposal::class);
+        return $this->hasOne(Proposal::class, 'id', 'proposal_id');
     }
 
     /**

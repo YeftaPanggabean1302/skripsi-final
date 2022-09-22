@@ -81,12 +81,12 @@ class FpkkController extends Controller
     public function show(int $id): Response
     {
         $fpkkData = $this->fpkkCrudApplication->find($id);
-
+        $headcountData = Headcount::where('fpkk_id', $id)->first();
         $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
-            'headcountData' => new HeadcountDetailResource(Headcount::where('fpkk_id', $id)->first()),
+            'headcountData' => $headcountData ? new HeadcountDetailResource($headcountData) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
