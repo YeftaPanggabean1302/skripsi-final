@@ -52,6 +52,7 @@ class TemplateFormService extends BaseService
      */
     public function updateWithAttachment(TemplateForm $templateForm, array $attrTemplateForms, array $attrAttachments): void
     {
+        $templateForm->touch();
         DB::transaction(function () use ($templateForm, $attrTemplateForms, $attrAttachments) {
             $templateForm->fill($attrTemplateForms);
             $templateForm->saveOrFail();

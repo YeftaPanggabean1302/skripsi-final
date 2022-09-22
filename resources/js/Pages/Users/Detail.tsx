@@ -112,7 +112,7 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                             {data.division}
                         </Descriptions.Item>
                         <Descriptions.Item label="Peran">
-                            {data.role.name}
+                            {data.role?.name}
                         </Descriptions.Item>
                         <Descriptions.Item label="Username">
                             {data.username}

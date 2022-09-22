@@ -6,7 +6,6 @@ import {
     Card,
     Col,
     DatePicker,
-    Divider,
     Form,
     Row,
     Space,
@@ -25,6 +24,7 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
+import { EApprovalState } from "@/Modules/Approvals";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -82,14 +82,13 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
-                        label: proposal.title,
+                        label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
                     { label: "Survey Lapangan", href: null },
                 ]}
             >
                 <Card
-                    title="Survey Lapangan"
                     style={{
                         borderRadius: "5px",
                         border: " 1px solid #DADADA",
@@ -138,7 +137,12 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                         color={`purple`}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {proposal.status}
+                                        {proposal.is_rejected
+                                            ? EApprovalState.Rejected
+                                            : `${
+                                                  proposal.status_survey ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

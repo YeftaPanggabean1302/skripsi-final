@@ -163,3 +163,5 @@ export const getRememberedUser = (): RememberUserParams | null => {
 };
 
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
+
+export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;

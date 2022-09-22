@@ -53,7 +53,7 @@ class SurveyUpdateRequest extends FormRequest
         $this->merge([
             'id' => (int)$this->id,
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::PROCESS
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
         ]);
     }
 

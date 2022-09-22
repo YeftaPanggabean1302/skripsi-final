@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\IAM\Applications\UserCrudApplication;
 use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
@@ -28,7 +27,6 @@ class FsaController extends Controller
     public function __construct(
         private readonly FsaApplication $fsaApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
-        private readonly UserCrudApplication $userCrudApplication,
         private readonly SendNewFsaNotification $sendNewFsaNotification
     )
     {
@@ -64,7 +62,7 @@ class FsaController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->create($request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             $this->sendNewFsaNotification->handleFsaNotif($proposal);
 
@@ -113,11 +111,9 @@ class FsaController extends Controller
         $this->fsaApplication->find($id);
         $this->fsaApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             $this->sendNewFsaNotification->handleFsaNotif($proposal);
-
-            $this->fsaApplication->createNewApproval($proposal_id);
 
             $this->fsaApplication->createNewApproval($proposal_id);
         }

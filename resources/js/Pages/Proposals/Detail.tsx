@@ -1,5 +1,6 @@
 import {
     EProposalPhaseType,
+    EProposalStatus,
     EProposalType,
     TDataProposalDetail,
 } from "@/Modules/Proposals/Entity/Proposal";
@@ -53,13 +54,27 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
+    const getStatusByPhase = (record: TDataProposalDetail) => {
+        let status = "";
+        if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
+        if (record.phase === EProposalPhaseType.SURVEY)
+            status = record.status_survey;
+        if (record.phase === EProposalPhaseType.ASSESSMENT)
+            status = record.status_assessment;
+        if (status === null && !record.is_draft) status = "Proses";
+        if (status === null && record.is_draft) status = "Draft";
+        return `${status}${status === undefined ? "" : " "}${
+            !record.is_draft ? record.phase : ""
+        }`;
+    };
+
     return (
         <>
             <Main
                 title="Detail Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Detail", href: null },
+                    { label: "Detail Proposal", href: null },
                 ]}
             >
                 <Container>
@@ -76,9 +91,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {data.is_rejected
-                                            ? `Ditolak`
-                                            : data.status}
+                                        {getStatusByPhase(data)}
                                     </Tag>
                                 </Col>
                                 <Col
@@ -90,7 +103,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 >
                                     <Space direction="vertical">
                                         <Space>
-                                            <Button>Final upload FSA</Button>
                                             {!data.is_draft &&
                                                 data.phase !==
                                                     EProposalPhaseType.DONE && (
@@ -419,9 +431,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-                                        {/* TODO: ask mas pace provide data assessment feedback */}
-                                        {/* {assessment?.status ===
-                                            EAssessmentStatus.Feedback && (
+
+                                        {data.status_assessment ===
+                                            EProposalStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
@@ -434,17 +446,12 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Text>
                                                         {
-                                                            assessment
-                                                                ?.approvals[
-                                                                assessment
-                                                                    ?.approvals
-                                                                    .length - 1
-                                                            ].notes
+                                                            data.assessment_feedback
                                                         }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
-                                        )} */}
+                                        )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}

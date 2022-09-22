@@ -109,13 +109,11 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Jumlah Proposal",
                 key: "total_proposal",
                 dataIndex: "total_proposal",
-                sorter: true,
             },
             {
                 title: "Lampiran Memo Penyaluran",
                 key: "attachment",
                 dataIndex: "attachment",
-                sorter: true,
                 render: (_, record) => (
                     <Typography.Text
                         italic
@@ -131,7 +129,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: false,
+                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusMemoColor(record.status)}>
                         {record.status}
@@ -209,7 +207,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    year: "",
+                                    year: null,
                                 }));
                             }}
                         />
@@ -224,7 +222,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             onClear={() => {
                                 setFilters((oldFilter) => ({
                                     ...oldFilter,
-                                    status: "",
+                                    status: null,
                                 }));
                             }}
                         />

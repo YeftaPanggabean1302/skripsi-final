@@ -38,7 +38,7 @@ class Assessment extends Model
      */
     public function attachments(): MorphMany
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
     /**

@@ -34,25 +34,59 @@ class TestProposalSeeder extends Seeder
                             'proposal_id' => $proposal->id,
                             'status' => $proposal->is_rejected ? ApprovalState::REJECTED : ProposalStatus::DONE,
                         ]);
-                }
 
-                if ($proposal->type === ProposalType::TJSL) {
-                    $proposal->update(['phase' => $proposal->is_rejected ? $proposal->phase : ProposalPhaseType::SURVEY]);
-                    Fsa::factory()
+                    if ($proposal->type === ProposalType::TJSL) {
+                        Fsa::factory()
+                            ->hasAttachments([
+                                'upload_file' => 'fsas/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                            ])
+                            ->create([
+                                'proposal_id' => $proposal->id,
+                                'status' => $proposal->is_rejected ? ApprovalState::REJECTED : ProposalStatus::DONE,
+                            ]);
+                    }
+
+                    if ($proposal->need_a_survey) {
+                        Survey::factory()
+                            ->hasAttachments([
+                                'upload_file' => 'surveys/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                            ])
+                            ->create([
+                                'proposal_id' => $proposal->id,
+                                'status' => $proposal->is_rejected ? ApprovalState::REJECTED : ProposalStatus::DONE,
+                            ]);
+                    }
+                } else if ($proposal->phase === ProposalPhaseType::SURVEY) {
+                    $proposal->update(['phase' => $proposal->is_rejected ? $proposal->phase : ProposalPhaseType::ASSESSMENT]);
+                    Survey::factory()
                         ->hasAttachments([
-                            'upload_file' => 'fsas/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                            'upload_file' => 'surveys/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                         ])
                         ->create([
                             'proposal_id' => $proposal->id,
                             'status' => $proposal->is_rejected ? ApprovalState::REJECTED : ProposalStatus::DONE,
                         ]);
-                }
 
-                if ($proposal->need_a_survey) {
-                    $proposal->update(['phase' => $proposal->is_rejected ? $proposal->phase : ProposalPhaseType::ASSESSMENT]);
-                    Survey::factory()
+                    if ($proposal->type === ProposalType::TJSL) {
+                        Fsa::factory()
+                            ->hasAttachments([
+                                'upload_file' => 'fsas/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                            ])
+                            ->create([
+                                'proposal_id' => $proposal->id,
+                                'status' => $proposal->is_rejected ? ApprovalState::REJECTED : ProposalStatus::DONE,
+                            ]);
+                    }
+                } else if ($proposal->phase === ProposalPhaseType::FSA) {
+                    $proposal->update([
+                        'phase' => $proposal->is_rejected || !$proposal->need_a_survey
+                            ? $proposal->phase
+                            : ProposalPhaseType::SURVEY
+                    ]);
+
+                    Fsa::factory()
                         ->hasAttachments([
-                            'upload_file' => 'surveys/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                            'upload_file' => 'fsas/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                         ])
                         ->create([
                             'proposal_id' => $proposal->id,
