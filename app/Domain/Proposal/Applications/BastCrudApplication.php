@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Domain\Proposal\Applications;
+
+use App\Domain\Proposal\Models\Fpkk;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Services\BastService;
+use App\Http\Requests\Proposal\Bast\BastCreateRequest;
+use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
+use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
+
+class BastCrudApplication
+{
+    public function __construct(
+        private readonly BastService $bastService,
+    )
+    {
+    }
+
+    /**
+     * Create new data from attributes
+     *
+     * @return void
+     */
+    public function create(BastCreateRequest $request): void
+    {
+        $this->bastService->createWithAttachment(
+            [
+                'bast_number' => $request->bast_number,
+                'company_name' => $request->company_name,
+                'secondary_party' => $request->secondary_party, 
+            ],
+            ['upload_file' => $request->attachment]
+        );
+    }
+
+    /**
+     * Get single data by ID
+     *
+     * @param int $id
+     * @return \Illuminate\Database\Eloquent\Model
+     */
+    public function find(int $id): \Illuminate\Database\Eloquent\Model
+    {
+        return $this->bastService->findById($id);
+    }
+
+    /**
+     * Update data from attributes
+     *
+     * @param int $id
+     * @param array $attributeValues
+     * @return void
+     */
+    public function update(int $id, BastUpdateRequest $request): void
+    {
+        $this->bastService->updateWithAttachment(
+            $this->find($id),
+            [
+                'bast_number' => $request->bast_number,
+                'company_name' => $request->company_name,
+                'secondary_party' => $request->secondary_party, 
+            ],
+        ['upload_file' => $request->attachment]
+        );
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param int $id
+     * @return void
+     */
+    public function createNewApproval(int $id): void
+    {
+        $bast = $this->bastService->findById($id);
+        $bast->approvals()->create([
+            'state' => ApprovalState::PENDING,
+            'created_by' => $bast->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(BastApprovalRequest $request, int $id): void
+    {
+        $this->bastService->approved($id,
+        [
+            'upload_file' => $request->attachment,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini perlu revisi
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(BastApprovalRequest $request, int $id): void
+    {
+        $this->bastService->feedback($id, 
+        [
+            'notes' => $request->notes,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     *
+     * @param BastFinalUploadRequest $request
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(BastFinalUploadRequest $request, $id): void
+    {
+        $this->bastService->finalUpload($id, 
+        [
+            'upload_file' => $request->attachment,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    public function getProcessedProposals(): array
+    {
+        $datas = [];
+
+        $fpkkProposals = Fpkk::select('proposal_id')->whereHas('proposal', function($query) {
+            $query->where('type', ProposalType::TJSL);
+        })->where('status', ProposalStatus::DONE)->get()->toArray();
+        
+        foreach($fpkkProposals as $item) {
+            $data = Proposal::with('beneficiary')->where('id', $item)->first();
+            $datas [] = [
+                'id' => $data->id,
+                'name' => $data->proposal_number .' - '. $data->title,
+                'beneficiary' => $data->beneficiary->company_name,
+                'secondary_party' => $item->beneficiary->pic1_name,
+            ];
+        }
+        // TODO: un-comment when PKS feature is done 
+        // $pksProposals = Pks::select('proposal_id')->get()->toArray();
+        //
+        // foreach($pksProposals as $item) {
+        //     $data = Proposal::with('beneficiary')->where('id', $item)->first();
+        //     $datas [] = [
+        //         'id' => $data->id,
+        //         'name' => $data->proposal_number .' - '. $data->title,
+        //         'beneficiary' => $data->beneficiary->company_name,
+        //         'secondary_party' => $item->beneficiary->pic1_name,
+        //     ];
+        // }
+        
+        return $datas;
+    }
+}
