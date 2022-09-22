@@ -25,14 +25,14 @@ class FpkkCrudApplication
     }
 
     /**
-     * Get single data by ID
+     * Get single data by ID`
      *
      * @param int $id
      * @return \Illuminate\Database\Eloquent\Model
      */
     public function find(int $id): \Illuminate\Database\Eloquent\Model
     {
-        return $this->distributionMemoService->findById($id);
+        return $this->fpkkService->findById($id);
     }
 
     /**
