@@ -3,6 +3,7 @@
 namespace App\Http\Resources\MasterData\TemplateForm;
 
 use App\Domain\Common\Models\Attachment;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,10 +27,15 @@ class EditResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
+        $attachments = $this->attachments()->orderBy('id')->get()->each(function ($attchment, $index) {
+            $attchment->version = 'V' . (int)$index + 1;
+        })->sortByDesc('version');
+        
         return [
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => $this->is_active,
+            'attachments' => new AttachmentCollection($attachments),
         ];
     }
 }

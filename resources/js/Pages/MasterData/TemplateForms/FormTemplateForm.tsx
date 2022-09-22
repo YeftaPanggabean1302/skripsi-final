@@ -61,8 +61,8 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
 
     const onSubmit = handleSubmit((templateForm) => {
         setIsLoading(true);
-
         if (isUpdate) {
+            console.log(templateForm);
             return Inertia.put(
                 `${EndpointRoute.UpdateTemplateForm}/${data.id}`,
                 templateForm,
@@ -87,7 +87,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(Route.TemplateForm);
+        Inertia.get(`${Route.TemplateForm}/${data.id}`);
     };
 
     const isActiveOnChange = (checked: boolean) => {
