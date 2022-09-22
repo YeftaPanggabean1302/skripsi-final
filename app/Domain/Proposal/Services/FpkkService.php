@@ -410,10 +410,6 @@ class FpkkService extends BaseService
                 $fpkk->attachments()->create($attributes);
             }
 
-            $fpkk->update([
-                'attachment_final_id' => $fpkk->attachments()->latest()->value('id'),
-            ]);
-
             $fpkk->approvals()->update([
                 'status' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),

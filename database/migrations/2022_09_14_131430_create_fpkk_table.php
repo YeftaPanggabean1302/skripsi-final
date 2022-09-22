@@ -24,7 +24,6 @@ class CreateFpkkTable extends Migration
             $table->text('activity_description');
             $table->string('status', 30);
             $table->foreignId('proposal_id')->constrained('proposals');
-            $table->foreignId('attachment_final_id')->nullable()->constrained('attachments');
             $table->foreignId('created_by')->constrained('users');
             $table->foreignId('updated_by')->constrained('users');
             $table->timestamps();

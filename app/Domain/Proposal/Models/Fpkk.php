@@ -31,7 +31,6 @@ class Fpkk extends Model
         'activity_description',
         'status',
         'proposal_id',
-        'attachment_final_id',
     ];
 
     /**
