@@ -62,7 +62,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
     const onSubmit = handleSubmit((templateForm) => {
         setIsLoading(true);
         if (isUpdate) {
-            console.log(templateForm);
             return Inertia.put(
                 `${EndpointRoute.UpdateTemplateForm}/${data.id}`,
                 templateForm,
