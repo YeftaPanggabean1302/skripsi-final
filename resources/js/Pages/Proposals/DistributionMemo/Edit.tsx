@@ -165,6 +165,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledTextInput
                                                 control={control}
+                                                type="number"
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
@@ -199,9 +200,17 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     >
                                         Lampiran Memo
                                     </Typography.Text>
+                                    
                                     <ControlledFileInput
                                         placeholder="Tambah File"
                                         label=""
+                                        defaultFileList={[{
+                                            uid: props?.memo?.data?.id.toString(),
+                                            name: props?.memo?.data?.attachment,
+                                            fileName: props?.memo?.data?.attachment,
+                                            status: "done",
+                                            url: `/attachment/show/${props?.memo?.data?.attachment}`,
+                                        }]}
                                         control={control}
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
