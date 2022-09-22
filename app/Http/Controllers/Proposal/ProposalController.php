@@ -39,7 +39,7 @@ class ProposalController extends Controller
     {
         $data = $this->proposalIndexApplication->fetch($request);
 
-        return Inertia::render('FPKK/Index', [
+        return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
             'proposal_status_options' => convertToSelectOptions(
                 array_merge(
@@ -58,7 +58,7 @@ class ProposalController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('FPKK/Create', [
+        return Inertia::render('Proposals/Create', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
         ]);
     }

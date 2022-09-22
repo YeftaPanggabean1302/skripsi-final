@@ -1,37 +1,18 @@
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Row, Space } from "antd";
-import React from "react";
-import { useForm } from "react-hook-form";
+import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
+import React, { useMemo } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { TFormSectors } from "@/Modules/Sectors";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TFormFPKK } from "@/Modules/FPKK";
-
-const dummyProposalNumber = [
-    {
-        label: "2020",
-        value: 2020,
-    },
-    {
-        label: "2021",
-        value: 2021,
-    },
-    {
-        label: "2022",
-        value: 2022,
-    },
-];
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import { createYupSync } from "@/Utils/utils";
+import { EProposalStatus } from "@/Modules/Proposals";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -53,38 +34,52 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     upload_file: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
+const yupSync = createYupSync(schema);
+
 const CreatePage = (props) => {
-    console.log("PROPS", props);
+    const { proposals } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        clearErrors,
-    } = useForm<TFormFPKK>({
-        mode: "onChange",
-        // resolver: yupResolver(schema),
-    });
+    const watchProposalId = Form.useWatch("proposal_id", form);
+    const selectedProposal = useMemo(
+        () => proposals.find((proposal) => proposal.id === watchProposalId),
+        [watchProposalId],
+    );
 
-    const onSubmit = handleSubmit((data) => {
-        clearErrors();
+    const handleSubmit = (data) => {
         setIsLoading(true);
 
         data.attachment = data.upload_file;
+        data.allocated_budget = selectedProposal.budget;
+        data.status = EProposalStatus.Process;
 
         Inertia.post(EndpointRoute.CreateFPKK, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
-    });
+    };
+
+    const handleDraft = () => {
+        form.validateFields();
+        const data = form.getFieldsValue();
+        setIsLoading(true);
+
+        data.attachment = data.upload_file;
+        data.allocated_budget = selectedProposal.budget;
+        data.status = EProposalStatus.Draft;
+
+        Inertia.post(EndpointRoute.CreateFPKK, data, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, setError);
+        setServerError(error, () => null);
     });
 
     return (
@@ -100,112 +95,122 @@ const CreatePage = (props) => {
                 <ContainerForm title="Tambah FPKK">
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
-                        onFinish={onSubmit}
+                        onFinish={handleSubmit}
+                        disabled={isLoading}
+                        layout="vertical"
                     >
-                        <ControlledTextInput
-                            control={control}
-                            name="fpkk_number"
+                        <Form.Item
+                            rules={[yupSync]}
                             label="Nomor"
-                            labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Nomor"
-                            disabled={isLoading}
-                        />
-
-                        <ControlledSelectInput
-                            showSearch
-                            name="proposal_id"
+                            name="fpkk_number"
+                        >
+                            <Input placeholder="Masukkan Nomor" />
+                        </Form.Item>
+                        <Form.Item
+                            rules={[yupSync]}
                             label="Nomor Proposal"
-                            placeholder="Pilih"
-                            optionFilterProp="children"
-                            control={control}
-                            options={dummyProposalNumber}
-                        />
+                            name="proposal_id"
+                        >
+                            <Select
+                                options={proposals.map((proposal) => ({
+                                    value: proposal.id,
+                                    label: proposal.name,
+                                }))}
+                                showSearch
+                                placeholder="Pilih"
+                                optionFilterProp="children"
+                            />
+                        </Form.Item>
+                        {selectedProposal && (
+                            <Row gutter={10}>
+                                <Col span={12}>
+                                    <FileInfo
+                                        label="Lampiran Assessment"
+                                        title={
+                                            selectedProposal.assessmentAttachment
+                                        }
+                                    />
+                                </Col>
 
-                        <Row gutter={10}>
-                            <Col span={12}>
-                                <FileInfo
-                                    label="Lampiran Assessment"
-                                    title="FSA_Form 1_rev_0.pdf"
-                                />
-                            </Col>
+                                <Col span={12}>
+                                    <FileInfo
+                                        label="Lampiran Memo Penyaluran"
+                                        title={selectedProposal.memoAttachment}
+                                    />
+                                </Col>
+                            </Row>
+                        )}
 
-                            <Col span={12}>
-                                <FileInfo
-                                    label="Lampiran Memo Penyaluran"
-                                    title="FSA_Form 1_rev_0.pdf"
-                                />
-                            </Col>
-                        </Row>
-
-                        <ControlledTextInput
-                            control={control}
+                        <Form.Item
+                            rules={[yupSync]}
                             name="activity_name"
                             label="Nama Kegiatan"
-                            labelCol={{ xs: 24 }}
-                            placeholder="Masukkan Nama Kegiatan"
-                            disabled={isLoading}
-                        />
+                        >
+                            <Input placeholder="Masukkan Nama Kegiatan" />
+                        </Form.Item>
 
-                        <ControlledTextAreaInput
-                            control={control}
+                        <Form.Item
+                            rules={[yupSync]}
                             name="activity_description"
                             label="Uraian Kegiatan"
-                            placeholder="Masukkan Uraian Kegiatan"
-                            disabled={isLoading}
-                            labelCol={{ xs: 24 }}
-                        />
+                        >
+                            <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
+                        </Form.Item>
 
                         <Row gutter={10}>
                             <Col span={12}>
-                                <ControlledSelectInput
-                                    showSearch
+                                <Form.Item
+                                    rules={[yupSync]}
                                     name="implementation_start_date"
                                     label="Mulai Pelaksanaan"
-                                    placeholder="Mulai Pelaksanaan"
-                                    optionFilterProp="children"
-                                    control={control}
-                                    options={dummyProposalNumber}
-                                />
+                                >
+                                    <DatePicker
+                                        style={{ width: "100%" }}
+                                        placeholder="Mulai Pelaksanaan"
+                                    />
+                                </Form.Item>
                             </Col>
 
                             <Col span={12}>
-                                <ControlledSelectInput
-                                    showSearch
+                                <Form.Item
+                                    rules={[yupSync]}
                                     name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
-                                    placeholder="Selesai Pelaksanaan"
-                                    optionFilterProp="children"
-                                    control={control}
-                                    options={dummyProposalNumber}
-                                />
+                                >
+                                    <DatePicker
+                                        style={{ width: "100%" }}
+                                        placeholder="Selesai Pelaksanaan"
+                                    />
+                                </Form.Item>
                             </Col>
                         </Row>
 
-                        <ControlledFileInput
-                            placeholder="Tambah File"
+                        <Form.Item
+                            rules={[yupSync]}
                             label="Lampiran FPKK"
-                            control={control}
                             name="upload_file"
-                            module="upload_file"
-                            prefix="memo"
-                            fileVersion={1}
-                            labelCol={{ xs: 6 }}
-                        />
+                        >
+                            <UploadFileInput
+                                placeholder="Tambah File"
+                                label=""
+                                module="upload_file"
+                                prefix="memo"
+                                fileVersion={1}
+                                error=""
+                            />
+                        </Form.Item>
 
                         <Row justify="start">
                             <Space>
-                                <Button
-                                    type="ghost"
-                                    htmlType="submit"
-                                    disabled={!isValid || isLoading}
-                                >
+                                <Button type="ghost" onClick={handleDraft}>
                                     Simpan
                                 </Button>
-                                <Button type="primary">Kirim</Button>
+                                <Button type="primary" htmlType="submit">
+                                    Kirim
+                                </Button>
                             </Space>
                         </Row>
                     </Form>

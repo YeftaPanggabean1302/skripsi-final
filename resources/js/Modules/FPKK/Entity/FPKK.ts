@@ -17,7 +17,6 @@ export type TFormFPKK = {
     status: string;
     proposal_id: number;
     upload_file: string;
-    attachment?: string;
 };
 
 export type TPropsFPKKs = {
