@@ -24,12 +24,14 @@ class RolePermissionIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
+        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'updated_at');
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->role
             ->with('permissions')
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->orderBy('id', 'desc');
+            ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
