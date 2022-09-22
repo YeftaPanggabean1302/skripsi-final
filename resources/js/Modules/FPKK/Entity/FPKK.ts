@@ -1,10 +1,19 @@
+import { TDataUser } from "@/Modules/User";
 import { CommonType, IPaginateResponse } from "../../Common";
 
 export type TDataFPKK = CommonType & {
-    number: string;
-    name: string;
+    fpkk_number: string;
+    activity_name: string;
+    created_by: string;
     attachment: boolean;
     status: string;
+    activity_description: string;
+    assessment_attachment: string;
+    id: string;
+    implementation_end_date: string;
+    implementation_start_date: string;
+    memo_attachment: string;
+    proposal_name: string;
 };
 
 export type TFormFPKK = {
@@ -25,7 +34,15 @@ export type TPropsFPKKs = {
 };
 
 export type TPropsFPKK = {
-    data: TDataFPKK;
+    data: {
+        data: TDataFPKK;
+    };
+    headcountData?: {
+        test: "";
+    };
+    user: {
+        info: TDataUser;
+    };
 };
 
 export type TDataApprovalFPKKForm = {

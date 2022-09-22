@@ -61,8 +61,8 @@ const CreatePage = (props) => {
         });
     };
 
-    const handleDraft = () => {
-        form.validateFields();
+    const handleDraft = async () => {
+        await form.validateFields();
         const data = form.getFieldsValue();
         setIsLoading(true);
 
@@ -119,9 +119,7 @@ const CreatePage = (props) => {
                                     value: proposal.id,
                                     label: proposal.name,
                                 }))}
-                                showSearch
                                 placeholder="Pilih"
-                                optionFilterProp="children"
                             />
                         </Form.Item>
                         {selectedProposal && (
@@ -169,6 +167,7 @@ const CreatePage = (props) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
+                                        picker="month"
                                         placeholder="Mulai Pelaksanaan"
                                     />
                                 </Form.Item>
@@ -182,6 +181,7 @@ const CreatePage = (props) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
+                                        picker="month"
                                         placeholder="Selesai Pelaksanaan"
                                     />
                                 </Form.Item>

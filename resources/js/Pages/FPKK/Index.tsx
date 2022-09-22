@@ -13,9 +13,15 @@ import { Main } from "../../Layouts/Main";
 import { useDidUpdateEffect } from "../../Utils/hooks";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
+import { FPKKStatus, TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
+import { EProposalStatus } from "@/Modules/Proposals";
+import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 
-const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
+const FPKKPage = ({
+    data,
+    moduleOptions,
+    ...rest
+}: TPropsFPKKs): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -58,8 +64,6 @@ const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
         });
     };
 
-    const getStatus = () => {};
-
     const columns: TableColumnsType<TDataFPKK> = React.useMemo(
         () => [
             {
@@ -71,14 +75,14 @@ const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
             },
             {
                 title: "Nomor FPKK",
-                dataIndex: "number",
-                key: "number",
+                dataIndex: "fpkk_number",
+                key: "fpkk_number",
                 sorter: true,
             },
             {
                 title: "Nama Kegiatan",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "activity_name",
+                key: "activity_name",
                 sorter: true,
             },
             {
@@ -101,7 +105,9 @@ const FPKKPage = ({ data, moduleOptions }: TPropsFPKKs): JSX.Element => {
                 dataIndex: "status",
                 key: "status",
                 render: (_, record) => (
-                    <Tag color={getStatus(record.status)}>{record.status}</Tag>
+                    <Tag color={getStatusProposal(record.status)}>
+                        {record.status}
+                    </Tag>
                 ),
             },
         ],

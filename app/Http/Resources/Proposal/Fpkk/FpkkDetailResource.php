@@ -38,13 +38,14 @@ class FpkkDetailResource extends JsonResource
                 ->value('upload_file') : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => Carbon::parse($this->implementation_start_date)->format('F Y'),
-            'implementation_end_date' => Carbon::parse($this->implementation_end_date)->format('F Y'),
+            'implementation_start_date' => Carbon::parse('2022-09-21')->format('F Y'),
+            'implementation_end_date' => Carbon::parse('2022-09-21')->format('F Y'),
             'attachment' => Fpkk::find($this->id)
                 ->attachments()
                 ->latest()
                 ->value('upload_file'),
-            'status' => $this->status
+            'status' => $this->status,
+            'created_by' => $this->created_by
         ];
     }
 }

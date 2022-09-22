@@ -69,7 +69,7 @@ class FpkkController extends Controller
      */
     public function createHeadcount(): Response
     {
-        return Inertia::render('FPKK/Headcount/Create');
+        return Inertia::render('FPKK/CreateHeadcount');
     }
 
     /**

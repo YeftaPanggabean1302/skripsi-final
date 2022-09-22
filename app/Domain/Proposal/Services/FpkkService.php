@@ -310,7 +310,7 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $smiShareProposal->id,
-                'name' => $smiShareProposal->name,
+                'name' => $smiShareProposal->proposal_number .' - '. $smiShareProposal->title,
                 'budget' => $approvedBudget,
                 'assessmentAttachment' => $smiShareProposalAttachment,
                 'memoAttachment' => null
@@ -339,7 +339,7 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $memoProposal->proposal_id,
-                'name' => $memoProposal->proposal->name,
+                'name' => $memoProposal->proposal_number .' - '. $memoProposal->proposal->title,
                 'budget' => $memoProposal->budget_realization,
                 'assessmentAttachment' => $assessmentAttachment,
                 'memoAttachment' => $distributionMemoAttachment
