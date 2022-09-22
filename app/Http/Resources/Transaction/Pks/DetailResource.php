@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Transaction\Pks;
 
+use App\Http\Resources\Common\Attachment\AttachmentResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,6 +24,13 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'proposal' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
+            'beneficiary' => $this->proposal->beneficiary->company_name,
+            'description' => $this->description,
+            'attachmentSheet' => new AttachmentResource($this->whenLoaded('attachmentSheet')),
+            'status' => $this->status,
+        ];
     }
 }

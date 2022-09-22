@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\IAM\Applications\UserCrudApplication;
 use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
@@ -28,7 +27,6 @@ class FsaController extends Controller
     public function __construct(
         private readonly FsaApplication $fsaApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
-        private readonly UserCrudApplication $userCrudApplication,
         private readonly SendNewFsaNotification $sendNewFsaNotification
     )
     {

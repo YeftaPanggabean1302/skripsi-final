@@ -53,4 +53,14 @@ class BeneficiaryDocument extends Model
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
+
+    /**
+     * Define a polymorphic one-to-many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function attachmentsLatest(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
+    }
 }

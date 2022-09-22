@@ -70,7 +70,7 @@ class Pks extends Model
     {
         $this->morphClass = self::class . '.sheet';
 
-        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
     /**
@@ -82,7 +82,7 @@ class Pks extends Model
     {
         $this->morphClass = self::class . '.final';
 
-        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
     /**
