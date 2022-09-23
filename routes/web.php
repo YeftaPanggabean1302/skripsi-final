@@ -174,8 +174,8 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/basts', 'namespace' => 'App\Http\Controllers\Bast'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_BAST)->get('/', 'BastController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/create', 'BastController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_BAST)->get('/{id}', 'BastController@show');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@create');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->get('/decision/{id}', 'BastController@decision');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->get('/final/{id}', 'BastController@final');
@@ -207,7 +207,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->get('/{id}/headcount-approval', 'FpkkController@decisionHeadcount');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/approval/{id}', 'FpkkController@decision');
         Route::middleware('permission:' . PermissionConstant::DOWNLOAD_FPKK_FINAL)->get('/{id}', 'FpkkController@show');
-        
+
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/create', 'FpkkController@create');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->put('/update/{id}', 'FpkkController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/approval/{id}', 'FpkkController@approval');
