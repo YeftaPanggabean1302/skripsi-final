@@ -1,4 +1,4 @@
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 
 export type TDataMemo = {
     id: number;
@@ -12,14 +12,9 @@ export type TDataMemo = {
     attachment_final_id?: string;
 };
 
-type YearOption = {
-    label: string,
-    value: string,
-}
-
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
-    yearList: YearOption[]
+    yearList: TSelectOption[];
 };
 
 export type TDataFormMemo = {
