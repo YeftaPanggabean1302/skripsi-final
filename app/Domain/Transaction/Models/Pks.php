@@ -3,7 +3,6 @@
 namespace App\Domain\Transaction\Models;
 
 use App\Domain\Common\Models\Attachment;
-use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
@@ -34,7 +33,6 @@ class Pks extends Model
      */
     protected $fillable = [
         'proposal_id',
-        'beneficiary_id',
         'pks_number',
         'description',
         'status',
@@ -93,16 +91,6 @@ class Pks extends Model
     public function proposal(): BelongsTo
     {
         return $this->belongsTo(Proposal::class);
-    }
-
-    /**
-     * Relasi one-to-many ke tabel beneficiaries
-     *
-     * @return BelongsTo
-     */
-    public function beneficiary(): BelongsTo
-    {
-        return $this->belongsTo(Beneficiary::class);
     }
 
     /**

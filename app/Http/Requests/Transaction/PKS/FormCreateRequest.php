@@ -25,6 +25,7 @@ class FormCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'pks_number' => ['required'],
             'proposal_id' => ['required'],
             'description' => ['required'],
             'upload_file' => ['required'],
@@ -40,6 +41,7 @@ class FormCreateRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'pks_number' => 'Nomor PKS',
             'proposal_id' => 'Nomor/Judul Proposal',
             'description' => 'Tentang',
             'upload_file' => 'Lampiran PKS',

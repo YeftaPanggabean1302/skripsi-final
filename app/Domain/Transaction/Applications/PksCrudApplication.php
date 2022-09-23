@@ -38,7 +38,7 @@ class PksCrudApplication
 
         $this->pksService->createWithAttachment(
             $attributes->except('upload_file', 'support_document_ids')->toArray(),
-            $attributes->only('support_document_ids')->toArray(),
+            $attributes->only('support_document_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }
@@ -58,7 +58,7 @@ class PksCrudApplication
         $this->pksService->updateWithAttachment(
             $id,
             $attributes->except('upload_file', 'support_document_ids')->toArray(),
-            $attributes->only('support_document_ids')->toArray(),
+            $attributes->only('support_document_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }

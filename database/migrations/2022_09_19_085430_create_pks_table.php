@@ -16,7 +16,6 @@ class CreatePksTable extends Migration
         Schema::create('pks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('proposal_id')->constrained();
-            $table->foreignId('beneficiary_id')->constrained();
             $table->string('pks_number', 100);
             $table->text('description')->nullable();
             $table->string('status');

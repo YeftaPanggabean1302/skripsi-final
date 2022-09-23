@@ -30,16 +30,16 @@ class PksService extends BaseService
      * Service aksi untuk menyimpan data bersama dengan attachment
      *
      * @param array $attributes
-     * @param array $pivotAttributes
+     * @param array $pivotIds
      * @param array $attrAttchments
      * @return void
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $pivotAttributes, array $attrAttchments): void
+    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): void
     {
-        DB::transaction(function () use ($attributes, $pivotAttributes, $attrAttchments) {
+        DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
             $this->pks->fill($attributes)->saveOrFail();
-            $this->pks->beneficiaryDocuments()->sync(array_values($pivotAttributes));
+            $this->pks->beneficiaryDocuments()->sync($pivotIds);
             $this->pks->attachmentSheet()->create($attrAttchments);
         });
     }
@@ -49,16 +49,16 @@ class PksService extends BaseService
      *
      * @param int $id
      * @param array $attributes
-     * @param array $pivotAttributes
+     * @param array $pivotIds
      * @param array $attrAttchments
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(int $id, array $attributes, array $pivotAttributes, array $attrAttchments): void
+    public function updateWithAttachment(int $id, array $attributes, array $pivotIds, array $attrAttchments): void
     {
-        DB::transaction(function () use ($id, $attributes, $pivotAttributes, $attrAttchments) {
+        DB::transaction(function () use ($id, $attributes, $pivotIds, $attrAttchments) {
             $pks = $this->findById($id);
-            $pks->beneficiaryDocuments()->sync(array_values($pivotAttributes));
+            $pks->beneficiaryDocuments()->sync(array_values($pivotIds));
 
             if (count($attrAttchments) > 0) {
                 $pks->attachmentSheet()->update($attrAttchments);

@@ -6,9 +6,11 @@ use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
+use App\Domain\Transaction\Models\Pks;
 use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\Proposal\AssessmentObserver;
 use App\Observers\Proposal\FsaObserver;
+use App\Observers\Transaction\PksObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Sector;
@@ -62,5 +64,6 @@ class ObserverServiceProvider extends ServiceProvider
         DistributionMemo::observe(DistributionMemoObserver::class);
         Assessment::observe(AssessmentObserver::class);
         Stakeholder::observe(StakeholderObserver::class);
+        Pks::observe(PksObserver::class);
     }
 }

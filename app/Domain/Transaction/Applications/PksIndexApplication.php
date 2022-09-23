@@ -34,8 +34,8 @@ class PksIndexApplication
                 'proposals.title as proposal_title',
                 'attachments_sheet.upload_file as attachment_sheet',
             ])
-            ->leftJoin('beneficiaries', 'pks.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
+            ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('attachments as attachments_sheet', function ($join) {
                 $join->on('attachments_sheet.module_id', '=', 'pks.id')
                     ->where('attachments_sheet.module_type', '=', Pks::class);
