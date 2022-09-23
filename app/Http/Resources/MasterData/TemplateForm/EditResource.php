@@ -27,15 +27,13 @@ class EditResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        $attachments = $this->attachments()->orderBy('id')->get()->each(function ($attchment, $index) {
-            $attchment->version = 'V' . (int)$index + 1;
-        })->sortByDesc('version');
+        $attachments = $this->attachments()->latest()->value('upload_file');
         
         return [
             'id' => $this->id,
             'name' => $this->name,
             'is_active' => $this->is_active,
-            'attachments' => new AttachmentCollection($attachments),
+            'attachments' => $attachments,
         ];
     }
 }
