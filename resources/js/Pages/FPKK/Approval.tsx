@@ -1,6 +1,6 @@
 import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Button, Col, Form, Row, Space } from "antd";
+import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 
@@ -33,18 +33,9 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-        watch,
-    } = useForm<TDataApprovalFPKKForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const watchIsApprove = Form.useWatch("is_approve", form);
 
-    const onSubmit = handleSubmit((fpkkData) => {
+    const onSubmit = (fpkkData) => {
         setIsLoading(true);
 
         return Inertia.post(`${Route.FPKK}/${props?.id}/approval`, fpkkData, {
@@ -52,11 +43,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 setIsLoading(false);
             },
         });
-    });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, setError);
+        setServerError(error, () => null);
     });
 
     const cancelHandler = () => {
@@ -100,34 +91,26 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
                 layout="vertical"
             >
                 <Container>
                     <Row justify="center">
                         <Col xl={12}>
-                            <ControlledSelectInput
-                                name="is_approve"
-                                label="Keputusan"
-                                placeholder="Pilih Keputusan"
-                                control={control}
-                                options={isApproveOption}
-                                labelCol={{ xs: 24 }}
-                                disabled={isLoading}
-                            />
+                            <Form.Item name="is_approve" label="Keputusan">
+                                <Select
+                                    placeholder="Pilih Keputusan"
+                                    options={isApproveOption}
+                                />
+                            </Form.Item>
                         </Col>
                     </Row>
-
-                    {watch("is_approve") === 0 && (
+                    {watchIsApprove === 0 && (
                         <Row justify="center">
                             <Col xl={12}>
-                                <ControlledTextAreaInput
-                                    control={control}
-                                    name="notes"
-                                    label="Feedback"
-                                    labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
-                                    disabled={isLoading}
-                                />
+                                <Form.Item name="notes" label="Feedback">
+                                    <Input.TextArea placeholder="Feedback" />
+                                </Form.Item>
                             </Col>
                         </Row>
                     )}
@@ -142,12 +125,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         <Space direction="horizontal">
                             <Button onClick={cancelHandler}>Batal</Button>
 
-                            <Button
-                                loading={isLoading}
-                                disabled={!isValid}
-                                type="primary"
-                                htmlType="submit"
-                            >
+                            <Button type="primary" htmlType="submit">
                                 Simpan
                             </Button>
                         </Space>

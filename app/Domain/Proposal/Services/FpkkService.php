@@ -381,8 +381,9 @@ class FpkkService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
 
+        $fpkk = $this->fpkk->find($id);
         for ($i = 0; $i < 3; $i++) {
-            $this->fpkk->phases()->create([
+            $fpkk->phases()->create([
                 'role_id' => Role::where('name', $roles[$i])->value('id'),
                 'status' => PhaseStatus::PENDING,
             ]);
