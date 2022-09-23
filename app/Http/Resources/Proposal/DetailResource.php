@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal;
 
+use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -47,7 +48,7 @@ class DetailResource extends JsonResource
             'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_name' => $this->sector->name,
             'location_province' => $this->location->province,
-            'status' => 'Proses ' . $this->phase,
+            'status' => $this->is_draft ? 'Draft' : 'Proses ' . $this->phase,
             'phase' => $this->phase,
             'type' => $this->type,
             'description' => $this->description,
@@ -66,6 +67,10 @@ class DetailResource extends JsonResource
             'url_file_fsa' => $this->urlFileFsa(),
             'url_file_survey' => $this->urlFileSurvey(),
             'url_file_assessment' => $this->urlFileAssessment(),
+            'status_fsa' => optional($this->fsa)->status,
+            'status_survey' => optional($this->survey)->status,
+            'status_assessment' => optional($this->assessment)->status,
+            'assessment_feedback' => $this->getAssessmentFeedback(),
         ];
     }
 
@@ -80,15 +85,15 @@ class DetailResource extends JsonResource
         $survey = $this->survey()->first();
         $assessment = $this->assessment()->first();
 
-        if ($fsa && $fsa->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::FSA, ProposalPhaseType::UPLOAD_FINAL])) {
+        if ($fsa && $fsa->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::FSA) {
             $url = route('proposals.fsa.show', ['proposal_id' => $this->id, 'id' => $fsa->id]);
-        } elseif ($survey && $survey->status !== ProposalStatus::DONE && $this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($survey && $survey->status !== ProposalStatus::DONE && $this->need_a_survey && $this->phase == ProposalPhaseType::SURVEY) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
-        } elseif ($this->need_a_survey && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($this->need_a_survey && $this->phase == ProposalPhaseType::SURVEY) {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
-        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::ASSESSMENT) {
             $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
-        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($this->phase == ProposalPhaseType::ASSESSMENT) {
             $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.fsa.process', ['proposal_id' => $this->id]);
@@ -107,11 +112,11 @@ class DetailResource extends JsonResource
         $survey = $this->survey()->first();
         $assessment = $this->assessment()->first();
 
-        if ($survey && $survey->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::SURVEY, ProposalPhaseType::UPLOAD_FINAL])) {
+        if ($survey && $survey->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::SURVEY) {
             $url = route('proposals.survey.show', ['proposal_id' => $this->id, 'id' => $survey->id]);
-        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($assessment && $assessment->status !== ProposalStatus::DONE && $this->phase == ProposalPhaseType::ASSESSMENT) {
             $url = route('proposals.assessment.show', ['proposal_id' => $this->id, 'id' => $assessment->id]);
-        } elseif (in_array($this->phase, [ProposalPhaseType::ASSESSMENT, ProposalPhaseType::UPLOAD_FINAL])) {
+        } elseif ($this->phase == ProposalPhaseType::ASSESSMENT) {
             $url = route('proposals.assessment.process', ['proposal_id' => $this->id]);
         } else {
             $url = route('proposals.survey.process', ['proposal_id' => $this->id]);
@@ -120,24 +125,55 @@ class DetailResource extends JsonResource
         return $url;
     }
 
-    public function urlFileFsa()
+    /**
+     * Get url file FSA
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileFsa(): ?AttachmentResource
     {
         $fsa = $this->fsa()->where('status', ProposalStatus::DONE)->first();
 
         return $fsa ? new AttachmentResource($fsa->attachments()->latest()->first()) : null;
     }
 
-    public function urlFileSurvey()
+    /**
+     * Get url file Survey
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileSurvey(): ?AttachmentResource
     {
         $survey = $this->survey()->where('status', ProposalStatus::DONE)->first();
 
         return $survey ? new AttachmentResource($survey->attachments()->latest()->first()) : null;
     }
 
-    public function urlFileAssessment()
+    /**
+     * Get url file Assessment
+     *
+     * @return AttachmentResource|null
+     */
+    public function urlFileAssessment(): ?AttachmentResource
     {
         $assessment = $this->assessment()->where('status', ProposalStatus::DONE)->first();
 
         return $assessment ? new AttachmentResource($assessment->attachments()->latest()->first()) : null;
+    }
+
+    /**
+     * Get assessment feedback notes
+     *
+     * @return string|null
+     */
+    public function getAssessmentFeedback(): ?string
+    {
+        $assessment = $this->assessment()
+        ->with('approvals')
+        ->has('approvals')
+        ->whereHas('approvals', fn($query) => $query->where('state', ApprovalState::FEEDBACK))
+        ->first();
+
+        return $assessment?->approvals->first()->notes;
     }
 }

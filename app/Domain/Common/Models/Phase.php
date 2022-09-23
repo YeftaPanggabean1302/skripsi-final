@@ -32,4 +32,14 @@ class Phase extends Model
     {
         return $this->morphTo();
     }
+
+    /** 
+     * scope ini untuk mengambil phase yang memiliki status approved
+     * 
+     * @param string $status
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeApproved(string $status) {
+        return $this->where('status', $status);
+    }
 }

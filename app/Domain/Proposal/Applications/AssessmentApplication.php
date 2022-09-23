@@ -30,7 +30,7 @@ class AssessmentApplication
     public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::ASSESSMENT);
-        $attachment = $templateForm->attachments->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
         return count($split) > 1
@@ -122,9 +122,7 @@ class AssessmentApplication
         DB::transaction(function () use ($id) {
             $assessment = $this->find($id);
 
-            $assessment->update(['status' => ProposalStatus::UPLOAD]);
-
-            $assessment->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+            $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,

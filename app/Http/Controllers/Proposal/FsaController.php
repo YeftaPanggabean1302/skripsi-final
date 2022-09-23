@@ -62,7 +62,7 @@ class FsaController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $this->fsaApplication->create($request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             $this->sendNewFsaNotification->handleFsaNotif($proposal);
 
@@ -111,11 +111,9 @@ class FsaController extends Controller
         $this->fsaApplication->find($id);
         $this->fsaApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             $this->sendNewFsaNotification->handleFsaNotif($proposal);
-
-            $this->fsaApplication->createNewApproval($proposal_id);
 
             $this->fsaApplication->createNewApproval($proposal_id);
         }

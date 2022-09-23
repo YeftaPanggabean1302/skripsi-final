@@ -51,6 +51,14 @@ export type TFormStakeholder = Pick<
     fax: string;
 };
 
+type FilterOption = {
+    label: string,
+    value: string,
+}
+
 export type TPropsStakeholders = {
     data: IPaginateResponse<TDataStakeholder>;
+    departmentList: FilterOption[];
+    directorateList: FilterOption[];
+    scrDivisionList: FilterOption[];
 };

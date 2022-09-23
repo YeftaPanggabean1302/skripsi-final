@@ -60,7 +60,7 @@ class SurveyController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->create($request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             // ...
             $this->surveyApplication->createNewApproval($proposal_id);
@@ -108,7 +108,7 @@ class SurveyController extends Controller
         $this->surveyApplication->find($id);
         $this->surveyApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             // ...
             $this->surveyApplication->createNewApproval($proposal_id);

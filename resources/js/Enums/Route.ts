@@ -49,6 +49,11 @@ export const Route = {
     LegalReview: "/legal-review",
     LegalReviewDecision: "/decision",
 
+    BAST: "/bast",
+    CreateBAST: "/bast/create",
+    DecisionBAST: "/bast/decision",
+    UpdateBAST: "/bast/update",
+
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
     UpdateDistributionMemo: "/distribution-memos/update",

@@ -110,7 +110,7 @@ class TemplateFormController extends Controller
     {
         $this->templateFormCrudApplication->update($request, $id);
 
-        return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di ubah');
     }
 
     /**
