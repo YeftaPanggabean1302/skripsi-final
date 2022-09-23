@@ -35,9 +35,6 @@ class BastIndexApplication
 
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->bast
-            ->select([
-                'basts.*',
-            ])
             ->when($request->search, function ($query, $search) use ($concat) {
                 return $query->where($concat, 'like', "%{$search}%");
             })

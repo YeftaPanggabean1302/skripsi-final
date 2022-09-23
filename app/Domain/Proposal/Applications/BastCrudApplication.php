@@ -93,9 +93,8 @@ class BastCrudApplication
      */
     public function approved(BastApprovalRequest $request, int $id): void
     {
-        $this->bastService->approved($id,
-        [
-            'upload_file' => $request->attachment,
+        $this->bastService->approved($id,[
+            'upload_file' => $request->attachment
         ]);
     }
 
@@ -108,8 +107,7 @@ class BastCrudApplication
      */
     public function feedback(BastApprovalRequest $request, int $id): void
     {
-        $this->bastService->feedback($id, 
-        [
+        $this->bastService->feedback($id,[
             'notes' => $request->notes,
         ]);
     }
@@ -124,8 +122,7 @@ class BastCrudApplication
      */
     public function finalUpload(BastFinalUploadRequest $request, $id): void
     {
-        $this->bastService->finalUpload($id, 
-        [
+        $this->bastService->finalUpload($id,[
             'upload_file' => $request->attachment,
         ]);
     }
