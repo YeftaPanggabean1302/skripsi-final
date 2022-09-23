@@ -214,6 +214,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->post('/{id}/headcount-approval', 'FpkkController@approvalHeadcount');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
     });
+
+    Route::group(['prefix' => '/fpkk', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_HEADCOUNT)->get('/', 'HeadcountController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_HEADCOUNT)->get('/create', 'HeadcountController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_HEADCOUNT)->get('/{id}', 'HeadcountController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_HEADCOUNT)->get('/update/{id}', 'HeadcountController@edit');
+        
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_HEADCOUNT)->post('/create', 'HeadcountController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_HEADCOUNT)->get('/update/{id}', 'HeadcountController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_HEADCOUNT)->get('/delete/{id}', 'HeadcountController@delete');
+    });
 });
 
 
