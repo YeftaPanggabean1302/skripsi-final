@@ -550,6 +550,26 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         </Row>
                                     )}
                             </Form>
+
+                            {assessment.status === EProposalStatus?.Feedback && (
+                                <>
+                                    <Row style={{ marginTop: "1.5rem" }}>
+                                        <Col span={24}>
+                                            <Title level={5}>Feedback</Title>
+                                        </Col>
+                                    </Row>
+                                    <Row>
+                                        <Col span={24}>
+                                            {
+                                                assessment.approvals[
+                                                    assessment.approvals
+                                                        .length - 1
+                                                ].notes
+                                            }
+                                        </Col>
+                                    </Row>
+                                </>
+                            )}
                         </Col>
                         <Col
                             span={8}
