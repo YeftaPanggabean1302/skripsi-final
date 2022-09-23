@@ -60,7 +60,7 @@ class Fpkk extends Model
      */
     public function phases(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+        return $this->morphMany(Phase::class, 'phaseable', 'module_type', 'module_id');
     }
 
     /**
