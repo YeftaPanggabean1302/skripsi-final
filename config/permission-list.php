@@ -54,6 +54,13 @@ return [
         PermissionConstant::EDIT_STAKEHOLDER,
         PermissionConstant::HAPUS_STAKEHOLDER,
     ],
+    'MASTER DATA - HEADCOUNT' => [
+        PermissionConstant::DAFTAR_STAKEHOLDER,
+        PermissionConstant::TAMBAH_STAKEHOLDER,
+        PermissionConstant::DETAIL_STAKEHOLDER,
+        PermissionConstant::EDIT_STAKEHOLDER,
+        PermissionConstant::HAPUS_STAKEHOLDER,
+    ],
     'USER MANAGEMENT - USER' => [
         PermissionConstant::DAFTAR_USER,
         PermissionConstant::TAMBAH_USER,
