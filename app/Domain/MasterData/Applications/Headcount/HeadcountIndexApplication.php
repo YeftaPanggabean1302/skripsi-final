@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\MasterData\Appplications\Headcount;
+namespace App\Domain\MasterData\Applications\Headcount;
 
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
