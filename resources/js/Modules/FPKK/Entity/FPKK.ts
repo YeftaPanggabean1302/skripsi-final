@@ -14,6 +14,7 @@ export type TDataFPKK = CommonType & {
     implementation_start_date: string;
     memo_attachment: string;
     proposal_name: string;
+    allocated_budget?: number;
 };
 
 export type TFormFPKK = {

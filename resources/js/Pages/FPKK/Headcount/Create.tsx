@@ -8,14 +8,20 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { TDataFPKK } from "@/Modules/FPKK";
+
+interface IPropsCreateHeadcount {
+    fpkk: TDataFPKK;
+}
 
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
 
-const CreateHeadcountPage = (props) => {
+const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
+    const { fpkk } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const allocatedBudget = 100_000_000;
+
     const watchAvailableBudget = Form.useWatch("available_budget", form);
 
     const onSubmit = (data) => {
@@ -34,7 +40,7 @@ const CreateHeadcountPage = (props) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(`${Route.FPKK}/${props?.id}`);
+        Inertia.replace(`${Route.FPKK}/${props.fpkk?.id}`);
     };
 
     return (
@@ -46,7 +52,7 @@ const CreateHeadcountPage = (props) => {
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
-                        href: `${Route.FPKK}/${props?.id}`,
+                        href: `${Route.FPKK}/${props.fpkk?.id}`,
                     },
                     // TODO change routing
                     { label: "Tambah Headcount", href: Route.CreateFPKK },
@@ -61,7 +67,7 @@ const CreateHeadcountPage = (props) => {
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <Form.Item name="fpkk_id" hidden initialValue="1">
+                        <Form.Item name="fpkk_id" hidden initialValue={fpkk.id}>
                             <Input disabled />
                         </Form.Item>
                         <Form.Item
@@ -72,7 +78,7 @@ const CreateHeadcountPage = (props) => {
                         </Form.Item>
                         <Form.Item name="available_budget" label="Jumlah (Rp)">
                             <InputNumber
-                                max={String(allocatedBudget)}
+                                max={String(fpkk.allocated_budget)}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                 }
@@ -88,7 +94,7 @@ const CreateHeadcountPage = (props) => {
                         <Form.Item label="Terpakai">
                             <InputNumber
                                 prefix="Rp"
-                                value={String(allocatedBudget)}
+                                value={String(fpkk.allocated_budget)}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                 }
@@ -103,7 +109,7 @@ const CreateHeadcountPage = (props) => {
                             <InputNumber
                                 prefix="Rp"
                                 value={String(
-                                    allocatedBudget -
+                                    fpkk.allocated_budget -
                                         (Number(watchAvailableBudget) || 0),
                                 )}
                                 formatter={(value) =>
