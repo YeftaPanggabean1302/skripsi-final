@@ -21,7 +21,7 @@ class MemoEditResource extends JsonResource
             'year' => $this->year,
             'description' => $this->description,
             'status' => $this->status,
-            'attachment' => $this->attachments()->latest()->first(),
+            'attachment' => $this->attachments()->latest()->value('upload_file'),
         ];
     }
 }
