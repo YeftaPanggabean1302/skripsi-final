@@ -67,9 +67,13 @@ class FpkkController extends Controller
      *
      * @return Response
      */
-    public function createHeadcount(): Response
+    public function createHeadcount(int $id): Response
     {
-        return Inertia::render('FPKK/Headcount/Create');
+        $fpkk = $this->fpkkCrudApplication->find($id);
+
+        return Inertia::render('FPKK/Headcount/Create', [
+            'fpkk' => $fpkk,
+        ]);
     }
 
     /**
@@ -123,9 +127,14 @@ class FpkkController extends Controller
      */
     public function editHeadcount(int $id): Response
     {
-        return Inertia::render('FPKK/Headcount/Edit', [
+        $fpkk = $this->fpkkCrudApplication->find($id);
+
+        $props = [
             'data' => new HeadcountDetailResource(Headcount::where('fpkk_id', $id)->first()),
-        ]);
+            'fpkk' => $fpkk,
+        ];
+
+        return Inertia::render('FPKK/Headcount/Edit', $props);
     }
 
 
