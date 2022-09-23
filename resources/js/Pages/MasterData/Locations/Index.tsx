@@ -110,14 +110,22 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 extra={
-                    <Input
-                        placeholder="Provinsi"
-                        style={{ minWidth: "10rem" }}
-                        allowClear={true}
-                        onChange={(val) =>
-                            handleProvinsiSearch(val.target.value)
-                        }
-                    />
+                    <>
+                        <Select
+                            placeholder="Provinsi"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.provinsi}
+                            onChange={handleProvinsiSearch}
+                            options={props.province_options}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    provinsi: null,
+                                }));
+                            }}
+                        />
+                    </>
                 }
             />
         </Main>
