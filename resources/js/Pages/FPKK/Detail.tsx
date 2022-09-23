@@ -40,11 +40,13 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     const handleUploadFPKK = () => {};
 
     const handleFPKKApproval = () => {
-        Inertia.visit(`${Route.ApproveFPKK}/${data?.data.id}`);
+        Inertia.visit(`${Route.FPKK}/${data?.data.id}${Route.ApproveFPKK}`);
     };
 
     const handleHeadcountApproval = () => {
-        Inertia.visit(`${Route.ApproveFPKK}/${data?.data.id}`);
+        Inertia.visit(
+            `${Route.FPKK}/${data?.data.id}${Route.ApproveFPKKHeadcount}`,
+        );
     };
 
     const handleAddHeadcount = () => {

@@ -154,6 +154,23 @@ class FpkkController extends Controller
         return Inertia::render('FPKK/Approval', $props);
     }
 
+
+    /**
+     * Show headcount approval page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function decisionHeadcount(int $id): Response
+    {
+        $props = [
+            'options' => ['Approve', 'Feedback'],
+            'id' => $id
+        ];
+
+        return Inertia::render('FPKK/Headcount/Approval', $props);
+    }
+
     /**
      * Show approval page
      *

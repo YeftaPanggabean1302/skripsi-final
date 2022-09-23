@@ -77,42 +77,34 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 },
                 { label: "Daftar FPKK", href: Route.FPKK },
                 { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
-                // TODO cahnge route
                 {
                     label: "Keputusan FPKK",
-                    href: `${Route.FPKK}/${props?.id}/approval`,
+                    href: null,
                 },
             ]}
         >
             <Form
                 form={form}
-                labelCol={{ span: 6 }}
+                labelCol={{ offset: 6, span: 12 }}
+                wrapperCol={{ offset: 6, span: 12 }}
+                style={{ marginTop: "2rem" }}
                 labelAlign="right"
                 colon={false}
-                style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
                 disabled={isLoading}
                 layout="vertical"
             >
                 <Container>
-                    <Row justify="center">
-                        <Col xl={12}>
-                            <Form.Item name="is_approve" label="Keputusan">
-                                <Select
-                                    placeholder="Pilih Keputusan"
-                                    options={isApproveOption}
-                                />
-                            </Form.Item>
-                        </Col>
-                    </Row>
+                    <Form.Item name="is_approve" label="Keputusan">
+                        <Select
+                            placeholder="Pilih Keputusan"
+                            options={isApproveOption}
+                        />
+                    </Form.Item>
                     {watchIsApprove === 0 && (
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <Form.Item name="notes" label="Feedback">
-                                    <Input.TextArea placeholder="Feedback" />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        <Form.Item name="notes" label="Feedback">
+                            <Input.TextArea placeholder="Feedback" />
+                        </Form.Item>
                     )}
                 </Container>
 

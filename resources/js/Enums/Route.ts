@@ -65,7 +65,8 @@ export const Route = {
     FPKK: "/fpkks",
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",
-    ApproveFPKK: "/fpkks/approval",
+    ApproveFPKK: "/approval",
+    ApproveFPKKHeadcount: "/headcount-approval",
     CreateHeadcount: "/create-headcount",
 
     ProcessFsaProposal: "/fsa-process",
