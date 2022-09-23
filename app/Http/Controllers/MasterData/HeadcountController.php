@@ -13,7 +13,8 @@ use App\Http\Resources\MasterData\Headcount\HeadcountEditResource;
 use App\Http\Resources\MasterData\Headcount\HeadcountDetailResource;
 use App\Http\Resources\MasterData\Headcount\HeadcountIndexCollection;
 use App\Domain\MasterData\Applications\Headcount\HeadcountCrudApplication;
-use App\Domain\MasterData\Appplications\Headcount\HeadcountIndexApplication;
+use App\Domain\MasterData\Applications\Headcount\HeadcountIndexApplication;
+
 
 class HeadcountController extends Controller
 {
