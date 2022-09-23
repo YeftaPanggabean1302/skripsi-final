@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Fpkk;
+namespace App\Http\Requests\MasterData\Headcount;
 
 use Illuminate\Foundation\Http\FormRequest;
 
