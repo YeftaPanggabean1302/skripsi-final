@@ -124,7 +124,7 @@ class BastController extends Controller
     {
         $this->bastCrudApplication->create($request);
 
-        $latestBastId = Bast::latest()->first()->id; 
+        $latestBastId = Bast::latest()->first()->id;
         $this->bastCrudApplication->createNewApproval($latestBastId);
 
         return ApplicationLayer::responseSuccess('/basts', 'Data Bast berhasil di tambahkan');
