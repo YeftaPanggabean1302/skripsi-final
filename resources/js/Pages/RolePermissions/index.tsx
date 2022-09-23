@@ -23,8 +23,6 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
 
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
