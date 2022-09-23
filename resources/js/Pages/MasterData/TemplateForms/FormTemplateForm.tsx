@@ -7,7 +7,7 @@ import { Main } from "@/Layouts/Main";
 import { Inertia } from "@inertiajs/inertia";
 
 import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
+import { TTemplateFormDetail, TFormTemplateForm } from "@/Modules/TemplateForms";
 import * as yup from "yup";
 import Container from "../../../Components/Container/Container";
 import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
@@ -26,7 +26,7 @@ const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
 });
 
 type TPropsTemplateForm = {
-    data: TDataTemplateForm;
+    data: TTemplateFormDetail;
     isUpdate: boolean;
     template_form_options: SelectOption[];
     file_version: number;
@@ -163,6 +163,13 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 prefix={watch("name")}
                                 fileVersion={file_version}
                                 accept=".docx, .doc"
+                                defaultFileList={[{
+                                    uid: data?.id.toString(),
+                                    name: data?.attachments,
+                                    fileName: data?.attachments,
+                                    status: "done",
+                                    url: `/attachment/show/${data?.attachments}`,
+                                }]}
                             />
                         </Col>
                     </Row>
