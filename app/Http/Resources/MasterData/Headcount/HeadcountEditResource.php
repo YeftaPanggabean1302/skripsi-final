@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Resources\Proposal\Fpkk;
+namespace App\Http\Resources\MasterData\Headcount;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class HeadcountDetailResource extends JsonResource
+class HeadcountEditResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -15,8 +15,8 @@ class HeadcountDetailResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'headcount_load' => $this->headcount_load,
-            'available_budget' => $this->available_budget
+            'name' => $this->headcount_load,
+            'budget' => $this->available_budget
         ];
     }
 }

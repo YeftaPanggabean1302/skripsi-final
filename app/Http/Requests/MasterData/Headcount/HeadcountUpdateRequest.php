@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Fpkk;
+namespace App\Http\Requests\MasterData\Headcount;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class HeadcountApprovalRequest extends FormRequest
+class HeadcountUpdateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,9 +24,8 @@ class HeadcountApprovalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role_id' => ['numeric'],
-            'is_approve' => ['required', 'boolean'],
-            'notes' => ['required_if:is_approve,0'],
+            'headcount_load' => ['required', 'string'],
+            'available_budget' => ['required', 'numeric'],
         ];
     }
 }
