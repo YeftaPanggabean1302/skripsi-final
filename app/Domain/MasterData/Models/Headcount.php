@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Proposal\Models;
+namespace App\Domain\MasterData\Models;
 
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +21,8 @@ class Headcount extends Model
      */
     protected $fillable = [
         'headcount_load',
-        'available_budget'
+        'available_budget',
+        'year'
     ];
 
     /**
@@ -31,7 +32,7 @@ class Headcount extends Model
      */
     public function fpkks(): \Illuminate\Database\Eloquent\Relations\hasMany
     {
-        return $this->hasMany(FPKK::class);
+        return $this->hasMany(FPKK::class, 'headcount_id');
     }
 
     /**
@@ -54,6 +55,6 @@ class Headcount extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
+            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Headcount');
     }
 }
