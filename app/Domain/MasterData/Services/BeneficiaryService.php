@@ -42,8 +42,7 @@ class BeneficiaryService extends BaseService
     public function getUnselectedSupportDocument(int $id): Collection
     {
         $selectedIds = BeneficiaryDocument::where('beneficiary_id', $id)->distinct()->pluck('support_document_id');
-//        dd($selectedIds);
-        $supportDocuments = SupportDocument::whereNotIn('id', $selectedIds)->get();
-        return $supportDocuments;
+
+        return SupportDocument::whereNotIn('id', $selectedIds)->get();
     }
 }
