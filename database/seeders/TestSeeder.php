@@ -31,6 +31,7 @@ class TestSeeder extends Seeder
             TestStakeholderSeeder::class,
             TestProposalSeeder::class,
             TestPksSeeder::class,
+            TestLegalReviewSubmissionSeeder::class,
         ]);
     }
 }
