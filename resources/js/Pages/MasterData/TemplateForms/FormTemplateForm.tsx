@@ -6,17 +6,17 @@ import { Main } from "@/Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
-import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
+import { TTemplateFormDetail, TFormTemplateForm } from "@/Modules/TemplateForms";
 import * as yup from "yup";
-import Container from "../../../Components/Container/Container";
-import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
+import Container from "@/Components/Container/Container";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "../../../Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import ControlledFileInput from "../../../Components/Form/ControlledInputs/ControlledFileInput";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
@@ -26,7 +26,7 @@ const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
 });
 
 type TPropsTemplateForm = {
-    data: TDataTemplateForm;
+    data: TTemplateFormDetail;
     isUpdate: boolean;
     template_form_options: SelectOption[];
     file_version: number;
@@ -163,6 +163,13 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 prefix={watch("name")}
                                 fileVersion={file_version}
                                 accept=".docx, .doc"
+                                defaultFileList={[{
+                                    uid: data?.id.toString(),
+                                    name: data?.attachments,
+                                    fileName: data?.attachments,
+                                    status: "done",
+                                    url: `/attachment/show/${data?.attachments}`,
+                                }]}
                             />
                         </Col>
                     </Row>
