@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, Select, TableColumnsType } from "antd";
+import { Input, Select, TableColumnsType, Typography } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -7,17 +7,16 @@ import {
     TablePaginationConfig,
 } from "antd/lib/table/interface";
 
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
-import ActionButton from "../../../Components/DataTable/ActionButton";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataLocation,
     TPropsLocations,
     TableColumn,
-} from "../../../Modules/Locations/index";
+} from "@/Modules/Locations/index";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
     const { data } = props;
@@ -72,13 +71,24 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
     };
 
     const columns: TableColumnsType<TDataLocation> = React.useMemo(
-        () => TableColumn,
-        [],
+        () => [
+            {
+                title: "No",
+                key: "no",
+                sorter: false,
+                render: (text, record, index) => (
+                    <Typography.Text>
+                        {index + 1}
+                    </Typography.Text>
+                ),
+            },
+            ...TableColumn,
+        ], []
     );
 
     return (
         <Main
-            title="Wilayah"
+            title="Daftar Wilayah"
             breadcrumbs={[
                 { label: "Master Data", href: null },
                 { label: "Daftar Wilayah", href: Route.Locations },
@@ -100,14 +110,22 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 extra={
-                    <Input
-                        placeholder="Provinsi"
-                        style={{ minWidth: "10rem" }}
-                        allowClear={true}
-                        onChange={(val) =>
-                            handleProvinsiSearch(val.target.value)
-                        }
-                    />
+                    <>
+                        <Select
+                            placeholder="Provinsi"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.provinsi}
+                            onChange={handleProvinsiSearch}
+                            options={props.province_options}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    provinsi: null,
+                                }));
+                            }}
+                        />
+                    </>
                 }
             />
         </Main>

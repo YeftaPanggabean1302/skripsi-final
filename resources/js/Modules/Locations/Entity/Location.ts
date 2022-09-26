@@ -1,4 +1,4 @@
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 
 export type TDataLocation = {
     id: number,
@@ -19,6 +19,7 @@ export type TFormLocation = Pick<TDataLocation, "village" | "province" | "city" 
 
 export type TPropsLocations = {
     data: IPaginateResponse<TDataLocation>;
+    province_options: TSelectOption[];
 };
 
 export type TPropsLocation = {

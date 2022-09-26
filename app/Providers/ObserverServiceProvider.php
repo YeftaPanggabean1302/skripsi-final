@@ -16,6 +16,7 @@ use App\Observers\Proposal\FpkkObserver;
 use App\Domain\MasterData\Models\Location;
 use App\Domain\Proposal\Models\Assessment;
 use App\Observers\Proposal\SurveyObserver;
+use App\Domain\MasterData\Models\Headcount;
 use App\Observers\Common\AttachmentObserver;
 use App\Observers\MasterData\SectorObserver;
 use App\Observers\Proposal\ProposalObserver;
@@ -24,6 +25,7 @@ use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
 use App\Observers\Proposal\AssessmentObserver;
+use App\Observers\MasterData\HeadcountObserver;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\BeneficiaryObserver;
@@ -68,5 +70,6 @@ class ObserverServiceProvider extends ServiceProvider
         Stakeholder::observe(StakeholderObserver::class);
         Fpkk::observe(FpkkObserver::class);
         Bast::observe(BastObserver::class);
+        Headcount::observe(HeadcountObserver::class);
     }
 }

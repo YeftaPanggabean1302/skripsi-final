@@ -54,6 +54,13 @@ class PermissionConstant
     const EDIT_STAKEHOLDER = 'edit-stakeholder';
     const HAPUS_STAKEHOLDER = 'hapus-stakeholder';
 
+    // MASTER DATA - HEADCOUNT
+    const DAFTAR_HEADCOUNT  = 'daftar-headcount';
+    const TAMBAH_HEADCOUNT = 'tambah-headcount';
+    const DETAIL_HEADCOUNT = 'detail-headcount';
+    const EDIT_HEADCOUNT = 'edit-headcount';
+    const HAPUS_HEADCOUNT = 'hapus-headcount';
+
     // USER MANAGEMENT - USER
     const DAFTAR_USER = 'daftar-user';
     const TAMBAH_USER = 'tambah-user';
