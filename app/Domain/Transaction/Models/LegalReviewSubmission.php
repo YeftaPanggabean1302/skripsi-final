@@ -51,6 +51,11 @@ class LegalReviewSubmission extends Model
         return $this->morphClass? : self::class;
     }
 
+    /**
+     * Relasi meny-to-many dengan tabel pivot
+     *
+     * @return BelongsToMany
+     */
     public function legalReviewSubmissionPksUser(): BelongsToMany
     {
         return $this->belongsToMany(Pks::class, 'legal_review_submission_pks_user')->withPivot('user_id');
