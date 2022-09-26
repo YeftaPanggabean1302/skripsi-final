@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Http\Requests\DataTableRequest;
-use App\Domain\Proposal\Models\Headcount;
+use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
@@ -22,10 +22,10 @@ use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
 use App\Domain\Proposal\Applications\FpkkIndexApplication;
 use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountCreateRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountUpdateRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountApprovalRequest;
-use App\Http\Resources\Proposal\Fpkk\HeadcountDetailResource;
+use App\Http\Requests\MasterData\Headcount\HeadcountCreateRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountUpdateRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
+use App\Http\Resources\MasterData\Headcount\HeadcountDetailResource;
 
 class FpkkController extends Controller
 {

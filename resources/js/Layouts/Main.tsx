@@ -134,6 +134,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   [getItem("Legal Review", Route.LegalReview)],
               ),
               getItem(
+                  "PKS",
+                  Route.PKS,
+                  <img src="/images/pks-icon.svg" alt="" />,
+              ),
+              getItem(
                   "BAST",
                   Route.BAST,
                   <img src="/images/bast-icon.svg" alt="" />,

@@ -5,6 +5,7 @@ namespace App\Domain\Proposal\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
+use App\Domain\MasterData\Models\Headcount;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,7 @@ class Fpkk extends Model
         'activity_description',
         'status',
         'proposal_id',
+        'headcount_id'
     ];
 
     /**
@@ -80,7 +82,7 @@ class Fpkk extends Model
      */
     public function headcount(): \Illuminate\Database\Eloquent\Relations\belongsTo
     {
-        return $this->belongsTo(Headcount::class, 'fpkk_id');
+        return $this->belongsTo(Headcount::class, 'id', 'headcount_id');
     }
 
     /**
@@ -93,6 +95,6 @@ class Fpkk extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
+            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FPKK');
     }
 }

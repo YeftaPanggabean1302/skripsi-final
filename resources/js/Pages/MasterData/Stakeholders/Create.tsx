@@ -239,11 +239,23 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
+                                                                onClick={async () => {
+                                                                    if (fields.length < 4) {
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentPhoneVal = currentFieldVal.phone;
+
+                                                                        const filteredPhone = currentPhoneVal.filter((phone) => phone);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            phone: [
+                                                                                null,
+                                                                                ...filteredPhone,
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
@@ -297,11 +309,23 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        2 &&
-                                                                    add()
-                                                                }
+                                                                onClick={async () => {
+                                                                    if (fields.length <2) {
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentFaxVal = currentFieldVal.fax;
+
+                                                                        const filteredFax = currentFaxVal.filter((fax) => fax);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            fax: [
+                                                                                null,
+                                                                                ...filteredFax,
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
@@ -348,11 +372,23 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
+                                                                onClick={async () =>{
+                                                                    if (fields.length < 4) {
+                                                                        add();
+                                                                        const currentFieldVal = form.getFieldsValue();
+                                                                        const currentEmailVal = currentFieldVal.email;
+
+                                                                        const filteredEmail = currentEmailVal.filter((email) => email);
+
+                                                                        form.setFieldsValue({
+                                                                            currentFieldVal, 
+                                                                            email: [
+                                                                                null,
+                                                                                ...filteredEmail,
+                                                                            ],
+                                                                        });
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>

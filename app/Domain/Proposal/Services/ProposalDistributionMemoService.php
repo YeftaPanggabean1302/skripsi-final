@@ -70,8 +70,8 @@ class ProposalDistributionMemoService extends BaseService
     public function removeFromTable(int $distribution_memo_id, int $proposal_id): void
     {
         ProposalDistributionMemo::where(
-            ['distribution_memo_id', $distribution_memo_id], 
-            ['proposal_id', $proposal_id]
+            ['distribution_memo_id' => $distribution_memo_id, 
+            'proposal_id' => $proposal_id]
             )->forceDelete();
     }
 }

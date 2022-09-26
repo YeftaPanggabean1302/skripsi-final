@@ -12,7 +12,7 @@ use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Models\Headcount;
+use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Enums\HandoverType;

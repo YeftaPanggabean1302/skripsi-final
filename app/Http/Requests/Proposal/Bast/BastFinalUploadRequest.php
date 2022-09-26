@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Fpkk;
+namespace App\Http\Requests\Proposal\Bast;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class HeadcountUpdateRequest extends FormRequest
+class BastFinalUploadRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,8 +24,7 @@ class HeadcountUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'headcount_load' => ['required', 'string'],
-            'available_budget' => ['required', 'numeric'],
+            'attachment' => ['string'],
         ];
     }
 }

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Fpkk;
+namespace App\Http\Requests\Proposal\Bast;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class HeadcountApprovalRequest extends FormRequest
+class BastApprovalRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,8 +24,8 @@ class HeadcountApprovalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role_id' => ['numeric'],
             'is_approve' => ['required', 'boolean'],
+            'attachment' => ['required_if:is_approve,1'],
             'notes' => ['required_if:is_approve,0'],
         ];
     }

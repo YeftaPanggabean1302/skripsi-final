@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Http\Controllers\Bast;
+
+use Inertia\Inertia;
+use Inertia\Response;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Routing\Redirector;
+use App\Domain\Proposal\Models\Bast;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Proposal\Bast\BastCreateRequest;
+use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
+use App\Http\Resources\Proposal\Bast\BastEditResource;
+use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
+use App\Http\Resources\Proposal\Bast\BastDetailResource;
+use App\Domain\Proposal\Applications\BastCrudApplication;
+use App\Http\Resources\Proposal\Bast\BastIndexCollection;
+use App\Domain\Proposal\Applications\BastIndexApplication;
+use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
+
+class BastController extends Controller
+{
+    public function __construct(
+        private readonly BastIndexApplication $bastIndexApplication,
+        private readonly BastCrudApplication $bastCrudApplication
+    ) {
+    }
+
+    /**
+     * Show index page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function index(DataTableRequest $request): Response
+    {
+        $data = $this->bastIndexApplication->fetch($request);
+
+        return Inertia::render('BAST/Index', [
+            'data' => ((new BastIndexCollection($data->items))->additional(['meta' => $data->meta])),
+        ]);
+    }
+
+    /**
+     * Show create page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function create(): Response
+    {
+        return Inertia::render('BAST/Create', [
+            'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+        ]);
+    }
+
+
+    /**
+     * Show detail page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function show(int $id): Response
+    {
+        $data = $this->bastCrudApplication->find($id);
+
+        return Inertia::render('BAST/Detail', [
+            'data' => new BastDetailResource($data),
+        ]);
+    }
+
+    /**
+     * Show edit page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function edit(int $id): Response
+    {
+        $data = $this->bastCrudApplication->find($id);
+
+        return Inertia::render('BAST/Edit', [
+            'data' => new BastEditResource($data),
+        ]);
+    }
+
+    /**
+     * Show decision page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function decision(int $id): Response
+    {
+        $props = [
+            'options' => ['Approve', 'Feedback'],
+            'id' => $id
+        ];
+
+        return Inertia::render('BAST/Decision', $props);
+    }
+
+    /**
+     * Show final page
+     *
+     * @return Response
+     * @param int $id
+     */
+    public function final(): Response
+    {
+        return Inertia::render('BAST/Final');
+    }
+
+     /**
+     * Action create new data
+     *
+     * @param BastCreateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function store(BastCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->bastCrudApplication->create($request);
+
+        $latestBastId = Bast::latest()->first()->id;
+        $this->bastCrudApplication->createNewApproval($latestBastId);
+
+        return ApplicationLayer::responseSuccess('/basts', 'Data Bast berhasil di tambahkan');
+    }
+
+    /**
+     * Action update exists data
+     *
+     * @param BastUpdateRequest $request
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function update(BastUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->bastCrudApplication->update($id, $request);
+
+        return ApplicationLayer::responseSuccess('/basts', 'Data bast berhasil di perbaharui');
+    }
+
+    /**
+     * Aksi approval bast
+     *
+     * @param BastApprovalRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(BastApprovalRequest $request, int $id): RedirectResponse|Redirector
+    {
+        $this->bastCrudApplication->find($id);
+
+        if ($request->input('is_approve')) {
+            $this->bastCrudApplication->approved($request, $id);
+        } else {
+            $this->bastCrudApplication->feedback($request, $id);
+        }
+
+        $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
+
+        return ApplicationLayer::responseSuccess("/basts/{$id}", "Bast berhasil {$label}");
+    }
+
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param BastFinalUploadRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(BastFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    {
+        $this->bastCrudApplication->finalUpload($request, $id);
+
+        return ApplicationLayer::responseSuccess("/basts/{$id}", "Final upload Bast berhasil");
+    }
+}

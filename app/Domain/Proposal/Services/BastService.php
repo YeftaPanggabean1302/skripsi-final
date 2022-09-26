@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Domain\Proposal\Services;
+
+use App\Shareds\BaseService;
+use Illuminate\Support\Facades\DB;
+use App\Domain\Proposal\Models\Bast;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Approval\Enums\ApprovalState;
+
+class BastService extends BaseService
+{
+    /**
+     * Daftarkan relasi dari entity yang ingin digunakan
+     *
+     * @var array
+     */
+    protected $with = ['attachments, approvals, proposal'];
+
+    public function __construct(private readonly Bast $bast)
+    {
+        parent::__construct($bast);
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data bast dan attachments
+     *
+     * @param array $attrBast
+     * @param array $attrAttachments
+     * @return void
+     */
+    public function createWithAttachment(array $attrBast, array $attrAttachments): void
+    {
+        DB::transaction(function () use ($attrBast, $attrAttachments) {
+            $this->bast->fill($attrBast);
+            $this->bast->saveOrFail();
+            $this->bast->attachments()->create($attrAttachments);
+
+            return $this->bast;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data bast dan tetap menambah data attachments
+     *
+     * @param Bast $bast
+     * @param array $attrBast
+     * @param array $attrAttachments
+     * @return void
+     */
+    public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments): void
+    {
+        DB::transaction(function () use ($bast, $attrBast, $attrAttachments) {
+            $bast->fill($attrBast);
+            $bast->saveOrFail();
+            $bast->attachments()->updateOrCreate($attrAttachments);
+
+            return $this->bast;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk mengubah status approval menjadi approved
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $bast = $this->bast->findOrFail($id);
+
+            $bast->update(['status' => ApprovalState::APPROVED]);
+
+            $bast->attachments()->create($attributes);
+
+            $bast->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $bast;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk mengirim feedback bast
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $bast = $this->bast->findOrFail($id);
+
+            $bast->approvals()->update([
+                'notes' => $attributes['notes'],
+                'approved_by' => Auth::id(),
+            ]);
+
+            return $bast;
+        });
+    }
+
+     /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $bast = $this->bast->findOrFail($id);
+
+            if (!empty($attribbtes['upload_file'])) {
+                $bast->attachments()->create($attributes);
+            }
+
+            $bast->update([
+                'attachment_final_id' => $bast->attachments()->latest()->value('id'),
+            ]);
+
+            return $bast;
+        });
+    }
+
+}

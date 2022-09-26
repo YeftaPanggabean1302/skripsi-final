@@ -13,7 +13,6 @@ use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryDocumentCrudApplication;
 use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
-use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
@@ -58,12 +57,13 @@ class BeneficiaryController extends Controller
     /**
      * Show create beneficiary document page
      *
+     * @param int $id
      * @return Response
      */
     public function createDocument(int $id): Response
     {
         $props = [
-            'supportDocument' => SupportDocument::all(),
+            'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
             'beneficiary_id' => $id
         ];
 
@@ -125,6 +125,7 @@ class BeneficiaryController extends Controller
      * Fungsi untuk aksi tambah data dokumen penerima bantuan
      *
      * @param BeneficiaryDocumentCreateRequest $request
+     * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
     public function storeDocument(BeneficiaryDocumentCreateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
@@ -165,6 +166,7 @@ class BeneficiaryController extends Controller
      * Action delete with existing data
      *
      * @param int $id
+     * @param int $id_document
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
     public function deleteDocument(int $id, int $id_document): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse

@@ -50,7 +50,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     };
 
     const handleAddHeadcount = () => {
-        Inertia.visit(`${Route.FPKK}/${data?.data.id}${Route.CreateHeadcount}`);
+        Inertia.visit(
+            `${Route.FPKK}/${data?.data.id}${Route.CreateHeadcountFPKK}`,
+        );
     };
 
     return (

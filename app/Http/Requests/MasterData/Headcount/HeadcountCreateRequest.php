@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Proposal\Fpkk;
+namespace App\Http\Requests\MasterData\Headcount;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,7 +24,7 @@ class HeadcountCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fpkk_id' => ['required', 'numeric'],
+            'year' => ['numeric'],
             'headcount_load' => ['required', 'string'],
             'available_budget' => ['required', 'numeric'],
         ];
