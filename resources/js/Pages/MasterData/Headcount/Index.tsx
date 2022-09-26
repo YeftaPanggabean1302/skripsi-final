@@ -110,6 +110,7 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                 actions={{
                     createDataLink: Route.CreateHeadcount,
                     createDataText: "Tambah Headcount",
+                    hideFilter: true,
                 }}
             />
         </Main>
