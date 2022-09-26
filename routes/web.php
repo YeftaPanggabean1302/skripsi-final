@@ -223,6 +223,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_FPKK)->post('/create', 'FpkkController@create');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->put('/update/{id}', 'FpkkController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/approval/{id}', 'FpkkController@approval');
+        Route::middleware('permission:' . PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT)->get('/{id}/create-headcount', 'FpkkController@storeHeadcount');
         Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->post('/{id}/headcount-approval', 'FpkkController@approvalHeadcount');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
     });
