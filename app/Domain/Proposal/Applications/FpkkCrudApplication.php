@@ -4,8 +4,8 @@ namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enum\RoleList;
-use App\Domain\Proposal\Models\Headcount;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
@@ -13,9 +13,9 @@ use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountCreateRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountUpdateRequest;
-use App\Http\Requests\Proposal\Fpkk\HeadcountApprovalRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountCreateRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountUpdateRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 
 class FpkkCrudApplication
 {

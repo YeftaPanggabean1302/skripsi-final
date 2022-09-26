@@ -36,11 +36,12 @@ const UploadFileInput = forwardRef(
             prefix,
             fileVersion,
             accept,
+            defaultFileList,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
-        const [fileList, setFileList] = React.useState([]);
+        const [fileList, setFileList] = React.useState(defaultFileList || []);
 
         const uploadProps: UploadProps = {
             accept: accept,
@@ -97,7 +98,7 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} accept={accept} fileList={fileList}>
+                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

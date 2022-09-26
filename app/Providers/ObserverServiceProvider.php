@@ -2,35 +2,39 @@
 
 namespace App\Providers;
 
-use App\Domain\MasterData\Models\Stakeholder;
-use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
+use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Survey;
-use App\Observers\MasterData\StakeholderObserver;
-use App\Observers\Proposal\AssessmentObserver;
 use App\Observers\Proposal\FsaObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\Proposal;
+use App\Observers\Proposal\BastObserver;
+use App\Observers\Proposal\FpkkObserver;
 use App\Domain\MasterData\Models\Location;
+use App\Domain\Proposal\Models\Assessment;
 use App\Observers\Proposal\SurveyObserver;
+use App\Domain\MasterData\Models\Headcount;
 use App\Observers\Common\AttachmentObserver;
 use App\Observers\MasterData\SectorObserver;
 use App\Observers\Proposal\ProposalObserver;
 use App\Domain\MasterData\Models\Beneficiary;
+use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Observers\MasterData\LocationObserver;
+use App\Observers\Proposal\AssessmentObserver;
+use App\Observers\MasterData\HeadcountObserver;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\MasterData\Models\SupportDocument;
 use App\Observers\MasterData\BeneficiaryObserver;
+use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
-use App\Domain\Proposal\Models\Fpkk;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
-use App\Observers\Proposal\FpkkObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -65,5 +69,7 @@ class ObserverServiceProvider extends ServiceProvider
         Assessment::observe(AssessmentObserver::class);
         Stakeholder::observe(StakeholderObserver::class);
         Fpkk::observe(FpkkObserver::class);
+        Bast::observe(BastObserver::class);
+        Headcount::observe(HeadcountObserver::class);
     }
 }
