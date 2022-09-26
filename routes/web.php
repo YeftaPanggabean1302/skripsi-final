@@ -241,6 +241,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->post('/{id}/headcount-approval', 'FpkkController@approvalHeadcount');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
     });
+
+    Route::group(['prefix' => '/legal-reviews', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LEGAL_REVIEW)->get('/', 'LegalReviewController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->get('/create', 'LegalReviewController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW)->get('/{id}', 'LegalReviewController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/create', 'LegalReviewController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
+    });
 });
 
 
