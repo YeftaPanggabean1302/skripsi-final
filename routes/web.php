@@ -165,13 +165,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/final-upload', 'DistributionMemoController@finalUpload');
     });
 
-    Route::group(['prefix' => '/legal-review', 'namespace' => 'App\Http\Controllers\Legalization'], function () {
-        Route::get('/', 'LegalReviewFEController@index');
-        Route::get('/create', 'LegalReviewFEController@create');
-        Route::get('/{id}', 'LegalReviewFEController@show');
-        Route::get('/{id}/decision', 'LegalReviewFEController@decision');
-    });
-
     Route::group(['prefix' => '/basts', 'namespace' => 'App\Http\Controllers\Bast'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_BAST)->get('/', 'BastController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->get('/create', 'BastController@create');
@@ -196,6 +189,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_STAKEHOLDER)->put('/update/{id}', 'StakeholderController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_STAKEHOLDER)->delete('/delete/{id}', 'StakeholderController@delete');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
+    });
+
+    Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'PksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->get('/create', 'PksController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS . '|' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::EDIT_PKS)->post('/proposal-detail/{id}', 'PksController@proposalDetail');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'PksController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'PksController@update');
     });
 
     Route::group(['prefix' => '/fpkk', 'namespace' => 'App\Http\Controllers\Proposal'], function () {
@@ -241,5 +245,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
         Route::post('/select-options/stakeholder-departments', 'SelectOptionController@stakeholderDepartments');
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
+        Route::post('/select-options/proposals', 'SelectOptionController@proposals');
     });
 });
