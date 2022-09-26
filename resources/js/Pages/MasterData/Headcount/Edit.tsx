@@ -74,6 +74,7 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                             <InputNumber
                                 style={{ width: "100%" }}
                                 placeholder="Masukkan tahun"
+                                disabled
                             />
                         </Form.Item>
                         <Form.Item
