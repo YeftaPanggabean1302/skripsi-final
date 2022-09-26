@@ -12,7 +12,6 @@ class HeadcountService extends BaseService
      *
      * @var array
      */
-    protected $with = ['fpkk'];
 
     public function __construct(Headcount $headcount)
     {

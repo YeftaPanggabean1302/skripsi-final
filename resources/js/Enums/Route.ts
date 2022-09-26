@@ -29,6 +29,10 @@ export const Route = {
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
 
+    Headcounts: "/headcounts",
+    CreateHeadcount: "/headcounts/create",
+    UpdateHeadcount: "/headcounts/update",
+
     AttachmentShow: "/attachment/show",
 
     SupportDocument: "/support-documents",
@@ -107,6 +111,10 @@ export const EndpointRoute = {
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
     DeleteSector: "/sectors/delete",
+
+    CreateHeadcount: "/headcounts/create",
+    UpdateHeadcount: "/headcounts/update",
+    DeleteHeadcount: "/headcounts/delete",
 
     UploadFile: "/commons/attachment/store",
     DeleteFile: "/commons/attachment/delete",
