@@ -7,7 +7,7 @@ import { Main } from "@/Layouts/Main";
 import { Inertia } from "@inertiajs/inertia";
 
 import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { TTemplateFormDetail, TFormTemplateForm } from "@/Modules/TemplateForms";
+import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
@@ -26,7 +26,7 @@ const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
 });
 
 type TPropsTemplateForm = {
-    data: TTemplateFormDetail;
+    data: TDataTemplateForm;
     isUpdate: boolean;
     template_form_options: SelectOption[];
     file_version: number;
