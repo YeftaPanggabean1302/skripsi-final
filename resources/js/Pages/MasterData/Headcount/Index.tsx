@@ -5,7 +5,7 @@ import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 import {
     TPropsHeadcounts,
     TDataHeadcountDisplay,

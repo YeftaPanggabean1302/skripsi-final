@@ -3,12 +3,12 @@ import { Button, Row, Form, Space, Input, InputNumber } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import { Route, EndpointRoute } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { useServerError, setServerError } from "../../../Utils/error";
-import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormHeadcounts, TPropsHeadcount } from "../../../Modules/Headcount";
+import { Main } from "@/Layouts/Main";
+import { Route, EndpointRoute } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { useServerError, setServerError } from "@/Utils/error";
+import ContainerForm from "@/Components/Form/Components/Container";
+import { TFormHeadcounts, TPropsHeadcount } from "@/Modules/Headcount";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field headcount_load wajib diisi"),

@@ -13,8 +13,8 @@ import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import { TPropsHeadcount } from "../../../Modules/Headcount";
+import { Main } from "@/Layouts/Main";
+import { TPropsHeadcount } from "@/Modules/Headcount";
 import { MoneyFormatter } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";

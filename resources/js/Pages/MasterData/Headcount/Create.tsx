@@ -3,11 +3,11 @@ import { Button, Row, Form, Space, Input, InputNumber } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import { useLoading } from "../../../Modules/Common";
-import { useServerError, setServerError } from "../../../Utils/error";
-import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormHeadcounts } from "../../../Modules/Headcount";
+import { Main } from "@/Layouts/Main";
+import { useLoading } from "@/Modules/Common";
+import { useServerError, setServerError } from "@/Utils/error";
+import ContainerForm from "@/Components/Form/Components/Container";
+import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
