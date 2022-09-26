@@ -83,11 +83,13 @@ class DistributionMemoController extends Controller
     public function show(DataTableRequest $request, int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
+        $stateMemo = $this->distributionMemoCrudApplication->findApproval($id);
         $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
+            'stateMemo' => $stateMemo,
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);

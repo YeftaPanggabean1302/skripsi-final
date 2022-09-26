@@ -67,6 +67,19 @@ class DistributionMemoCrudApplication
     }
 
     /**
+     * Get single approve data by ID
+     *
+     * @param int $id
+     * @return mixed
+     */
+    public function findApproval(int $id)
+    {
+        $memo = $this->distributionMemoService->findById($id);
+
+        return $memo->approvals()->first();
+    }
+
+    /**
      * Update data from attributes
      *
      * @param int $id

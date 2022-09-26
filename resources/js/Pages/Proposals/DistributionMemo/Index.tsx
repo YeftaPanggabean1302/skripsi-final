@@ -76,6 +76,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 return "orange";
             case MemoStatus.ApproveMemo:
                 return "green";
+            case MemoStatus.Feedback:
+                return "blue";
             default:
                 return undefined;
         }
@@ -153,6 +155,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
             {
                 label: MemoStatus.ApproveMemo,
                 value: MemoStatus.ApproveMemo,
+            },
+            {
+                label: MemoStatus.Feedback,
+                value: MemoStatus.Feedback,
             },
         ];
     }, []);

@@ -200,6 +200,24 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
                             </Form>
                         </ContainerForm>
                     )}
+
+                    {memo?.status === MemoStatus.Feedback && (
+                        <ContainerForm title="Masukan Memo Penyaluran">
+                            <Typography.Text
+                                type="secondary"
+                                style={{
+                                    marginBottom: "10px",
+                                    marginTop: "-3px",
+                                    display: "block",
+                                }}
+                            >
+                                
+                            </Typography.Text>
+                            <Typography.Text>
+                                
+                            </Typography.Text>
+                        </ContainerForm>
+                    )}
                 </Col>
             </Row>
         </Card>
