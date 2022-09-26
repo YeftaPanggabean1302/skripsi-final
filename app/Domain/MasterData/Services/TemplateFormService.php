@@ -4,6 +4,7 @@ namespace App\Domain\MasterData\Services;
 
 use App\Domain\MasterData\Models\TemplateForm;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class TemplateFormService extends BaseService
@@ -71,5 +72,17 @@ class TemplateFormService extends BaseService
     public function findByName(string $name): TemplateForm
     {
         return $this->templateForm->whereName($name)->with($this->with)->firstOrFail();
+    }
+
+    /**
+     * Dapatkan data terbaru berdasarkan field name 
+     *
+     * @param integer $name
+     * @return Collection
+     */
+    public function findLatest(string $name): Collection
+    {
+        $template = ($this->templateForm->with('attachments')->whereName($name)->latest()->first());
+        return $template->attachments;
     }
 }

@@ -62,6 +62,18 @@ class TemplateFormCrudApplication
     }
 
     /**
+     * Fungsi ini untuk mendapatkan data template form terbaru
+     *
+     * @param integer $id
+     * @return string
+     */
+    public function findLatest(string $name): string
+    {
+        $item = $this->templateFormService->findLatest($name);
+        return $item[count($item)-1]->upload_file;
+    }
+
+    /**
      * Aksi hapus data berdasarkan ID
      *
      * @param int $id
