@@ -1,0 +1,121 @@
+import React from "react";
+import { Button, Row, Form, Space, Input, InputNumber } from "antd";
+import * as yup from "yup";
+import { Inertia } from "@inertiajs/inertia";
+
+import { Main } from "@/Layouts/Main";
+import { Route, EndpointRoute } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { useServerError, setServerError } from "@/Utils/error";
+import ContainerForm from "@/Components/Form/Components/Container";
+import { TFormHeadcounts, TPropsHeadcount } from "@/Modules/Headcount";
+
+const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
+    headcount_load: yup.string().required("Field headcount_load wajib diisi"),
+    year: yup.number().required("Field year wajib diisi"),
+    available_budget: yup
+        .number()
+        .required("Field available_budget wajib diisi"),
+});
+
+const CreatePage = ({ data }: TPropsHeadcount) => {
+    const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
+
+    const onSubmit = (payload) => {
+        setIsLoading(true);
+        Inertia.put(
+            `${EndpointRoute.UpdateHeadcount}/${data.data.id}`,
+            payload,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, () => null);
+    });
+
+    const handleCancel = () => {
+        Inertia.visit(`${Route.Headcounts}/${data.data.id}`);
+    };
+
+    return (
+        <>
+            <Main
+                title="Edit Headcount"
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar Headcount", href: Route.Headcounts },
+                    { label: "Edit Headcount", href: null },
+                ]}
+            >
+                <ContainerForm title="Edit Headcount">
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        onFinish={onSubmit}
+                        initialValues={{
+                            headcount_load: data.data.name,
+                            available_budget: data.data.budget,
+                            year: data.data.year,
+                        }}
+                        layout="vertical"
+                    >
+                        <Form.Item label="Nama Headcount" name="headcount_load">
+                            <Input placeholder="Masukkan Nama Headcount" />
+                        </Form.Item>
+                        <Form.Item label="Pilih Tahun" name="year">
+                            <InputNumber
+                                style={{ width: "100%" }}
+                                placeholder="Masukkan tahun"
+                                disabled
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            label="Jumlah Anggaran"
+                            name="available_budget"
+                        >
+                            <InputNumber
+                                style={{ width: "100%" }}
+                                formatter={(value) =>
+                                    `${value}`.replace(
+                                        /\B(?=(\d{3})+(?!\d))/g,
+                                        ",",
+                                    )
+                                }
+                                parser={(value) =>
+                                    `${value}`.replace(/\$\s?|(,*)/g, "")
+                                }
+                                prefix="Rp"
+                                placeholder="Masukkan Jumlah Anggaran"
+                            />
+                        </Form.Item>
+
+                        <Row justify="start">
+                            <Space>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Ubah
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                            </Space>
+                        </Row>
+                    </Form>
+                </ContainerForm>
+            </Main>
+        </>
+    );
+};
+
+export default CreatePage;

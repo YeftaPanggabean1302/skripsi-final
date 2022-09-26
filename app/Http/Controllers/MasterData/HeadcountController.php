@@ -59,7 +59,7 @@ class HeadcountController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = $this->supportDocumentCrudApplication->find($id);
+        $data = $this->headcountCrudApplication->find($id);
         $props = [
             'data' => new HeadcountEditResource($data),
         ];
@@ -75,12 +75,12 @@ class HeadcountController extends Controller
      */
     public function show(int $id): Response
     {
-        $data = $this->supportDocumentCrudApplication->find($id);
+        $data = $this->headcountCrudApplication->find($id);
         $props = [
             'data' => new HeadcountDetailResource($data)
         ];
 
-        return Inertia::render('MasterData/Headcount/Detail', $props);
+        return Inertia::render('MasterData/Headcount/Show', $props);
     }
 
     /**
@@ -93,7 +93,7 @@ class HeadcountController extends Controller
     {
         $this->headcountCrudApplication->create($request);
 
-        return ApplicationLayer::responseSuccess('/headcount', 'Data Headcount berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess('/headcounts', 'Data Headcount berhasil di tambahkan');
     }
 
     /**
@@ -106,7 +106,7 @@ class HeadcountController extends Controller
     public function update(HeadcountUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->headcountCrudApplication->update($id, $request);
-        return ApplicationLayer::responseSuccess('/headcount', 'Data Headcount berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/headcounts/{$id}", 'Data Headcount berhasil di perbaharui');
     }
 
     /**
@@ -119,6 +119,6 @@ class HeadcountController extends Controller
     {
         $this->headcountCrudApplication->delete($id);
 
-        return ApplicationLayer::responseSuccess('/headcount', 'Data Headcount berhasil di hapus');
+        return ApplicationLayer::responseSuccess('/headcounts', 'Data Headcount berhasil di hapus');
     }
 }
