@@ -1,34 +1,14 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select, InputNumber } from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { Button, Row, Form, Space, Input, InputNumber } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "../../../Layouts/Main";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
 import { Route, EndpointRoute } from "../../../Enums/Route";
 import { useLoading } from "../../../Modules/Common";
 import { useServerError, setServerError } from "../../../Utils/error";
 import ContainerForm from "../../../Components/Form/Components/Container";
 import { TFormHeadcounts, TPropsHeadcount } from "../../../Modules/Headcount";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledCheckboxInput from "../../../Components/Form/ControlledInputs/ControlledCheckboxInput";
-
-const DummyYears = [
-    {
-        label: "2020",
-        value: 2020,
-    },
-    {
-        label: "2021",
-        value: 2021,
-    },
-    {
-        label: "2022",
-        value: 2022,
-    },
-];
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field headcount_load wajib diisi"),
@@ -41,11 +21,10 @@ const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
 const CreatePage = ({ data }: TPropsHeadcount) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const { id: HeadcountId } = data;
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.put(`${EndpointRoute.UpdateHeadcount}/${HeadcountId}`, data, {
+        Inertia.put(`${EndpointRoute.UpdateHeadcount}/${data.data.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -58,7 +37,7 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
     });
 
     const handleCancel = () => {
-        Inertia.visit(`${Route.Headcounts}/${HeadcountId}`);
+        Inertia.visit(`${Route.Headcounts}/${data.data.id}`);
     };
 
     return (
@@ -77,6 +56,11 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                         labelAlign="left"
                         colon={false}
                         onFinish={onSubmit}
+                        initialValues={{
+                            headcount_load: data.data.name,
+                            available_budget: data.data.budget,
+                            year: data.data.year,
+                        }}
                         layout="vertical"
                     >
                         <Form.Item label="Nama Headcount" name="headcount_load">

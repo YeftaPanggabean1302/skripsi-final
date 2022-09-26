@@ -18,12 +18,6 @@ import { TPropsHeadcount } from "../../../Modules/Headcount";
 import { MoneyFormatter } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
 
 const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
     const handleDelete = () => {

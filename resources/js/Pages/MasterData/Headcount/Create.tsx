@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select, InputNumber } from "antd";
+import { Button, Row, Form, Space, Input, InputNumber } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -9,21 +9,6 @@ import { useServerError, setServerError } from "../../../Utils/error";
 import ContainerForm from "../../../Components/Form/Components/Container";
 import { TFormHeadcounts } from "../../../Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
-
-const DummyYears = [
-    {
-        label: "2020",
-        value: 2020,
-    },
-    {
-        label: "2021",
-        value: 2021,
-    },
-    {
-        label: "2022",
-        value: 2022,
-    },
-];
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field headcount_load wajib diisi"),

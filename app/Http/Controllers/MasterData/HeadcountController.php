@@ -117,7 +117,6 @@ class HeadcountController extends Controller
      */
     public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        dd($id);
         $this->headcountCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess('/headcounts', 'Data Headcount berhasil di hapus');
