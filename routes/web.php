@@ -121,7 +121,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_HEADCOUNT)->get('/update/{id}', 'HeadcountController@edit');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_HEADCOUNT)->post('/create', 'HeadcountController@store');
-        Route::middleware('permission:' . PermissionConstant::EDIT_HEADCOUNT)->get('/update/{id}', 'HeadcountController@update');
+        Route::middleware('permission:' . PermissionConstant::EDIT_HEADCOUNT)->put('/update/{id}', 'HeadcountController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_HEADCOUNT)->delete('/delete/{id}', 'HeadcountController@delete');
     });
 
