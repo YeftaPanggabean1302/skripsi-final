@@ -7,8 +7,6 @@ use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Survey;
 use App\Domain\Transaction\Models\Pks;
-use App\Observers\MasterData\StakeholderObserver;
-use App\Observers\Proposal\AssessmentObserver;
 use App\Observers\Proposal\FsaObserver;
 use App\Observers\Transaction\PksObserver;
 use Illuminate\Support\ServiceProvider;
