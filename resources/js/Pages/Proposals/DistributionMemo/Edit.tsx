@@ -12,8 +12,10 @@ import { useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
+    TProposalMemo,
     TDistributionMemoUpdateProps,
 } from "@/Modules/DistributionMemo";
+import { TDataProposal } from "@/Modules/Proposals";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
@@ -23,7 +25,7 @@ import { useForm } from "react-hook-form";
 const Edit = (props: TDistributionMemoUpdateProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [selectedRows, setSelectedRows] = React.useState({
-        items: props?.proposalMemo?.items,
+        items: [],
     });
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -226,6 +228,21 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
                     <DistributionMemoProposalList
                         proposalMemo={props?.proposalMemo}
+                        showTitle={false}
+                        rowSelection={{
+                            type: "checkbox",
+                            onChange: (
+                                selectedRowKeys: React.Key[],
+                                selectedRows: TProposalMemo[],
+                            ) => {
+                                setSelectedRows({
+                                    items: selectedRows,
+                                });
+                            },
+                            getCheckboxProps: (record: TDataProposal) => ({
+                                name: record.title,
+                            }),
+                        }}
                     />
 
                     <DistributionMemoProposalRecap
