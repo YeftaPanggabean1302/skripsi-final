@@ -112,9 +112,9 @@ class PksController extends Controller
      */
     public function store(FormCreateRequest $request): RedirectResponse|Redirector
     {
-        $this->pksCrudApplication->create($request->validated());
+        $pks = $this->pksCrudApplication->create($request->validated());
 
-        return ApplicationLayer::responseSuccess("/pks", 'Draft PKS berhasil dibuat');
+        return ApplicationLayer::responseSuccess("/pks/{$pks->id}", 'Draft PKS berhasil dibuat');
     }
 
     /**

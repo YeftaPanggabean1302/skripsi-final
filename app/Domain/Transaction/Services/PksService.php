@@ -15,7 +15,6 @@ class PksService extends BaseService
      */
     protected $with = [
         'proposal',
-        'beneficiary',
         'beneficiaryDocuments',
         'attachmentSheet',
         'attachmentFinal',
@@ -32,15 +31,17 @@ class PksService extends BaseService
      * @param array $attributes
      * @param array $pivotIds
      * @param array $attrAttchments
-     * @return void
+     * @return mixed
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): void
+    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): mixed
     {
-        DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
-            $this->pks->fill($attributes)->saveOrFail();
-            $this->pks->beneficiaryDocuments()->sync($pivotIds);
-            $this->pks->attachmentSheet()->create($attrAttchments);
+        return DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
+            return tap($this->pks->newModelInstance($attributes), function ($instance) use ($pivotIds, $attrAttchments) {
+                $instance->save();
+                $instance->beneficiaryDocuments()->sync($pivotIds);
+                $instance->attachmentSheet()->create($attrAttchments);
+            });
         });
     }
 
@@ -57,13 +58,13 @@ class PksService extends BaseService
     public function updateWithAttachment(int $id, array $attributes, array $pivotIds, array $attrAttchments): void
     {
         DB::transaction(function () use ($id, $attributes, $pivotIds, $attrAttchments) {
-            $pks = $this->findById($id);
-            $pks->update($attributes);
-            $pks->beneficiaryDocuments()->sync($pivotIds);
-
-            if (count($attrAttchments) > 0) {
-                $pks->attachmentSheet()->update($attrAttchments);
-            }
+            return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $pivotIds, $attrAttchments) {
+                $instance->update($attributes);
+                $instance->beneficiaryDocuments()->sync($pivotIds);
+                if (!empty($attrAttchments['upload_file'])) {
+                    $instance->attachmentSheet()->update($attrAttchments);
+                }
+            });
         });
     }
 }
