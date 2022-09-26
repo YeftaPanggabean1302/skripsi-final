@@ -58,7 +58,8 @@ class PksService extends BaseService
     {
         DB::transaction(function () use ($id, $attributes, $pivotIds, $attrAttchments) {
             $pks = $this->findById($id);
-            $pks->beneficiaryDocuments()->sync(array_values($pivotIds));
+            $pks->update($attributes);
+            $pks->beneficiaryDocuments()->sync($pivotIds);
 
             if (count($attrAttchments) > 0) {
                 $pks->attachmentSheet()->update($attrAttchments);

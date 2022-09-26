@@ -112,3 +112,26 @@ if (! function_exists('convertToSelectOptions'))
             ->toArray();
     }
 }
+
+if (! function_exists('attachmentResource'))
+{
+    /**
+     * Fungsi ini untuk menampilkan data attachment lengkap dengan url nya
+     *
+     * @param string $upload_file
+     * @return array|null
+     */
+    function attachmentResource(string $upload_file): ?array
+    {
+        if (empty($upload_file)) return null;
+
+        $split = explode('/', $upload_file);
+
+        return [
+            'upload_file' => $upload_file,
+            'upload_file_url' => count($split) > 1
+                ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]])
+                : null,
+        ];
+    }
+}
