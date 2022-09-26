@@ -22,13 +22,17 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const onSubmit = (data) => {
+    const onSubmit = (payload) => {
         setIsLoading(true);
-        Inertia.put(`${EndpointRoute.UpdateHeadcount}/${data.data.id}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.put(
+            `${EndpointRoute.UpdateHeadcount}/${data.data.id}`,
+            payload,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     // Handle Server Validation Errors
