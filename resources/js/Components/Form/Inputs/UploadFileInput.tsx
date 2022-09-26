@@ -57,7 +57,7 @@ const UploadFileInput = forwardRef(
 
                 if (accept) {
                     const acc = accept.split(",");
-                    if (!acc.some((str) => file["name"].includes(str))) {
+                    if (!acc.some((str) => file["name"].toLowerCase().includes(str.toLowerCase()))) {
                         message.error(`File type must be ${accept}`);
                         return;
                     }

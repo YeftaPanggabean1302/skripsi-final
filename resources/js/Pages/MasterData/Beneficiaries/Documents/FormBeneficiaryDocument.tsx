@@ -206,6 +206,8 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     name="attachment"
                                                     labelCol={{ xs: 24 }}
                                                     module="attachment"
+                                                    accept={choosenDocument?.document_types ||
+                                                            "PDF, Word, Excel, PNG, JPG, ZIP"}
                                                 />
                                             </Col>
                                         </Row>
