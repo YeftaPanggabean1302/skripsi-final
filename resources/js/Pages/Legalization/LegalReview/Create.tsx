@@ -1,38 +1,11 @@
 import React from "react";
-import { Button, Row, Form, Space, Col, Input, Select } from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import { Button, Row, Form, Space, Input, Select } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { TDataFormProposal } from "@/Modules/Proposals";
 import { useLoading } from "@/Modules/Common";
-import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import Axios from "axios";
-import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import { useDidUpdateEffect } from "@/Utils/hooks";
-
-const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
-    proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
-    sector_id: yup.number().required("Field sektor wajib diisi"),
-    location_id: yup.number().required("Field lokasi wajib diisi"),
-    stakeholder_id: yup.number().nullable(),
-    beneficiary_id: yup.number().required("Field penerima bantuan wajib diisi"),
-    stakeholderDepartment: yup.string().nullable(),
-    title: yup.string().required("Field judul proposal wajib diisi"),
-    type: yup.string().required("Field tipe proposal wajib diisi"),
-    description: yup.string().required("Field rincian kegiatan wajib diisi"),
-    number_of_beneficiary: yup
-        .number()
-        .required("Field penerima manfaat wajib diisi"),
-    proposed_budget: yup.number().required("Field anggaran usulan wajib diisi"),
-    need_a_survey: yup.boolean(),
-});
+import { Route } from "@/Enums/Route";
 
 const Create = () => {
     const { isLoading, setIsLoading } = useLoading();
@@ -104,15 +77,15 @@ const Create = () => {
 
                         <Row justify="start">
                             <Space>
+                                <Button type="ghost" onClick={handleDraft}>
+                                    Simpan
+                                </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
                                 >
                                     Kirim
-                                </Button>
-                                <Button type="ghost" onClick={handleDraft}>
-                                    Simpan
                                 </Button>
                             </Space>
                         </Row>

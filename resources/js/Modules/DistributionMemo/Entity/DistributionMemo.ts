@@ -1,4 +1,4 @@
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 
 export type TDataMemo = {
     id: number;
@@ -14,6 +14,7 @@ export type TDataMemo = {
 
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
+    yearList: TSelectOption[];
 };
 
 export type TDataFormMemo = {
@@ -21,7 +22,6 @@ export type TDataFormMemo = {
     batch: string;
     year: string;
     description: string;
-    status: string;
     attachment?: string;
     upload_file?: string;
 };

@@ -64,7 +64,7 @@ class AssessmentController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->assessmentApplication->create($request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             // ...
             $this->assessmentApplication->updateOrCreateApproval($proposal_id);
@@ -113,7 +113,7 @@ class AssessmentController extends Controller
         $this->assessmentApplication->find($id);
         $this->assessmentApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
+        if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
             // ...
             $this->assessmentApplication->updateOrCreateApproval($proposal_id);

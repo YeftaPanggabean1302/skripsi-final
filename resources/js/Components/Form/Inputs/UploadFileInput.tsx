@@ -36,11 +36,12 @@ const UploadFileInput = forwardRef(
             prefix,
             fileVersion,
             accept,
+            defaultFileList,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
-        const [fileList, setFileList] = React.useState([]);
+        const [fileList, setFileList] = React.useState(defaultFileList || []);
 
         const uploadProps: UploadProps = {
             accept: accept,
@@ -53,6 +54,15 @@ const UploadFileInput = forwardRef(
                 formData.append("prefix", prefix ?? "OTHER");
                 // @ts-ignore
                 formData.append("version", fileVersion ?? 0);
+
+                if (accept) {
+                    const acc = accept.split(",");
+                    if (!acc.some((str) => file["name"].includes(str))) {
+                        message.error(`File type must be ${accept}`);
+                        return;
+                    }
+                }
+
                 Axios.post(EndpointRoute.UploadFile, formData)
                     .then((res) => {
                         onChange(res.data.url);
@@ -88,7 +98,7 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} accept={accept} fileList={fileList}>
+                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Resources\Proposal\Fpkk;
+
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\Fpkk;
+use Carbon\Carbon;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class FpkkDetailResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     */
+    public function toArray($request)
+    {
+        return [
+            'id' => $this->id,
+            'fpkk_number' => $this->fpkk_number,
+            'proposal_name' => $this->proposal->name,
+            'assessment_attachment' => Assessment::where('proposal_id', $this->proposal_id)
+                ->attachments()
+                ->latest()
+                ->value('upload_file'),
+            'memo_attachment' => optional(DistributionMemo::
+            whereHas('proposalMemo', function ($query) {
+                return $query->where('proposal_id', $this->proposal_id);
+            })
+                ->attachments()
+                ->latest()
+                ->value('upload_file')),
+            'activity_name' => $this->activity_name,
+            'activity_description' => $this->activity_description,
+            'implementation_start_date' => Carbon::parse($this->implementation_start_date)->format('F Y'),
+            'implementation_end_date' => Carbon::parse($this->implementation_end_date)->format('F Y'),
+            'attachment' => Fpkk::find($this->id)
+                ->attachments()
+                ->latest()
+                ->value('upload_file'),
+            'status' => $this->status
+        ];
+    }
+}

@@ -138,6 +138,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   Route.PKS,
                   <img src="/images/pks-icon.svg" alt="" />,
               ),
+              getItem(
+                  "BAST",
+                  Route.BAST,
+                  <img src="/images/bast-icon.svg" alt="" />,
+              ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {

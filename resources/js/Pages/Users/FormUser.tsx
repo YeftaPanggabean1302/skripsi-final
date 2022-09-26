@@ -53,7 +53,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: {
             ...data,
-            roleId: data?.role.id,
+            roleId: data?.role?.id,
             isActive: false,
         },
     });
@@ -225,7 +225,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             placeholder="Pilih Role"
                             options={roleOptions}
                             disabled={isLoading}
-                            {...(isUpdate ? {
+                            {...(isUpdate && data?.role ? {
                                 value: data.role.id,
                                 defaultValue: data.role.id
                             } : {})}

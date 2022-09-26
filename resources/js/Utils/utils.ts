@@ -173,3 +173,5 @@ export const createYupSync = (schema) =>
             });
         },
     } as unknown as Rule);
+
+export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;

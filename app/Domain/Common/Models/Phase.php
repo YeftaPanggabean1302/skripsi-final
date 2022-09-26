@@ -58,4 +58,15 @@ class Phase extends Model
     {
         return $query->whereIn('status', [PhaseStatus::PENDING, PhaseStatus::FEEDBACK])->orderBy('id');
     }
+
+    /** 
+     * scope ini untuk mengambil phase yang memiliki status approved
+     * 
+     * @param string $status
+     * @return Builder
+     */
+    public function scopeApproved(string $status): Builder
+    {
+        return $this->where('status', $status);
+    }
 }

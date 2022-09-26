@@ -143,7 +143,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter By",
+                    filterText: "Status",
                     optionsFilter: statusFilterOptions,
                     onChangeFilter: handleFilterByStatus,
                     createDataLink: Route.CreateTemplateForm,

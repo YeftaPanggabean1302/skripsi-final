@@ -30,7 +30,7 @@ class FsaApplication
     public function getFileLinkTemplateForm(): ?string
     {
         $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FSA);
-        $attachment = $templateForm->attachments->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
         return count($split) > 1
@@ -112,9 +112,7 @@ class FsaApplication
         DB::transaction(function () use ($id) {
             $fsa = $this->find($id);
 
-            $fsa->update(['status' => ProposalStatus::UPLOAD]);
-
-            $fsa->proposal->update(['phase' => ProposalPhaseType::UPLOAD_FINAL]);
+            $fsa->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $fsa->approvals()->update([
                 'state' => ApprovalState::APPROVED,

@@ -149,4 +149,14 @@ class Proposal extends Model
     {
         return $this->belongsTo(Stakeholder::class);
     }
+
+    /**
+     * Relasi one to many ke tabel fpkks
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function fpkk(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(ProposalDistributionMemo::class, 'proposal_id');
+    }
 }

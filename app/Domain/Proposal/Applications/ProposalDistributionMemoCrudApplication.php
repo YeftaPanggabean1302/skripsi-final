@@ -68,7 +68,7 @@ class ProposalDistributionMemoCrudApplication
      */
     public function update(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
     {
-        $proposalMemoIds = ProposalDistributionMemo::select('proposal_id')->where('distribution_memo_id', $id)->toArray();
+        $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
         $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
 
         for($i = 0; $i < (count($proposalMemoIds)); $i++) {

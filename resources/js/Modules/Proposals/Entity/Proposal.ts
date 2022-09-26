@@ -6,9 +6,13 @@ export type TDataProposal = {
     location_province: string;
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
-    status: string | null;
+    phase: EProposalPhaseType | null;
+    status_fsa: string | null;
+    status_survey: string | null;
+    status_assessment: string | null;
     title: string;
     is_rejected: boolean;
+    is_draft: boolean;
 };
 
 export type TDataFormProposal = {
@@ -23,7 +27,7 @@ export type TDataFormProposal = {
     number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
-    stakeholderDepartment: string | null;
+    stakeholder_department: string | null;
 };
 
 export type TDataEditProposal = {
@@ -64,13 +68,25 @@ export type TDataProposalDetail = {
     sector_name: string;
     stakeholder_department: string | null;
     stakeholder_proposer: string | null;
-    status: string;
+    status_survey: string;
+    status_fsa: string;
+    status_assessment: string;
     phase: string;
     title: string;
     type: string;
     updated_at: string | Date;
     url_type_tjsl: string | null;
     url_type_smi_share: string | null;
+    url_file_assessment?: {
+        upload_file_url: string;
+    };
+    url_file_fsa?: {
+        upload_file_url: string;
+    };
+    url_file_survey?: {
+        upload_file_url: string;
+    };
+    assessment_feedback: string | null;
 };
 
 export type TPropsProposals = {
@@ -94,7 +110,14 @@ export enum EProposalPhaseType {
     FSA = "FSA",
     SURVEY = "SURVEY",
     ASSESSMENT = "ASSESSMENT",
-    AGREEMENT = "AGREEMENT",
-    UPLOAD_FINAL = "UPLOAD FINAL",
     DONE = "DONE",
+}
+
+export enum EProposalStatus {
+    Process = "Proses",
+    Feedback = "Masukan",
+    Approval = "Persetujuan",
+    Draft = "Draft",
+    UploadFinal = "Upload Final",
+    Done = "Done",
 }

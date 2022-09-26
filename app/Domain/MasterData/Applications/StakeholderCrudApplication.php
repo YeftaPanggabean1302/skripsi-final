@@ -65,13 +65,8 @@ class StakeholderCrudApplication
      * @throws \Throwable
      */
     public function delete(int $id): void
-    {
-        DB::transaction(function () use ($id) {
-            $stakeholder = $this->find($id);
-            $stakeholder->shermaStakeholder()->delete();
-
-            $this->stakeholderService->delete($id);
-        });
+    {        
+        $this->stakeholderService->delete($id);
     }
 
     /**

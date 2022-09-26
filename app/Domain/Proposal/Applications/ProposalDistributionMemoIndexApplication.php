@@ -2,11 +2,11 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Shareds\Paginator;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
 
 class ProposalDistributionMemoIndexApplication
 {
@@ -34,11 +34,13 @@ class ProposalDistributionMemoIndexApplication
 
         $queryData = $this->proposal
             ->where([
-                ['phase', ProposalPhaseType::UPLOAD_FINAL],
                 ['is_rejected', false],
                 ['type', ProposalType::TJSL],
                 ['is_assigned_to_memo', false]
             ])
+            ->whereHas('assessment', function($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })
             ->with('location')
             ->with('sector')
             ->with('assessment')
@@ -60,7 +62,7 @@ class ProposalDistributionMemoIndexApplication
                     // ->orWhereHas('stakeholder', function ($query) use ($search) {
                     //     return $query->where('proposer', 'like', "%{$search}%");
                     // });
-                    
+
             })->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

@@ -19,6 +19,8 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Input, Row, Space, Typography } from "antd";
 import React from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 import { useForm } from "react-hook-form";
 
 const Create = (props: TDistributionMemoCreateProps) => {
@@ -45,13 +47,22 @@ const Create = (props: TDistributionMemoCreateProps) => {
         });
     }, [filters]);
 
+    const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
+        memo_number: yup.string().required("Field nomor wajib diisi"),
+        batch: yup.string().required("Field tahapan wajib diisi"),
+        year: yup.string().required("Field tahun Wajib diisi"),
+        description: yup.string().required("Field perihal wajib diisi"),
+        attachment: yup.string(),
+        upload_file: yup.string(),
+    });
+
     const {
         handleSubmit,
         control,
         watch,
-        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
+        resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
@@ -110,7 +121,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="default"
                                 onClick={onSave}
                                 style={{ border: "1px solid #01048A" }}
@@ -164,6 +174,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledTextInput
                                                 control={control}
+                                                type="number"
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"

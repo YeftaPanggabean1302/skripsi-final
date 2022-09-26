@@ -66,6 +66,8 @@ class ProposalIndexApplication
             ->when($request->phase !== ProposalPhaseType::DONE && $request->status, function ($query) use ($request, $phase) {
                 if ($request->status === ApprovalState::REJECTED) {
                     return $query->where('phase', $phase)->where('is_rejected', true);
+                } else if ($request->status === ProposalStatus::DRAFT) {
+                    return $query->where('phase', $phase)->where('is_draft', true);
                 } else if ($request->status === ProposalStatus::DONE) {
                     return $query->where('phase', $phase)->where('is_rejected', false)->where("{$phase}s.status", $request->status);
                 } else {
