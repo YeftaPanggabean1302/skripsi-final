@@ -5,17 +5,15 @@ namespace App\Domain\Proposal\Applications;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enum\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
-use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Approval\Enums\ApprovalState;
+use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
+use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountCreateRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountUpdateRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 
 class FpkkCrudApplication
 {
@@ -68,21 +66,18 @@ class FpkkCrudApplication
     }
 
     /**
-     * Create new data from attributes
+     * Input new headcount_id data into selected fpkk model
      *
-     * @param HeadcountCreateRequest $request
+     * @param addHeadcountRequest $request
      * @param int $id
      * @return void
      */
-    public function createHeadcount(HeadcountCreateRequest $request, int $id): void
+    public function addHeadcount(AddHeadcountRequest $request, int $fpkkId): void
     {
-        $this->fpkkService->createHeadcount([
-            'fpkk_id' => $id,
-            'headcount_load' => $request->headcount_load,
-            'available_budget' => $request->available_budget,
+        $fpkk = $this->find($fpkkId);
+        $fpkk->update([
+            'headcount_id' => $request->headcount_id
         ]);
-
-        $fpkk = $this->find($id);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_STAFF)->value('id'))
             ->update([
@@ -121,24 +116,6 @@ class FpkkCrudApplication
     }
 
     /**
-     * Update new data from attributes
-     *
-     * @param HeadcountUpdateRequest $request
-     * @param int $id
-     * @return void
-     */
-    public function updateHeadcount(HeadcountUpdateRequest $request, int $id): void
-    {
-        $headcount = Headcount::where('fpkk_id', $id)->get();
-        $this->fpkkService->updateHeadcount($headcount, [
-            'headcount_load' => $request->headcount_load,
-            'available_budget' => $request->available_budget,
-        ]);
-
-        $this->fpkkService->resolveFeedback($id);
-    }
-
-    /**
      * Fungsi ini untuk membuat data approval baru
      *
      * @param int $proposal_id
@@ -162,7 +139,8 @@ class FpkkCrudApplication
      */
     public function approved(FpkkApprovalRequest $request, int $id): void
     {
-        $this->fpkkService->approved($this->find($id), $request, $request['role_id'], [
+        $fpkk = $this->find($id);
+        $this->fpkkService->approved($fpkk, $request, [
             'upload_file' => $request->attachment
         ]);
     }
@@ -193,9 +171,14 @@ class FpkkCrudApplication
      */
     public function approvedHeadcount(int $id): void
     {
-        $this->fpkkService->approvedHeadcount($id);
-
         $fpkk = $this->find($id);
+        $fpkk->headcount()->update([
+            'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),
+        ]);
+        //TODO: Find a way to log the used budget 
+        //
+        //
+        //
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
             ->update([
@@ -210,15 +193,8 @@ class FpkkCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function feedbackHeadcount(int $id, HeadcountApprovalRequest $request): void
+    public function feedbackHeadcount(int $id): void
     {
-        $this->fpkkService->feedbackHeadcount(
-            $id,
-            [
-                'notes' => $request->notes,
-            ]
-        );
-
         $fpkk = $this->find($id);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
@@ -242,9 +218,7 @@ class FpkkCrudApplication
      */
     public function finalUpload(FpkkFinalUploadRequest $request, $id): void
     {
-        $this->fpkkService->finalUpload(
-            $id,
-            [
+        $this->fpkkService->finalUpload($id,[
                 'upload_file' => $request->attachment,
             ]
         );
@@ -258,5 +232,26 @@ class FpkkCrudApplication
     public function getProcessedProposals(): array
     {
         return $this->fpkkService->getProposalsData();
+    }
+
+    /**
+     * Fungsi ini untuk mengambil user yang memiliki role direktur
+     *
+     * @return array
+     */
+    public function getDirectorUsers(): array
+    {
+        return $this->fpkkService->getDirectorUsers();
+    }
+
+    /**
+     * Fungsi ini untuk mengambil data headcount pada tahun ini
+     *
+     * @return Collection
+     * @throws \Throwable
+     */
+    public function getCurrentYearHeadcount(): Collection
+    {
+        return $this->fpkkService->getCurrentYearHeadcount();
     }
 }

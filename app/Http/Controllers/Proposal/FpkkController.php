@@ -4,17 +4,21 @@ namespace App\Http\Controllers\Proposal;
 
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Enum\RoleList;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Routing\Redirector;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
-use App\Domain\Common\Enums\PhaseStatus;
 use App\Http\Requests\DataTableRequest;
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
+use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
 use App\Domain\Proposal\Applications\FpkkCrudApplication;
@@ -22,8 +26,6 @@ use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
 use App\Domain\Proposal\Applications\FpkkIndexApplication;
 use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountCreateRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountUpdateRequest;
 use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Resources\MasterData\Headcount\HeadcountDetailResource;
 
@@ -31,7 +33,7 @@ class FpkkController extends Controller
 {
     public function __construct(
         private readonly FpkkIndexApplication $fpkkIndexApplication,
-        private readonly FpkkCrudApplication $fpkkCrudApplication
+        private readonly FpkkCrudApplication $fpkkCrudApplication,
     ) {
     }
 
@@ -69,11 +71,14 @@ class FpkkController extends Controller
      */
     public function createHeadcount(int $id): Response
     {
-        $fpkk = $this->fpkkCrudApplication->find($id);
+        $headcount = new HeadcountDetailResource($this->fpkkCrudApplication->getCurrentYearHeadcount());
 
-        return Inertia::render('FPKK/Headcount/Create', [
-            'fpkk' => $fpkk,
-        ]);
+        $props = [
+            'fpkkId' => $id,
+            'headcountsData' => $headcount,
+        ];
+
+        return Inertia::render('FPKK/Headcount/Create', $props);
     }
 
     /**
@@ -84,9 +89,14 @@ class FpkkController extends Controller
      */
     public function show(int $id): Response
     {
+        $currentPhase = null;
         $fpkkData = $this->fpkkCrudApplication->find($id);
         $headcountData = Headcount::where('fpkk_id', $id)->first();
-        $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        if($fpkkData->status == ProposalStatus::FEEDBACK) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } elseif ($fpkkData->status == ProposalStatus::PROCESS) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
+        }
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
@@ -145,8 +155,11 @@ class FpkkController extends Controller
      * @return Response
      */
     public function decision(int $id): Response
-    {
+    {   
+        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
+        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
         $props = [
+            'directorUsers' => $directorUsers,
             'options' => ['Approve', 'Feedback'],
             'id' => $id
         ];
@@ -184,14 +197,14 @@ class FpkkController extends Controller
     }
 
     /**
-     * Action create new data
+     * Action add headcount data
      *
-     * @param HeadcountCreateRequest $request
+     * @param AddHeadcountRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function storeHeadcount(HeadcountCreateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function addHeadcount(AddHeadcountRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->fpkkCrudApplication->createHeadcount($request, $id);
+        $this->fpkkCrudApplication->addHeadcount($request, $id);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil ditambahkan');
     }
@@ -207,24 +220,11 @@ class FpkkController extends Controller
     {
         $this->fpkkCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data memo penyaluran berhasil di perbaharui');
-    }
-
-    /**
-     * Action update data
-     *
-     * @param HeadcountUpdateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-     */
-    public function updateHeadcount(HeadcountUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
-    {
-        $this->fpkkCrudApplication->updateHeadcount($request, $id);
-
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
     }
 
      /**
-     * Aksi approval penyaluran memo
+     * Aksi approval fpkk
      *
      * @param FpkkApprovalRequest $request
      * @param int $id
