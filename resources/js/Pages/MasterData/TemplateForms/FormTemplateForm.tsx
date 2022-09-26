@@ -6,17 +6,17 @@ import { Main } from "@/Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { TTemplateFormDetail, TFormTemplateForm } from "@/Modules/TemplateForms";
 import * as yup from "yup";
-import Container from "../../../Components/Container/Container";
-import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
+import Container from "@/Components/Container/Container";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "../../../Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import ControlledFileInput from "../../../Components/Form/ControlledInputs/ControlledFileInput";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
