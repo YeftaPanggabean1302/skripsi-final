@@ -1,4 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { string } from "yup";
 
 export type TDataMemo = {
     id: number;
@@ -45,6 +46,7 @@ export type TProposalMemo = {
 
 export type TDistributionMemoCreateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    templateForm?: string;
 };
 
 export type TDistributionMemoUpdateProps = {
