@@ -29,6 +29,7 @@ class FpkkDetailResource extends JsonResource
             'fpkk_number' => $this->fpkk_number,
             'allocated_budget' => $this->allocated_budget,
             'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
+            'proposal_id' => $this->proposal->id,
             'assessment_attachment' => $assessment
                 ->attachments()
                 ->latest()

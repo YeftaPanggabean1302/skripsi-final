@@ -94,13 +94,13 @@ class FpkkService extends BaseService
             }
 
             if ($status == ProposalStatus::DRAFT) {
-                $this->fpkk->update([
+                $fpkk->update([
                     'status' => ProposalStatus::PROCESS,
                 ]);
 
                 $this->createFpkkPhases($fpkk['id']);
             } elseif ($status == ProposalStatus::FEEDBACK) {
-                $this->fpkk->update([
+                $fpkk->update([
                     'status' => ProposalStatus::APPROVAL,
                 ]);
 
@@ -168,7 +168,7 @@ class FpkkService extends BaseService
                 'approved_by' => Auth::id(),
             ]);
 
-            $fpkk->update(['status' => ProposalStatus::Feedback]);
+            $fpkk->update(['status' => ProposalStatus::FEEDBACK]);
 
             $fpkk->phases()
                 ->where([['role_id', $roleId], ['user_id', $userId]])
@@ -254,8 +254,7 @@ class FpkkService extends BaseService
 
         return $availableProposals;
     }
-
-    /**
+ /**
      * Fungsi ini resolve status feedback phase fpkk
      *
      * @param int $id
@@ -265,8 +264,8 @@ class FpkkService extends BaseService
      */
     public function resolveFeedback(int $id): void
     {
-        $lastFeedback = Phase::where('status', PhaseStatus::FEEDBACK)->first();
         $fpkk = $this->findById($id);
+        $lastFeedback = $fpkk->phases()->where('status', PhaseStatus::FEEDBACK)->first();
 
         if ($lastFeedback == null) {
             return;

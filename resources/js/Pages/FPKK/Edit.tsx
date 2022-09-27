@@ -238,17 +238,16 @@ const EditPage = (props: IPropsEditFPKK) => {
                                 placeholder="Tambah File"
                                 label=""
                                 module="upload_file"
-                                prefix="memo"
+                                prefix="fpkk"
                                 fileVersion={1}
                                 error=""
+                                defaultFileList={[
+                                    {
+                                        name: data.data.attachment,
+                                        uid: data.data.attachment,
+                                    },
+                                ]}
                             />
-                            <Anchor>
-                                <Anchor.Link
-                                    href=""
-                                    title={data.data.attachment}
-                                    target="_blank"
-                                />
-                            </Anchor>
                         </Form.Item>
 
                         <Row justify="start">

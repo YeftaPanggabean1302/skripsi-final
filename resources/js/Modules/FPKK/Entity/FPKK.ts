@@ -5,7 +5,7 @@ export type TDataFPKK = CommonType & {
     fpkk_number: string;
     activity_name: string;
     created_by: string;
-    attachment: boolean;
+    attachment: string;
     status: string;
     activity_description: string;
     assessment_attachment: string;
@@ -14,6 +14,7 @@ export type TDataFPKK = CommonType & {
     implementation_start_date: string;
     memo_attachment: string;
     proposal_name: string;
+    proposal_id: string;
     allocated_budget?: number;
     headcount_status?: string;
     director_count: number;

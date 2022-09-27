@@ -191,7 +191,7 @@ class FpkkController extends Controller
     public function revision(int $id): Response
     {
         return Inertia::render('FPKK/Revision', [
-            'data' => new FpkkEditResource($this->fpkkCrudApplication->find($id)),
+            'data' => new FpkkDetailResource($this->fpkkCrudApplication->find($id)),
         ]);
     }
 

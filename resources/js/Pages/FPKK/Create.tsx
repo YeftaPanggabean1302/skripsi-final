@@ -197,7 +197,7 @@ const CreatePage = (props) => {
                                 placeholder="Tambah File"
                                 label=""
                                 module="upload_file"
-                                prefix="memo"
+                                prefix="fpkk"
                                 fileVersion={1}
                                 error=""
                             />

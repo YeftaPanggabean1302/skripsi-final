@@ -37,6 +37,10 @@ interface IPropsDetailFPKK {
 const DetailPage = (props: IPropsDetailFPKK) => {
     const { data, headcountData, user } = props;
 
+    const handleRevision = () => {
+        Inertia.visit(`${Route.RevisionFPKK}/${data?.data.id}`);
+    };
+
     const handleEdit = () => {
         Inertia.visit(`${Route.UpdateFPKK}/${data?.data.id}`);
     };
@@ -164,6 +168,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 user.info.id && (
                                                 <Button onClick={handleEdit}>
                                                     Edit
+                                                </Button>
+                                            )}
+                                        {data.data.status ===
+                                            EProposalStatus.Feedback &&
+                                            data.data.created_by ===
+                                                user.info.id && (
+                                                <Button
+                                                    onClick={handleRevision}
+                                                >
+                                                    Revisi
                                                 </Button>
                                             )}
                                     </Space>
