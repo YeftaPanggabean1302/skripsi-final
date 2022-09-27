@@ -13,6 +13,7 @@ use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
+use App\Domain\MasterData\Services\TemplateFormService;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
@@ -20,6 +21,7 @@ use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
 class FpkkCrudApplication
 {
     public function __construct(
+        private readonly TemplateFormService $templateFormService,
         private readonly FpkkService $fpkkService,
     ) {
     }
