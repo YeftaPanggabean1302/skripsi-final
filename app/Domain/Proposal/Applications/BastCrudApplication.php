@@ -66,6 +66,8 @@ class BastCrudApplication
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
                 'secondary_party' => $request->secondary_party, 
+                'status' => $request->status, 
+                'proposal_id' => $request->proposal_id, 
             ],
         ['upload_file' => $request->attachment]
         );

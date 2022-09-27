@@ -2,15 +2,19 @@ import Container from "@/Components/Form/Components/Container";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { EBastStatus, TFormBast } from "@/Modules/BAST";
+import {
+    EBastStatus,
+    TDataBAST,
+    TFormBast,
+    TProposalBast,
+    TPropsBAST,
+} from "@/Modules/BAST";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
+import { Button, Col, Form, Row, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -23,29 +27,45 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     attachment: yup.string().required("Field attachment wajib diisi"),
 });
 
-const Create = (props) => {
-    console.log(props);
+type EditBastProps = {
+    data: {
+        data: TDataBAST;
+    };
+    proposals: TProposalBast[];
+};
+
+const Edit = (props: EditBastProps) => {
+    const {
+        data: { data: bast },
+    } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-
     const {
         handleSubmit,
         control,
         formState: { isValid },
-        setError,
         watch,
         setValue,
     } = useForm<TFormBast>({
         mode: "onChange",
+        defaultValues: {
+            attachment: bast.attachment,
+            company_name: bast.company_name,
+            proposal_id: bast.proposal_id,
+            secondary_party: bast.secondary_party,
+            upload_file: bast.attachment,
+            status: bast.status,
+            bast_number: bast.bast_number,
+        },
         // resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.PROCESS;
+        data.status = EBastStatus.Process;
 
-        Inertia.post(EndpointRoute.UpdateBAST, data, {
+        Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -62,9 +82,9 @@ const Create = (props) => {
 
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.PROCESS;
+        data.status = EBastStatus.Draft;
 
-        Inertia.post(EndpointRoute.UpdateBAST, data, {
+        Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -160,19 +180,32 @@ const Create = (props) => {
                             label="Lampiran BAST"
                             control={control}
                             name="upload_file"
-                            labelCol={{ xs: 24 }}
-                            module="assessments"
+                            module="upload_file"
+                            defaultFileList={[
+                                {
+                                    uid: bast?.id.toString(),
+                                    name: bast?.attachment,
+                                    fileName: bast?.attachment,
+                                    status: "done",
+                                    url: `/attachment/show/${bast?.attachment}`,
+                                },
+                            ]}
                         />
 
                         <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleDraft}>
+                                <Button
+                                    type="ghost"
+                                    onClick={handleDraft}
+                                    disabled={!isValid}
+                                >
                                     Simpan
                                 </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
+                                    disabled={!isValid}
                                 >
                                     Kirim
                                 </Button>
@@ -185,4 +218,4 @@ const Create = (props) => {
     );
 };
 
-export default Create;
+export default Edit;

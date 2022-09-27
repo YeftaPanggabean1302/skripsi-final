@@ -24,7 +24,6 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
 });
 
 const Create = (props) => {
-    console.log(props);
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -43,7 +42,7 @@ const Create = (props) => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.PROCESS;
+        data.status = EBastStatus.Process;
 
         Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
@@ -62,7 +61,7 @@ const Create = (props) => {
 
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = EBastStatus.PROCESS;
+        data.status = EBastStatus.Draft;
 
         Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
@@ -138,7 +137,7 @@ const Create = (props) => {
                                     name="company_name"
                                     label="Penerima Bantuan"
                                     placeholder="Penerima Bantuan"
-                                    disabled={!watch("proposal_id")}
+                                    disabled={true}
                                 />
                             </Col>
                         </Row>
@@ -150,7 +149,7 @@ const Create = (props) => {
                                     name="secondary_party"
                                     label="Pihak Kedua"
                                     placeholder="Pihak Kedua"
-                                    disabled={!watch("proposal_id")}
+                                    disabled={true}
                                 />
                             </Col>
                         </Row>

@@ -1,15 +1,14 @@
-import React from "react";
-import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { Main } from "@/Layouts/Main";
-import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { ExclamationCircleFilled } from "@ant-design/icons";
-import { EBastStatus, TDataBAST } from "@/Modules/BAST";
-import { checkPermission } from "@/Utils/utils";
-import { TUserInfo } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { EBastStatus, TDataBAST } from "@/Modules/BAST";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
+import React from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -43,6 +42,11 @@ const DetailPage = (props: TPropsBASTDetail) => {
 
     const permissions = props.user.info.role.permissions;
 
+    const isShowEdit =
+        (checkPermission(permissions, Permission.editBast) &&
+            bast.status === EBastStatus.Draft) ||
+        bast.status === EBastStatus.Feeback;
+
     return (
         <>
             <Main
@@ -65,14 +69,14 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         color={getStatusBastColor(bast.status)}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {bast.status}
+                                        {bast.status} BAST
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
                                         {checkPermission(
                                             permissions,
-                                            Permission.editBast,
+                                            Permission.keputusanBast,
                                         ) && (
                                             <Button
                                                 type="primary"
@@ -88,7 +92,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
 
                                         {checkPermission(
                                             permissions,
-                                            Permission.editBast,
+                                            Permission.uploadBastFinal,
                                         ) && (
                                             <Button
                                                 type="primary"
@@ -102,10 +106,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                             </Button>
                                         )}
 
-                                        {checkPermission(
-                                            permissions,
-                                            Permission.editBast,
-                                        ) && (
+                                        {isShowEdit && (
                                             <Button
                                                 type="ghost"
                                                 onClick={() =>
