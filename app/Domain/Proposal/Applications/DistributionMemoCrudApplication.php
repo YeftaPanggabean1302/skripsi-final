@@ -70,9 +70,9 @@ class DistributionMemoCrudApplication
      * Get single approve data by ID
      *
      * @param int $id
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return \Illuminate\Database\Eloquent\Model | null
      */
-    public function findApproval(int $id): \Illuminate\Database\Eloquent\Model
+    public function findApproval(int $id): \Illuminate\Database\Eloquent\Model | null
     {
         $memo = $this->distributionMemoService->findById($id);
 
