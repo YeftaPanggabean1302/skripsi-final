@@ -2,13 +2,17 @@ import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
-import DataTable from "../../Components/DataTable/DataTable";
-import { Main } from "../../Layouts/Main";
-import { useDidUpdateEffect } from "../../Utils/hooks";
+
+import DataTable from "@/Components/DataTable/DataTable";
+
+import { Main } from "@/Layouts/Main";
+
+import { EBastStatus, TDataBAST, TPropsBAST } from "@/Modules/BAST";
+
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { checkPermission } from "@/Utils/utils";
 
 import { Route } from "@/Enums/Route";
-import { EBastStatus, TDataBAST, TPropsBAST } from "@/Modules/BAST";
-import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsBAST): JSX.Element => {
