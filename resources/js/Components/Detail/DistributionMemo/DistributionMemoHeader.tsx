@@ -24,6 +24,8 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
                 return "orange";
             case MemoStatus.ApproveMemo:
                 return "green";
+            case MemoStatus.Feedback:
+                return "blue";
             default:
                 return undefined;
         }

@@ -38,6 +38,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
         per_page: queryParams.get("per_page") || "10",
     });
 
+    const templateUrl = props.templateForm ? `/attachment/show/${props?.templateForm}` : null;
+
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -60,7 +62,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
         handleSubmit,
         control,
         watch,
-        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -120,9 +121,18 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <HeaderTitle title="Tambah Memo Penyaluran" />
 
                         <Space direction="horizontal">
+                            {templateUrl && (
+                                <Button
+                                    loading={isLoading}
+                                    type="link"
+                                    href={templateUrl}
+                                    style={{ border: "1px solid #01048A" }}
+                                >
+                                    Download Template
+                                </Button>
+                            )}
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="default"
                                 onClick={onSave}
                                 style={{ border: "1px solid #01048A" }}

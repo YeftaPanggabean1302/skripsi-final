@@ -36,18 +36,7 @@ class Pks extends Model
         'pks_number',
         'description',
         'status',
-        'is_draft',
     ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'is_draft' => 'boolean',
-    ];
-
 
     /**
      * Get the class name for polymorphic relations.
@@ -101,5 +90,15 @@ class Pks extends Model
     public function beneficiaryDocuments(): BelongsToMany
     {
         return $this->belongsToMany(BeneficiaryDocument::class);
+    }
+
+    /**
+     * Relasi meny-to-many dengan tabel pivot
+     *
+     * @return BelongsToMany
+     */
+    public function legalReviewSubmissionPksUser(): BelongsToMany
+    {
+        return $this->belongsToMany(LegalReviewSubmission::class, 'legal_review_submission_pks_user')->withPivot('user_id');
     }
 }

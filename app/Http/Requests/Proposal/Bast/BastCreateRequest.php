@@ -28,7 +28,7 @@ class BastCreateRequest extends FormRequest
             'company_name' => ['required', 'string'],
             'secondary_party' => ['required', 'string'],
             'proposal_id' => ['required', 'integer'],
-            'attatchment' => ['required', 'string'],
+            'attachment' => ['required', 'string'],
         ];
     }
 

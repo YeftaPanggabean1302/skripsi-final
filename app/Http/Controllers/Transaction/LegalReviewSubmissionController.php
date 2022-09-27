@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Http\Controllers\Transaction;
+
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
+use App\Domain\Transaction\Applications\LegalReviewSubmissionIndexApplication;
+use App\Domain\Transaction\Applications\PksIndexApplication;
+use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
+use App\Domain\Transaction\Services\LegalReviewSubmissionService;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Approval\FormApprovalRequest;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormAddPicDhRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormUpdateRequest;
+use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource;
+use App\Http\Resources\Transaction\LegalReviewSubmission\EditResource;
+use App\Http\Resources\Transaction\LegalReviewSubmission\IndexCollection;
+use App\Http\Resources\Transaction\Pks\IndexCollection as PksIndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class LegalReviewSubmissionController extends Controller
+{
+    public function __construct(
+        private readonly LegalReviewSubmissionIndexApplication $legalReviewSubmissionIndexApplication,
+        private readonly LegalReviewSubmissionCrudApplication $legalReviewSubmissionCrudApplication,
+        private readonly LegalReviewSubmissionService $legalReviewSubmissionService,
+        private readonly PksIndexApplication $pksIndexApplication,
+    )
+    {
+    }
+
+    /**
+     * Menampilkan halaman index
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function index(DataTableRequest $request)
+    {
+        $data = $this->legalReviewSubmissionIndexApplication->fetch($request);
+
+        return Inertia::render('PKS/Index', [
+            'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman form create
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function create(DataTableRequest $request)
+    {
+        $listsPks = $this->pksIndexApplication->fetch($request);
+
+        return Inertia::render('Legalization/LegalReviewSubmission/Create', [
+            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+        ]);
+    }
+
+    /**
+     * Aksi untuk menyimpan data baru
+     *
+     * @param FormCreateRequest $request
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function store(FormCreateRequest $request)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->create($request->validated());
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$legalReviewSubmission->id}", 'Pengajuan legal review berhasil dibuat');
+    }
+
+    /**
+     * Menampilkan halaman edit berdasarkan ID
+     *
+     * @param DataTableRequest $request
+     * @param int $id
+     * @return Response
+     */
+    public function edit(DataTableRequest $request, int $id)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]), 404);
+        $listsPks = $this->pksIndexApplication->fetch($request);
+
+        return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
+            'data' => new EditResource($legalReviewSubmission),
+            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+        ]);
+    }
+
+    /**
+     * Aksi untuk memperbaharui data berdasarkan ID
+     *
+     * @param FormUpdateRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function update(FormUpdateRequest $request, int $id)
+    {
+        $this->legalReviewSubmissionCrudApplication->update($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diperbaharui');
+    }
+
+    /**
+     * Menampilkan halaman detail berdasarkan ID
+     *
+     * @param DataTableRequest $request
+     * @param int $id
+     * @return Response
+     */
+    public function show(DataTableRequest $request, int $id)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $listsPks = $this->pksIndexApplication->fetch($request);
+
+        return Inertia::render('Legalization/LegalReviewSubmission/Detail', [
+            'data' => new DetailResource($legalReviewSubmission),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::FEEDBACK]),
+            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+        ]);
+    }
+
+    /**
+     * Aksi ini untuk melakukan persetujuan data
+     *
+     * @param FormApprovalRequest $request
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function approval(FormApprovalRequest $request, int $id)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+
+        if ($request->input('approve') === ApprovalState::APPROVED) {
+            $this->legalReviewSubmissionService->approved($legalReviewSubmission);
+        } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
+            $this->legalReviewSubmissionService->feedback($legalReviewSubmission, $request->input('notes'));
+        }
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diubah dengan status ' . $request->input('approve'));
+    }
+
+    /**
+     * Aksi ini untuk set user PIC DH per data draft PKS
+     *
+     * @param FormAddPicDhRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function addPicDh(FormAddPicDhRequest $request, int $id)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $this->legalReviewSubmissionService->submitPicDh($legalReviewSubmission, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diubah dengan status ' . $legalReviewSubmission->status);
+    }
+}

@@ -9,4 +9,5 @@ class PhaseStatus extends Enum
     const PENDING = 'Pending';
     const APPROVED = 'Approved';
     const FEEDBACK = 'Feedback';
+    const REJECTED = 'Rejected';
 }

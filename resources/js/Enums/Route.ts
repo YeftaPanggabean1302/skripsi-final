@@ -53,10 +53,11 @@ export const Route = {
     LegalReview: "/legal-review",
     LegalReviewDecision: "/decision",
 
-    BAST: "/bast",
-    CreateBAST: "/bast/create",
-    DecisionBAST: "/bast/decision",
-    UpdateBAST: "/bast/update",
+    BAST: "/basts",
+    CreateBAST: "/basts/create",
+    DecisionBAST: "/basts/decision",
+    UpdateBAST: "/basts/update",
+    FinalBast: "/basts/final",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
@@ -80,6 +81,11 @@ export const Route = {
     ProcessAssessmentProposal: "/assessment-process",
     UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
+
+    SPM: "/spms",
+    CreateSPM: "/spms/create",
+    DecisionSPM: "/spms/decision",
+    UpdateSPM: "/spms/update",
 
     PKS: "/pks",
     CreatePKS: "/pks/create",
@@ -184,10 +190,18 @@ export const EndpointRoute = {
     CreateHeadcountFPKK: "/add-headcount",
     ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-
     GetProposalDetail: "/pks/get-proposal-detail",
+
+    CreateSPM: "/spms/create",
+    UpdateSPM: "/spms/update",
+    DeleteSPM: "/smps/delete",
+    FinalSPM: "/spms/final",
 
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
+
+    CreateBAST: "/basts/create",
+    UpdateBAST: "/basts/update",
+    DeleteBAST: "/basts/delete",
 };

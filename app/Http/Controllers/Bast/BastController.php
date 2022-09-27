@@ -19,6 +19,7 @@ use App\Domain\Proposal\Applications\BastCrudApplication;
 use App\Http\Resources\Proposal\Bast\BastIndexCollection;
 use App\Domain\Proposal\Applications\BastIndexApplication;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class BastController extends Controller
 {
@@ -40,6 +41,7 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Index', [
             'data' => ((new BastIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'statusList' => ProposalStatus::getValues()
         ]);
     }
 
@@ -53,6 +55,7 @@ class BastController extends Controller
     {
         return Inertia::render('BAST/Create', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm() 
         ]);
     }
 
@@ -84,6 +87,9 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Edit', [
             'data' => new BastEditResource($data),
+            'id' => $id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
@@ -109,9 +115,11 @@ class BastController extends Controller
      * @return Response
      * @param int $id
      */
-    public function final(): Response
+    public function final(int $id): Response
     {
-        return Inertia::render('BAST/Final');
+        return Inertia::render('BAST/Final', [
+            'id' => $id
+        ]);
     }
 
      /**

@@ -2,6 +2,8 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Approval\Models\Approval;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Shareds\Traits\HasByUser;
 use Spatie\Activitylog\LogOptions;
 use App\Domain\Proposal\Models\Fpkk;

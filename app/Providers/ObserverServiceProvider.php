@@ -6,8 +6,12 @@ use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Survey;
+use App\Domain\Transaction\Models\LegalReview;
+use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Models\Pks;
 use App\Observers\Proposal\FsaObserver;
+use App\Observers\Transaction\LegalReviewObserver;
+use App\Observers\Transaction\LegalReviewSubmissionObserver;
 use App\Observers\Transaction\PksObserver;
 use Illuminate\Support\ServiceProvider;
 use App\Domain\Common\Models\Attachment;
@@ -71,8 +75,10 @@ class ObserverServiceProvider extends ServiceProvider
         Assessment::observe(AssessmentObserver::class);
         Stakeholder::observe(StakeholderObserver::class);
         Pks::observe(PksObserver::class);
+        LegalReviewSubmission::observe(LegalReviewSubmissionObserver::class);
         Fpkk::observe(FpkkObserver::class);
         Bast::observe(BastObserver::class);
         Headcount::observe(HeadcountObserver::class);
+        LegalReview::observe(LegalReviewObserver::class);
     }
 }

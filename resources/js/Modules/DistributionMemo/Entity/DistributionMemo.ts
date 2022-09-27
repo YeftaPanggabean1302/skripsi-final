@@ -1,4 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { string } from "yup";
 
 export type TDataMemo = {
     id: number;
@@ -30,6 +31,7 @@ export enum MemoStatus {
     DraftMemo = "Draft Memo",
     ApproveMemo = "Approved Memo",
     NeedApproval = "Need Approval",
+    Feedback = "Feedback",
 }
 
 export type TProposalMemo = {
@@ -44,6 +46,7 @@ export type TProposalMemo = {
 
 export type TDistributionMemoCreateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    templateForm?: string;
 };
 
 export type TDistributionMemoUpdateProps = {
@@ -68,3 +71,8 @@ export type TDataApprovalMemoForm = {
 export type TDataUploadFinal = {
     upload_file: string;
 };
+
+export type TStateMemo = {
+    id: number;
+    notes: string;
+}

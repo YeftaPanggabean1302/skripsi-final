@@ -1,55 +1,98 @@
-import React from "react";
-import {
-    Button,
-    Row,
-    Form,
-    Space,
-    Col,
-    Input,
-    Select,
-    Upload,
-    Typography,
-} from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { Inertia } from "@inertiajs/inertia";
-import { TDataFormProposal } from "@/Modules/Proposals";
-import { useLoading } from "@/Modules/Common";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { setServerError, useServerError } from "@/Utils/error";
-import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { EBastStatus, TFormBast } from "@/Modules/BAST";
+import { useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
+import React from "react";
+import { useForm } from "react-hook-form";
+import * as yup from "yup";
 
-const Create = () => {
+const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
+    bast_number: yup.string().required("Field No wajib diisi"),
+    company_name: yup.string().required("Field Penerima Bantuan wajib diisi"),
+    secondary_party: yup.string().required("Field Pihak Kedua wajib diisi"),
+    proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
+    upload_file: yup.string().required("Field attachment wajib diisi"),
+    attachment: yup.string(),
+    status: yup.string(),
+});
+
+const Create = (props) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const onSubmit = (data) => {
+    const {
+        handleSubmit,
+        control,
+        formState: { isValid },
+        watch,
+        setValue,
+    } = useForm<TFormBast>({
+        mode: "onChange",
+        resolver: yupResolver(schema),
+    });
+
+    const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
-        Inertia.post("EndpointRoute.CreateLegalReview", data, {
+        data.attachment = data.upload_file;
+        data.status = EBastStatus.Process;
+
+        Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
-    };
+    });
 
     // Handle Server Validation Errors
     useServerError((error) => {
         setServerError(error, () => null);
     });
 
-    const handleDraft = async () => {
+    const handleDraft = handleSubmit((data) => {
         form.validateFields();
 
         setIsLoading(true);
-        const data = form.getFieldsValue();
-        Inertia.put("EndpointRoute.DraftLegalReview", data, {
+        data.attachment = data.upload_file;
+        data.status = EBastStatus.Draft;
+
+        Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
+    });
+
+    const proposalOptions = React.useMemo(() => {
+        return props?.proposals?.map((proposal) => ({
+            label: proposal.name,
+            value: proposal.id,
+        }));
+    }, []);
+
+    React.useEffect(() => {
+        const selectedProposal = props.proposals?.find(
+            (proposal) => proposal.id === watch("proposal_id"),
+        );
+        form.setFieldsValue({
+            company_name: selectedProposal?.beneficiary,
+            secondary_party: selectedProposal?.secondary_party,
+        });
+
+        setValue("company_name", selectedProposal?.beneficiary);
+        setValue("secondary_party", selectedProposal?.secondary_party);
+    }, [watch("proposal_id")]);
+
+    const handleDeleteBastTemplate = () => {
+        Inertia.visit(props.download_bast_template);
     };
 
     return (
@@ -58,7 +101,7 @@ const Create = () => {
                 title="Tambah BAST"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Daftar BAST", href: Route.LegalReview },
+                    { label: "Daftar BAST", href: Route.BAST },
                     { label: "Tambah BAST", href: null },
                 ]}
             >
@@ -71,45 +114,106 @@ const Create = () => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Form.Item label="Nomor">
-                            <Input />
-                        </Form.Item>
-                        <Form.Item label="Nomor / Judul Proposal">
-                            <Select />
-                        </Form.Item>
-                        <Form.Item label="Penerima Bantuan">
-                            <Input />
-                        </Form.Item>
-                        <Form.Item label="Pihak Kedua">
-                            <Input />
-                        </Form.Item>
-                        <Form.Item>
-                            <Space align="center" size="large">
-                                <Typography.Text style={{ cursor: "default" }}>
+                        <Row justify="start">
+                            <Col md={{ span: 24 }}>
+                                <ControlledTextInput
+                                    control={control}
+                                    name="bast_number"
+                                    label="No"
+                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                />
+                            </Col>
+                        </Row>
+
+                        <ControlledSelectInput
+                            showSearch
+                            name="proposal_id"
+                            label="Nomor / Judul Proposal"
+                            placeholder="Nomor / Judul Proposal"
+                            optionFilterProp="children"
+                            control={control}
+                            options={proposalOptions}
+                        />
+
+                        <Row justify="start">
+                            <Col md={{ span: 24 }}>
+                                <ControlledTextInput
+                                    control={control}
+                                    name="company_name"
+                                    label="Penerima Bantuan"
+                                    placeholder="Penerima Bantuan"
+                                    disabled={true}
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row justify="start">
+                            <Col md={{ span: 24 }}>
+                                <ControlledTextInput
+                                    control={control}
+                                    name="secondary_party"
+                                    label="Pihak Kedua"
+                                    placeholder="Pihak Kedua"
+                                    disabled={true}
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row justify="space-between" gutter={30}>
+                            <Col md={{ span: 12 }} style={{ display: "flex" }}>
+                                <Typography.Text
+                                    style={{
+                                        margin: "5px 1rem 5px 0",
+                                    }}
+                                >
                                     Lampiran BAST
                                 </Typography.Text>
-                                <UploadFileInput
-                                    module="bast"
-                                    error=""
-                                    label=""
+                                <ControlledFileInput
                                     placeholder="Tambah File"
-                                    help={undefined}
-                                    style={{
-                                        margin: 0,
-                                    }}
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="upload_file"
+                                    fileVersion={1}
+                                    accept=".pdf"
                                 />
-                            </Space>
-                        </Form.Item>
+                            </Col>
+
+                            <Col md={{ span: 12 }}>
+                                <Button
+                                    target="_blank"
+                                    href={props.download_bast_template}
+                                    icon={
+                                        <img
+                                            src="/images/download.svg"
+                                            style={{ marginRight: "10px" }}
+                                        />
+                                    }
+                                    style={{
+                                        color: "#01048A",
+                                        borderColor: "#01048A",
+                                    }}
+                                >
+                                    Download Template BAST
+                                </Button>
+                            </Col>
+                        </Row>
 
                         <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleDraft}>
+                                <Button
+                                    type="ghost"
+                                    onClick={handleDraft}
+                                    disabled={!isValid}
+                                >
                                     Simpan
                                 </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
+                                    disabled={!isValid}
                                 >
                                     Kirim
                                 </Button>
