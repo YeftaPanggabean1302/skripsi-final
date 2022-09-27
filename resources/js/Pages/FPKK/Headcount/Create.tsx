@@ -157,6 +157,14 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
+                                    disabled={
+                                        selectedHeadcount?.available_budget &&
+                                        Number(
+                                            selectedHeadcount?.available_budget,
+                                        ) -
+                                            Number(fpkkBudget) <
+                                            0
+                                    }
                                 >
                                     Simpan
                                 </Button>

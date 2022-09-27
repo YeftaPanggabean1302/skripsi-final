@@ -13,29 +13,23 @@ import { useLoading } from "@/Modules/Common";
 import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
-import { TDataUser, TUserInfo } from "@/Modules/User";
 import { createYupSync } from "@/Utils/utils";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 
-const schema: yup.SchemaOf<TDataApprovalFPKKForm> = yup.object().shape({
-    user_ids: yup.array(yup.number()),
-    attachment: yup.string().required(),
-    role_id: yup.number(),
-    user_id: yup.number(),
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-    notes: yup.string().when("is_approve", {
-        is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
-    }),
-});
-
-const yupSync = createYupSync(schema);
+type TDataUser = {
+    id: number;
+    role_id: number;
+    role: string;
+    name: string;
+};
 
 type FPKKApprovalProps = {
     id: string;
     options: Array<string>;
     directorUsers: TDataUser[];
-    fpkkData: TDataFPKK;
+    fpkkData: {
+        data: TDataFPKK;
+    };
     user: {
         info: TDataUser;
     };
@@ -45,14 +39,41 @@ type FPKKApprovalProps = {
 };
 
 const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
+    const schema: yup.SchemaOf<TDataApprovalFPKKForm> = yup.object().shape({
+        user_ids: yup.array(yup.number()).test({
+            message: `Jumlah directur yang harus dipilih adalah ${props.fpkkData.data.director_count}`,
+            test: (arr) => {
+                return arr?.length === props.fpkkData.data.director_count;
+            },
+        }),
+        attachment: yup.string().required(),
+        role_id: yup.number(),
+        user_id: yup.number(),
+        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        notes: yup.string().required("Field Feedback wajib diisi"),
+    });
+
+    const yupSync = createYupSync(schema);
+
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
     const watchIsApprove = Form.useWatch("is_approve", form);
 
-    const onSubmit = (payload) => {
+    const onSubmit = (formData) => {
         setIsLoading(true);
-
+        const payload = {
+            ...formData,
+            ...(formData.user_ids?.length
+                ? {
+                      role_ids: props.directorUsers.reduce((a, c) => {
+                          if (formData.user_ids.includes(c.id))
+                              return [...a, c.role_id];
+                          else return a;
+                      }, []),
+                  }
+                : {}),
+        };
         return Inertia.post(
             `${EndpointRoute.ApprovalFPKK}/${props?.id}`,
             payload,
@@ -88,7 +109,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
 
     const direkturOptions = props.directorUsers.map((user) => ({
         value: user.id,
-        label: user.name,
+        label: `${user.name} - ${user.role}`,
     }));
 
     return (
@@ -153,27 +174,29 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                     ) : (
                         <>
-                            {props.fpkkData.director_count > 0 && (
-                                <Form.Item
-                                    name="user_ids"
-                                    label="Direktur"
-                                    rules={[yupSync]}
-                                >
-                                    <Select
-                                        placeholder="Pilih Direktur"
-                                        mode="multiple"
-                                        options={direkturOptions}
-                                        onChange={(value) => {
-                                            if (
-                                                value?.length >
-                                                props.fpkkData.director_count
-                                            ) {
-                                                value.pop();
-                                            }
-                                        }}
-                                    />
-                                </Form.Item>
-                            )}
+                            {!props.currentPhase?.data?.user_id &&
+                                props.fpkkData.data.director_count > 0 && (
+                                    <Form.Item
+                                        name="user_ids"
+                                        label="Direktur"
+                                        rules={[yupSync]}
+                                    >
+                                        <Select
+                                            placeholder="Pilih Direktur"
+                                            mode="multiple"
+                                            options={direkturOptions}
+                                            onChange={(value) => {
+                                                if (
+                                                    value?.length >
+                                                    props.fpkkData.data
+                                                        .director_count
+                                                ) {
+                                                    value.pop();
+                                                }
+                                            }}
+                                        />
+                                    </Form.Item>
+                                )}
                             <Form.Item
                                 name="attachment"
                                 label="Lampiran"

@@ -121,8 +121,8 @@ class FpkkService extends BaseService
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $fpkk->phases()->create([
-                        'role_id' => $request['user_ids'][$i],
-                        'user_id' => $request['role_ids'][$i],
+                        'role_id' => $request['role_ids'][$i],
+                        'user_id' => $request['user_ids'][$i],
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
@@ -168,12 +168,13 @@ class FpkkService extends BaseService
                 'approved_by' => Auth::id(),
             ]);
 
+            $fpkk->update(['status' => ProposalStatus::Feedback]);
+
             $fpkk->phases()
                 ->where([['role_id', $roleId], ['user_id', $userId]])
                 ->update([
                     'status' => PhaseStatus::FEEDBACK,
                 ]);
-
             $fpkk->phases()
                 ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
                 ->update([
