@@ -71,11 +71,11 @@ class FpkkController extends Controller
      */
     public function createHeadcount(int $id): Response
     {
-        $headcount = new HeadcountDetailResource($this->fpkkCrudApplication->getCurrentYearHeadcount());
+        $headcount = $this->fpkkCrudApplication->getCurrentYearHeadcount();
 
         $props = [
             'fpkkId' => $id,
-            'headcountsData' => $headcount,
+            'headcountsData' => $headcount ? $headcount : null,
         ];
 
         return Inertia::render('FPKK/Headcount/Create', $props);
