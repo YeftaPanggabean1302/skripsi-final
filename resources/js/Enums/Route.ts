@@ -53,10 +53,11 @@ export const Route = {
     LegalReview: "/legal-review",
     LegalReviewDecision: "/decision",
 
-    BAST: "/bast",
-    CreateBAST: "/bast/create",
-    DecisionBAST: "/bast/decision",
-    UpdateBAST: "/bast/update",
+    BAST: "/basts",
+    CreateBAST: "/basts/create",
+    DecisionBAST: "/basts/decision",
+    UpdateBAST: "/basts/update",
+    FinalBast: "/basts/final",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
@@ -181,4 +182,8 @@ export const EndpointRoute = {
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
+
+    CreateBAST: "/basts/create",
+    UpdateBAST: "/basts/update",
+    DeleteBAST: "/basts/delete",
 };

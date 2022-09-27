@@ -1,12 +1,14 @@
-import React from "react";
-import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { Main } from "@/Layouts/Main";
-import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { ExclamationCircleFilled } from "@ant-design/icons";
-import { TDataBAST } from "@/Modules/BAST";
+import { Permission } from "@/Enums/Permission";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { EBastStatus, TDataBAST } from "@/Modules/BAST";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
+import React from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -14,12 +16,48 @@ const dummyFilter = [
 ];
 
 type TPropsBASTDetail = {
-    data: TDataBAST;
+    data: {
+        data: TDataBAST;
+    };
+    user: TUserInfo;
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
-    const { data } = props;
+    const {
+        data: { data: bast },
+    } = props;
 
+    const getStatusBastColor = (status: string) => {
+        switch (status) {
+            case EBastStatus.Draft:
+                return "red";
+            case EBastStatus.Feedback:
+                return "yellow";
+            case EBastStatus.Process:
+                return "orange";
+            case EBastStatus.Approval:
+            case EBastStatus.UploadFinal:
+            case EBastStatus.Done:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
+    const permissions = props.user.info.role.permissions;
+
+    const isShowEdit =
+        (checkPermission(permissions, Permission.editBast) &&
+            bast.status === EBastStatus.Draft) ||
+        bast.status === EBastStatus.Feedback;
+
+    const isShowUploadFinal =
+        checkPermission(permissions, Permission.uploadBastFinal) &&
+        bast.status === EBastStatus.UploadFinal;
+
+    const isShowDecision =
+        checkPermission(permissions, Permission.keputusanBast) &&
+        bast.status === EBastStatus.Process;
     return (
         <>
             <Main
@@ -39,61 +77,50 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         Status Proposal :
                                     </Typography.Text>
                                     <Tag
-                                        color={`yellow`}
+                                        color={getStatusBastColor(bast.status)}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {`Feedback FPKK`}
+                                        {bast.status} BAST
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {/* TODO: handle permission */}
-                                        {true ? (
-                                            <>
-                                                <Button
-                                                    type="primary"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${
-                                                                Route.DecisionBAST
-                                                            }/${1}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Upload BAST Final
-                                                </Button>
-                                                <Button
-                                                    type="ghost"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${
-                                                                Route.UpdateBAST
-                                                            }/${1}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Edit
-                                                </Button>
-                                                <Button
-                                                    type="primary"
-                                                    danger
-                                                    onClick={() => null}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            </>
-                                        ) : (
+                                        {isShowDecision && (
                                             <Button
                                                 type="primary"
                                                 onClick={() =>
                                                     Inertia.visit(
-                                                        `${
-                                                            Route.DecisionBAST
-                                                        }/${1}`,
+                                                        `${Route.DecisionBAST}/${bast.id}`,
                                                     )
                                                 }
                                             >
                                                 Keputusan BAST
+                                            </Button>
+                                        )}
+
+                                        {isShowUploadFinal && (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.FinalBast}/${bast.id}`,
+                                                    )
+                                                }
+                                            >
+                                                Upload BAST Final
+                                            </Button>
+                                        )}
+
+                                        {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateBAST}/${bast.id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
                                             </Button>
                                         )}
                                     </Space>
@@ -118,7 +145,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`M-394/SMI/DMR/DH/1021`}
+                                                    {bast.bast_number}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -128,27 +155,12 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    No Memo DSP
+                                                    Nomor Proposal/Judul
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`M-069/SMI/DMR/DSP/0921`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    No Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {`234/TJSL/SMI/03/02/2022`}
+                                                    {bast.proposal_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -163,7 +175,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`Universitas Indonesia - Bagian Riset dan Teknologi`}
+                                                    {bast.company_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -173,12 +185,12 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Perihal
+                                                    Pihak Kedua
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`Hasil Review Draf Perjanjian Kerjasama antara PT Sarana Multi Infrastruktur (Persero) (“PT SMI”) dengan Yayasan Jaga Pendidikan Indonesia (“Yayasan”) tentang Bantuan Pendidikan dan/atau Pelatihan Melalui Dukungan Penyediaan Fasilitas Mengajar Guru Berupa Tas Bakti Guru Kunjung.`}
+                                                    {bast.secondary_party}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -188,42 +200,17 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Lampiran Hasil Review Draft
-                                                    PKS
+                                                    Lampiran BAST
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text
-                                                    style={{
-                                                        color: "#01048A",
-                                                        cursor: "pointer",
-                                                    }}
-                                                    onClick={() => null}
                                                     italic
-                                                >
-                                                    {`hasil_review_draft_pks_UI_2022.pdf`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Lampiran Legal Review
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text
                                                     style={{
-                                                        color: "#01048A",
-                                                        cursor: "pointer",
+                                                        color: "#01058A",
                                                     }}
-                                                    onClick={() => null}
-                                                    italic
                                                 >
-                                                    {`legal_review_UI_2022.pdf`}
+                                                    {bast.attachment}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -242,12 +229,11 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         border: "0px",
                                         borderBottom: "1px solid #dadada",
                                         minHeight: "21rem",
-                                        // height: "48rem",
                                     }}
                                     headStyle={{
                                         borderBottom: "1.5px solid #dadada",
                                     }}
-                                    title="Log History File Legal Review"
+                                    title="Workflow / Log Feedback BAST"
                                 >
                                     <SelectInput
                                         placeholder="Filter"
@@ -300,12 +286,11 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                     style={{
                                         border: "0px",
                                         minHeight: "21rem",
-                                        // height: "48rem",
                                     }}
                                     headStyle={{
                                         borderBottom: "1.5px solid #dadada",
                                     }}
-                                    title="Workflow / Log Feedback Legal Review"
+                                    title="Log History File BAST"
                                 ></Card>
                             </div>
                         </Col>
