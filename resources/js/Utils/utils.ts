@@ -175,12 +175,3 @@ export const createYupSync = (schema) =>
     } as unknown as Rule);
 
 export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;
-
-export const createYupSync = (schema) =>
-    ({
-        async validator({ field }, value) {
-            await schema.validateSyncAt(field, {
-                [field]: value,
-            });
-        },
-    } as unknown as Rule);

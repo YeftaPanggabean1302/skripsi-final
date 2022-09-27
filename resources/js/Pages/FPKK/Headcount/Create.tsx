@@ -1,6 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, InputNumber, Row, Space } from "antd";
-import React from "react";
+import { Button, Form, Input, InputNumber, Row, Select, Space } from "antd";
+import React, { useMemo } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
@@ -17,10 +17,32 @@ interface IPropsCreateHeadcount {
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
 
+const headcountsData = [
+    {
+        id: 1,
+        headcount_load: "DSP (310) - Beban Bina Lingkungan (509030107)",
+        available_budget: 1_000_000_000,
+        year: 2022,
+    },
+];
 const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
     const { fpkk } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const watchHeadcountLoadId = Form.useWatch("headcount_load", form);
+
+    const selectedHeadcount = useMemo(
+        () =>
+            headcountsData.find(
+                (headcount) => headcount.id === watchHeadcountLoadId,
+            ),
+        [watchHeadcountLoadId],
+    );
+
+    const headcountOptions = headcountsData.map((headcount) => ({
+        label: headcount.headcount_load,
+        value: headcount.id,
+    }));
 
     const watchAvailableBudget = Form.useWatch("available_budget", form);
 
@@ -74,11 +96,16 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                             name="headcount_load"
                             label="Beban Headcount"
                         >
-                            <Input placeholder="DSP (310) - Beban Bina Lingkungan (509030107)" />
+                            <Select
+                                placeholder="DSP (310) - Beban Bina Lingkungan (509030107)"
+                                options={headcountOptions}
+                            />
                         </Form.Item>
                         <Form.Item name="available_budget" label="Jumlah (Rp)">
                             <InputNumber
-                                max={String(fpkk.allocated_budget)}
+                                max={String(
+                                    selectedHeadcount?.available_budget || 0,
+                                )}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                 }
@@ -94,7 +121,9 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         <Form.Item label="Terpakai">
                             <InputNumber
                                 prefix="Rp"
-                                value={String(fpkk.allocated_budget)}
+                                value={String(
+                                    selectedHeadcount?.available_budget || 0,
+                                )}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                 }
@@ -109,8 +138,10 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                             <InputNumber
                                 prefix="Rp"
                                 value={String(
-                                    fpkk.allocated_budget -
-                                        (Number(watchAvailableBudget) || 0),
+                                    Number(
+                                        selectedHeadcount?.available_budget ||
+                                            0,
+                                    ) - (Number(watchAvailableBudget) || 0),
                                 )}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
