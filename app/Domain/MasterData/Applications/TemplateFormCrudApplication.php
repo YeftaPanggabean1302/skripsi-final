@@ -69,8 +69,8 @@ class TemplateFormCrudApplication
      */
     public function findLatest(string $name): string
     {
-        $item = $this->templateFormService->findLatest($name);
-        return $item[count($item)-1]->upload_file;
+        $item = $this->templateFormService->findByName($name)->attachments;
+        return $item->last()->upload_file;
     }
 
     /**
