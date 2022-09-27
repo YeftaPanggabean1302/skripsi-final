@@ -63,6 +63,7 @@ class FpkkController extends Controller
     {
         return Inertia::render('FPKK/Create', [
             'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
@@ -127,6 +128,7 @@ class FpkkController extends Controller
         $props = [
             'data' => new FpkkEditResource($fpkkData),
             'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ];
 
         return Inertia::render('FPKK/Edit', $props);
@@ -201,6 +203,22 @@ class FpkkController extends Controller
         ];
 
         return Inertia::render('FPKK/Approval', $props);
+    }
+
+    /**
+     * Show upload final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        $props = [
+            'id' => $id,
+            'latestAttachmentPath' => $this->fpkkCrudApplication->getLatestAttachmentPath($id),
+        ];
+
+        return Inertia::render('FPKK/Final', $props);
     }
 
     /**

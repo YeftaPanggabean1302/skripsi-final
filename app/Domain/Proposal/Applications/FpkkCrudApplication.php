@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
@@ -246,5 +247,37 @@ class FpkkCrudApplication
     public function getCurrentYearHeadcount(): Collection
     {
         return $this->fpkkService->getCurrentYearHeadcount();
+    }
+
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama FPKK
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::FPKK);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
+    }
+
+     /**
+     * Dapatkan data path attachment yang terbaru dari FPKK
+     *
+     * @return string|null
+     */
+    public function getLatestAttachmentPath(int $id): ?string
+    {
+        $fpkk = $this->find($id);
+        $attachment = $fpkk->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 }
