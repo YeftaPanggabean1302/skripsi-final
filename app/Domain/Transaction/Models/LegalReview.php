@@ -84,8 +84,6 @@ class LegalReview extends Model
      */
     public function approvals(): MorphMany
     {
-        $this->morphClass = self::class;
-
         return $this->morphMany(Approval::class, 'approvalable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
@@ -96,8 +94,6 @@ class LegalReview extends Model
      */
     public function phases(): MorphMany
     {
-        $this->morphClass = self::class;
-
         return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
     }
 }

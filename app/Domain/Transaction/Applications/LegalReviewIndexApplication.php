@@ -30,7 +30,7 @@ class LegalReviewIndexApplication
         $queryData = $this->legalReview
             ->select([
                 'legal_reviews.*',
-                'proposals.number as proposal_number',
+                'proposals.proposal_number',
                 'attachments.upload_file as attachments_upload_file',
             ])
             ->leftJoin('pks', 'legal_reviews.pks_id', '=', 'pks.id')
@@ -42,7 +42,7 @@ class LegalReviewIndexApplication
             })
             ->when($request->search, function ($query, $search) {
                 return $query
-                    ->where('legal_review_number', 'like', "%{$search}%")
+                    ->where('legal_reviews.legal_review_number', 'like', "%{$search}%")
                     ->where('proposals.number', 'like', "%{$search}%")
                     ->where('attachments.upload_file', 'like', "%{$search}%")
                     ->where('status', 'like', "%{$search}%");

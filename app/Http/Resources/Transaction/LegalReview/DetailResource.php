@@ -2,6 +2,11 @@
 
 namespace App\Http\Resources\Transaction\LegalReview;
 
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Http\Resources\Approval\ApprovalCollection;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
+use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;
+use App\Http\Resources\Transaction\Pks\DetailResource as PksDetailResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,6 +28,17 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'legal_review_number' => $this->legal_review_number,
+            'legal_review_submission' => $this->whenLoaded('legalReviewSubmission', new LegalReviewSubmissionDetailResource($this->legalReviewSubmission)),
+            'pks' => $this->whenLoaded('pks', new PksDetailResource($this->pks)),
+            'description' => $this->description,
+            'status' => $this->status,
+            'attachments' => $this->whenLoaded('attachments', new AttachmentCollection($this->attachments()->latest()->get())),
+            'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
+            'activities' => $this->whenLoaded('activities', $this->activities()->get()),
+            'phases' => $this->phases()->whereIn('status', [PhaseStatus::PENDING, PhaseStatus::FEEDBACK])->first(['status', 'description', 'role_id']),
+        ];
     }
 }

@@ -25,7 +25,7 @@ class FormCreateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'legal_review_number' => ['required'],
+            'legal_review_number' => ['required', 'unique:legal_reviews,legal_review_number'],
             'legal_review_submission_id' => ['required'],
             'pks_id' => ['required'],
             'description' => ['required'],

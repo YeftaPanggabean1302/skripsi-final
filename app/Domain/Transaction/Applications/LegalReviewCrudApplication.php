@@ -2,7 +2,9 @@
 
 namespace App\Domain\Transaction\Applications;
 
+use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Services\LegalReviewService;
+use Illuminate\Database\Eloquent\Model;
 
 class LegalReviewCrudApplication
 {
@@ -10,5 +12,52 @@ class LegalReviewCrudApplication
         private readonly LegalReviewService $legalReviewService,
     )
     {
+    }
+
+    /**
+     * Get single data target by ID
+     *
+     * @param int $id
+     * @return Model|LegalReview
+     */
+    public function find(int $id): Model | LegalReview
+    {
+        return $this->legalReviewService->findById($id);
+    }
+
+    /**
+     * Fungsi ini untuk create data baru
+     *
+     * @param array $attributes
+     * @return LegalReview
+     * @throws \Throwable
+     */
+    public function create(array $attributes)
+    {
+        $attributes = collect($attributes);
+
+        return $this->legalReviewService->createWithAttachment(
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
+        );
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data berdasarkan ID
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function update(int $id, array $attributes): void
+    {
+        $attributes = collect($attributes);
+
+        $this->legalReviewService->updateWithAttachment(
+            $id,
+            $attributes->except('upload_file')->toArray(),
+            $attributes->only('upload_file')->toArray(),
+        );
     }
 }

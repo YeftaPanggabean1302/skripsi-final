@@ -9,6 +9,8 @@ use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
+use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Services\PksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
@@ -31,6 +33,7 @@ class SelectOptionController extends Controller
         private readonly StakeholderService $stakeholderService,
         private readonly ProposalService $proposalService,
         private readonly UserService $userService,
+        private readonly PksService $pksService,
     )
     {
     }
@@ -202,6 +205,34 @@ class SelectOptionController extends Controller
             ->get();
 
         $data = convertToSelectOptions($query, 'id', 'name');
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data PKS number by keyword, legal_review_submission_id & user_id
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function pksFromSubmission(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'pks_number');
+
+        $query = $this->pksService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->whereHas('legalReviewSubmissionPksUser', function ($query) use ($request) {
+                $query->where('legal_review_submission_id', $request->legal_review_submission_id)
+                    ->where('user_id', $request->user_id);
+            })
+            ->where('status', PksStatusEnum::LEGAL_REVIEW_REQUEST)
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', 'pks_number');
 
         return ApplicationLayer::responseJsonSuccess($data);
     }

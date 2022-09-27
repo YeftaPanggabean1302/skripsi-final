@@ -254,7 +254,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-
 Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/commons', 'namespace' => 'App\Http\Controllers\Common'], function () {
         Route::post('/attachment/store', 'AttachmentController@store');
@@ -270,5 +269,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
         Route::post('/select-options/proposals', 'SelectOptionController@proposals');
         Route::post('/select-options/users', 'SelectOptionController@users');
+        Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
+        Route::post('/auto-field/detail-pks', 'AuthFieldController@detailPks');
     });
 });

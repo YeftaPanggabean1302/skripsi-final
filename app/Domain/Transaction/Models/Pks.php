@@ -91,4 +91,14 @@ class Pks extends Model
     {
         return $this->belongsToMany(BeneficiaryDocument::class);
     }
+
+    /**
+     * Relasi meny-to-many dengan tabel pivot
+     *
+     * @return BelongsToMany
+     */
+    public function legalReviewSubmissionPksUser(): BelongsToMany
+    {
+        return $this->belongsToMany(LegalReviewSubmission::class, 'legal_review_submission_pks_user')->withPivot('user_id');
+    }
 }
