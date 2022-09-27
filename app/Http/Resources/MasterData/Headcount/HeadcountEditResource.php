@@ -15,8 +15,10 @@ class HeadcountEditResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'id' => $this->id,
             'name' => $this->headcount_load,
-            'budget' => $this->available_budget
+            'budget' => $this->available_budget,
+            'year' => $this->year
         ];
     }
 }

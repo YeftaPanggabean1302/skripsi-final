@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Component;
 
+use App\Domain\IAM\Services\UserService;
 use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\MasterData\Services\LocationService;
 use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Services\ProposalService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
@@ -26,6 +29,8 @@ class SelectOptionController extends Controller
         private readonly LocationService $locationService,
         private readonly BeneficiaryService $beneficiaryService,
         private readonly StakeholderService $stakeholderService,
+        private readonly ProposalService $proposalService,
+        private readonly UserService $userService,
     )
     {
     }
@@ -97,7 +102,7 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'id', ['company_name']);
+        $data = convertToSelectOptions($query, 'id', 'company_name');
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
@@ -123,7 +128,7 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'department', ['department']);
+        $data = convertToSelectOptions($query, 'department', 'department');
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
@@ -147,7 +152,56 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'id', ['proposer']);
+        $data = convertToSelectOptions($query, 'id', 'proposer');
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data proposal title by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function proposals(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'title');
+
+        $query = $this->proposalService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->where('phase', ProposalStatus::DONE)
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposal_number', 'title']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data users name by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function users(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'name');
+
+        $query = $this->userService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', 'name');
 
         return ApplicationLayer::responseJsonSuccess($data);
     }

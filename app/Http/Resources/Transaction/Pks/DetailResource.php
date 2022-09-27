@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Http\Resources\Transaction\Pks;
+
+use App\Http\Resources\Common\Attachment\AttachmentResource;
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class DetailResource extends JsonResource
+{
+    /**
+     * The "data" wrapper that should be applied.
+     *
+     * @var string|null
+     */
+    public static $wrap = null;
+
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
+     */
+    public function toArray($request): array|\JsonSerializable|Arrayable
+    {
+        return [
+            'id' => $this->id,
+            'proposal' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
+            'beneficiary' => $this->proposal->beneficiary->company_name,
+            'description' => $this->description,
+            'attachmentSheet' => new AttachmentResource($this->whenLoaded('attachmentSheet')),
+            'status' => $this->status,
+        ];
+    }
+}

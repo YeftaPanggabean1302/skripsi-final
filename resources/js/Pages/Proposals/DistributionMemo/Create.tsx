@@ -60,7 +60,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
         handleSubmit,
         control,
         watch,
-        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -122,7 +121,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="default"
                                 onClick={onSave}
                                 style={{ border: "1px solid #01048A" }}

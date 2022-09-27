@@ -29,6 +29,10 @@ export const Route = {
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
 
+    Headcounts: "/headcounts",
+    CreateHeadcount: "/headcounts/create",
+    UpdateHeadcount: "/headcounts/update",
+
     AttachmentShow: "/attachment/show",
 
     SupportDocument: "/support-documents",
@@ -71,6 +75,12 @@ export const Route = {
     CreateSPM: "/spms/create",
     DecisionSPM: "/spms/decision",
     UpdateSPM: "/spms/update",
+
+    PKS: "/pks",
+    CreatePKS: "/pks/create",
+    UpdatePKS: "/pks/update",
+    DeletePKS: "/pks/delete",
+    UploadPKS: "/pks/upload",
 };
 
 export const EndpointRoute = {
@@ -105,6 +115,10 @@ export const EndpointRoute = {
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
     DeleteSector: "/sectors/delete",
+
+    CreateHeadcount: "/headcounts/create",
+    UpdateHeadcount: "/headcounts/update",
+    DeleteHeadcount: "/headcounts/delete",
 
     UploadFile: "/commons/attachment/store",
     DeleteFile: "/commons/attachment/delete",
@@ -156,9 +170,15 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    SelectOptionsProposals: "/components/select-options/proposals",
+    GetProposalDetail: "/pks/get-proposal-detail",
 
     CreateSPM: "/spms/create",
     UpdateSPM: "/spms/update",
     DeleteSPM: "/smps/delete",
     FinalSPM: "/spms/final",
+
+    CreatePKS: "/pks/create",
+    UpdatePKS: "/pks/update",
+    DeletePKS: "/pks/delete",
 };

@@ -1,6 +1,7 @@
 import { Permission } from "@/Enums/Permission";
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
+import { Rule } from "antd/lib/form";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
@@ -163,5 +164,14 @@ export const getRememberedUser = (): RememberUserParams | null => {
 };
 
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
+
+export const createYupSync = (schema) =>
+    ({
+        async validator({ field }, value) {
+            await schema.validateSyncAt(field.split(".")[0], {
+                [field.split(".")[0]]: value,
+            });
+        },
+    } as unknown as Rule);
 
 export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;

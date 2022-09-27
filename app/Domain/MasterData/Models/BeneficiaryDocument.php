@@ -26,22 +26,22 @@ class BeneficiaryDocument extends Model
 
     /**
      * Define an inverse one-to-many relationship.
-     * 
+     *
      * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function beneficiary(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Beneficiary::class);
     }
-    
+
     /**
      * Define a one-to-many relationship.
-     * 
-     * @return  \Illuminate\Database\Eloquent\Relations\HasMany
+     *
+     * @return  \Illuminate\Database\Eloquent\Relations\HasOne
      */
-    public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function supportDocument(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
-        return $this->hasMany(SupportDocument::class, 'id', 'support_document_id');
+        return $this->hasOne(SupportDocument::class, 'id', 'support_document_id');
     }
 
     /**
@@ -52,5 +52,15 @@ class BeneficiaryDocument extends Model
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+    }
+
+    /**
+     * Define a polymorphic one-to-many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function attachmentsLatest(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }
