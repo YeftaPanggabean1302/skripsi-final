@@ -101,7 +101,7 @@ class FpkkService extends BaseService
                 $this->createFpkkPhases($fpkk['id']);
             } elseif ($status == ProposalStatus::FEEDBACK) {
                 $this->fpkk->update([
-                    'status' => ProposalStatus::PROCESS,
+                    'status' => ProposalStatus::APPROVAL,
                 ]);
 
                 $this->resolveFeedback($fpkk['id']);
@@ -262,13 +262,20 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function resolveFeedback(): void
+    public function resolveFeedback(int $id): void
     {
         $lastFeedback = Phase::where('status', PhaseStatus::FEEDBACK)->first();
+        $fpkk = $this->findById($id);
 
         if ($lastFeedback == null) {
             return;
         }
+
+        $fpkk->phases()
+        ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+        ->update([
+            'status' => PhaseStatus::APPROVED,
+        ]);
 
         $lastFeedback->update(['status' => PhaseStatus::PENDING]);
     }

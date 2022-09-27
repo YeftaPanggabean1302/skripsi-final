@@ -172,6 +172,19 @@ class FpkkController extends Controller
         return Inertia::render('FPKK/Approval', $props);
     }
 
+    /**
+     * Show revision page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function revision(int $id): Response
+    {
+        return Inertia::render('FPKK/Revision', [
+            'data' => new FpkkEditResource($this->fpkkCrudApplication->find($id)),
+        ]);
+    }
+
 
     /**
      * Show headcount approval page
