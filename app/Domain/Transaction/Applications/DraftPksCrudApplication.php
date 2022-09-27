@@ -3,13 +3,13 @@
 namespace App\Domain\Transaction\Applications;
 
 use App\Domain\Transaction\Models\Pks;
-use App\Domain\Transaction\Services\PksService;
+use App\Domain\Transaction\Services\DraftPksService;
 use Illuminate\Database\Eloquent\Model;
 
-class PksCrudApplication
+class DraftPksCrudApplication
 {
     public function __construct(
-        private readonly PksService $pksService
+        private readonly DraftPksService $draftPksService
     )
     {
     }
@@ -22,7 +22,7 @@ class PksCrudApplication
      */
     public function find(int $id): Model | Pks
     {
-        return $this->pksService->findById($id);
+        return $this->draftPksService->findById($id);
     }
 
     /**
@@ -36,7 +36,7 @@ class PksCrudApplication
     {
         $attributes = collect($attributes);
 
-        return $this->pksService->createWithAttachment(
+        return $this->draftPksService->createWithAttachment(
             $attributes->except('upload_file', 'support_document_ids')->toArray(),
             $attributes->only('support_document_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
@@ -55,7 +55,7 @@ class PksCrudApplication
     {
         $attributes = collect($attributes);
 
-        $this->pksService->updateWithAttachment(
+        $this->draftPksService->updateWithAttachment(
             $id,
             $attributes->except('upload_file', 'support_document_ids')->toArray(),
             $attributes->only('support_document_ids')->flatten()->values()->toArray(),

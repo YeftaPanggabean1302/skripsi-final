@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Transaction;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionIndexApplication;
-use App\Domain\Transaction\Applications\PksIndexApplication;
+use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
 use App\Http\Controllers\Controller;
@@ -17,7 +17,7 @@ use App\Http\Requests\Transaction\LegalReviewSubmission\FormUpdateRequest;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\EditResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\IndexCollection;
-use App\Http\Resources\Transaction\Pks\IndexCollection as PksIndexCollection;
+use App\Http\Resources\Transaction\DraftPks\IndexCollection as PksIndexCollection;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -28,9 +28,9 @@ class LegalReviewSubmissionController extends Controller
 {
     public function __construct(
         private readonly LegalReviewSubmissionIndexApplication $legalReviewSubmissionIndexApplication,
-        private readonly LegalReviewSubmissionCrudApplication $legalReviewSubmissionCrudApplication,
-        private readonly LegalReviewSubmissionService $legalReviewSubmissionService,
-        private readonly PksIndexApplication $pksIndexApplication,
+        private readonly LegalReviewSubmissionCrudApplication  $legalReviewSubmissionCrudApplication,
+        private readonly LegalReviewSubmissionService          $legalReviewSubmissionService,
+        private readonly DraftPksIndexApplication              $draftPksIndexApplication,
     )
     {
     }
@@ -45,7 +45,7 @@ class LegalReviewSubmissionController extends Controller
     {
         $data = $this->legalReviewSubmissionIndexApplication->fetch($request);
 
-        return Inertia::render('PKS/Index', [
+        return Inertia::render('Legalization/LegalReviewSubmission/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }
@@ -58,10 +58,10 @@ class LegalReviewSubmissionController extends Controller
      */
     public function create(DataTableRequest $request)
     {
-        $listsPks = $this->pksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Create', [
-            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
         ]);
     }
 
@@ -90,11 +90,11 @@ class LegalReviewSubmissionController extends Controller
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
         abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]), 404);
-        $listsPks = $this->pksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
             'data' => new EditResource($legalReviewSubmission),
-            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
         ]);
     }
 
@@ -123,12 +123,12 @@ class LegalReviewSubmissionController extends Controller
     public function show(DataTableRequest $request, int $id)
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
-        $listsPks = $this->pksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Detail', [
             'data' => new DetailResource($legalReviewSubmission),
             'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::FEEDBACK]),
-            'list_draft_pks' => (new PksIndexCollection($listsPks->items))->additional(['meta' => $listsPks->meta]),
+            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
         ]);
     }
 

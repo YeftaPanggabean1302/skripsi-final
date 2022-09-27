@@ -202,15 +202,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_STAKEHOLDER . '|' . PermissionConstant::EDIT_STAKEHOLDER . '|' . PermissionConstant::HAPUS_STAKEHOLDER)->post('/sync', 'StakeholderController@syncToSherma');
     });
 
-    Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'PksController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->get('/create', 'PksController@create');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
+    Route::group(['prefix' => '/draft-pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'DraftPksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->get('/create', 'DraftPksController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'DraftPksController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'DraftPksController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS . '|' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::EDIT_PKS)->post('/proposal-detail/{id}', 'PksController@proposalDetail');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'PksController@store');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'PksController@update');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS . '|' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::EDIT_PKS)->post('/proposal-detail/{id}', 'DraftPksController@proposalDetail');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'DraftPksController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'DraftPksController@update');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -248,7 +248,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'SpmController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'SpmController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/approval/{id}', 'SpmController@decision');
-        
+
         Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'SpmController@create');
         Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'SpmController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->put('/approval/{id}', 'SpmController@approval');

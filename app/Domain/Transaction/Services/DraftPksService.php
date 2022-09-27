@@ -6,7 +6,7 @@ use App\Domain\Transaction\Models\Pks;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 
-class PksService extends BaseService
+class DraftPksService extends BaseService
 {
     /**
      * Daftarkan relasi dari entity yang ingin digunakan
@@ -16,8 +16,7 @@ class PksService extends BaseService
     protected $with = [
         'proposal',
         'beneficiaryDocuments',
-        'attachmentSheet',
-        'attachmentFinal',
+        'attachmentSheets',
     ];
 
     public function __construct(private readonly Pks $pks)
@@ -40,7 +39,7 @@ class PksService extends BaseService
             return tap($this->pks->newModelInstance($attributes), function ($instance) use ($pivotIds, $attrAttchments) {
                 $instance->save();
                 $instance->beneficiaryDocuments()->sync($pivotIds);
-                $instance->attachmentSheet()->create($attrAttchments);
+                $instance->attachmentSheets()->create($attrAttchments);
             });
         });
     }
@@ -62,7 +61,7 @@ class PksService extends BaseService
                 $instance->update($attributes);
                 $instance->beneficiaryDocuments()->sync($pivotIds);
                 if (!empty($attrAttchments['upload_file'])) {
-                    $instance->attachmentSheet()->update($attrAttchments);
+                    $instance->attachmentSheets()->create($attrAttchments);
                 }
             });
         });

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Transaction\Pks;
+namespace App\Http\Resources\Transaction\DraftPks;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
@@ -21,7 +21,7 @@ class IndexResource extends JsonResource
             'pks_number' => $this->pks_number,
             'proposal_title' => $this->proposal_title,
             'beneficiary_company_name' => $this->beneficiary_company_name,
-            'attachment_sheet' => attachmentResource($this->attachment_sheet_upload_file),
+            'attachment_sheet' => attachmentResource($this->attachment_sheets_upload_file),
             'status' => $this->status,
         ];
     }

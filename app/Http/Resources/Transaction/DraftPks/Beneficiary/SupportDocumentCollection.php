@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources\Transaction\Pks\Beneficiary;
+namespace App\Http\Resources\Transaction\DraftPks\Beneficiary;
 
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
