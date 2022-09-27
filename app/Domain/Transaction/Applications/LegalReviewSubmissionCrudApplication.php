@@ -2,13 +2,11 @@
 
 namespace App\Domain\Transaction\Applications;
 
-use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class LegalReviewSubmissionCrudApplication
 {
@@ -65,5 +63,26 @@ class LegalReviewSubmissionCrudApplication
             $attributes->only('pks_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
+    }
+
+    /**
+     * Query data by status
+     *
+     * @return Builder|LegalReviewSubmission
+     */
+    public function queryDataByStatusDone(): Builder|LegalReviewSubmission
+    {
+        return $this->legalReviewSubmissionService->byStatus(LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW);
+    }
+
+    /**
+     * Query data by User ID login
+     *
+     * @return Builder|LegalReviewSubmission
+     */
+    public function queryDataByUserId(): Builder|LegalReviewSubmission
+    {
+        // TODO: user_id change to Auth::id()
+        return $this->queryDataByStatusDone()->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', 14));
     }
 }

@@ -9,6 +9,7 @@ use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -208,5 +209,16 @@ class LegalReviewSubmissionService extends BaseService
 
             return $legalReviewSubmission;
         });
+    }
+
+    /**
+     * Get data by status
+     *
+     * @param string $status
+     * @return Builder|LegalReviewSubmission
+     */
+    public function byStatus(string $status): Builder|LegalReviewSubmission
+    {
+        return $this->legalReviewSubmission->byStatus($status);
     }
 }

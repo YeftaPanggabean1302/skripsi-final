@@ -6,6 +6,7 @@ use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
 use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -120,5 +121,17 @@ class LegalReviewSubmission extends Model
         $this->morphClass = self::class;
 
         return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+    }
+
+    /**
+     * Scope ini untuk get data berdasarkan status
+     *
+     * @param Builder $query
+     * @param string $status
+     * @return Builder
+     */
+    public function scopeByStatus(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
     }
 }

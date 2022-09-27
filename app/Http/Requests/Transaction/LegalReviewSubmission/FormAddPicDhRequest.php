@@ -29,11 +29,11 @@ class FormAddPicDhRequest extends FormRequest
     }
 
     /**
-     * Get custom messages for validator errors.
+     * Get custom attributes for validator errors.
      *
      * @return array
      */
-    public function messages(): array
+    public function attributes(): array
     {
         return [
             'pic_dh_ids' => 'PIC DH',
