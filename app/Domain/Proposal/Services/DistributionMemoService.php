@@ -96,7 +96,10 @@ class DistributionMemoService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $distributionMemo = $this->distributionMemo->findOrFail($id);
 
+            $distributionMemo->update(['status' => DistributionMemoStatus::FEEDBACK]);
+
             $distributionMemo->approvals()->update([
+                'state' => ApprovalState::FEEDBACK,
                 'notes' => $attributes['notes'],
                 'approved_by' => Auth::id(),
             ]);

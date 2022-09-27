@@ -30,6 +30,7 @@ export enum MemoStatus {
     DraftMemo = "Draft Memo",
     ApproveMemo = "Approved Memo",
     NeedApproval = "Need Approval",
+    Feedback = "Feedback",
 }
 
 export type TProposalMemo = {
