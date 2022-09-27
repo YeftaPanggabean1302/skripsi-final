@@ -29,10 +29,10 @@ class PksCrudApplication
      * Fungsi ini untuk menyimpan data baru PKS
      *
      * @param array $attributes
-     * @return mixed
+     * @return Pks
      * @throws \Throwable
      */
-    public function create(array $attributes): mixed
+    public function create(array $attributes): Pks
     {
         $attributes = collect($attributes);
 

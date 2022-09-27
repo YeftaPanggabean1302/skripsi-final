@@ -42,10 +42,10 @@ class LegalReviewSubmissionService extends BaseService
      * @param array $attrLegalReviewSubmission
      * @param array $attrPivotIds
      * @param array $attrAttachment
-     * @return mixed
+     * @return LegalReviewSubmission
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment): mixed
+    public function createWithAttachment(array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment): LegalReviewSubmission
     {
         return DB::transaction(function () use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
             return tap($this->legalReviewSubmission->newModelInstance($attrLegalReviewSubmission), function ($instance) use ($attrPivotIds, $attrAttachment) {
@@ -176,9 +176,9 @@ class LegalReviewSubmissionService extends BaseService
      * Get status legal review submission by phase exists
      *
      * @param LegalReviewSubmission $legalReviewSubmission
-     * @return string|void
+     * @return string|null
      */
-    public function getStatusByPhases(LegalReviewSubmission $legalReviewSubmission)
+    public function getStatusByPhases(LegalReviewSubmission $legalReviewSubmission): string|null
     {
         $phase = $legalReviewSubmission->phases()->notApproved()->first();
         if (!$phase) return $legalReviewSubmission->status;

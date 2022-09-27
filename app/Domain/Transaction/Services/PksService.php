@@ -31,10 +31,10 @@ class PksService extends BaseService
      * @param array $attributes
      * @param array $pivotIds
      * @param array $attrAttchments
-     * @return mixed
+     * @return Pks
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): mixed
+    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): Pks
     {
         return DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
             return tap($this->pks->newModelInstance($attributes), function ($instance) use ($pivotIds, $attrAttchments) {

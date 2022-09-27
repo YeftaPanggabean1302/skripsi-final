@@ -33,10 +33,10 @@ class LegalReviewSubmissionCrudApplication
      * Fungsi ini untuk create data baru
      *
      * @param array $attributes
-     * @return mixed
+     * @return LegalReviewSubmission
      * @throws \Throwable
      */
-    public function create(array $attributes): mixed
+    public function create(array $attributes): LegalReviewSubmission
     {
         $attributes = collect($attributes);
 
