@@ -1,60 +1,58 @@
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
+
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import { createYupSync } from "@/Utils/utils";
+import { TDataUser } from "@/Modules/User";
 
 // TODO change data
 const schema: yup.SchemaOf<any> = yup.object().shape({
-    upload_file: yup.string().required("Field FPKK wajib diisi"),
+    attachment: yup.string().required("Field Upload FPKK Final wajib diisi"),
 });
 
-const UploadFinalPage = (props) => {
-    const { data } = props;
+const yupSync = createYupSync(schema);
 
+type FPKKUploadFinalProps = {
+    id: string;
+    latestAttachmentPath: string;
+    user: {
+        info: TDataUser;
+    };
+};
+const UploadFinalPage = (props: FPKKUploadFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        clearErrors,
-        // TODO change type data
-    } = useForm<any>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
-
-    const onSubmit = handleSubmit((data) => {
-        clearErrors();
+    const handleSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post(EndpointRoute.CreateSector, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${Route.FPKK}/${props.id}${EndpointRoute.FinalUploadFPKK}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
-    });
+        );
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, setError);
+        setServerError(error, () => null);
     });
 
     const handleCancel = () => {
-        Inertia.replace(Route.Sectors);
+        Inertia.replace(`${Route.FPKK}/${props.id}`);
     };
-
-    const handleUploadFPKKFinal = () => {};
 
     return (
         <>
@@ -65,8 +63,9 @@ const UploadFinalPage = (props) => {
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
-                        href: `${Route.FPKK}/detail/${data?.id}`,
+                        href: `${Route.FPKK}/${props?.id}`,
                     },
+                    { label: "Upload Final", href: null },
                 ]}
             >
                 <ContainerForm title="Upload FPKK Final">
@@ -75,12 +74,13 @@ const UploadFinalPage = (props) => {
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
-                        onFinish={handleUploadFPKKFinal}
+                        onFinish={handleSubmit}
+                        form={form}
                         layout="vertical"
                     >
                         <Row gutter={20} align="middle">
                             <Col>
-                                <Form.Item label="Upload FPKK Final" required>
+                                <Form.Item label="Upload FPKK Final">
                                     <Typography.Text
                                         type="secondary"
                                         style={{
@@ -95,16 +95,15 @@ const UploadFinalPage = (props) => {
                             </Col>
 
                             <Col>
-                                <ControlledFileInput
-                                    placeholder="Tambah File"
-                                    label=""
-                                    control={control}
-                                    name="upload_file"
-                                    labelCol={{ xs: 24 }}
-                                    module="upload_file"
-                                    prefix="fpkk"
-                                    fileVersion={1}
-                                />
+                                <Form.Item name="attachment" rules={[yupSync]}>
+                                    <UploadFileInput
+                                        placeholder="Tambah File"
+                                        label=""
+                                        module="fpkk"
+                                        prefix="fpkk"
+                                        error=""
+                                    />
+                                </Form.Item>
                             </Col>
                         </Row>
 
@@ -116,7 +115,7 @@ const UploadFinalPage = (props) => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    disabled={isLoading}
                                 >
                                     Kirim
                                 </Button>

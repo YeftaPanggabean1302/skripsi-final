@@ -41,7 +41,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         Inertia.visit(`${Route.UpdateFPKK}/${data?.data.id}`);
     };
 
-    const handleUploadFPKK = () => {};
+    const handleUploadFPKK = () => {
+        Inertia.visit(`${Route.UploadFinalFPKK}/${data?.data.id}`);
+    };
 
     const handleFPKKApproval = () => {
         Inertia.visit(`${Route.FPKK}/${data?.data.id}${Route.ApproveFPKK}`);

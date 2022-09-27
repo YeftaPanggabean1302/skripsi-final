@@ -315,9 +315,11 @@ class FpkkService extends BaseService
                     ->delete();
                 $fpkk->attachments()->create($attributes);
             }
-
+            $fpkk->update([
+                'status' => ProposalStatus::DONE,
+            ]);
             $fpkk->approvals()->update([
-                'status' => ApprovalState::APPROVED,
+                'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
         });

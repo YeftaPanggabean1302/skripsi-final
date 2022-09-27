@@ -321,6 +321,6 @@ class FpkkController extends Controller
     {
         $this->fpkkCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/fpkk/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload penyaluran memo berhasil");
     }
 }

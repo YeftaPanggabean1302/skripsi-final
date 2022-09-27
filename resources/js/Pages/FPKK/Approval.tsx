@@ -7,8 +7,6 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 
 import Container from "@/Components/Container/Container";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
