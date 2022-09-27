@@ -32,7 +32,7 @@ class LegalReviewCrudApplication
      * @return LegalReview
      * @throws \Throwable
      */
-    public function create(array $attributes)
+    public function create(array $attributes): LegalReview
     {
         $attributes = collect($attributes);
 
