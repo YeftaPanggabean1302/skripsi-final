@@ -1,20 +1,17 @@
-import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
+import { TableColumnsType, Tag, Typography } from "antd";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import React, { useState } from "react";
+import DataTable from "../../Components/DataTable/DataTable";
 import { Main } from "../../Layouts/Main";
 import { useDidUpdateEffect } from "../../Utils/hooks";
-import DataTable from "../../Components/DataTable/DataTable";
 
-import {
-    TDataLegalReview,
-    TPropsLegalReview,
-    TableColumn,
-} from "../../Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
+import { EBastStatus, TDataBAST, TPropsBAST } from "@/Modules/BAST";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
-const IndexPage = (props: TPropsLegalReview): JSX.Element => {
-    // const { data } = props;
+const IndexPage = (props: TPropsBAST): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -39,7 +36,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataLegalReview>,
+        sorter: SorterResult<TDataBAST>,
     ) => {
         const sort = sorter.field?.toString();
         let order = "";
@@ -55,24 +52,77 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         });
     };
 
-    const columns: TableColumnsType<TDataLegalReview> = React.useMemo(
-        () =>
-            TableColumn.map((el) =>
-                el.key !== "status"
-                    ? el
-                    : {
-                          ...el,
-                          render: (p, record) => {
-                              return <Tag>{record.status}</Tag>;
-                          },
-                      },
-            ),
+    const getStatusBastColor = (status: string) => {
+        switch (status) {
+            case EBastStatus.Draft:
+                return "red";
+            case EBastStatus.Process:
+                return "orange";
+            case EBastStatus.Approval:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
+    const columns: TableColumnsType<TDataBAST> = React.useMemo(
+        () => [
+            {
+                title: "Nomor BAST",
+                key: "bast_number",
+                dataIndex: "bast_number",
+                sorter: true,
+            },
+            {
+                title: "Penerima Bantuan",
+                key: "company_name",
+                dataIndex: "company_name",
+                sorter: true,
+            },
+            {
+                title: "Pilih Kedua",
+                key: "secondary_party",
+                dataIndex: "secondary_party",
+                sorter: true,
+            },
+            {
+                title: "Lampiran BAST",
+                key: "attachment",
+                dataIndex: "attachment",
+                render: (_, record) => (
+                    <Typography.Text
+                        italic
+                        style={{
+                            color: "#01058A",
+                        }}
+                    >
+                        {record.attachment || "-"}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Status",
+                key: "status",
+                dataIndex: "status",
+                sorter: true,
+                render: (_, record) => (
+                    <Tag color={getStatusBastColor(record.status)}>
+                        {record.status} BAST
+                    </Tag>
+                ),
+            },
+        ],
         [],
     );
 
-    const handleOnSelectRow = (record: TDataLegalReview) => {
-        Inertia.visit(`${Route.Proposals}/${record.id}`);
+    const handleOnSelectRow = (record: TDataBAST) => {
+        Inertia.visit(`${Route.BAST}/${record.id}`);
     };
+
+    const isHasPermissionCreateBast = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahBast,
+    );
 
     return (
         <Main
@@ -85,12 +135,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
             <DataTable
                 loading={false}
                 columns={columns}
-                // TODO: need to replace with real data
-                // data={data}
-                data={{
-                    items: [],
-                    meta: { totalPage: 0, page: 0, perPage: 0, total: 0 },
-                }}
+                data={props.data}
                 enableRowSelection={false}
                 filters={{
                     handleSearch,
@@ -99,8 +144,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     filterText: "Filter",
                     optionsFilter: [],
                     onChangeFilter: () => null,
-                    // TODO: need handle permission
-                    ...(true && {
+                    ...(isHasPermissionCreateBast && {
                         createDataText: "Tambah BAST",
                         createDataLink: Route.CreateBAST,
                     }),

@@ -33,6 +33,8 @@ class BastCrudApplication
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
                 'secondary_party' => $request->secondary_party, 
+                'status' => $request->status, 
+                'proposal_id' => $request->proposal_id, 
             ],
             ['upload_file' => $request->attachment]
         );
@@ -143,11 +145,12 @@ class BastCrudApplication
         
         foreach($fpkkProposals as $item) {
             $data = Proposal::with('beneficiary')->where('id', $item)->first();
+            
             $datas [] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number .' - '. $data->title,
                 'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $item->beneficiary->pic1_name,
+                'secondary_party' => $data->beneficiary->pic_name1,
             ];
         }
         // TODO: un-comment when PKS feature is done 

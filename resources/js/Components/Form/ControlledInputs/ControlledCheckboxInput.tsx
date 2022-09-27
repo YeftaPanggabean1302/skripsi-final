@@ -3,18 +3,18 @@ import { Control, Controller, Path } from "react-hook-form";
 import { CheckboxProps } from "antd";
 import CheckboxInput from "../Inputs/CheckboxInput";
 
-type ControlledTextInputProps<T> = CheckboxProps & {
+type ControlledCheckboxInputProps<T> = CheckboxProps & {
     label: string;
     control: Control<T, any>;
     name: Path<T>;
 };
 
-const ControlledTextInput = <T,>({
+const ControlledCheckboxInput = <T,>({
     label,
     control,
     name,
     ...rest
-}: ControlledTextInputProps<T>): JSX.Element => {
+}: ControlledCheckboxInputProps<T>): JSX.Element => {
     return (
         <Controller
             control={control}
@@ -25,11 +25,11 @@ const ControlledTextInput = <T,>({
                     {...rest}
                     label={label}
                     error={error?.message}
-                    checked={field.value as unknown as never || rest.value}
+                    checked={(field.value as unknown as never) || rest.value}
                 />
             )}
         />
     );
 };
 
-export default ControlledTextInput;
+export default ControlledCheckboxInput;

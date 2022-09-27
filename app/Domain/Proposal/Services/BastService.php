@@ -15,7 +15,7 @@ class BastService extends BaseService
      *
      * @var array
      */
-    protected $with = ['attachments, approvals, proposal'];
+    protected $with = ['attachments', 'approvals', 'proposal'];
 
     public function __construct(private readonly Bast $bast)
     {
