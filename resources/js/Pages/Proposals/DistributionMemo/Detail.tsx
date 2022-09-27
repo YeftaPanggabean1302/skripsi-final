@@ -7,7 +7,7 @@ import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { IPaginateResponse } from "@/Modules/Common";
-import { TDataMemo, TProposalMemo } from "@/Modules/DistributionMemo";
+import { TDataMemo, TProposalMemo, TStateMemo } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
@@ -18,6 +18,7 @@ type TDataMemosProps = {
     };
     user: TUserInfo;
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    stateMemo?: TStateMemo;
 };
 
 const dummyFilter = [
@@ -26,7 +27,7 @@ const dummyFilter = [
 ];
 
 const DetailPage = (props: TDataMemosProps): JSX.Element => {
-    const { memo, proposalMemo } = props;
+    const { memo, proposalMemo, stateMemo } = props;
 
     return (
         <Main
@@ -52,7 +53,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                             }
                         />
 
-                        <DistributionMemoCard memo={memo?.data} />
+                        <DistributionMemoCard memo={memo?.data} stateMemo={stateMemo} />
 
                         <DistributionMemoProposalList
                             proposalMemo={proposalMemo}

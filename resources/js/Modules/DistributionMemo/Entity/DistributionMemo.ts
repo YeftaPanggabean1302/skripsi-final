@@ -71,3 +71,8 @@ export type TDataApprovalMemoForm = {
 export type TDataUploadFinal = {
     upload_file: string;
 };
+
+export type TStateMemo = {
+    id: number;
+    notes: string;
+}
