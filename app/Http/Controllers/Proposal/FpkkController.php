@@ -8,6 +8,8 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enum\RoleList;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Routing\Redirector;
+use App\Domain\Common\Models\Phase;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
@@ -96,11 +98,13 @@ class FpkkController extends Controller
         } elseif ($fpkkData->status == ProposalStatus::PROCESS) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         }
+        $isApproveHeadcount = Phase::where([['role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id')], ['module_id', $id]])->value('status');
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
+            'isApproveHeadcount' => $isApproveHeadcount == PhaseStatus::APPROVED || PhaseStatus::FEEDBACK ? false : true, 
         ];
 
         return Inertia::render('FPKK/Detail', $props);
