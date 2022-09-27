@@ -12,6 +12,7 @@ import { TDataFPKK } from "@/Modules/FPKK";
 
 interface IPropsCreateHeadcount {
     fpkk: TDataFPKK;
+    fpkkId: number;
 }
 
 // TODO change type and add validation
@@ -26,7 +27,7 @@ const headcountsData = [
     },
 ];
 const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
-    const { fpkk } = props;
+    const { fpkk, fpkkId } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const watchHeadcountLoadId = Form.useWatch("headcount_load", form);
@@ -62,7 +63,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
     });
 
     const handleCancel = () => {
-        Inertia.replace(`${Route.FPKK}/${props.fpkk?.id}`);
+        Inertia.replace(`${Route.FPKK}/${fpkkId}`);
     };
 
     return (
@@ -74,7 +75,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
-                        href: `${Route.FPKK}/${props.fpkk?.id}`,
+                        href: `${Route.FPKK}/${fpkkId}`,
                     },
                     // TODO change routing
                     { label: "Tambah Headcount", href: Route.CreateFPKK },
@@ -89,7 +90,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <Form.Item name="fpkk_id" hidden initialValue={fpkk.id}>
+                        <Form.Item name="fpkk_id" hidden initialValue={fpkkId}>
                             <Input disabled />
                         </Form.Item>
                         <Form.Item
