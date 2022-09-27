@@ -36,9 +36,6 @@ class LocationController extends Controller
         return Inertia::render('MasterData/Locations/Index', [
             'data' => $this->locationIndexApplication->fetch($request),
             'province_options' => $this->locationIndexApplication->provinceOptions(),
-            'city_options' => $this->locationIndexApplication->cityOptions(),
-            'district_options' => $this->locationIndexApplication->districtOptions(),
-            'createdBy_Options' => $this->locationIndexApplication->createdByOptions()
         ]);
     }
 
