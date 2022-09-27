@@ -32,13 +32,13 @@ class PksIndexApplication
                 'pks.*',
                 'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
-                'attachments_sheet.upload_file as attachment_sheet',
+                'attachments_sheet.upload_file as attachment_sheet_upload_file',
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('attachments as attachments_sheet', function ($join) {
                 $join->on('attachments_sheet.module_id', '=', 'pks.id')
-                    ->where('attachments_sheet.module_type', '=', Pks::class);
+                    ->where('attachments_sheet.module_type', '=', Pks::class . '.sheet');
             })
             ->when($request->search, function ($query, $search) {
                 return $query

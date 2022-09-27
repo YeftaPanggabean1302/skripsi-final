@@ -26,12 +26,13 @@ class EditResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'pks_number' => $this->pks_number,
             'proposal_value' => $this->proposal->id,
             'proposal_label' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
             'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'status' => $this->status,
-            'attachment_sheet' => new AttachmentResource($this->whenLoaded('attachmentSheet')),
+            'attachment_sheet' => $this->whenLoaded('attachmentSheet', new AttachmentResource($this->attachmentSheet)),
         ];
     }
 }

@@ -1,0 +1,212 @@
+<?php
+
+namespace App\Domain\Transaction\Services;
+
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Services\RoleService;
+use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
+use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
+use App\Domain\Transaction\Models\LegalReviewSubmission;
+use App\Shareds\BaseService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
+class LegalReviewSubmissionService extends BaseService
+{
+    /**
+     * Daftarkan relasi dari entity yang ingin digunakan
+     *
+     * @var array
+     */
+    protected $with = [
+        'attachmentSheet',
+        'attachmentFinal',
+        'legalReviewSubmissionPksUser',
+        'approvals',
+        'activities',
+        'phases',
+    ];
+
+    public function __construct(
+        private readonly LegalReviewSubmission $legalReviewSubmission,
+        private readonly RoleService $roleService,
+    )
+    {
+        parent::__construct($legalReviewSubmission);
+    }
+
+    /**
+     * Service ini berfungsi untuk menyimpan data baru dari attributes yang sudah di kirim
+     *
+     * @param array $attrLegalReviewSubmission
+     * @param array $attrPivotIds
+     * @param array $attrAttachment
+     * @return LegalReviewSubmission
+     * @throws \Throwable
+     */
+    public function createWithAttachment(array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment): LegalReviewSubmission
+    {
+        return DB::transaction(function () use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
+            return tap($this->legalReviewSubmission->newModelInstance($attrLegalReviewSubmission), function ($instance) use ($attrPivotIds, $attrAttachment) {
+                $instance->save();
+                $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
+                $instance->attachmentSheet()->create($attrAttachment);
+
+                if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
+                    $this->updateOrCreateApproval($instance);
+                    $this->createPhases($instance);
+                }
+            });
+        });
+    }
+
+    /**
+     * Service ini berfungsi untuk memperbaharui data berdasarkan ID dari attributes yang sudah di kirim
+     *
+     * @param int $id
+     * @param array $attrLegalReviewSubmission
+     * @param array $attrPivotIds
+     * @param array $attrAttachment
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateWithAttachment(int $id, array $attrLegalReviewSubmission, array $attrPivotIds, array $attrAttachment): void
+    {
+        DB::transaction(function () use ($id, $attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
+            return tap($this->legalReviewSubmission->findOrFail($id), function ($instance) use ($attrLegalReviewSubmission, $attrPivotIds, $attrAttachment) {
+                $instance->update($attrLegalReviewSubmission);
+                $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachmentSheet()->update($attrAttachment);
+                }
+
+                if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
+                    $this->updateOrCreateApproval($instance);
+                    if ($instance->phases()->count() < 1) {
+                        $this->createPhases($instance);
+                    }
+                }
+            });
+        });
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @return void
+     */
+    public function updateOrCreateApproval(LegalReviewSubmission $legalReviewSubmission): void
+    {
+        $legalReviewSubmission->approvals()->updateOrCreate([
+            'state' => ApprovalState::FEEDBACK,
+        ], [
+            'state' => ApprovalState::PENDING,
+            'created_by' => $legalReviewSubmission->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data phase berdasarkan roles dengan status default PENDING
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @return void
+     */
+    public function createPhases(LegalReviewSubmission $legalReviewSubmission): void
+    {
+        $legalReviewSubmission->phases()->createMany(
+            collect(LegalReviewSubmissionRolePhase::getValues())->map(function ($role) {
+                return [
+                    'role_id' => $this->roleService->findByName($role)->id,
+                    'status' => PhaseStatus::PENDING,
+                ];
+            })->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk melakukan pengajuan di setujui
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(LegalReviewSubmission $legalReviewSubmission): void
+    {
+        DB::transaction(function () use ($legalReviewSubmission) {
+            $legalReviewSubmission->update(['status' => $this->getStatusByPhases($legalReviewSubmission)]);
+            $legalReviewSubmission->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+            $legalReviewSubmission->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
+
+            return $legalReviewSubmission;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk melakukan pengajuan di feedback agar di perbaiki pengajuannya
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @param string $notes
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(LegalReviewSubmission $legalReviewSubmission, string $notes): void
+    {
+        DB::transaction(function () use ($legalReviewSubmission, $notes) {
+            $legalReviewSubmission->update(['status' => LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]);
+            $legalReviewSubmission->approvals()->update([
+                'state' => ApprovalState::FEEDBACK,
+                'approved_by' => Auth::id(),
+                'notes' => $notes,
+            ]);
+            $legalReviewSubmission->phases()->notApproved()->first()->update([
+                'status' => PhaseStatus::FEEDBACK,
+                'description' => $notes,
+            ]);
+
+            return $legalReviewSubmission;
+        });
+    }
+
+    /**
+     * Get status legal review submission by phase exists
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @return string|null
+     */
+    public function getStatusByPhases(LegalReviewSubmission $legalReviewSubmission): string|null
+    {
+        $phase = $legalReviewSubmission->phases()->notApproved()->first();
+        if (!$phase) return $legalReviewSubmission->status;
+
+        if ($phase->role->name === LegalReviewSubmissionRolePhase::TJSL_FUNCTION_HEAD) {
+            return LegalReviewSubmissionStatus::APPROVED_LEGAL_REVIEW_REQUEST;
+        } elseif ($phase->role->name === LegalReviewSubmissionRolePhase::DH_TEAM_LEADER) {
+            return LegalReviewSubmissionStatus::ADD_PIC_DH;
+        }
+    }
+
+    /**
+     * Submited PIC DH per Draft PKS
+     *
+     * @param LegalReviewSubmission $legalReviewSubmission
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function submitPicDh(LegalReviewSubmission $legalReviewSubmission, array $attributes): void
+    {
+        DB::transaction(function () use ($legalReviewSubmission, $attributes) {
+            $legalReviewSubmission->update(['status' => LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW]);
+            foreach ($attributes['pic_dh_ids'] as $attribute) {
+                $legalReviewSubmission->legalReviewSubmissionPksUser()->updateExistingPivot($attribute['pks_id'], ['user_id' => $attribute['user_id']]);
+            }
+
+            return $legalReviewSubmission;
+        });
+    }
+}

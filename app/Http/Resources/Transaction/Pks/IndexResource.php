@@ -21,9 +21,8 @@ class IndexResource extends JsonResource
             'pks_number' => $this->pks_number,
             'proposal_title' => $this->proposal_title,
             'beneficiary_company_name' => $this->beneficiary_company_name,
-            'attachment_sheet' => $this->attachment_sheet,
+            'attachment_sheet' => attachmentResource($this->attachment_sheet_upload_file),
             'status' => $this->status,
-            'is_draft' => $this->is_draft,
         ];
     }
 }

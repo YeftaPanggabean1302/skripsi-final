@@ -36,18 +36,7 @@ class Pks extends Model
         'pks_number',
         'description',
         'status',
-        'is_draft',
     ];
-
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array
-     */
-    protected $casts = [
-        'is_draft' => 'boolean',
-    ];
-
 
     /**
      * Get the class name for polymorphic relations.
