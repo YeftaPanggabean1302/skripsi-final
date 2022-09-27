@@ -55,6 +55,7 @@ class BastController extends Controller
     {
         return Inertia::render('BAST/Create', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm() 
         ]);
     }
 
@@ -88,6 +89,7 @@ class BastController extends Controller
             'data' => new BastEditResource($data),
             'id' => $id,
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
