@@ -16,8 +16,12 @@ class BastEditResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'bast_number' => $this->bast_number,
             'proposal_id' => $this->proposal->id,
             'status' => $this->status,
+            'company_name' => $this->company_name,
+            'secondary_party' => $this->secondary_party,
+            'attachment' => $this->attachments()->latest()->value('upload_file'),
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\MasterData\Applications\TemplateFormCrudApplication;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -38,6 +39,7 @@ class DistributionMemoController extends Controller
         private readonly ProposalDistributionMemoIndexApplication $proposalMemoIndexApplication,
         private readonly ProposalDistributionMemoDetailApplication $proposalMemoDetailApplication,
         private readonly ProposalDistributionMemoCrudApplication $proposalMemoCrudApplication,
+        private readonly TemplateFormCrudApplication $templateFormCrudApplication,
     ) {
     }
 
@@ -67,9 +69,11 @@ class DistributionMemoController extends Controller
     public function create(DataTableRequest $request): Response
     {
         $data = $this->proposalMemoIndexApplication->fetch($request);
+        $template = $this->templateFormCrudApplication->findLatest('Memo Penyaluran');
 
         return Inertia::render('Proposals/DistributionMemo/Create', [
             'proposalMemo' => (new ProposalMemoIndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'templateForm' => ($template),
         ]);
     }
 
@@ -83,11 +87,13 @@ class DistributionMemoController extends Controller
     public function show(DataTableRequest $request, int $id): Response
     {
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
+        $stateMemo = $this->distributionMemoCrudApplication->findApproval($id);
         $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
         
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
+            'stateMemo' => $stateMemo,
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);
