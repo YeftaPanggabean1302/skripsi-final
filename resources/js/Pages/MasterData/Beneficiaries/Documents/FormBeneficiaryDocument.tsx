@@ -1,6 +1,6 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
-import React from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Main } from "@/Layouts/Main";
 
@@ -52,6 +52,9 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         mode: "onChange",
         resolver: yupResolver(schema),
     });
+    const [form] = Form.useForm();
+
+    const [showUpload, setShowUpload] = useState(true);
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
         return Inertia.post(
@@ -138,9 +141,16 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
             >
                 <Form
                     colon={false}
+                    form={form}
                     style={{ width: "100%" }}
                     onFinish={onSubmit}
                     layout="vertical"
+                    onChange={(e) => {
+                        // @ts-ignore
+                        if (e.target.id === "attachment") {
+                            setShowUpload(true);
+                        }
+                    }}
                 >
                     <Container>
                         <Row gutter={30} justify="center">
@@ -154,6 +164,11 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                             placeholder="Pilih Dokumen Pendukung"
                                             control={control}
                                             options={beneficieryDocumentsOption}
+                                            onSelect={() => {
+                                                form.resetFields(["attachment"]);
+                                                setShowUpload(false);
+                                                
+                                            }}
                                         />
                                     </Col>
                                 </Row>
@@ -206,6 +221,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     name="attachment"
                                                     labelCol={{ xs: 24 }}
                                                     module="attachment"
+                                                    showUploadList={showUpload}
                                                     accept={choosenDocument?.document_types ||
                                                             "PDF, Word, Excel, PNG, JPG, ZIP"}
                                                 />

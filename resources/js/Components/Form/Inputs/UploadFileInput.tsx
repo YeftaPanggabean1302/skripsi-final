@@ -37,6 +37,7 @@ const UploadFileInput = forwardRef(
             fileVersion,
             accept,
             defaultFileList,
+            showUploadList,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
@@ -98,7 +99,7 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList}>
+                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList} showUploadList={showUploadList}>
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>
