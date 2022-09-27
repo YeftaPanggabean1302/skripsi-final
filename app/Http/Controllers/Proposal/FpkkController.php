@@ -91,7 +91,6 @@ class FpkkController extends Controller
     {
         $currentPhase = null;
         $fpkkData = $this->fpkkCrudApplication->find($id);
-        $headcountData = Headcount::where('fpkk_id', $id)->first();
         if($fpkkData->status == ProposalStatus::FEEDBACK) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
         } elseif ($fpkkData->status == ProposalStatus::PROCESS) {
@@ -100,7 +99,7 @@ class FpkkController extends Controller
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
-            'headcountData' => $headcountData ? new HeadcountDetailResource($headcountData) : null,
+            'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 

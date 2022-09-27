@@ -82,7 +82,7 @@ class Fpkk extends Model
      */
     public function headcount(): \Illuminate\Database\Eloquent\Relations\belongsTo
     {
-        return $this->belongsTo(Headcount::class, 'id', 'headcount_id');
+        return $this->belongsTo(Headcount::class, 'headcount_id');
     }
 
     /**
