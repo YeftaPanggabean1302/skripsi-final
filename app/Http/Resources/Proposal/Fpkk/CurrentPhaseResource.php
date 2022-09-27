@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Proposal\Fpkk;
 
 use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\User;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CurrentPhaseResource extends JsonResource
@@ -18,7 +19,8 @@ class CurrentPhaseResource extends JsonResource
         return [
             'role_id' => $this->role_id,
             'role_name' => Role::where('id', $this->role_id)->value('name'),
-            'user_id' => $this->user_id
+            'user_id' => $this->user_id,
+            'user_name' => User::where('id', $this->user_id)->value('name'),
         ];
     }
 }
