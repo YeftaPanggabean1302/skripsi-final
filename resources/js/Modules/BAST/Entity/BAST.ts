@@ -37,6 +37,13 @@ export type TProposalBast = {
 export type TDataDecisionBastForm = {
     is_approve: boolean | number;
     notes?: string;
+    attachment?: string;
+    upload_file?: string;
+};
+
+export type TDataFinalUploadBastForm = {
+    upload_file: string;
+    attachment?: string;
 };
 
 export enum EDecision {

@@ -15,6 +15,7 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { TDataDecisionBastForm } from "@/Modules/BAST";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
@@ -22,6 +23,11 @@ const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
         is: 0,
         then: yup.string().required("Field Feedback wajib diisi"),
     }),
+    upload_file: yup.string().when("is_approve", {
+        is: 1,
+        then: yup.string().required("Field Attachment wajib diisi"),
+    }),
+    attachment: yup.string(),
 });
 
 type TDecisionProps = {
@@ -46,6 +52,8 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
     const onSubmit = handleSubmit((bast) => {
         setIsLoading(true);
+
+        bast.attachment = bast.upload_file;
 
         return Inertia.post(`${Route.BAST}/decision/${props?.id}`, bast, {
             onFinish: () => {
@@ -112,6 +120,22 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                             />
                         </Col>
                     </Row>
+
+                    {watch("is_approve") === 1 && (
+                        <Row justify="center">
+                            <Col xl={12}>
+                                <ControlledFileInput
+                                    placeholder="Upload File"
+                                    label="Lampiran"
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="bast"
+                                    accept=".pdf"
+                                />
+                            </Col>
+                        </Row>
+                    )}
 
                     {watch("is_approve") === 0 && (
                         <Row justify="center">

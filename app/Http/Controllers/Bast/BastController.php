@@ -111,9 +111,11 @@ class BastController extends Controller
      * @return Response
      * @param int $id
      */
-    public function final(): Response
+    public function final(int $id): Response
     {
-        return Inertia::render('BAST/Final');
+        return Inertia::render('BAST/Final', [
+            'id' => $id
+        ]);
     }
 
      /**
