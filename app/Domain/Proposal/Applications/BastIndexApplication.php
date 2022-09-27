@@ -36,7 +36,7 @@ class BastIndexApplication
         // ref: https://youtu.be/lRi1-RYnQ7A?t=277
         $queryData = $this->bast
             ->when($request->search, function ($query, $search) use ($concat) {
-                return $query->where($concat, 'like', "%{$search}%");
+                return $query->whereRaw("{$concat} like '%{$search}%'");
             })
             ->when($request->status, function ($query, $status) {
                 return $query->where('status', $status);
