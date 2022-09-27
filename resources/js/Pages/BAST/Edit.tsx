@@ -9,10 +9,10 @@ import {
     TDataBAST,
     TFormBast,
     TProposalBast,
-    TPropsBAST,
 } from "@/Modules/BAST";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
@@ -24,7 +24,9 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     company_name: yup.string().required("Field Penerima Bantuan wajib diisi"),
     secondary_party: yup.string().required("Field Pihak Kedua wajib diisi"),
     proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
-    attachment: yup.string().required("Field attachment wajib diisi"),
+    upload_file: yup.string().required("Field attachment wajib diisi"),
+    attachment: yup.string(),
+    status: yup.string(),
 });
 
 type EditBastProps = {
@@ -32,6 +34,8 @@ type EditBastProps = {
         data: TDataBAST;
     };
     proposals: TProposalBast[];
+    download_bast_template: string;
+    id: string;
 };
 
 const Edit = (props: EditBastProps) => {
@@ -57,7 +61,7 @@ const Edit = (props: EditBastProps) => {
             status: bast.status,
             bast_number: bast.bast_number,
         },
-        // resolver: yupResolver(schema),
+        resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
@@ -204,7 +208,8 @@ const Edit = (props: EditBastProps) => {
 
                             <Col md={{ span: 12 }}>
                                 <Button
-                                    // TODO add onClick
+                                    target="_blank"
+                                    href={props.download_bast_template}
                                     icon={
                                         <img
                                             src="/images/download.svg"

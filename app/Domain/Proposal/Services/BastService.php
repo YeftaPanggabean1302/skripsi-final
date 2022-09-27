@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Bast;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class BastService extends BaseService
 {
@@ -71,7 +72,7 @@ class BastService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $bast = $this->bast->findOrFail($id);
 
-            $bast->update(['status' => ApprovalState::APPROVED]);
+            $bast->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $bast->attachments()->create($attributes);
 
@@ -96,6 +97,8 @@ class BastService extends BaseService
     {
         DB::transaction(function () use ($id, $attributes) {
             $bast = $this->bast->findOrFail($id);
+
+            $bast->update(['status' => ProposalStatus::FEEDBACK]);
 
             $bast->approvals()->update([
                 'notes' => $attributes['notes'],
@@ -122,6 +125,8 @@ class BastService extends BaseService
             if (!empty($attribbtes['upload_file'])) {
                 $bast->attachments()->create($attributes);
             }
+
+            $bast->update(['status' => ProposalStatus::DONE]);
 
             $bast->update([
                 'attachment_final_id' => $bast->attachments()->latest()->value('id'),

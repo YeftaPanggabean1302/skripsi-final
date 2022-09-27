@@ -20,7 +20,9 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     company_name: yup.string().required("Field Penerima Bantuan wajib diisi"),
     secondary_party: yup.string().required("Field Pihak Kedua wajib diisi"),
     proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
-    attachment: yup.string().required("Field attachment wajib diisi"),
+    upload_file: yup.string().required("Field attachment wajib diisi"),
+    attachment: yup.string(),
+    status: yup.string(),
 });
 
 const Create = (props) => {
@@ -31,12 +33,11 @@ const Create = (props) => {
         handleSubmit,
         control,
         formState: { isValid },
-        setError,
         watch,
         setValue,
     } = useForm<TFormBast>({
         mode: "onChange",
-        // resolver: yupResolver(schema),
+        resolver: yupResolver(schema),
     });
 
     const onSubmit = handleSubmit((data) => {
@@ -89,6 +90,10 @@ const Create = (props) => {
         setValue("company_name", selectedProposal?.beneficiary);
         setValue("secondary_party", selectedProposal?.secondary_party);
     }, [watch("proposal_id")]);
+
+    const handleDeleteBastTemplate = () => {
+        Inertia.visit(props.download_bast_template);
+    };
 
     return (
         <>
@@ -177,7 +182,8 @@ const Create = (props) => {
 
                             <Col md={{ span: 12 }}>
                                 <Button
-                                    // TODO add onClick
+                                    target="_blank"
+                                    href={props.download_bast_template}
                                     icon={
                                         <img
                                             src="/images/download.svg"
@@ -196,13 +202,18 @@ const Create = (props) => {
 
                         <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleDraft}>
+                                <Button
+                                    type="ghost"
+                                    onClick={handleDraft}
+                                    disabled={!isValid}
+                                >
                                     Simpan
                                 </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
+                                    disabled={!isValid}
                                 >
                                     Kirim
                                 </Button>

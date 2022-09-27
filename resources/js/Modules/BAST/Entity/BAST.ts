@@ -56,7 +56,7 @@ export enum EBastStatus {
     Process = "Proses",
     Approval = "Persetujuan",
     Draft = "Draft",
-    Feeback = "Masukan",
+    Feedback = "Masukan",
     UploadFinal = "Upload Final",
     Done = "Done",
 }

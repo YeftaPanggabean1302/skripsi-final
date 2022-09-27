@@ -31,9 +31,13 @@ const DetailPage = (props: TPropsBASTDetail) => {
         switch (status) {
             case EBastStatus.Draft:
                 return "red";
+            case EBastStatus.Feedback:
+                return "yellow";
             case EBastStatus.Process:
                 return "orange";
             case EBastStatus.Approval:
+            case EBastStatus.UploadFinal:
+            case EBastStatus.Done:
                 return "green";
             default:
                 return undefined;
@@ -45,8 +49,15 @@ const DetailPage = (props: TPropsBASTDetail) => {
     const isShowEdit =
         (checkPermission(permissions, Permission.editBast) &&
             bast.status === EBastStatus.Draft) ||
-        bast.status === EBastStatus.Feeback;
+        bast.status === EBastStatus.Feedback;
 
+    const isShowUploadFinal =
+        checkPermission(permissions, Permission.uploadBastFinal) &&
+        bast.status === EBastStatus.UploadFinal;
+
+    const isShowDecision =
+        checkPermission(permissions, Permission.keputusanBast) &&
+        bast.status === EBastStatus.Process;
     return (
         <>
             <Main
@@ -74,10 +85,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {checkPermission(
-                                            permissions,
-                                            Permission.keputusanBast,
-                                        ) && (
+                                        {isShowDecision && (
                                             <Button
                                                 type="primary"
                                                 onClick={() =>
@@ -90,10 +98,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                             </Button>
                                         )}
 
-                                        {checkPermission(
-                                            permissions,
-                                            Permission.uploadBastFinal,
-                                        ) && (
+                                        {isShowUploadFinal && (
                                             <Button
                                                 type="primary"
                                                 onClick={() =>
@@ -199,7 +204,12 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text>
+                                                <Typography.Text
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                >
                                                     {bast.attachment}
                                                 </Typography.Text>
                                             </Col>

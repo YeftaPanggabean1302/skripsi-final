@@ -58,9 +58,13 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
         switch (status) {
             case EBastStatus.Draft:
                 return "red";
+            case EBastStatus.Feedback:
+                return "yellow";
             case EBastStatus.Process:
                 return "orange";
             case EBastStatus.Approval:
+            case EBastStatus.UploadFinal:
+            case EBastStatus.Done:
                 return "green";
             default:
                 return undefined;
@@ -73,19 +77,16 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                 title: "Nomor BAST",
                 key: "bast_number",
                 dataIndex: "bast_number",
-                sorter: true,
             },
             {
                 title: "Penerima Bantuan",
                 key: "company_name",
                 dataIndex: "company_name",
-                sorter: true,
             },
             {
                 title: "Pihak Kedua",
                 key: "secondary_party",
                 dataIndex: "secondary_party",
-                sorter: true,
             },
             {
                 title: "Lampiran BAST",
@@ -106,7 +107,6 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusBastColor(record.status)}>
                         {record.status} BAST
