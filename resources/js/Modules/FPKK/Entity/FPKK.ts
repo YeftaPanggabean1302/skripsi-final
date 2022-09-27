@@ -15,6 +15,8 @@ export type TDataFPKK = CommonType & {
     memo_attachment: string;
     proposal_name: string;
     allocated_budget?: number;
+    headcount_status?: string;
+    director_count: number;
 };
 
 export type TFormFPKK = {
@@ -27,6 +29,10 @@ export type TFormFPKK = {
     status: string;
     proposal_id: number;
     upload_file: string;
+};
+
+export type TFormHeadcountFPKK = {
+    headcount_id: number;
 };
 
 export type TPropsFPKKs = {
@@ -46,9 +52,18 @@ export type TPropsFPKK = {
     };
 };
 
+export type TDataApprovalHeadcountFPKKForm = {
+    is_approve: boolean | number;
+    notes?: string;
+};
+
 export type TDataApprovalFPKKForm = {
     is_approve: boolean | number;
     notes?: string;
+    attachment?: string;
+    user_ids: number[];
+    user_id?: number;
+    role_id: number;
 };
 
 export enum FPKKStatus {
@@ -56,3 +71,10 @@ export enum FPKKStatus {
     DraftFPKK = "Draft FPKK",
     ApproveFPKK = "Approve FPKK",
 }
+
+export type FPKKPhase = {
+    role_id: number;
+    role_name: string;
+    user_id?: number;
+    user_name?: string;
+};

@@ -1,5 +1,5 @@
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, InputNumber, Row, Select, Space } from "antd";
+import { Button, Form, InputNumber, Row, Select, Space } from "antd";
 import React, { useMemo } from "react";
 import * as yup from "yup";
 
@@ -8,29 +8,28 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TDataFPKK } from "@/Modules/FPKK";
+import { TFormHeadcountFPKK } from "@/Modules/FPKK";
+import { TDataHeadcount } from "@/Modules/Headcount";
+import { createYupSync } from "@/Utils/utils";
 
 interface IPropsCreateHeadcount {
-    fpkk: TDataFPKK;
+    headcountsData: TDataHeadcount[];
     fpkkId: number;
+    fpkkBudget: number;
 }
 
-// TODO change type and add validation
-const schema: yup.SchemaOf<any> = yup.object().shape({});
+const schema: yup.SchemaOf<TFormHeadcountFPKK> = yup.object().shape({
+    headcount_id: yup.number().required(),
+});
 
-const headcountsData = [
-    {
-        id: 1,
-        headcount_load: "DSP (310) - Beban Bina Lingkungan (509030107)",
-        available_budget: 1_000_000_000,
-        year: 2022,
-    },
-];
+const yupSync = createYupSync(schema);
+
 const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
-    const { fpkk, fpkkId } = props;
+    const { headcountsData, fpkkBudget, fpkkId } = props;
+
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const watchHeadcountLoadId = Form.useWatch("headcount_load", form);
+    const watchHeadcountLoadId = Form.useWatch("headcount_id", form);
 
     const selectedHeadcount = useMemo(
         () =>
@@ -45,16 +44,17 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
         value: headcount.id,
     }));
 
-    const watchAvailableBudget = Form.useWatch("available_budget", form);
-
     const onSubmit = (data) => {
         setIsLoading(true);
-        // TOOD change endpoint
-        Inertia.post(EndpointRoute.CreateSector, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${Route.FPKK}/${fpkkId}${EndpointRoute.CreateHeadcountFPKK}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     // Handle Server Validation Errors
@@ -77,8 +77,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         label: "Detail FPKK",
                         href: `${Route.FPKK}/${fpkkId}`,
                     },
-                    // TODO change routing
-                    { label: "Tambah Headcount", href: Route.CreateFPKK },
+                    { label: "Tambah Headcount", href: null },
                 ]}
             >
                 <ContainerForm title="Tambah Headcount">
@@ -90,21 +89,19 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <Form.Item name="fpkk_id" hidden initialValue={fpkkId}>
-                            <Input disabled />
-                        </Form.Item>
                         <Form.Item
-                            name="headcount_load"
+                            name="headcount_id"
                             label="Beban Headcount"
+                            rules={[yupSync]}
                         >
                             <Select
                                 placeholder="DSP (310) - Beban Bina Lingkungan (509030107)"
                                 options={headcountOptions}
                             />
                         </Form.Item>
-                        <Form.Item name="available_budget" label="Jumlah (Rp)">
+                        <Form.Item label="Jumlah (Rp)">
                             <InputNumber
-                                max={String(
+                                value={String(
                                     selectedHeadcount?.available_budget || 0,
                                 )}
                                 formatter={(value) =>
@@ -115,16 +112,14 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                 }
                                 style={{ width: "100%" }}
                                 prefix="Rp"
-                                placeholder="8,950,081,192.00"
+                                disabled
                             />
                         </Form.Item>
 
                         <Form.Item label="Terpakai">
                             <InputNumber
                                 prefix="Rp"
-                                value={String(
-                                    selectedHeadcount?.available_budget || 0,
-                                )}
+                                value={String(fpkkBudget || 0)}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
                                 }
@@ -139,10 +134,11 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                             <InputNumber
                                 prefix="Rp"
                                 value={String(
-                                    Number(
-                                        selectedHeadcount?.available_budget ||
-                                            0,
-                                    ) - (Number(watchAvailableBudget) || 0),
+                                    selectedHeadcount?.available_budget
+                                        ? Number(
+                                              selectedHeadcount?.available_budget,
+                                          ) - Number(fpkkBudget)
+                                        : 0,
                                 )}
                                 formatter={(value) =>
                                     value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")

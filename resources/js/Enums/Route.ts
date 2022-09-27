@@ -177,6 +177,9 @@ export const EndpointRoute = {
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",
     DeleteFPKK: "/fpkks/delete",
+    ApprovalFPKK: "/fpkks/approval",
+    CreateHeadcountFPKK: "/add-headcount",
+    ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
 
     GetProposalDetail: "/pks/get-proposal-detail",

@@ -74,9 +74,10 @@ class FpkkController extends Controller
     public function createHeadcount(int $id): Response
     {
         $headcount = $this->fpkkCrudApplication->getCurrentYearHeadcount();
-
+        $fpkk = $this->fpkkCrudApplication->find($id);
         $props = [
             'fpkkId' => $id,
+            'fpkkBudget' => $fpkk->allocated_budget,
             'headcountsData' => $headcount ? $headcount : null,
         ];
 
@@ -95,16 +96,14 @@ class FpkkController extends Controller
         $fpkkData = $this->fpkkCrudApplication->find($id);
         if($fpkkData->status == ProposalStatus::FEEDBACK) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
-        } elseif ($fpkkData->status == ProposalStatus::PROCESS) {
+        } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         }
-        $isApproveHeadcount = Phase::where([['role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id')], ['module_id', $id]])->value('status');
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
-            'isApproveHeadcount' => $isApproveHeadcount == PhaseStatus::APPROVED || PhaseStatus::FEEDBACK ? false : true, 
         ];
 
         return Inertia::render('FPKK/Detail', $props);
@@ -160,11 +159,22 @@ class FpkkController extends Controller
     public function decision(int $id): Response
     {
         $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
-        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
+        $fpkkData = $this->fpkkCrudApplication->find($id);
+        $currentPhase = null;
+        if($fpkkData->status == ProposalStatus::FEEDBACK) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
+        }
+        // TODO: for testing purpose
+        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
+        $directorUsers = $this->fpkkCrudApplication->getDirectorUsers();
         $props = [
+            'fpkkData' => new FpkkDetailResource($fpkkData),
             'directorUsers' => $directorUsers,
             'options' => ['Approve', 'Feedback'],
-            'id' => $id
+            'id' => $id,
+            'currentPhase' => new CurrentPhaseResource($currentPhase),
         ];
 
         return Inertia::render('FPKK/Approval', $props);

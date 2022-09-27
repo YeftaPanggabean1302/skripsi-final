@@ -10,13 +10,20 @@ import Container from "@/Components/Container/Container";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { TDataApprovalFPKKForm } from "@/Modules/FPKK";
+import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
+import { TDataUser, TUserInfo } from "@/Modules/User";
+import { createYupSync } from "@/Utils/utils";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 
 const schema: yup.SchemaOf<TDataApprovalFPKKForm> = yup.object().shape({
+    user_ids: yup.array(yup.number()),
+    attachment: yup.string().required(),
+    role_id: yup.number(),
+    user_id: yup.number(),
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
@@ -24,9 +31,19 @@ const schema: yup.SchemaOf<TDataApprovalFPKKForm> = yup.object().shape({
     }),
 });
 
+const yupSync = createYupSync(schema);
+
 type FPKKApprovalProps = {
     id: string;
     options: Array<string>;
+    directorUsers: TDataUser[];
+    fpkkData: TDataFPKK;
+    user: {
+        info: TDataUser;
+    };
+    currentPhase: {
+        data: FPKKPhase;
+    };
 };
 
 const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
@@ -35,14 +52,18 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
 
     const watchIsApprove = Form.useWatch("is_approve", form);
 
-    const onSubmit = (fpkkData) => {
+    const onSubmit = (payload) => {
         setIsLoading(true);
 
-        return Inertia.post(`${Route.FPKK}/${props?.id}/approval`, fpkkData, {
-            onFinish: () => {
-                setIsLoading(false);
+        return Inertia.post(
+            `${EndpointRoute.ApprovalFPKK}/${props?.id}`,
+            payload,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     // Handle Server Validation Errors
@@ -66,6 +87,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
             },
         ];
     }, []);
+
+    const direkturOptions = props.directorUsers.map((user) => ({
+        value: user.id,
+        label: user.name,
+    }));
 
     return (
         <Main
@@ -95,16 +121,74 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 layout="vertical"
             >
                 <Container>
-                    <Form.Item name="is_approve" label="Keputusan">
+                    <Form.Item
+                        name="role_id"
+                        hidden
+                        initialValue={props.currentPhase.data.role_id}
+                    >
+                        <Input />
+                    </Form.Item>
+                    <Form.Item
+                        name="user_id"
+                        hidden
+                        initialValue={props.currentPhase.data.user_id}
+                    >
+                        <Input />
+                    </Form.Item>
+                    <Form.Item
+                        name="is_approve"
+                        label="Keputusan"
+                        rules={[yupSync]}
+                    >
                         <Select
                             placeholder="Pilih Keputusan"
                             options={isApproveOption}
                         />
                     </Form.Item>
-                    {watchIsApprove === 0 && (
-                        <Form.Item name="notes" label="Feedback">
+                    {watchIsApprove === 0 ? (
+                        <Form.Item
+                            name="notes"
+                            label="Feedback"
+                            rules={[yupSync]}
+                        >
                             <Input.TextArea placeholder="Feedback" />
                         </Form.Item>
+                    ) : (
+                        <>
+                            {props.fpkkData.director_count > 0 && (
+                                <Form.Item
+                                    name="user_ids"
+                                    label="Direktur"
+                                    rules={[yupSync]}
+                                >
+                                    <Select
+                                        placeholder="Pilih Direktur"
+                                        mode="multiple"
+                                        options={direkturOptions}
+                                        onChange={(value) => {
+                                            if (
+                                                value?.length >
+                                                props.fpkkData.director_count
+                                            ) {
+                                                value.pop();
+                                            }
+                                        }}
+                                    />
+                                </Form.Item>
+                            )}
+                            <Form.Item
+                                name="attachment"
+                                label="Lampiran"
+                                rules={[yupSync]}
+                            >
+                                <UploadFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    module="fpkk"
+                                    error=""
+                                />
+                            </Form.Item>
+                        </>
                     )}
                 </Container>
 

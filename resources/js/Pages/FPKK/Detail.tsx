@@ -3,7 +3,8 @@ import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Role } from "@/Enums/Role";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { FPKKStatus, TDataFPKK, TPropsFPKK } from "@/Modules/FPKK";
+import { FPKKPhase, FPKKStatus, TDataFPKK, TPropsFPKK } from "@/Modules/FPKK";
+import { TDataHeadcount, TDataHeadcountDisplay } from "@/Modules/Headcount";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
@@ -23,10 +24,13 @@ interface IPropsDetailFPKK {
         data: TDataFPKK;
     };
     headcountData?: {
-        test: "";
+        data: TDataHeadcountDisplay;
     };
     user: {
         info: TDataUser;
+    };
+    currentPhase: {
+        data: FPKKPhase;
     };
 }
 
@@ -89,14 +93,44 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                 <Col span={16} style={{ textAlign: "end" }}>
                                     <Space>
                                         {data.data.status ===
-                                            EProposalStatus.Process && (
-                                            <Button
-                                                type="primary"
-                                                onClick={handleAddHeadcount}
-                                            >
-                                                Tambah Headcount
-                                            </Button>
-                                        )}
+                                            EProposalStatus.Process &&
+                                            !data.data?.headcount_status && (
+                                                <Button
+                                                    type="primary"
+                                                    onClick={handleAddHeadcount}
+                                                >
+                                                    Tambah Headcount
+                                                </Button>
+                                            )}
+                                        {data.data.status ===
+                                            EProposalStatus.Process &&
+                                            data.data?.headcount_status ===
+                                                EProposalStatus.Feedback && (
+                                                <Button
+                                                    type="primary"
+                                                    onClick={handleAddHeadcount}
+                                                >
+                                                    Revisi Headcount
+                                                </Button>
+                                            )}
+                                        {data.data.status ===
+                                            EProposalStatus.Process &&
+                                            data.data?.headcount_status ===
+                                                EProposalStatus.Approval && (
+                                                <Button
+                                                    type="primary"
+                                                    style={{
+                                                        backgroundColor:
+                                                            "#01048A",
+                                                    }}
+                                                    onClick={
+                                                        handleHeadcountApproval
+                                                    }
+                                                >
+                                                    Keputusan Headcount
+                                                </Button>
+                                            )}
+
                                         {data.data.status ===
                                             EProposalStatus.Approval && (
                                             <Button
@@ -109,21 +143,6 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 Keputusan FPKK
                                             </Button>
                                         )}
-                                        {data.data.status ===
-                                            EProposalStatus.Approval && (
-                                            <Button
-                                                type="primary"
-                                                style={{
-                                                    backgroundColor: "#01048A",
-                                                }}
-                                                onClick={
-                                                    handleHeadcountApproval
-                                                }
-                                            >
-                                                Keputusan Headcount
-                                            </Button>
-                                        )}
-
                                         {data.data.status ===
                                             EProposalStatus.UploadFinal && (
                                             <Button
@@ -333,29 +352,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            DSP (310) - Beban
-                                                            Bina Lingkungan
-                                                            (509030107)
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{
-                                                        marginBottom: "1rem",
-                                                    }}
-                                                >
-                                                    <Col span={7}>
-                                                        <Typography.Text type="secondary">
-                                                            Terpakai
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Text>
-                                                            {formatCurrency(
-                                                                800000,
-                                                            )}
+                                                            {
+                                                                headcountData
+                                                                    ?.data.name
+                                                            }
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
@@ -374,7 +374,30 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     <Col span={15}>
                                                         <Typography.Text>
                                                             {formatCurrency(
-                                                                800000,
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
+                                                            )}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={7}>
+                                                        <Typography.Text type="secondary">
+                                                            Terpakai
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {formatCurrency(
+                                                                data.data
+                                                                    .allocated_budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -394,7 +417,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     <Col span={15}>
                                                         <Typography.Text>
                                                             {formatCurrency(
-                                                                800000,
+                                                                Number(
+                                                                    headcountData
+                                                                        ?.data
+                                                                        .budget,
+                                                                ) -
+                                                                    Number(
+                                                                        data
+                                                                            .data
+                                                                            .allocated_budget,
+                                                                    ),
                                                             )}
                                                         </Typography.Text>
                                                     </Col>

@@ -2,31 +2,37 @@ import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
 
 import { Inertia } from "@inertiajs/inertia";
 
 import Container from "@/Components/Container/Container";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { TDataApprovalFPKKForm } from "@/Modules/FPKK";
+import { TDataApprovalHeadcountFPKKForm } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
+import { createYupSync } from "@/Utils/utils";
+import { TDataUser } from "@/Modules/User";
 
-const schema: yup.SchemaOf<TDataApprovalFPKKForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-    notes: yup.string().when("is_approve", {
-        is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
-    }),
-});
+const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
+    .object()
+    .shape({
+        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        notes: yup.string().when("is_approve", {
+            is: 0,
+            then: yup.string().required("Field Feedback wajib diisi"),
+        }),
+    });
+
+const yupSync = createYupSync(schema);
 
 type FPKKApprovalProps = {
     id: string;
     options: Array<string>;
+    user: {
+        info: TDataUser;
+    };
 };
 
 const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
@@ -38,11 +44,15 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     const onSubmit = (fpkkData) => {
         setIsLoading(true);
 
-        return Inertia.post(`${Route.FPKK}/${props?.id}/approval`, fpkkData, {
-            onFinish: () => {
-                setIsLoading(false);
+        return Inertia.post(
+            `${Route.FPKK}/${props?.id}${EndpointRoute.ApprovalHeadcountFPKK}`,
+            fpkkData,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     // Handle Server Validation Errors
@@ -63,23 +73,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
             {
                 label: "Feedback",
                 value: 0,
-            },
-        ];
-    }, []);
-
-    const direkturOptions = React.useMemo<SelectOption[]>(() => {
-        return [
-            {
-                label: "Direktur 1",
-                value: 1,
-            },
-            {
-                label: "Direktur 2",
-                value: 2,
-            },
-            {
-                label: "Direktur 3",
-                value: 3,
             },
         ];
     }, []);
@@ -111,32 +104,29 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 layout="vertical"
             >
                 <Container>
-                    <Form.Item name="direktur1" label="Direktur 1">
-                        <Select
-                            placeholder="Pilih Direktur"
-                            options={direkturOptions}
-                        />
+                    <Form.Item
+                        name="role_id"
+                        hidden
+                        initialValue={props.user.info.role.id}
+                    >
+                        <Input />
                     </Form.Item>
-                    <Form.Item name="direktur2" label="Direktur 2">
-                        <Select
-                            placeholder="Pilih Direktur"
-                            options={direkturOptions}
-                        />
-                    </Form.Item>
-                    <Form.Item name="direktur3" label="Direktur 3">
-                        <Select
-                            placeholder="Pilih Direktur"
-                            options={direkturOptions}
-                        />
-                    </Form.Item>
-                    <Form.Item name="is_approve" label="Keputusan">
+                    <Form.Item
+                        name="is_approve"
+                        label="Keputusan"
+                        rules={[yupSync]}
+                    >
                         <Select
                             placeholder="Pilih Keputusan"
                             options={isApproveOption}
                         />
                     </Form.Item>
                     {watchIsApprove === 0 && (
-                        <Form.Item name="notes" label="Feedback">
+                        <Form.Item
+                            name="notes"
+                            label="Feedback"
+                            rules={[yupSync]}
+                        >
                             <Input.TextArea placeholder="Feedback" />
                         </Form.Item>
                     )}

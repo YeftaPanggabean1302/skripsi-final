@@ -161,6 +161,7 @@ class FpkkCrudApplication
         $fpkk = $this->find($id);
         $fpkk->update([
             'headcount_status' => ProposalStatus::DONE,
+            'status' => ProposalStatus::APPROVAL
         ]);
         $fpkk->headcount()->update([
             'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),

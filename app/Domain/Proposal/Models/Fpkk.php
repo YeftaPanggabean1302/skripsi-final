@@ -31,6 +31,7 @@ class Fpkk extends Model
         'activity_name',
         'activity_description',
         'status',
+        'headcount_status',
         'proposal_id',
         'headcount_id'
     ];

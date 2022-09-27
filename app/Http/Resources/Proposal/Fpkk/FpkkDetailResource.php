@@ -27,6 +27,7 @@ class FpkkDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
+            'allocated_budget' => $this->allocated_budget,
             'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
             'assessment_attachment' => $assessment
                 ->attachments()
@@ -45,7 +46,9 @@ class FpkkDetailResource extends JsonResource
                 ->latest()
                 ->value('upload_file'),
             'status' => $this->status,
-            'created_by' => $this->created_by
+            'created_by' => $this->created_by,
+            'director_count' => $this->fpkk_type - 1,
+            'headcount_status' => $this->headcount_status,
         ];
     }
 }
