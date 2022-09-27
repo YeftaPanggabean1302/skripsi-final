@@ -7,6 +7,7 @@ use App\Domain\IAM\Enum\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
@@ -76,7 +77,8 @@ class FpkkCrudApplication
     {
         $fpkk = $this->find($fpkkId);
         $fpkk->update([
-            'headcount_id' => $request->headcount_id
+            'headcount_id' => $request->headcount_id,
+            'headcount_status' => ProposalStatus::APPROVAL
         ]);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_STAFF)->value('id'))
@@ -113,21 +115,6 @@ class FpkkCrudApplication
             ],
             $currentStatus
         );
-    }
-
-    /**
-     * Fungsi ini untuk membuat data approval baru
-     *
-     * @param int $proposal_id
-     * @return void
-     */
-    public function createNewApproval(int $id): void
-    {
-        $fpkk = $this->find($id);
-        $fpkk->approvals()->create([
-            'state' => ApprovalState::PENDING,
-            'created_by' => $fpkk->created_by,
-        ]);
     }
 
     /**
@@ -172,6 +159,9 @@ class FpkkCrudApplication
     public function approvedHeadcount(int $id): void
     {
         $fpkk = $this->find($id);
+        $fpkk->update([
+            'headcount_status' => ProposalStatus::DONE,
+        ]);
         $fpkk->headcount()->update([
             'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),
         ]);
@@ -196,6 +186,9 @@ class FpkkCrudApplication
     public function feedbackHeadcount(int $id): void
     {
         $fpkk = $this->find($id);
+        $fpkk->update([
+            'headcount_status' => ProposalStatus::FEEDBACK,
+        ]);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
             ->update([

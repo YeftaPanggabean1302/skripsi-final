@@ -15,6 +15,7 @@ class AddColumnIntoFpkksTable extends Migration
     {
         Schema::table('fpkks', function (Blueprint $table) {
             $table->foreignId('headcount_id')->nullable()->constrained('headcounts');
+            $table->string('headcount_status')->nullable();
         });
     }
 
@@ -28,6 +29,7 @@ class AddColumnIntoFpkksTable extends Migration
         Schema::table('fpkks', function (Blueprint $table) {
             $table->dropForeign(['headcount_id']);
             $table->dropColumn('headcount_id');
+            $table->dropColumn('headcount_status');
         });
     }
 }
