@@ -29,14 +29,14 @@ class PksCrudApplication
      * Fungsi ini untuk menyimpan data baru PKS
      *
      * @param array $attributes
-     * @return void
+     * @return Pks
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Pks
     {
         $attributes = collect($attributes);
 
-        $this->pksService->createWithAttachment(
+        return $this->pksService->createWithAttachment(
             $attributes->except('upload_file', 'support_document_ids')->toArray(),
             $attributes->only('support_document_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),

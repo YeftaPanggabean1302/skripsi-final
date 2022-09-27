@@ -26,11 +26,13 @@ class DetailResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'pks_number' => $this->pks_number,
             'proposal' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
             'beneficiary' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
-            'attachmentSheet' => new AttachmentResource($this->whenLoaded('attachmentSheet')),
+            'attachmentSheet' => $this->whenLoaded('attachmentSheet', new AttachmentResource($this->attachmentSheet)),
             'status' => $this->status,
+            'beneficiary_document_pks' => $this->whenLoaded('beneficiaryDocuments', $this->beneficiaryDocuments()->pluck('beneficiary_document_id'))
         ];
     }
 }
