@@ -8,6 +8,8 @@ use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\BastService;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\TemplateFormService;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
@@ -17,6 +19,7 @@ class BastCrudApplication
 {
     public function __construct(
         private readonly BastService $bastService,
+        private readonly TemplateFormService $templateFormService
     )
     {
     }
@@ -167,5 +170,21 @@ class BastCrudApplication
         // }
         
         return $datas;
+    }
+
+     /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama BAST
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::BAST);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 }
