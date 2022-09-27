@@ -15,6 +15,7 @@ export type TDataBAST = {
 export type TPropsBAST = {
     user: TUserInfo;
     data: IPaginateResponse<TDataBAST>;
+    statusList: Array<string>;
 };
 
 export type TFormBast = {

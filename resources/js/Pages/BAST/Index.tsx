@@ -19,6 +19,7 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        status: queryParams.get("status"),
     });
 
     useDidUpdateEffect(() => {
@@ -45,6 +46,7 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            status: queryParams.get("status"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -80,7 +82,7 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                 sorter: true,
             },
             {
-                title: "Pilih Kedua",
+                title: "Pihak Kedua",
                 key: "secondary_party",
                 dataIndex: "secondary_party",
                 sorter: true,
@@ -124,6 +126,19 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
         Permission.tambahBast,
     );
 
+    const filterOptions = React.useMemo(() => {
+        return props?.statusList.map((status) => {
+            return {
+                label: status,
+                value: status,
+            };
+        });
+    }, []);
+
+    const handleFilter = (name: string) => {
+        return setFilters({ ...filters, page: "1", status: name });
+    };
+
     return (
         <Main
             title="Daftar Berita Acara Serah Terima"
@@ -142,8 +157,8 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Filter",
-                    optionsFilter: [],
-                    onChangeFilter: () => null,
+                    optionsFilter: filterOptions,
+                    onChangeFilter: handleFilter,
                     ...(isHasPermissionCreateBast && {
                         createDataText: "Tambah BAST",
                         createDataLink: Route.CreateBAST,

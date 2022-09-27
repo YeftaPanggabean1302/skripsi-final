@@ -14,7 +14,7 @@ import {
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Row, Space } from "antd";
+import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
@@ -175,22 +175,51 @@ const Edit = (props: EditBastProps) => {
                             </Col>
                         </Row>
 
-                        <ControlledFileInput
-                            placeholder="Upload File"
-                            label="Lampiran BAST"
-                            control={control}
-                            name="upload_file"
-                            module="upload_file"
-                            defaultFileList={[
-                                {
-                                    uid: bast?.id.toString(),
-                                    name: bast?.attachment,
-                                    fileName: bast?.attachment,
-                                    status: "done",
-                                    url: `/attachment/show/${bast?.attachment}`,
-                                },
-                            ]}
-                        />
+                        <Row justify="space-between" gutter={30}>
+                            <Col md={{ span: 12 }} style={{ display: "flex" }}>
+                                <Typography.Text
+                                    style={{
+                                        margin: "5px 1rem 5px 0",
+                                    }}
+                                >
+                                    Lampiran BAST
+                                </Typography.Text>
+                                <ControlledFileInput
+                                    placeholder="Upload File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    module="upload_file"
+                                    defaultFileList={[
+                                        {
+                                            uid: bast?.id.toString(),
+                                            name: bast?.attachment,
+                                            fileName: bast?.attachment,
+                                            status: "done",
+                                            url: `/attachment/show/${bast?.attachment}`,
+                                        },
+                                    ]}
+                                />
+                            </Col>
+
+                            <Col md={{ span: 12 }}>
+                                <Button
+                                    // TODO add onClick
+                                    icon={
+                                        <img
+                                            src="/images/download.svg"
+                                            style={{ marginRight: "10px" }}
+                                        />
+                                    }
+                                    style={{
+                                        color: "#01048A",
+                                        borderColor: "#01048A",
+                                    }}
+                                >
+                                    Download Template BAST
+                                </Button>
+                            </Col>
+                        </Row>
 
                         <Row justify="start">
                             <Space>

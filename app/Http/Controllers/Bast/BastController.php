@@ -19,6 +19,7 @@ use App\Domain\Proposal\Applications\BastCrudApplication;
 use App\Http\Resources\Proposal\Bast\BastIndexCollection;
 use App\Domain\Proposal\Applications\BastIndexApplication;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class BastController extends Controller
 {
@@ -40,6 +41,7 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Index', [
             'data' => ((new BastIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'statusList' => ProposalStatus::getValues()
         ]);
     }
 

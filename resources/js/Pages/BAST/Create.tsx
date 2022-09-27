@@ -154,14 +154,45 @@ const Create = (props) => {
                             </Col>
                         </Row>
 
-                        <ControlledFileInput
-                            placeholder="Upload File"
-                            label="Lampiran BAST"
-                            control={control}
-                            name="upload_file"
-                            labelCol={{ xs: 24 }}
-                            module="assessments"
-                        />
+                        <Row justify="space-between" gutter={30}>
+                            <Col md={{ span: 12 }} style={{ display: "flex" }}>
+                                <Typography.Text
+                                    style={{
+                                        margin: "5px 1rem 5px 0",
+                                    }}
+                                >
+                                    Lampiran BAST
+                                </Typography.Text>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="upload_file"
+                                    fileVersion={1}
+                                    accept=".pdf"
+                                />
+                            </Col>
+
+                            <Col md={{ span: 12 }}>
+                                <Button
+                                    // TODO add onClick
+                                    icon={
+                                        <img
+                                            src="/images/download.svg"
+                                            style={{ marginRight: "10px" }}
+                                        />
+                                    }
+                                    style={{
+                                        color: "#01048A",
+                                        borderColor: "#01048A",
+                                    }}
+                                >
+                                    Download Template BAST
+                                </Button>
+                            </Col>
+                        </Row>
 
                         <Row justify="start">
                             <Space>
