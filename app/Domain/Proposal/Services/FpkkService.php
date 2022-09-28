@@ -6,7 +6,7 @@ use Carbon\Carbon;
 use App\Shareds\BaseService;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
-use App\Domain\IAM\Enum\RoleList;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Common\Models\Phase;
 use App\Domain\Proposal\Models\Fpkk;
