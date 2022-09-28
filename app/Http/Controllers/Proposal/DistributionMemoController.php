@@ -186,6 +186,19 @@ class DistributionMemoController extends Controller
     }
 
     /**
+     * Action delete exists data
+     *
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->distributionMemoCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess("/distribution-memos/", 'Data memo penyaluran berhasil di hapus');
+    }
+
+    /**
      * Aksi approval penyaluran memo
      *
      * @param DistributionMemoApprovalRequest $request

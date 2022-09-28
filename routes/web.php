@@ -172,6 +172,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_MEMO_PENYALURAN)->delete('/delete/{id}', 'DistributionMemoController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->post('/{id}/approval', 'DistributionMemoController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/final-upload', 'DistributionMemoController@finalUpload');
     });

@@ -102,6 +102,18 @@ class DistributionMemoCrudApplication
     }
 
     /**
+     * Delete data from attributes
+     *
+     * @param int $id
+     * @param array $attributeValues
+     * @return void
+     */
+    public function delete(int $id): void
+    {
+        $this->distributionMemoService->delete($id);
+    }
+
+    /**
      * Fungsi ini untuk membuat data approval baru
      *
      * @param int $proposal_id
