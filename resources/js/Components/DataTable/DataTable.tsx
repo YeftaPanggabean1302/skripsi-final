@@ -73,14 +73,14 @@ const DataTable = <T extends { id: number }>({
                     };
                 }}
                 rowKey={(record) => record.id.toString()}
-                dataSource={data.items}
+                dataSource={data?.items || []}
                 size="large"
                 style={{ marginTop: 24 }}
                 onChange={handleTableChange}
                 pagination={{
-                    current: data.meta.page,
-                    pageSize: data.meta.perPage,
-                    total: data.meta.total,
+                    current: data?.meta?.page,
+                    pageSize: data?.meta?.perPage,
+                    total: data?.meta?.total,
                     pageSizeOptions: [10, 20, 50],
                     showSizeChanger: true,
                     showTotal,

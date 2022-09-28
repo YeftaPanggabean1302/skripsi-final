@@ -265,6 +265,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
     });
+
+    Route::group(['prefix' => '/submission-legal-reviews', 'namespace' => 'App\Http\Controllers\LegalReview'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/', 'SubmissionLegalReviewController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', 'SubmissionLegalReviewController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'SubmissionLegalReviewController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'SubmissionLegalReviewController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'SubmissionLegalReviewController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'SubmissionLegalReviewController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
+    });
 });
 
 Route::middleware('auth')->group(function () {
