@@ -22,7 +22,7 @@ class TestLegalReviewSubmissionSeeder extends Seeder
     {
         LegalReviewSubmission::withoutEvents(function () {
             LegalReviewSubmission::factory(10)
-                ->hasAttachmentSheet([
+                ->hasAttachmentSheets([
                     'upload_file' => 'legal-review-submissions/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                 ])
                 ->create()
