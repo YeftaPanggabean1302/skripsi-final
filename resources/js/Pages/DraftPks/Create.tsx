@@ -1,0 +1,287 @@
+import {
+    Button,
+    Checkbox,
+    Col,
+    Form,
+    Input,
+    Row,
+    Select,
+    Space,
+    Table,
+    TableColumnsType,
+    TableProps,
+    Typography,
+} from "antd";
+import React, { useMemo, useState } from "react";
+import { Inertia } from "@inertiajs/inertia";
+import * as yup from "yup";
+
+import { Main } from "@/Layouts/Main";
+
+import BoxContainer from "@/Components/Container/BoxContainer";
+import Container from "@/Components/Container/Container";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import Axios from "axios";
+import { createYupSync } from "@/Utils/utils";
+import { DraftPKSProposal, TCreateDraftPKS } from "@/Modules/DraftPKS";
+import { Link } from "@inertiajs/inertia-react";
+import { PlusOutlined } from "@ant-design/icons";
+import { TPKSDocument } from "@/Modules/PKS";
+import SelectTable from "@/Components/Form/Inputs/SelectTable";
+
+const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
+    pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
+    description: yup.string().required("Field Tentang wajib diisi"),
+    proposal_id: yup.number().required("Field Proposal wajib diisi"),
+    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    support_document_ids: yup.array(yup.number()).required(),
+});
+
+const yupSync = createYupSync(schema);
+
+const CreateDraftPKS = (): JSX.Element => {
+    const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
+    const [proposals, setProposals] = useState([]);
+    const [selectedProposal, setSelectedProposal] =
+        useState<DraftPKSProposal | null>(null);
+
+    const columns: TableColumnsType<TPKSDocument> = React.useMemo(
+        () => [
+            {
+                title: "Dokumen Pendukung",
+                dataIndex: "name",
+                key: "name",
+                render: (value, record) => (
+                    <Typography.Text type="secondary" underline>
+                        {record.name}
+                    </Typography.Text>
+                ),
+            },
+            {
+                title: "Lampiran Dokumen",
+                dataIndex: "attachment",
+                key: "attachment",
+                render: (value, record) => (
+                    <Typography.Text
+                        italic
+                        style={{
+                            color: "#01058A",
+                        }}
+                    >
+                        {record.attachment}
+                    </Typography.Text>
+                ),
+            },
+        ],
+        [],
+    );
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, () => null);
+    });
+
+    const handleSubmit = (pks) => {
+        setIsLoading(true);
+        return Inertia.post(EndpointRoute.CreateDraftPKS, pks, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    };
+
+    const handleDraft = async () => {
+        await form.validateFields();
+        const pks = form.getFieldsValue();
+
+        setIsLoading(true);
+        return Inertia.post(
+            EndpointRoute.CreateDraftPKS,
+            {
+                ...pks,
+                is_draft: true,
+            },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
+
+    const handleSearchProposal = (keyword: string) => {
+        Axios.post(`${EndpointRoute.SelectOptionsProposals}`, {
+            keyword: keyword,
+            columns: "proposal_number",
+        }).then((res) => {
+            setProposals(res.data.data);
+        });
+    };
+
+    const handleSelectProposal = (id: number) => {
+        setSelectedProposal(null);
+        Axios.post(EndpointRoute.GetProposalDetail, {
+            proposal_id: id,
+        }).then((res) => {
+            setSelectedProposal(res.data.data);
+        });
+    };
+
+    return (
+        <Main
+            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            breadcrumbs={[
+                {
+                    label: "Dashboard",
+                    href: Route.Dashboard,
+                },
+                {
+                    label: "Tambah Draft PKS",
+                    href: null,
+                },
+            ]}
+        >
+            <Form
+                colon={false}
+                form={form}
+                style={{ width: "100%" }}
+                onFinish={handleSubmit}
+                layout="vertical"
+            >
+                <Row align="middle" justify="space-between">
+                    <HeaderTitle title="Tambah Draft Perjanjian Kerjasama (PKS)" />
+
+                    <Space direction="horizontal">
+                        <Button loading={isLoading} onClick={handleDraft}>
+                            Draft
+                        </Button>
+                        <Button
+                            loading={isLoading}
+                            type="primary"
+                            htmlType="submit"
+                        >
+                            Kirim
+                        </Button>
+                    </Space>
+                </Row>
+                <BoxContainer
+                    title={
+                        <Typography.Title level={5}>
+                            Detail Surat Perintah Membayar
+                        </Typography.Title>
+                    }
+                >
+                    <Container>
+                        <Row gutter={30}>
+                            <Col md={{ span: 12 }}>
+                                <Form.Item
+                                    name="pks_number"
+                                    label="Nomor"
+                                    rules={[yupSync]}
+                                >
+                                    <Input placeholder="436/PKS/WR III/UI/2021" />
+                                </Form.Item>
+                                <Form.Item
+                                    name="proposal_id"
+                                    label="Nomor/Judul Proposal"
+                                    rules={[yupSync]}
+                                >
+                                    <Select
+                                        showSearch
+                                        placeholder="Pilih proposal"
+                                        optionFilterProp="label"
+                                        onSearch={handleSearchProposal}
+                                        onSelect={handleSelectProposal}
+                                        options={proposals}
+                                    />
+                                </Form.Item>
+                                <Form.Item label="Penerima Bantuan">
+                                    <Input
+                                        value={
+                                            selectedProposal?.beneficiary_company_name
+                                        }
+                                        disabled
+                                    />
+                                </Form.Item>
+                            </Col>
+
+                            <Col md={{ span: 12 }}>
+                                <Form.Item
+                                    name="description"
+                                    label="Tentang"
+                                    rules={[yupSync]}
+                                >
+                                    <Input.TextArea />
+                                </Form.Item>
+                                <Form.Item
+                                    name="upload_file"
+                                    label="Lampiran Draft PKS"
+                                    rules={[yupSync]}
+                                >
+                                    <UploadFileInput
+                                        accept=".docx,.doc"
+                                        module="pks"
+                                        error=""
+                                        label=""
+                                        placeholder="Upload File"
+                                    />
+                                </Form.Item>
+                            </Col>
+                        </Row>
+                    </Container>
+                </BoxContainer>
+
+                <BoxContainer
+                    title={
+                        <Row justify="space-between" align="middle">
+                            <Col>
+                                <Typography.Title
+                                    level={5}
+                                    style={{ marginBottom: 0 }}
+                                >
+                                    Daftar Dokumen Pendukung
+                                </Typography.Title>
+                            </Col>
+                            <Col>
+                                <Button type="primary" className="btn-primary">
+                                    <Link
+                                        // TODO: replace with id proposal
+                                        href={`${
+                                            Route.Beneficiary
+                                        }/${1}/add_document`}
+                                    >
+                                        <PlusOutlined className="data-table-menu__add-button__icon" />
+                                        Tambah Dokumen
+                                    </Link>
+                                </Button>
+                            </Col>
+                        </Row>
+                    }
+                    style={{ marginTop: "20px" }}
+                    className="support-document-list"
+                >
+                    <Form.Item name="support_document_ids">
+                        <SelectTable
+                            columns={columns}
+                            dataSource={selectedProposal?.list_support_documents.map(
+                                (doc) => ({
+                                    id: doc.support_document_id,
+                                    name: doc.support_document_name,
+                                    attachment:
+                                        doc.beneficiary_attachment.upload_file,
+                                }),
+                            )}
+                        />
+                    </Form.Item>
+                </BoxContainer>
+            </Form>
+        </Main>
+    );
+};
+
+export default CreateDraftPKS;
