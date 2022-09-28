@@ -71,7 +71,7 @@ const UploadFileInput = forwardRef(
                         onSuccess(null, res.data);
                     })
                     .catch((error) => {
-                        if (error.response.status === 422) {
+                        if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],
                             );

@@ -157,6 +157,6 @@ class Proposal extends Model
      */
     public function fpkk(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(ProposalDistributionMemo::class, 'proposal_id');
+        return $this->belongsTo(Fpkk::class, 'proposal_id');
     }
 }

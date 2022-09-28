@@ -31,6 +31,7 @@ class Fpkk extends Model
         'activity_name',
         'activity_description',
         'status',
+        'headcount_status',
         'proposal_id',
         'headcount_id'
     ];
@@ -62,7 +63,7 @@ class Fpkk extends Model
      */
     public function phases(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+        return $this->morphMany(Phase::class, 'phaseable', 'module_type', 'module_id');
     }
 
     /**
@@ -82,7 +83,7 @@ class Fpkk extends Model
      */
     public function headcount(): \Illuminate\Database\Eloquent\Relations\belongsTo
     {
-        return $this->belongsTo(Headcount::class, 'id', 'headcount_id');
+        return $this->belongsTo(Headcount::class, 'headcount_id');
     }
 
     /**

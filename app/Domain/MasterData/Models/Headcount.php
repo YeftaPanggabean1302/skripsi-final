@@ -5,10 +5,10 @@ namespace App\Domain\MasterData\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
+use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Headcount extends Model
 {
@@ -34,7 +34,7 @@ class Headcount extends Model
      */
     public function fpkks(): \Illuminate\Database\Eloquent\Relations\hasMany
     {
-        return $this->hasMany(FPKK::class, 'headcount_id');
+        return $this->hasMany(Fpkk::class, 'headcount_id');
     }
 
     /**

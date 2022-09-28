@@ -18,21 +18,26 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
+        $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
+        $distributionMemo = DistributionMemo::
+        whereHas('proposalMemo', function ($query) {
+            return $query->where('proposal_id', $this->proposal_id);
+        })->first();
+
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
-            'proposal_name' => $this->proposal->name,
-            'assessment_attachment' => Assessment::where('proposal_id', $this->proposal_id)
+            'allocated_budget' => $this->allocated_budget,
+            'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
+            'proposal_id' => $this->proposal->id,
+            'assessment_attachment' => $assessment
                 ->attachments()
                 ->latest()
                 ->value('upload_file'),
-            'memo_attachment' => optional(DistributionMemo::
-            whereHas('proposalMemo', function ($query) {
-                return $query->where('proposal_id', $this->proposal_id);
-            })
+            'memo_attachment' => $distributionMemo ? $distributionMemo
                 ->attachments()
                 ->latest()
-                ->value('upload_file')),
+                ->value('upload_file') : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
             'implementation_start_date' => Carbon::parse($this->implementation_start_date)->format('F Y'),
@@ -41,7 +46,10 @@ class FpkkDetailResource extends JsonResource
                 ->attachments()
                 ->latest()
                 ->value('upload_file'),
-            'status' => $this->status
+            'status' => $this->status,
+            'created_by' => $this->created_by,
+            'director_count' => $this->fpkk_type - 1,
+            'headcount_status' => $this->headcount_status,
         ];
     }
 }

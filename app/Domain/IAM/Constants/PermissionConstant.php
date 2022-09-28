@@ -126,6 +126,7 @@ class PermissionConstant
     const EDIT_FPKK = 'edit-fpkk';
     const HAPUS_FPKK = 'hapus-fpkk';
     const MENAMBAH_BEBAN_HEADCOUNT = 'menambah-beban-headcount';
+    const EDIT_BEBAN_HEADCOUNT = 'edit-beban-headcount';
     const MENYETUJUI_BEBAN_HEADCOUNT = 'menyetujui-beban-headcount';
     const KEPUTUSAN_FPKK = 'keputusan-fpkk';
     const DOWNLOAD_FPKK_FINAL = 'download-fpkk-final';
