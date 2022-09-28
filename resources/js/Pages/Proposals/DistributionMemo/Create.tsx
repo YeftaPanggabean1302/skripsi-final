@@ -62,6 +62,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         handleSubmit,
         control,
         watch,
+        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -86,6 +87,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
     });
 
     const onSave = handleSubmit((data) => {
+        console.log(data);
         const updatedData: any = {
             ...data,
             attachment: data.upload_file,
@@ -140,9 +142,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 Simpan
                             </Button>
                             <Button
+                                disabled={!isValid || selectedRows?.items?.length === 0}
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ backgroundColor: "#01048A" }}
+                                style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
                             >
                                 Kirim
                             </Button>
@@ -227,7 +230,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
-                                        accept=".doc,.docx"
+                                        accept=".doc, .docx"
                                     />
                                 </Col>
                             </Row>
