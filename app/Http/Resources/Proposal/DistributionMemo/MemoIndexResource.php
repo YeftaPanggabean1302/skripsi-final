@@ -21,7 +21,9 @@ class MemoIndexResource extends JsonResource
             'year' => $this->year,
             'status' => $this->status,
             'total_proposal' => $this->total,
-            'attachment' => $this->attachments()->latest()->value('upload_file'),
+            'attachment_url' => $this->attachments()->latest()->value('upload_file'),
+            'attachment' => $this->attachments()->latest()->value('upload_file') ? 
+                explode('/', $this->attachments()->latest()->value('upload_file'))[1] : "-",
         ];
     }
 }
