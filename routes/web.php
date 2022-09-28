@@ -298,5 +298,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/users', 'SelectOptionController@users');
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
         Route::post('/auto-field/detail-pks', 'AuthFieldController@detailPks');
+        Route::post('/auto-field/detail-proposal-pks', 'AuthFieldController@detailProposalPks');
     });
 });
