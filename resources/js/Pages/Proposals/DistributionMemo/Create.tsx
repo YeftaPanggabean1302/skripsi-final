@@ -227,7 +227,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
-                                        accept=".pdf"
+                                        accept=".doc,.docx"
                                     />
                                 </Col>
                             </Row>
