@@ -79,7 +79,6 @@ class ProposalDistributionMemoCrudApplication
                 $this->proposalMemoService->removeFromTable($id, $proposalMemoIds[$i]);
             }
         };
-        
         for($i = 0; $i < (count($proposalArray)); $i++){
             if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
                 $this->proposalMemoService->createMultiProposal([
@@ -105,5 +104,29 @@ class ProposalDistributionMemoCrudApplication
                 }
             }
         };
+    }
+
+    /**
+     * Find all proposal assign to spesific memo
+     * @param int $id
+     * @return array proposal
+     */
+    public function findAllProposalMemo(int $id): array
+    {
+        $proposalMemo = $this->proposalMemoService->findAll($id);
+        $proposalMemo = $proposalMemo->map(function ($p) {
+            return collect($p->toArray())
+                ->only(['proposal_id', 'budget_realization'])
+                ->all();
+        });
+        $proposalMemo = $proposalMemo->map(function ($p) {
+            $p['id_proposal'] = $p['proposal_id'];
+            unset($p['proposal_id']);
+            $p['total'] = $p['budget_realization'];
+            unset($p['budget_realization']);
+            return $p;
+        });
+
+        return $proposalMemo->toArray();
     }
 }
