@@ -35,9 +35,9 @@ class BastCrudApplication
             [
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party, 
-                'status' => $request->status, 
-                'proposal_id' => $request->proposal_id, 
+                'secondary_party' => $request->secondary_party,
+                'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
             ],
             ['upload_file' => $request->attachment]
         );
@@ -68,9 +68,9 @@ class BastCrudApplication
             [
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party, 
-                'status' => $request->status, 
-                'proposal_id' => $request->proposal_id, 
+                'secondary_party' => $request->secondary_party,
+                'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
             ],
         ['upload_file' => $request->attachment]
         );
@@ -147,10 +147,10 @@ class BastCrudApplication
         $fpkkProposals = Fpkk::select('proposal_id')->whereHas('proposal', function($query) {
             $query->where('type', ProposalType::TJSL);
         })->where('status', ProposalStatus::DONE)->get()->toArray();
-        
+
         foreach($fpkkProposals as $item) {
             $data = Proposal::with('beneficiary')->where('id', $item)->first();
-            
+
             $datas [] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number .' - '. $data->title,
@@ -158,8 +158,8 @@ class BastCrudApplication
                 'secondary_party' => $data->beneficiary->pic_name1,
             ];
         }
-        // TODO: un-comment when PKS feature is done 
-        // $pksProposals = Pks::select('proposal_id')->get()->toArray();
+        // TODO: un-comment when PKS feature is done
+        // $pksProposals = DraftPks::select('proposal_id')->get()->toArray();
         //
         // foreach($pksProposals as $item) {
         //     $data = Proposal::with('beneficiary')->where('id', $item)->first();
@@ -170,7 +170,7 @@ class BastCrudApplication
         //         'secondary_party' => $item->beneficiary->pic1_name,
         //     ];
         // }
-        
+
         return $datas;
     }
 

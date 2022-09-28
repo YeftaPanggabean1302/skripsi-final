@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Resources\Transaction\Pks\Beneficiary;
+namespace App\Http\Resources\Transaction\DraftPks;
 
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class SupportDocumentResource extends JsonResource
+class EditResource extends JsonResource
 {
     /**
      * The "data" wrapper that should be applied.
@@ -26,9 +26,13 @@ class SupportDocumentResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'support_document_id' => $this->supportDocument->id,
-            'support_document_name' => $this->supportDocument->name,
-            'attachments' => new AttachmentCollection($this->whenLoaded('attachmentsLatest')),
+            'pks_number' => $this->pks_number,
+            'proposal_value' => $this->proposal->id,
+            'proposal_label' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
+            'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
+            'description' => $this->description,
+            'status' => $this->status,
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
         ];
     }
 }

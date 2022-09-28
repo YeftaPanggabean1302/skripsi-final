@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Component;
 
-use App\Domain\Transaction\Services\PksService;
+use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Component\AutoField\DetailPksResource;
 use App\Shareds\ApplicationLayer;
@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class AuthFieldController extends Controller
 {
     public function __construct(
-        private readonly PksService $pksService,
+        private readonly DraftPksService $draftPksService,
     )
     {
     }
@@ -30,7 +30,7 @@ class AuthFieldController extends Controller
         ]);
 
         return ApplicationLayer::responseJsonSuccess(
-            (new DetailPksResource($this->pksService->findById($request->pks_id)))
+            (new DetailPksResource($this->draftPksService->findById($request->pks_id)))
                 ->toArray($request)
         );
     }

@@ -6,7 +6,7 @@ use App\Domain\Common\Enums\PhaseStatus;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;
-use App\Http\Resources\Transaction\Pks\DetailResource as PksDetailResource;
+use App\Http\Resources\Transaction\DraftPks\DetailResource as DraftPksDetailResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,7 +32,7 @@ class DetailResource extends JsonResource
             'id' => $this->id,
             'legal_review_number' => $this->legal_review_number,
             'legal_review_submission' => $this->whenLoaded('legalReviewSubmission', new LegalReviewSubmissionDetailResource($this->legalReviewSubmission)),
-            'pks' => $this->whenLoaded('pks', new PksDetailResource($this->pks)),
+            'pks' => $this->whenLoaded('pks', new DraftPksDetailResource($this->pks)),
             'description' => $this->description,
             'status' => $this->status,
             'attachments' => $this->whenLoaded('attachments', new AttachmentCollection($this->attachments()->latest()->get())),

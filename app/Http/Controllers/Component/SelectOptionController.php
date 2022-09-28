@@ -9,8 +9,8 @@ use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
-use App\Domain\Transaction\Enums\PksStatusEnum;
-use App\Domain\Transaction\Services\PksService;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
@@ -27,13 +27,13 @@ use Illuminate\Http\JsonResponse;
 class SelectOptionController extends Controller
 {
     public function __construct(
-        private readonly SectorService $sectorService,
-        private readonly LocationService $locationService,
+        private readonly SectorService      $sectorService,
+        private readonly LocationService    $locationService,
         private readonly BeneficiaryService $beneficiaryService,
         private readonly StakeholderService $stakeholderService,
-        private readonly ProposalService $proposalService,
-        private readonly UserService $userService,
-        private readonly PksService $pksService,
+        private readonly ProposalService    $proposalService,
+        private readonly UserService        $userService,
+        private readonly DraftPksService    $draftPksService,
     )
     {
     }
@@ -220,7 +220,7 @@ class SelectOptionController extends Controller
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'pks_number');
 
-        $query = $this->pksService->model
+        $query = $this->draftPksService->model
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
@@ -228,7 +228,7 @@ class SelectOptionController extends Controller
                 $query->where('legal_review_submission_id', $request->legal_review_submission_id)
                     ->where('user_id', $request->user_id);
             })
-            ->where('status', PksStatusEnum::LEGAL_REVIEW_REQUEST)
+            ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
             ->take(10)
             ->get();
 

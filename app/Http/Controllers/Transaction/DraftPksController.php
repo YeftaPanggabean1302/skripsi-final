@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
-use App\Domain\Transaction\Applications\PksCrudApplication;
-use App\Domain\Transaction\Applications\PksIndexApplication;
-use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Applications\DraftPksCrudApplication;
+use App\Domain\Transaction\Applications\DraftPksIndexApplication;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Transaction\PKS\FormCreateRequest;
-use App\Http\Requests\Transaction\PKS\FormUpdateRequest;
-use App\Http\Resources\Transaction\Pks\Beneficiary\SupportDocumentCollection;
-use App\Http\Resources\Transaction\Pks\DetailResource;
-use App\Http\Resources\Transaction\Pks\EditResource;
-use App\Http\Resources\Transaction\Pks\IndexCollection;
+use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
+use App\Http\Resources\Transaction\DraftPks\Beneficiary\SupportDocumentCollection;
+use App\Http\Resources\Transaction\DraftPks\DetailResource;
+use App\Http\Resources\Transaction\DraftPks\EditResource;
+use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,12 +21,12 @@ use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class PksController extends Controller
+class DraftPksController extends Controller
 {
     public function __construct(
-        private readonly PksIndexApplication $pksIndexApplication,
-        private readonly PksCrudApplication $pksCrudApplication,
-        private readonly ProposalCrudApplication $proposalCrudApplication,
+        private readonly DraftPksIndexApplication $draftPksIndexApplication,
+        private readonly DraftPksCrudApplication  $draftPksCrudApplication,
+        private readonly ProposalCrudApplication  $proposalCrudApplication,
     )
     {
     }
@@ -39,9 +39,9 @@ class PksController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        $data = $this->pksIndexApplication->fetch($request);
+        $data = $this->draftPksIndexApplication->fetch($request);
 
-        return Inertia::render('PKS/Index', [
+        return Inertia::render('DraftPks/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
         ]);
     }
@@ -53,7 +53,7 @@ class PksController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('PKS/Create');
+        return Inertia::render('DraftPks/Create');
     }
 
     /**
@@ -64,10 +64,10 @@ class PksController extends Controller
      */
     public function show(int $id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $draftPks = $this->draftPksCrudApplication->find($id);
 
-        return Inertia::render('PKS/Detail', [
-            'data' => new DetailResource($pks),
+        return Inertia::render('DraftPks/Detail', [
+            'data' => new DetailResource($draftPks),
         ]);
     }
 
@@ -79,11 +79,11 @@ class PksController extends Controller
      */
     public function edit(int $id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
-        abort_if($pks->status !== PksStatusEnum::DRAFT, 404);
+        $draftPks = $this->draftPksCrudApplication->find($id);
+        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
-        return Inertia::render('PKS/Edit', [
-            'data' => new EditResource($pks),
+        return Inertia::render('DraftPks/Edit', [
+            'data' => new EditResource($draftPks),
         ]);
     }
 
@@ -112,9 +112,9 @@ class PksController extends Controller
      */
     public function store(FormCreateRequest $request): RedirectResponse|Redirector
     {
-        $pks = $this->pksCrudApplication->create($request->validated());
+        $draftPks = $this->draftPksCrudApplication->create($request->validated());
 
-        return ApplicationLayer::responseSuccess("/pks/{$pks->id}", 'Draft PKS berhasil dibuat');
+        return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
     }
 
     /**
@@ -127,8 +127,8 @@ class PksController extends Controller
      */
     public function update(FormUpdateRequest $request, int $id): Redirector|RedirectResponse
     {
-        $this->pksCrudApplication->update($id, $request->validated());
+        $this->draftPksCrudApplication->update($id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/pks/{$id}", 'Draft PKS berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/draft-pks/{$id}", 'Draft PKS berhasil diperbaharui');
     }
 }
