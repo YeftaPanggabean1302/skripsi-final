@@ -184,5 +184,7 @@ class LegalReviewService extends BaseService
         } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
             return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER;
         }
+
+        return $legalReview->status;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Component\AutoField;
 
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -25,7 +26,7 @@ class DetailPksResource extends JsonResource
     {
         return [
             'proposal_number' => $this->proposal->proposal_number,
-            'attachment_sheet' => $this->whenLoaded('attachmentSheet', attachmentResource($this->attachmentSheet->upload_file)),
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
         ];
     }
 }
