@@ -7,12 +7,12 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
-interface DistributionMemoHeaderProps {
+interface IDistributionMemoHeaderProps {
     memo: TDataMemo;
     permissions: TDataPermission[];
 }
 
-const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
+const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
@@ -59,10 +59,21 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
                     </Space>
                 )}
 
+                {memo?.status === MemoStatus.Feedback && (
+                    <Space>
+                        <Button
+                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                            type="primary"
+                        >
+                            Revisi
+                        </Button>
+                    </Space>
+                )}
+
                 {checkPermission(
                     permissions,
                     Permission.keputusanMemoPenyaluran,
-                ) && memo?.status !== MemoStatus.ApproveMemo && (
+                ) && memo?.status === MemoStatus.NeedApproval && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
                             Kesimpulan Memo
