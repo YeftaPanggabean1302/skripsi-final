@@ -38,7 +38,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const templateUrl = props.templateForm ? `/attachment/show/${props?.templateForm}` : null;
+    const templateUrl = props.templateForm ? `/${props?.templateForm}` : null;
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -87,7 +87,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
     });
 
     const onSave = handleSubmit((data) => {
-        console.log(data);
         const updatedData: any = {
             ...data,
             attachment: data.upload_file,
