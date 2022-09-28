@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Proposal;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
-use App\Domain\IAM\Enum\RoleList;
+use App\Domain\IAM\Enums\RoleList;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Routing\Redirector;
 use App\Domain\Common\Models\Phase;

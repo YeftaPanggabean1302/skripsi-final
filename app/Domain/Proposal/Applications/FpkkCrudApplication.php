@@ -3,7 +3,7 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
-use App\Domain\IAM\Enum\RoleList;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
