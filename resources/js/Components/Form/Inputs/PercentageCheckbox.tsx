@@ -65,14 +65,26 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
         const handleAdd = (newValue, sync = false) => {
             setListCheckbox((old) => {
                 checkboxCounter.current = checkboxCounter.current + 1;
-                const newData = [
-                    ...old,
-                    {
-                        key: checkboxCounter.current,
-                        isChecked: true,
-                        value: newValue,
-                    },
-                ];
+                const sumOldValues = old.reduce(
+                    (a, c) => a + Number(c.value),
+                    0,
+                );
+                let newData;
+                if (
+                    Number(newValue) > 0 &&
+                    sumOldValues + Number(newValue) > 100
+                ) {
+                    newData = old;
+                } else {
+                    newData = [
+                        ...old,
+                        {
+                            key: checkboxCounter.current,
+                            isChecked: true,
+                            value: newValue,
+                        },
+                    ];
+                }
                 if (!sync) {
                     handleOnChange(newData);
                 }
