@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Component;
 
+use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Component\AutoField\DetailPksResource;
+use App\Http\Resources\Component\AutoField\DetailProposalPksResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,7 @@ class AuthFieldController extends Controller
 {
     public function __construct(
         private readonly DraftPksService $draftPksService,
+        private readonly ProposalService $proposalService,
     )
     {
     }
@@ -31,6 +34,24 @@ class AuthFieldController extends Controller
 
         return ApplicationLayer::responseJsonSuccess(
             (new DetailPksResource($this->draftPksService->findById($request->pks_id)))
+                ->toArray($request)
+        );
+    }
+
+    /**
+     * Get detail data proposal by proposal_id
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function detailProposalPks(Request $request)
+    {
+        $request->validate([
+            'proposal_id' => ['required']
+        ]);
+
+        return ApplicationLayer::responseJsonSuccess(
+            (new DetailProposalPksResource($this->proposalService->findById($request->proposal_id)))
                 ->toArray($request)
         );
     }
