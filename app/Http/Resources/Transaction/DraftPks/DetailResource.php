@@ -31,6 +31,7 @@ class DetailResource extends JsonResource
             'beneficiary' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
+            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
             'status' => $this->status,
             'beneficiary_document_pks' => $this->whenLoaded('beneficiaryDocuments', $this->beneficiaryDocuments()->pluck('beneficiary_document_id'))
         ];
