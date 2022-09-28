@@ -279,6 +279,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
     });
+
+    Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PEMANTAUAN_PROGRAM)->get('/', 'ProgramMonitoringController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PEMANTAUAN_PROGRAM)->get('/create', 'ProgramMonitoringController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PEMANTAUAN_PROGRAM)->get('/{id}', 'ProgramMonitoringController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PEMANTAUAN_PROGRAM)->get('/update/{id}', 'ProgramMonitoringController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PEMANTAUAN_PROGRAM)->post('/create', 'ProgramMonitoringController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PEMANTAUAN_PROGRAM)->put('/update/{id}', 'ProgramMonitoringController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PEMANTAUAN_PROGRAM)->delete('/{id}', 'ProgramMonitoringController@delete');
+    });
 });
 
 Route::middleware('auth')->group(function () {
@@ -297,7 +308,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/proposals', 'SelectOptionController@proposals');
         Route::post('/select-options/users', 'SelectOptionController@users');
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
-        Route::post('/auto-field/detail-pks', 'AuthFieldController@detailPks');
-        Route::post('/auto-field/detail-proposal-pks', 'AuthFieldController@detailProposalPks');
+        Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
+        Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');
+        Route::post('/auto-field/detail-proposal-program-monitoring', 'AutoFieldController@detailProposalProgramMonitoring');
     });
 });
