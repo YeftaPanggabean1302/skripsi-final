@@ -7,14 +7,13 @@ import {
 } from "antd/lib/table/interface";
 import React, { useState } from "react";
 
-import DataTable from "../../Components/DataTable/DataTable";
-import { Route } from "../../Enums/Route";
-import { Main } from "../../Layouts/Main";
-import { useDidUpdateEffect } from "../../Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { FPKKStatus, TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
-import { EProposalStatus } from "@/Modules/Proposals";
+import { TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 
 const FPKKPage = ({
