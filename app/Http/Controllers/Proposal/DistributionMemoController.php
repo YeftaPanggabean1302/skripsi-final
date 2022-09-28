@@ -182,7 +182,7 @@ class DistributionMemoController extends Controller
 
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
 
-        return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", 'Data memo penyaluran berhasil di perbaharui');
     }
 
     /**
