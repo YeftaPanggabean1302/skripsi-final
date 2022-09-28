@@ -1,18 +1,19 @@
 import { Permission } from "@/Enums/Permission";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { MemoStatus, TDataMemo } from "@/Modules/DistributionMemo";
 import { TDataPermission } from "@/Modules/Permission";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Row, Space, Tag, Typography, Modal } from "antd";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
 
-interface DistributionMemoHeaderProps {
+interface IDistributionMemoHeaderProps {
     memo: TDataMemo;
     permissions: TDataPermission[];
 }
 
-const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
+const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
@@ -39,6 +40,20 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
         return Inertia.get(`${Route.DistributionMemo}/${memo?.id}/approval`);
     };
 
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteDistributionMemo}/${memo?.id}`);
+            },
+        });
+    };
+
     return (
         <Row>
             <Col span={12}>
@@ -59,13 +74,35 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
                     </Space>
                 )}
 
+                {memo?.status === MemoStatus.Feedback && (
+                    <Space>
+                        <Button
+                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                            type="primary"
+                        >
+                            Revisi
+                        </Button>
+                    </Space>
+                )}
+
                 {checkPermission(
                     permissions,
                     Permission.keputusanMemoPenyaluran,
-                ) && memo?.status !== MemoStatus.ApproveMemo && (
+                ) && memo?.status === MemoStatus.NeedApproval && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
                             Kesimpulan Memo
+                        </Button>
+                    </Space>
+                )}
+
+                {checkPermission(
+                    permissions,
+                    Permission.hapusMemoPenyaluran,
+                ) && memo?.status === MemoStatus.DraftMemo && (
+                    <Space>
+                        <Button onClick={handleDelete} type="primary" danger style={{ marginLeft: "1rem" }}>
+                            Hapus Memo
                         </Button>
                     </Space>
                 )}
