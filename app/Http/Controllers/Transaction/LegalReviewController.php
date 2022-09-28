@@ -105,6 +105,7 @@ class LegalReviewController extends Controller
      *
      * @param FormCreateRequest $request
      * @return RedirectResponse|Redirector
+     * @throws \Throwable
      */
     public function store(FormCreateRequest $request)
     {
@@ -119,6 +120,7 @@ class LegalReviewController extends Controller
      * @param FormUpdateRequest $request
      * @param int $id
      * @return RedirectResponse|Redirector
+     * @throws \Throwable
      */
     public function update(FormUpdateRequest $request, int $id)
     {
@@ -133,6 +135,7 @@ class LegalReviewController extends Controller
      * @param FormApprovalRequest $request
      * @param int $id
      * @return RedirectResponse|Redirector
+     * @throws \Throwable
      */
     public function approval(FormApprovalRequest $request, int $id)
     {

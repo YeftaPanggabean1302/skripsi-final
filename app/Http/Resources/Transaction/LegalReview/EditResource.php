@@ -36,7 +36,7 @@ class EditResource extends JsonResource
             'attachments' => $this->whenLoaded('attachments', new AttachmentCollection($this->attachments()->latest()->get())),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
             'activities' => $this->whenLoaded('activities', $this->activities()->get()),
-            'phases' => $this->phases()->whereIn('status', [PhaseStatus::PENDING, PhaseStatus::FEEDBACK])->first(['status', 'description', 'role_id']),
+            'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }
 }

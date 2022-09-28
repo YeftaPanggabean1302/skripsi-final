@@ -14,6 +14,6 @@ class TestUserSeeder extends Seeder
      */
     public function run()
     {
-        User::factory(23)->create();
+        User::factory(99)->create();
     }
 }
