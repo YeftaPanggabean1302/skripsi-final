@@ -3,6 +3,8 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
@@ -15,6 +17,7 @@ class DistributionMemoCrudApplication
 {
     public function __construct(
         private readonly DistributionMemoService $distributionMemoService,
+        private readonly TemplateFormService $templateFormService,
     )
     {
     }
@@ -53,6 +56,22 @@ class DistributionMemoCrudApplication
             'total' => $total,
             'commitment' => $commitment
         ]);
+    }
+
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama Memo
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::DISTRIBUTION_MEMO);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 
     /**

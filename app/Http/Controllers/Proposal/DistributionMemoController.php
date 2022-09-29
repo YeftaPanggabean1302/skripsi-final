@@ -29,7 +29,6 @@ use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoEditApplication;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoEditCollection;
 
 class DistributionMemoController extends Controller
 {
@@ -71,11 +70,11 @@ class DistributionMemoController extends Controller
     public function create(DataTableRequest $request): Response
     {
         $data = $this->proposalMemoIndexApplication->fetch($request);
-        $template = $this->templateFormCrudApplication->findLatest('Memo Penyaluran');
+        $template = $this->distributionMemoCrudApplication->getFileLinkTemplateForm();
 
         return Inertia::render('Proposals/DistributionMemo/Create', [
             'proposalMemo' => (new ProposalMemoIndexCollection($data->items))->additional(['meta' => $data->meta]),
-            'templateForm' => ($template),
+            'templateForm' => $template,
         ]);
     }
 
