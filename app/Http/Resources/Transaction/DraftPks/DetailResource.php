@@ -46,7 +46,7 @@ class DetailResource extends JsonResource
      */
     private function listBeneficiaryDocumentPks(): array
     {
-        return $this->beneficiaryDocuments()->get()->map(function ($beneficiaryDocument) {
+        return $this->beneficiaryDocuments->map(function ($beneficiaryDocument) {
             return [
                 'beneficiary_document_id' => $beneficiaryDocument->id,
                 'support_document_name' => $beneficiaryDocument->supportDocument->name,

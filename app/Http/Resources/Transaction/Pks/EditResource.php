@@ -50,7 +50,7 @@ class EditResource extends JsonResource
      */
     private function listBeneficiaryDocuments(): array
     {
-        return $this->proposal->beneficiary->beneficiaryDocument()->get()->map(function ($beneficiaryDocument) {
+        return $this->proposal->beneficiary->beneficiaryDocument->map(function ($beneficiaryDocument) {
             return [
                 'beneficiary_document_id' => $beneficiaryDocument->id,
                 'support_document_name' => $beneficiaryDocument->supportDocument->name,
