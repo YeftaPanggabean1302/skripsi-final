@@ -27,30 +27,40 @@ import { setServerError, useServerError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
-import { DraftPKSProposal, TCreateDraftPKS } from "@/Modules/DraftPKS";
+import {
+    DraftPKSProposal,
+    TCreateDraftPKS,
+    TDraftPKSDocument,
+} from "@/Modules/DraftPKS";
 import { Link } from "@inertiajs/inertia-react";
 import { PlusOutlined } from "@ant-design/icons";
-import { TPKSDocument } from "@/Modules/PKS";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
+
+interface ICreateDraftPKS {
+    list_beneficiary_documents: DraftPKSProposal;
+}
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
     upload_file: yup.string().required("Field Lampiran wajib diisi"),
-    support_document_ids: yup.array(yup.number()).required(),
+    support_document_ids: yup.array().test({
+        message: "Support document wajib dipilih",
+        test: (arr) => {
+            return !!arr?.length;
+        },
+    }),
 });
 
 const yupSync = createYupSync(schema);
 
-const CreateDraftPKS = (): JSX.Element => {
+const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([]);
-    const [selectedProposal, setSelectedProposal] =
-        useState<DraftPKSProposal | null>(null);
 
-    const columns: TableColumnsType<TPKSDocument> = React.useMemo(
+    const columns: TableColumnsType<TDraftPKSDocument> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
@@ -83,7 +93,14 @@ const CreateDraftPKS = (): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleSubmit = (pks) => {
@@ -124,11 +141,12 @@ const CreateDraftPKS = (): JSX.Element => {
     };
 
     const handleSelectProposal = (id: number) => {
-        setSelectedProposal(null);
-        Axios.post(EndpointRoute.GetProposalDetail, {
-            proposal_id: id,
-        }).then((res) => {
-            setSelectedProposal(res.data.data);
+        Inertia.replace(window.location.pathname, {
+            data: {
+                porposal_id: id,
+            },
+            preserveState: true,
+            preserveScroll: true,
         });
     };
 
@@ -203,7 +221,8 @@ const CreateDraftPKS = (): JSX.Element => {
                                 <Form.Item label="Penerima Bantuan">
                                     <Input
                                         value={
-                                            selectedProposal?.beneficiary_company_name
+                                            props.list_beneficiary_documents
+                                                ?.beneficiary_company_name
                                         }
                                         disabled
                                     />
@@ -250,7 +269,7 @@ const CreateDraftPKS = (): JSX.Element => {
                             <Col>
                                 <Button type="primary" className="btn-primary">
                                     <Link
-                                        href={`${Route.Beneficiary}/${selectedProposal?.beneficiary_id}/add_document`}
+                                        href={`${Route.Beneficiary}/${props.list_beneficiary_documents?.beneficiary_id}/add_document`}
                                     >
                                         <PlusOutlined className="data-table-menu__add-button__icon" />
                                         Tambah Dokumen
@@ -262,12 +281,12 @@ const CreateDraftPKS = (): JSX.Element => {
                     style={{ marginTop: "20px" }}
                     className="support-document-list"
                 >
-                    <Form.Item name="support_document_ids">
+                    <Form.Item name="support_document_ids" rules={[yupSync]}>
                         <SelectTable
                             columns={columns}
-                            dataSource={selectedProposal?.list_support_documents.map(
+                            dataSource={props.list_beneficiary_documents.list_beneficiary_documents.map(
                                 (doc) => ({
-                                    id: doc.beneficiary_document_id,
+                                    key: doc.beneficiary_document_id,
                                     name: doc.support_document_name,
                                     attachment:
                                         doc.beneficiary_attachment.upload_file,

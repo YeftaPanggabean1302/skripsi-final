@@ -16,7 +16,6 @@ export type TDataDraftPKS = {
 export type TDataDetailDraftPKS = {
     id: number;
     pks_number: string;
-    proposal?: string;
     proposal_label?: string;
     proposal_value?: number;
     description: string;
@@ -44,7 +43,7 @@ export type TCreateDraftPKS = {
 export type DraftPKSProposal = {
     beneficiary_id: number;
     beneficiary_company_name: string;
-    list_support_documents: {
+    list_beneficiary_documents: {
         beneficiary_document_id: number;
         support_document_name: string;
         beneficiary_attachment: {
@@ -53,7 +52,15 @@ export type DraftPKSProposal = {
         };
     }[];
 };
-
+export type TDraftPKSDocument = {
+    key: number;
+    id: number;
+    name: string;
+    attachment: {
+        upload_file: string;
+    };
+    status: string;
+};
 export enum DraftPKSStatus {
     DRAFT = "Draft",
     LEGAL_REVIEW_REQUEST = "Permohonan Legal Review",
