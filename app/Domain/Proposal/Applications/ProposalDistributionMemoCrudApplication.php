@@ -70,9 +70,13 @@ class ProposalDistributionMemoCrudApplication
     {
         $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
         $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
+        $proposalArrayIds = [];
+        foreach ($proposalArray as $p) {
+            array_push($proposalArrayIds, $p['id_proposal']);
+        }
 
         for($i = 0; $i < (count($proposalMemoIds)); $i++) {
-            if(!in_array($proposalMemoIds[$i], $proposalArray)) {
+            if(!in_array($proposalMemoIds[$i], $proposalArrayIds)) {
                 Proposal::where('id', $proposalMemoIds[$i])->update([
                     'is_assigned_to_memo' => false,
                 ]);
@@ -108,12 +112,12 @@ class ProposalDistributionMemoCrudApplication
 
     /**
      * Find all proposal assign to spesific memo
-     * @param int $id
+     * @param int $proposalId
      * @return array proposal
      */
-    public function findAllProposalMemo(int $id): array
+    public function findAllProposalMemo(int $proposalId): array
     {
-        $proposalMemo = $this->proposalMemoService->findAll($id);
+        $proposalMemo = $this->proposalMemoService->findAll($proposalId);
         $proposalMemo = $proposalMemo->map(function ($p) {
             return collect($p->toArray())
                 ->only(['proposal_id', 'budget_realization'])
