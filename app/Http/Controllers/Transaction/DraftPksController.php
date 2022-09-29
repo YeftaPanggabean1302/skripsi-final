@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Transaction;
 
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
@@ -10,12 +9,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
 use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
-use App\Http\Resources\Transaction\DraftPks\Beneficiary\SupportDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\DetailResource;
 use App\Http\Resources\Transaction\DraftPks\EditResource;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -26,7 +23,6 @@ class DraftPksController extends Controller
     public function __construct(
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
-        private readonly ProposalCrudApplication  $proposalCrudApplication,
     )
     {
     }
@@ -84,22 +80,6 @@ class DraftPksController extends Controller
 
         return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
-        ]);
-    }
-
-    /**
-     * API POST proposal detail
-     *
-     * @param int $id
-     * @return JsonResponse
-     */
-    public function proposalDetail(int $id): JsonResponse
-    {
-        $proposal = $this->proposalCrudApplication->find($id);
-
-        return ApplicationLayer::responseJsonSuccess([
-            'beneficiary_company_name' => $proposal->beneficiary->company_name,
-            'support_documents' => new SupportDocumentCollection($proposal->beneficiary->beneficiaryDocument())
         ]);
     }
 

@@ -24,8 +24,9 @@ class DetailProposalPksResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
+            'beneficiary_id' => $this->beneficiary_id,
             'beneficiary_company_name' => $this->whenLoaded('beneficiary', $this->beneficiary->company_name),
-            'list_support_documents' => $this->whenLoaded('beneficiary', $this->listSupportDocuments()),
+            'list_beneficiary_documents' => $this->whenLoaded('beneficiary', $this->listBeneficiaryDocuments()),
         ];
     }
 
@@ -34,11 +35,11 @@ class DetailProposalPksResource extends JsonResource
      *
      * @return array
      */
-    private function listSupportDocuments(): array
+    private function listBeneficiaryDocuments(): array
     {
         return $this->beneficiary->beneficiaryDocument()->get()->map(function ($beneficiaryDocument) {
             return [
-                'support_document_id' => $beneficiaryDocument->supportDocument->id,
+                'beneficiary_document_id' => $beneficiaryDocument->id,
                 'support_document_name' => $beneficiaryDocument->supportDocument->name,
                 'beneficiary_attachment' => attachmentResource($beneficiaryDocument->attachmentsLatest()->first()->upload_file),
             ];
