@@ -225,7 +225,7 @@ const CreateDraftPKS = (): JSX.Element => {
                                 >
                                     <UploadFileInput
                                         accept=".docx,.doc"
-                                        module="pks"
+                                        module="draft-pks"
                                         error=""
                                         label=""
                                         placeholder="Upload File"
@@ -250,10 +250,7 @@ const CreateDraftPKS = (): JSX.Element => {
                             <Col>
                                 <Button type="primary" className="btn-primary">
                                     <Link
-                                        // TODO: replace with id proposal
-                                        href={`${
-                                            Route.Beneficiary
-                                        }/${1}/add_document`}
+                                        href={`${Route.Beneficiary}/${selectedProposal?.beneficiary_id}/add_document`}
                                     >
                                         <PlusOutlined className="data-table-menu__add-button__icon" />
                                         Tambah Dokumen
@@ -270,7 +267,7 @@ const CreateDraftPKS = (): JSX.Element => {
                             columns={columns}
                             dataSource={selectedProposal?.list_support_documents.map(
                                 (doc) => ({
-                                    id: doc.support_document_id,
+                                    id: doc.beneficiary_document_id,
                                     name: doc.support_document_name,
                                     attachment:
                                         doc.beneficiary_attachment.upload_file,

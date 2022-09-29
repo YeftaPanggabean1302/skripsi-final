@@ -4,10 +4,9 @@ import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { TDataDetailDraftPKS } from "@/Modules/DraftPKS";
-import { TPKSDocument } from "@/Modules/PKS";
+import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import {
@@ -19,7 +18,8 @@ import {
     TableColumnsType,
     Typography,
 } from "antd";
-import React from "react";
+import Axios from "axios";
+import React, { useEffect, useState } from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -33,7 +33,10 @@ type TPropsDraftPKS = {
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     const { data } = props;
 
-    const columns: TableColumnsType<TPKSDocument> = React.useMemo(
+    const [selectedProposal, setSelectedProposal] =
+        useState<DraftPKSProposal | null>(null);
+
+    const columns: TableColumnsType<{ [key: string]: any }> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
@@ -56,13 +59,26 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                             color: "#01058A",
                         }}
                     >
-                        {record.attachment?.upload_file}
+                        {record.attachment}
                     </Typography.Text>
                 ),
             },
         ],
         [],
     );
+
+    const handleSelectProposal = (id: number) => {
+        setSelectedProposal(null);
+        Axios.post(EndpointRoute.GetProposalDetail, {
+            proposal_id: id,
+        }).then((res) => {
+            setSelectedProposal(res.data.data);
+        });
+    };
+
+    useEffect(() => {
+        handleSelectProposal(data.proposal_value);
+    }, []);
 
     return (
         <Main
@@ -106,7 +122,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                             className="btn-primary"
                                         >
                                             <Link
-                                                href={`${Route.Beneficiary}/${data.id}/add_document`}
+                                                href={`${Route.Beneficiary}/${selectedProposal?.beneficiary_id}/add_document`}
                                             >
                                                 <PlusOutlined className="data-table-menu__add-button__icon" />
                                                 Tambah Dokumen
@@ -118,7 +134,17 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                             style={{ marginTop: "20px" }}
                             className="support-document-list"
                         >
-                            <Table columns={columns} dataSource={[]} />
+                            <Table
+                                columns={columns}
+                                dataSource={selectedProposal?.list_support_documents.map(
+                                    (doc) => ({
+                                        name: doc.support_document_name,
+                                        attachment:
+                                            doc.beneficiary_attachment
+                                                .upload_file,
+                                    }),
+                                )}
+                            />
                         </BoxContainer>
                     </Col>
                     <Col span={6}>
