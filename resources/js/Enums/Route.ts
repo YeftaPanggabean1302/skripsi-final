@@ -50,8 +50,12 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
-    LegalReview: "/legal-review",
+    LegalReview: "/legal-reviews",
     LegalReviewDecision: "/decision",
+
+    LegalReviewSubmission: "/legal-review-submissions",
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
@@ -204,4 +208,9 @@ export const EndpointRoute = {
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
+
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionApproval: "/approval",
+    LegalReviewSubmissionAddPicDh: "/add-pic-dh",
 };

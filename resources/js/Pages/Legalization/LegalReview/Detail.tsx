@@ -1,8 +1,3 @@
-import {
-    EProposalPhaseType,
-    EProposalType,
-    TDataProposalDetail,
-} from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";

@@ -28,6 +28,7 @@ const yupSync = createYupSync(schema);
 
 const CreatePKS = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
     const [proposals, setProposals] = useState([]);
     const [selectedProposal, setSelectedProposal] = useState<string>("");
 
@@ -92,6 +93,8 @@ const CreatePKS = (): JSX.Element => {
             ]}
         >
             <Form
+                form={form}
+                labelAlign="left"
                 colon={false}
                 style={{ width: "100%" }}
                 onFinish={handleSubmit}

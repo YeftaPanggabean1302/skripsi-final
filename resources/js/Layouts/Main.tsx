@@ -136,10 +136,16 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <img src="/images/fpkk-icon.svg" alt="" />,
               ),
               getItem(
-                  "Pengajuan Legal Review",
+                  "Legal Review",
                   "#LG",
                   <img src="/images/legalization-icon.svg" alt="" />,
-                  [getItem("Legal Review", Route.LegalReview)],
+                  [
+                      getItem(
+                          "Pengajuan Legal Review",
+                          Route.LegalReviewSubmission,
+                      ),
+                      getItem("Legal Review", Route.LegalReview),
+                  ],
               ),
               getItem(
                   "PKS",
