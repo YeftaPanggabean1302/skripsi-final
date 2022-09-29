@@ -7,11 +7,12 @@ use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Component\AutoField\DetailPksResource;
 use App\Http\Resources\Component\AutoField\DetailProposalPksResource;
+use App\Http\Resources\Component\AutoField\DetailProposalProgramMonitoringResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class AuthFieldController extends Controller
+class AutoFieldController extends Controller
 {
     public function __construct(
         private readonly DraftPksService $draftPksService,
@@ -39,7 +40,7 @@ class AuthFieldController extends Controller
     }
 
     /**
-     * Get detail data proposal by proposal_id
+     * Get detail data proposal pks by proposal_id
      *
      * @param Request $request
      * @return JsonResponse
@@ -50,9 +51,29 @@ class AuthFieldController extends Controller
             'proposal_id' => ['required']
         ]);
 
+        $data = $this->proposalService->findById($request->proposal_id);
+
         return ApplicationLayer::responseJsonSuccess(
-            (new DetailProposalPksResource($this->proposalService->findById($request->proposal_id)))
-                ->toArray($request)
+            (new DetailProposalPksResource($data))->toArray($request)
+        );
+    }
+
+    /**
+     * Get detail data proposal program monitoring by proposal_id
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function detailProposalProgramMonitoring(Request $request)
+    {
+        $request->validate([
+            'proposal_id' => ['required']
+        ]);
+
+        $data = $this->proposalService->findById($request->proposal_id);
+
+        return ApplicationLayer::responseJsonSuccess(
+            (new DetailProposalProgramMonitoringResource($data))->toArray($request)
         );
     }
 }

@@ -25,7 +25,9 @@ import { useForm } from "react-hook-form";
 const Edit = (props: TDistributionMemoUpdateProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [selectedRows, setSelectedRows] = React.useState({
-        items: [],
+        items: props.proposalMemo.items.filter((proposal) => { 
+            return props?.choosenProposal.includes(proposal.id.toString());
+        }) || [],
     });
 
     const queryParams = new URLSearchParams(window.location.search);
@@ -231,6 +233,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                         showTitle={false}
                         rowSelection={{
                             type: "checkbox",
+                            defaultSelectedRowKeys: props?.choosenProposal || [],
                             onChange: (
                                 selectedRowKeys: React.Key[],
                                 selectedRows: TProposalMemo[],

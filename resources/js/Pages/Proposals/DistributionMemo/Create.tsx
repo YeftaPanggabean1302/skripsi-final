@@ -38,8 +38,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const templateUrl = props.templateForm ? `/${props?.templateForm}` : null;
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -122,11 +120,11 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <HeaderTitle title="Tambah Memo Penyaluran" />
 
                         <Space direction="horizontal">
-                            {templateUrl && (
+                            {props?.templateForm && (
                                 <Button
                                     loading={isLoading}
                                     type="link"
-                                    href={templateUrl}
+                                    href={props?.templateForm}
                                     style={{ border: "1px solid #01048A" }}
                                 >
                                     Download Template

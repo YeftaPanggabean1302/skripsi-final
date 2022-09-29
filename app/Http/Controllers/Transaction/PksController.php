@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
@@ -14,12 +13,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Pks\FormUpdateRequest;
-use App\Http\Resources\Transaction\DraftPks\Beneficiary\SupportDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Http\Resources\Transaction\Pks\DetailResource;
 use App\Http\Resources\Transaction\Pks\EditResource;
 use App\Shareds\ApplicationLayer;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
@@ -31,7 +28,6 @@ class PksController extends Controller
     public function __construct(
         private readonly PksIndexApplication     $pksIndexApplication,
         private readonly PksCrudApplication      $pksCrudApplication,
-        private readonly ProposalCrudApplication $proposalCrudApplication,
         private readonly PksService              $pksService,
     )
     {
@@ -84,22 +80,6 @@ class PksController extends Controller
 
         return Inertia::render('PKS/Edit', [
             'data' => new EditResource($pks),
-        ]);
-    }
-
-    /**
-     * API POST proposal detail
-     *
-     * @param int $id
-     * @return JsonResponse
-     */
-    public function proposalDetail(int $id): JsonResponse
-    {
-        $proposal = $this->proposalCrudApplication->find($id);
-
-        return ApplicationLayer::responseJsonSuccess([
-            'beneficiary_company_name' => $proposal->beneficiary->company_name,
-            'support_documents' => new SupportDocumentCollection($proposal->beneficiary->beneficiaryDocument())
         ]);
     }
 
