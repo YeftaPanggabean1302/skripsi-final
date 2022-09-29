@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
 use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
+use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\DetailResource;
 use App\Http\Resources\Transaction\DraftPks\EditResource;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
@@ -45,41 +46,59 @@ class DraftPksController extends Controller
     /**
      * Menampilkan halaman form tambah
      *
+     * @param DataTableRequest $request
      * @return Response
      */
-    public function create(): Response
+    public function create(DataTableRequest $request): Response
     {
-        return Inertia::render('DraftPks/Create');
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->get('proposal_id'));
+
+        return Inertia::render('DraftPks/Create', [
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta])
+        ]);
     }
 
     /**
      * Menampilkan halaman detail
      *
+     * @param DataTableRequest $request
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show(DataTableRequest $request, int $id): Response
     {
         $draftPks = $this->draftPksCrudApplication->find($id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
+            $request,
+            $draftPks->proposal_id,
+            $draftPks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
+        );
 
         return Inertia::render('DraftPks/Detail', [
             'data' => new DetailResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
+                ->additional(['meta' => $list_beneficiary_documents->meta]),
         ]);
     }
 
     /**
      * Menampilkan halaman form edit
      *
+     * @param DataTableRequest $request
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit(DataTableRequest $request, int $id): Response
     {
         $draftPks = $this->draftPksCrudApplication->find($id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $draftPks->proposal_id);
+
         return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
+                ->additional(['meta' => $list_beneficiary_documents->meta]),
         ]);
     }
 

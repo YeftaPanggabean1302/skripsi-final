@@ -11,7 +11,7 @@ class DataTableRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -21,7 +21,7 @@ class DataTableRequest extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'search' => ['nullable', 'regex:/^[a-zA-Z0-9\_\s\.\,]+$/i'],
