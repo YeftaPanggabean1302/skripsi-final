@@ -2,7 +2,7 @@
 
 namespace App\Domain\Transaction\Applications;
 
-use App\Domain\Transaction\Services\spmService;
+use App\Domain\Transaction\Services\SpmService;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
@@ -15,7 +15,7 @@ class SpmCrudApplication
 {
     public function __construct(
         private readonly TemplateFormService $templateFormService,
-        private readonly spmService $spmService,
+        private readonly SpmService $spmService,
     ) {
     }
 
