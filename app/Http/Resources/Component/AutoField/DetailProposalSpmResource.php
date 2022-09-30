@@ -50,7 +50,11 @@ class DetailProposalSpmResource extends JsonResource
     }
 
     /** 
+     * Method ini digunakan untuk mendapatkan data beneficiary documents dari beneficiary_id
+     * pada tabel proposals
      * 
+     * @return array
+     * @throws \Throwable
     */
     private function beneficiaryDocumentResource (): array 
     {
