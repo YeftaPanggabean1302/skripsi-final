@@ -190,7 +190,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
-                            // disabled={!isValid}
+                            disabled={!isValid}
                             type="primary"
                             className="btn-success"
                             htmlType="submit"
