@@ -54,7 +54,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: {
             name: isUpdate ? data.name : null,
-            attachment: null,
+            attachment: isUpdate? data.attachments : null,
             isActive: isUpdate ? data.is_active : true,
         },
     });
@@ -168,7 +168,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                     name: data?.attachments,
                                     fileName: data?.attachments,
                                     status: "done",
-                                    url: `/attachment/show/${data?.attachments}`,
+                                    url: `/commons/attachment/show/${data?.attachments}`,
                                 }]}
                             />
                         </Col>
@@ -190,7 +190,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
+                            // disabled={!isValid}
                             type="primary"
                             className="btn-success"
                             htmlType="submit"
