@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
@@ -24,6 +25,7 @@ class DraftPksController extends Controller
     public function __construct(
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
+        private readonly ProposalCrudApplication $proposalCrudApplication,
     )
     {
     }
@@ -52,9 +54,12 @@ class DraftPksController extends Controller
     public function create(DataTableRequest $request): Response
     {
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->get('proposal_id'));
+        $proposal = $this->proposalCrudApplication->find($request->get('proposal_id'));
 
         return Inertia::render('DraftPks/Create', [
-            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta])
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
+            'beneficiary_company_name' => $request->get('proposal_id') ? $proposal->beneficiary->company_name : null,
+            'beneficiary_id' => $request->get('proposal_id') ? $proposal->beneficiary->id : null,
         ]);
     }
 
