@@ -54,7 +54,9 @@ class DraftPksController extends Controller
     public function create(DataTableRequest $request): Response
     {
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->get('proposal_id'));
-        $proposal = $this->proposalCrudApplication->find($request->get('proposal_id'));
+        if ($request->get('proposal_id')) {
+            $proposal = $this->proposalCrudApplication->find($request->get('proposal_id'));
+        }
 
         return Inertia::render('DraftPks/Create', [
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
