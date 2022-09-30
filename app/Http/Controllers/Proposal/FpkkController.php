@@ -8,10 +8,7 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Routing\Redirector;
-use App\Domain\Common\Models\Phase;
-use App\Domain\Proposal\Models\Fpkk;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -168,7 +165,7 @@ class FpkkController extends Controller
         } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         }
-        // TODO: for testing purpose
+        // TODO: uncomment if ready to deploy
         // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
         $directorUsers = $this->fpkkCrudApplication->getDirectorUsers();
         $props = [
