@@ -25,7 +25,7 @@ class DraftPksController extends Controller
     public function __construct(
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
         private readonly DraftPksCrudApplication  $draftPksCrudApplication,
-        private readonly ProposalCrudApplication $proposalCrudApplication,
+        private readonly ProposalCrudApplication  $proposalCrudApplication,
     )
     {
     }
