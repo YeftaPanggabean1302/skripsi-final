@@ -172,6 +172,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_MEMO_PENYALURAN)->post('/create', 'DistributionMemoController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_MEMO_PENYALURAN)->put('/update/{id}', 'DistributionMemoController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_MEMO_PENYALURAN)->delete('/delete/{id}', 'DistributionMemoController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN)->post('/{id}/approval', 'DistributionMemoController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL)->post('/{id}/final-upload', 'DistributionMemoController@finalUpload');
     });
@@ -208,7 +209,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'DraftPksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'DraftPksController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS . '|' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::EDIT_PKS)->post('/proposal-detail/{id}', 'DraftPksController@proposalDetail');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'DraftPksController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'DraftPksController@update');
     });
@@ -274,7 +274,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->get('/{id}/upload-final', 'PksController@uploadFinal');
 
-        Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::EDIT_PKS)->post('/proposal-detail/{id}', 'PksController@proposalDetail');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'PksController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');

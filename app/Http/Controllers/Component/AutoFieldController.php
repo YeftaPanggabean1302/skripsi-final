@@ -51,9 +51,10 @@ class AutoFieldController extends Controller
             'proposal_id' => ['required']
         ]);
 
+        $data = $this->proposalService->findById($request->proposal_id);
+
         return ApplicationLayer::responseJsonSuccess(
-            (new DetailProposalPksResource($this->proposalService->findById($request->proposal_id)))
-                ->toArray($request)
+            (new DetailProposalPksResource($data))->toArray($request)
         );
     }
 
