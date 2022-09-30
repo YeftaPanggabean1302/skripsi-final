@@ -22,7 +22,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import Axios from "axios";
@@ -37,7 +37,9 @@ import { PlusOutlined } from "@ant-design/icons";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 
 interface ICreateDraftPKS {
-    list_beneficiary_documents: DraftPKSProposal;
+    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    beneficiary_company_name?: string;
+    beneficiary_id?: string;
 }
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
@@ -220,10 +222,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 </Form.Item>
                                 <Form.Item label="Penerima Bantuan">
                                     <Input
-                                        value={
-                                            props.list_beneficiary_documents
-                                                ?.beneficiary_company_name
-                                        }
+                                        value={props.beneficiary_company_name}
                                         disabled
                                     />
                                 </Form.Item>
@@ -269,7 +268,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             <Col>
                                 <Button type="primary" className="btn-primary">
                                     <Link
-                                        href={`${Route.Beneficiary}/${props.list_beneficiary_documents?.beneficiary_id}/add_document`}
+                                        href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
                                     >
                                         <PlusOutlined className="data-table-menu__add-button__icon" />
                                         Tambah Dokumen
@@ -284,7 +283,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                     <Form.Item name="support_document_ids" rules={[yupSync]}>
                         <SelectTable
                             columns={columns}
-                            dataSource={props.list_beneficiary_documents.list_beneficiary_documents.map(
+                            dataSource={props.list_beneficiary_documents.items.map(
                                 (doc) => ({
                                     key: doc.beneficiary_document_id,
                                     name: doc.support_document_name,

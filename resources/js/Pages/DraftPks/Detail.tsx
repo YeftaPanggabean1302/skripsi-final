@@ -4,8 +4,9 @@ import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
+import { IPaginateResponse } from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
@@ -18,8 +19,7 @@ import {
     TableColumnsType,
     Typography,
 } from "antd";
-import Axios from "axios";
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -28,13 +28,13 @@ const dummyFilter = [
 
 type TPropsDraftPKS = {
     data: TDataDetailDraftPKS;
+    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    beneficiary_company_name?: string;
+    beneficiary_id?: string;
 };
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     const { data } = props;
-
-    const [selectedProposal, setSelectedProposal] =
-        useState<DraftPKSProposal | null>(null);
 
     const columns: TableColumnsType<{ [key: string]: any }> = React.useMemo(
         () => [
@@ -66,19 +66,6 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         ],
         [],
     );
-
-    const handleSelectProposal = (id: number) => {
-        setSelectedProposal(null);
-        Axios.post(EndpointRoute.GetProposalDetail, {
-            proposal_id: id,
-        }).then((res) => {
-            setSelectedProposal(res.data.data);
-        });
-    };
-
-    useEffect(() => {
-        handleSelectProposal(data.proposal_value);
-    }, []);
 
     return (
         <Main
@@ -122,7 +109,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                             className="btn-primary"
                                         >
                                             <Link
-                                                href={`${Route.Beneficiary}/${selectedProposal?.beneficiary_id}/add_document`}
+                                                href={`${Route.Beneficiary}/${props?.beneficiary_id}/add_document`}
                                             >
                                                 <PlusOutlined className="data-table-menu__add-button__icon" />
                                                 Tambah Dokumen
@@ -136,7 +123,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                         >
                             <Table
                                 columns={columns}
-                                dataSource={selectedProposal?.list_beneficiary_documents.map(
+                                dataSource={props.list_beneficiary_documents.items.map(
                                     (doc) => ({
                                         name: doc.support_document_name,
                                         attachment:

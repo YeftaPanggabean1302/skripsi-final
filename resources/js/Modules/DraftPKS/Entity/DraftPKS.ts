@@ -41,17 +41,14 @@ export type TCreateDraftPKS = {
 };
 
 export type DraftPKSProposal = {
-    beneficiary_id: number;
-    beneficiary_company_name: string;
-    list_beneficiary_documents: {
-        beneficiary_document_id: number;
-        support_document_name: string;
-        beneficiary_attachment: {
-            upload_file: string;
-            upload_file_url: string;
-        };
-    }[];
+    beneficiary_document_id: number;
+    support_document_name: string;
+    beneficiary_attachment: {
+        upload_file: string;
+        upload_file_url: string;
+    };
 };
+
 export type TDraftPKSDocument = {
     key: number;
     id: number;

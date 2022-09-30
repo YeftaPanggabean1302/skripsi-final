@@ -20,7 +20,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
     DraftPKSProposal,
@@ -52,7 +52,9 @@ const yupSync = createYupSync(schema);
 
 interface IEditDraftPKS {
     data: TDataDetailDraftPKS;
-    list_beneficiary_documents: DraftPKSProposal;
+    list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
+    beneficiary_company_name?: string;
+    beneficiary_id?: string;
 }
 
 const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
@@ -242,10 +244,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 </Form.Item>
                                 <Form.Item label="Penerima Bantuan">
                                     <Input
-                                        value={
-                                            props.list_beneficiary_documents
-                                                ?.beneficiary_company_name
-                                        }
+                                        value={props.beneficiary_company_name}
                                         disabled
                                     />
                                 </Form.Item>
@@ -313,7 +312,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                             <Col>
                                 <Button type="primary" className="btn-primary">
                                     <Link
-                                        href={`${Route.Beneficiary}/${props.list_beneficiary_documents?.beneficiary_id}/add_document`}
+                                        href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
                                     >
                                         <PlusOutlined className="data-table-menu__add-button__icon" />
                                         Tambah Dokumen
@@ -328,7 +327,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     <Form.Item name="support_document_ids" rules={[yupSync]}>
                         <SelectTable
                             columns={columns}
-                            dataSource={props.list_beneficiary_documents.list_beneficiary_documents.map(
+                            dataSource={props.list_beneficiary_documents.items.map(
                                 (doc) => ({
                                     key: doc.beneficiary_document_id,
                                     name: doc.support_document_name,
