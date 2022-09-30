@@ -7,6 +7,7 @@ use App\Domain\Common\Models\Attachment;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -52,11 +53,11 @@ class Bast extends Model
     /**
      * Define a one-to-one relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return BelongsTo
      */
-    public function proposal(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function proposal(): BelongsTo
     {
-        return $this->hasOne(Proposal::class, 'id', 'proposal_id');
+        return $this->belongsTo(Proposal::class);
     }
 
     /**
