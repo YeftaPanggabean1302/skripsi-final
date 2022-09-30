@@ -99,8 +99,6 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
-        $currentStatus = $this->fpkkService->findById($id)->status;
-
         $this->fpkkService->updateWithAttachment(
             $this->find($id),
             [
