@@ -2,6 +2,9 @@
 
 namespace App\Domain\Transaction\Applications;
 
+use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
@@ -9,7 +12,10 @@ use App\Shareds\Paginator;
 
 class DraftPksIndexApplication
 {
-    public function __construct(private readonly Pks $pks)
+    public function __construct(
+        private readonly Pks      $pks,
+        private readonly Proposal $proposal,
+    )
     {
     }
 
@@ -52,6 +58,40 @@ class DraftPksIndexApplication
             })
             ->whereIn('status', DraftPksStatusEnum::getValues())
             ->orderBy($sort, $order);
+
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Fetching data beneficiary documents by proposal_id
+     *
+     * @param DataTableRequest $request
+     * @param int|string|null $proposal_id
+     * @param array $acceptIds
+     * @return Paginator
+     */
+    public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, int|string|null $proposal_id, array $acceptIds = []): Paginator
+    {
+        $queryData = $this->proposal
+            ->select([
+                'beneficiary_documents.id as beneficiary_documents_id',
+                'support_documents.name as support_documents_name',
+                'attachments.upload_file as attachments_upload_file',
+            ])
+            ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('support_documents', 'beneficiary_documents.support_document_id', '=', 'support_documents.id')
+            ->leftJoin('attachments', function ($join) {
+                $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
+                    ->where('attachments.module_type', '=', BeneficiaryDocument::class)
+                    ->orderByDesc('attachments.id');
+            })
+            ->where('proposals.phase', ProposalPhaseType::DONE)
+            ->where('proposals.id', $proposal_id)
+            ->when(count($acceptIds) > 0, function ($query) use ($acceptIds) {
+                return $query->whereIn('beneficiary_documents.id', $acceptIds);
+            })
+            ->orderByDesc('proposals.id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
