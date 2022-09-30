@@ -145,7 +145,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     const handleSelectProposal = (id: number) => {
         Inertia.replace(window.location.pathname, {
             data: {
-                porposal_id: id,
+                proposal_id: id,
             },
             preserveState: true,
             preserveScroll: true,
