@@ -116,7 +116,7 @@ class FpkkCrudApplication
             [
                 'upload_file' => $request->attachment
             ],
-            $currentStatus
+            $request['status']
         );
     }
 
