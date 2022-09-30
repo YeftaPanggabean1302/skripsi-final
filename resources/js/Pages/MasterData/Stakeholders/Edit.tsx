@@ -30,8 +30,14 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field no telepon wajib diisi").matches(phoneRegExp, 'Field no telepon tidak valid'),
-    mobile: yup.string().required("Field mobile wajib diisi").matches(phoneRegExp, 'Field mobile tidak valid'),
+    phone: yup
+        .string()
+        .required("Field no telepon wajib diisi")
+        .matches(phoneRegExp, "Field no telepon tidak valid"),
+    mobile: yup
+        .string()
+        .required("Field mobile wajib diisi")
+        .matches(phoneRegExp, "Field mobile tidak valid"),
     fax: yup.string(),
     email: yup.string().required("Field email wajib diisi"),
 });
@@ -76,15 +82,9 @@ const EditPage = (props: TPropsStakeholder) => {
         } = data;
         form.setFieldsValue({
             ...rest,
-            phone: [phone1, phone2, phone3, phone4].filter(
-                (phone) => phone,
-            ),
-            fax: [fax1, fax2].filter(
-                (fax) => fax
-            ),
-            email: [email1, email2, email3, email4].filter(
-                (email) => email,
-            ),
+            phone: [phone1, phone2, phone3, phone4].filter((phone) => phone),
+            fax: [fax1, fax2].filter((fax) => fax),
+            email: [email1, email2, email3, email4].filter((email) => email),
         });
     }, []);
 
@@ -112,7 +112,14 @@ const EditPage = (props: TPropsStakeholder) => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {
@@ -229,7 +236,9 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 {...(i === 0
                                                     ? formItemLayoutWithLabel
                                                     : formItemLayoutWithOutLabel)}
-                                                label={i === 0 ? "No Telepon" : ""}
+                                                label={
+                                                    i === 0 ? "No Telepon" : ""
+                                                }
                                             >
                                                 <Form.Item
                                                     {...field}
