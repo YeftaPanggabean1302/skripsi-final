@@ -30,10 +30,18 @@ const CreatePKS = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [proposals, setProposals] = useState([]);
     const [selectedProposal, setSelectedProposal] = useState<string>("");
+    const [form] = Form.useForm();
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleSubmit = (pks) => {
@@ -92,6 +100,7 @@ const CreatePKS = (): JSX.Element => {
             ]}
         >
             <Form
+                form={form}
                 colon={false}
                 style={{ width: "100%" }}
                 onFinish={handleSubmit}

@@ -26,8 +26,14 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field no telepon wajib diisi").matches(phoneRegExp, 'Field no telepon tidak valid'),
-    mobile: yup.string().required("Field mobile wajib diisi").matches(phoneRegExp, 'Field mobile tidak valid'),
+    phone: yup
+        .string()
+        .required("Field no telepon wajib diisi")
+        .matches(phoneRegExp, "Field no telepon tidak valid"),
+    mobile: yup
+        .string()
+        .required("Field mobile wajib diisi")
+        .matches(phoneRegExp, "Field mobile tidak valid"),
     fax: yup.string(),
     email: yup.string().required("Field email wajib diisi"),
 });
@@ -110,7 +116,14 @@ const CreatePage = () => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {
@@ -240,20 +253,33 @@ const CreatePage = () => {
                                                             <Button
                                                                 type="primary"
                                                                 onClick={async () => {
-                                                                    if (fields.length < 4) {
+                                                                    if (
+                                                                        fields.length <
+                                                                        4
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentPhoneVal = currentFieldVal.phone;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentPhoneVal =
+                                                                            currentFieldVal.phone;
 
-                                                                        const filteredPhone = currentPhoneVal.filter((phone) => phone);
+                                                                        const filteredPhone =
+                                                                            currentPhoneVal.filter(
+                                                                                (
+                                                                                    phone,
+                                                                                ) =>
+                                                                                    phone,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            phone: [
-                                                                                null,
-                                                                                ...filteredPhone,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                phone: [
+                                                                                    null,
+                                                                                    ...filteredPhone,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >
@@ -310,20 +336,33 @@ const CreatePage = () => {
                                                             <Button
                                                                 type="primary"
                                                                 onClick={async () => {
-                                                                    if (fields.length <2) {
+                                                                    if (
+                                                                        fields.length <
+                                                                        2
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentFaxVal = currentFieldVal.fax;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentFaxVal =
+                                                                            currentFieldVal.fax;
 
-                                                                        const filteredFax = currentFaxVal.filter((fax) => fax);
+                                                                        const filteredFax =
+                                                                            currentFaxVal.filter(
+                                                                                (
+                                                                                    fax,
+                                                                                ) =>
+                                                                                    fax,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            fax: [
-                                                                                null,
-                                                                                ...filteredFax,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                fax: [
+                                                                                    null,
+                                                                                    ...filteredFax,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >
@@ -372,21 +411,34 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={async () =>{
-                                                                    if (fields.length < 4) {
+                                                                onClick={async () => {
+                                                                    if (
+                                                                        fields.length <
+                                                                        4
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentEmailVal = currentFieldVal.email;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentEmailVal =
+                                                                            currentFieldVal.email;
 
-                                                                        const filteredEmail = currentEmailVal.filter((email) => email);
+                                                                        const filteredEmail =
+                                                                            currentEmailVal.filter(
+                                                                                (
+                                                                                    email,
+                                                                                ) =>
+                                                                                    email,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            email: [
-                                                                                null,
-                                                                                ...filteredEmail,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                email: [
+                                                                                    null,
+                                                                                    ...filteredEmail,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >
