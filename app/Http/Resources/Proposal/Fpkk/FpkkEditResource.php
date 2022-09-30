@@ -18,7 +18,7 @@ class FpkkEditResource extends JsonResource
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
-            'proposal_id' => $this->proposal_id,
+            'proposal_id' => (int) $this->proposal_id,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
             'implementation_start_date' => $this->implementation_start_date,

@@ -164,7 +164,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
                                         {data.data.status ===
                                             EProposalStatus.Draft &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button onClick={handleEdit}>
                                                     Edit
@@ -172,7 +172,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             )}
                                         {data.data.status ===
                                             EProposalStatus.Feedback &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button
                                                     onClick={handleRevision}
