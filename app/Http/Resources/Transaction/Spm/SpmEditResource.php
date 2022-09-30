@@ -42,11 +42,17 @@ class SpmEditResource extends JsonResource
                 'bank_account_number' =>$this->beneficiary->bank_account_number,
                 'bank_branch_office' => $this->beneficiary->bank_branch_office
             ],
+
             'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
+
             'pks_attachment' => $relatedPksData ? attachmentResource($pksAttachment) : null,
+
             'fpkk_attachment' => $this->whenLoaded('fpkk', attachmentResource($this->fpkk->attachments()->first()->upload_file)),
+
             'bast_attachment' => $this->whenLoaded('bast', attachmentResource($this->bast->attachments()->first()->upload_file)),
+
             'spm_attachment' => attachmentResource($this->spm->attachments()->latest()->value('upload_file')),
+            
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->selectedBeneficiaryDocumentResource()),
             'status' => $this->spm->status
         ];
