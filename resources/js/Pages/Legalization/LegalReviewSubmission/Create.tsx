@@ -11,7 +11,7 @@ import {
     TableColumnsType,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { useLoading } from "@/Modules/Common";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Container/Container";
@@ -21,7 +21,23 @@ import HeaderTitle from "@/Components/Text/HeaderTitle";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 
-const Create = () => {
+interface ICreateLegalReviewSubmissionsProps {
+    list_draft_pks: IPaginateResponse<{
+        attachment_sheet: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        beneficiary_company_name: string;
+        id: number;
+        pks_number: string;
+        proposal_title: string;
+        status: string;
+    }>;
+}
+
+const CreateLegalReviewSubmissions = (
+    props: ICreateLegalReviewSubmissionsProps,
+) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -29,8 +45,8 @@ const Create = () => {
         () => [
             {
                 title: "Judul Proposal",
-                key: "title",
-                dataIndex: "title",
+                key: "proposal_title",
+                dataIndex: "proposal_title",
                 sorter: true,
             },
             {
@@ -175,7 +191,12 @@ const Create = () => {
                             <Form.Item>
                                 <SelectTable
                                     columns={columns}
-                                    dataSource={[]}
+                                    dataSource={props.list_draft_pks.items.map(
+                                        (draftPKS) => ({
+                                            key: draftPKS.id,
+                                            ...draftPKS,
+                                        }),
+                                    )}
                                 />
                             </Form.Item>
                         </BoxContainer>
@@ -186,4 +207,4 @@ const Create = () => {
     );
 };
 
-export default Create;
+export default CreateLegalReviewSubmissions;

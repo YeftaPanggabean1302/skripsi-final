@@ -1,2 +1,2 @@
-export * from "./Entity/LegalReview";
+export * from "./Entity/LegalReviewSubmission";
 export * from "./Data/Table";

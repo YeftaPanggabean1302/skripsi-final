@@ -1,4 +1,4 @@
-import { EDecision } from "../Entity/LegalReview";
+import { EDecision } from "../Entity/LegalReviewSubmission";
 
 export const TableColumn = [
     {
