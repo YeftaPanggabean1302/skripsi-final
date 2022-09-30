@@ -19,6 +19,7 @@ import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 const FPKKPage = ({
     data,
     moduleOptions,
+    fpkkStatuses,
     ...rest
 }: TPropsFPKKs): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -28,6 +29,7 @@ const FPKKPage = ({
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        status: queryParams.get("status")
     });
 
     useDidUpdateEffect(() => {
@@ -41,6 +43,10 @@ const FPKKPage = ({
 
     const handleSearch = (text: string) => {
         return setFilters({ ...filters, page: "1", search: text });
+    };
+
+    const handleFilter = (name: string) => {
+        return setFilters({ ...filters, page: "1", status: name });
     };
 
     const handleTableChange = (
@@ -60,6 +66,7 @@ const FPKKPage = ({
             order,
             page: pagination.current?.toString() || "1",
             per_page: pagination.pageSize?.toString() || "10",
+            status: filters.status,
         });
     };
 
@@ -117,8 +124,8 @@ const FPKKPage = ({
         Inertia.visit(`${Route.FPKK}/${record.id}`);
     };
 
-    const moduleFilterOptions = React.useMemo<SelectOption[]>(() => {
-        return moduleOptions?.map((module) => {
+    const fpkkStatusesFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return fpkkStatuses?.map((module) => {
             return {
                 label: module,
                 value: module,
@@ -148,8 +155,8 @@ const FPKKPage = ({
                 onSelectRow={handleOnSelectRow}
                 actions={{
                     filterText: "Filter By",
-                    optionsFilter: moduleFilterOptions,
-                    // onChangeFilter: handleFilterByModule,
+                    optionsFilter: fpkkStatusesFilterOptions,
+                    onChangeFilter: handleFilter,
                     createDataLink: Route.CreateFPKK,
                     createDataText: "Tambah FPKK",
                 }}
