@@ -71,14 +71,9 @@ class SpmController extends Controller
      */
     public function show(int $id): Response
     {
-        $currentPhase = null;
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
-        if ($spmData->status == ProposalStatus::FEEDBACK) {
-            $currentPhase = $spmData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
-        } elseif ($spmData->status == ProposalStatus::APPROVAL || $spmData->status == ProposalStatus::PROCESS) {
-            $currentPhase = $spmData->phases()->where('status', PhaseStatus::PENDING)->first();
-        }
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
 
         $props = [
             'data' => new SpmDetailResource($proposalData),
@@ -98,9 +93,7 @@ class SpmController extends Controller
     {
         $spmData = $this->spmCrudApplication->find($id);
 
-        if (!$spmData->status == ProposalStatus::DRAFT || !$spmData->status == ProposalStatus::FEEDBACK) {
-            abort(404);
-        }
+        abort_if (!$spmData->status == ProposalStatus::DRAFT || !$spmData->status == ProposalStatus::FEEDBACK, 404);
 
         $props = [
             'data' => new SpmEditResource($this->proposalCrudApplication->find($spmData->proposal_id)),
@@ -120,13 +113,7 @@ class SpmController extends Controller
     {
         $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
         $spmData = $this->spmCrudApplication->find($id);
-        $currentPhase = null;
-
-        if ($spmData->status == ProposalStatus::FEEDBACK) {
-            $currentPhase = $spmData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
-        } elseif ($spmData->status == ProposalStatus::APPROVAL || $spmData->status == ProposalStatus::PROCESS) {
-            $currentPhase = $spmData->phases()->where('status', PhaseStatus::PENDING)->first();
-        }
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
 
         $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
         $props = [

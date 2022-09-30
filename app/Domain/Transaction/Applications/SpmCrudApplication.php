@@ -2,6 +2,10 @@
 
 namespace App\Domain\Transaction\Applications;
 
+use App\Domain\Transaction\Models\Spm;
+use App\Domain\Common\Enums\PhaseStatus;
+use Illuminate\Database\Eloquent\Collection;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Services\SpmService;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
@@ -184,5 +188,20 @@ class SpmCrudApplication
         return count($split) > 1
             ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
             : null;
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data user yang memiliki role direktur
+     *
+     * @return Collection
+     * @throws \Throwable
+     */
+    public function getCurrentPhase(Spm $spm, string $status): Collection
+    {
+        if ($status != ProposalStatus::PROCESS || $status != ProposalStatus::APPROVAL) {
+            return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        }
+
+        return $spm->phases()->where('status', PhaseStatus::PENDING)->first();
     }
 }
