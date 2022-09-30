@@ -80,7 +80,7 @@ const EditPage = (props: TPropsStakeholder) => {
                 (phone) => phone,
             ),
             fax: [fax1, fax2].filter(
-                (fax) => !fax
+                (fax) => fax
             ),
             email: [email1, email2, email3, email4].filter(
                 (email) => email,
