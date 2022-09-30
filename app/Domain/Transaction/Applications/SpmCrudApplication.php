@@ -198,7 +198,8 @@ class SpmCrudApplication
      */
     public function getCurrentPhase(Spm $spm, string $status): Collection
     {
-        if ($status != ProposalStatus::PROCESS || $status != ProposalStatus::APPROVAL) {
+        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL];
+        if (!in_array($status, $statuses)) {
             return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
         }
 
