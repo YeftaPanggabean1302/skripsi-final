@@ -79,15 +79,11 @@ class SpmService extends BaseService
     public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
-
             $spm->fill($attributes)->updateOrFail();
-
             if (count($attrAttchment) > 0) {
                 $spm->attachments()->create($attrAttchment);
             }
-
             $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
-
             if ($status == ProposalStatus::DRAFT) {
                 $spm->update([
                     'status' => ProposalStatus::PROCESS,
@@ -208,15 +204,12 @@ class SpmService extends BaseService
     public function feedback(Spm $spm, array $attributes, int $roleId, int $userId = null): void
     {
         DB::transaction(function () use ($spm, $attributes, $roleId, $userId) {
-
             $spm->approvals()->update([
                 'state' => ApprovalState::FEEDBACK,
                 'notes' => $attributes['notes'],
                 'approved_by' => Auth::id(),
             ]);
-
             $spm->update(['status' => ProposalStatus::FEEDBACK]);
-
             $spm->phases()
                 ->where([['role_id', $roleId], ['user_id', $userId]])
                 ->update([
