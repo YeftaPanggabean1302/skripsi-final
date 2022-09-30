@@ -176,7 +176,7 @@ class SelectOptionController extends Controller
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
-            ->where('phase', ProposalStatus::DONE)
+            ->where([['phase', ProposalStatus::DONE], ['is_usable', true]])
             ->take(10)
             ->get();
 

@@ -279,6 +279,22 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
     });
 
+    Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_SPMPUM)->get('/', 'PksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/create', 'PksController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'PksController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'PksController@edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/revision/{id}', 'PksController@revision');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/decision/{id}', 'PksController@decision');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->get('/{id}/upload-final', 'PksController@final');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'PksController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'PksController@update');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/spm-approval', 'PksController@approval');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'PksController@finalUpload');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'PksController@delete');
+    });
+
     Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PEMANTAUAN_PROGRAM)->get('/', 'ProgramMonitoringController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PEMANTAUAN_PROGRAM)->get('/create', 'ProgramMonitoringController@create');
@@ -310,5 +326,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');
         Route::post('/auto-field/detail-proposal-program-monitoring', 'AutoFieldController@detailProposalProgramMonitoring');
+        Route::post('/auto-field/detail-proposal-spm', 'AutoFieldController@detailProposalSpm');
     });
 });

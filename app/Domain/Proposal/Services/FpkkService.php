@@ -359,7 +359,7 @@ class FpkkService extends BaseService
     public function getDirectorUsers(): array
     {
         $data = [];
-        $roleIds = Role::select('id')->where('name', 'like', '%'.RoleList::DIRECTOR.'%')->get()->toArray();
+        $roleIds = Role::where('name', 'like', '%'.RoleList::DIRECTOR.'%')->pluck('id')->toArray();
         $users = User::with('role')->whereIn('role_id', $roleIds)->get();
 
         foreach($users as $item) {
