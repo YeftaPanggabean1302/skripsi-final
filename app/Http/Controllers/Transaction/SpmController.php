@@ -92,8 +92,9 @@ class SpmController extends Controller
     public function edit(int $id): Response
     {
         $spmData = $this->spmCrudApplication->find($id);
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
 
-        abort_if (!$spmData->status == ProposalStatus::DRAFT || !$spmData->status == ProposalStatus::FEEDBACK, 404);
+        abort_if (!in_array($spmData->status, $statuses), 404);
 
         $props = [
             'data' => new SpmEditResource($this->proposalCrudApplication->find($spmData->proposal_id)),
