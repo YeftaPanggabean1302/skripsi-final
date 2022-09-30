@@ -48,6 +48,7 @@ class FpkkController extends Controller
 
         return Inertia::render('FPKK/Index', [
             'data' => ((new FpkkIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'fpkkStatuses' => ProposalStatus::getValues(),
         ]);
     }
 
