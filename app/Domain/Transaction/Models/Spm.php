@@ -2,6 +2,9 @@
 
 namespace App\Domain\Transaction\Models;
 
+use App\Domain\Approval\Models\Approval;
+use App\Domain\Common\Models\Attachment;
+use App\Domain\Common\Models\Phase;
 use App\Shareds\Traits\HasByUser;
 use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Model;
@@ -46,9 +49,9 @@ class Spm extends Model
     /**
      * Relasi one-to-many ke tabel approvals, dengan ordering DESC
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     * @return MorphMany
      */
-    public function approvals(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function approvals(): MorphMany
     {
         return $this->morphMany(Approval::class, 'approvalable', 'module_type', 'module_id')->orderByDesc('id');
     }
@@ -56,11 +59,11 @@ class Spm extends Model
     /**
      * Relasi one-to-many ke tabel phases
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     * @return MorphMany
      */
-    public function phases(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    public function phases(): MorphMany
     {
-        return $this->morphMany(Phases::class, 'phasesable', 'module_type', 'module_id');
+        return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
     }
 
     /**
