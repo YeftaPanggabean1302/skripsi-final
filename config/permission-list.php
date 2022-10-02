@@ -32,6 +32,7 @@ return [
     ],
     'MASTER DATA - REMINDER' => [
         PermissionConstant::DAFTAR_REMINDER,
+        PermissionConstant::TAMBAH_REMINDER,
         PermissionConstant::DETAIL_REMINDER,
         PermissionConstant::EDIT_REMINDER,
     ],

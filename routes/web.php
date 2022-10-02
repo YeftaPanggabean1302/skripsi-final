@@ -305,6 +305,16 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PEMANTAUAN_PROGRAM)->put('/update/{id}', 'ProgramMonitoringController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PEMANTAUAN_PROGRAM)->delete('/{id}', 'ProgramMonitoringController@delete');
     });
+
+    Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_REMINDER)->get('/', 'ReminderController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_REMINDER)->get('/create', 'ReminderController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_REMINDER)->get('/{id}', 'ReminderController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_REMINDER)->get('/update/{id}', 'ReminderController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_REMINDER)->post('/create', 'ReminderController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_REMINDER)->put('/update/{id}', 'ReminderController@update');
+    });
 });
 
 Route::middleware('auth')->group(function () {

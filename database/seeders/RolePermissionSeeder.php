@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Domain\IAM\Models\Permission;
+use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\RolePermission;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -18,8 +20,8 @@ class RolePermissionSeeder extends Seeder
         $headers = ['module', 'name', 'role_0', 'role_1', 'role_2', 'role_3', 'role_4', 'role_5', 'role_6', 'role_7', 'role_8', 'role_9', 'role_10', 'role_11'];
 
         $data = csvToArray($headers, $filename, ',');
-        $roles = DB::table('roles')->get();
-        $permissions = DB::table('permissions')->get();
+        $roles = Role::get();
+        $permissions = Permission::get();
 
         $arrays = [];
         foreach ($permissions as $permission) {
@@ -44,7 +46,7 @@ class RolePermissionSeeder extends Seeder
 
         foreach (collect($arrays)->chunk(50) as $items) {
             $items->each(function ($item) {
-                DB::table('role_permissions')->updateOrInsert($item);
+                RolePermission::updateOrCreate($item);
             });
         }
     }
