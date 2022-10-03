@@ -8,7 +8,6 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
-use App\Domain\Common\Models\Phase;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -35,7 +34,8 @@ class FpkkService extends BaseService
      */
     protected $with = [
         'attachments',
-        'proposal'
+        'proposal',
+        'headcount'
     ];
 
     public function __construct(public readonly Fpkk $fpkk)
