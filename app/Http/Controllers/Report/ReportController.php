@@ -22,4 +22,8 @@ class ReportController extends Controller
         return response()->json($sector);
         // return Inertia::render('Dashboard', ['data' => $sector]);
     }
+
+    public function sectorRecapIndex(DataTableRequest $request) {
+
+    }
 }
