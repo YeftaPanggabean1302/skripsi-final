@@ -32,7 +32,7 @@ class SpmIndexApplication
                 'spms.*',
             ])
             ->leftJoin('attachments as attachment', function ($join) {
-                $join->on('attachment.module_id', '=', 'pks.id')
+                $join->on('attachment.module_id', '=', 'spms.id')
                     ->where('attachment.module_type', '=', Spm::class)
                     ->orderByDesc('attachment.id');
             })

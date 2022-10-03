@@ -1,4 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 // TODO change data type
 export type TDataSPM = any;
@@ -8,8 +9,28 @@ export type TPropsSPM = {
     data: IPaginateResponse<any>;
 };
 
+export type TPropsCreateSPM = {
+    proposals: {
+        id: number;
+        name: string;
+    }[];
+    spmAttachmentTemplate: string;
+    user: TUserInfo;
+};
+
+export type TDataFormSPM = {
+    spm_number: string;
+    beneficiary_name: number;
+    payment_amount: number;
+    payment_type: string;
+    status: string;
+    proposal_id: number;
+    attachment: string;
+    beneficiary_document_ids: Array<number>;
+};
+
 // TODO change data type
-export type TDataFormMemo = any;
+export type TDataSPMProposal = any;
 
 export enum SPMStatus {
     DraftSPM = "Draft SPM",

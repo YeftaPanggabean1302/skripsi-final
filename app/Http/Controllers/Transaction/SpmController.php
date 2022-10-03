@@ -45,7 +45,7 @@ class SpmController extends Controller
     {
         $data = $this->spmIndexApplication->fetch($request);
 
-        return Inertia::render('Spm/Index', [
+        return Inertia::render('SPM/Index', [
             'data' => ((new SpmIndexCollection($data->items))->additional(['meta' => $data->meta])),
         ]);
     }
@@ -57,7 +57,7 @@ class SpmController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('Spm/Create', [
+        return Inertia::render('SPM/Create', [
             'proposals' => $this->spmCrudApplication->getFinalProposals(),
             'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm()
         ]);

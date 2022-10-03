@@ -8,7 +8,12 @@ import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { TDataFormMemo, TDataSPM } from "@/Modules/SPM";
+import {
+    TDataFormSPM,
+    TDataSPM,
+    TDataSPMProposal,
+    TPropsCreateSPM,
+} from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { formatCurrency } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -24,24 +29,10 @@ import {
     Space,
     Typography,
 } from "antd";
+import Axios from "axios";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
-
-const dummyProposalNumber = [
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2020,
-    },
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2021,
-    },
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2022,
-    },
-];
 
 const dummyPaymentMethod = [
     {
@@ -58,10 +49,13 @@ const dummyPaymentMethod = [
     },
 ];
 
-const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({});
+const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({});
 
-const Create = () => {
+const Create = (props: TPropsCreateSPM) => {
     const { isLoading, setIsLoading } = useLoading();
+    const { proposals } = props;
+    const [selectedProposal, setSelectedProposal] = React.useState();
+
     const [form] = Form.useForm();
 
     const [selectedRows, setSelectedRows] = React.useState({
@@ -73,7 +67,7 @@ const Create = () => {
         control,
         watch,
         formState: { isValid },
-    } = useForm<TDataFormMemo>({
+    } = useForm<TDataFormSPM>({
         mode: "onChange",
         // TODO uncomment after adding validation
         // resolver: yupResolver(schema),
@@ -102,7 +96,7 @@ const Create = () => {
         });
     });
 
-    const columns: TableColumnsType<TDataSPM> = React.useMemo(
+    const columns: TableColumnsType<TDataSPMProposal> = React.useMemo(
         () => [
             {
                 title: "Nama Dokumen Pendukung",
@@ -136,6 +130,24 @@ const Create = () => {
         ],
         [],
     );
+
+    const proposalOptions = React.useMemo(() => {
+        return proposals?.map((proposal) => ({
+            label: proposal.name,
+            value: proposal.id,
+        }));
+    }, []);
+
+    const handleProposalChange = async (val: number) => {
+        const choosenProposal = await Axios.post(
+            `${EndpointRoute.AutoFieldDetailProposalSPM}`,
+            {
+                proposal_id: val,
+            },
+        );
+
+        console.log("CHOOSEN", choosenProposal);
+    };
 
     return (
         <>
@@ -184,7 +196,7 @@ const Create = () => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledTextInput
                                                 control={control}
-                                                name="memo_number"
+                                                name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
                                             />
@@ -243,22 +255,6 @@ const Create = () => {
                                             </Typography.Text>
                                         </Col>
                                     </Row>
-
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextAreaInput
-                                                control={control}
-                                                name="payment"
-                                                label="Pembayaran"
-                                                labelCol={{ xs: 24 }}
-                                                placeholder="Pembayaran"
-                                                disabled={isLoading}
-                                            />
-                                        </Col>
-                                    </Row>
                                 </Col>
 
                                 <Col span={12}>
@@ -266,12 +262,13 @@ const Create = () => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledSelectInput
                                                 showSearch
-                                                name="title"
+                                                name="proposal_id"
                                                 label="Nomor Proposal- Judul Proposal"
                                                 placeholder="Pilih Nomor Proposal - Judul Proposal"
                                                 optionFilterProp="children"
                                                 control={control}
-                                                options={dummyProposalNumber}
+                                                options={proposalOptions}
+                                                onChange={handleProposalChange}
                                             />
                                         </Col>
                                     </Row>
