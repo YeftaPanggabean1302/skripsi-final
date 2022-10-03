@@ -220,6 +220,18 @@ class FpkkCrudApplication
     }
 
     /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->fpkkService->delete($id);
+    }
+
+    /**
      * Fungsi ini untuk mengambil proposal yang sudah melalui proses memo atau assessment
      *
      * @return array
