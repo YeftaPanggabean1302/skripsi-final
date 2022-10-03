@@ -28,8 +28,13 @@ class ProposalDistributionMemoCrudApplication
     public function create(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
     {     
         $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
-            
         $chunk = collect($proposalArray)->chunk(30);
+
+        if ($type == DistributionMemoStatus::NEED_APPROVAL)
+            Proposal::where('id', $chunk)->update([
+                'is_assigned_to_memo' => true,
+            ]);
+        
         foreach($chunk as $chunks) {
             $chunks->each(function ($item) use ($id, $lumpsumProposalIds, $type) {
                 $this->proposalMemoService->createMultiProposal([
@@ -108,6 +113,58 @@ class ProposalDistributionMemoCrudApplication
                 }
             }
         };
+    }
+
+    /**
+     * hapus data from request and delete unused data
+     * 
+     * @param int $memoId
+     * @return void
+     */
+    public function delete(int $memoId): void
+    {
+        $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $memoId)->pluck('proposal_id')->toArray();
+        $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
+
+        Proposal::where('id', [$proposalMemoIds])->update([
+            'is_assigned_to_memo' => false,
+        ]);
+
+        ProposalDistributionMemo::where('distribution_memo_id', $memoId)->delete();
+
+        // for($i = 0; $i < (count($proposalMemoIds)); $i++) {
+        //     if(!in_array($proposalMemoIds[$i], $proposalArrayIds)) {
+        //         Proposal::where('id', $proposalMemoIds[$i])->update([
+        //             'is_assigned_to_memo' => false,
+        //         ]);
+        //         $this->proposalMemoService->removeFromTable($id, $proposalMemoIds[$i]);
+        //     }
+        // };
+        // for($i = 0; $i < (count($proposalArray)); $i++){
+        //     if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
+        //         $this->proposalMemoService->createMultiProposal([
+        //             'distribution_memo_id' => $id,
+        //             'proposal_id' => $proposalArray[$i]['id_proposal'],
+        //             'budget_realization' => $proposalArray[$i]['total']
+        //         ]);
+                
+        //         if($type != DistributionMemoStatus::NEED_APPROVAL) {
+        //             if(in_array($proposalArray[$i]['id_proposal'], $lumpsumProposalIds)){
+        //                 Proposal::where('id', $proposalArray[$i]['id_proposal'])->update([
+        //                     'is_assigned_to_memo' => true,
+        //                 ]);
+        //             }
+        //             else {
+        //                 $budgetDifference = $this->proposalMemoService->calculateBudgetDifference($proposalArray[$i]['id_proposal']);
+        //                 if($budgetDifference == 0) {
+        //                     Proposal::where('id', $proposalArray[$i]['id_proposal'])->update([
+        //                         'is_assigned_to_memo' => true,
+        //                     ]);
+        //                 }
+        //             }
+        //         }
+        //     }
+        // };
     }
 
     /**
