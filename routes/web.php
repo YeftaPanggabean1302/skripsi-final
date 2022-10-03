@@ -244,19 +244,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
     });
 
-    Route::group(['prefix' => '/spms', 'namespace' => 'App\Http\Controllers\SPM'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_SPMPUM)->get('/', 'SpmController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/create', 'SpmController@create');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'SpmController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'SpmController@edit');
-        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/approval/{id}', 'SpmController@decision');
-
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'SpmController@create');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'SpmController@edit');
-        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->put('/approval/{id}', 'SpmController@approval');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'SpmController@finalUpload');
-    });
-
     Route::group(['prefix' => '/legal-reviews', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_LEGAL_REVIEW)->get('/', 'LegalReviewController@index');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->get('/create', 'LegalReviewController@create');
@@ -266,6 +253,17 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/create', 'LegalReviewController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
+    });
+
+    Route::group(['prefix' => '/submission-legal-reviews', 'namespace' => 'App\Http\Controllers\LegalReview'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/', 'SubmissionLegalReviewController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', 'SubmissionLegalReviewController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'SubmissionLegalReviewController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'SubmissionLegalReviewController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'SubmissionLegalReviewController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'SubmissionLegalReviewController@update');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
     });
 
     Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -280,19 +278,19 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_SPMPUM)->get('/', 'PksController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/create', 'PksController@create');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'PksController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'PksController@edit');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/revision/{id}', 'PksController@revision');
-        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/decision/{id}', 'PksController@decision');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->get('/{id}/upload-final', 'PksController@final');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_SPMPUM)->get('/', 'SpmController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->get('/create', 'SpmController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_SPMPUM)->get('/{id}', 'SpmController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/update/{id}', 'SpmController@edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->get('/revision/{id}', 'SpmController@revision');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->get('/decision/{id}', 'SpmController@decision');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->get('/{id}/upload-final', 'SpmController@final');
 
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'PksController@store');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'PksController@update');
-        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/spm-approval', 'PksController@approval');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'PksController@finalUpload');
-        Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'PksController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_SPMPUM)->post('/create', 'SpmController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_SPMPUM)->put('/update/{id}', 'SpmController@update');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_SPMPUM)->post('/{id}/spm-approval', 'SpmController@approval');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_SPMPUM_FINAL)->post('/{id}/upload-final', 'SpmController@finalUpload');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_SPMPUM)->delete('/{id}/delete', 'SpmController@delete');
     });
 
     Route::group(['prefix' => '/program-monitorings', 'namespace' => 'App\Http\Controllers\Monitoring'], function () {

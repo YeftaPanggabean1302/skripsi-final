@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\SPM;
+namespace App\Http\Controllers\LegalReview;
 
 use Inertia\Inertia;
 use Inertia\Response;
@@ -10,7 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 
-class SpmController extends Controller
+class SubmissionLegalReviewController extends Controller
 {
     public function __construct(
     ) {
@@ -24,7 +24,7 @@ class SpmController extends Controller
      */
     public function index(DataTableRequest $request): Response
     {
-        return Inertia::render('SPM/Index');
+        return Inertia::render('Legalization/SubmissionLegalReview/Index');
     }
 
     /**
@@ -35,7 +35,7 @@ class SpmController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('SPM/Create');
+        return Inertia::render('Legalization/SubmissionLegalReview/Create');
     }
 
 
@@ -48,7 +48,7 @@ class SpmController extends Controller
     public function show(int $id): Response
     {
         
-        return Inertia::render('SPM/Detail');
+        return Inertia::render('Legalization/SubmissionLegalReview/Detail');
     }
 
     /**
@@ -60,7 +60,7 @@ class SpmController extends Controller
     public function edit(int $id): Response
     {
       
-        return Inertia::render('SPM/Edit');
+        return Inertia::render('Legalization/SubmissionLegalReview/Edit');
     }
 
     /**
@@ -76,7 +76,7 @@ class SpmController extends Controller
             'id' => $id
         ];
 
-        return Inertia::render('SPM/Decision', $props);
+        return Inertia::render('Legalization/SubmissionLegalReview/Approval', $props);
     }
 
     /**
@@ -87,7 +87,7 @@ class SpmController extends Controller
      */
     public function final(): Response
     {
-        return Inertia::render('SPM/Final');
+        return Inertia::render('Legalization/SubmissionLegalReview/Final');
     }
 
      /**
@@ -99,7 +99,7 @@ class SpmController extends Controller
     public function store(): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
     
-        return ApplicationLayer::responseSuccess('/spms', 'Data SPM berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess('/submission-legal-reviews', 'Data Pengajuan Legal Review berhasil di tambahkan');
     }
 
     /**
@@ -111,7 +111,7 @@ class SpmController extends Controller
      */
     public function update(): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        return ApplicationLayer::responseSuccess('/spms', 'Data SPM berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess('/submission-legal-reviews', 'Data Pengajuan Legal Review berhasil di perbaharui');
     }
 
     /**
@@ -126,7 +126,7 @@ class SpmController extends Controller
     {
         // TODO change label
         $label = "disetujui";
-        return ApplicationLayer::responseSuccess("/spms/{$id}", "SPM berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/submission-legal-reviews/{$id}", "Pengajuan Legal Review berhasil {$label}");
     }
 
     /**
@@ -139,6 +139,6 @@ class SpmController extends Controller
      */
     public function finalUpload(): RedirectResponse|Redirector
     {
-        return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload SPM berhasil");
+        return ApplicationLayer::responseSuccess("/submission-legal-reviews/{$id}", "Final upload Pengajuan Legal Review berhasil");
     }
 }
