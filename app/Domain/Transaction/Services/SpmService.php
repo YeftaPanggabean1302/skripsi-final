@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Domain\Transaction\Models\Spm;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
@@ -340,9 +341,15 @@ class SpmService extends BaseService
     public function getFinalProposals(): array
     {
         $data = [];
-        $finalProposalDatas = Proposal::whereHas('bast', function ($query) {
+        $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
+        ->whereHas('bast', function ($query) {
             $query->where('status', ProposalStatus::DONE);
-        })->where('is_usable', true)->get();
+        })->get();
+
+        $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
+        ->whereHas('fpkk', function ($query) {
+            $query->where('status', ProposalStatus::DONE);
+        })->get();
 
         foreach ($finalProposalDatas as $item) {
             $data[] = [
