@@ -20,6 +20,6 @@ class ReportController extends Controller
         $sector = $this->reportSectorIndexApplication->fetch($request);
 
         return response()->json($sector);
-        // return Inertia::render('Dashboard', $sector);
+        // return Inertia::render('Dashboard', ['data' => $sector]);
     }
 }

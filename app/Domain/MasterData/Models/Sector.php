@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -45,6 +46,6 @@ class Sector extends Model
      */
     public function proposal(): \Illuminate\Database\Eloquent\Relations\hasMany
     {
-        return $this->hasMany(Proposal::class, 'sector_id');
+        return $this->hasMany(Proposal::class);
     }
 }

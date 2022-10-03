@@ -14,7 +14,18 @@ use App\Shareds\Paginator;
 class ReportSectorIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
-        
+        'name'
+    ];
+    
+    const STATUS_SECTOR = [
+        'FSA' => 0, 
+        'SURVEY' => 0,
+        'ASSESSMENT' => 0,
+        'MEMO' => 0,
+        'FPKK' => 0,
+        'PKS' => 0,
+        'BAST' => 0,
+        'SPM' => 0
     ];
 
     public function __construct(
@@ -29,33 +40,21 @@ class ReportSectorIndexApplication
     }
 
     /**
-     * Menampilkan data semua berdasarkan request sort dan search
+     * Menghitung semua data berdasarkan sector
      *
-     * @param DataTableRequest $request
-     * @return 
+     * @param array $data
+     * @return array
      */
-    public function fetch(DataTableRequest $request)
-    {
-        $queryData = $this->sector->select('id', 'name')->get()->toArray();
+    public function statistic(array $data) {
         $sectorData = [];
-        $queryProposal = $this->proposal->get()->toArray();
         $proposalDistributionMemosIds = array_map('current', $this->proposalDistributionMemos->select('proposal_id')->get()->toArray());
         $fpkkIds = array_map('current', $this->fpkk->select('proposal_id')->get()->toArray());
-        $pksIds = array_map('current',$this->pks->select('proposal_id')->get()->toArray());
-        $bastIds = array_map('current',$this->bast->select('proposal_id')->get()->toArray());
+        $pksIds = array_map('current', $this->pks->select('proposal_id')->get()->toArray());
+        $bastIds = array_map('current', $this->bast->select('proposal_id')->get()->toArray());
 
-        foreach ($queryData as $sector) {
-            $sector['status'] = [
-                'FSA' => 0, 
-                'SURVEY' => 0,
-                'ASSESSMENT' => 0,
-                'MEMO' => 0,
-                'FPKK' => 0,
-                'PKS' => 0,
-                'BAST' => 0,
-                'SPM' => 0
-            ];
-            foreach ($queryProposal as $proposal) {
+        foreach ($data as $sector) {
+            $sector['status'] = self::STATUS_SECTOR;
+            foreach ($sector['proposal'] as $proposal) {
                 if ($proposal['sector_id'] == $sector['id']) {
                     if ($proposal['phase'] != 'DONE')
                         $sector['status'][$proposal['phase']] = $sector['status'][$proposal['phase']] + 1;
@@ -76,6 +75,68 @@ class ReportSectorIndexApplication
             array_push($sectorData, $sector);
         }
 
-        return Paginator::paginateArray($sectorData, $request->page, $request->per_page);
+        return $sectorData;
+    }
+
+    /**
+     * Menampilkan data semua berdasarkan request sort dan search
+     *
+     * @param DataTableRequest $request
+     * @return Paginator
+     */
+    public function fetch(DataTableRequest $request): Paginator
+    {
+        $periode_to = getValueOrDefault($request->to, [], 2100);
+        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+
+        $queryData = $this->sector
+            ->has('proposal')
+            ->with('proposal')
+            ->when($request->search, function($query, $search) {
+                return $query
+                    ->where('sectors.name', 'like', "%{$search}%");
+            })
+            ->when($request->year, function ($query, $year) {
+                return $query->where('year', $year);
+            })
+            ->when($request->from, function ($query, $from) use ($periode_to) {
+                return $query->whenBetween('year', [$from, $periode_to]);
+            })
+            ->when($request->subPeriode, function ($query, $subPeriode) {
+
+            })
+            ->orderBy($sort, $order)
+            ->get()
+            ->toArray();
+        // $queryData = $this->sector
+        //     ->select([
+        //         'sectors.*',
+        //         'proposals.title as proposals',
+        //         'fpkks.fpkk_number as fpkks',
+        //         'pks.pks_number as pks',
+        //         'basts.bast_number as basts'
+        //     ])
+        //     ->leftJoin('proposals', 'sectors.id', '=', 'proposals.sector_id')
+        //     ->leftJoin('fpkks', 'proposals.id', '=', 'fpkks.proposal_id')
+        //     ->leftJoin('pks', 'proposals.id', '=', 'pks.proposal_id')
+        //     ->leftJoin('basts', 'proposals.id', '=', 'basts.proposal_id')
+        //     ->when($request->search, function($query, $search) {
+        //         return $query
+        //             ->where('sectors.name', 'like', "%{$search}%");
+        //     })
+        //     ->when($request->year, function ($query, $year) {
+        //         return $query->where('year', $year);
+        //     })
+        //     ->when($request->from, function ($query, $from) use ($periode_to) {
+        //         return $query->whenBetween('year', [$from, $periode_to]);
+        //     })
+        //     ->when($request->subPeriode, function ($query, $subPeriode) {
+
+        //     })
+        //     ->orderBy($sort, $order);
+
+        // return Paginator::paginate($queryData, $request->page, $request->per_page);
+        return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
     }
 }

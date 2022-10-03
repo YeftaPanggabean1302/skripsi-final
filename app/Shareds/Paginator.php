@@ -49,8 +49,8 @@ class Paginator
 
     public static function paginateArray(array $query, ?int $page = 1, ?int $perPage = 10)
     {
-        $perPage = $perPage ?? 20;
+        $perPage = $perPage ?? 10;
         $data = $query instanceof Collection ? $query : Collection::make($query);
-        return new LengthAwarePaginator($data->forPage($page, $perPage), $data->count(), $perPage, $page);
+        return self::fromPaginator(new LengthAwarePaginator($data->forPage($page, $perPage), $data->count(), $perPage, $page));
     }
 }
