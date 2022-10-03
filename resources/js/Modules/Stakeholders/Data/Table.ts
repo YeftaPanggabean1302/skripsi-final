@@ -1,6 +1,6 @@
 export const TableColumn = [
     {
-        title: "Nama Lengkap",
+        title: "Nama Stakeholder",
         key: "name",
         dataIndex: "name",
         sorter: true,
