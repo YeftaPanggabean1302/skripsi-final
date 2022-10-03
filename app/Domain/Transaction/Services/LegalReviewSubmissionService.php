@@ -21,8 +21,7 @@ class LegalReviewSubmissionService extends BaseService
      * @var array
      */
     protected $with = [
-        'attachmentSheet',
-        'attachmentFinal',
+        'attachmentSheets',
         'legalReviewSubmissionPksUser',
         'approvals',
         'activities',
@@ -52,7 +51,7 @@ class LegalReviewSubmissionService extends BaseService
             return tap($this->legalReviewSubmission->newModelInstance($attrLegalReviewSubmission), function ($instance) use ($attrPivotIds, $attrAttachment) {
                 $instance->save();
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
-                $instance->attachmentSheet()->create($attrAttachment);
+                $instance->attachmentSheets()->create($attrAttachment);
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);
@@ -79,7 +78,7 @@ class LegalReviewSubmissionService extends BaseService
                 $instance->update($attrLegalReviewSubmission);
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheet()->update($attrAttachment);
+                    $instance->attachmentSheets()->create($attrAttachment);
                 }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
@@ -189,6 +188,8 @@ class LegalReviewSubmissionService extends BaseService
         } elseif ($phase->role->name === LegalReviewSubmissionRolePhase::DH_TEAM_LEADER) {
             return LegalReviewSubmissionStatus::ADD_PIC_DH;
         }
+
+        return $legalReviewSubmission->status;
     }
 
     /**

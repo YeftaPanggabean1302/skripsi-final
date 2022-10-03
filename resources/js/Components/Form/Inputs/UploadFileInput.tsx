@@ -71,7 +71,7 @@ const UploadFileInput = forwardRef(
                         onSuccess(null, res.data);
                     })
                     .catch((error) => {
-                        if (error.response.status === 422) {
+                        if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],
                             );
@@ -83,7 +83,7 @@ const UploadFileInput = forwardRef(
             onPreview: (file) => window.open(file.preview, "_blank"),
             onRemove: (file) => {
                 Axios.delete(
-                    `${EndpointRoute.DeleteFile}/${module}/${file.name}`,
+                    `${EndpointRoute.DeleteFile}/${module}/${file.name.split('/').at(-1)}`,
                 ).then((res) => {
                     onChange(res.data);
                     setFileList([]);

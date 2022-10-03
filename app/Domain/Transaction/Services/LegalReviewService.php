@@ -138,6 +138,10 @@ class LegalReviewService extends BaseService
                     'approved_by' => Auth::id(),
                 ]);
                 $instance->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
+
+                if ($instance->status === LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER) {
+                    $instance->pks()->update(['status' => LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER]);
+                }
             });
         });
     }
@@ -184,5 +188,7 @@ class LegalReviewService extends BaseService
         } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
             return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER;
         }
+
+        return $legalReview->status;
     }
 }

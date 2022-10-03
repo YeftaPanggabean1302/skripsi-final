@@ -4,7 +4,7 @@ namespace App\Http\Resources\Transaction\LegalReviewSubmission;
 
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Http\Resources\Approval\ApprovalCollection;
-use App\Http\Resources\Common\Attachment\AttachmentResource;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -31,12 +31,11 @@ class DetailResource extends JsonResource
             'submission_number' => $this->submission_number,
             'description' => $this->description,
             'status' => $this->status,
-            'attachment_sheet' => $this->whenLoaded('attachmentSheet', new AttachmentResource($this->attachmentSheet)),
-            'attachment_final' => $this->whenLoaded('attachmentFinal', new AttachmentResource($this->attachmentFinal)),
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'legalReviewSubmissionPksUser' => $this->whenLoaded('legalReviewSubmissionPksUser', $this->legalReviewSubmissionPivot()),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
             'activities' => $this->whenLoaded('activities', $this->activities()->get()),
-            'phases' => $this->phases()->whereIn('status', [PhaseStatus::PENDING, PhaseStatus::FEEDBACK])->first(['status', 'description', 'role_id']),
+            'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }
 

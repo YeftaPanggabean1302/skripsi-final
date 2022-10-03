@@ -72,6 +72,16 @@ export const Route = {
 
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
+
+    FPKK: "/fpkks",
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
+    RevisionFPKK: "/fpkks/revision",
+    UploadFinalFPKK: "/fpkks/final",
+    ApproveFPKK: "/approval",
+    ApproveFPKKHeadcount: "/headcount-approval",
+    CreateHeadcountFPKK: "/create-headcount",
+
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
     ProcessAssessmentProposal: "/assessment-process",
@@ -177,6 +187,14 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
+    DeleteFPKK: "/fpkks/delete",
+    ApprovalFPKK: "/fpkks/approval",
+    FinalUploadFPKK: "/upload-final",
+    CreateHeadcountFPKK: "/add-headcount",
+    ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
     GetProposalDetail: "/pks/get-proposal-detail",
 

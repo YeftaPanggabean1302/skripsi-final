@@ -2,15 +2,16 @@
 
 namespace App\Domain\Proposal\Models;
 
+use App\Shareds\Traits\HasByUser;
+use Spatie\Activitylog\LogOptions;
+use App\Domain\Common\Models\Phase;
+use Illuminate\Database\Eloquent\Model;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\Common\Models\Phase;
 use App\Domain\MasterData\Models\Headcount;
-use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Fpkk extends Model
 {
@@ -31,6 +32,7 @@ class Fpkk extends Model
         'activity_name',
         'activity_description',
         'status',
+        'headcount_status',
         'proposal_id',
         'headcount_id'
     ];
@@ -62,17 +64,17 @@ class Fpkk extends Model
      */
     public function phases(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+        return $this->morphMany(Phase::class, 'phaseable', 'module_type', 'module_id');
     }
 
     /**
      * Define a one-to-one relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return BelongsTo
      */
-    public function proposal(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function proposal(): BelongsTo
     {
-        return $this->hasOne(Proposal::class, 'id', 'proposal_id');
+        return $this->belongsTo(Proposal::class);
     }
 
     /**
@@ -82,7 +84,7 @@ class Fpkk extends Model
      */
     public function headcount(): \Illuminate\Database\Eloquent\Relations\belongsTo
     {
-        return $this->belongsTo(Headcount::class, 'id', 'headcount_id');
+        return $this->belongsTo(Headcount::class, 'headcount_id');
     }
 
     /**

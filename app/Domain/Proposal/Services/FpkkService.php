@@ -2,25 +2,27 @@
 
 namespace App\Domain\Proposal\Services;
 
+use Carbon\Carbon;
 use App\Shareds\BaseService;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Common\Models\Phase;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
-use App\Domain\Proposal\Enums\RoleList;
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\MasterData\Models\Headcount;
-use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Assessment;
+use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
+use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 
@@ -70,37 +72,6 @@ class FpkkService extends BaseService
     }
 
     /**
-     * Create new headcount data
-     *
-     * @return void
-     * @throws \Throwable
-     */
-    public function createHeadcount(array $attributes): void
-    {
-        DB::transaction(function () use ($attributes) {
-
-            Headcount::create($attributes);
-
-            $headcount = Headcount::with('approvals')->latest()->first();
-            $headcount->approvals()->create([
-                'state' => ApprovalState::PENDING,
-                'created_by' => Auth::id(),
-            ]);
-        });
-    }
-
-    /**
-     * update headcount data
-     *
-     * @return void
-     * @throws \Throwable
-     */
-    public function updateHeadcount(Headcount $headcount, array $attributes): void
-    {
-        $headcount->update($attributes);
-    }
-
-    /**
      * Update data with attachment
      *
      * @param fpkk $fpkk
@@ -122,18 +93,12 @@ class FpkkService extends BaseService
                 $fpkk->attachments()->create($attrAttchment);
             }
 
-            if ($status == ProposalStatus::DRAFT) {
-                $this->fpkk->update([
+            if ($status == ProposalStatus::PROCESS) {
+                $fpkk->update([
                     'status' => ProposalStatus::PROCESS,
                 ]);
 
                 $this->createFpkkPhases($fpkk['id']);
-            } elseif ($status == ProposalStatus::FEEDBACK) {
-                $this->fpkk->update([
-                    'status' => ProposalStatus::PROCESS,
-                ]);
-
-                $this->resolveFeedback($fpkk['id']);
             }
         });
     }
@@ -141,19 +106,17 @@ class FpkkService extends BaseService
     /**
      * Fungsi ini untuk mengubah status approval menjadi approved
      *
-     * @param int $id
      * @return void
      * @throws \Throwable
      */
-    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, int $roleId, array $attributes): void
+    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, array $attributes): void
     {
-        DB::transaction(function () use ($fpkk, $request, $roleId, $attributes) {
-            if ($request['user_ids'] != null) {
-                $requiredUserIds = explode(",", $request['user_ids']);
-                $requiredUserIdsLength = count($requiredUserIds);
-                for ($i = 0; $i < $requiredUserIdsLength; $i++) {
+        DB::transaction(function () use ($fpkk, $request, $attributes) {
+            if ($request['user_ids'] && $request['role_ids']) {
+                for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $fpkk->phases()->create([
-                        'role_id' => $requiredUserIds[$i],
+                        'role_id' => $request['role_ids'][$i],
+                        'user_id' => $request['user_ids'][$i],
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
@@ -163,40 +126,20 @@ class FpkkService extends BaseService
                 Attachment::where('module_type', 'App\Domain\Proposal\Models\Fpkk')
                     ->where('module_id', $fpkk->id)
                     ->delete();
-                $fpkk->attachments()->create(['upload_file' => $request['attachment']]);
-            }
-
-            if ($roleId) {
-                $userId = User::where('role_id', $roleId)->value('id');
+                $fpkk->attachments()->create(['upload_file' => $request->attachment]);
             }
 
             $fpkk->phases()
                 ->where([
-                    ['role_id', $roleId],
-                    ['user_id', $userId ? $userId : null]
+                    ['role_id', $request->role_id],
+                    ['user_id', $request->user_id ? $request->user_id : null]
                 ])
                 ->update([
                     'status' => PhaseStatus::APPROVED,
                 ]);
 
-            $approvedPhasesCount = $fpkk->phases()->approved()->count();
-            if ($requiredUserIdsLength > 0) {
-                if ($requiredUserIdsLength == 1 && $approvedPhasesCount == 5) {
-                    $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD_FINAL,
-                    ]);
-                }
-                if ($requiredUserIdsLength == 2 && $approvedPhasesCount == 6) {
-                    $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD_FINAL,
-                    ]);
-                }
-                if ($requiredUserIdsLength == 3 && $approvedPhasesCount == 7) {
-                    $fpkk->update([
-                        'status' => ProposalStatus::UPLOAD_FINAL,
-                    ]);
-                }
-            } elseif ($approvedPhasesCount == 4) {
+            $needApproval = $fpkk->phases()->where('status', PhaseStatus::PENDING)->first();
+            if($needApproval == null) {
                 $fpkk->update([
                     'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
@@ -219,12 +162,13 @@ class FpkkService extends BaseService
                 'approved_by' => Auth::id(),
             ]);
 
+            $fpkk->update(['status' => ProposalStatus::FEEDBACK]);
+
             $fpkk->phases()
                 ->where([['role_id', $roleId], ['user_id', $userId]])
                 ->update([
                     'status' => PhaseStatus::FEEDBACK,
                 ]);
-
             $fpkk->phases()
                 ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
                 ->update([
@@ -234,80 +178,39 @@ class FpkkService extends BaseService
     }
 
     /**
-     * Fungsi ini untuk mengubah approve headcount
+     * get required proposals for fpkk
      *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function approvedHeadcount(int $id): void
-    {
-        DB::transaction(function () use ($id) {
-
-            $headcount = Headcount::where('fpkk_id', $id)->with('approvals')->first();
-
-            $headcount->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-
-            return $headcount;
-        });
-    }
-
-    /**
-     * Fungsi ini untuk mengubah feedback headcount
-     *
-     * @param int $id
-     * @return void
-     * @throws \Throwable
-     */
-    public function feedbackHeadcount(int $id, array $attributes): void
-    {
-        DB::transaction(function () use ($id, $attributes) {
-
-            $headcount = Headcount::where('fpkk_id', $id)->with('approvals')->first();
-
-            $headcount->approvals()->update([
-                'notes' => $attributes['notes'],
-                'approved_by' => Auth::id(),
-            ]);
-
-            return $headcount;
-        });
-    }
-
-    /**
-     * get required proposals for fpkk 
-     * 
      * @return array
      */
     public function getProposalsData(): array
     {
         $availableProposals = [];
 
-        $smiShareProposals = Proposal::with('assessment')
+        $smiShareProposals = Proposal::whereHas('assessment', function($query) {
+            $query->where('status', ProposalStatus::DONE);
+            })
+            ->with('assessment')
             ->where('type', ProposalType::SMI_SHARE)
             ->get();
 
         foreach ($smiShareProposals as $smiShareProposal) {
 
             $smiShareProposalAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\Assessment')
-                ->where('module_id', $smiShareProposal['assessment']['id'])
+                ->where('module_id', $smiShareProposal->assessment->id)
                 ->latest()
                 ->value('upload_file');
 
             $approvedBudget = $smiShareProposal['approved_budget'];
 
-            if ($smiShareProposal['assessment']['handover_type'] == HandoverType::TERMIN) {
+            if ($smiShareProposal->assessment->handover_type == HandoverType::TERMIN) {
                 $terminPercentages = explode(",", $smiShareProposal['assessment']['stage_percentage']);
 
                 $approvedBudget = $approvedBudget * ($terminPercentages[($smiShareProposal['assessment']['payment_stage']) - 1] / 100);
             }
 
             $availableProposals[] = [
-                'id' => $smiShareProposal['id'],
-                'name' => $smiShareProposal['name'],
+                'id' => $smiShareProposal->id,
+                'name' => $smiShareProposal->proposal_number .' - '. $smiShareProposal->title,
                 'budget' => $approvedBudget,
                 'assessmentAttachment' => $smiShareProposalAttachment,
                 'memoAttachment' => null
@@ -335,9 +238,9 @@ class FpkkService extends BaseService
                 ->value('upload_file');
 
             $availableProposals[] = [
-                'id' => $memoProposal['proposal_id'],
-                'name' => $memoProposal['proposal']['name'],
-                'budget' => $memoProposal['budget_realization'],
+                'id' => $memoProposal->proposal_id,
+                'name' => $memoProposal->proposal_number .' - '. $memoProposal->proposal->title,
+                'budget' => $memoProposal->budget_realization,
                 'assessmentAttachment' => $assessmentAttachment,
                 'memoAttachment' => $distributionMemoAttachment
             ];
@@ -345,8 +248,7 @@ class FpkkService extends BaseService
 
         return $availableProposals;
     }
-
-    /**
+ /**
      * Fungsi ini resolve status feedback phase fpkk
      *
      * @param int $id
@@ -354,21 +256,27 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function resolveFeedback(): void
+    public function resolveFeedback(int $id): void
     {
-        $lastFeedback = Phase::where('status', PhaseStatus::FEEDBACK)->first();
+        $fpkk = $this->findById($id);
+        $lastFeedback = $fpkk->phases()->where('status', PhaseStatus::FEEDBACK)->first();
 
         if ($lastFeedback == null) {
             return;
         }
+
+        $fpkk->phases()
+        ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+        ->update([
+            'status' => PhaseStatus::APPROVED,
+        ]);
 
         $lastFeedback->update(['status' => PhaseStatus::PENDING]);
     }
 
     public function createFpkkPhases(int $id): void
     {
-        $roles = RoleList::getKeys(RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_FUNCTION_HEAD);
-
+        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_FUNCTION_HEAD];
         $this->fpkk->phases()
             ->where([
                 ['module_type', 'App\Domain\Proposal\Models\Fpkk'],
@@ -379,9 +287,10 @@ class FpkkService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
 
-        for ($i = 0; $i < 3; $i++) {
-            $this->fpkk->phases()->create([
-                'role_id' => Role::where('name', $roles[$i])->value('id'),
+        $fpkk = $this->fpkk->find($id);
+        foreach ($roles as $role) {
+            $fpkk->phases()->create([
+                'role_id' => Role::where('name', $role)->value('id'),
                 'status' => PhaseStatus::PENDING,
             ]);
         }
@@ -407,13 +316,11 @@ class FpkkService extends BaseService
                     ->delete();
                 $fpkk->attachments()->create($attributes);
             }
-
             $fpkk->update([
-                'attachment_final_id' => $fpkk->attachments()->latest()->value('id'),
+                'status' => ProposalStatus::DONE,
             ]);
-
             $fpkk->approvals()->update([
-                'status' => ApprovalState::APPROVED,
+                'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
         });
@@ -435,5 +342,40 @@ class FpkkService extends BaseService
         } elseif ($budget > FpkkBudgetThreshold::FIFTY_MILLION && $budget <= FpkkBudgetThreshold::TWO_HUNDRED_MILLION) {
             return 2;
         }
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data user yang memiliki role direktur
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    public function getDirectorUsers(): array
+    {
+        $data = [];
+        $roleIds = Role::where('name', 'like', '%'.RoleList::DIRECTOR.'%')->pluck('id')->toArray();
+        $users = User::with('role')->whereIn('role_id', $roleIds)->get();
+
+        foreach($users as $item) {
+            $data [] = [
+                'id' => $item->id,
+                'name' => $item->name,
+                'role_id' => $item->role_id,
+                'role' => $item->role->name
+            ];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Fungsi ini untuk mengambil data headcount pada tahun ini
+     *
+     * @return Collection
+     * @throws \Throwable
+     */
+    public function getCurrentYearHeadcount(): Collection
+    {
+        return Headcount::where('year', Carbon::now()->year)->get();
     }
 }

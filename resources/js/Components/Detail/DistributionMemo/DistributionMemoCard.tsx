@@ -116,48 +116,23 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                     </Row>
 
                     {memo?.status === MemoStatus.Feedback && (
-                        <>
-                            <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
-                                <Col span={9}>
-                                    <Typography.Text type="secondary">
-                                        Masukkan
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={15}>
-                                    <Typography.Text
-                                        italic
-                                        style={{
-                                            color: "#01058A",
-                                        }}
-                                    >
-                                        {stateMemo?.notes}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-
-                            <Row
-                                gutter={[16, 24]}
-                                style={{
-                                    margin: "1rem 0",
-                                    backgroundColor: "#e6f7ff",
-                                    padding: "10px",
-                                }}
-                                align="middle"
-                                justify="end"
-                            >
-                                <Col span={15} style={{ flex: 0 }}>
-                                    <Button
-                                        href={`${Route.UpdateDistributionMemo}/${memo.id}`}
-                                        type="primary"
-                                        style={{
-                                            borderRadius: "2px",
-                                        }}
-                                    >
-                                        Revisi Memo
-                                    </Button>
-                                </Col>
-                            </Row>
-                        </>
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Masukkan
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Text
+                                    italic
+                                    style={{
+                                        color: "#01058A",
+                                    }}
+                                >
+                                    {stateMemo?.notes}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
                     )}
 
                     {memo?.status === MemoStatus.ApproveMemo &&

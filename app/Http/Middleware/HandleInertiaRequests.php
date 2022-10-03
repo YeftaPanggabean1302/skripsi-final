@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             'success' => function () {
                 return Session::get('success');
             },
-    
+
             // Error Flash Message
             'error' => function () {
                 if (Session::has('errors')) {
@@ -70,7 +70,7 @@ class HandleInertiaRequests extends Middleware
                     return null;
                 }
             },
-    
+
             // Currect User
             'user' => function () {
                 $user = Auth::user() ?? null;
@@ -79,6 +79,7 @@ class HandleInertiaRequests extends Middleware
                     $role = $user->role;
                     $userInfo = [
                         'email' => $user->email,
+                        'id' => $user->id,
                         'name' => $user->name,
                         'role' => $user->role,
                         'notifications' => auth()->user()->notifications,

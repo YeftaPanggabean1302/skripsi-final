@@ -51,6 +51,7 @@ export type TDistributionMemoCreateProps = {
 
 export type TDistributionMemoUpdateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    choosenProposal: string[];
     memo: {
         data: TDataMemo;
     };

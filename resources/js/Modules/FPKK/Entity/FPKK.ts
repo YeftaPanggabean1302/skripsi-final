@@ -1,0 +1,82 @@
+import { TDataUser } from "@/Modules/User";
+import { CommonType, IPaginateResponse } from "../../Common";
+
+export type TDataFPKK = CommonType & {
+    fpkk_number: string;
+    activity_name: string;
+    created_by: string;
+    attachment: string;
+    status: string;
+    activity_description: string;
+    assessment_attachment: string;
+    id: string;
+    implementation_end_date: string;
+    implementation_start_date: string;
+    memo_attachment: string;
+    proposal_name: string;
+    proposal_id: string;
+    allocated_budget?: number;
+    headcount_status?: string;
+    director_count: number;
+};
+
+export type TFormFPKK = {
+    fpkk_number: string;
+    allocated_budget: string;
+    implementation_start_date: Date;
+    implementation_end_date: Date;
+    activity_name: string;
+    activity_description: string;
+    status: string;
+    proposal_id: number;
+    upload_file: string;
+};
+
+export type TFormHeadcountFPKK = {
+    headcount_id: number;
+};
+
+export type TPropsFPKKs = {
+    data: IPaginateResponse<TDataFPKK>;
+    moduleOptions: Array<string>;
+    fpkkStatuses: Array<string>;
+};
+
+export type TPropsFPKK = {
+    data: {
+        data: TDataFPKK;
+    };
+    headcountData?: {
+        test: "";
+    };
+    user: {
+        info: TDataUser;
+    };
+};
+
+export type TDataApprovalHeadcountFPKKForm = {
+    is_approve: boolean | number;
+    notes?: string;
+};
+
+export type TDataApprovalFPKKForm = {
+    is_approve: boolean | number;
+    notes?: string;
+    attachment?: string;
+    user_ids: number[];
+    user_id?: number;
+    role_id: number;
+};
+
+export enum FPKKStatus {
+    FeedbackFPKK = "Feedback FPKK",
+    DraftFPKK = "Draft FPKK",
+    ApproveFPKK = "Approve FPKK",
+}
+
+export type FPKKPhase = {
+    role_id: number;
+    role_name: string;
+    user_id?: number;
+    user_name?: string;
+};

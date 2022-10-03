@@ -6,6 +6,8 @@ use BenSampo\Enum\Enum;
 
 class PksStatusEnum extends Enum
 {
-    const DRAFT = 'Draft';
-    const LEGAL_REVIEW_REQUEST = 'Permohonan Legal Review';
+    const PKS_APPROVAL = 'Persetujuan PKS';
+    const PKS_FEEDBACK = 'Feedback PKS';
+    const PKS_UPLOAD_FINAL = 'Upload Final PKS';
+    const PKS_APPROVED = 'PKS Disetujui';
 }

@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Http\Resources\Transaction\Pks\Beneficiary;
+namespace App\Http\Resources\Component\AutoField;
 
-use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class SupportDocumentResource extends JsonResource
+class DetailProposalPksResource extends JsonResource
 {
     /**
      * The "data" wrapper that should be applied.
@@ -19,16 +18,14 @@ class SupportDocumentResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request  $request
+     * @param Request $request
      * @return array|Arrayable|\JsonSerializable
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
-            'id' => $this->id,
-            'support_document_id' => $this->supportDocument->id,
-            'support_document_name' => $this->supportDocument->name,
-            'attachments' => new AttachmentCollection($this->whenLoaded('attachmentsLatest')),
+            'beneficiary_id' => $this->beneficiary_id,
+            'beneficiary_company_name' => $this->whenLoaded('beneficiary', $this->beneficiary->company_name),
         ];
     }
 }

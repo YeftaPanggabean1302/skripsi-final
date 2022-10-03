@@ -2,7 +2,8 @@
 
 namespace App\Http\Resources\Transaction\Pks;
 
-use App\Http\Resources\Common\Attachment\AttachmentResource;
+use App\Http\Resources\Approval\ApprovalCollection;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,7 +33,12 @@ class EditResource extends JsonResource
             'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'status' => $this->status,
-            'attachment_sheet' => $this->whenLoaded('attachmentSheet', new AttachmentResource($this->attachmentSheet)),
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
+            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'beneficiary_document_ids' => $this->whenLoaded('beneficiaryDocuments', $this->beneficiaryDocuments()->pluck('beneficiary_document_id')),
+            'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
+            'activities' => $this->whenLoaded('activities', $this->activities()->get()),
+            'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }
 }

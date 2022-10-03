@@ -24,7 +24,7 @@ class TestPksSeeder extends Seeder
                 ->count();
 
             Pks::factory($count)
-                ->hasAttachmentSheet([
+                ->hasAttachmentSheets([
                     'upload_file' => 'pks/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                 ])
                 ->create()

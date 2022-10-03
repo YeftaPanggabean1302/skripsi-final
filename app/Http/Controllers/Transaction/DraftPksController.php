@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Http\Controllers\Transaction;
+
+use App\Domain\Transaction\Applications\DraftPksCrudApplication;
+use App\Domain\Transaction\Applications\DraftPksIndexApplication;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
+use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
+use App\Http\Resources\Transaction\DraftPks\DetailResource;
+use App\Http\Resources\Transaction\DraftPks\EditResource;
+use App\Http\Resources\Transaction\DraftPks\IndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class DraftPksController extends Controller
+{
+    public function __construct(
+        private readonly DraftPksIndexApplication $draftPksIndexApplication,
+        private readonly DraftPksCrudApplication  $draftPksCrudApplication,
+    )
+    {
+    }
+
+    /**
+     * Menampilkan halaman index
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function index(DataTableRequest $request): Response
+    {
+        $data = $this->draftPksIndexApplication->fetch($request);
+
+        return Inertia::render('DraftPks/Index', [
+            'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman form tambah
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function create(DataTableRequest $request): Response
+    {
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->get('proposal_id'));
+
+        return Inertia::render('DraftPks/Create', [
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta])
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman detail
+     *
+     * @param DataTableRequest $request
+     * @param int $id
+     * @return Response
+     */
+    public function show(DataTableRequest $request, int $id): Response
+    {
+        $draftPks = $this->draftPksCrudApplication->find($id);
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
+            $request,
+            $draftPks->proposal_id,
+            $draftPks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
+        );
+
+        return Inertia::render('DraftPks/Detail', [
+            'data' => new DetailResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
+                ->additional(['meta' => $list_beneficiary_documents->meta]),
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman form edit
+     *
+     * @param DataTableRequest $request
+     * @param int $id
+     * @return Response
+     */
+    public function edit(DataTableRequest $request, int $id): Response
+    {
+        $draftPks = $this->draftPksCrudApplication->find($id);
+        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
+
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $draftPks->proposal_id);
+
+        return Inertia::render('DraftPks/Edit', [
+            'data' => new EditResource($draftPks),
+            'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
+                ->additional(['meta' => $list_beneficiary_documents->meta]),
+        ]);
+    }
+
+    /**
+     * Aksi create data baru
+     *
+     * @param FormCreateRequest $request
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function store(FormCreateRequest $request): RedirectResponse|Redirector
+    {
+        $draftPks = $this->draftPksCrudApplication->create($request->validated());
+
+        return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
+    }
+
+    /**
+     * Aksi update data
+     *
+     * @param FormUpdateRequest $request
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function update(FormUpdateRequest $request, int $id): Redirector|RedirectResponse
+    {
+        $this->draftPksCrudApplication->update($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/draft-pks/{$id}", 'Draft PKS berhasil diperbaharui');
+    }
+}

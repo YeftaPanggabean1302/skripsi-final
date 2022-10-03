@@ -38,8 +38,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const templateUrl = props.templateForm ? `/attachment/show/${props?.templateForm}` : null;
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -62,6 +60,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         handleSubmit,
         control,
         watch,
+        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -121,11 +120,11 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <HeaderTitle title="Tambah Memo Penyaluran" />
 
                         <Space direction="horizontal">
-                            {templateUrl && (
+                            {props?.templateForm && (
                                 <Button
                                     loading={isLoading}
                                     type="link"
-                                    href={templateUrl}
+                                    href={props?.templateForm}
                                     style={{ border: "1px solid #01048A" }}
                                 >
                                     Download Template
@@ -140,9 +139,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 Simpan
                             </Button>
                             <Button
+                                disabled={!isValid || selectedRows?.items?.length === 0}
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ backgroundColor: "#01048A" }}
+                                style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
                             >
                                 Kirim
                             </Button>
@@ -227,7 +227,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
-                                        accept=".pdf"
+                                        accept=".doc, .docx"
                                     />
                                 </Col>
                             </Row>

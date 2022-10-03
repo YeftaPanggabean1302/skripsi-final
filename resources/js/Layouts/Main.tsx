@@ -111,6 +111,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarStakeholder.toString(),
                       ) && getItem("Stakeholder", Route.Stakeholders),
+                      permissionKeys.includes(
+                          Permission.daftarHeadcount.toString(),
+                      ) && getItem("Headcount", Route.Headcounts),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
@@ -127,6 +130,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.DistributionMemo,
                       <img src="/images/memo-icon.svg" alt="" />,
                   ),
+              getItem(
+                  "FPKK",
+                  Route.FPKK,
+                  <img src="/images/fpkk-icon.svg" alt="" />,
+              ),
               getItem(
                   "Pengajuan Legal Review",
                   "#LG",
