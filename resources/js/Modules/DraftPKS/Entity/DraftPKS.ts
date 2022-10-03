@@ -20,7 +20,7 @@ export type TDataDetailDraftPKS = {
     proposal_value?: number;
     description: string;
     beneficiary: string;
-    beneficiary_document_pks: number[];
+    beneficiary_document_ids: number[];
     attachment_sheets: {
         upload_file: string;
         upload_file_url: string;

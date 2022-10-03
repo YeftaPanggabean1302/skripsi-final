@@ -9,10 +9,11 @@ import {
     Space,
     Table,
     TableColumnsType,
+    TablePaginationConfig,
     TableProps,
     Typography,
 } from "antd";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
 
@@ -24,7 +25,6 @@ import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
 import {
@@ -35,11 +35,14 @@ import {
 import { Link } from "@inertiajs/inertia-react";
 import { PlusOutlined } from "@ant-design/icons";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 interface ICreateDraftPKS {
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
+    download_template_pks?: string;
 }
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
@@ -59,8 +62,35 @@ const yupSync = createYupSync(schema);
 
 const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
+
+    const queryParams = new URLSearchParams(window.location.search);
+    const queryProposalId = queryParams.get("proposal_id");
+
     const [form] = Form.useForm();
-    const [proposals, setProposals] = useState([]);
+    const [proposals, setProposals] = useState();
+
+    const [filters, setFilters] = useState({
+        proposal_id: parseInt(queryParams.get("proposal_id")),
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            ...filters,
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const columns: TableColumnsType<TDraftPKSDocument> = React.useMemo(
         () => [
@@ -133,24 +163,28 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
         );
     };
 
-    const handleSearchProposal = (keyword: string) => {
-        Axios.post(`${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`, {
-            keyword: keyword,
-            columns: "proposal_number",
-        }).then((res) => {
+    const handleSearchProposal = (keyword?: string) => {
+        Axios.post(
+            `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
+            {
+                keyword: keyword,
+                columns: "proposal_number",
+            },
+        ).then((res) => {
             setProposals(res.data.data);
         });
     };
 
     const handleSelectProposal = (id: number) => {
-        Inertia.replace(window.location.pathname, {
-            data: {
-                proposal_id: id,
-            },
-            preserveState: true,
-            preserveScroll: true,
+        setFilters({
+            ...filters,
+            proposal_id: id,
         });
     };
+
+    useEffect(() => {
+        handleSearchProposal();
+    }, []);
 
     return (
         <Main
@@ -172,6 +206,12 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                 style={{ width: "100%" }}
                 onFinish={handleSubmit}
                 layout="vertical"
+                initialValues={{
+                    proposal_id:
+                        !isNaN(+queryProposalId) && !!queryProposalId
+                            ? Number(queryProposalId)
+                            : undefined,
+                }}
             >
                 <Row align="middle" justify="space-between">
                     <HeaderTitle title="Tambah Draft Perjanjian Kerjasama (PKS)" />
@@ -241,12 +281,15 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                     label="Lampiran Draft PKS"
                                     rules={[yupSync]}
                                 >
-                                    <UploadFileInput
+                                    <UploadTemplateInput
                                         accept=".docx,.doc"
                                         module="draft-pks"
                                         error=""
                                         label=""
                                         placeholder="Upload File"
+                                        templateUrl={
+                                            props.download_template_pks
+                                        }
                                     />
                                 </Form.Item>
                             </Col>
@@ -287,10 +330,24 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 (doc) => ({
                                     key: doc.beneficiary_documents_id,
                                     name: doc.support_documents_name,
-                                    attachment:
-                                        doc.attachment.upload_file,
+                                    attachment: doc.attachment.upload_file,
                                 }),
                             )}
+                            onTableChange={handleTableChange}
+                            pagination={{
+                                current:
+                                    props.list_beneficiary_documents.meta.page,
+                                pageSize:
+                                    props.list_beneficiary_documents.meta
+                                        .perPage,
+                                total: props.list_beneficiary_documents.meta
+                                    .total,
+                                pageSizeOptions: [
+                                    props.list_beneficiary_documents.meta
+                                        .perPage,
+                                ],
+                                showSizeChanger: true,
+                            }}
                         />
                     </Form.Item>
                 </BoxContainer>

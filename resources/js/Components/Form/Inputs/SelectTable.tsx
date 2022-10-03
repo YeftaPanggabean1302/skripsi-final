@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Table, TableProps } from "antd";
+import { Table, TablePaginationConfig, TableProps } from "antd";
+import { FilterValue, SorterResult } from "antd/lib/table/interface";
 
 interface IHasId {
     key: number;
@@ -7,16 +8,21 @@ interface IHasId {
 }
 
 interface ISelectTableProps<T> extends TableProps<T> {
+    onTableChange?: (
+        pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
+        sorter: SorterResult<T>,
+    ) => void;
     onChange?: (value) => void;
     value?: number[] | string[];
     dataSource: readonly T[];
 }
 
 const SelectTable = ({
-    columns,
-    dataSource,
     onChange,
+    onTableChange,
     value,
+    ...rest
 }: ISelectTableProps<IHasId>) => {
     const rowSelection = {
         selectedRowKeys: value,
@@ -28,11 +34,7 @@ const SelectTable = ({
     };
 
     return (
-        <Table
-            rowSelection={rowSelection}
-            columns={columns}
-            dataSource={dataSource}
-        />
+        <Table rowSelection={rowSelection} onChange={onTableChange} {...rest} />
     );
 };
 

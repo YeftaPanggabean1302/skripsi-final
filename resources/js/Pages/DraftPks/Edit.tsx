@@ -8,6 +8,7 @@ import {
     Space,
     Table,
     TableColumnsType,
+    TablePaginationConfig,
     Typography,
 } from "antd";
 import React, { useEffect, useState } from "react";
@@ -34,6 +35,8 @@ import { createYupSync } from "@/Utils/utils";
 import { Link } from "@inertiajs/inertia-react";
 import { PlusOutlined } from "@ant-design/icons";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
@@ -54,15 +57,42 @@ interface IEditDraftPKS {
     data: TDataDetailDraftPKS;
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
+    download_template_pks?: string;
     beneficiary_id?: string;
 }
 
 const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
+    const queryParams = new URLSearchParams(window.location.search);
+
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
         { label: props.data.proposal_label, value: props.data.proposal_value },
     ]);
+    const [filters, setFilters] = useState({
+        proposal_id:
+            parseInt(queryParams.get("proposal_id")) ||
+            props.data.proposal_value,
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            ...filters,
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const columns: TableColumnsType<TDraftPKSDocument> = React.useMemo(
         () => [
@@ -140,27 +170,23 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
     };
 
     const handleSearchProposal = (keyword: string) => {
-        Axios.post(`${EndpointRoute.SelectOptionsProposals}`, {
-            keyword: keyword,
-            columns: "proposal_number",
-        }).then((res) => {
+        Axios.post(
+            `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
+            {
+                keyword: keyword,
+                columns: "proposal_number",
+            },
+        ).then((res) => {
             setProposals(res.data.data);
         });
     };
 
     const handleSelectProposal = (id: number) => {
-        Inertia.replace(window.location.pathname, {
-            data: {
-                proposal_id: id,
-            },
-            preserveState: true,
-            preserveScroll: true,
+        setFilters({
+            ...filters,
+            proposal_id: id,
         });
     };
-
-    useEffect(() => {
-        handleSelectProposal(props.data.proposal_value);
-    }, []);
 
     return (
         <Main
@@ -190,8 +216,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         props.data.attachment_sheets[
                             props.data.attachment_sheets?.length - 1
                         ]?.upload_file,
-                    // TODO: need response support document ids
-                    support_document_ids: [],
+                    support_document_ids: props.data.beneficiary_document_ids,
                 }}
                 layout="vertical"
             >
@@ -263,7 +288,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     label="Lampiran Draft PKS"
                                     rules={[yupSync]}
                                 >
-                                    <UploadFileInput
+                                    <UploadTemplateInput
                                         accept=".docx,.doc"
                                         module="draft-pks"
                                         error=""
@@ -291,6 +316,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                     ]?.upload_file,
                                             },
                                         ]}
+                                        templateUrl={
+                                            props.download_template_pks
+                                        }
                                     />
                                 </Form.Item>
                             </Col>
@@ -331,10 +359,24 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 (doc) => ({
                                     key: doc.beneficiary_documents_id,
                                     name: doc.support_documents_name,
-                                    attachment:
-                                        doc.attachment.upload_file,
+                                    attachment: doc.attachment.upload_file,
                                 }),
                             )}
+                            onTableChange={handleTableChange}
+                            pagination={{
+                                current:
+                                    props.list_beneficiary_documents.meta.page,
+                                pageSize:
+                                    props.list_beneficiary_documents.meta
+                                        .perPage,
+                                total: props.list_beneficiary_documents.meta
+                                    .total,
+                                pageSizeOptions: [
+                                    props.list_beneficiary_documents.meta
+                                        .perPage,
+                                ],
+                                showSizeChanger: true,
+                            }}
                         />
                     </Form.Item>
                 </BoxContainer>

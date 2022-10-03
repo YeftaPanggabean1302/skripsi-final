@@ -8,7 +8,9 @@ import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { IPaginateResponse } from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
+import { useDidUpdateEffect } from "@/Utils/hooks";
 import { PlusOutlined } from "@ant-design/icons";
+import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
@@ -17,9 +19,10 @@ import {
     Row,
     Table,
     TableColumnsType,
+    TablePaginationConfig,
     Typography,
 } from "antd";
-import React from "react";
+import React, { useState } from "react";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -35,6 +38,29 @@ type TPropsDraftPKS = {
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     const { data } = props;
+
+    const queryParams = new URLSearchParams(window.location.search);
+
+    const [filters, setFilters] = useState({
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const columns: TableColumnsType<{ [key: string]: any }> = React.useMemo(
         () => [
@@ -103,19 +129,6 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                             Daftar Dokumen Pendukung
                                         </Typography.Title>
                                     </Col>
-                                    <Col>
-                                        <Button
-                                            type="primary"
-                                            className="btn-primary"
-                                        >
-                                            <Link
-                                                href={`${Route.Beneficiary}/${props?.beneficiary_id}/add_document`}
-                                            >
-                                                <PlusOutlined className="data-table-menu__add-button__icon" />
-                                                Tambah Dokumen
-                                            </Link>
-                                        </Button>
-                                    </Col>
                                 </Row>
                             }
                             style={{ marginTop: "20px" }}
@@ -126,11 +139,25 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                 dataSource={props.list_beneficiary_documents.items.map(
                                     (doc) => ({
                                         name: doc.support_documents_name,
-                                        attachment:
-                                            doc.attachment
-                                                .upload_file,
+                                        attachment: doc.attachment.upload_file,
                                     }),
                                 )}
+                                onChange={handleTableChange}
+                                pagination={{
+                                    current:
+                                        props.list_beneficiary_documents.meta
+                                            .page,
+                                    pageSize:
+                                        props.list_beneficiary_documents.meta
+                                            .perPage,
+                                    total: props.list_beneficiary_documents.meta
+                                        .total,
+                                    pageSizeOptions: [
+                                        props.list_beneficiary_documents.meta
+                                            .perPage,
+                                    ],
+                                    showSizeChanger: true,
+                                }}
                             />
                         </BoxContainer>
                     </Col>
