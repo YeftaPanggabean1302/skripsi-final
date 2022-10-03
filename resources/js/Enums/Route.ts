@@ -98,6 +98,10 @@ export const Route = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    DraftPKS: "/draft-pks",
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
 };
 
 export const EndpointRoute = {
@@ -196,7 +200,7 @@ export const EndpointRoute = {
     CreateHeadcountFPKK: "/add-headcount",
     ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-    GetProposalDetail: "/pks/get-proposal-detail",
+    GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
     CreateSPM: "/spms/create",
     UpdateSPM: "/spms/update",
@@ -206,6 +210,10 @@ export const EndpointRoute = {
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
+
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+    SelectOptionsProposalsBeneficiaryDocument: "/components/select-options/proposals-beneficiary-document",
 
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",

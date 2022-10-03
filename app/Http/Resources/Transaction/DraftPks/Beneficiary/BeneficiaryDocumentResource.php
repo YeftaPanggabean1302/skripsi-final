@@ -17,7 +17,7 @@ class BeneficiaryDocumentResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
-            'beneficiary_documents_id' => (int)$this->beneficiary_documents_id,
+            'beneficiary_documents_id' => (int) $this->beneficiary_documents_id,
             'support_documents_name' => $this->support_documents_name,
             'attachment' => attachmentResource($this->attachments_upload_file),
         ];
