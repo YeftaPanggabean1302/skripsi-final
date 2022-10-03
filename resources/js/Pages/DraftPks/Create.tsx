@@ -134,7 +134,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     };
 
     const handleSearchProposal = (keyword: string) => {
-        Axios.post(`${EndpointRoute.SelectOptionsProposals}`, {
+        Axios.post(`${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`, {
             keyword: keyword,
             columns: "proposal_number",
         }).then((res) => {
@@ -285,10 +285,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(
                                 (doc) => ({
-                                    key: doc.beneficiary_document_id,
-                                    name: doc.support_document_name,
+                                    key: doc.beneficiary_documents_id,
+                                    name: doc.support_documents_name,
                                     attachment:
-                                        doc.beneficiary_attachment.upload_file,
+                                        doc.attachment.upload_file,
                                 }),
                             )}
                         />

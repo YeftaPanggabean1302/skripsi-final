@@ -35,7 +35,7 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.proposal}</Typography.Text>
+                            <Typography.Text>{pks?.proposal_label}</Typography.Text>
                         </Col>
                     </Row>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>

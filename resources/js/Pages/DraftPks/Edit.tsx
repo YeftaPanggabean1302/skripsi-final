@@ -329,10 +329,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(
                                 (doc) => ({
-                                    key: doc.beneficiary_document_id,
-                                    name: doc.support_document_name,
+                                    key: doc.beneficiary_documents_id,
+                                    name: doc.support_documents_name,
                                     attachment:
-                                        doc.beneficiary_attachment.upload_file,
+                                        doc.attachment.upload_file,
                                 }),
                             )}
                         />

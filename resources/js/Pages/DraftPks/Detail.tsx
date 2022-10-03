@@ -125,9 +125,9 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                 columns={columns}
                                 dataSource={props.list_beneficiary_documents.items.map(
                                     (doc) => ({
-                                        name: doc.support_document_name,
+                                        name: doc.support_documents_name,
                                         attachment:
-                                            doc.beneficiary_attachment
+                                            doc.attachment
                                                 .upload_file,
                                     }),
                                 )}

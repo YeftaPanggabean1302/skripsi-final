@@ -305,6 +305,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/stakeholder-departments', 'SelectOptionController@stakeholderDepartments');
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
         Route::post('/select-options/proposals', 'SelectOptionController@proposals');
+        Route::post('/select-options/proposals-beneficiary-document', 'SelectOptionController@proposalsHasBeneficiaryDocument');
         Route::post('/select-options/users', 'SelectOptionController@users');
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
