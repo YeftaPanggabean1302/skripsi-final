@@ -53,15 +53,13 @@ class DraftPksController extends Controller
      */
     public function create(DataTableRequest $request): Response
     {
+        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : null;
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->query('proposal_id'));
-        if ($request->query('proposal_id')) {
-            $proposal = $this->proposalCrudApplication->find($request->query('proposal_id'));
-        }
 
         return Inertia::render('DraftPks/Create', [
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $request->query('proposal_id') ?: $proposal->beneficiary->company_name,
-            'beneficiary_id' => $request->query('proposal_id') ?: $proposal->beneficiary->id,
+            'beneficiary_company_name' => $proposal?->beneficiary->company_name,
+            'beneficiary_id' => $proposal?->beneficiary->id,
         ]);
     }
 
@@ -99,18 +97,16 @@ class DraftPksController extends Controller
     {
         $draftPks = $this->draftPksCrudApplication->find($id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
-        if ($request->query('proposal_id')) {
-            $proposal = $this->proposalCrudApplication->find($request->query('proposal_id'));
-        }
 
-        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $request->query('proposal_id') ?: $draftPks->proposal_id);
+        $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
+        $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $proposal->id);
 
         return Inertia::render('DraftPks/Edit', [
             'data' => new EditResource($draftPks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $request->query('proposal_id') ?: $proposal->beneficiary->company_name,
-            'beneficiary_id' => $request->query('proposal_id') ?: $proposal->beneficiary->id,
+            'beneficiary_company_name' => $proposal->beneficiary->company_name,
+            'beneficiary_id' => $proposal->beneficiary->id,
         ]);
     }
 
