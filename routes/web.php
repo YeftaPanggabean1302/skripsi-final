@@ -289,6 +289,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_PEMANTAUAN_PROGRAM)->put('/update/{id}', 'ProgramMonitoringController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PEMANTAUAN_PROGRAM)->delete('/{id}', 'ProgramMonitoringController@delete');
     });
+
+    Route::group(['prefix' => '/report', 'namespace' => 'App\Http\Controllers\Report'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector', 'ReportController@sectorIndex');
+    });
 });
 
 Route::middleware('auth')->group(function () {

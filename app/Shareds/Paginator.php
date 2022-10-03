@@ -4,6 +4,7 @@ namespace App\Shareds;
 
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class PaginatedMeta {
@@ -44,5 +45,12 @@ class Paginator
         $perPage = $perPage ?? 10;
         $data = $query->paginate($perPage, ['*'], 'page', $page);
         return self::fromPaginator($data);
+    }
+
+    public static function paginateArray(array $query, ?int $page = 1, ?int $perPage = 10)
+    {
+        $perPage = $perPage ?? 20;
+        $data = $query instanceof Collection ? $query : Collection::make($query);
+        return new LengthAwarePaginator($data->forPage($page, $perPage), $data->count(), $perPage, $page);
     }
 }
