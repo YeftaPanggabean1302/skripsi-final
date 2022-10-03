@@ -62,3 +62,32 @@ export type TPropsStakeholders = {
     directorateList: FilterOption[];
     scrDivisionList: FilterOption[];
 };
+
+type ErrorResponse = {
+    errors: {
+        name?: string;
+        department?: string;
+        scr?: string;
+        institution?: string;
+        directorate?: string;
+        address?: string;
+        scr_division?: string;
+        stakeholder_group?: string;
+        proposer?: string;
+        mobile?: string;
+        phone1?: string;
+        phone2?: string;
+        phone3?: string;
+        phone4?: string;
+        fax1?: string;
+        fax2?: string;
+        email1?: string;
+        email2?: string;
+        email3?: string;
+        email4?: string;
+    };
+};
+
+export type TPropsFormStakeholder = {
+    error: ErrorResponse | null;
+}
