@@ -123,9 +123,12 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 Simpan
                             </Button>
                             <Button
+                                disabled={!isValid || selectedRows.items.length === 0}
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ backgroundColor: "#01048A" }}
+                                style={{ 
+                                    backgroundColor: !isValid || selectedRows.items.length === 0 ? "inherit" : "#01048A"
+                                }}
                             >
                                 Kirim
                             </Button>
