@@ -93,18 +93,12 @@ class FpkkService extends BaseService
                 $fpkk->attachments()->create($attrAttchment);
             }
 
-            if ($status == ProposalStatus::DRAFT) {
+            if ($status == ProposalStatus::PROCESS) {
                 $fpkk->update([
                     'status' => ProposalStatus::PROCESS,
                 ]);
 
                 $this->createFpkkPhases($fpkk['id']);
-            } elseif ($status == ProposalStatus::FEEDBACK) {
-                $fpkk->update([
-                    'status' => ProposalStatus::APPROVAL,
-                ]);
-
-                $this->resolveFeedback($fpkk['id']);
             }
         });
     }
@@ -359,7 +353,7 @@ class FpkkService extends BaseService
     public function getDirectorUsers(): array
     {
         $data = [];
-        $roleIds = Role::select('id')->where('name', 'like', '%'.RoleList::DIRECTOR.'%')->get()->toArray();
+        $roleIds = Role::where('name', 'like', '%'.RoleList::DIRECTOR.'%')->pluck('id')->toArray();
         $users = User::with('role')->whereIn('role_id', $roleIds)->get();
 
         foreach($users as $item) {

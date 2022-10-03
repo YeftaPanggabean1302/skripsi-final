@@ -34,7 +34,14 @@ const CreatePKS = (): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleSubmit = (pks) => {
@@ -94,7 +101,6 @@ const CreatePKS = (): JSX.Element => {
         >
             <Form
                 form={form}
-                labelAlign="left"
                 colon={false}
                 style={{ width: "100%" }}
                 onFinish={handleSubmit}

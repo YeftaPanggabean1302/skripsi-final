@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Domain\Transaction\Services;
+
+use App\Shareds\BaseService;
+use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\User;
+use App\Domain\IAM\Enums\RoleList;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Domain\Transaction\Models\Spm;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Transaction\Enums\SpmBudgetThreshold;
+use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+
+class SpmService extends BaseService
+{
+    /**
+     * Daftarkan relasi dari entity yang ingin digunakan
+     *
+     * @var array
+     */
+    protected $with = [
+        'attachments',
+        'beneficiaryDocuments',
+        'proposal'
+    ];
+
+    public function __construct(public readonly Spm $spm)
+    {
+        parent::__construct($spm);
+    }
+
+    /**
+     * Create new data with attachment
+     *
+     * @param array $attributes
+     * @param array $attrAttchment
+     * @return void
+     * @throws \Throwable
+     */
+    public function createWithAttachment(array $attributes, array $attrAttchment): void
+    {
+        DB::transaction(function () use ($attributes, $attrAttchment) {
+            $this->spm->fill($attributes)->saveOrFail();
+            $latestSpmId = Spm::latest()->value('id');
+
+            $this->spm->attachments()->create($attrAttchment);
+            $this->spm->phases()->create([
+                'role_id' => Role::where('name', RoleList::TJSL_STAFF)->value('id'),
+                'status' => PhaseStatus::PENDING,
+            ]);
+            $this->spm->approvals()->create([
+                'state' => ApprovalState::PENDING,
+                'created_by' => Auth::id(),
+            ]);
+
+            $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
+
+            if ($attributes['status'] == ProposalStatus::PROCESS) {
+                $this->createSpmPhase($latestSpmId);
+            }
+        });
+    }
+
+    /**
+     * Update data with attachment
+     *
+     * @param Spm $spm
+     * @param array $attributes
+     * @param array $attrAttchment
+     * @param string $status
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
+    {
+        DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
+            $spm->fill($attributes)->updateOrFail();
+            if (count($attrAttchment) > 0) {
+                $spm->attachments()->create($attrAttchment);
+            }
+            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
+            if ($status == ProposalStatus::DRAFT) {
+                $spm->update([
+                    'status' => ProposalStatus::PROCESS,
+                ]);
+                $this->createSpmPhase($spm['id']);
+            } elseif ($status == ProposalStatus::FEEDBACK) {
+                $spm->update([
+                    'status' => ProposalStatus::APPROVAL,
+                ]);
+
+                $this->resolveFeedback($spm['id']);
+            }
+        });
+    }
+
+    /**
+     * cr
+     *
+     * @param int $spmId
+     * @param array $beneficiaryDocumentIds
+     * @return void
+     * @throws \Throwable
+     */
+    public function storeDocumentIds(int $spmId, array $beneficiaryDocumentIds): void
+    {
+        if (!$beneficiaryDocumentIds) {
+            return;
+        }
+
+        $spm = $this->findById($spmId);
+        foreach ($beneficiaryDocumentIds as $item) {
+            $spm->beneficiaryDocuments()->attach($item);
+        }
+    }
+
+    /**
+     * Update data with attachment
+     *
+     * @param int $spmId
+     * @param array $beneficiaryDocumentIds
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateDocumentIds(Spm $spm, array $beneficiaryDocumentIds): void
+    {
+        if (!$beneficiaryDocumentIds) {
+            return;
+        }
+
+        $pivotBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
+
+        foreach ($pivotBeneficiaryDocumentIds as $item) {
+            if (!in_array($item, $beneficiaryDocumentIds)) {
+                $spm->beneficiaryDocuments()->detach($item);
+            }
+        }
+
+        foreach ($beneficiaryDocumentIds as $item) {
+            if (!in_array($item, $pivotBeneficiaryDocumentIds)) {
+                $spm->beneficiaryDocuments()->attach($item);
+            }
+        }
+    }
+
+    /**
+     * Fungsi ini untuk mengubah status approval menjadi approved
+     *
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(Spm $spm, SpmApprovalRequest $request, array $attributes): void
+    {
+        DB::transaction(function () use ($spm, $request, $attributes) {
+            if ($request['user_ids'] && $request['role_ids']) {
+                for ($i = 0; $i < count($request['user_ids']); $i++) {
+                    $spm->phases()->create([
+                        'role_id' => $request['role_ids'][$i],
+                        'user_id' => $request['user_ids'][$i],
+                        'status' => PhaseStatus::PENDING
+                    ]);
+                }
+            }
+
+            if (count($attributes) > 0) {
+                $spm->attachments()->create(['upload_file' => $request->attachment]);
+            }
+
+            $spm->phases()
+                ->where([
+                    ['role_id', $request->role_id],
+                    ['user_id', $request->user_id ? $request->user_id : null]
+                ])
+                ->update([
+                    'status' => PhaseStatus::APPROVED,
+                ]);
+
+            $needApproval = $spm->phases()->where('status', PhaseStatus::PENDING)->first();
+            if ($needApproval == null) {
+                Proposal::where('id', $spm->proposal_id)->update([
+                    'is_usable' => false,
+                ]);
+                $spm->update([
+                    'status' => ProposalStatus::UPLOAD_FINAL,
+                ]);
+                $spm->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                ]);
+            }
+        });
+    }
+    /**
+     * Fungsi ini untuk mengubah status approval menjadi approved
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(Spm $spm, array $attributes, int $roleId, int $userId = null): void
+    {
+        DB::transaction(function () use ($spm, $attributes, $roleId, $userId) {
+            $spm->approvals()->update([
+                'state' => ApprovalState::FEEDBACK,
+                'notes' => $attributes['notes'],
+                'approved_by' => Auth::id(),
+            ]);
+            $spm->update(['status' => ProposalStatus::FEEDBACK]);
+            $spm->phases()
+                ->where([['role_id', $roleId], ['user_id', $userId]])
+                ->update([
+                    'status' => PhaseStatus::FEEDBACK,
+                ]);
+            $spm->phases()
+                ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+                ->update([
+                    'status' => PhaseStatus::PENDING,
+                ]);
+        });
+    }
+
+    /**
+     * Fungsi ini resolve status feedback phase spm
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function resolveFeedback(int $id): void
+    {
+        $spm = $this->findById($id);
+        $lastFeedback = $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+
+        if ($lastFeedback == null) {
+            return;
+        }
+
+        $spm->phases()
+            ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+            ->update([
+                'status' => PhaseStatus::APPROVED,
+            ]);
+
+        $lastFeedback->update(['status' => PhaseStatus::PENDING]);
+    }
+
+    public function createSpmPhase(int $id): void
+    {
+        $spm = $this->spm->find($id);
+        $spm->phases()
+            ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+            ->update([
+                'status' => PhaseStatus::APPROVED,
+            ]);
+
+        $spm->phases()->create([
+            'role_id' => Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->value('id'),
+            'status' => PhaseStatus::PENDING,
+        ]);
+    }
+
+
+    /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(int $id, array $attributes): void
+    {
+        DB::transaction(function () use ($id, $attributes) {
+            $spm = $this->spm->findOrFail($id);
+
+            if (!empty($attributes['upload_file'])) {
+                $spm->attachments()->create($attributes);
+            }
+            $spm->update([
+                'status' => ProposalStatus::DONE,
+            ]);
+            $spm->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+        });
+    }
+
+    /**
+     * Fungsi ini mencari spm tipe berapa
+     *
+     * @param float $budget
+     * @param return int
+     * @throws \Throwable
+     */
+    public function determineSpmType(float $budget): int
+    {
+        if ($budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
+            return 3;
+        } elseif ($budget <= SpmBudgetThreshold::TWO_HUNDRED_MILLION && $budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
+            return 3;
+        }
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data user yang memiliki role direktur
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    public function getDirectorUsers(): array
+    {
+        $data = [];
+        $roleIds = Role::where('name', 'like', '%' . RoleList::DIRECTOR . '%')->pluck('id')->toArray();
+        $users = User::with('role')->whereIn('role_id', $roleIds)->get();
+
+        foreach ($users as $item) {
+            $data[] = [
+                'id' => $item->id,
+                'name' => $item->name,
+                'role_id' => $item->role_id,
+                'role' => $item->role->name
+            ];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data user yang memiliki role direktur
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    public function getFinalProposals(): array
+    {
+        $data = [];
+        $finalProposalDatas = Proposal::whereHas('bast', function ($query) {
+            $query->where('status', ProposalStatus::DONE);
+        })->where('is_usable', true)->get();
+
+        foreach ($finalProposalDatas as $item) {
+            $data[] = [
+                'id' => $item->id,
+                'name' => $item->proposal_number . ' - ' . $item->title,
+            ];
+        }
+        return $data;
+    }
+}

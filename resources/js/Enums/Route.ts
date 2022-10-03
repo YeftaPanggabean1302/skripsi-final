@@ -56,6 +56,11 @@ export const Route = {
     LegalReviewSubmission: "/legal-review-submissions",
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    SubmissionLegalReview: "/submission-legal-reviews",
+    CreateSubmissionLegalReview: "/submission-legal-reviews/create",
+    DecisionSubmissionLegalReview: "/submission-legal-reviews/decision",
+    UpdateSubmissionLegalReview: "/submission-legal-reviews/update",
+    FinalSubmissionLegalReview: "/submission-legal-reviews/final",
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
@@ -96,6 +101,10 @@ export const Route = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    DraftPKS: "/draft-pks",
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
 };
 
 export const EndpointRoute = {
@@ -194,7 +203,7 @@ export const EndpointRoute = {
     CreateHeadcountFPKK: "/add-headcount",
     ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-    GetProposalDetail: "/pks/get-proposal-detail",
+    GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
     CreateSPM: "/spms/create",
     UpdateSPM: "/spms/update",
@@ -205,6 +214,11 @@ export const EndpointRoute = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
 
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+    SelectOptionsProposalsBeneficiaryDocument:
+        "/components/select-options/proposals-beneficiary-document",
+
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
@@ -213,4 +227,8 @@ export const EndpointRoute = {
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
     LegalReviewSubmissionApproval: "/approval",
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
+    CreateSubmissionLegalReview: "/submission-legal-reviews/create",
+    UpdateSubmissionLegalReview: "/submission-legal-reviews/update",
+    DeleteSubmissionLegalReview: "/submission-legal-reviews/delete",
+    FinalSubmissionLegalReview: "/submission-legal-reviews/final",
 };

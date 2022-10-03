@@ -99,8 +99,6 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
-        $currentStatus = $this->fpkkService->findById($id)->status;
-
         $this->fpkkService->updateWithAttachment(
             $this->find($id),
             [
@@ -116,7 +114,7 @@ class FpkkCrudApplication
             [
                 'upload_file' => $request->attachment
             ],
-            $currentStatus
+            $request['status']
         );
     }
 
@@ -219,6 +217,18 @@ class FpkkCrudApplication
                 'upload_file' => $request->attachment,
             ]
         );
+    }
+
+    /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->fpkkService->delete($id);
     }
 
     /**

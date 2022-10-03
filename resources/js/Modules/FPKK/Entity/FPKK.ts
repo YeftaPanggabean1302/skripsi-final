@@ -39,6 +39,7 @@ export type TFormHeadcountFPKK = {
 export type TPropsFPKKs = {
     data: IPaginateResponse<TDataFPKK>;
     moduleOptions: Array<string>;
+    fpkkStatuses: Array<string>;
 };
 
 export type TPropsFPKK = {

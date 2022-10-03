@@ -2,19 +2,21 @@
 
 namespace App\Domain\Proposal\Models;
 
-use App\Domain\MasterData\Models\Beneficiary;
-use App\Domain\MasterData\Models\Location;
-use App\Domain\MasterData\Models\Sector;
-use App\Domain\MasterData\Models\Stakeholder;
 use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
+use App\Domain\Transaction\Models\Pks;
+use App\Domain\Transaction\Models\Spm;
+use Illuminate\Database\Eloquent\Model;
+use App\Domain\MasterData\Models\Sector;
+use App\Domain\MasterData\Models\Location;
 use Spatie\Activitylog\Traits\LogsActivity;
+use App\Domain\MasterData\Models\Beneficiary;
+use App\Domain\MasterData\Models\Stakeholder;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Proposal extends Model
 {
@@ -153,10 +155,40 @@ class Proposal extends Model
     /**
      * Relasi one to many ke tabel fpkks
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     * @return HasOne
      */
-    public function fpkk(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function fpkk(): HasOne
     {
-        return $this->belongsTo(Fpkk::class, 'proposal_id');
+        return $this->hasOne(Fpkk::class);
+    }
+
+    /**
+     * Relasi one to many ke tabel fpkks
+     *
+     * @return HasOne
+     */
+    public function bast(): HasOne
+    {
+        return $this->hasOne(Bast::class, 'proposal_id');
+    }
+
+    /**
+     * Relasi one to many ke tabel fpkks
+     *
+     * @return HasMany
+     */
+    public function pks(): HasMany
+    {
+        return $this->hasMany(Pks::class);
+    }
+
+    /**
+     * Relasi one to many ke tabel fpkks
+     *
+     * @return HasOne
+     */
+    public function spm(): HasOne
+    {
+        return $this->hasOne(Spm::class, 'proposal_id');
     }
 }

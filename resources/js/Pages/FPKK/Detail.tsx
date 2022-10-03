@@ -65,6 +65,20 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         );
     };
 
+    const handleDeleteFPKK = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteFPKK}/${data.data.id}`);
+            },
+        });
+    };
+
     return (
         <>
             <Main
@@ -164,7 +178,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
                                         {data.data.status ===
                                             EProposalStatus.Draft &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button onClick={handleEdit}>
                                                     Edit
@@ -172,12 +186,25 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             )}
                                         {data.data.status ===
                                             EProposalStatus.Feedback &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button
                                                     onClick={handleRevision}
                                                 >
                                                     Revisi
+                                                </Button>
+                                            )}
+
+                                        {data.data.status ===
+                                            EProposalStatus.Draft &&
+                                            Number(data.data.created_by) ===
+                                                user.info.id && (
+                                                <Button 
+                                                    danger
+                                                    type="primary"
+                                                    onClick={handleDeleteFPKK}
+                                                >
+                                                    Hapus
                                                 </Button>
                                             )}
                                     </Space>
