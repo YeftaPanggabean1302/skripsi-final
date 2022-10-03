@@ -8,7 +8,7 @@ import { Route, EndpointRoute } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
-import { TFormStakeholder, titles } from "@/Modules/Stakeholders";
+import { TFormStakeholder, titles, TPropsFormStakeholder } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
 import { phoneRegExp } from "@/Utils/utils";
@@ -53,9 +53,10 @@ const yupSync = {
     },
 } as unknown as Rule;
 
-const CreatePage = () => {
+const CreatePage = (props: TPropsFormStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { error } = props;
 
     const onFormSubmit = ({ phone, fax, email, ...rest }) => {
         const payload = {
@@ -169,6 +170,10 @@ const CreatePage = () => {
                                     noStyle
                                     name="name"
                                     rules={[yupSync]}
+                                    {... error?.errors?.name && ({
+                                        validateStatus: "error",
+                                        help: error?.errors?.name,
+                                    })}
                                 >
                                     <Input
                                         style={{ width: "calc(100% - 150px)" }}
@@ -180,6 +185,10 @@ const CreatePage = () => {
                             label="Jabatan"
                             name="department"
                             rules={[yupSync]}
+                            {... error?.errors?.department && ({
+                                validateStatus: "error",
+                                help: error?.errors?.department,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -240,6 +249,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "No Telepon" : ""}
+                                            {... error?.errors[`phone${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`phone${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -310,6 +323,10 @@ const CreatePage = () => {
                             label="Mobile"
                             name="mobile"
                             rules={[yupSync]}
+                            {... error?.errors?.mobile && ({
+                                validateStatus: "error",
+                                help: error?.errors?.mobile,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -323,6 +340,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Fax" : ""}
+                                            {... error?.errors[`fax${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`fax${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -399,6 +420,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Email" : ""}
+                                            {... error?.errors[`email${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`email${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
