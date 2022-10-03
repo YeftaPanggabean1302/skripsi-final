@@ -25,7 +25,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         status: queryParams.get("status"),
         year: queryParams.get("year"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order") || "desc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
