@@ -23,8 +23,8 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().required("Field SCR wajib diisi"),
-    institution: yup.string(),
-    directorate: yup.string(),
+    institution: yup.string().nullable(),
+    directorate: yup.string().nullable(),
     address: yup.string().required("Field alamat wajib diisi"),
     scr_division: yup.string().required("Field devisi SCR wajib diisi"),
     stakeholder_group: yup
