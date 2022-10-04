@@ -46,13 +46,12 @@ class ReportSectorIndexApplication
      * @return array
      */
     public function statistic(array $data) {
-        $sectorData = [];
         $proposalDistributionMemosIds = array_map('current', $this->proposalDistributionMemos->select('proposal_id')->get()->toArray());
         $fpkkIds = array_map('current', $this->fpkk->select('proposal_id')->get()->toArray());
         $pksIds = array_map('current', $this->pks->select('proposal_id')->get()->toArray());
         $bastIds = array_map('current', $this->bast->select('proposal_id')->get()->toArray());
 
-        foreach ($data as $sector) {
+        foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR;
             foreach ($sector['proposal'] as $proposal) {
                 if ($proposal['sector_id'] == $sector['id']) {
@@ -72,10 +71,9 @@ class ReportSectorIndexApplication
                         $sector['status']['BAST'] = $sector['status']['BAST'] + array_count_values($bastIds)[$proposal['id']];
                 }
             }
-            array_push($sectorData, $sector);
         }
 
-        return $sectorData;
+        return $data;
     }
 
     /**
@@ -109,34 +107,7 @@ class ReportSectorIndexApplication
             ->orderBy($sort, $order)
             ->get()
             ->toArray();
-        // $queryData = $this->sector
-        //     ->select([
-        //         'sectors.*',
-        //         'proposals.title as proposals',
-        //         'fpkks.fpkk_number as fpkks',
-        //         'pks.pks_number as pks',
-        //         'basts.bast_number as basts'
-        //     ])
-        //     ->leftJoin('proposals', 'sectors.id', '=', 'proposals.sector_id')
-        //     ->leftJoin('fpkks', 'proposals.id', '=', 'fpkks.proposal_id')
-        //     ->leftJoin('pks', 'proposals.id', '=', 'pks.proposal_id')
-        //     ->leftJoin('basts', 'proposals.id', '=', 'basts.proposal_id')
-        //     ->when($request->search, function($query, $search) {
-        //         return $query
-        //             ->where('sectors.name', 'like', "%{$search}%");
-        //     })
-        //     ->when($request->year, function ($query, $year) {
-        //         return $query->where('year', $year);
-        //     })
-        //     ->when($request->from, function ($query, $from) use ($periode_to) {
-        //         return $query->whenBetween('year', [$from, $periode_to]);
-        //     })
-        //     ->when($request->subPeriode, function ($query, $subPeriode) {
-
-        //     })
-        //     ->orderBy($sort, $order);
-
-        // return Paginator::paginate($queryData, $request->page, $request->per_page);
+        
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
     }
 }

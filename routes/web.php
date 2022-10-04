@@ -293,6 +293,7 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/reports', 'namespace' => 'App\Http\Controllers\Report'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector', 'ReportController@sectorIndex');
         Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_SEKTOR)->get('/sector/recap', 'ReportController@sectorRecapIndex');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR)->get('/sector/budget', 'ReportController@sectorBudgetIndex');
     });
 });
 
