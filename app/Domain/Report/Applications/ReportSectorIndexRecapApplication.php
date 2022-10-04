@@ -71,9 +71,9 @@ class ReportSectorIndexRecapApplication
             $total['commitment'] += $sector['status']['commitment'];
         }
         foreach ($data as &$sector) {
-            $sector['status']['allocation_percentage'] += $sector['status']['allocation'] / $total['allocation'] * 100;
-            $sector['status']['realization_percentage'] += $sector['status']['realization'] / $total['realization'] * 100;
-            $sector['status']['commitment_percentage'] += $sector['status']['commitment'] / $total['commitment'] * 100;
+            $sector['status']['allocation_percentage'] += $sector['status']['allocation'] / ($total['allocation'] == 0 ? 1 : $total['allocation']) * 100;
+            $sector['status']['realization_percentage'] += $sector['status']['realization'] / ($total['realization'] == 0 ? 1 : $total['realization']) * 100;
+            $sector['status']['commitment_percentage'] += $sector['status']['commitment'] / ($total['commitment'] ? 1 : $total['commitment']) * 100;
         }
 
         return $data;
