@@ -46,11 +46,7 @@ export type TProposalMemo = {
 
 type ErrorResponse = {
     errors: {
-        memo_number?: string,
-        batch?: string,
-        year?: string,
-        description?: string,
-        upload_file?: string,
+        [key in keyof TDataFormMemo]: string | undefined | null;
     };
 };
 
