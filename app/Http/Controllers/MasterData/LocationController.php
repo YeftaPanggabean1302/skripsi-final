@@ -18,9 +18,9 @@ use Inertia\Response;
 class LocationController extends Controller
 {
     public function __construct(
-        public LocationIndexApplication $locationIndexApplication,
-        public LocationCrudApplication $locationCrudApplication,
-        public LocationService $locationService,
+        private readonly LocationIndexApplication $locationIndexApplication,
+        private readonly LocationCrudApplication $locationCrudApplication,
+        private readonly LocationService $locationService,
     )
     {
     }
