@@ -344,12 +344,15 @@ class SpmService extends BaseService
     public function getFinalProposals(): array
     {
         $data = [];
+        $selectedSpmProposalIds = Spm::pluck('proposal_id')->toArray();
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
+        ->whereNotIn('id', $selectedSpmProposalIds)
         ->whereHas('bast', function ($query) {
             $query->where('status', ProposalStatus::DONE);
         })->get();
 
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
+        ->whereNotIn('id', $selectedSpmProposalIds)
         ->whereHas('fpkk', function ($query) {
             $query->where('status', ProposalStatus::DONE);
         })->get();
