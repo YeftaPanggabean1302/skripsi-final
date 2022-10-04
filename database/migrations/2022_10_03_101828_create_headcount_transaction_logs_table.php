@@ -19,7 +19,7 @@ class CreateHeadcountTransactionLogsTable extends Migration
             $table->text('description');
             $table->foreignId('headcount_id')->constrained('headcounts');
             $table->foreignId('created_by')->constrained('users');
-            $table->timestamp('created_at')->useCurrent();;
+            $table->timestamp('created_at')->useCurrent();
         });
     }
 
