@@ -59,11 +59,6 @@ export const Route = {
     LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
     LegalReviewSubmissionApproval: "/approval",
-    SubmissionLegalReview: "/submission-legal-reviews",
-    CreateSubmissionLegalReview: "/submission-legal-reviews/create",
-    DecisionSubmissionLegalReview: "/submission-legal-reviews/decision",
-    UpdateSubmissionLegalReview: "/submission-legal-reviews/update",
-    FinalSubmissionLegalReview: "/submission-legal-reviews/final",
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
@@ -231,8 +226,4 @@ export const EndpointRoute = {
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
     LegalReviewSubmissionApproval: "/approval",
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
-    CreateSubmissionLegalReview: "/submission-legal-reviews/create",
-    UpdateSubmissionLegalReview: "/submission-legal-reviews/update",
-    DeleteSubmissionLegalReview: "/submission-legal-reviews/delete",
-    FinalSubmissionLegalReview: "/submission-legal-reviews/final",
 };
