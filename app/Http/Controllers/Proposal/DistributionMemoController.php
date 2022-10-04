@@ -198,7 +198,7 @@ class DistributionMemoController extends Controller
     public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->distributionMemoCrudApplication->delete($id);
-        $this->proposalMemoCrudApplication->update($this->proposalMemoCrudApplication->findAllProposalMemo($id), $id, DistributionMemoStatus::DRAFT);
+        $this->proposalMemoCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess("/distribution-memos/", 'Data memo penyaluran berhasil di hapus');
     }
