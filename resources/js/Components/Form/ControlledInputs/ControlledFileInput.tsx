@@ -13,6 +13,7 @@ type ControlledFileProps<T> = UploadProps &
         module: string;
         prefix?: string | null;
         fileVersion?: number | null;
+        errorMessage?: string;
     };
 
 const ControlledFileInput = <T,>({
@@ -23,18 +24,19 @@ const ControlledFileInput = <T,>({
     module,
     prefix,
     fileVersion,
+    errorMessage: propError,
     ...rest
 }: ControlledFileProps<T>): JSX.Element => {
     return (
         <Controller
             control={control}
             name={name}
-            render={({ field, fieldState: { error } }) => (
+            render={({ field, fieldState: { error: formError } }) => (
                 <UploadFileInput
                     {...field}
                     {...rest}
                     label={label}
-                    error={error?.message}
+                    error={formError?.message || propError}
                     placeholder={placeholder}
                     module={module}
                     prefix={prefix}
