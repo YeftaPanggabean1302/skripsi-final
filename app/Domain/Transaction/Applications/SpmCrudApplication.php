@@ -3,6 +3,7 @@
 namespace App\Domain\Transaction\Applications;
 
 use App\Domain\Transaction\Models\Spm;
+use Illuminate\Database\Eloquent\Model;
 use App\Domain\Common\Enums\PhaseStatus;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -193,16 +194,16 @@ class SpmCrudApplication
     /**
      * Fungsi ini untuk mengirim data user yang memiliki role direktur
      *
-     * @return Collection
+     * @return Model
      * @throws \Throwable
      */
-    public function getCurrentPhase(Spm $spm, string $status): Collection
+    public function getCurrentPhase(Spm $spm, string $status): Model
     {
         $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL];
         if (!in_array($status, $statuses)) {
-            return collect($spm->phases()->where('status', PhaseStatus::FEEDBACK)->first());
+            return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
         }
 
-        return collect($spm->phases()->where('status', PhaseStatus::PENDING)->first());
+        return $spm->phases()->where('status', PhaseStatus::PENDING)->first();
     }
 }

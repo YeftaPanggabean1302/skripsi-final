@@ -25,6 +25,7 @@ class SpmDetailResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $relatedPksData = $this->pks()->first();
+        $relatedBastData = $this->bast()->first();
         $pksAttachment = $relatedPksData ? $relatedPksData->attachmentFinals()->upload_file : null;
         return [
             'spm_data' => [
@@ -49,7 +50,7 @@ class SpmDetailResource extends JsonResource
 
             'fpkk_attachment' => $this->whenLoaded('fpkk', attachmentResource($this->fpkk->attachments()->first()->upload_file)),
 
-            'bast_attachment' => $this->whenLoaded('bast', attachmentResource($this->bast->attachments()->first()->upload_file)),
+            'bast_attachment' => $this->whenLoaded('bast', $relatedBastData ? attachmentResource($this->bast->attachments()->first()->upload_file) : null),
 
             'spm_attachment' => attachmentResource($this->spm->attachments()->latest()->value('upload_file')),
             
