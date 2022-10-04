@@ -28,9 +28,9 @@ const yupSync = createYupSync(schema);
 
 const CreatePKS = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
+    const [form] = Form.useForm();
     const [proposals, setProposals] = useState([]);
     const [selectedProposal, setSelectedProposal] = useState<string>("");
-    const [form] = Form.useForm();
 
     // Handle Server Validation Errors
     useServerError((error) => {

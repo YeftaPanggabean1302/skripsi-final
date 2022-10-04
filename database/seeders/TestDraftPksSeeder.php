@@ -8,7 +8,7 @@ use App\Domain\Transaction\Models\Pks;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-class TestPksSeeder extends Seeder
+class TestDraftPksSeeder extends Seeder
 {
     /**
      * Run the database seeds.
@@ -35,8 +35,10 @@ class TestPksSeeder extends Seeder
                         ->where('phase', ProposalStatus::DONE)
                         ->inRandomOrder()->first();
 
-                    $pks->update(['proposal_id' => $proposal->id]);
-                    $pks->beneficiaryDocuments()->sync($proposal->beneficiary->beneficiaryDocument()->pluck('id'));
+                    if ($proposal) {
+                        $pks->update(['proposal_id' => $proposal->id]);
+                        $pks->beneficiaryDocuments()->sync($proposal->beneficiary->beneficiaryDocument()->pluck('id'));
+                    }
                 });
 
         });

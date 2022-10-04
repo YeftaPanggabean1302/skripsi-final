@@ -25,7 +25,7 @@ class DistributionMemoCreateRequest extends FormRequest
     {
         return [
             'memo_number' => ['required'],
-            'batch' => ['required'],
+            'batch' => ['required', 'max:20'],
             'year' => ['required', 'numeric'],
             'description' => ['required'],
             'status' => ['required'],

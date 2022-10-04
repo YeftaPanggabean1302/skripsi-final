@@ -23,13 +23,11 @@ class PksFactory extends Factory
      */
     public function definition(): array
     {
-        $status = $this->faker->randomElement(DraftPksStatusEnum::getValues());
-
         return [
             'proposal_id' => Proposal::inRandomOrder()->first()->id,
             'pks_number' => $this->faker->randomNumber() . '/PKS/TJSL/2022',
             'description' => $this->faker->text(),
-            'status' => $status,
+            'status' => DraftPksStatusEnum::LEGAL_REVIEW_REQUEST,
             'created_at' => now(),
             'created_by' => 1,
             'updated_at' => now(),

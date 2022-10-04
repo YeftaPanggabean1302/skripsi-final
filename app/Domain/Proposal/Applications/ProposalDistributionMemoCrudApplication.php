@@ -28,9 +28,14 @@ class ProposalDistributionMemoCrudApplication
     public function create(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
     {     
         $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
-            
-        $chunk = collect($proposalArray)->chunk(30);
-        foreach($chunk as $chunks) {
+        $ids = collect($proposalArray)->chunk(30);
+
+        if ($type == DistributionMemoStatus::NEED_APPROVAL)
+            Proposal::where('id', $ids)->update([
+                'is_assigned_to_memo' => true,
+            ]);
+        
+        foreach($ids as $chunks) {
             $chunks->each(function ($item) use ($id, $lumpsumProposalIds, $type) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
@@ -108,6 +113,23 @@ class ProposalDistributionMemoCrudApplication
                 }
             }
         };
+    }
+
+    /**
+     * hapus data from request and delete unused data
+     * 
+     * @param int $memoId
+     * @return void
+     */
+    public function delete(int $memoId): void
+    {
+        $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $memoId)->pluck('proposal_id')->toArray();
+
+        Proposal::where('id', [$proposalMemoIds])->update([
+            'is_assigned_to_memo' => false,
+        ]);
+
+        ProposalDistributionMemo::where('distribution_memo_id', $memoId)->delete();
     }
 
     /**
