@@ -7,7 +7,7 @@ use App\Domain\MasterData\Models\Headcount;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Broadcasting\InteractsWithSockets;
 
-class FPKKHeadcountApproval
+class UserApproveFPKKHeadcount
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 

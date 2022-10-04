@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Events\FPKKHeadcountApproval;
+use App\Events\UserApproveFPKKHeadcount;
 use App\Listeners\LogHeadcountTransaction;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -20,7 +20,7 @@ class EventServiceProvider extends ServiceProvider
         Registered::class => [
             SendEmailVerificationNotification::class,
         ],
-        FPKKHeadcountApproval::class => [
+        UserApproveFPKKHeadcount::class => [
             LogHeadcountTransaction::class,
         ],
     ];

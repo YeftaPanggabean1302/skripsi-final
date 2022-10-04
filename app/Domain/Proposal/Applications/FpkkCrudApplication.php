@@ -5,6 +5,7 @@ namespace App\Domain\Proposal\Applications;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Events\UserApproveFPKKHeadcount;
 use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -14,7 +15,6 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
-use App\Events\FPKKHeadcountApproval;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
@@ -166,7 +166,7 @@ class FpkkCrudApplication
             'status' => ProposalStatus::APPROVAL
         ]);
         
-        event(new FPKKHeadcountApproval($fpkk->headcount, $fpkk->allocated_budget));
+        event(new UserApproveFPKKHeadcount($fpkk->headcount, $fpkk->allocated_budget));
 
         $fpkk->headcount()->update([
             'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),
