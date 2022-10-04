@@ -1,5 +1,6 @@
 import Container from "@/Components/Form/Components/Container";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
@@ -8,14 +9,18 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Row, Space, Typography } from "antd";
 import React from "react";
 
-const Final = () => {
+type TPropsLegalReviewFinalProps = {
+    id: number;
+};
+
+const Final = (props: TPropsLegalReviewFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
     const onSubmit = (data) => {
         setIsLoading(true);
         // TODO adjust endpoint
-        Inertia.post(EndpointRoute.FinalSubmissionLegalReview, data, {
+        Inertia.post(EndpointRoute.LegalReviewSubmissionFinal, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -28,8 +33,7 @@ const Final = () => {
     });
 
     const handleCancel = () => {
-        // TODO: need to adjust when data is ready
-        Inertia.visit(`${Route.SubmissionLegalReview}/${1}`);
+        Inertia.visit(`${Route.LegalReviewSubmission}/${props.id}`);
     };
 
     return (
@@ -40,11 +44,11 @@ const Final = () => {
                     { label: "Dashboard", href: Route.Dashboard },
                     {
                         label: "Pengajuan Legal Review",
-                        href: Route.SubmissionLegalReview,
+                        href: Route.LegalReviewSubmission,
                     },
                     {
                         label: "Detail Pengajuan Legal Review",
-                        href: `${Route.SubmissionLegalReview}/${1}`, // TODO: need to adjust when data is ready
+                        href: `${Route.LegalReviewSubmission}/${props.id}`,
                     },
                     {
                         label: "Upload Pengajuan Legal Review Final",
@@ -55,14 +59,12 @@ const Final = () => {
                 <Container title="Upload Pengajuan Legal Review Final">
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
                         labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={onSubmit}
                     >
                         <Form.Item name="final_upload">
-                            <Space size="large">
+                            <Space size="large" style={{ width: "100%" }}>
                                 <div>
                                     <Typography.Text>
                                         Upload Pengajuan Legal Review Final{" "}
@@ -76,14 +78,18 @@ const Final = () => {
                                         </Typography.Text>
                                     </div>
                                 </div>
-                                <UploadFileInput
-                                    module="submissionLegalReview"
-                                    label=""
-                                    error=""
-                                    placeholder="Tambah File"
-                                    help={undefined}
-                                    style={{ margin: 0 }}
-                                />
+                                <div>
+                                    <UploadTemplateInput
+                                        module="LegalReviewSubmission"
+                                        label=""
+                                        error=""
+                                        placeholder="Tambah File"
+                                        help={undefined}
+                                        style={{ margin: 0 }}
+                                        // TODO: replace placeholder with actual download template url
+                                        templateUrl="placeholder"
+                                    />
+                                </div>
                             </Space>
                         </Form.Item>
                         <Row justify="start">
