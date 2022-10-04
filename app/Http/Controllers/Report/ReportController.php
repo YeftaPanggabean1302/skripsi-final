@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Report;
 
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
+use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
@@ -14,6 +15,7 @@ class ReportController extends Controller
     public function __construct(
         public ReportSectorIndexApplication $reportSectorIndexApplication,
         public ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
+        public ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
     )
     {
     }
@@ -35,7 +37,8 @@ class ReportController extends Controller
     }
 
     public function sectorBudgetIndex(DataTableRequest $request) {
-        $sector = $this->reportSectorIndexRecapApplication->fetch($request);
+        // not finish yet
+        $sector = $this->reportSectorIndexBudgetApplication->fetch($request);
 
         // delete this after finished developing
         // return response()->json($sector);

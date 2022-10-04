@@ -9,19 +9,25 @@ use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 
-class ReportSectorIndexRecapApplication
+class ReportSectorIndexBudgetApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'name'
     ];
     
     const STATUS_SECTOR_BUDGET = [
-        'allocation' => 0,
-        'allocation_percentage' => 0,
-        'commitment' => 0,
-        'commitment_percentage' => 0,
-        'realization' => 0,
-        'realization_percentage' => 0,
+        'batch_1' => [
+            'commitment' => 0,
+            'realization' => 0,
+        ],
+        'batch_2' => [
+            'commitment' => 0,
+            'realization' => 0,
+        ],
+        'batch_3' => [
+            'commitment' => 0,
+            'realization' => 0,
+        ]
     ];
 
     public function __construct(
@@ -43,11 +49,23 @@ class ReportSectorIndexRecapApplication
         $proposalDistributionMemos = $this->proposalDistributionMemos->get()->toArray();
         $distributionMemo = $this->distributionMemo->get()->toArray();
 
+        // need to be fix
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR_BUDGET;
             foreach ($sector['proposal'] as $proposal) {
                 if ($proposal['sector_id'] == $sector['id']) {
-                    
+                    $tahap = 1;
+                    foreach ($proposalDistributionMemos as $propMemo) {
+                        if ($propMemo['proposal_id'] == $proposal['id'] && $tahap <= 3) {
+                            $sector['status']["batch_{$tahap}"]['realization'] = (int)$propMemo['budget_realization'];
+                            
+                            foreach ($distributionMemo as $memo) 
+                                if ($propMemo['distribution_memo_id'] == $memo['id'])
+                                    $sector['status']["batch_{$tahap}"]['commitment'] = (int)$memo['commitment'];
+
+                            $tahap++;
+                        }
+                    }
                 }
             }
         }
@@ -67,7 +85,6 @@ class ReportSectorIndexRecapApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->has('proposal')
             ->with('proposal')
             ->when($request->search, function($query, $search) {
                 return $query
