@@ -12,6 +12,7 @@ type ControlledTextAreaInputProps<T> = TextAreaProps & {
     name: Path<T>;
     labelCol?: ColProps;
     initialValue?: string;
+    errorMessage?: string;
 };
 
 const ControlledTextAreaInput = <T,>({
@@ -22,20 +23,21 @@ const ControlledTextAreaInput = <T,>({
     name,
     labelCol,
     initialValue,
+    errorMessage: propError,
     ...rest
 }: ControlledTextAreaInputProps<T>): JSX.Element => {
     return (
         <Controller
             control={control}
             name={name}
-            render={({ field, fieldState: { error } }) => (
+            render={({ field, fieldState: { error: formError } }) => (
                 <TextAreaInput
                     {...field}
                     {...rest}
                     label={label}
                     labelCol={labelCol}
                     placeholder={placeholder}
-                    error={error?.message}
+                    error={formError?.message || propError}
                     value={(field.value as unknown as never) || rest.value}
                     initialValue={initialValue}
                 />

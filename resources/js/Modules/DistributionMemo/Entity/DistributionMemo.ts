@@ -44,9 +44,20 @@ export type TProposalMemo = {
     location_province: string;
 };
 
+type ErrorResponse = {
+    errors: {
+        memo_number?: string,
+        batch?: string,
+        year?: string,
+        description?: string,
+        upload_file?: string,
+    };
+};
+
 export type TDistributionMemoCreateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     templateForm?: string;
+    error?: ErrorResponse | null;
 };
 
 export type TDistributionMemoUpdateProps = {

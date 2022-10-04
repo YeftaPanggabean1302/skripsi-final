@@ -29,6 +29,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
         items: [],
     });
 
+    const { error } = props;
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
         search: queryParams.get("search"),
@@ -165,6 +167,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                {... error?.errors?.memo_number && ({
+                                                    errorMessage: error?.errors?.memo_number,
+                                                })}
                                             />
                                         </Col>
                                     </Row>
@@ -177,6 +182,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                                 placeholder="Tahapan"
+                                                {... error?.errors?.batch && ({
+                                                    errorMessage: error?.errors?.batch,
+                                                })}
                                             />
                                         </Col>
                                     </Row>
@@ -190,6 +198,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
+                                                {... error?.errors?.year && ({
+                                                    errorMessage: error?.errors?.year,
+                                                })}
                                             />
                                         </Col>
                                     </Row>
@@ -204,6 +215,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="description"
                                                 label="Perihal"
                                                 placeholder="Perihal"
+                                                {... error?.errors?.description && ({
+                                                    errorMessage: error?.errors?.description,
+                                                })}
                                             />
                                         </Col>
                                     </Row>
@@ -228,6 +242,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         prefix={watch("batch")}
                                         fileVersion={1}
                                         accept=".doc, .docx"
+                                        {... error?.errors?.upload_file && ({
+                                            errorMessage: error?.errors?.upload_file,
+                                        })}
                                     />
                                 </Col>
                             </Row>
