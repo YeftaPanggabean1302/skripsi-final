@@ -73,7 +73,7 @@ class SpmDetailResource extends JsonResource
                 'document_id' => $item->id,
                 'beneficiary_id' => $item->beneficiary->id,
                 'document_name' => $item->supportDocument->name,
-                'document_attachment' => attachmentResource($item->supportDocument->attachmentsLatest()->first()->upload_file)
+                'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();
     }

@@ -199,7 +199,7 @@ class SpmCrudApplication
      */
     public function getCurrentPhase(Spm $spm, string $status): Model
     {
-        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL];
+        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::DRAFT];
         if (!in_array($status, $statuses)) {
             return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
         }
