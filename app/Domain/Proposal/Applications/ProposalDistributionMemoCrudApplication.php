@@ -28,14 +28,14 @@ class ProposalDistributionMemoCrudApplication
     public function create(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
     {     
         $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
-        $chunk = collect($proposalArray)->chunk(30);
+        $ids = collect($proposalArray)->chunk(30);
 
         if ($type == DistributionMemoStatus::NEED_APPROVAL)
-            Proposal::where('id', $chunk)->update([
+            Proposal::where('id', $ids)->update([
                 'is_assigned_to_memo' => true,
             ]);
         
-        foreach($chunk as $chunks) {
+        foreach($ids as $chunks) {
             $chunks->each(function ($item) use ($id, $lumpsumProposalIds, $type) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
