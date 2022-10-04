@@ -38,8 +38,9 @@ class SpmIndexApplication
             })
             ->when($request->search, function ($query, $search) {
                 return $query
-                    ->where('spm_number', 'like', "%{$search}%")
-                    ->where('status', 'like', "%{$search}%");
+                    ->where('spms.spm_number', 'like', "%{$search}%")
+                    ->orWhere('spms.beneficiary_name', 'like', "%{$search}%")
+                    ->orWhere('spms.status', 'like', "%{$search}%");
             })
             ->when($request->status, fn($query, $status) => $query->where('status', $status))
             ->orderBy($sort, $order);

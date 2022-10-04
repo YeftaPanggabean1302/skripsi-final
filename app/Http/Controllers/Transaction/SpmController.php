@@ -47,6 +47,7 @@ class SpmController extends Controller
 
         return Inertia::render('SPM/Index', [
             'data' => ((new SpmIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'spmStatuses' => ProposalStatus::getValues(),
         ]);
     }
 
