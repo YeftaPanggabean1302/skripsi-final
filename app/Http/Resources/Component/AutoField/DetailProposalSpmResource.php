@@ -63,7 +63,7 @@ class DetailProposalSpmResource extends JsonResource
             return [
                 'document_id' => $item->id,
                 'document_name' => $item->supportDocument->name,
-                'document_attachment' => attachmentResource($item->supportDocument->attachmentsLatest()->first()->upload_file)
+                'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();
     }

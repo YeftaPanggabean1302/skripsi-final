@@ -44,6 +44,7 @@ class SpmIndexApplication
             ->when($request->status, fn($query, $status) => $query->where('status', $status))
             ->orderBy($sort, $order);
 
+            
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 }

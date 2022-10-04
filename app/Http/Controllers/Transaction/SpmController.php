@@ -59,7 +59,8 @@ class SpmController extends Controller
     {
         return Inertia::render('SPM/Create', [
             'proposals' => $this->spmCrudApplication->getFinalProposals(),
-            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm()
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer']
         ]);
     }
 
@@ -98,7 +99,8 @@ class SpmController extends Controller
 
         $props = [
             'data' => new SpmEditResource($this->proposalCrudApplication->find($spmData->proposal_id)),
-            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm()
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer']
         ];
 
         return Inertia::render('Spm/Edit', $props);
@@ -166,7 +168,7 @@ class SpmController extends Controller
      */
     public function store(SpmCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->SpmCrudApplication->create($request);
+        $this->spmCrudApplication->create($request);
 
         return ApplicationLayer::responseSuccess('/spms', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
     }
@@ -180,7 +182,7 @@ class SpmController extends Controller
      */
     public function update(SpmUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->SpmCrudApplication->update($id, $request);
+        $this->spmCrudApplication->update($id, $request);
 
         return ApplicationLayer::responseSuccess("/spms/{$id}", 'Data Spm berhasil di perbaharui');
     }
@@ -196,9 +198,9 @@ class SpmController extends Controller
     public function approval(SpmApprovalRequest $request, int $id): RedirectResponse|Redirector
     {
         if ($request->input('is_approve')) {
-            $this->SpmCrudApplication->approved($request, $id);
+            $this->spmCrudApplication->approved($request, $id);
         } else {
-            $this->SpmCrudApplication->feedback($request, $id);
+            $this->spmCrudApplication->feedback($request, $id);
         }
 
         return ApplicationLayer::responseSuccess("/spms/{$id}", 'Data Spm berhasil di approve');
@@ -214,7 +216,7 @@ class SpmController extends Controller
      */
     public function finalUpload(SpmFinalUploadRequest $request, int $id): RedirectResponse|Redirector
     {
-        $this->SpmCrudApplication->finalUpload($request, $id);
+        $this->spmCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload penyaluran memo berhasil");
     }
