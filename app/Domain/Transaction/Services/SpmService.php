@@ -27,7 +27,8 @@ class SpmService extends BaseService
     protected $with = [
         'attachments',
         'beneficiaryDocuments',
-        'proposal'
+        'proposal',
+        'phases'
     ];
 
     public function __construct(public readonly Spm $spm)

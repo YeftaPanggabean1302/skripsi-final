@@ -200,9 +200,9 @@ class SpmCrudApplication
     {
         $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL];
         if (!in_array($status, $statuses)) {
-            return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+            return collect($spm->phases()->where('status', PhaseStatus::FEEDBACK)->first());
         }
 
-        return $spm->phases()->where('status', PhaseStatus::PENDING)->first();
+        return collect($spm->phases()->where('status', PhaseStatus::PENDING)->first());
     }
 }

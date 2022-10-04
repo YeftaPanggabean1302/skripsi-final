@@ -170,7 +170,7 @@ class SpmController extends Controller
     {
         $this->spmCrudApplication->create($request);
 
-        return ApplicationLayer::responseSuccess('/spms', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
+        return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
     }
 
     /**
@@ -184,7 +184,7 @@ class SpmController extends Controller
     {
         $this->spmCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess("/spms/{$id}", 'Data Spm berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/spm/{$id}", 'Data Spm berhasil di perbaharui');
     }
 
     /**
@@ -203,7 +203,7 @@ class SpmController extends Controller
             $this->spmCrudApplication->feedback($request, $id);
         }
 
-        return ApplicationLayer::responseSuccess("/spms/{$id}", 'Data Spm berhasil di approve');
+        return ApplicationLayer::responseSuccess("/spm/{$id}", 'Data Spm berhasil di approve');
     }
 
     /**

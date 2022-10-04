@@ -1,12 +1,17 @@
 import { IPaginateResponse, TAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 
-// TODO change data type
-export type TDataSPM = any;
+export type TDataSPM = {
+    attachment: string;
+    beneficiary_name: string;
+    id: number;
+    payment_amount: string;
+    spm_number: string;
+    status: string;
+};
 
-// TODO change data type
 export type TPropsSPM = {
-    data: IPaginateResponse<any>;
+    data: IPaginateResponse<TDataSPM>;
     user: TUserInfo;
     statusList: string[];
 };

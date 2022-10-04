@@ -13,6 +13,7 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
+    console.log(props);
     const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -61,8 +62,12 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
             case SPMStatus.Draft:
                 return "red";
             case SPMStatus.Feedback:
+                return "yellow";
+            case SPMStatus.Process:
                 return "orange";
             case SPMStatus.Approval:
+            case SPMStatus.UploadFinal:
+            case SPMStatus.Done:
                 return "green";
             default:
                 return undefined;
@@ -84,23 +89,23 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
             },
             {
                 title: "Penerima Bantuan",
-                key: "company_name",
-                dataIndex: "company_name",
+                key: "beneficiary_name",
+                dataIndex: "beneficiary_name",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.company_name || "-"}
+                        {record?.beneficiary_name || "-"}
                     </Typography.Text>
                 ),
             },
             {
                 title: "Jumlah Bantuan",
-                key: "beneficiary_total",
-                dataIndex: "beneficiary_total",
+                key: "payment_amount",
+                dataIndex: "payment_amount",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.beneficiary_total || "-"}
+                        {record?.payment_amount || "-"}
                     </Typography.Text>
                 ),
             },
@@ -144,7 +149,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     );
 
     const filterOptions = React.useMemo(() => {
-        return props?.statusList.map((status) => {
+        return props?.statusList?.map((status) => {
             return {
                 label: status,
                 value: status,
