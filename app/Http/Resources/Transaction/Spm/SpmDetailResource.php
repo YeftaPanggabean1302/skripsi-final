@@ -37,6 +37,7 @@ class SpmDetailResource extends JsonResource
                 'beneficiary_name' => $this->spm->beneficiary_name,
             ],
             'proposal_id' => $this->id,
+            'proposal_name' => $this->proposal_number .' - '. $this->title,
             'beneficiary' => [
                 'bank_ref_name' => $this->beneficiary->bank_ref_name,
                 'bank_name' => $this->beneficiary->bank_name,

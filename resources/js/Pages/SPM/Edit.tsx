@@ -10,7 +10,6 @@ import { useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
-    TDataSPMProposal,
     TPropsEditSPM,
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
@@ -34,11 +33,10 @@ const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({});
 
 const Edit = (props: TPropsEditSPM) => {
     const { isLoading, setIsLoading } = useLoading();
-    const { proposals, paymentTypes, id, data } = props;
-    const [selectedProposal, setSelectedProposal] =
-        React.useState<TDataSPMProposal>(null);
+    const { proposals, paymentTypes, data } = props;
+    const id = data?.spm_data?.spm_id;
 
-    const [form] = Form.useForm();
+    const [selectedRows, setSelectedRows] = React.useState([]);
 
     const {
         handleSubmit,
@@ -47,6 +45,17 @@ const Edit = (props: TPropsEditSPM) => {
         formState: { isValid },
     } = useForm<TDataFormSPM>({
         mode: "onChange",
+        defaultValues: {
+            spm_number: data?.spm_data?.spm_number,
+            proposal_id: data?.proposal_id,
+            payment_type: data?.spm_data?.payment_type,
+            upload_file: data?.spm_attachment?.upload_file,
+            payment_amount: data?.spm_data?.payment_amount,
+            beneficiary_name: data?.spm_data?.beneficiary_name,
+            beneficiary_document_ids: data?.listBeneficiaryDocuments.map(
+                (document) => document.document_id,
+            ),
+        },
         // TODO uncomment after adding validation
         // resolver: yupResolver(schema),
     });
@@ -55,7 +64,8 @@ const Edit = (props: TPropsEditSPM) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Process;
-        Inertia.post(`${EndpointRoute.UpdateSPM}/${id}`, data, {
+
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -71,7 +81,7 @@ const Edit = (props: TPropsEditSPM) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Draft;
-        Inertia.post(`${EndpointRoute.UpdateSPM}/${id}`, data, {
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -137,16 +147,16 @@ const Edit = (props: TPropsEditSPM) => {
     return (
         <>
             <Main
-                title="Tambah SPM"
+                title="Edit SPM"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Tambah SPM", href: null },
+                    { label: "Edit SPM", href: null },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Surat Perintah Membayar (SPM)" />
+                        <HeaderTitle title="Edit Surat Perintah Membayar (SPM)" />
 
                         <Space direction="horizontal">
                             <Button
@@ -199,8 +209,8 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {data?.beneficiary
-                                                    ?.company_name || "-"}
+                                                {data?.spm_data
+                                                    ?.beneficiary_name || "-"}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -285,6 +295,21 @@ const Edit = (props: TPropsEditSPM) => {
                                                 prefix="spm"
                                                 fileVersion={1}
                                                 accept=".pdf"
+                                                defaultFileList={[
+                                                    {
+                                                        uid: data?.spm_data?.spm_id?.toString(),
+                                                        name: data
+                                                            ?.spm_attachment
+                                                            ?.upload_file,
+                                                        fileName:
+                                                            data?.spm_attachment
+                                                                ?.upload_file,
+                                                        status: "done",
+                                                        url: data
+                                                            ?.spm_attachment
+                                                            ?.upload_file_url,
+                                                    },
+                                                ]}
                                             />
                                         </Col>
 
@@ -394,7 +419,7 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {data?.payment_amount}
+                                                {data?.spm_data?.payment_amount}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -435,6 +460,27 @@ const Edit = (props: TPropsEditSPM) => {
                         }
                     >
                         <Table
+                            rowSelection={{
+                                type: "checkbox",
+                                onChange: (
+                                    selectedRowKeys: React.Key[],
+                                    selectedRows: TSPMProposalBeneficiaryDocument[],
+                                ) => {
+                                    setSelectedRows(selectedRows);
+                                    setValue(
+                                        "beneficiary_document_ids",
+                                        selectedRows.map(
+                                            (selectedRow) =>
+                                                selectedRow.document_id,
+                                        ),
+                                    );
+                                },
+                                getCheckboxProps: (
+                                    record: TSPMProposalBeneficiaryDocument,
+                                ) => ({
+                                    name: record.document_name,
+                                }),
+                            }}
                             columns={columns}
                             dataSource={data?.listBeneficiaryDocuments}
                             rowKey={(record) => record.document_id.toString()}

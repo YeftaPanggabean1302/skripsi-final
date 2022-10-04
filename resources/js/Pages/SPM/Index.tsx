@@ -13,7 +13,6 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
-    console.log(props);
     const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -140,6 +139,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     );
 
     const handleOnSelectRow = (record: TDataSPM) => {
+        console.log("RECORD", record);
         Inertia.visit(`${Route.SPM}/${record.id}`);
     };
 
@@ -149,7 +149,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     );
 
     const filterOptions = React.useMemo(() => {
-        return props?.statusList?.map((status) => {
+        return props?.spmStatuses?.map((status) => {
             return {
                 label: status,
                 value: status,

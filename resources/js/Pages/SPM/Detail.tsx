@@ -1,9 +1,15 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { TDataSPM } from "@/Modules/SPM";
+import {
+    SPMStatus,
+    TPropsSPMDetail,
+    TSPMProposalBeneficiaryDocument,
+} from "@/Modules/SPM";
+import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -23,46 +29,72 @@ const dummyFilter = [
     { value: 2, label: "Dua" },
 ];
 
-type TPropsSPMDetail = {
-    data: TDataSPM;
-};
-
 const DetailPage = (props: TPropsSPMDetail) => {
     const { data } = props;
 
-    const columns: TableColumnsType<TDataSPM> = React.useMemo(
-        () => [
-            {
-                title: "Nama Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
-                render: (value, record) => (
-                    <Typography.Text type="secondary" underline>
-                        {record.support_document?.name}
-                    </Typography.Text>
-                ),
-            },
-            {
-                title: "Lampiran Dokumen",
-                dataIndex: "attachment",
-                key: "attachment",
-                render: (value, record) => (
-                    <Typography.Text
-                        italic
-                        style={{
-                            color: "#01058A",
-                        }}
-                    >
-                        {record.attachment?.upload_file}
-                    </Typography.Text>
-                ),
-            },
-        ],
-        [],
-    );
+    const permissions = props.user.info.role.permissions;
 
-    // TODO get from BE
-    const dataSource = [];
+    const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nama Dokumen Pendukung",
+                    dataIndex: "name",
+                    key: "name",
+                    render: (value, record) => (
+                        <Typography.Text type="secondary" underline>
+                            {record.document_name}
+                        </Typography.Text>
+                    ),
+                },
+                {
+                    title: "Lampiran Dokumen",
+                    dataIndex: "attachment",
+                    key: "attachment",
+                    render: (value, record) => (
+                        <Typography.Link
+                            italic
+                            style={{
+                                color: "#01058A",
+                            }}
+                            target="_blank"
+                            href={record.document_attachment?.upload_file_url}
+                        >
+                            {record.document_attachment?.upload_file}
+                        </Typography.Link>
+                    ),
+                },
+            ],
+            [],
+        );
+
+    const dataSource = props?.data?.listBeneficiaryDocuments;
+
+    const getStatusSPMColor = (status: string) => {
+        switch (status) {
+            case SPMStatus.Draft:
+                return "red";
+            case SPMStatus.Feedback:
+                return "yellow";
+            case SPMStatus.Process:
+                return "orange";
+            case SPMStatus.Approval:
+            case SPMStatus.UploadFinal:
+            case SPMStatus.Done:
+                return "green";
+            default:
+                return undefined;
+        }
+    };
+
+    const isShowDecision =
+        checkPermission(permissions, Permission.keputusanSpmpum) &&
+        data.status === SPMStatus.Process;
+
+    const isShowEdit =
+        (checkPermission(permissions, Permission.editBast) &&
+            data.status === SPMStatus.Draft) ||
+        data.status === SPMStatus.Feedback;
 
     return (
         <>
@@ -83,25 +115,39 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         Status SPM :
                                     </Typography.Text>
                                     <Tag
-                                        color={`yellow`}
+                                        color={getStatusSPMColor(data.status)}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {`Feedback SPM`}
+                                        {data.status} SPM
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {/* TODO: handle permission */}
-                                        <Button
-                                            type="primary"
-                                            onClick={() =>
-                                                Inertia.visit(
-                                                    `${Route.DecisionSPM}/${1}`,
-                                                )
-                                            }
-                                        >
-                                            Keputusan SPM
-                                        </Button>
+                                        {isShowDecision && (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.DecisionSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Keputusan SPM
+                                            </Button>
+                                        )}
+
+                                        {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>
@@ -124,7 +170,8 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`M-394/SMI/DMR/DH/1021`}
+                                                    {data?.spm_data
+                                                        ?.spm_number || "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -139,7 +186,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`M-069/SMI/DMR/DSP/0921`}
+                                                    {data?.proposal_name || "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -154,8 +201,9 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Universitas Indonesia -
-                                                    Rstek
+                                                    {data?.spm_data
+                                                        ?.beneficiary_name ||
+                                                        "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -169,14 +217,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                     }}
                                                     italic
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            ?.assessment_attachment
+                                                            ?.upload_file_url
+                                                    }
                                                 >
-                                                    assessment_mesuji_rev_3_2022.pdf
-                                                </Typography.Text>
+                                                    {data?.assessment_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
 
@@ -190,14 +245,20 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                     }}
                                                     italic
+                                                    target="_blank"
+                                                    href={
+                                                        data?.pks_attachment
+                                                            ?.upload_file_url
+                                                    }
                                                 >
-                                                    memo_mesuji_rev_3_2022.pdf
-                                                </Typography.Text>
+                                                    {data?.pks_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
 
@@ -211,14 +272,20 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                     }}
                                                     italic
+                                                    target="_blank"
+                                                    href={
+                                                        data?.fpkk_attachment
+                                                            ?.upload_file_url
+                                                    }
                                                 >
-                                                    fpkk_mesuji_rev_3_2022.pdf
-                                                </Typography.Text>
+                                                    {data?.fpkk_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -231,14 +298,20 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                     }}
                                                     italic
+                                                    target="_blank"
+                                                    href={
+                                                        data?.bast_attachment
+                                                            ?.upload_file_url
+                                                    }
                                                 >
-                                                    bast_mesuji_rev_3_2022.pdf
-                                                </Typography.Text>
+                                                    {data?.bast_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -252,7 +325,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp. 337,250,000.00
+                                                    Rp.{data?.payment_amount}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -267,10 +340,28 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Transfer - Yayasan Insan
-                                                    Bumi Mandiri Bank Mandiri
-                                                    KCP Bandung Kiaracondong
-                                                    NoRek: 1300001XXXXX
+                                                    {
+                                                        data?.spm_data
+                                                            ?.payment_type
+                                                    }{" "}
+                                                    -{" "}
+                                                    {
+                                                        data?.spm_data
+                                                            ?.beneficiary_name
+                                                    }{" "}
+                                                    {
+                                                        data?.beneficiary
+                                                            ?.bank_name
+                                                    }{" "}
+                                                    {
+                                                        data?.beneficiary
+                                                            ?.bank_branch_office
+                                                    }{" "}
+                                                    NoRek:{" "}
+                                                    {
+                                                        data?.beneficiary
+                                                            ?.bank_account_number
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -285,14 +376,20 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                     }}
                                                     italic
+                                                    target="_blank"
+                                                    href={
+                                                        data?.spm_attachment
+                                                            ?.upload_file_url
+                                                    }
                                                 >
-                                                    spk_2022_bantuan_peralatan.pdf
-                                                </Typography.Text>
+                                                    {data?.spm_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                     </Col>

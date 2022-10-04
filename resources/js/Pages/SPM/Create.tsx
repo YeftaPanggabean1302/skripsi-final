@@ -39,10 +39,6 @@ const Create = (props: TPropsCreateSPM) => {
     const [selectedProposal, setSelectedProposal] =
         React.useState<TDataSPMProposal>(null);
 
-    const [form] = Form.useForm();
-
-    const [selectedRows, setSelectedRows] = React.useState([]);
-
     const {
         handleSubmit,
         control,
@@ -468,7 +464,6 @@ const Create = (props: TPropsCreateSPM) => {
                                     selectedRowKeys: React.Key[],
                                     selectedRows: TSPMProposalBeneficiaryDocument[],
                                 ) => {
-                                    setSelectedRows(selectedRows);
                                     setValue(
                                         "beneficiary_document_ids",
                                         selectedRows.map(

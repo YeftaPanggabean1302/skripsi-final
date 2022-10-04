@@ -82,7 +82,7 @@ class SpmController extends Controller
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
-        return Inertia::render('Spm/Detail', $props);
+        return Inertia::render('SPM/Detail', $props);
     }
 
     /**
@@ -101,10 +101,11 @@ class SpmController extends Controller
         $props = [
             'data' => new SpmEditResource($this->proposalCrudApplication->find($spmData->proposal_id)),
             'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
-            'paymentTypes' => ['Tunai', 'Transfer']
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals(),
         ];
 
-        return Inertia::render('Spm/Edit', $props);
+        return Inertia::render('SPM/Edit', $props);
     }
 
     /**
@@ -127,7 +128,7 @@ class SpmController extends Controller
             'currentPhase' => new CurrentPhaseResource($currentPhase),
         ];
 
-        return Inertia::render('Spm/Approval', $props);
+        return Inertia::render('SPM/Decision', $props);
     }
 
     /**
@@ -140,7 +141,7 @@ class SpmController extends Controller
     {
         $spmData = $this->spmCrudApplication->find($id);
 
-        return Inertia::render('Spm/Revision', [
+        return Inertia::render('SPM/Revision', [
             'data' => new SpmDetailResource($spmData->proposal_id),
             'spmAttachmentTemplate' => $this->SpmCrudApplication->getFileLinkTemplateForm()
         ]);
@@ -158,7 +159,7 @@ class SpmController extends Controller
             'id' => $id,
         ];
 
-        return Inertia::render('Spm/Final', $props);
+        return Inertia::render('SPM/Final', $props);
     }
 
     /**
