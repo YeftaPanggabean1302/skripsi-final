@@ -59,8 +59,10 @@ class SpmService extends BaseService
                 'created_by' => Auth::id(),
             ]);
 
+            if($attributes['beneficiary_document_ids']){
             $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
-
+            }
+            
             if ($attributes['status'] == ProposalStatus::PROCESS) {
                 $this->createSpmPhase($latestSpmId);
             }
