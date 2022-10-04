@@ -1,14 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     Button,
     Row,
     Form,
     Space,
     Input,
-    Select,
     Typography,
     Col,
     TableColumnsType,
+    TablePaginationConfig,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { IPaginateResponse, useLoading } from "@/Modules/Common";
@@ -18,28 +18,61 @@ import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import * as yup from "yup";
+import { TFormLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
+import { createYupSync } from "@/Utils/utils";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { TDataDraftPKS } from "@/Modules/DraftPKS";
+
+const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
+    submission_number: yup
+        .string()
+        .required("Field Nomor Pengajuan wajib diisi"),
+    description: yup.string().required("Field Perihal wajib diisi"),
+    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    pks_ids: yup.array().test({
+        message: "Support document wajib dipilih",
+        test: (arr) => {
+            return !!arr?.length;
+        },
+    }),
+});
+
+const yupSync = createYupSync(schema);
 
 interface ICreateLegalReviewSubmissionsProps {
-    list_draft_pks: IPaginateResponse<{
-        attachment_sheet: {
-            upload_file: string;
-            upload_file_url: string;
-        };
-        beneficiary_company_name: string;
-        id: number;
-        pks_number: string;
-        proposal_title: string;
-        status: string;
-    }>;
+    list_draft_pks: IPaginateResponse<TDataDraftPKS>;
 }
 
 const CreateLegalReviewSubmissions = (
     props: ICreateLegalReviewSubmissionsProps,
 ) => {
     const { isLoading, setIsLoading } = useLoading();
+    const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
+
+    const [filters, setFilters] = useState({
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const columns: TableColumnsType<any> = React.useMemo(
         () => [
@@ -96,21 +129,28 @@ const CreateLegalReviewSubmissions = (
 
         setIsLoading(true);
         const data = form.getFieldsValue();
-        Inertia.put(EndpointRoute.LegalReviewSubmissionCreate, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            EndpointRoute.LegalReviewSubmissionCreate,
+            { ...data, is_draft: true },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     return (
         <>
             <Main
-                title="Tambah Legal Review"
+                title="Tambah Pengajuan Legal Review"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Tambah Legal Review", href: null },
+                    {
+                        label: "Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    { label: "Tambah Pengajuan Legal Review", href: null },
                 ]}
             >
                 <Form
@@ -142,41 +182,37 @@ const CreateLegalReviewSubmissions = (
                             <Container>
                                 <Row gutter={30}>
                                     <Col md={{ span: 12 }}>
-                                        <Form.Item label="No. Pengajuan LR">
+                                        <Form.Item
+                                            name="submission_number"
+                                            label="No. Pengajuan LR"
+                                            rules={[yupSync]}
+                                        >
                                             <Input />
                                         </Form.Item>
-                                        <Form.Item label="Perihal">
+                                        <Form.Item
+                                            name="description"
+                                            label="Perihal"
+                                            rules={[yupSync]}
+                                        >
                                             <Input.TextArea rows={4} />
                                         </Form.Item>
-                                        <Row gutter={30}>
-                                            <Col>
-                                                <Form.Item label="Lampiran PKS">
-                                                    <UploadFileInput
-                                                        accept=".docx,.doc"
-                                                        module="legal-review-submission"
-                                                        error=""
-                                                        label=""
-                                                        placeholder="Upload File"
-                                                        help={undefined}
-                                                        style={{ margin: 0 }}
-                                                    />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col>
-                                                <Form.Item label={<div></div>}>
-                                                    <Button
-                                                        loading={isLoading}
-                                                        type="link"
-                                                        href=""
-                                                        style={{
-                                                            border: "1px solid #01048A",
-                                                        }}
-                                                    >
-                                                        Download Template
-                                                    </Button>
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
+                                        <Form.Item
+                                            name="upload_file"
+                                            label="Lampiran Pengajuan Legal Review"
+                                            rules={[yupSync]}
+                                        >
+                                            <UploadTemplateInput
+                                                accept=".docx,.doc"
+                                                module="legal-review-submission"
+                                                error=""
+                                                label=""
+                                                placeholder="Upload File"
+                                                help={undefined}
+                                                style={{ margin: 0 }}
+                                                // TODO: replace placeholder with actual template url
+                                                templateUrl="placeholder"
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
                             </Container>
@@ -188,7 +224,7 @@ const CreateLegalReviewSubmissions = (
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item>
+                            <Form.Item name="pks_ids" rules={[yupSync]}>
                                 <SelectTable
                                     columns={columns}
                                     dataSource={props.list_draft_pks.items.map(
@@ -197,6 +233,17 @@ const CreateLegalReviewSubmissions = (
                                             ...draftPKS,
                                         }),
                                     )}
+                                    onTableChange={handleTableChange}
+                                    pagination={{
+                                        current: props.list_draft_pks.meta.page,
+                                        pageSize:
+                                            props.list_draft_pks.meta.perPage,
+                                        total: props.list_draft_pks.meta.total,
+                                        pageSizeOptions: [
+                                            props.list_draft_pks.meta.perPage,
+                                        ],
+                                        showSizeChanger: true,
+                                    }}
                                 />
                             </Form.Item>
                         </BoxContainer>

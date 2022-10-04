@@ -218,6 +218,9 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->get('/create', 'LegalReviewSubmissionController@create');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'LegalReviewSubmissionController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewSubmissionController@edit');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/revision/{id}', 'LegalReviewSubmissionController@revision');
+        Route::get('/final/{id}', 'LegalReviewSubmissionController@final');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/{id}/approval', 'LegalReviewSubmissionController@decision');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'LegalReviewSubmissionController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewSubmissionController@update');

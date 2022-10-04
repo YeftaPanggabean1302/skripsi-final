@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
     Button,
     Row,
@@ -8,9 +8,10 @@ import {
     Typography,
     Col,
     TableColumnsType,
+    TablePaginationConfig,
 } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { useLoading } from "@/Modules/Common";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Container/Container";
@@ -19,22 +20,70 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
-import { TDataLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
+import {
+    TDataLegalReviewSubmission,
+    TDataLegalReviewSubmissionDetail,
+    TFormLegalReviewSubmission,
+} from "@/Modules/LegalReviewSubmission";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { TDataDraftPKS } from "@/Modules/DraftPKS";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { createYupSync } from "@/Utils/utils";
+import * as yup from "yup";
 
-interface IUpdateLegalReviewSubmission {
-    data: TDataLegalReviewSubmission;
+const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
+    submission_number: yup
+        .string()
+        .required("Field Nomor Pengajuan wajib diisi"),
+    description: yup.string().required("Field Perihal wajib diisi"),
+    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    pks_ids: yup.array().test({
+        message: "Support document wajib dipilih",
+        test: (arr) => {
+            return !!arr?.length;
+        },
+    }),
+});
+
+const yupSync = createYupSync(schema);
+
+interface IUpdateLegalReviewSubmissionProps {
+    list_draft_pks: IPaginateResponse<TDataDraftPKS>;
+    data: TDataLegalReviewSubmissionDetail;
 }
 
-const Update = (props: IUpdateLegalReviewSubmission) => {
+const Update = (props: IUpdateLegalReviewSubmissionProps) => {
     const { isLoading, setIsLoading } = useLoading();
+    const queryParams = new URLSearchParams(window.location.search);
     const [form] = Form.useForm();
+
+    const [filters, setFilters] = useState({
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
 
     const columns: TableColumnsType<any> = React.useMemo(
         () => [
             {
                 title: "Judul Proposal",
-                key: "title",
-                dataIndex: "title",
+                key: "proposal_title",
+                dataIndex: "proposal_title",
                 sorter: true,
             },
             {
@@ -67,7 +116,7 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post(
+        Inertia.put(
             `${EndpointRoute.LegalReviewSubmissionUpdate}/${props.data.id}`,
             data,
             {
@@ -90,7 +139,7 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
         const data = form.getFieldsValue();
         Inertia.put(
             `${EndpointRoute.LegalReviewSubmissionUpdate}/${props.data.id}`,
-            data,
+            { ...data, is_draft: true },
             {
                 onFinish: () => {
                     setIsLoading(false);
@@ -102,11 +151,14 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
     return (
         <>
             <Main
-                title="Tambah Legal Review"
+                title="Edit Pengajuan Legal Review"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Tambah Legal Review", href: null },
+                    {
+                        label: "Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    { label: "Edit Pengajuan Legal Review", href: null },
                 ]}
             >
                 <Form
@@ -115,6 +167,13 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
                     colon={false}
                     style={{ width: "100%" }}
                     onFinish={onSubmit}
+                    initialValues={{
+                        submission_number: props.data.submission_number,
+                        description: props.data.description,
+                        upload_file:
+                            props.data.attachment_sheets[0].upload_file,
+                        pks_ids: props.data.legalReviewSubmissionPksUser,
+                    }}
                     layout="vertical"
                 >
                     <Row align="middle" justify="space-between">
@@ -138,41 +197,50 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
                             <Container>
                                 <Row gutter={30}>
                                     <Col md={{ span: 12 }}>
-                                        <Form.Item label="No. Pengajuan LR">
+                                        <Form.Item
+                                            name="submission_number"
+                                            label="No. Pengajuan LR"
+                                            rules={[yupSync]}
+                                        >
                                             <Input />
                                         </Form.Item>
-                                        <Form.Item label="Perihal">
+                                        <Form.Item
+                                            name="description"
+                                            label="Perihal"
+                                            rules={[yupSync]}
+                                        >
                                             <Input.TextArea rows={4} />
                                         </Form.Item>
-                                        <Row gutter={30}>
-                                            <Col>
-                                                <Form.Item label="Lampiran PKS">
-                                                    <UploadFileInput
-                                                        accept=".docx,.doc"
-                                                        module="legal-review-submission"
-                                                        error=""
-                                                        label=""
-                                                        placeholder="Upload File"
-                                                        help={undefined}
-                                                        style={{ margin: 0 }}
-                                                    />
-                                                </Form.Item>
-                                            </Col>
-                                            <Col>
-                                                <Form.Item label={<div></div>}>
-                                                    <Button
-                                                        loading={isLoading}
-                                                        type="link"
-                                                        href=""
-                                                        style={{
-                                                            border: "1px solid #01048A",
-                                                        }}
-                                                    >
-                                                        Download Template
-                                                    </Button>
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
+                                        <Form.Item
+                                            name="upload_file"
+                                            label="Lampiran Pengajuan Legal Review"
+                                            rules={[yupSync]}
+                                        >
+                                            <UploadTemplateInput
+                                                accept=".docx,.doc"
+                                                module="legal-review-submission"
+                                                error=""
+                                                label=""
+                                                placeholder="Upload File"
+                                                defaultFileList={[
+                                                    {
+                                                        name: props.data
+                                                            .attachment_sheets[0]
+                                                            .upload_file,
+                                                        url: props.data
+                                                            .attachment_sheets[0]
+                                                            .upload_file_url,
+                                                        uid: props.data
+                                                            .attachment_sheets[0]
+                                                            .upload_file,
+                                                    },
+                                                ]}
+                                                help={undefined}
+                                                style={{ margin: 0 }}
+                                                // TODO: replace placeholder with actual template url
+                                                templateUrl="placeholder"
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
                             </Container>
@@ -184,10 +252,26 @@ const Update = (props: IUpdateLegalReviewSubmission) => {
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item>
+                            <Form.Item name="pks_ids" rules={[yupSync]}>
                                 <SelectTable
                                     columns={columns}
-                                    dataSource={[]}
+                                    dataSource={props.list_draft_pks.items.map(
+                                        (draftPKS) => ({
+                                            key: draftPKS.id,
+                                            ...draftPKS,
+                                        }),
+                                    )}
+                                    onTableChange={handleTableChange}
+                                    pagination={{
+                                        current: props.list_draft_pks.meta.page,
+                                        pageSize:
+                                            props.list_draft_pks.meta.perPage,
+                                        total: props.list_draft_pks.meta.total,
+                                        pageSizeOptions: [
+                                            props.list_draft_pks.meta.perPage,
+                                        ],
+                                        showSizeChanger: true,
+                                    }}
                                 />
                             </Form.Item>
                         </BoxContainer>

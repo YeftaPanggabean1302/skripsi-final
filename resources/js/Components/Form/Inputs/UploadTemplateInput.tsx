@@ -18,16 +18,27 @@ type UploadFileInputProps = UploadProps &
 const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
     ({ templateUrl, ...rest }, ref) => {
         return (
-            <Row justify="space-between">
+            <Row
+                justify="space-between"
+                style={{ width: "100%", columnGap: "24px" }}
+            >
                 <Col>
                     <UploadFileInput ref={ref} {...rest} />
                 </Col>
                 {templateUrl && (
                     <Col>
                         <Button
-                            type="primary"
                             target="_blank"
-                            className="btn-success"
+                            icon={
+                                <img
+                                    src="/images/download.svg"
+                                    style={{ marginRight: "10px" }}
+                                />
+                            }
+                            style={{
+                                color: "#01048A",
+                                borderColor: "#01048A",
+                            }}
                             href={templateUrl}
                         >
                             Download Template

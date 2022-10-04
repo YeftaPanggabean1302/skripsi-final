@@ -12,23 +12,94 @@ export type TDataLegalReviewSubmission = {
     };
 };
 
-export type TDataDraftPKS = {
-    attachment_sheet: {
-        upload_file: string;
-        upload_file_url: string;
-    };
-    beneficiary_company_name: string;
+export type TLegalReviewSubmissionActivity = {
     id: number;
-    pks_number: string;
-    proposal_title: string;
+    log_name: string;
+    description: string;
+    subject_type: string;
+    subject_id: number;
+    causer_type: string;
+    causer_id: number;
+    properties: string;
+    created_at: string;
+    updated_at: string;
+    event: string;
+    batch_uuid?: string;
+};
+
+type TLegalReviewSubmissionApproval = {
+    id: number;
+    notes?: string;
+    state: string;
+    approved_by_id?: number;
+    approved_by_name?: string;
+    created_at: string;
+    attachment?: string;
+};
+
+export type TLegalReviewSubmissionAttachment = {
+    version?: number;
+    upload_file: string;
+    upload_file_url: string;
+    created_at: string;
+    updated_at: string;
+};
+
+type TLegalReviewSubmissionPksUser = {
+    pks_id: number;
+    user_id?: number;
+};
+
+export type TDataLegalReviewSubmissionDetail = {
+    id: number;
     status: string;
+    activities: TLegalReviewSubmissionActivity[];
+    approvals: TLegalReviewSubmissionApproval[];
+    attachment_sheets: TLegalReviewSubmissionAttachment[];
+    description: string;
+    legalReviewSubmissionPksUser: TLegalReviewSubmissionPksUser[];
+    phases: {
+        description: string;
+        role_id: number;
+        status: string;
+    };
+    submission_number: string;
+};
+
+export type TFormLegalReviewSubmission = {
+    submission_number: string;
+    description: string;
+    upload_file: string;
+    pks_ids: number[];
+};
+
+export type TFormAddPicDh = {
+    pic_dh_ids: {
+        pks_id: number;
+        user_id: number;
+    }[];
 };
 
 export type TPropsLegalReviewSubmission = {
     data: IPaginateResponse<TDataLegalReviewSubmission>;
 };
 
+export type TDataApprovalLegalReviewSubmission = {
+    approve: string;
+    upload_file: string;
+    notes?: string;
+};
+
+export enum ELegalReviewSubmissionStatus {
+    DRAFT = "Draft",
+    APPROVAL_LEGAL_REVIEW_REQUEST = "Persetujuan Permohonan Legal Review",
+    FEEDBACK_LEGAL_REVIEW_REQUEST = "Masukan Permohonan Legal Review",
+    APPROVED_LEGAL_REVIEW_REQUEST = "Disetujui Permohonan Legal Review",
+    ADD_PIC_DH = "Tambah PIC DH",
+    CREATED_LEGAL_REVIEW = "Pembuatan Legal Review",
+}
+
 export enum EDecision {
-    Feedback = "Feedback",
-    Ditolak = "Ditolak",
+    Feedback = "Masukan",
+    Approved = "Disetujui",
 }

@@ -30,4 +30,4 @@ export const TableColumn = [
     },
 ];
 
-export const decisions = [EDecision.Ditolak, EDecision.Feedback];
+export const decisions = [EDecision.Approved, EDecision.Feedback];

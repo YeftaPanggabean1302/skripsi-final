@@ -1,9 +1,4 @@
-import {
-    EProposalPhaseType,
-    EProposalType,
-    TDataProposalDetail,
-} from "@/Modules/Proposals/Entity/Proposal";
-import React from "react";
+import React, { useState } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -11,17 +6,33 @@ import { Main } from "@/Layouts/Main";
 import {
     Button,
     Card,
-    Checkbox,
     Col,
+    Form,
     Modal,
     Row,
+    Select,
     Space,
+    Table,
+    TableColumnsType,
     Tag,
     Typography,
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { ExclamationCircleFilled } from "@ant-design/icons";
-import { TDataLegalReview } from "@/Modules/LegalReview";
+import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import {
+    ELegalReviewSubmissionStatus,
+    TDataLegalReviewSubmissionDetail,
+    TFormAddPicDh,
+    TLegalReviewSubmissionActivity,
+    TLegalReviewSubmissionAttachment,
+} from "@/Modules/LegalReviewSubmission";
+import BoxContainer from "@/Components/Container/BoxContainer";
+import { TDataDraftPKS } from "@/Modules/DraftPKS";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
+import { Link } from "@inertiajs/inertia-react";
+import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
+import * as yup from "yup";
+import { createYupSync } from "@/Utils/utils";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -29,15 +40,148 @@ const dummyFilter = [
 ];
 
 type TPropsLegalReviewDetail = {
-    data: TDataLegalReview;
+    data: TDataLegalReviewSubmissionDetail;
+    list_draft_pks: IPaginateResponse<TDataDraftPKS>;
 };
 
+const proposalColumns: TableColumnsType<TDataDraftPKS> = [
+    {
+        title: "Judul Proposal",
+        dataIndex: "proposal_title",
+        key: "proposal_title",
+    },
+    {
+        title: "Sektor",
+        dataIndex: "sector",
+        key: "sector",
+    },
+    {
+        title: "Jumlah",
+        dataIndex: "amount",
+        key: "amount",
+    },
+    {
+        title: "Penerima Bantuan",
+        dataIndex: "beneficiary_company_name",
+        key: "beneficiary_company_name",
+    },
+    {
+        title: "Wilayah",
+        dataIndex: "address",
+        key: "address",
+    },
+];
+
+const workflowColumns: TableColumnsType<TLegalReviewSubmissionActivity> = [
+    {
+        title: "Tanggal",
+        dataIndex: "created_at",
+        key: "created_at",
+    },
+    {
+        title: "User",
+        dataIndex: "causer_id",
+        key: "causer_id",
+    },
+    {
+        title: "Role",
+        dataIndex: "causer_id",
+        key: "causer_id",
+    },
+    {
+        title: "Keterangan",
+        dataIndex: "description",
+        key: "description",
+    },
+];
+
 const DetailPage = (props: TPropsLegalReviewDetail) => {
-    const { data } = props;
-    const idnCurrency = new Intl.NumberFormat("id-ID");
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, list_draft_pks } = props;
+
+    const { isLoading, setIsLoading } = useLoading();
+
+    const schema: yup.SchemaOf<TFormAddPicDh> = yup.object().shape({
+        pic_dh_ids: yup
+            .array(
+                yup.object().shape({
+                    pks_id: yup.number().required(),
+                    user_id: yup.number().required(),
+                }),
+            )
+            .test({
+                message: "Semua Proposal wajib diisi PIC DH",
+                test: (arr) => {
+                    return (
+                        arr?.length ===
+                        list_draft_pks.items.filter((pks) =>
+                            data.legalReviewSubmissionPksUser?.some(
+                                (selectedPks) => selectedPks.pks_id === pks.id,
+                            ),
+                        ).length
+                    );
+                },
+            }),
+    });
+
+    const yupSync = createYupSync(schema);
+
+    const attachmentColumns: TableColumnsType<TLegalReviewSubmissionAttachment> =
+        [
+            {
+                title: "Tanggal",
+                dataIndex: "created_at",
+                key: "created_at",
+            },
+            {
+                title: "Revisi",
+                render: (record, row, i) => (
+                    <div key={i}>{data.attachment_sheets.length - i - 1}</div>
+                ),
+            },
+            {
+                title: "Lampiran",
+                dataIndex: "upload_file",
+                key: "upload_file",
+                render: (record, row, i) => (
+                    <Typography.Text
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        onClick={() => null}
+                        italic
+                    >
+                        {record}
+                    </Typography.Text>
+                ),
+            },
+        ];
+
+    const handleSubmitPicDh = (form) => {
+        setIsLoading(true);
+        return Inertia.post(
+            `${Route.LegalReviewSubmission}/${data.id}${EndpointRoute.LegalReviewSubmissionAddPicDh}`,
+            form,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
 
     const handleButtonEdit = () => {
-        return Inertia.replace(`${Route.UpdateProposal}/${data}`);
+        Inertia.visit(`${Route.LegalReviewSubmissionUpdate}/${data.id}`);
+    };
+
+    const handleButtonRevision = () => {
+        Inertia.visit(`${Route.LegalReviewSubmissionRevision}/${data.id}`);
+    };
+
+    const handleButtonFinalUpload = () => {
+        Inertia.visit(`${Route.LegalReviewSubmissionFinal}/${data.id}`);
     };
 
     const handleDelete = () => {
@@ -60,8 +204,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 title="Detail Proposal"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Detail Legal Review", href: null },
+                    {
+                        label: "Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    { label: "Detail Pengajuan Legal Review", href: null },
                 ]}
             >
                 <Container>
@@ -72,27 +219,49 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     <Typography.Text type="secondary">
                                         Status Proposal :
                                     </Typography.Text>
-                                    <Tag
-                                        color={`yellow`}
-                                        style={{ marginLeft: "0.75rem" }}
-                                    >
-                                        {`Feedback LR`}
+                                    <Tag style={{ marginLeft: "0.75rem" }}>
+                                        {data.status}
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        <Button
-                                            type="primary"
-                                            onClick={() =>
-                                                Inertia.replace(
-                                                    `${Route.LegalReview}/${1}${
-                                                        Route.LegalReviewDecision
-                                                    }`,
-                                                )
-                                            }
-                                        >
-                                            Keputusan Legal Review
-                                        </Button>
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.APPROVAL_LEGAL_REVIEW_REQUEST && (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
+                                                    )
+                                                }
+                                            >
+                                                Keputusan Legal Review
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.DRAFT && (
+                                            <Button onClick={handleButtonEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
+                                            <Button
+                                                onClick={handleButtonRevision}
+                                            >
+                                                Revisi
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW && (
+                                            <Button
+                                                onClick={
+                                                    handleButtonFinalUpload
+                                                }
+                                            >
+                                                Final Upload
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>
@@ -110,57 +279,12 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor
+                                                    No. Pengajuan Legal Review
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`M-394/SMI/DMR/DH/1021`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    No Memo DSP
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {`M-069/SMI/DMR/DSP/0921`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    No Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {`234/TJSL/SMI/03/02/2022`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Penerima Bantuan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {`Universitas Indonesia - Bagian Riset dan Teknologi`}
+                                                    {data.submission_number}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -175,7 +299,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`Hasil Review Draf Perjanjian Kerjasama antara PT Sarana Multi Infrastruktur (Persero) (“PT SMI”) dengan Yayasan Jaga Pendidikan Indonesia (“Yayasan”) tentang Bantuan Pendidikan dan/atau Pelatihan Melalui Dukungan Penyediaan Fasilitas Mengajar Guru Berupa Tas Bakti Guru Kunjung.`}
+                                                    {data.description}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -185,8 +309,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Lampiran Hasil Review Draft
-                                                    PKS
+                                                    Lampiran
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -198,35 +321,159 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     onClick={() => null}
                                                     italic
                                                 >
-                                                    {`hasil_review_draft_pks_UI_2022.pdf`}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Lampiran Legal Review
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text
-                                                    style={{
-                                                        color: "#01048A",
-                                                        cursor: "pointer",
-                                                    }}
-                                                    onClick={() => null}
-                                                    italic
-                                                >
-                                                    {`legal_review_UI_2022.pdf`}
+                                                    {
+                                                        data
+                                                            .attachment_sheets[0]
+                                                            .upload_file
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
                                     </Col>
                                 </Row>
                             </Card>
+
+                            <Form
+                                disabled={isLoading}
+                                onFinish={handleSubmitPicDh}
+                            >
+                                <BoxContainer
+                                    title={
+                                        <Typography.Title
+                                            level={5}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            Daftar Proposal yang Diajukan Legal
+                                            Review
+                                        </Typography.Title>
+                                    }
+                                    extra={
+                                        data.status ===
+                                            ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST && (
+                                            <Button
+                                                type="primary"
+                                                htmlType="submit"
+                                                className="btn-primary"
+                                            >
+                                                Simpan
+                                            </Button>
+                                        )
+                                    }
+                                    style={{ marginTop: "20px" }}
+                                    className="support-document-list"
+                                >
+                                    {data.status ===
+                                    ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST ? (
+                                        <Form.Item
+                                            normalize={(value) =>
+                                                value.map((e) => ({
+                                                    pks_id: e.id,
+                                                    user_id: e.value,
+                                                }))
+                                            }
+                                            name="pic_dh_ids"
+                                            rules={[yupSync]}
+                                        >
+                                            <CustomTableInput
+                                                options={[
+                                                    {
+                                                        label: "PIC DH-1",
+                                                        value: 1,
+                                                    },
+                                                    {
+                                                        label: "PIC DH-2",
+                                                        value: 2,
+                                                    },
+                                                    {
+                                                        label: "PIC DH-3",
+                                                        value: 3,
+                                                    },
+                                                    {
+                                                        label: "PIC DH-4",
+                                                        value: 4,
+                                                    },
+                                                    {
+                                                        label: "PIC DH-5",
+                                                        value: 5,
+                                                    },
+                                                ]}
+                                                columns={proposalColumns}
+                                                dataSource={list_draft_pks.items.filter(
+                                                    (pks) =>
+                                                        data.legalReviewSubmissionPksUser?.some(
+                                                            (selectedPks) =>
+                                                                selectedPks.pks_id ===
+                                                                pks.id,
+                                                        ),
+                                                )}
+                                                pagination={false}
+                                            />
+                                        </Form.Item>
+                                    ) : (
+                                        <Table
+                                            columns={proposalColumns}
+                                            dataSource={list_draft_pks.items.filter(
+                                                (pks) =>
+                                                    data.legalReviewSubmissionPksUser?.some(
+                                                        (selectedPks) =>
+                                                            selectedPks.pks_id ===
+                                                            pks.id,
+                                                    ),
+                                            )}
+                                            pagination={false}
+                                        />
+                                    )}
+                                </BoxContainer>
+                            </Form>
+
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Workflow/Log Feedback Pengajuan Legal
+                                        Review
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={workflowColumns}
+                                    dataSource={data.activities.map(
+                                        (activity) => ({
+                                            ...activity,
+                                            key: activity.id,
+                                        }),
+                                    )}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
+
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Log History File Pengajuan Legal Review
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={attachmentColumns}
+                                    dataSource={data.attachment_sheets.map(
+                                        (attachment, i) => ({
+                                            ...attachment,
+                                            key: i,
+                                        }),
+                                    )}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
                         </Col>
                         <Col span={6}>
                             <div
@@ -254,7 +501,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         options={dummyFilter}
                                     />
 
-                                    <Space direction="vertical" size="middle">
+                                    {/* <Space direction="vertical" size="middle">
                                         {[
                                             {
                                                 id: 1,
@@ -291,7 +538,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Col>
                                             </Row>
                                         ))}
-                                    </Space>
+                                    </Space> */}
                                 </Card>
                                 <Card
                                     style={{

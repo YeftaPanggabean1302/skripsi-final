@@ -90,7 +90,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
     );
 
     const handleOnSelectRow = (record: TDataLegalReviewSubmission) => {
-        Inertia.visit(`${Route.Proposals}/${record.id}`);
+        Inertia.visit(`${Route.LegalReviewSubmission}/${record.id}`);
     };
 
     return (

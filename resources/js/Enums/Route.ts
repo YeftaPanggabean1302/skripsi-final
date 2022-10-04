@@ -56,6 +56,9 @@ export const Route = {
     LegalReviewSubmission: "/legal-review-submissions",
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
     SubmissionLegalReview: "/submission-legal-reviews",
     CreateSubmissionLegalReview: "/submission-legal-reviews/create",
     DecisionSubmissionLegalReview: "/submission-legal-reviews/decision",
@@ -225,6 +228,7 @@ export const EndpointRoute = {
 
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
     LegalReviewSubmissionApproval: "/approval",
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
     CreateSubmissionLegalReview: "/submission-legal-reviews/create",
