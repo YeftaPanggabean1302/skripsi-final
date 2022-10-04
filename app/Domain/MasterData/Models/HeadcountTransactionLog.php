@@ -35,7 +35,7 @@ class HeadcountTransactionLog extends Model
      */
     public function headcount(): BelongsTo
     {
-        return $this->belongsTo(Fpkk::class, 'headcount_id');
+        return $this->belongsTo(Headcount::class, 'headcount_id');
     }
 
     /**
