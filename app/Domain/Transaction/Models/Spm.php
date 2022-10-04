@@ -29,6 +29,7 @@ class Spm extends Model
      */
     protected $fillable = [
         'spm_number',
+        'spm_type',
         'beneficiary_name',
         'payment_amount',
         'payment_type',
