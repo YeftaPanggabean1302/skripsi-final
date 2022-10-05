@@ -2,15 +2,15 @@ import React, { useState } from "react";
 import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataLegalReview,
     TPropsLegalReview,
     TableColumn,
-} from "../../../Modules/LegalReview/index";
+} from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
