@@ -35,6 +35,7 @@ class ReminderIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->reminder
             ->select([
@@ -46,13 +47,7 @@ class ReminderIndexApplication
                 'is_repeat',
                 'is_active',
             ])
-            ->when($request->search, function ($query, $search) {
-                return $query
-                    ->where('name', 'like', "%{$search}%")
-                    ->where('duration_day', 'like', "%{$search}%")
-                    ->where('remind_day', 'like', "%{$search}%")
-                    ->where('every', 'like', "%{$search}%");
-            })
+            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

@@ -7,6 +7,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class DetailResource extends JsonResource
 {
     /**
+     * The "data" wrapper that should be applied.
+     *
+     * @var string|null
+     */
+    public static $wrap = null;
+
+    /**
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -14,6 +21,18 @@ class DetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'duration_day' => $this->duration_day,
+            'remind_day' => $this->remind_day,
+            'is_repeat' => $this->is_repeat,
+            'is_active' => $this->is_active,
+            'every' => $this->every,
+            'created_at' => $this->created_at->translatedformat('d F Y'),
+            'created_by' => $this->createdBy->name,
+            'updated_at' => $this->updated_at->translatedformat('d F Y'),
+            'updated_by' => $this->updatedBy->name,
+        ];
     }
 }

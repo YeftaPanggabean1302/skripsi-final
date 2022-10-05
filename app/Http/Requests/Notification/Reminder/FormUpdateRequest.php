@@ -27,9 +27,9 @@ class FormUpdateRequest extends FormRequest
             'name' => ['required'],
             'duration_day' => ['required'],
             'remind_day' => ['required'],
-            'is_repeat' => ['required'],
+            'is_repeat' => ['boolean'],
             'every' => ['required'],
-            'is_active' => ['required'],
+            'is_active' => ['boolean'],
         ];
     }
 
@@ -48,5 +48,34 @@ class FormUpdateRequest extends FormRequest
             'every' => 'Every',
             'is_active' => 'Status',
         ];
+    }
+
+    /**
+     * Handle a passed validation attempt.
+     *
+     * @return void
+     */
+    protected function passedValidation(): void
+    {
+        $this->merge([
+            'is_repeat' => $this->has('is_repeat') ? $this->input('is_repeat') : false,
+            'is_active' => $this->has('is_active') ? $this->input('is_active') : false,
+        ]);
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'is_repeat' => $this->input('is_repeat'),
+                'is_active' => $this->input('is_active'),
+            ]
+        );
     }
 }

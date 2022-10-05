@@ -41,9 +41,11 @@ use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Notification\Models\Reminder;
 use App\Domain\Transaction\Models\Spm;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
+use App\Observers\Notification\ReminderObserver;
 use App\Observers\Transaction\SpmObserver;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -86,5 +88,6 @@ class ObserverServiceProvider extends ServiceProvider
         LegalReview::observe(LegalReviewObserver::class);
         ProgramMonitoring::observe(ProgramMonitoringObserver::class);
         Spm::observe(SpmObserver::class);
+        Reminder::observe(ReminderObserver::class);
     }
 }

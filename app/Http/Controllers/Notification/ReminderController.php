@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Notification;
 
 use App\Domain\Notification\Applications\ReminderCrudApplication;
 use App\Domain\Notification\Applications\ReminderIndexApplication;
+use App\Domain\Notification\Enums\ReminderEvery;
 use App\Domain\Notification\Enums\ReminderName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
@@ -50,7 +51,8 @@ class ReminderController extends Controller
     public function create()
     {
         return Inertia::render('Reminders/Create', [
-            'reminder_name_options' => ReminderName::getValues(),
+            'reminder_name_options' => convertToSelectOptions(ReminderName::getValues()),
+            'reminder_every_options' => convertToSelectOptions(ReminderEvery::getValues()),
         ]);
     }
 
@@ -80,7 +82,8 @@ class ReminderController extends Controller
         $data = $this->reminderCrudApplication->findById($id);
 
         return Inertia::render('Reminders/Edit', [
-            'reminder_name_options' => ReminderName::getValues(),
+            'reminder_name_options' => convertToSelectOptions(ReminderName::getValues()),
+            'reminder_every_options' => convertToSelectOptions(ReminderEvery::getValues()),
             'data' => new EditResource($data),
         ]);
     }

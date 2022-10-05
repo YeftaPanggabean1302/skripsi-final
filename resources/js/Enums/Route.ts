@@ -92,6 +92,10 @@ export const Route = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    Reminder: "/reminders",
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
 };
 
 export const EndpointRoute = {
@@ -204,4 +208,7 @@ export const EndpointRoute = {
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
+
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
 };
