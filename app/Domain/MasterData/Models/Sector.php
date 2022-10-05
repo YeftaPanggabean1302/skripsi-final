@@ -44,8 +44,8 @@ class Sector extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\hasMany
      */
-    public function proposal(): \Illuminate\Database\Eloquent\Relations\hasMany
+    public function proposals(): \Illuminate\Database\Eloquent\Relations\hasMany
     {
-        return $this->hasMany(Proposal::class);
+        return $this->hasMany(Proposal::class)->select('id', 'proposal_number', 'sector_id', 'proposed_budget', 'approved_budget', 'phase');
     }
 }
