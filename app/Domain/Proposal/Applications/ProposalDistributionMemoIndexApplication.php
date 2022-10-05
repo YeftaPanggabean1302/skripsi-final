@@ -36,7 +36,8 @@ class ProposalDistributionMemoIndexApplication
             ->where([
                 ['is_rejected', false],
                 ['type', ProposalType::TJSL],
-                ['is_assigned_to_memo', false]
+                ['is_assigned_to_memo', false],
+                ['is_usable', true]
             ])
             ->whereHas('assessment', function($query) {
                 $query->where('status', ProposalStatus::DONE);
@@ -44,10 +45,7 @@ class ProposalDistributionMemoIndexApplication
             ->with('location')
             ->with('sector')
             ->with('assessment')
-
-            /**TODO: un-comment if stakeholder functionality is done
             ->with('stakeholder')
-             */
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
@@ -57,11 +55,10 @@ class ProposalDistributionMemoIndexApplication
                     })
                     ->orWhereHas('sector', function ($query) use ($search) {
                         return $query->where('name', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('stakeholder', function ($query) use ($search) {
+                        return $query->where('proposer', 'like', "%{$search}%");
                     });
-                    // TODO: un-comment if stakeholder functionality is done
-                    // ->orWhereHas('stakeholder', function ($query) use ($search) {
-                    //     return $query->where('proposer', 'like', "%{$search}%");
-                    // });
 
             })->orderBy($sort, $order);
 
