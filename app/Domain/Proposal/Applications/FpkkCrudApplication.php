@@ -108,13 +108,12 @@ class FpkkCrudApplication
                 'implementation_end_date' => $request->implementation_end_date,
                 'activity_name' => $request->activity_name,
                 'activity_description' => $request->activity_description,
-                'status' => $request->status,
                 'proposal_id' => $request->proposal_id,
             ],
             [
                 'upload_file' => $request->attachment
             ],
-            $request['status']
+            $request->status
         );
     }
 
