@@ -8,6 +8,13 @@ export type TDataLegalReview = {
     status: string;
 };
 
+export type TFormLegalReview = {
+    legal_review_number: string;
+    legal_review_submission_id: number;
+    description: string;
+    upload_file: string;
+};
+
 export type TPropsLegalReview = {
     data: IPaginateResponse<TDataLegalReview>;
 };

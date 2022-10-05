@@ -162,7 +162,7 @@ const CreateLegalReviewSubmissions = (
                     layout="vertical"
                 >
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Legal Review" />
+                        <HeaderTitle title="Tambah Pengajuan Legal Review" />
 
                         <Space direction="horizontal">
                             <Button loading={isLoading} onClick={handleDraft}>

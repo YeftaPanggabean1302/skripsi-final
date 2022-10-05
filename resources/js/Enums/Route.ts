@@ -230,4 +230,9 @@ export const EndpointRoute = {
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
     LegalReviewSubmissionApproval: "/approval",
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",
+
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
 };

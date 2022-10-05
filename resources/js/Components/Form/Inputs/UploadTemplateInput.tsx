@@ -4,8 +4,8 @@ import UploadFileInput from "./UploadFileInput";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
-        error: string;
-        label: string;
+        error?: string;
+        label?: string;
         labelCol?: ColProps;
         placeholder: string;
         module: string;
@@ -23,7 +23,11 @@ const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
                 style={{ width: "100%", columnGap: "24px" }}
             >
                 <Col>
-                    <UploadFileInput ref={ref} {...rest} />
+                    <UploadFileInput
+                        style={{ margin: 0 }}
+                        ref={ref}
+                        {...rest}
+                    />
                 </Col>
                 {templateUrl && (
                     <Col>
