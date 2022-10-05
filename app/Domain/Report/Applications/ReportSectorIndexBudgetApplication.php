@@ -49,7 +49,7 @@ class ReportSectorIndexBudgetApplication
         $proposalDistributionMemos = $this->proposalDistributionMemos->get()->toArray();
         $distributionMemo = $this->distributionMemo->get()->toArray();
 
-        // need to be fix
+        // TODO: Memperbaiki logic untuk tiap tahapan memo
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR_BUDGET;
             foreach ($sector['proposal'] as $proposal) {
@@ -86,6 +86,7 @@ class ReportSectorIndexBudgetApplication
 
         $queryData = $this->sector
             ->with('proposal')
+            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");

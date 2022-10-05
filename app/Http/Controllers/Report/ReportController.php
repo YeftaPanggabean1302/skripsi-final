@@ -37,7 +37,7 @@ class ReportController extends Controller
     }
 
     public function sectorBudgetIndex(DataTableRequest $request) {
-        // not finish yet
+        // TODO: Fix logic tahapan tiap memo
         $sector = $this->reportSectorIndexBudgetApplication->fetch($request);
 
         // delete this after finished developing
