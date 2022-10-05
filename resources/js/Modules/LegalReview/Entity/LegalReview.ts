@@ -2,6 +2,9 @@ import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataLegalReview = {
     id: number;
+    legal_review_number: string;
+    proposal_number: string;
+    attachments_upload_file: string;
     status: string;
 };
 

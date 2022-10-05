@@ -1,20 +1,20 @@
 import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Tag } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataLegalReview,
     TPropsLegalReview,
     TableColumn,
-} from "../../../Modules/LegalReview/index";
+} from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
-    // const { data } = props;
+    const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -71,7 +71,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     );
 
     const handleOnSelectRow = (record: TDataLegalReview) => {
-        Inertia.visit(`${Route.Proposals}/${record.id}`);
+        Inertia.visit(`${Route.LegalReview}/${record.id}`);
     };
 
     return (
@@ -85,12 +85,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
             <DataTable
                 loading={false}
                 columns={columns}
-                // TODO: need to replace with real data
-                // data={data}
-                data={{
-                    items: [],
-                    meta: { totalPage: 0, page: 0, perPage: 0, total: 0 },
-                }}
+                data={data}
                 enableRowSelection={false}
                 filters={{
                     handleSearch,
@@ -99,6 +94,8 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     filterText: "Filter",
                     optionsFilter: [],
                     onChangeFilter: () => null,
+                    createDataLink: Route.LegalReviewCreate,
+                    createDataText: "Tambah Legal Review",
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}
