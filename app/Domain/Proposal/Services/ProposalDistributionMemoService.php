@@ -32,35 +32,6 @@ class ProposalDistributionMemoService extends BaseService
     }
 
     /**
-     * Fungsi ini untuk mengambil id proposal yang memiliki tipe assessment lumpsum
-     *
-     * @return array
-     */
-    public function getLumpsumProposals(): array
-    {
-        $lumpsumProposalArray = Proposal::select('id')->whereHas('assessment', function ($query) {
-            return $query->where('handover_type', 'Lumpsum');
-        })->get()->toArray();
-
-        return $lumpsumProposalArray;
-    }
-
-    /**
-     * Fungsi ini untuk menghitung selisih budget realisasi dan budget approved
-     *
-     * @param int $id
-     * @return int|float
-     */
-    public function calculateBudgetDifference(int $id): int|float
-    {
-        $budgetSum = ProposalDistributionMemo::where('proposal_id', $id)->sum('budget_realization');
-        
-        $approvedBudget = Proposal::where('id', $id)->value('approved_budget');
-
-        return $budgetSum - $approvedBudget;
-    }
-
-    /**
      * Fungsi ini untuk force delete data yang sesuai 
      * 
      * @param int $distribution_memo_id
