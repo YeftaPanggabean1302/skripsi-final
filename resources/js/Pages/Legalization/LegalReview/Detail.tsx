@@ -81,7 +81,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             onClick={() =>
                                                 Inertia.replace(
                                                     `${Route.LegalReview}/${1}${
-                                                        Route.LegalReviewDecision
+                                                        Route.LegalReviewApproval
                                                     }`,
                                                 )
                                             }

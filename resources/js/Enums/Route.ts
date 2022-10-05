@@ -51,7 +51,11 @@ export const Route = {
     UpdateProposal: "/proposals/update",
 
     LegalReview: "/legal-reviews",
-    LegalReviewDecision: "/decision",
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewRevision: "/legal-reviews/revision",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
 
     LegalReviewSubmission: "/legal-review-submissions",
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
