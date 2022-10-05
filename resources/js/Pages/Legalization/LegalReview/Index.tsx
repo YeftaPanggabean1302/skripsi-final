@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Tag } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import { Main } from "../../../Layouts/Main";

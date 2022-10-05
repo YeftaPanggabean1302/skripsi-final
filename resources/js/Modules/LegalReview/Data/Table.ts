@@ -14,11 +14,6 @@ export const TableColumn = [
         sorter: true,
     },
     {
-        title: "Lampiran Review Draft PKS",
-        key: "attachments_upload_file",
-        dataIndex: "attachments_upload_file",
-    },
-    {
         title: "Lampiran Legal Review",
         key: "attachments_upload_file",
         dataIndex: "attachments_upload_file",
