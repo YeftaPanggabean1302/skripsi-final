@@ -14,8 +14,8 @@ import Axios from "axios";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
-        error: string;
-        label: string;
+        error?: string;
+        label?: string;
         labelCol?: ColProps;
         placeholder: string;
         module: string;
