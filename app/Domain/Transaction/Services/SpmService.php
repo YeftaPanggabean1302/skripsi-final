@@ -60,10 +60,10 @@ class SpmService extends BaseService
                 'created_by' => Auth::id(),
             ]);
 
-            if($attributes['beneficiary_document_ids']){
-            $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
+            if ($attributes['beneficiary_document_ids']) {
+                $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
             }
-            
+
             if ($attributes['status'] == ProposalStatus::PROCESS) {
                 $this->createSpmPhase($latestSpmId);
             }
@@ -83,22 +83,29 @@ class SpmService extends BaseService
     public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
+
             $spm->fill($attributes)->updateOrFail();
+
             if (count($attrAttchment) > 0) {
                 $spm->attachments()->create($attrAttchment);
             }
-            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
-            if ($status == ProposalStatus::DRAFT) {
-                $spm->update([
-                    'status' => ProposalStatus::PROCESS,
-                ]);
-                $this->createSpmPhase($spm['id']);
-            } elseif ($status == ProposalStatus::FEEDBACK) {
-                $spm->update([
-                    'status' => ProposalStatus::APPROVAL,
-                ]);
 
-                $this->resolveFeedback($spm['id']);
+            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
+
+            if ($status == ProposalStatus::PROCESS) {
+                if ($spm->status == ProposalStatus::DRAFT) {
+                    $spm->update([
+                        'status' => ProposalStatus::PROCESS,
+                    ]);
+
+                    $this->createSpmPhase($spm->id);
+                } elseif ($spm->status == ProposalStatus::FEEDBACK) {
+                    $spm->update([
+                        'status' => ProposalStatus::APPROVAL,
+                    ]);
+
+                    $this->resolveFeedback($spm->id);
+                }
             }
         });
     }
@@ -346,16 +353,16 @@ class SpmService extends BaseService
         $data = [];
         $selectedSpmProposalIds = Spm::pluck('proposal_id')->toArray();
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
-        ->whereNotIn('id', $selectedSpmProposalIds)
-        ->whereHas('bast', function ($query) {
-            $query->where('status', ProposalStatus::DONE);
-        })->get();
+            ->whereNotIn('id', $selectedSpmProposalIds)
+            ->whereHas('bast', function ($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })->get();
 
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
-        ->whereNotIn('id', $selectedSpmProposalIds)
-        ->whereHas('fpkk', function ($query) {
-            $query->where('status', ProposalStatus::DONE);
-        })->get();
+            ->whereNotIn('id', $selectedSpmProposalIds)
+            ->whereHas('fpkk', function ($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })->get();
 
         foreach ($finalProposalDatas as $item) {
             $data[] = [

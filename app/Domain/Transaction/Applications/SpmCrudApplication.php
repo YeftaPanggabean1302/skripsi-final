@@ -75,21 +75,18 @@ class SpmCrudApplication
      */
     public function update(int $id, SpmUpdateRequest $request): void
     {
-        $currentStatus = $this->spmService->findById($id)->status;
-
         $this->spmService->updateWithAttachment(
             $this->find($id),
             [
                 'spm_number' => $request->spm_number,
                 'payment_type' => $request->payment_type,
-                'status' => $request->status,
                 'proposal_id' => $request->proposal_id,
                 'beneficiary_document_ids' => $request->beneficiary_document_ids,
             ],
             [
                 'upload_file' => $request->attachment
             ],
-            $currentStatus
+            $request->status
         );
     }
 
