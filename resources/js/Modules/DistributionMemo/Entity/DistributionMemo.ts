@@ -62,6 +62,7 @@ export type TDistributionMemoUpdateProps = {
     memo: {
         data: TDataMemo;
     };
+    error: any;
 };
 
 export type TProposalRecap = {
