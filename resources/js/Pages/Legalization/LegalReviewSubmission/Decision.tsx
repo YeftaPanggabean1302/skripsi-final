@@ -30,7 +30,6 @@ const schema: yup.SchemaOf<TDataApprovalLegalReviewSubmission> = yup
 const yupSync = createYupSync(schema);
 
 const Decision = (props: TPropsLegalReviewDecisionProps) => {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const decision = Form.useWatch("approve", form);
@@ -54,25 +53,27 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
     });
 
     const handleCancel = () => {
-        // TODO: need to adjust when data is ready
-        Inertia.replace(`${Route.LegalReview}/${1}`);
+        Inertia.replace(`${Route.LegalReviewSubmission}/${props.id}`);
     };
 
     return (
         <>
             <Main
-                title="Legal Review"
+                title="Pengajuan Legal Review"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
                     {
-                        label: "Detail Legal Review",
-                        href: `${Route.LegalReview}/${1}`, // TODO: need to adjust when data is ready
+                        label: "Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    {
+                        label: "Detail Pengajuan Legal Review",
+                        href: `${Route.LegalReviewSubmission}/${props.id}`,
                     },
                     { label: "Decision", href: null },
                 ]}
             >
-                <Container title="Keputusan Legal Review">
+                <Container title="Keputusan Pengajuan Legal Review">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
