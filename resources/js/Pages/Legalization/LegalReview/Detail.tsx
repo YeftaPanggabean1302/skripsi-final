@@ -203,6 +203,15 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 Keputusan Legal Review
                                             </Button>
                                         )}
+                                        {data.status ===
+                                            ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
+                                            <Button
+                                                type="ghost"
+                                                href={`${Route.LegalReviewRevision}/${data.id}`}
+                                            >
+                                                Revisi
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>

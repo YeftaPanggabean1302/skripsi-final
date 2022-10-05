@@ -55,7 +55,8 @@ export type TDataLegalReviewDetail = {
     approvals: TLegalReviewApproval[];
     attachments: TLegalReviewAttachment[];
     description: string;
-    legal_review_submission: {
+    legal_review_submission_id?: number;
+    legal_review_submission?: {
         description: string;
         id: number;
         phases: {
