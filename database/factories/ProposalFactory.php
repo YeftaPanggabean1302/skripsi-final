@@ -39,7 +39,7 @@ class ProposalFactory extends Factory
             'stakeholder_id' => Stakeholder::inRandomOrder()->first()->id,
             'number_of_beneficiary' => rand(20, 90),
             'proposed_budget' => (float) $this->faker->randomNumber(8, true),
-            'approved_budget' => 0,
+            'approved_budget' => (float) $this->faker->randomNumber(8, true),
             'description' => $this->faker->paragraph(rand(2, 4)),
             'phase' => $type === ProposalType::TJSL
                 ? $this->faker->randomElement([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT])
