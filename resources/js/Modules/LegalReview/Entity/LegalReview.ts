@@ -15,6 +15,12 @@ export type TFormLegalReview = {
     upload_file: string;
 };
 
+export type TFormApprovalLegalReview = {
+    approve: string;
+    upload_file: string;
+    notes?: string;
+};
+
 export type TLegalReviewActivity = {
     id: number;
     log_name: string;

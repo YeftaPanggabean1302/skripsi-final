@@ -195,21 +195,39 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             </>
                                         )}
                                         {data.status ===
-                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW && (
-                                            <Button
-                                                type="primary"
-                                                href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
-                                            >
-                                                Keputusan Legal Review
-                                            </Button>
-                                        )}
-                                        {data.status ===
                                             ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
                                             <Button
                                                 type="ghost"
                                                 href={`${Route.LegalReviewRevision}/${data.id}`}
                                             >
                                                 Revisi
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW && (
+                                            <Button
+                                                type="primary"
+                                                href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
+                                            >
+                                                Keputusan Kepala DH
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_KADIV_DH && (
+                                            <Button
+                                                type="ghost"
+                                                href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
+                                            >
+                                                Keputusan Staff TJSL
+                                            </Button>
+                                        )}
+                                        {data.status ===
+                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_RECEIVER && (
+                                            <Button
+                                                type="ghost"
+                                                href={`${Route.LegalReviewFinal}/${data.id}`}
+                                            >
+                                                Upload Final
                                             </Button>
                                         )}
                                     </Space>
