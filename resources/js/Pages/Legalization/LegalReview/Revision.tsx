@@ -15,7 +15,7 @@ import {
 } from "@/Modules/LegalReview";
 import { createYupSync } from "@/Utils/utils";
 
-interface IEditLegalReviewProps {
+interface IRevisionLegalReviewProps {
     data: TDataLegalReviewDetail;
     select_option_legal_review_submissions: SelectOption[];
 }
@@ -31,7 +31,7 @@ const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const Edit = (props: IEditLegalReviewProps) => {
+const Revision = (props: IRevisionLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -175,4 +175,4 @@ const Edit = (props: IEditLegalReviewProps) => {
     );
 };
 
-export default Edit;
+export default Revision;
