@@ -120,12 +120,15 @@ class SpmController extends Controller
         $spmData = $this->spmCrudApplication->find($id);
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
 
-        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
+        $directorUsers = $this->spmCrudApplication->getDirectorUsers();
+        // TODO: Uncomment this when ready to MR
+        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
         $props = [
             'id' => $id,
             'options' => ['Approve', 'Feedback'],
             'directorUsers' => $directorUsers,
             'currentPhase' => new CurrentPhaseResource($currentPhase),
+            'spmType' => $spmData->type,
         ];
 
         return Inertia::render('SPM/Decision', $props);
