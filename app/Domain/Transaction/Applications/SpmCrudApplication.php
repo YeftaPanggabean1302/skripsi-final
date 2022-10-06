@@ -3,6 +3,7 @@
 namespace App\Domain\Transaction\Applications;
 
 use App\Domain\Transaction\Models\Spm;
+use Illuminate\Database\Eloquent\Model;
 use App\Domain\Common\Enums\PhaseStatus;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -74,21 +75,18 @@ class SpmCrudApplication
      */
     public function update(int $id, SpmUpdateRequest $request): void
     {
-        $currentStatus = $this->spmService->findById($id)->status;
-
         $this->spmService->updateWithAttachment(
             $this->find($id),
             [
                 'spm_number' => $request->spm_number,
                 'payment_type' => $request->payment_type,
                 'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
                 'beneficiary_document_ids' => $request->beneficiary_document_ids,
             ],
             [
                 'upload_file' => $request->attachment
             ],
-            $currentStatus
+            $request->status
         );
     }
 
@@ -193,14 +191,16 @@ class SpmCrudApplication
     /**
      * Fungsi ini untuk mengirim data user yang memiliki role direktur
      *
-     * @return Collection
+     * @return Model|null
      * @throws \Throwable
      */
-    public function getCurrentPhase(Spm $spm, string $status): Collection
+    public function getCurrentPhase(Spm $spm, string $status): Model|null
     {
-        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL];
+        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::DRAFT, ProposalStatus::UPLOAD_FINAL];
         if (!in_array($status, $statuses)) {
             return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } else if($status == ProposalStatus::DONE) {
+            return null;
         }
 
         return $spm->phases()->where('status', PhaseStatus::PENDING)->first();

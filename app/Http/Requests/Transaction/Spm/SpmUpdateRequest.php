@@ -25,13 +25,12 @@ class SpmUpdateRequest extends FormRequest
     {
         return [
             'spm_number' => ['required', 'string'],
-            'beneficiary_name' => ['required', 'numeric'],
+            'beneficiary_name' => ['required', 'string'],
             'payment_amount' => ['required', 'numeric'],
             'payment_type' => ['required', 'string'],
             'status' => ['required', 'string'],
-            'proposal_id' => ['required', 'numeric'],
             'attachment' => ['required', 'string'],
-            'beneficiary_document_ids.*' => ['nullable', 'number'],
+            'beneficiary_document_ids.*' => ['nullable', 'numeric'],
         ];
     }
 }
