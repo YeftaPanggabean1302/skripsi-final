@@ -9,9 +9,11 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
-    // const { data } = props;
+    const { data } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -19,6 +21,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        status: queryParams.get("status"),
     });
 
     useDidUpdateEffect(() => {
@@ -45,6 +48,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
         }
         setFilters({
             search: queryParams.get("search"),
+            status: queryParams.get("status"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -54,11 +58,15 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
 
     const getStatusSPMColor = (status: string) => {
         switch (status) {
-            case SPMStatus.DraftSPM:
+            case SPMStatus.Draft:
                 return "red";
-            case SPMStatus.FeedbackSPM:
+            case SPMStatus.Feedback:
+                return "yellow";
+            case SPMStatus.Process:
                 return "orange";
-            case SPMStatus.ApproveSPM:
+            case SPMStatus.Approval:
+            case SPMStatus.UploadFinal:
+            case SPMStatus.Done:
                 return "green";
             default:
                 return undefined;
@@ -85,18 +93,18 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.beneficiary_name}
+                        {record?.beneficiary_name || "-"}
                     </Typography.Text>
                 ),
             },
             {
                 title: "Jumlah Bantuan",
-                key: "beneficiary_total",
-                dataIndex: "beneficiary_total",
+                key: "payment_amount",
+                dataIndex: "payment_amount",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.beneficiary_total}
+                        {record?.payment_amount || "-"}
                     </Typography.Text>
                 ),
             },
@@ -122,7 +130,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusSPMColor(record.status)}>
-                        {record.status}
+                        {record.status} SPM
                     </Tag>
                 ),
             },
@@ -132,6 +140,24 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
 
     const handleOnSelectRow = (record: TDataSPM) => {
         Inertia.visit(`${Route.SPM}/${record.id}`);
+    };
+
+    const isHasPermissionCreateSpm = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahSpmpum,
+    );
+
+    const filterOptions = React.useMemo(() => {
+        return props?.spmStatuses?.map((status) => {
+            return {
+                label: status,
+                value: status,
+            };
+        });
+    }, []);
+
+    const handleFilter = (name: string) => {
+        return setFilters({ ...filters, page: "1", status: name });
     };
 
     return (
@@ -145,22 +171,16 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
             <DataTable
                 loading={false}
                 columns={columns}
-                // TODO: need to replace with real data
-                // data={data}
-                data={{
-                    items: [],
-                    meta: { totalPage: 0, page: 0, perPage: 0, total: 0 },
-                }}
+                data={data}
                 enableRowSelection={false}
                 filters={{
                     handleSearch,
                 }}
                 actions={{
                     filterText: "Filter",
-                    optionsFilter: [],
-                    onChangeFilter: () => null,
-                    // TODO: need handle permission
-                    ...(true && {
+                    optionsFilter: filterOptions,
+                    onChangeFilter: handleFilter,
+                    ...(isHasPermissionCreateSpm && {
                         createDataText: "Tambah SPM",
                         createDataLink: Route.CreateSPM,
                     }),

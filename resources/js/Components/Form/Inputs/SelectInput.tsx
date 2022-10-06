@@ -24,6 +24,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             onBlur,
             options,
             labelCol = { xs: 24 },
+            disabled,
             ...rest
         }: SelectInputProps,
         ref: Ref<InputRef>,
@@ -42,7 +43,11 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             >
                 {options.map((option) => {
                     return (
-                        <Select.Option value={option.value} key={option.value}>
+                        <Select.Option
+                            value={option.value}
+                            key={option.value}
+                            disabled={disabled}
+                        >
                             {option.label}
                         </Select.Option>
                     );

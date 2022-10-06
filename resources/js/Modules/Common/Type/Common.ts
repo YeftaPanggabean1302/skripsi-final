@@ -39,6 +39,8 @@ export type TSharedDataProps = {
     success?: SuccessType;
 };
 
+export type TAttachment = { upload_file: string; upload_file_url: string };
+
 type ErrorValidationType = {
     property: string;
     message: string;

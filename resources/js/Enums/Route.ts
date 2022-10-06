@@ -93,10 +93,11 @@ export const Route = {
     UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
 
-    SPM: "/spms",
-    CreateSPM: "/spms/create",
-    DecisionSPM: "/spms/decision",
-    UpdateSPM: "/spms/update",
+    SPM: "/spm",
+    CreateSPM: "/spm/create",
+    DecisionSPM: "/spm/decision",
+    UpdateSPM: "/spm/update",
+    RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
     CreatePKS: "/pks/create",
@@ -111,6 +112,8 @@ export const Route = {
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",
+
+    ReportSector: "/reports/sector",
 };
 
 export const EndpointRoute = {
@@ -200,6 +203,7 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    AutoFieldDetailProposalSPM: "/components/auto-field/detail-proposal-spm",
 
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",
@@ -211,10 +215,10 @@ export const EndpointRoute = {
     SelectOptionsProposals: "/components/select-options/proposals",
     GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
-    CreateSPM: "/spms/create",
-    UpdateSPM: "/spms/update",
-    DeleteSPM: "/smps/delete",
-    FinalSPM: "/spms/final",
+    CreateSPM: "/spm/create",
+    UpdateSPM: "/spm/update",
+    DeleteSPM: "/spm/delete",
+    FinalSPM: "/spm/final",
 
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",

@@ -29,6 +29,7 @@ class Spm extends Model
      */
     protected $fillable = [
         'spm_number',
+        'spm_type',
         'beneficiary_name',
         'payment_amount',
         'payment_type',
@@ -83,7 +84,7 @@ class Spm extends Model
      */
     public function beneficiaryDocuments(): BelongsToMany
     {
-        return $this->belongsToMany(BeneficiaryDocument::class, 'beneficiary_document_spm', 'beneficiary_document_id', 'spm_id');
+        return $this->belongsToMany(BeneficiaryDocument::class, 'beneficiary_document_spm',  'spm_id', 'beneficiary_document_id');
     }
 
     /**
