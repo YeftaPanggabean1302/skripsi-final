@@ -28,7 +28,7 @@ class TestSeeder extends Seeder
             TestDistributionMemoSeeder::class,
             TestStakeholderSeeder::class,
             TestProposalSeeder::class,
-            TestPksSeeder::class,
+            TestDraftPksSeeder::class,
             TestLegalReviewSubmissionSeeder::class,
             TestLegalReviewSeeder::class,
             TestProgramMonitoringSeeder::class,

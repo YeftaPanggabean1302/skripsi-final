@@ -1,19 +1,39 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select } from "antd";
+import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import * as yup from "yup";
+import { TFormLegalReview } from "@/Modules/LegalReview";
+import { createYupSync } from "@/Utils/utils";
 
-const Create = () => {
+interface ICreateLegalReviewProps {
+    select_option_legal_review_submissions: SelectOption[];
+}
+
+const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
+    legal_review_number: yup.string().required("Field nomor wajib diisi"),
+    legal_review_submission_id: yup
+        .number()
+        .required("Field pengajuan legal review wajib diisi"),
+    description: yup.string().required("Field description wajib diisi"),
+    upload_file: yup.string().required("Field upload file wajib diisi"),
+});
+
+const yupSync = createYupSync(schema);
+
+const Create = (props: ICreateLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post("EndpointRoute.CreateLegalReview", data, {
+        Inertia.post(EndpointRoute.LegalReviewCreate, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -37,11 +57,15 @@ const Create = () => {
 
         setIsLoading(true);
         const data = form.getFieldsValue();
-        Inertia.put("EndpointRoute.DraftLegalReview", data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            EndpointRoute.LegalReviewCreate,
+            { ...data, is_draft: true },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     return (
@@ -63,23 +87,61 @@ const Create = () => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Form.Item label="Nomor">
+                        <Form.Item
+                            name="legal_review_number"
+                            label="Nomor"
+                            rules={[yupSync]}
+                        >
                             <Input />
                         </Form.Item>
-                        <Form.Item label="No Memo DSP ">
-                            <Select />
+                        <Form.Item
+                            name="legal_review_submission_id"
+                            label="No Memo DSP "
+                            rules={[yupSync]}
+                        >
+                            <Select
+                                options={
+                                    props.select_option_legal_review_submissions
+                                }
+                            />
                         </Form.Item>
                         <Form.Item label="Nomor / Judul Proposal">
-                            <Input />
+                            <Input
+                                disabled
+                                // TODO: replace proposal_label with actual proposal name
+                                value="proposal_label"
+                            />
                         </Form.Item>
-                        <Form.Item label="Perihal">
+                        <Form.Item
+                            name="description"
+                            label="Perihal"
+                            rules={[yupSync]}
+                        >
                             <Input.TextArea rows={4} />
                         </Form.Item>
                         <Form.Item label="Lampiran Draft PKS">
-                            <Select />
+                            <Anchor>
+                                <Anchor.Link
+                                    // TODO: replace upload_file with actual upload file name
+                                    title="upload_file"
+                                    // TODO: replace upload_file_url with actual upload file url
+                                    href="upload_file_url"
+                                    target="blank"
+                                />
+                            </Anchor>
                         </Form.Item>
-                        <Form.Item label="Lampiran Legal Review">
-                            <Select />
+                        <Form.Item
+                            name="upload_file"
+                            label="Lampiran Legal Review"
+                            rules={[yupSync]}
+                        >
+                            <UploadTemplateInput
+                                accept=".docx,.doc"
+                                module="legal-review"
+                                placeholder="Upload File"
+                                // TODO: replace placeholder with actual template url
+                                templateUrl="placeholder"
+                            />
                         </Form.Item>
 
                         <Row justify="start">

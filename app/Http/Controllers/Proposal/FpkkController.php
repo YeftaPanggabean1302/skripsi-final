@@ -282,6 +282,20 @@ class FpkkController extends Controller
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
     }
 
+    /**
+     * Aksi ini untuk delete data
+     *
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function delete(int $id): RedirectResponse|Redirector
+    {
+        $this->fpkkCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess("/fpkks", "Data Fpkk berhasil di hapus");
+    }
+
      /**
      * Aksi approval fpkk
      *

@@ -100,14 +100,14 @@ const RevisionPage = (props: IPropsEditFPKK) => {
     return (
         <>
             <Main
-                title="Update FPKK"
+                title="Revisi FPKK"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
-                    { label: "Update FPKK", href: null },
+                    { label: "Revisi FPKK", href: null },
                 ]}
             >
-                <ContainerForm title="Update FPKK">
+                <ContainerForm title="Revisi FPKK">
                     <Form
                         form={form}
                         labelAlign="left"
@@ -138,7 +138,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             label="Nomor"
                             name="fpkk_number"
                         >
-                            <Input placeholder="Masukkan Nomor" disabled />
+                            <Input placeholder="Masukkan Nomor"/>
                         </Form.Item>
                         <Form.Item
                             rules={[yupSync]}
@@ -179,7 +179,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         >
                             <Input
                                 placeholder="Masukkan Nama Kegiatan"
-                                disabled
                             />
                         </Form.Item>
 
@@ -190,7 +189,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         >
                             <Input.TextArea
                                 placeholder="Masukkan Uraian Kegiatan"
-                                disabled
                             />
                         </Form.Item>
 
@@ -205,7 +203,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                         style={{ width: "100%" }}
                                         picker="month"
                                         placeholder="Mulai Pelaksanaan"
-                                        disabled
                                     />
                                 </Form.Item>
                             </Col>
@@ -220,7 +217,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                         style={{ width: "100%" }}
                                         picker="month"
                                         placeholder="Selesai Pelaksanaan"
-                                        disabled
                                     />
                                 </Form.Item>
                             </Col>

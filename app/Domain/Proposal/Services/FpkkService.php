@@ -94,11 +94,19 @@ class FpkkService extends BaseService
             }
 
             if ($status == ProposalStatus::PROCESS) {
-                $fpkk->update([
-                    'status' => ProposalStatus::PROCESS,
-                ]);
+                if ($fpkk->status == ProposalStatus::DRAFT) {
+                    $fpkk->update([
+                        'status' => ProposalStatus::PROCESS,
+                    ]);
 
-                $this->createFpkkPhases($fpkk['id']);
+                    $this->createFpkkPhases($fpkk->id);
+                } elseif ($fpkk->status == ProposalStatus::FEEDBACK) {
+                    $fpkk->update([
+                        'status' => ProposalStatus::APPROVAL,
+                    ]);
+
+                    $this->resolveFeedback($fpkk->id);
+                }
             }
         });
     }
@@ -139,7 +147,7 @@ class FpkkService extends BaseService
                 ]);
 
             $needApproval = $fpkk->phases()->where('status', PhaseStatus::PENDING)->first();
-            if($needApproval == null) {
+            if ($needApproval == null) {
                 $fpkk->update([
                     'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
@@ -186,11 +194,16 @@ class FpkkService extends BaseService
     {
         $availableProposals = [];
 
-        $smiShareProposals = Proposal::whereHas('assessment', function($query) {
+        $excludedProposalStatuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::FEEDBACK, ProposalStatus::UPLOAD_FINAL, ProposalStatus::DONE];
+
+        $selectedProposalIds = Fpkk::pluck('proposal_id')->whereNotIn('status', $excludedProposalStatuses)->toArray();
+
+        $smiShareProposals = Proposal::whereHas('assessment', function ($query) {
             $query->where('status', ProposalStatus::DONE);
-            })
+        })
             ->with('assessment')
             ->where('type', ProposalType::SMI_SHARE)
+            ->whereNotIn('id', $selectedProposalIds)
             ->get();
 
         foreach ($smiShareProposals as $smiShareProposal) {
@@ -210,7 +223,7 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $smiShareProposal->id,
-                'name' => $smiShareProposal->proposal_number .' - '. $smiShareProposal->title,
+                'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
                 'budget' => $approvedBudget,
                 'assessmentAttachment' => $smiShareProposalAttachment,
                 'memoAttachment' => null
@@ -221,7 +234,9 @@ class FpkkService extends BaseService
             ->where('is_assigned_to_fpkk', false)
             ->whereHas('distributionMemo', function ($query) {
                 $query->where('status', DistributionMemoStatus::APPROVED);
-            })->get();
+            })
+            ->whereNotIn('id', $selectedProposalIds)
+            ->get();
 
         foreach ($memoProposals as $memoProposal) {
 
@@ -239,7 +254,7 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $memoProposal->proposal_id,
-                'name' => $memoProposal->proposal_number .' - '. $memoProposal->proposal->title,
+                'name' => $memoProposal->proposal_number . ' - ' . $memoProposal->proposal->title,
                 'budget' => $memoProposal->budget_realization,
                 'assessmentAttachment' => $assessmentAttachment,
                 'memoAttachment' => $distributionMemoAttachment
@@ -248,7 +263,8 @@ class FpkkService extends BaseService
 
         return $availableProposals;
     }
- /**
+
+    /**
      * Fungsi ini resolve status feedback phase fpkk
      *
      * @param int $id
@@ -266,18 +282,26 @@ class FpkkService extends BaseService
         }
 
         $fpkk->phases()
-        ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
-        ->update([
-            'status' => PhaseStatus::APPROVED,
-        ]);
+            ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+            ->update([
+                'status' => PhaseStatus::APPROVED,
+            ]);
 
         $lastFeedback->update(['status' => PhaseStatus::PENDING]);
     }
 
+    /**
+     * Fungsi ini untuk create phases fpkk
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
     public function createFpkkPhases(int $id): void
     {
         $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_FUNCTION_HEAD];
-        $this->fpkk->phases()
+        $fpkk = $this->fpkk->find($id);
+        $fpkk->phases()
             ->where([
                 ['module_type', 'App\Domain\Proposal\Models\Fpkk'],
                 ['module_id', $id],
@@ -287,7 +311,6 @@ class FpkkService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
 
-        $fpkk = $this->fpkk->find($id);
         foreach ($roles as $role) {
             $fpkk->phases()->create([
                 'role_id' => Role::where('name', $role)->value('id'),
@@ -353,11 +376,11 @@ class FpkkService extends BaseService
     public function getDirectorUsers(): array
     {
         $data = [];
-        $roleIds = Role::where('name', 'like', '%'.RoleList::DIRECTOR.'%')->pluck('id')->toArray();
+        $roleIds = Role::where('name', 'like', '%' . RoleList::DIRECTOR . '%')->pluck('id')->toArray();
         $users = User::with('role')->whereIn('role_id', $roleIds)->get();
 
-        foreach($users as $item) {
-            $data [] = [
+        foreach ($users as $item) {
+            $data[] = [
                 'id' => $item->id,
                 'name' => $item->name,
                 'role_id' => $item->role_id,

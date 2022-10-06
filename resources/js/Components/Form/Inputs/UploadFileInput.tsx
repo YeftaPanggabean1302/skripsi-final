@@ -14,8 +14,8 @@ import Axios from "axios";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
-        error: string;
-        label: string;
+        error?: string;
+        label?: string;
         labelCol?: ColProps;
         placeholder: string;
         module: string;
@@ -58,7 +58,13 @@ const UploadFileInput = forwardRef(
 
                 if (accept) {
                     const acc = accept.split(",");
-                    if (!acc.some((str) => file["name"].toLowerCase().includes(str.toLowerCase()))) {
+                    if (
+                        !acc.some((str) =>
+                            file["name"]
+                                .toLowerCase()
+                                .includes(str.toLowerCase()),
+                        )
+                    ) {
                         message.error(`File type must be ${accept}`);
                         return;
                     }
@@ -71,6 +77,7 @@ const UploadFileInput = forwardRef(
                         onSuccess(null, res.data);
                     })
                     .catch((error) => {
+                        console.log(error);
                         if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],
@@ -83,7 +90,9 @@ const UploadFileInput = forwardRef(
             onPreview: (file) => window.open(file.preview, "_blank"),
             onRemove: (file) => {
                 Axios.delete(
-                    `${EndpointRoute.DeleteFile}/${module}/${file.name.split('/').at(-1)}`,
+                    `${EndpointRoute.DeleteFile}/${module}/${file.name
+                        .split("/")
+                        .at(-1)}`,
                 ).then((res) => {
                     onChange(res.data);
                     setFileList([]);
@@ -99,7 +108,13 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList} showUploadList={showUploadList}>
+                <Upload
+                    {...uploadProps}
+                    defaultFileList={defaultFileList}
+                    accept={accept}
+                    fileList={fileList}
+                    showUploadList={showUploadList}
+                >
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

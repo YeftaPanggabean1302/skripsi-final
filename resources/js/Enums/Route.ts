@@ -50,8 +50,19 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
-    LegalReview: "/legal-review",
-    LegalReviewDecision: "/decision",
+    LegalReview: "/legal-reviews",
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewRevision: "/legal-reviews/revision",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
+
+    LegalReviewSubmission: "/legal-review-submissions",
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
@@ -92,6 +103,10 @@ export const Route = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    DraftPKS: "/draft-pks",
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
 
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
@@ -194,7 +209,7 @@ export const EndpointRoute = {
     CreateHeadcountFPKK: "/add-headcount",
     ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-    GetProposalDetail: "/pks/get-proposal-detail",
+    GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
     CreateSPM: "/spms/create",
     UpdateSPM: "/spms/update",
@@ -205,9 +220,25 @@ export const EndpointRoute = {
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
 
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+    SelectOptionsProposalsBeneficiaryDocument:
+        "/components/select-options/proposals-beneficiary-document",
+
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
+
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
+    LegalReviewSubmissionAddPicDh: "/add-pic-dh",
+
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
 
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",

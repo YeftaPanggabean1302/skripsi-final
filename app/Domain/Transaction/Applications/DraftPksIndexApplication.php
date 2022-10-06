@@ -9,6 +9,9 @@ use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 
 class DraftPksIndexApplication
 {
@@ -43,12 +46,12 @@ class DraftPksIndexApplication
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
-            ->leftJoin('attachments as attachment_sheets', function ($join) {
+            ->leftJoin('attachments as attachment_sheets', function (JoinClause $join) {
                 $join->on('attachment_sheets.module_id', '=', 'pks.id')
                     ->where('attachment_sheets.module_type', '=', Pks::class . '.sheet')
                     ->orderByDesc('attachment_sheets.id');
             })
-            ->when($request->search, function ($query, $search) {
+            ->when($request->search, function (Builder $query, $search) {
                 return $query
                     ->where('pks_number', 'like', "%{$search}%")
                     ->where('beneficiaries.company_name', 'like', "%{$search}%")
@@ -66,29 +69,31 @@ class DraftPksIndexApplication
      * Fetching data beneficiary documents by proposal_id
      *
      * @param DataTableRequest $request
-     * @param int|string|null $proposal_id
+     * @param int|null $proposal_id
      * @param array $acceptIds
      * @return Paginator
      */
-    public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, int|string|null $proposal_id, array $acceptIds = []): Paginator
+    public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, ?int $proposal_id, array $acceptIds = []): Paginator
     {
         $queryData = $this->proposal
+            ->distinct()
             ->select([
+                'proposals.id as proposals_id',
                 'beneficiary_documents.id as beneficiary_documents_id',
                 'support_documents.name as support_documents_name',
-                'attachments.upload_file as attachments_upload_file',
+                // Get single data for the last ID of attachments
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments.module_id AND at.module_type = attachments.module_type ORDER BY at.id DESC) AS attachments_upload_file'),
             ])
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('support_documents', 'beneficiary_documents.support_document_id', '=', 'support_documents.id')
-            ->leftJoin('attachments', function ($join) {
-                $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
-                    ->where('attachments.module_type', '=', BeneficiaryDocument::class)
-                    ->orderByDesc('attachments.id');
+            ->leftJoin('attachments', function (JoinClause $join) {
+                return $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
+                    ->where('attachments.module_type', '=', BeneficiaryDocument::class);
             })
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
-            ->when(count($acceptIds) > 0, function ($query) use ($acceptIds) {
+            ->when(count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
             ->orderByDesc('proposals.id');
