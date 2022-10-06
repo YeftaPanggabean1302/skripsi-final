@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -10,7 +10,6 @@ import {
     Form,
     Modal,
     Row,
-    Select,
     Space,
     Table,
     TableColumnsType,
@@ -18,7 +17,7 @@ import {
     Typography,
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import {
     ELegalReviewSubmissionStatus,
     TDataLegalReviewSubmissionDetail,
@@ -29,7 +28,6 @@ import {
 import BoxContainer from "@/Components/Container/BoxContainer";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import { IPaginateResponse, useLoading } from "@/Modules/Common";
-import { Link } from "@inertiajs/inertia-react";
 import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";

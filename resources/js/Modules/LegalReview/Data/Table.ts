@@ -2,30 +2,21 @@ import { EDecision } from "../Entity/LegalReview";
 
 export const TableColumn = [
     {
-        title: "No",
-    },
-    {
-        title: "Nomor BAST",
-        key: "bast_number",
-        dataIndex: "bast_number",
+        title: "Nomor Legal Review",
+        key: "legal_review_number",
+        dataIndex: "legal_review_number",
         sorter: true,
     },
     {
-        title: "Penerima Bantuan",
-        key: "beneficiary",
-        dataIndex: "beneficiary",
+        title: "No Proposal",
+        key: "proposal_number",
+        dataIndex: "proposal_number",
         sorter: true,
     },
     {
-        title: "Pilih Kedua",
-        key: "second_choice",
-        dataIndex: "second_choice",
-        sorter: true,
-    },
-    {
-        title: "Lampiran BAST",
-        key: "attachment_review",
-        dataIndex: "attachment_review",
+        title: "Lampiran Legal Review",
+        key: "attachments_upload_file",
+        dataIndex: "attachments_upload_file",
     },
     {
         title: "Status",

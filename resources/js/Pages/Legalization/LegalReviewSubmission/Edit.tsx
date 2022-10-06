@@ -18,10 +18,8 @@ import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import {
-    TDataLegalReviewSubmission,
     TDataLegalReviewSubmissionDetail,
     TFormLegalReviewSubmission,
 } from "@/Modules/LegalReviewSubmission";
@@ -177,7 +175,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                     layout="vertical"
                 >
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Legal Review" />
+                        <HeaderTitle title="Edit Pengajuan Legal Review" />
 
                         <Space direction="horizontal">
                             <Button loading={isLoading} onClick={handleDraft}>

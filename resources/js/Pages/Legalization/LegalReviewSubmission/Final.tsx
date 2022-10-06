@@ -80,7 +80,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                 </div>
                                 <div>
                                     <UploadTemplateInput
-                                        module="LegalReviewSubmission"
+                                        module="legal-review-submission"
                                         label=""
                                         error=""
                                         placeholder="Tambah File"

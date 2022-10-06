@@ -59,9 +59,8 @@ class LocationIndexApplication
     public function provinceOptions(): array
     {
         return convertToSelectOptions(
-            $this->location->get()
+            $this->location->distinct()->select('province')->get()
                 ->pluck('province')
-                ->unique()
                 ->sort()
                 ->values()
                 ->toArray()
