@@ -10,9 +10,14 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TFormFPKK } from "@/Modules/FPKK";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+
+interface IFPKKCreateProps {
+    proposals: any[];
+    fpkkAttachmentTemplate: string;
+}
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -36,7 +41,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-const CreatePage = (props) => {
+const CreatePage = (props: IFPKKCreateProps) => {
     const { proposals } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -200,13 +205,13 @@ const CreatePage = (props) => {
                             label="Lampiran FPKK"
                             name="upload_file"
                         >
-                            <UploadFileInput
+                            <UploadTemplateInput
+                                accept=".docx,.doc"
                                 placeholder="Tambah File"
-                                label=""
                                 module="upload_file"
                                 prefix="fpkk"
-                                fileVersion={1}
-                                error=""
+                                // TODO: replace placeholder with actual file template
+                                templateUrl="placeholder"
                             />
                         </Form.Item>
 

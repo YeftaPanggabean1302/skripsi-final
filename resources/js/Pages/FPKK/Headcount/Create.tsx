@@ -19,7 +19,7 @@ interface IPropsCreateHeadcount {
 }
 
 const schema: yup.SchemaOf<TFormHeadcountFPKK> = yup.object().shape({
-    headcount_id: yup.number().required(),
+    headcount_id: yup.number().required("Field Beban Headcount wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);

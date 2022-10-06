@@ -25,6 +25,7 @@ import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
 import moment from "moment";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -48,7 +49,7 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
 
 const yupSync = createYupSync(schema);
 
-interface IPropsEditFPKK {
+interface IFPKKEditProps {
     proposals: any[];
     data: {
         data: TDataFPKK;
@@ -59,9 +60,10 @@ interface IPropsEditFPKK {
     user: {
         info: TDataUser;
     };
+    fpkkAttachmentTemplate: string;
 }
 
-const EditPage = (props: IPropsEditFPKK) => {
+const EditPage = (props: IFPKKEditProps) => {
     const { proposals, data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -241,19 +243,19 @@ const EditPage = (props: IPropsEditFPKK) => {
                             label="Lampiran FPKK"
                             name="upload_file"
                         >
-                            <UploadFileInput
+                            <UploadTemplateInput
                                 placeholder="Tambah File"
-                                label=""
+                                accept=".docx,.doc"
                                 module="upload_file"
                                 prefix="fpkk"
-                                fileVersion={1}
-                                error=""
                                 defaultFileList={[
                                     {
                                         name: data.data.attachment,
                                         uid: data.data.attachment,
                                     },
                                 ]}
+                                // TODO: replace placeholder with actual file template
+                                templateUrl={props.fpkkAttachmentTemplate}
                             />
                         </Form.Item>
 
