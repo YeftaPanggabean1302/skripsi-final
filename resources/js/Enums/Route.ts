@@ -114,6 +114,7 @@ export const Route = {
     UpdateReminder: "/reminders/update",
 
     ReportSector: "/reports/sector",
+    ReportSectorRecap: "/reports/sector/recap",
 };
 
 export const EndpointRoute = {
