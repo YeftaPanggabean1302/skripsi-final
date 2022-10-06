@@ -60,8 +60,8 @@ class SpmService extends BaseService
                 'created_by' => Auth::id(),
             ]);
 
-            if($attributes['beneficiary_document_ids']){
-            $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
+            if ($attributes['beneficiary_document_ids']) {
+                $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
             }
             
             if ($attributes['status'] == ProposalStatus::APPROVAL) {
@@ -83,22 +83,29 @@ class SpmService extends BaseService
     public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
+
             $spm->fill($attributes)->updateOrFail();
+
             if (count($attrAttchment) > 0) {
                 $spm->attachments()->create($attrAttchment);
             }
-            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
-            if ($status == ProposalStatus::DRAFT) {
-                $spm->update([
-                    'status' => ProposalStatus::PROCESS,
-                ]);
-                $this->createSpmPhase($spm['id']);
-            } elseif ($status == ProposalStatus::FEEDBACK) {
-                $spm->update([
-                    'status' => ProposalStatus::APPROVAL,
-                ]);
 
-                $this->resolveFeedback($spm['id']);
+            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
+
+            if ($status == ProposalStatus::PROCESS) {
+                if ($spm->status == ProposalStatus::DRAFT) {
+                    $spm->update([
+                        'status' => ProposalStatus::PROCESS,
+                    ]);
+
+                    $this->createSpmPhase($spm->id);
+                } elseif ($spm->status == ProposalStatus::FEEDBACK) {
+                    $spm->update([
+                        'status' => ProposalStatus::APPROVAL,
+                    ]);
+
+                    $this->resolveFeedback($spm->id);
+                }
             }
         });
     }
@@ -190,10 +197,8 @@ class SpmService extends BaseService
                 ]);
 
             $needApproval = $spm->phases()->where('status', PhaseStatus::PENDING)->first();
+
             if ($needApproval == null) {
-                Proposal::where('id', $spm->proposal_id)->update([
-                    'is_usable' => false,
-                ]);
                 $spm->update([
                     'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
@@ -287,6 +292,10 @@ class SpmService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $spm = $this->spm->findOrFail($id);
 
+            $proposalData = Proposal::with('asssessment')->where('id', $spm->proposal_id)->first();
+
+            $this->updateProposalUsability($proposalData);
+
             if (!empty($attributes['upload_file'])) {
                 $spm->attachments()->create($attributes);
             }
@@ -341,6 +350,38 @@ class SpmService extends BaseService
     }
 
     /**
+     * Fungsi ini untuk menentukan apakah proposal masih bisa dipakai atau tidak
+     *
+     * @param Proposal $proposal
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateProposalUsability(Proposal $proposal): void
+    {
+        if ($proposal->assessment()->stage_percentage == null) {
+            $proposal->update([
+                'is_usable' => false,
+            ]);
+            return;
+        }
+
+        $stagePercentages = explode(",", $proposal->assessment()->stage_percentage);
+
+        if ($proposal->assessment()->payment_stage == count($stagePercentages)) {
+            $proposal->update([
+                'is_usable' => false,
+            ]);
+        } else {
+            $proposal->assessment()->update([
+                'payment_stage' => ($proposal->assessment->payment_stage) + 1,
+            ]);
+            $proposal->update([
+                'is_assigned_to_memo' => false,
+            ]);
+        }
+    }
+
+    /**
      * Fungsi ini untuk mengirim data user yang memiliki role direktur
      *
      * @return array
@@ -351,16 +392,16 @@ class SpmService extends BaseService
         $data = [];
         $selectedSpmProposalIds = Spm::pluck('proposal_id')->toArray();
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
-        ->whereNotIn('id', $selectedSpmProposalIds)
-        ->whereHas('bast', function ($query) {
-            $query->where('status', ProposalStatus::DONE);
-        })->get();
+            ->whereNotIn('id', $selectedSpmProposalIds)
+            ->whereHas('bast', function ($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })->get();
 
         $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
-        ->whereNotIn('id', $selectedSpmProposalIds)
-        ->whereHas('fpkk', function ($query) {
-            $query->where('status', ProposalStatus::DONE);
-        })->get();
+            ->whereNotIn('id', $selectedSpmProposalIds)
+            ->whereHas('fpkk', function ($query) {
+                $query->where('status', ProposalStatus::DONE);
+            })->get();
 
         foreach ($finalProposalDatas as $item) {
             $data[] = [
