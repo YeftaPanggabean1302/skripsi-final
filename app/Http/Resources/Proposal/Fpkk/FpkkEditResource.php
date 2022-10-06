@@ -23,7 +23,7 @@ class FpkkEditResource extends JsonResource
             'activity_description' => $this->activity_description,
             'implementation_start_date' => $this->implementation_start_date,
             'implementation_end_date' => $this->implementation_end_date,
-            'attachment' => Fpkk::find($this->id)->attachments()->latest()->value('upload_file'),
+            'attachment' => attachmentResource(Fpkk::find($this->id)->attachments()->latest()->value('upload_file')),
             'status' => $this->status
         ];
     }
