@@ -75,6 +75,7 @@ class ProposalController extends Controller
             'data' => new DetailResource(
                 $this->proposalCrudApplication->find($id)
             ),
+            'logs' => $this->proposalCrudApplication->getProposalLogs($id),
         ]);
     }
 
