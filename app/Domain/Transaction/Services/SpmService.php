@@ -192,10 +192,8 @@ class SpmService extends BaseService
                 ]);
 
             $needApproval = $spm->phases()->where('status', PhaseStatus::PENDING)->first();
+
             if ($needApproval == null) {
-                Proposal::where('id', $spm->proposal_id)->update([
-                    'is_usable' => false,
-                ]);
                 $spm->update([
                     'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
@@ -289,6 +287,10 @@ class SpmService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $spm = $this->spm->findOrFail($id);
 
+            $proposalData = Proposal::with('asssessment')->where('id', $spm->proposal_id)->first();
+
+            $this->updateProposalUsability($proposalData);
+
             if (!empty($attributes['upload_file'])) {
                 $spm->attachments()->create($attributes);
             }
@@ -340,6 +342,38 @@ class SpmService extends BaseService
         }
 
         return $data;
+    }
+
+    /**
+     * Fungsi ini untuk menentukan apakah proposal masih bisa dipakai atau tidak
+     *
+     * @param Proposal $proposal
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateProposalUsability(Proposal $proposal): void
+    {
+        if ($proposal->assessment()->stage_percentage == null) {
+            $proposal->update([
+                'is_usable' => false,
+            ]);
+            return;
+        }
+
+        $stagePercentages = explode(",", $proposal->assessment()->stage_percentage);
+
+        if ($proposal->assessment()->payment_stage == count($stagePercentages)) {
+            $proposal->update([
+                'is_usable' => false,
+            ]);
+        } else {
+            $proposal->assessment()->update([
+                'payment_stage' => ($proposal->assessment->payment_stage) + 1,
+            ]);
+            $proposal->update([
+                'is_assigned_to_memo' => false,
+            ]);
+        }
     }
 
     /**
