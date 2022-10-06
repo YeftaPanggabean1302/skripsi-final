@@ -31,6 +31,7 @@ class PermissionConstant
     const HAPUS_DOKUMEN_PENDUKUNG = 'hapus-dokumen-pendukung';
 
     // MASTER DATA - REMINDER
+    const TAMBAH_REMINDER = 'tambah-reminder';
     const DAFTAR_REMINDER = 'daftar-reminder';
     const DETAIL_REMINDER = 'detail-reminder';
     const EDIT_REMINDER = 'edit-reminder';

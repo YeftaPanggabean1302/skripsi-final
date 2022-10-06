@@ -114,6 +114,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarHeadcount.toString(),
                       ) && getItem("Headcount", Route.Headcounts),
+                      permissionKeys.includes(
+                        Permission.daftarReminder.toString(),
+                    ) && getItem("Reminder", Route.Reminder),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&

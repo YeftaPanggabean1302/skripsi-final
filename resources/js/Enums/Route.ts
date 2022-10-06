@@ -109,6 +109,10 @@ export const Route = {
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
 
+    Reminder: "/reminders",
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
+
     ReportSector: "/reports/sector",
 };
 
@@ -239,4 +243,7 @@ export const EndpointRoute = {
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewFinal: "/legal-reviews/final",
     LegalReviewApproval: "/approval",
+
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
 };

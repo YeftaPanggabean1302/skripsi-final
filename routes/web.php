@@ -305,6 +305,16 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_SEKTOR)->get('/sector/recap', 'ReportController@sectorRecapIndex');
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR)->get('/sector/budget', 'ReportController@sectorBudgetIndex');
     });
+
+    Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_REMINDER)->get('/', 'ReminderController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_REMINDER)->get('/create', 'ReminderController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_REMINDER)->get('/{id}', 'ReminderController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_REMINDER)->get('/update/{id}', 'ReminderController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_REMINDER)->post('/create', 'ReminderController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_REMINDER)->put('/update/{id}', 'ReminderController@update');
+    });
 });
 
 Route::middleware('auth')->group(function () {
