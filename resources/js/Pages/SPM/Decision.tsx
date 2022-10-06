@@ -119,7 +119,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const isSelectedDirectorDisabled =
         watch("user_ids")?.length === +props.spmType;
 
-    console.log(isSelectedDirectorDisabled);
     return (
         <Main
             title="Surat Perintah Membayar"

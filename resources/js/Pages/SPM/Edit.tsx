@@ -74,7 +74,6 @@ const Edit = (props: TPropsEditSPM) => {
 
     const handleSave = handleSubmit(async (data) => {
         setIsLoading(true);
-        console.log("HAHAHAHAH");
         data.attachment = data.upload_file;
         data.status = SPMStatus.Approval;
 

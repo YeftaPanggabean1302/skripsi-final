@@ -139,7 +139,6 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     );
 
     const handleOnSelectRow = (record: TDataSPM) => {
-        console.log("RECORD", record);
         Inertia.visit(`${Route.SPM}/${record.id}`);
     };
 
