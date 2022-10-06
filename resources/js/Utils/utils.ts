@@ -1,4 +1,3 @@
-import { Permission } from "@/Enums/Permission";
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
 import { Rule } from "antd/lib/form";
@@ -165,13 +164,14 @@ export const getRememberedUser = (): RememberUserParams | null => {
 
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
-export const createYupSync = (schema) =>
-    ({
-        async validator({ field }, value) {
-            await schema.validateSyncAt(field.split(".")[0], {
-                [field.split(".")[0]]: value,
-            });
+export const createYupSync = (schema: AnyObjectSchema) => {
+    const rule = ({ getFieldsValue }) => ({
+        async validator({ field }) {
+            await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
         },
-    } as unknown as Rule);
+    });
+
+    return rule as unknown as Rule;
+};
 
 export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;

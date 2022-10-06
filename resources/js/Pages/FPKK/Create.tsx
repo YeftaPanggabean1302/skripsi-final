@@ -9,13 +9,14 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { TFormFPKK } from "@/Modules/FPKK";
+import { TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import moment from "moment";
 
 interface IFPKKCreateProps {
-    proposals: any[];
+    proposals: TDataFPKKProposal[];
     fpkkAttachmentTemplate: string;
 }
 
@@ -29,14 +30,24 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .required("Field Mulai Pelaksanaan wajib diisi"),
     implementation_end_date: yup
         .date()
-        .required("Field Selesai Pelaksanaan wajib diisi"),
+        .required("Field Selesai Pelaksanaan wajib diisi")
+        .test({
+            message:
+                "Field selesai pelaksanaan wajib setelah field mulai pelaksanaan",
+            test: (endDate, ctx) => {
+                const startDate = ctx.parent.implementation_start_date;
+                const validEndDate =
+                    moment(endDate).diff(moment(startDate)) > 0;
+                return validEndDate;
+            },
+        }),
     activity_name: yup.string().required("Field Nama Kegiatan wajib diisi"),
     activity_description: yup
         .string()
         .required("Field Uraian Kegiatan wajib diisi"),
     status: yup.string().required("Field Status wajib diisi"),
     proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran FPKK wajib diisi"),
+    attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
@@ -55,7 +66,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
     const handleSubmit = (data) => {
         setIsLoading(true);
 
-        data.attachment = data.upload_file;
         data.allocated_budget = selectedProposal.budget;
         data.status = EProposalStatus.Process;
 
@@ -71,7 +81,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
         const data = form.getFieldsValue();
         setIsLoading(true);
 
-        data.attachment = data.upload_file;
         data.allocated_budget = selectedProposal.budget;
         data.status = EProposalStatus.Draft;
 
@@ -140,7 +149,14 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                     <FileInfo
                                         label="Lampiran Assessment"
                                         title={
-                                            selectedProposal.assessmentAttachment
+                                            selectedProposal
+                                                .assessmentAttachment
+                                                ?.upload_file
+                                        }
+                                        link={
+                                            selectedProposal
+                                                .assessmentAttachment
+                                                ?.upload_file_url
                                         }
                                     />
                                 </Col>
@@ -148,7 +164,14 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 <Col span={12}>
                                     <FileInfo
                                         label="Lampiran Memo Penyaluran"
-                                        title={selectedProposal.memoAttachment}
+                                        title={
+                                            selectedProposal.memoAttachment
+                                                ?.upload_file
+                                        }
+                                        link={
+                                            selectedProposal.memoAttachment
+                                                ?.upload_file_url
+                                        }
                                     />
                                 </Col>
                             </Row>
@@ -179,7 +202,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        picker="month"
                                         placeholder="Mulai Pelaksanaan"
                                     />
                                 </Form.Item>
@@ -193,7 +215,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        picker="month"
                                         placeholder="Selesai Pelaksanaan"
                                     />
                                 </Form.Item>
@@ -203,15 +224,14 @@ const CreatePage = (props: IFPKKCreateProps) => {
                         <Form.Item
                             rules={[yupSync]}
                             label="Lampiran FPKK"
-                            name="upload_file"
+                            name="attachment"
                         >
                             <UploadTemplateInput
                                 accept=".docx,.doc"
                                 placeholder="Tambah File"
                                 module="upload_file"
                                 prefix="fpkk"
-                                // TODO: replace placeholder with actual file template
-                                templateUrl="placeholder"
+                                templateUrl={props.fpkkAttachmentTemplate}
                             />
                         </Form.Item>
 
