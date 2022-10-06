@@ -89,9 +89,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
             handover_method: assessment.handover_method,
             handover_type: assessment.handover_type,
             stage_percentage: assessment.stage_percentage?.split(","),
-            upload_file:
-                assessment.attachments[assessment.attachments.length - 1]
-                    .upload_file,
+            upload_file: null,
         },
     });
     const onSubmit = handleSubmit((data) => {
