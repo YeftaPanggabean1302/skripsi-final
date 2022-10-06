@@ -37,11 +37,11 @@ const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
         .required("Field Penerima Bantuan Wajib Diisi"),
     payment_amount: yup.string().required("Field Jumlah Bantuan Wajib Diisi"),
     payment_type: yup.string().required("Field Metode Pembayaran Wajib Diisi"),
-    status: yup.string().required("Field Status Wajib Diisi"),
     proposal_id: yup.string().required("Field Proposal Wajib Diisi"),
     upload_file: yup.string().required("Field Lampiran Wajib Diisi"),
     attachment: yup.string(),
     beneficiary_document_ids: yup.array(),
+    status: yup.string(),
 });
 
 const Edit = (props: TPropsEditSPM) => {
@@ -74,6 +74,7 @@ const Edit = (props: TPropsEditSPM) => {
 
     const handleSave = handleSubmit(async (data) => {
         setIsLoading(true);
+        console.log("HAHAHAHAH");
         data.attachment = data.upload_file;
         data.status = SPMStatus.Approval;
 

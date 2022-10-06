@@ -39,7 +39,7 @@ const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
         .required("Field Penerima Bantuan Wajib Diisi"),
     payment_amount: yup.string().required("Field Jumlah Bantuan Wajib Diisi"),
     payment_type: yup.string().required("Field Metode Pembayaran Wajib Diisi"),
-    status: yup.string().required("Field Status Wajib Diisi"),
+    status: yup.string(),
     proposal_id: yup.string().required("Field Proposal Wajib Diisi"),
     upload_file: yup.string().required("Field Lampiran Wajib Diisi"),
     attachment: yup.string(),
