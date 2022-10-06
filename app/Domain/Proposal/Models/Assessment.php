@@ -4,6 +4,7 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
+use App\Domain\Common\Models\Phase;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -72,5 +73,15 @@ class Assessment extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data assessment');
+    }
+
+    /**
+     * Relasi one-to-many ke tabel phases
+     *
+     * @return MorphMany
+     */
+    public function phases(): MorphMany
+    {
+        return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
     }
 }
