@@ -109,6 +109,7 @@ export const Route = {
     UpdateDraftPKS: "/draft-pks/update",
 
     ReportSector: "/reports/sector",
+    ReportSectorRecap: "/reports/sector/recap",
 };
 
 export const EndpointRoute = {

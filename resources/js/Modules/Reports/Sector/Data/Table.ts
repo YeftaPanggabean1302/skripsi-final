@@ -1,4 +1,4 @@
-export const TableColumn = [
+export const IndexTableColumn = [
     {
         title: "Sektor",
         key: "name",
@@ -57,6 +57,51 @@ export const TableColumn = [
         title: "Pemantauan / avg %",
         key: "budget_amount",
         dataIndex: "budget_amount",
+        sorter: true,
+    },
+];
+
+export const RecapTableColumn = [
+    {
+        title: "Sektor",
+        key: "name",
+        dataIndex: "name",
+        sorter: true,
+    },
+    {
+        title: "Alokasi",
+        key: "allocation",
+        dataIndex: ["status", "allocation"],
+        sorter: true,
+    },
+    {
+        title: "% Alokasi",
+        key: "allocation_percentage",
+        dataIndex: ["status", "allocation_percentage"],
+        sorter: true,
+    },
+    {
+        title: "Komitmen",
+        key: "commitment",
+        dataIndex: ["status", "commitment"],
+        sorter: true,
+    },
+    {
+        title: "% Komitmen",
+        key: "commitment_percentage",
+        dataIndex: ["status", "commitment_percentage"],
+        sorter: true,
+    },
+    {
+        title: "Realisasi",
+        key: "realization",
+        dataIndex: ["status", "realization"],
+        sorter: true,
+    },
+    {
+        title: "% Realisasi",
+        key: "realization_percentage",
+        dataIndex: ["status", "realization_percentage"],
         sorter: true,
     },
 ];
