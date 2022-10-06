@@ -39,44 +39,47 @@ class ReportSectorIndexRecapApplication
      * @param array $data
      * @return array
      */
-    public function statistic(array $data) {
-        $proposalDistributionMemos = $this->proposalDistributionMemos->get()->toArray();
-        $distributionMemo = $this->distributionMemo->get()->toArray();
-        
+    public function statistic(array $data): array
+    {
         $total = [
             'allocation' => 0,
             'commitment' => 0,
             'realization' => 0,
         ];
+        $sectorData = [];
 
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR_RECAP;
-            foreach ($sector['proposal'] as $proposal) {
-                if ($proposal['sector_id'] == $sector['id']) {
-                    $sector['status']['allocation'] += $proposal['proposed_budget'];
+            foreach ($sector['proposals'] as $proposal) {
+                $sector['status']['allocation'] += $proposal['proposed_budget'];
+
+                foreach ($proposal['proposal_memo'] as $propMemo) {
+                    $sector['status']['realization'] += $propMemo['budget_realization'];
                     
-                    foreach ($proposalDistributionMemos as $propMemo) {
-                        if ($propMemo['proposal_id'] == $proposal['id']) 
-                            $sector['status']['realization'] += $propMemo['budget_realization'];
-                        
-                        foreach ($distributionMemo as $memo) {
-                            if ($propMemo['distribution_memo_id'] == $memo['id'])
-                                $sector['status']['commitment'] += $memo['commitment'];
-                        }
-                    }
+                    $sector['status']['commitment'] += $propMemo['distribution_memo']['commitment'];
                 }
             }
             $total['allocation'] += $sector['status']['allocation'];
             $total['realization'] += $sector['status']['realization'];
             $total['commitment'] += $sector['status']['commitment'];
+            
+            array_push($sectorData, [
+                'name' => $sector['name'],
+                'allocation' => $sector['status']['allocation'],
+                'allocation_percentage' => 0,
+                'commitment' => $sector['status']['commitment'],
+                'commitment_percentage' => 0,
+                'realization' => $sector['status']['realization'],
+                'realization_percentage' => 0,
+            ]);
         }
-        foreach ($data as &$sector) {
-            $sector['status']['allocation_percentage'] += $sector['status']['allocation'] / ($total['allocation'] == 0 ? 1 : $total['allocation']) * 100;
-            $sector['status']['realization_percentage'] += $sector['status']['realization'] / ($total['realization'] == 0 ? 1 : $total['realization']) * 100;
-            $sector['status']['commitment_percentage'] += $sector['status']['commitment'] / ($total['commitment'] == 0 ? 1 : $total['commitment']) * 100;
+        foreach ($sectorData as &$sector) {
+            $sector['allocation_percentage'] += $sector['allocation'] / ($total['allocation'] == 0 ? 1 : $total['allocation']) * 100;
+            $sector['realization_percentage'] += $sector['realization'] / ($total['realization'] == 0 ? 1 : $total['realization']) * 100;
+            $sector['commitment_percentage'] += $sector['commitment'] / ($total['commitment'] == 0 ? 1 : $total['commitment']) * 100;
         }
 
-        return $data;
+        return $sectorData;
     }
 
     /**
@@ -91,19 +94,26 @@ class ReportSectorIndexRecapApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->has('proposal')
-            ->with('proposal')
+            ->has('proposals')
+            ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
+            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
+                return $query->whereHas('proposals', function ($query) use ($year) {
+                    $query->whereHas('proposalMemo', function ($query) use ($year) {
+                        $query->whereHas('distributionMemo', function ($query) use ($year) {
+                            return $query->where('year', $year);
+                        });
+                    });
+                });
             })
             ->orderBy($sort, $order)
             ->get()
             ->toArray();
-
+        
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
     }
 }
