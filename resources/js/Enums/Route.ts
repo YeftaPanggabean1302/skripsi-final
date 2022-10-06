@@ -93,6 +93,7 @@ export const Route = {
     CreateSPM: "/spm/create",
     DecisionSPM: "/spm/decision",
     UpdateSPM: "/spm/update",
+    RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
     CreatePKS: "/pks/create",

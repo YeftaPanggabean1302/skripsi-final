@@ -15,6 +15,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -31,7 +32,19 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
-const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({});
+const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
+    spm_number: yup.string().required("Field Nomor Wajib Diisi"),
+    beneficiary_name: yup
+        .string()
+        .required("Field Penerima Bantuan Wajib Diisi"),
+    payment_amount: yup.string().required("Field Jumlah Bantuan Wajib Diisi"),
+    payment_type: yup.string().required("Field Metode Pembayaran Wajib Diisi"),
+    status: yup.string().required("Field Status Wajib Diisi"),
+    proposal_id: yup.string().required("Field Proposal Wajib Diisi"),
+    upload_file: yup.string().required("Field Lampiran Wajib Diisi"),
+    attachment: yup.string(),
+    beneficiary_document_ids: yup.array(),
+});
 
 const Create = (props: TPropsCreateSPM) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -46,14 +59,13 @@ const Create = (props: TPropsCreateSPM) => {
         formState: { isValid },
     } = useForm<TDataFormSPM>({
         mode: "onChange",
-        // TODO uncomment after adding validation
-        // resolver: yupResolver(schema),
+        resolver: yupResolver(schema),
     });
 
     const handleSave = handleSubmit(async (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = SPMStatus.Process;
+        data.status = SPMStatus.Approval;
         Inertia.post(EndpointRoute.CreateSPM, data, {
             onFinish: () => {
                 setIsLoading(false);

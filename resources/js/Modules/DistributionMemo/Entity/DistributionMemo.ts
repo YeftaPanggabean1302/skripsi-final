@@ -62,6 +62,8 @@ export type TDistributionMemoUpdateProps = {
     memo: {
         data: TDataMemo;
     };
+    // TODO change data type
+    error: any;
 };
 
 export type TProposalRecap = {
@@ -83,4 +85,4 @@ export type TDataUploadFinal = {
 export type TStateMemo = {
     id: number;
     notes: string;
-}
+};

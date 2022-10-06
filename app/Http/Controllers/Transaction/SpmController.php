@@ -119,7 +119,7 @@ class SpmController extends Controller
         $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
         $spmData = $this->spmCrudApplication->find($id);
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
-
+        
         $directorUsers = $this->spmCrudApplication->getDirectorUsers();
         // TODO: Uncomment this when ready to MR
         // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
@@ -128,7 +128,7 @@ class SpmController extends Controller
             'options' => ['Approve', 'Feedback'],
             'directorUsers' => $directorUsers,
             'currentPhase' => new CurrentPhaseResource($currentPhase),
-            'spmType' => $spmData->type,
+            'spmType' => $spmData->spm_type,
         ];
 
         return Inertia::render('SPM/Decision', $props);
@@ -144,9 +144,12 @@ class SpmController extends Controller
     {
         $spmData = $this->spmCrudApplication->find($id);
 
-        return Inertia::render('SPM/Revision', [
-            'data' => new SpmDetailResource($spmData->proposal_id),
-            'spmAttachmentTemplate' => $this->SpmCrudApplication->getFileLinkTemplateForm()
+        return Inertia::render('SPM/Edit', [
+            'data' => new SpmDetailResource($this->proposalCrudApplication->find($spmData->proposal_id)),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'isRevision' => true,
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals(),
         ]);
     }
 

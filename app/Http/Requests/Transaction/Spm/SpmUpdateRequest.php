@@ -29,7 +29,6 @@ class SpmUpdateRequest extends FormRequest
             'payment_amount' => ['required', 'numeric'],
             'payment_type' => ['required', 'string'],
             'status' => ['required', 'string'],
-            'proposal_id' => ['required', 'numeric'],
             'attachment' => ['required', 'string'],
             'beneficiary_document_ids.*' => ['nullable', 'numeric'],
         ];

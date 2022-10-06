@@ -30,7 +30,7 @@ const dummyFilter = [
 ];
 
 const DetailPage = (props: TPropsSPMDetail) => {
-    const { data } = props;
+    const { data, user } = props;
 
     const permissions = props.user.info.role.permissions;
 
@@ -89,12 +89,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
 
     const isShowDecision =
         checkPermission(permissions, Permission.keputusanSpmpum) &&
-        data.status === SPMStatus.Process;
+        data.status === SPMStatus.Approval;
 
     const isShowEdit =
-        (checkPermission(permissions, Permission.editBast) &&
-            data.status === SPMStatus.Draft) ||
-        data.status === SPMStatus.Feedback;
+        checkPermission(permissions, Permission.editSpmpum) &&
+        data.status === SPMStatus.Draft &&
+        Number(data.spm_data?.created_by) === user.info.id;
+
+    const isShowRevision =
+        checkPermission(permissions, Permission.editSpmpum) &&
+        data.status === SPMStatus.Feedback &&
+        Number(data.spm_data?.created_by) === user.info.id;
+
+    const isShowUploadFinal =
+        checkPermission(permissions, Permission.uploadSpmpumFinal) &&
+        data.status === SPMStatus.UploadFinal;
 
     return (
         <>
@@ -133,6 +142,32 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 }
                                             >
                                                 Keputusan SPM
+                                            </Button>
+                                        )}
+
+                                        {isShowUploadFinal && (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.SPM}/${data.spm_data?.spm_id}/upload-final`,
+                                                    )
+                                                }
+                                            >
+                                                Upload SPM Final
+                                            </Button>
+                                        )}
+
+                                        {isShowRevision && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.RevisionSPM}/${data.spm_data?.spm_id}`,
+                                                    )
+                                                }
+                                            >
+                                                Revisi
                                             </Button>
                                         )}
 

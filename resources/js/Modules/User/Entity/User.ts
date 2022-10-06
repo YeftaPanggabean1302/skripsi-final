@@ -15,5 +15,5 @@ export type TFormUser = Omit<TDataUser, "id" | "role"> & {
 };
 
 export type TUserInfo = {
-    info: Omit<TDataUser, "id">
+    info: TDataUser;
 };

@@ -41,6 +41,7 @@ export type TPropsSPMDetail = {
         spm_data: Omit<TDataSPM, "id"> & {
             spm_id: number;
             payment_type: string;
+            created_by: number;
         };
         beneficiary: {
             bank_account_number: string;
@@ -62,7 +63,10 @@ export type TPropsCreateSPM = {
     paymentTypes: string[];
 };
 
-export type TPropsEditSPM = TPropsCreateSPM & TPropsSPMDetail & {};
+export type TPropsEditSPM = TPropsCreateSPM &
+    TPropsSPMDetail & {
+        isRevision: boolean;
+    };
 
 export type TDataFormSPM = {
     spm_number: string;
@@ -70,7 +74,7 @@ export type TDataFormSPM = {
     payment_amount: string;
     payment_type: string;
     status: string;
-    proposal_id?: number;
+    proposal_id?: number | string;
     attachment: string;
     beneficiary_document_ids?: Array<number>;
     upload_file?: string;
@@ -80,6 +84,21 @@ export type TSPMProposalBeneficiaryDocument = {
     document_attachment: TAttachment;
     document_id: number;
     document_name: string;
+};
+
+export type TDataDecisionSPMForm = {
+    is_approve: boolean | number;
+    role_id: number;
+    notes?: string;
+    attachment?: string;
+    upload_file?: string;
+    role_ids: number[];
+    user_ids?: number[];
+};
+
+export type TDataFinalUploadSPMForm = {
+    upload_file: string;
+    attachment?: string;
 };
 
 export enum SPMStatus {

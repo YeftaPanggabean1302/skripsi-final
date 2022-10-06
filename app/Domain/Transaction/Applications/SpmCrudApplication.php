@@ -83,7 +83,6 @@ class SpmCrudApplication
                 'spm_number' => $request->spm_number,
                 'payment_type' => $request->payment_type,
                 'status' => $request->status,
-                'proposal_id' => $request->proposal_id,
                 'beneficiary_document_ids' => $request->beneficiary_document_ids,
             ],
             [
@@ -194,14 +193,16 @@ class SpmCrudApplication
     /**
      * Fungsi ini untuk mengirim data user yang memiliki role direktur
      *
-     * @return Model
+     * @return Model|null
      * @throws \Throwable
      */
-    public function getCurrentPhase(Spm $spm, string $status): Model
+    public function getCurrentPhase(Spm $spm, string $status): Model|null
     {
-        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::DRAFT];
+        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::DRAFT, ProposalStatus::UPLOAD_FINAL];
         if (!in_array($status, $statuses)) {
             return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } else if($status == ProposalStatus::DONE) {
+            return null;
         }
 
         return $spm->phases()->where('status', PhaseStatus::PENDING)->first();

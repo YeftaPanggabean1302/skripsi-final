@@ -64,7 +64,7 @@ class SpmService extends BaseService
             $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
             }
             
-            if ($attributes['status'] == ProposalStatus::PROCESS) {
+            if ($attributes['status'] == ProposalStatus::APPROVAL) {
                 $this->createSpmPhase($latestSpmId);
             }
         });
@@ -133,11 +133,16 @@ class SpmService extends BaseService
      */
     public function updateDocumentIds(Spm $spm, array $beneficiaryDocumentIds): void
     {
+        $pivotBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
+
         if (!$beneficiaryDocumentIds) {
+            if($pivotBeneficiaryDocumentIds){
+                foreach ($pivotBeneficiaryDocumentIds as $item) {
+                        $spm->beneficiaryDocuments()->detach($item);
+                }
+            }
             return;
         }
-
-        $pivotBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
 
         foreach ($pivotBeneficiaryDocumentIds as $item) {
             if (!in_array($item, $beneficiaryDocumentIds)) {

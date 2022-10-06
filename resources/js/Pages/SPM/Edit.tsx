@@ -14,6 +14,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -29,11 +30,23 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
-const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({});
+const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
+    spm_number: yup.string().required("Field Nomor Wajib Diisi"),
+    beneficiary_name: yup
+        .string()
+        .required("Field Penerima Bantuan Wajib Diisi"),
+    payment_amount: yup.string().required("Field Jumlah Bantuan Wajib Diisi"),
+    payment_type: yup.string().required("Field Metode Pembayaran Wajib Diisi"),
+    status: yup.string().required("Field Status Wajib Diisi"),
+    proposal_id: yup.string().required("Field Proposal Wajib Diisi"),
+    upload_file: yup.string().required("Field Lampiran Wajib Diisi"),
+    attachment: yup.string(),
+    beneficiary_document_ids: yup.array(),
+});
 
 const Edit = (props: TPropsEditSPM) => {
     const { isLoading, setIsLoading } = useLoading();
-    const { proposals, paymentTypes, data } = props;
+    const { proposals, paymentTypes, data, isRevision } = props;
     const id = data?.spm_data?.spm_id;
 
     const [selectedRows, setSelectedRows] = React.useState([]);
@@ -47,7 +60,7 @@ const Edit = (props: TPropsEditSPM) => {
         mode: "onChange",
         defaultValues: {
             spm_number: data?.spm_data?.spm_number,
-            proposal_id: data?.proposal_id,
+            proposal_id: isRevision ? data?.proposal_name : data?.proposal_id,
             payment_type: data?.spm_data?.payment_type,
             upload_file: data?.spm_attachment?.upload_file,
             payment_amount: data?.spm_data?.payment_amount,
@@ -56,14 +69,13 @@ const Edit = (props: TPropsEditSPM) => {
                 (document) => document.document_id,
             ),
         },
-        // TODO uncomment after adding validation
-        // resolver: yupResolver(schema),
+        resolver: yupResolver(schema),
     });
 
     const handleSave = handleSubmit(async (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
-        data.status = SPMStatus.Process;
+        data.status = SPMStatus.Approval;
 
         Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
@@ -87,6 +99,10 @@ const Edit = (props: TPropsEditSPM) => {
             },
         });
     });
+
+    const handleCancel = () => {
+        Inertia.get(`${Route.SPM}/${id}`);
+    };
 
     const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
         React.useMemo(
@@ -147,26 +163,35 @@ const Edit = (props: TPropsEditSPM) => {
     return (
         <>
             <Main
-                title="Edit SPM"
+                title={isRevision ? "Revisi SPM" : "Edit SPM"}
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Edit SPM", href: null },
+                    {
+                        label: isRevision ? "Revisi SPM" : "Edit SPM",
+                        href: null,
+                    },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Edit Surat Perintah Membayar (SPM)" />
+                        <HeaderTitle
+                            title={`${
+                                isRevision ? "Revisi" : "Edit"
+                            } Surat Perintah Membayar (SPM)`}
+                        />
 
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
                                 disabled={!isValid}
                                 type="default"
-                                onClick={handleDraft}
+                                onClick={
+                                    isRevision ? handleCancel : handleDraft
+                                }
                                 style={{ border: "1px solid #01048A" }}
                             >
-                                Simpan
+                                {isRevision ? "Batal" : "Simpan"}
                             </Button>
                             <Button
                                 type="primary"
@@ -349,7 +374,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 optionFilterProp="children"
                                                 control={control}
                                                 options={proposalOptions}
-                                                disabled
+                                                disabled={isRevision}
                                             />
                                         </Col>
                                     </Row>
@@ -480,6 +505,8 @@ const Edit = (props: TPropsEditSPM) => {
                                 ) => ({
                                     name: record.document_name,
                                 }),
+                                // TODO add default value
+                                selectedRowKeys: ["11"],
                             }}
                             columns={columns}
                             dataSource={data?.listBeneficiaryDocuments}

@@ -31,11 +31,6 @@ class SpmIndexApplication
             ->select([
                 'spms.*',
             ])
-            ->leftJoin('attachments as attachment', function ($join) {
-                $join->on('attachment.module_id', '=', 'spms.id')
-                    ->where('attachment.module_type', '=', Spm::class)
-                    ->orderByDesc('attachment.id');
-            })
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('spms.spm_number', 'like', "%{$search}%")

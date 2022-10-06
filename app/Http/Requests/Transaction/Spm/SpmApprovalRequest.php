@@ -24,8 +24,8 @@ class SpmApprovalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role_ids.*' => ['numeric'],
-            'user_ids.*' => ['numeric'],
+            'role_ids.*' => ['numeric', 'nullable'],
+            'user_ids.*' => ['numeric', 'nullable'],
             'role_id' => ['numeric', 'required'],
             'user_id' => ['numeric', 'nullable'],
             'is_approve' => ['required', 'boolean'],
