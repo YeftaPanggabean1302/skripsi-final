@@ -281,6 +281,10 @@ class FpkkService extends BaseService
             return;
         }
 
+        $fpkk->approvals()->update([
+            'notes' => null,
+        ]);
+
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
             ->update([
