@@ -113,6 +113,10 @@ export const Route = {
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",
 
+    Notification: "/notification-settings",
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
+
     ReportSector: "/reports/sector",
 };
 
@@ -246,4 +250,7 @@ export const EndpointRoute = {
 
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",
+
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
 };

@@ -46,4 +46,15 @@ class ReminderService
     {
         $reminder->updateOrFail($attributes);
     }
+
+    /**
+     * Service get all data
+     *
+     * @param array $columns
+     * @return Reminder[]
+     */
+    public function findAll(array $columns = ['*']): array
+    {
+        return $this->reminder->get($columns);
+    }
 }

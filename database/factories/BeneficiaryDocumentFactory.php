@@ -2,7 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\MasterData\Models\SupportDocument;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class BeneficiaryDocumentFactory extends Factory
@@ -22,8 +24,8 @@ class BeneficiaryDocumentFactory extends Factory
     public function definition()
     {
         return [
-            'beneficiary_id' => $this->faker->numberBetween(1, 5),
-            'support_document_id' => $this->faker->numberBetween(1, 5),
+            'beneficiary_id' => Beneficiary::inRandomOrder()->first()->id,
+            'support_document_id' => SupportDocument::inRandomOrder()->first()->id,
             'created_by' => 1,
             'updated_by' => 1,
         ];

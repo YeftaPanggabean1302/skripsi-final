@@ -23,7 +23,7 @@ class TestProposalSeeder extends Seeder
     public function run()
     {
         Proposal::withoutEvents(function () {
-            Proposal::factory(100)->create()->each(function ($proposal) {
+            Proposal::factory(50)->create()->each(function ($proposal) {
                 if ($proposal->phase === ProposalPhaseType::ASSESSMENT) {
                     $proposal->update(['phase' => $proposal->is_rejected ? $proposal->phase : ProposalPhaseType::DONE]);
                     Assessment::factory()
