@@ -29,7 +29,7 @@ class ReportController extends Controller
             'year_option' => $this->reportSectorIndexApplication->yearOptions(),
         ];
         // delete this after finished developing
-        return response()->json($response);
+        // return response()->json($response);
         return Inertia::render('Reports/Sector/Index', $response);
     }
 
@@ -39,7 +39,7 @@ class ReportController extends Controller
             'year_option' => $this->reportSectorIndexRecapApplication->yearOptions(),
         ];
         // delete this after finished developing
-        return response()->json($response);
+        // return response()->json($response);
         return Inertia::render('Reports/Sector/Recap', $response);
     }
 
@@ -49,7 +49,7 @@ class ReportController extends Controller
             'year_option' => $this->reportSectorIndexBudgetApplication->yearOptions(),
         ];
         // delete this after finished developing
-        return response()->json($response);
+        // return response()->json($response);
         return Inertia::render('Reports/Sector/Budget', $response);
     }
 
@@ -57,7 +57,7 @@ class ReportController extends Controller
         $stakeholder = $this->reportStakeholderIndexBudgetApplication->fetch($request);
 
         // delete this after finished developing
-        return response()->json($stakeholder);
+        // return response()->json($stakeholder);
         return Inertia::render('Reports/Stakeholder/Budget', ['data' => $stakeholder]);
     }
 }
