@@ -30,6 +30,8 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
         }) || [],
     });
 
+    const { error } = props;
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
         search: queryParams.get("search"),
@@ -123,9 +125,12 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 Simpan
                             </Button>
                             <Button
+                                disabled={!isValid || selectedRows.items.length === 0}
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ backgroundColor: "#01048A" }}
+                                style={{ 
+                                    backgroundColor: !isValid || selectedRows.items.length === 0 ? "inherit" : "#01048A"
+                                }}
                             >
                                 Kirim
                             </Button>
@@ -148,6 +153,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                errorMessage={error?.errors?.memo_number}
                                             />
                                         </Col>
                                     </Row>
@@ -160,6 +166,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                                 placeholder="Tahapan"
+                                                errorMessage={error?.errors?.batch}
                                             />
                                         </Col>
                                     </Row>
@@ -173,6 +180,8 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
+                                                errorMessage={error?.errors?.year}
+
                                             />
                                         </Col>
                                     </Row>
@@ -190,6 +199,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 initialValue={getValues(
                                                     "description",
                                                 )}
+                                                errorMessage={error?.errors?.description}
                                             />
                                         </Col>
                                     </Row>
@@ -221,7 +231,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
-                                        accept=".pdf"
+                                        accept=".doc, .docx"
+                                        errorMessage={error?.errors?.upload_file}
+
                                     />
                                 </Col>
                             </Row>

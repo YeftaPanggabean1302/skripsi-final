@@ -5,19 +5,43 @@ export type TDataFPKK = CommonType & {
     fpkk_number: string;
     activity_name: string;
     created_by: string;
-    attachment: string;
+    attachment: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     status: string;
     activity_description: string;
-    assessment_attachment: string;
+    assessment_attachment?: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     id: string;
+    feedback_note?: string;
     implementation_end_date: string;
     implementation_start_date: string;
-    memo_attachment: string;
+    memo_attachment?: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     proposal_name: string;
     proposal_id: string;
     allocated_budget?: number;
     headcount_status?: string;
     director_count: number;
+};
+
+export type TDataFPKKProposal = {
+    assessmentAttachment?: {
+        upload_file: string;
+        upload_file_url: string;
+    };
+    budget: number;
+    id: number;
+    memoAttachment?: {
+        upload_file: string;
+        upload_file_url: string;
+    };
+    name: string;
 };
 
 export type TFormFPKK = {
@@ -29,7 +53,7 @@ export type TFormFPKK = {
     activity_description: string;
     status: string;
     proposal_id: number;
-    upload_file: string;
+    attachment: string;
 };
 
 export type TFormHeadcountFPKK = {
@@ -39,6 +63,7 @@ export type TFormHeadcountFPKK = {
 export type TPropsFPKKs = {
     data: IPaginateResponse<TDataFPKK>;
     moduleOptions: Array<string>;
+    fpkkStatuses: Array<string>;
 };
 
 export type TPropsFPKK = {

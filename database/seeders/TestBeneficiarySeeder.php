@@ -15,7 +15,7 @@ class TestBeneficiarySeeder extends Seeder
     public function run()
     {
         Beneficiary::withoutEvents(function () {
-                Beneficiary::factory(20)->create();
+            Beneficiary::factory(30)->create();
         });
     }
 }

@@ -36,14 +36,24 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .required("Field Mulai Pelaksanaan wajib diisi"),
     implementation_end_date: yup
         .date()
-        .required("Field Selesai Pelaksanaan wajib diisi"),
+        .required("Field Selesai Pelaksanaan wajib diisi")
+        .test({
+            message:
+                "Field selesai pelaksanaan wajib setelah field mulai pelaksanaan",
+            test: (endDate, ctx) => {
+                const startDate = ctx.parent.implementation_start_date;
+                const validEndDate =
+                    moment(endDate).diff(moment(startDate)) > 0;
+                return validEndDate;
+            },
+        }),
     activity_name: yup.string().required("Field Nama Kegiatan wajib diisi"),
     activity_description: yup
         .string()
         .required("Field Uraian Kegiatan wajib diisi"),
     status: yup.string().required("Field Status wajib diisi"),
     proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran FPKK wajib diisi"),
+    attachment: yup.string().required("Field Lampiran FPKK wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
@@ -70,7 +80,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
     const handleSubmit = (payload) => {
         setIsLoading(true);
 
-        payload.attachment = payload.upload_file;
         payload.allocated_budget = data.data.allocated_budget;
         payload.status = EProposalStatus.Process;
 
@@ -87,20 +96,27 @@ const RevisionPage = (props: IPropsEditFPKK) => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     return (
         <>
             <Main
-                title="Update FPKK"
+                title="Revisi FPKK"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
-                    { label: "Update FPKK", href: null },
+                    { label: "Revisi FPKK", href: null },
                 ]}
             >
-                <ContainerForm title="Update FPKK">
+                <ContainerForm title="Revisi FPKK">
                     <Form
                         form={form}
                         labelAlign="left"
@@ -108,7 +124,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
-                            upload_file: data.data.attachment,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -131,7 +146,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             label="Nomor"
                             name="fpkk_number"
                         >
-                            <Input placeholder="Masukkan Nomor" disabled />
+                            <Input placeholder="Masukkan Nomor" />
                         </Form.Item>
                         <Form.Item
                             rules={[yupSync]}
@@ -153,14 +168,27 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             <Col span={12}>
                                 <FileInfo
                                     label="Lampiran Assessment"
-                                    title={data.data.assessment_attachment}
+                                    title={
+                                        data.data.assessment_attachment
+                                            ?.upload_file
+                                    }
+                                    link={
+                                        data.data.assessment_attachment
+                                            ?.upload_file_url
+                                    }
                                 />
                             </Col>
 
                             <Col span={12}>
                                 <FileInfo
                                     label="Lampiran Memo Penyaluran"
-                                    title={data.data.memo_attachment}
+                                    title={
+                                        data.data.memo_attachment?.upload_file
+                                    }
+                                    link={
+                                        data.data.memo_attachment
+                                            ?.upload_file_url
+                                    }
                                 />
                             </Col>
                         </Row>
@@ -170,10 +198,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             name="activity_name"
                             label="Nama Kegiatan"
                         >
-                            <Input
-                                placeholder="Masukkan Nama Kegiatan"
-                                disabled
-                            />
+                            <Input placeholder="Masukkan Nama Kegiatan" />
                         </Form.Item>
 
                         <Form.Item
@@ -181,10 +206,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             name="activity_description"
                             label="Uraian Kegiatan"
                         >
-                            <Input.TextArea
-                                placeholder="Masukkan Uraian Kegiatan"
-                                disabled
-                            />
+                            <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
                         </Form.Item>
 
                         <Row gutter={10}>
@@ -198,7 +220,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                         style={{ width: "100%" }}
                                         picker="month"
                                         placeholder="Mulai Pelaksanaan"
-                                        disabled
                                     />
                                 </Form.Item>
                             </Col>
@@ -208,12 +229,12 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                     rules={[yupSync]}
                                     name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
+                                    dependencies={["implementation_start_date"]}
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
                                         picker="month"
                                         placeholder="Selesai Pelaksanaan"
-                                        disabled
                                     />
                                 </Form.Item>
                             </Col>
@@ -222,7 +243,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         <Form.Item
                             rules={[yupSync]}
                             label="Lampiran FPKK"
-                            name="upload_file"
+                            name="attachment"
                         >
                             <UploadFileInput
                                 placeholder="Tambah File"
@@ -233,8 +254,10 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                 error=""
                                 defaultFileList={[
                                     {
-                                        name: data.data.attachment,
-                                        uid: data.data.attachment,
+                                        name: data.data.attachment.upload_file,
+                                        url: data.data.attachment
+                                            .upload_file_url,
+                                        uid: data.data.attachment.upload_file,
                                     },
                                 ]}
                             />

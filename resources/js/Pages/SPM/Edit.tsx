@@ -2,88 +2,82 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { TDataFormMemo, TDataSPM } from "@/Modules/SPM";
+import {
+    SPMStatus,
+    TDataFormSPM,
+    TPropsEditSPM,
+    TSPMProposalBeneficiaryDocument,
+} from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
-import { formatCurrency } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
-    Table,
-    TableColumnsType,
-    TableProps,
     Button,
     Col,
     Form,
     Row,
     Space,
+    Table,
+    TableColumnsType,
     Typography,
 } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
-const dummyProposalNumber = [
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2020,
-    },
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2021,
-    },
-    {
-        label: "234/TJSL/SMI/03/02/2022 - Bantuan peralatan pendukung",
-        value: 2022,
-    },
-];
+const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
+    spm_number: yup.string().required("Field Nomor Wajib Diisi"),
+    beneficiary_name: yup
+        .string()
+        .required("Field Penerima Bantuan Wajib Diisi"),
+    payment_amount: yup.string().required("Field Jumlah Bantuan Wajib Diisi"),
+    payment_type: yup.string().required("Field Metode Pembayaran Wajib Diisi"),
+    proposal_id: yup.string().required("Field Proposal Wajib Diisi"),
+    upload_file: yup.string().required("Field Lampiran Wajib Diisi"),
+    attachment: yup.string(),
+    beneficiary_document_ids: yup.array(),
+    status: yup.string(),
+});
 
-const dummyPaymentMethod = [
-    {
-        label: "BRI",
-        value: 2020,
-    },
-    {
-        label: "BNI",
-        value: 2021,
-    },
-    {
-        label: "BSI",
-        value: 2022,
-    },
-];
-
-// TODO change data type
-const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({});
-
-const Edit = (props) => {
+const Edit = (props: TPropsEditSPM) => {
     const { isLoading, setIsLoading } = useLoading();
-    const [form] = Form.useForm();
+    const { proposals, paymentTypes, data, isRevision } = props;
+    const id = data?.spm_data?.spm_id;
 
-    const [selectedRows, setSelectedRows] = React.useState({
-        items: [],
-    });
+    const [selectedRows, setSelectedRows] = React.useState([]);
 
     const {
         handleSubmit,
         control,
-        watch,
+        setValue,
         formState: { isValid },
-        // TODO change data type
-    } = useForm<TDataFormMemo>({
+    } = useForm<TDataFormSPM>({
         mode: "onChange",
-        // TODO uncomment after adding validation
-        // resolver: yupResolver(schema),
+        defaultValues: {
+            spm_number: data?.spm_data?.spm_number,
+            proposal_id: isRevision ? data?.proposal_name : data?.proposal_id,
+            payment_type: data?.spm_data?.payment_type,
+            upload_file: data?.spm_attachment?.upload_file,
+            payment_amount: data?.spm_data?.payment_amount,
+            beneficiary_name: data?.spm_data?.beneficiary_name,
+            beneficiary_document_ids: data?.listBeneficiaryDocuments.map(
+                (document) => document.document_id,
+            ),
+        },
+        resolver: yupResolver(schema),
     });
 
-    const handleSave = handleSubmit((data) => {
+    const handleSave = handleSubmit(async (data) => {
         setIsLoading(true);
-        Inertia.post(EndpointRoute.CreateSPM, data, {
+        data.attachment = data.upload_file;
+        data.status = SPMStatus.Approval;
+
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -95,74 +89,109 @@ const Edit = (props) => {
         setServerError(error, () => null);
     });
 
-    const handleDraft = handleSubmit((data) => {
+    const handleDraft = handleSubmit(async (data) => {
         setIsLoading(true);
-        Inertia.put(EndpointRoute.CreateSPM, data, {
+        data.attachment = data.upload_file;
+        data.status = SPMStatus.Draft;
+        Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
     });
 
-    const columns: TableColumnsType<TDataSPM> = React.useMemo(
-        () => [
-            {
-                title: "Nama Dokumen Pendukung",
-                key: "title",
-                dataIndex: "title",
-                sorter: true,
-                render: (_, record) => (
-                    <Typography.Text underline type="secondary">
-                        {record.title || "-"}
-                    </Typography.Text>
-                ),
-            },
-            {
-                title: "Lampiran Dokumen",
-                key: "attachment",
-                dataIndex: "attachment",
-                sorter: false,
-                render: (_, record) => (
-                    <Typography.Text
-                        underline
-                        type="secondary"
-                        italic
-                        style={{
-                            color: "#01058A",
-                        }}
-                    >
-                        {record.title || "-"}
-                    </Typography.Text>
-                ),
-            },
-        ],
-        [],
-    );
+    const handleCancel = () => {
+        Inertia.get(`${Route.SPM}/${id}`);
+    };
+
+    const columns: TableColumnsType<TSPMProposalBeneficiaryDocument> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nama Dokumen Pendukung",
+                    key: "document_name",
+                    dataIndex: "document_name",
+                    sorter: true,
+                    render: (_, record) => (
+                        <Typography.Text underline type="secondary">
+                            {record.document_name || "-"}
+                        </Typography.Text>
+                    ),
+                },
+                {
+                    title: "Lampiran Dokumen",
+                    key: "attachment",
+                    dataIndex: "attachment",
+                    sorter: false,
+                    render: (_, record) => (
+                        <Typography.Link
+                            target="_blank"
+                            href={record.document_attachment?.upload_file_url}
+                            underline
+                            type="secondary"
+                            italic
+                            style={{
+                                color: "#01058A",
+                            }}
+                        >
+                            {record.document_attachment?.upload_file || "-"}
+                        </Typography.Link>
+                    ),
+                },
+            ],
+            [],
+        );
+
+    const proposalOptions = React.useMemo(() => {
+        return (
+            proposals?.map((proposal) => ({
+                label: proposal.name,
+                value: proposal.id,
+            })) || []
+        );
+    }, []);
+
+    const paymentTypeOptions = React.useMemo(() => {
+        return (
+            paymentTypes?.map((paymentType) => ({
+                label: paymentType,
+                value: paymentType,
+            })) || []
+        );
+    }, []);
 
     return (
         <>
             <Main
-                title="Edit SPM"
+                title={isRevision ? "Revisi SPM" : "Edit SPM"}
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Detail SPM", href: `${Route.SPM}/${props.id}` },
-                    { label: "Edit SPM", href: null },
+                    {
+                        label: isRevision ? "Revisi SPM" : "Edit SPM",
+                        href: null,
+                    },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Edit Surat Perintah Membayar (SPM)" />
+                        <HeaderTitle
+                            title={`${
+                                isRevision ? "Revisi" : "Edit"
+                            } Surat Perintah Membayar (SPM)`}
+                        />
 
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
                                 disabled={!isValid}
                                 type="default"
-                                onClick={handleDraft}
+                                onClick={
+                                    isRevision ? handleCancel : handleDraft
+                                }
                                 style={{ border: "1px solid #01048A" }}
                             >
-                                Simpan
+                                {isRevision ? "Batal" : "Simpan"}
                             </Button>
                             <Button
                                 type="primary"
@@ -187,7 +216,7 @@ const Edit = (props) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledTextInput
                                                 control={control}
-                                                name="memo_number"
+                                                name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
                                             />
@@ -205,7 +234,8 @@ const Edit = (props) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                Universitas Indonesia - Ristek
+                                                {data?.spm_data
+                                                    ?.beneficiary_name || "-"}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -220,14 +250,20 @@ const Edit = (props) => {
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text
+                                            <Typography.Link
                                                 italic
                                                 style={{
                                                     color: "#01058A",
                                                 }}
+                                                target="_blank"
+                                                href={
+                                                    data?.assessment_attachment
+                                                        ?.upload_file_url
+                                                }
                                             >
-                                                assessment_pt_antarajaya.pdf
-                                            </Typography.Text>
+                                                {data?.assessment_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
                                         </Col>
                                     </Row>
 
@@ -241,25 +277,88 @@ const Edit = (props) => {
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text>
-                                                Peningkatan Kesehatan
-                                            </Typography.Text>
+                                            <Typography.Link
+                                                italic
+                                                style={{
+                                                    color: "#01058A",
+                                                }}
+                                                target="_blank"
+                                                href={
+                                                    data?.pks_attachment
+                                                        ?.upload_file_url
+                                                }
+                                            >
+                                                {data?.pks_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
                                         </Col>
                                     </Row>
 
                                     <Row
+                                        gutter={30}
                                         justify="start"
                                         style={{ marginTop: "15px" }}
                                     >
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextAreaInput
+                                        <Col
+                                            md={{ span: 12 }}
+                                            style={{ display: "flex" }}
+                                        >
+                                            <Typography.Text
+                                                style={{
+                                                    margin: "5px 1rem 5px 0",
+                                                }}
+                                            >
+                                                Lampiran SPM
+                                            </Typography.Text>
+                                            <ControlledFileInput
+                                                placeholder="Tambah File"
+                                                label=""
                                                 control={control}
-                                                name="payment"
-                                                label="Pembayaran"
+                                                name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                placeholder="Pembayaran"
-                                                disabled={isLoading}
+                                                module="spm"
+                                                prefix="spm"
+                                                fileVersion={1}
+                                                accept=".pdf"
+                                                defaultFileList={[
+                                                    {
+                                                        uid: data?.spm_data?.spm_id?.toString(),
+                                                        name: data
+                                                            ?.spm_attachment
+                                                            ?.upload_file,
+                                                        fileName:
+                                                            data?.spm_attachment
+                                                                ?.upload_file,
+                                                        status: "done",
+                                                        url: data
+                                                            ?.spm_attachment
+                                                            ?.upload_file_url,
+                                                    },
+                                                ]}
                                             />
+                                        </Col>
+
+                                        <Col md={{ span: 12 }}>
+                                            <Button
+                                                target="_blank"
+                                                href={
+                                                    props.spmAttachmentTemplate
+                                                }
+                                                icon={
+                                                    <img
+                                                        src="/images/download.svg"
+                                                        style={{
+                                                            marginRight: "10px",
+                                                        }}
+                                                    />
+                                                }
+                                                style={{
+                                                    color: "#01048A",
+                                                    borderColor: "#01048A",
+                                                }}
+                                            >
+                                                Download Template SPM
+                                            </Button>
                                         </Col>
                                     </Row>
                                 </Col>
@@ -269,12 +368,13 @@ const Edit = (props) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledSelectInput
                                                 showSearch
-                                                name="title"
+                                                name="proposal_id"
                                                 label="Nomor Proposal- Judul Proposal"
                                                 placeholder="Pilih Nomor Proposal - Judul Proposal"
                                                 optionFilterProp="children"
                                                 control={control}
-                                                options={dummyProposalNumber}
+                                                options={proposalOptions}
+                                                disabled={isRevision}
                                             />
                                         </Col>
                                     </Row>
@@ -289,14 +389,20 @@ const Edit = (props) => {
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text
+                                            <Typography.Link
                                                 italic
                                                 style={{
                                                     color: "#01058A",
                                                 }}
+                                                target="_blank"
+                                                href={
+                                                    data?.fpkk_attachment
+                                                        ?.upload_file_url
+                                                }
                                             >
-                                                fpkk_tahap_2_bantuan_peralatan.pdf
-                                            </Typography.Text>
+                                                {data?.fpkk_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
                                         </Col>
                                     </Row>
 
@@ -310,14 +416,20 @@ const Edit = (props) => {
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text
+                                            <Typography.Link
                                                 italic
                                                 style={{
                                                     color: "#01058A",
                                                 }}
+                                                target="_blank"
+                                                href={
+                                                    data?.bast_attachment
+                                                        ?.upload_file_url
+                                                }
                                             >
-                                                bast_ui_bantuan_peralatan.pdf
-                                            </Typography.Text>
+                                                {data?.bast_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
                                         </Col>
                                     </Row>
 
@@ -332,7 +444,7 @@ const Edit = (props) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {formatCurrency(33725000000)}
+                                                {data?.spm_data?.payment_amount}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -344,58 +456,15 @@ const Edit = (props) => {
                                         <Col md={{ span: 24 }}>
                                             <ControlledSelectInput
                                                 showSearch
-                                                name="paymentMethod"
+                                                name="payment_type"
                                                 label="Metode Pembayaran"
                                                 placeholder="Pilih metode pembayaran"
                                                 optionFilterProp="children"
                                                 control={control}
-                                                options={dummyPaymentMethod}
+                                                options={paymentTypeOptions}
                                             />
                                         </Col>
                                     </Row>
-                                </Col>
-                            </Row>
-
-                            <Row gutter={30}>
-                                <Col
-                                    md={{ span: 6 }}
-                                    style={{ display: "flex" }}
-                                >
-                                    <Typography.Text
-                                        style={{
-                                            margin: "5px 1rem 5px 0",
-                                        }}
-                                    >
-                                        Lampiran SPM
-                                    </Typography.Text>
-                                    <ControlledFileInput
-                                        placeholder="Tambah File"
-                                        label=""
-                                        control={control}
-                                        name="upload_file"
-                                        labelCol={{ xs: 24 }}
-                                        module="upload_file"
-                                        prefix={watch("batch")}
-                                        fileVersion={1}
-                                        accept=".pdf"
-                                    />
-                                </Col>
-
-                                <Col md={{ span: 6 }}>
-                                    <Button
-                                        icon={
-                                            <img
-                                                src="/images/download.svg"
-                                                style={{ marginRight: "10px" }}
-                                            />
-                                        }
-                                        style={{
-                                            color: "#01048A",
-                                            borderColor: "#01048A",
-                                        }}
-                                    >
-                                        Download Template SPM
-                                    </Button>
                                 </Col>
                             </Row>
                         </Container>
@@ -420,36 +489,29 @@ const Edit = (props) => {
                                 type: "checkbox",
                                 onChange: (
                                     selectedRowKeys: React.Key[],
-                                    selectedRows: TDataSPM[],
+                                    selectedRows: TSPMProposalBeneficiaryDocument[],
                                 ) => {
-                                    setSelectedRows({
-                                        items: selectedRows,
-                                    });
+                                    setSelectedRows(selectedRows);
+                                    setValue(
+                                        "beneficiary_document_ids",
+                                        selectedRows.map(
+                                            (selectedRow) =>
+                                                selectedRow.document_id,
+                                        ),
+                                    );
                                 },
-                                getCheckboxProps: (record: TDataSPM) => ({
-                                    name: record.title,
+                                getCheckboxProps: (
+                                    record: TSPMProposalBeneficiaryDocument,
+                                ) => ({
+                                    name: record.document_name,
                                 }),
+                                // TODO add default value
+                                selectedRowKeys: ["11"],
                             }}
                             columns={columns}
-                            // TODO change dataSource
-                            // dataSource={spm?.items}
-                            dataSource={[]}
-                            rowKey={(record) => record.id.toString()}
-                            pagination={{
-                                // current: spm?.meta?.page,
-                                // pageSize: spm?.meta?.perPage,
-                                // total: spm?.meta?.total,
-                                current: 1,
-                                pageSize: 1,
-                                total: 1,
-                                pageSizeOptions: [10, 20, 50],
-                                showSizeChanger: true,
-                                showTotal: (
-                                    total: number,
-                                    range: [number, number],
-                                ) =>
-                                    `${range[0]}-${range[1]} of ${total} items`,
-                            }}
+                            dataSource={data?.listBeneficiaryDocuments}
+                            rowKey={(record) => record.document_id.toString()}
+                            pagination={false}
                         />
                     </BoxContainer>
                 </Form>

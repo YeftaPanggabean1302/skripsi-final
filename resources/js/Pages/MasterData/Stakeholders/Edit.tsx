@@ -12,25 +12,33 @@ import {
     TDataStakeholder,
     TFormStakeholder,
     titles,
+    TPropsFormStakeholder,
 } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
+import { phoneRegExp } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     name: yup.string().required("Field nama lengkap wajib diisi"),
     title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().required("Field SCR wajib diisi"),
-    institution: yup.string(),
-    directorate: yup.string(),
+    institution: yup.string().nullable(),
+    directorate: yup.string().nullable(),
     address: yup.string().required("Field alamat wajib diisi"),
     scr_division: yup.string().required("Field devisi SCR wajib diisi"),
     stakeholder_group: yup
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field phone wajib diisi"),
-    mobile: yup.string().required("Field mobile wajib diisi"),
+    phone: yup
+        .string()
+        .required("Field no telepon wajib diisi")
+        .matches(phoneRegExp, "Field no telepon tidak valid"),
+    mobile: yup
+        .string()
+        .required("Field mobile wajib diisi")
+        .matches(phoneRegExp, "Field mobile tidak valid"),
     fax: yup.string(),
     email: yup.string().required("Field email wajib diisi"),
 });
@@ -50,7 +58,7 @@ const yupSync = {
     },
 } as unknown as Rule;
 
-type TPropsStakeholder = {
+type TPropsStakeholder = TPropsFormStakeholder & {
     data: TDataStakeholder;
 };
 
@@ -58,6 +66,8 @@ const EditPage = (props: TPropsStakeholder) => {
     const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const { error } = props;
 
     useEffect(() => {
         const {
@@ -75,15 +85,9 @@ const EditPage = (props: TPropsStakeholder) => {
         } = data;
         form.setFieldsValue({
             ...rest,
-            phone: [phone1, phone2, phone3, phone4].filter(
-                (phone) => phone,
-            ),
-            fax: [fax1, fax2].filter(
-                (fax) => !fax
-            ),
-            email: [email1, email2, email3, email4].filter(
-                (email) => email,
-            ),
+            phone: [phone1, phone2, phone3, phone4].filter((phone) => phone),
+            fax: [fax1, fax2].filter((fax) => fax),
+            email: [email1, email2, email3, email4].filter((email) => email),
         });
     }, []);
 
@@ -111,7 +115,14 @@ const EditPage = (props: TPropsStakeholder) => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {
@@ -157,6 +168,10 @@ const EditPage = (props: TPropsStakeholder) => {
                                     noStyle
                                     name="name"
                                     rules={[yupSync]}
+                                    {... error?.errors?.name && ({
+                                        validateStatus: "error",
+                                        help: error?.errors?.name,
+                                    })}
                                 >
                                     <Input
                                         style={{ width: "calc(100% - 150px)" }}
@@ -168,6 +183,10 @@ const EditPage = (props: TPropsStakeholder) => {
                             label="Jabatan"
                             name="department"
                             rules={[yupSync]}
+                            {... error?.errors?.department && ({
+                                validateStatus: "error",
+                                help: error?.errors?.department,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -220,7 +239,6 @@ const EditPage = (props: TPropsStakeholder) => {
                         </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
                             {(fields, { add, remove }) => {
-                                console.log(fields);
                                 return (
                                     <>
                                         {fields.map((field, i) => (
@@ -229,7 +247,13 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 {...(i === 0
                                                     ? formItemLayoutWithLabel
                                                     : formItemLayoutWithOutLabel)}
-                                                label={i === 0 ? "No Telepon" : ""}
+                                                label={
+                                                    i === 0 ? "No Telepon" : ""
+                                                }
+                                                {... error?.errors[`phone${field.name + 1}`] && ({
+                                                    validateStatus: "error",
+                                                    help: error?.errors[`phone${field.name + 1}`],
+                                                })}
                                             >
                                                 <Form.Item
                                                     {...field}
@@ -276,6 +300,10 @@ const EditPage = (props: TPropsStakeholder) => {
                             label="Mobile"
                             name="mobile"
                             rules={[yupSync]}
+                            {... error?.errors?.mobile && ({
+                                validateStatus: "error",
+                                help: error?.errors?.mobile,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -289,6 +317,10 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Fax" : ""}
+                                            {... error?.errors[`fax${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`fax${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -340,6 +372,10 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Email" : ""}
+                                            {... error?.errors[`email${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`email${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}

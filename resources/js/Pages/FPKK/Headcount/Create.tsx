@@ -19,7 +19,7 @@ interface IPropsCreateHeadcount {
 }
 
 const schema: yup.SchemaOf<TFormHeadcountFPKK> = yup.object().shape({
-    headcount_id: yup.number().required(),
+    headcount_id: yup.number().required("Field Beban Headcount wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
@@ -59,7 +59,14 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {

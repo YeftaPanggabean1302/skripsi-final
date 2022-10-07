@@ -30,26 +30,27 @@ class FpkkDetailResource extends JsonResource
             'allocated_budget' => $this->allocated_budget,
             'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
             'proposal_id' => $this->proposal->id,
-            'assessment_attachment' => $assessment
+            'assessment_attachment' => attachmentResource($assessment
                 ->attachments()
                 ->latest()
-                ->value('upload_file'),
-            'memo_attachment' => $distributionMemo ? $distributionMemo
+                ->value('upload_file')),
+            'memo_attachment' => $distributionMemo ? attachmentResource($distributionMemo
                 ->attachments()
                 ->latest()
-                ->value('upload_file') : null,
+                ->value('upload_file')) : null,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'implementation_start_date' => Carbon::parse($this->implementation_start_date)->format('F Y'),
-            'implementation_end_date' => Carbon::parse($this->implementation_end_date)->format('F Y'),
-            'attachment' => Fpkk::find($this->id)
+            'implementation_start_date' => Carbon::parse($this->implementation_start_date)->format('d F Y'),
+            'implementation_end_date' => Carbon::parse($this->implementation_end_date)->format('d F Y'),
+            'attachment' => attachmentResource(Fpkk::find($this->id)
                 ->attachments()
                 ->latest()
-                ->value('upload_file'),
+                ->value('upload_file')),
             'status' => $this->status,
             'created_by' => $this->created_by,
             'director_count' => $this->fpkk_type - 1,
             'headcount_status' => $this->headcount_status,
+            'feedback_note' => $this->approvals()->first()->notes ? $this->approvals()->first()->notes : null,
         ];
     }
 }

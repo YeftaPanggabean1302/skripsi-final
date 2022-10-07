@@ -101,6 +101,54 @@ class LegalReviewController extends Controller
     }
 
     /**
+     * Menampilkan halaman revisi berdasarkan ID
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function revision(int $id)
+    {
+        $legalReview = $this->legalReviewCrudApplication->find($id);
+        abort_if(!in_array($legalReview->status, [LegalReviewStatus::DRAFT, LegalReviewStatus::FEEDBACK_LEGAL_REVIEW]), 404);
+
+        return Inertia::render('Legalization/LegalReview/Revision', [
+            'data' => new EditResource($legalReview),
+            'select_option_legal_review_submissions' => convertToSelectOptions(
+                $this->legalReviewSubmissionCrudApplication->queryDataByUserId()->get(),
+                'id',
+                'submission_number'
+            ),
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman decision
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function decision(int $id)
+    {
+        return Inertia::render('Legalization/LegalReview/Decision', [
+            'id' => $id
+        ]);
+    }
+
+
+    /**
+     * Menampilkan halaman final
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function final(int $id)
+    {
+        return Inertia::render('Legalization/LegalReview/Final', [
+            'id' => $id
+        ]);
+    }
+
+    /**
      * Aksi untuk menyimpan data baru
      *
      * @param FormCreateRequest $request

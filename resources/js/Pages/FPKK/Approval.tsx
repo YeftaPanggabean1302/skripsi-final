@@ -1,8 +1,6 @@
 import { Main } from "@/Layouts/Main";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
 
 import { Inertia } from "@inertiajs/inertia";
 
@@ -87,7 +85,14 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const cancelHandler = () => {

@@ -2,15 +2,16 @@
 
 namespace App\Domain\Proposal\Models;
 
+use App\Shareds\Traits\HasByUser;
+use Spatie\Activitylog\LogOptions;
+use App\Domain\Common\Models\Phase;
+use Illuminate\Database\Eloquent\Model;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\Common\Models\Phase;
 use App\Domain\MasterData\Models\Headcount;
-use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Fpkk extends Model
 {
@@ -69,11 +70,11 @@ class Fpkk extends Model
     /**
      * Define a one-to-one relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     * @return BelongsTo
      */
-    public function proposal(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function proposal(): BelongsTo
     {
-        return $this->hasOne(Proposal::class, 'id', 'proposal_id');
+        return $this->belongsTo(Proposal::class);
     }
 
     /**

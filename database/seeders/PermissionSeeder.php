@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Domain\IAM\Models\Permission;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
@@ -29,7 +29,10 @@ class PermissionSeeder extends Seeder
 
         foreach ($collections->chunk(50) as $items) {
             $items->each(function ($item) {
-                DB::table('permissions')->updateOrInsert($item);
+                Permission::updateOrCreate([
+                    'name' => $item['name'],
+                    'key' => $item['key'],
+                ], $item);
             });
         }
     }

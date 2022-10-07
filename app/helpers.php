@@ -118,10 +118,10 @@ if (! function_exists('attachmentResource'))
     /**
      * Fungsi ini untuk menampilkan data attachment lengkap dengan url nya
      *
-     * @param string $upload_file
+     * @param string|null $upload_file
      * @return array|null
      */
-    function attachmentResource(string $upload_file): ?array
+    function attachmentResource(?string $upload_file = null): ?array
     {
         if (empty($upload_file)) return null;
 

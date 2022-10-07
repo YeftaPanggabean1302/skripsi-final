@@ -8,10 +8,7 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Routing\Redirector;
-use App\Domain\Common\Models\Phase;
-use App\Domain\Proposal\Models\Fpkk;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -51,6 +48,7 @@ class FpkkController extends Controller
 
         return Inertia::render('FPKK/Index', [
             'data' => ((new FpkkIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'fpkkStatuses' => ProposalStatus::getValues(),
         ]);
     }
 
@@ -168,7 +166,7 @@ class FpkkController extends Controller
         } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         }
-        // TODO: for testing purpose
+        // TODO: uncomment if ready to deploy
         // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
         $directorUsers = $this->fpkkCrudApplication->getDirectorUsers();
         $props = [
@@ -284,6 +282,20 @@ class FpkkController extends Controller
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
     }
 
+    /**
+     * Aksi ini untuk delete data
+     *
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function delete(int $id): RedirectResponse|Redirector
+    {
+        $this->fpkkCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess("/fpkks", "Data Fpkk berhasil di hapus");
+    }
+
      /**
      * Aksi approval fpkk
      *
@@ -300,7 +312,9 @@ class FpkkController extends Controller
             $this->fpkkCrudApplication->feedback($request, $id);
         }
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di approve');
+        $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
+
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Data fpkk berhasil di {$label}");
     }
 
     /**

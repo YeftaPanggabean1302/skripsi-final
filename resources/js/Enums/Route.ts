@@ -50,8 +50,19 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
-    LegalReview: "/legal-review",
-    LegalReviewDecision: "/decision",
+    LegalReview: "/legal-reviews",
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewRevision: "/legal-reviews/revision",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
+
+    LegalReviewSubmission: "/legal-review-submissions",
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
 
     BAST: "/basts",
     CreateBAST: "/basts/create",
@@ -82,16 +93,32 @@ export const Route = {
     UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
 
-    SPM: "/spms",
-    CreateSPM: "/spms/create",
-    DecisionSPM: "/spms/decision",
-    UpdateSPM: "/spms/update",
+    SPM: "/spm",
+    CreateSPM: "/spm/create",
+    DecisionSPM: "/spm/decision",
+    UpdateSPM: "/spm/update",
+    RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    DraftPKS: "/draft-pks",
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+
+    Reminder: "/reminders",
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
+
+    Notification: "/notification-settings",
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
+
+    ReportSector: "/reports/sector",
+    ReportSectorRecap: "/reports/sector/recap",
 };
 
 export const EndpointRoute = {
@@ -181,6 +208,7 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    AutoFieldDetailProposalSPM: "/components/auto-field/detail-proposal-spm",
 
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",
@@ -190,18 +218,40 @@ export const EndpointRoute = {
     CreateHeadcountFPKK: "/add-headcount",
     ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-    GetProposalDetail: "/pks/get-proposal-detail",
+    GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
-    CreateSPM: "/spms/create",
-    UpdateSPM: "/spms/update",
-    DeleteSPM: "/smps/delete",
-    FinalSPM: "/spms/final",
+    CreateSPM: "/spm/create",
+    UpdateSPM: "/spm/update",
+    DeleteSPM: "/spm/delete",
+    FinalSPM: "/spm/final",
 
     CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
     DeletePKS: "/pks/delete",
 
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+    SelectOptionsProposalsBeneficiaryDocument:
+        "/components/select-options/proposals-beneficiary-document",
+
     CreateBAST: "/basts/create",
     UpdateBAST: "/basts/update",
     DeleteBAST: "/basts/delete",
+
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
+    LegalReviewSubmissionAddPicDh: "/add-pic-dh",
+
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
+
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
+
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
 };

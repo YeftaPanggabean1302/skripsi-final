@@ -65,6 +65,20 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         );
     };
 
+    const handleDeleteFPKK = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteFPKK}/${data.data.id}`);
+            },
+        });
+    };
+
     return (
         <>
             <Main
@@ -164,7 +178,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
                                         {data.data.status ===
                                             EProposalStatus.Draft &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button onClick={handleEdit}>
                                                     Edit
@@ -172,12 +186,25 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             )}
                                         {data.data.status ===
                                             EProposalStatus.Feedback &&
-                                            data.data.created_by ===
+                                            Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button
                                                     onClick={handleRevision}
                                                 >
                                                     Revisi
+                                                </Button>
+                                            )}
+
+                                        {data.data.status ===
+                                            EProposalStatus.Draft &&
+                                            Number(data.data.created_by) ===
+                                                user.info.id && (
+                                                <Button
+                                                    danger
+                                                    type="primary"
+                                                    onClick={handleDeleteFPKK}
+                                                >
+                                                    Hapus
                                                 </Button>
                                             )}
                                     </Space>
@@ -231,15 +258,22 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
+                                                    href={
+                                                        data.data
+                                                            .assessment_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
                                                     className="purple-text"
                                                     italic
                                                 >
                                                     {
                                                         data.data
                                                             .assessment_attachment
+                                                            ?.upload_file
                                                     }
-                                                </Typography.Text>
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -252,12 +286,22 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
+                                                    href={
+                                                        data.data
+                                                            .memo_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
                                                     className="purple-text"
                                                     italic
                                                 >
-                                                    {data.data.memo_attachment}
-                                                </Typography.Text>
+                                                    {
+                                                        data.data
+                                                            .memo_attachment
+                                                            ?.upload_file
+                                                    }
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -326,14 +370,42 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
+                                                    href={
+                                                        data.data.attachment
+                                                            .upload_file_url
+                                                    }
+                                                    target="_blank"
                                                     className="purple-text"
                                                     italic
                                                 >
-                                                    {data.data.attachment}
-                                                </Typography.Text>
+                                                    {
+                                                        data.data.attachment
+                                                            .upload_file
+                                                    }
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
+                                        {data.data.feedback_note && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={7}>
+                                                    <Typography.Text type="secondary">
+                                                        Feedback
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.data
+                                                                .feedback_note
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>

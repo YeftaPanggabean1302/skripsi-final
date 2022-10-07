@@ -14,6 +14,7 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Events\FPKKHeadcountApproved;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
@@ -99,8 +100,6 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
-        $currentStatus = $this->fpkkService->findById($id)->status;
-
         $this->fpkkService->updateWithAttachment(
             $this->find($id),
             [
@@ -110,13 +109,12 @@ class FpkkCrudApplication
                 'implementation_end_date' => $request->implementation_end_date,
                 'activity_name' => $request->activity_name,
                 'activity_description' => $request->activity_description,
-                'status' => $request->status,
                 'proposal_id' => $request->proposal_id,
             ],
             [
                 'upload_file' => $request->attachment
             ],
-            $currentStatus
+            $request->status
         );
     }
 
@@ -166,13 +164,13 @@ class FpkkCrudApplication
             'headcount_status' => ProposalStatus::DONE,
             'status' => ProposalStatus::APPROVAL
         ]);
+        
+        event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
+
         $fpkk->headcount()->update([
             'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),
         ]);
-        //TODO: Find a way to log the used budget
-        //
-        //
-        //
+
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
             ->update([
@@ -219,6 +217,18 @@ class FpkkCrudApplication
                 'upload_file' => $request->attachment,
             ]
         );
+    }
+
+    /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->fpkkService->delete($id);
     }
 
     /**

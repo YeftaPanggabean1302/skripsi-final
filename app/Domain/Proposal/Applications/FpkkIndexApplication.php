@@ -35,7 +35,7 @@ class FpkkIndexApplication
 
         $queryData = $this->fpkk
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->status, fn($query, $status) => $query->orWhere('status', "%{$status}%"))
+            ->when($request->status, fn($query, $status) => $query->orWhere('status', $status))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

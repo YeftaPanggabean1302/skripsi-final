@@ -14,9 +14,7 @@ class MasterSeeder extends Seeder
     public function run()
     {
         $this->call([
-            RoleSeeder::class,
-            PermissionSeeder::class,
-            RolePermissionSeeder::class,
+            UpdateRolePermissionSeeder::class,
             UserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,

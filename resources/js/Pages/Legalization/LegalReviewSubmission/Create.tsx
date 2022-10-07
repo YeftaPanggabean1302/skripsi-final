@@ -1,0 +1,257 @@
+import React, { useState } from "react";
+import {
+    Button,
+    Row,
+    Form,
+    Space,
+    Input,
+    Typography,
+    Col,
+    TableColumnsType,
+    TablePaginationConfig,
+} from "antd";
+import { Inertia } from "@inertiajs/inertia";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
+import { Main } from "@/Layouts/Main";
+import Container from "@/Components/Container/Container";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import BoxContainer from "@/Components/Container/BoxContainer";
+import HeaderTitle from "@/Components/Text/HeaderTitle";
+import SelectTable from "@/Components/Form/Inputs/SelectTable";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import * as yup from "yup";
+import { TFormLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
+import { createYupSync } from "@/Utils/utils";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { TDataDraftPKS } from "@/Modules/DraftPKS";
+
+const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
+    submission_number: yup
+        .string()
+        .required("Field Nomor Pengajuan wajib diisi"),
+    description: yup.string().required("Field Perihal wajib diisi"),
+    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    pks_ids: yup.array().test({
+        message: "Support document wajib dipilih",
+        test: (arr) => {
+            return !!arr?.length;
+        },
+    }),
+});
+
+const yupSync = createYupSync(schema);
+
+interface ICreateLegalReviewSubmissionsProps {
+    list_draft_pks: IPaginateResponse<TDataDraftPKS>;
+}
+
+const CreateLegalReviewSubmissions = (
+    props: ICreateLegalReviewSubmissionsProps,
+) => {
+    const { isLoading, setIsLoading } = useLoading();
+    const queryParams = new URLSearchParams(window.location.search);
+    const [form] = Form.useForm();
+
+    const [filters, setFilters] = useState({
+        page: queryParams.get("page") || "1",
+        per_page: queryParams.get("per_page") || "10",
+    });
+
+    const handleTableChange = (pagination: TablePaginationConfig) => {
+        setFilters({
+            page: pagination.current?.toString() || "1",
+            per_page: pagination.pageSize?.toString() || "10",
+        });
+    };
+
+    useDidUpdateEffect(() => {
+        Inertia.visit(window.location.pathname, {
+            data: filters,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, [filters]);
+
+    const columns: TableColumnsType<any> = React.useMemo(
+        () => [
+            {
+                title: "Judul Proposal",
+                key: "proposal_title",
+                dataIndex: "proposal_title",
+                sorter: true,
+            },
+            {
+                title: "Sektor",
+                key: "beneficiary",
+                dataIndex: "beneficiary",
+                sorter: true,
+            },
+            {
+                title: "Jumlah (Rp)",
+                key: "beneficiary",
+                dataIndex: "beneficiary",
+                sorter: true,
+            },
+            {
+                title: "Penerima Bantuan",
+                key: "beneficiary",
+                dataIndex: "beneficiary",
+                sorter: true,
+            },
+            {
+                title: "Wilayah",
+                key: "beneficiary",
+                dataIndex: "beneficiary",
+                sorter: true,
+            },
+        ],
+        [],
+    );
+
+    const onSubmit = (data) => {
+        setIsLoading(true);
+        Inertia.post(EndpointRoute.LegalReviewSubmissionCreate, data, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
+    };
+
+    // Handle Server Validation Errors
+    useServerError((error) => {
+        setServerError(error, () => null);
+    });
+
+    const handleDraft = async () => {
+        await form.validateFields();
+
+        setIsLoading(true);
+        const data = form.getFieldsValue();
+        Inertia.post(
+            EndpointRoute.LegalReviewSubmissionCreate,
+            { ...data, is_draft: true },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
+
+    return (
+        <>
+            <Main
+                title="Tambah Pengajuan Legal Review"
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    {
+                        label: "Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    { label: "Tambah Pengajuan Legal Review", href: null },
+                ]}
+            >
+                <Form
+                    form={form}
+                    labelAlign="left"
+                    colon={false}
+                    style={{ width: "100%" }}
+                    onFinish={onSubmit}
+                    layout="vertical"
+                >
+                    <Row align="middle" justify="space-between">
+                        <HeaderTitle title="Tambah Pengajuan Legal Review" />
+
+                        <Space direction="horizontal">
+                            <Button loading={isLoading} onClick={handleDraft}>
+                                Draft
+                            </Button>
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </Row>
+                    <Space direction="vertical" style={{ width: "100%" }}>
+                        <BoxContainer>
+                            <Container>
+                                <Row gutter={30}>
+                                    <Col md={{ span: 12 }}>
+                                        <Form.Item
+                                            name="submission_number"
+                                            label="No. Pengajuan LR"
+                                            rules={[yupSync]}
+                                        >
+                                            <Input />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="description"
+                                            label="Perihal"
+                                            rules={[yupSync]}
+                                        >
+                                            <Input.TextArea rows={4} />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="upload_file"
+                                            label="Lampiran Pengajuan Legal Review"
+                                            rules={[yupSync]}
+                                        >
+                                            <UploadTemplateInput
+                                                accept=".docx,.doc"
+                                                module="legal-review-submission"
+                                                error=""
+                                                label=""
+                                                placeholder="Upload File"
+                                                help={undefined}
+                                                style={{ margin: 0 }}
+                                                // TODO: replace placeholder with actual template url
+                                                templateUrl="placeholder"
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </Container>
+                        </BoxContainer>
+                        <BoxContainer
+                            title={
+                                <Typography.Title level={5}>
+                                    Daftar Proposal (Status Draft PKS)
+                                </Typography.Title>
+                            }
+                        >
+                            <Form.Item name="pks_ids" rules={[yupSync]}>
+                                <SelectTable
+                                    columns={columns}
+                                    dataSource={props.list_draft_pks.items.map(
+                                        (draftPKS) => ({
+                                            key: draftPKS.id,
+                                            ...draftPKS,
+                                        }),
+                                    )}
+                                    onTableChange={handleTableChange}
+                                    pagination={{
+                                        current: props.list_draft_pks.meta.page,
+                                        pageSize:
+                                            props.list_draft_pks.meta.perPage,
+                                        total: props.list_draft_pks.meta.total,
+                                        pageSizeOptions: [
+                                            props.list_draft_pks.meta.perPage,
+                                        ],
+                                        showSizeChanger: true,
+                                    }}
+                                />
+                            </Form.Item>
+                        </BoxContainer>
+                    </Space>
+                </Form>
+            </Main>
+        </>
+    );
+};
+
+export default CreateLegalReviewSubmissions;

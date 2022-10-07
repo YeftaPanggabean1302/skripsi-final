@@ -8,7 +8,7 @@ import { Route, EndpointRoute } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
-import { TFormStakeholder, titles } from "@/Modules/Stakeholders";
+import { TFormStakeholder, titles, TPropsFormStakeholder } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 import { Rule } from "antd/lib/form";
 import { phoneRegExp } from "@/Utils/utils";
@@ -26,8 +26,14 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
         .string()
         .required("Field group stakeholder wajib diisi"),
     proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field no telepon wajib diisi").matches(phoneRegExp, 'Field no telepon tidak valid'),
-    mobile: yup.string().required("Field mobile wajib diisi").matches(phoneRegExp, 'Field mobile tidak valid'),
+    phone: yup
+        .string()
+        .required("Field no telepon wajib diisi")
+        .matches(phoneRegExp, "Field no telepon tidak valid"),
+    mobile: yup
+        .string()
+        .required("Field mobile wajib diisi")
+        .matches(phoneRegExp, "Field mobile tidak valid"),
     fax: yup.string(),
     email: yup.string().required("Field email wajib diisi"),
 });
@@ -47,9 +53,10 @@ const yupSync = {
     },
 } as unknown as Rule;
 
-const CreatePage = () => {
+const CreatePage = (props: TPropsFormStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { error } = props;
 
     const onFormSubmit = ({ phone, fax, email, ...rest }) => {
         const payload = {
@@ -110,7 +117,14 @@ const CreatePage = () => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {
@@ -156,6 +170,10 @@ const CreatePage = () => {
                                     noStyle
                                     name="name"
                                     rules={[yupSync]}
+                                    {... error?.errors?.name && ({
+                                        validateStatus: "error",
+                                        help: error?.errors?.name,
+                                    })}
                                 >
                                     <Input
                                         style={{ width: "calc(100% - 150px)" }}
@@ -167,6 +185,10 @@ const CreatePage = () => {
                             label="Jabatan"
                             name="department"
                             rules={[yupSync]}
+                            {... error?.errors?.department && ({
+                                validateStatus: "error",
+                                help: error?.errors?.department,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -227,6 +249,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "No Telepon" : ""}
+                                            {... error?.errors[`phone${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`phone${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -240,20 +266,33 @@ const CreatePage = () => {
                                                             <Button
                                                                 type="primary"
                                                                 onClick={async () => {
-                                                                    if (fields.length < 4) {
+                                                                    if (
+                                                                        fields.length <
+                                                                        4
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentPhoneVal = currentFieldVal.phone;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentPhoneVal =
+                                                                            currentFieldVal.phone;
 
-                                                                        const filteredPhone = currentPhoneVal.filter((phone) => phone);
+                                                                        const filteredPhone =
+                                                                            currentPhoneVal.filter(
+                                                                                (
+                                                                                    phone,
+                                                                                ) =>
+                                                                                    phone,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            phone: [
-                                                                                null,
-                                                                                ...filteredPhone,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                phone: [
+                                                                                    null,
+                                                                                    ...filteredPhone,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >
@@ -284,6 +323,10 @@ const CreatePage = () => {
                             label="Mobile"
                             name="mobile"
                             rules={[yupSync]}
+                            {... error?.errors?.mobile && ({
+                                validateStatus: "error",
+                                help: error?.errors?.mobile,
+                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -297,6 +340,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Fax" : ""}
+                                            {... error?.errors[`fax${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`fax${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -310,20 +357,33 @@ const CreatePage = () => {
                                                             <Button
                                                                 type="primary"
                                                                 onClick={async () => {
-                                                                    if (fields.length <2) {
+                                                                    if (
+                                                                        fields.length <
+                                                                        2
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentFaxVal = currentFieldVal.fax;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentFaxVal =
+                                                                            currentFieldVal.fax;
 
-                                                                        const filteredFax = currentFaxVal.filter((fax) => fax);
+                                                                        const filteredFax =
+                                                                            currentFaxVal.filter(
+                                                                                (
+                                                                                    fax,
+                                                                                ) =>
+                                                                                    fax,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            fax: [
-                                                                                null,
-                                                                                ...filteredFax,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                fax: [
+                                                                                    null,
+                                                                                    ...filteredFax,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >
@@ -360,6 +420,10 @@ const CreatePage = () => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Email" : ""}
+                                            {... error?.errors[`email${field.name + 1}`] && ({
+                                                validateStatus: "error",
+                                                help: error?.errors[`email${field.name + 1}`],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -372,21 +436,34 @@ const CreatePage = () => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={async () =>{
-                                                                    if (fields.length < 4) {
+                                                                onClick={async () => {
+                                                                    if (
+                                                                        fields.length <
+                                                                        4
+                                                                    ) {
                                                                         add();
-                                                                        const currentFieldVal = form.getFieldsValue();
-                                                                        const currentEmailVal = currentFieldVal.email;
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentEmailVal =
+                                                                            currentFieldVal.email;
 
-                                                                        const filteredEmail = currentEmailVal.filter((email) => email);
+                                                                        const filteredEmail =
+                                                                            currentEmailVal.filter(
+                                                                                (
+                                                                                    email,
+                                                                                ) =>
+                                                                                    email,
+                                                                            );
 
-                                                                        form.setFieldsValue({
-                                                                            currentFieldVal, 
-                                                                            email: [
-                                                                                null,
-                                                                                ...filteredEmail,
-                                                                            ],
-                                                                        });
+                                                                        form.setFieldsValue(
+                                                                            {
+                                                                                currentFieldVal,
+                                                                                email: [
+                                                                                    null,
+                                                                                    ...filteredEmail,
+                                                                                ],
+                                                                            },
+                                                                        );
                                                                     }
                                                                 }}
                                                             >

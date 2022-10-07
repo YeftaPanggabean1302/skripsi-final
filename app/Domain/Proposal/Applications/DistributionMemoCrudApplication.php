@@ -2,10 +2,11 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
-use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
@@ -129,6 +130,12 @@ class DistributionMemoCrudApplication
      */
     public function delete(int $id): void
     {
+        $selectedProposalIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
+        foreach ($selectedProposalIds as $item) {
+            Proposal::where('id', $item)->update([
+                'is_assigned_to_memo' => false
+            ]);
+        }
         $this->distributionMemoService->delete($id);
     }
 

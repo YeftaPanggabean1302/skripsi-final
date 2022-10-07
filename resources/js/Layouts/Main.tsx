@@ -1,28 +1,28 @@
 import React, { useEffect, useState } from "react";
 
-import {
-    Menu,
-    Breadcrumb,
-    Layout,
-    MenuProps,
-    Typography,
-    Space,
-    Avatar,
-    Dropdown,
-} from "antd";
-import UserOutlined from "@ant-design/icons/UserOutlined";
+import { Permission } from "@/Enums/Permission";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { SuccessType } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
+import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
+import UserOutlined from "@ant-design/icons/UserOutlined";
+import { Inertia } from "@inertiajs/inertia";
 import {
     InertiaHead,
     Link as InertiaLink,
     usePage,
 } from "@inertiajs/inertia-react";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { Inertia } from "@inertiajs/inertia";
-import { TUserInfo } from "@/Modules/User";
-import { Permission } from "@/Enums/Permission";
-import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
-import { SuccessType } from "@/Modules/Common";
+import {
+    Avatar,
+    Breadcrumb,
+    Dropdown,
+    Layout,
+    Menu,
+    MenuProps,
+    Space,
+    Typography,
+} from "antd";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -114,6 +114,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarHeadcount.toString(),
                       ) && getItem("Headcount", Route.Headcounts),
+                      permissionKeys.includes(
+                          Permission.daftarReminder.toString(),
+                      ) && getItem("Reminder", Route.Reminder),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) && getItem("Notifikasi", Route.Notification),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
@@ -136,15 +142,25 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <img src="/images/fpkk-icon.svg" alt="" />,
               ),
               getItem(
-                  "Pengajuan Legal Review",
+                  "Legal Review",
                   "#LG",
                   <img src="/images/legalization-icon.svg" alt="" />,
-                  [getItem("Legal Review", Route.LegalReview)],
+                  [
+                      getItem(
+                          "Pengajuan Legal Review",
+                          Route.LegalReviewSubmission,
+                      ),
+                      getItem("Legal Review", Route.LegalReview),
+                  ],
               ),
               getItem(
                   "PKS",
-                  Route.PKS,
+                  "#PKS",
                   <img src="/images/pks-icon.svg" alt="" />,
+                  [
+                      getItem("Draft PKS", Route.DraftPKS),
+                      getItem("PKS", Route.PKS),
+                  ],
               ),
               getItem(
                   "BAST",
@@ -156,6 +172,21 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   Route.SPM,
                   <img src="/images/spm-icon.svg" alt="" />,
               ),
+              getItem(
+                "Laporan",
+                "#report",
+                <img src="/images/report-icon.svg" alt="" />,
+                [
+                    getItem(
+                        "Tahapan Berdasarkan Sektor",
+                        Route.ReportSector,
+                    ),
+                    getItem(
+                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
+                        Route.ReportSectorRecap,
+                    ),
+                ],
+            ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {
