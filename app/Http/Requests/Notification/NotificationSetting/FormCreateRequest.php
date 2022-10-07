@@ -58,4 +58,33 @@ class FormCreateRequest extends FormRequest
             'is_active' => 'Status',
         ];
     }
+
+    /**
+     * Handle a passed validation attempt.
+     *
+     * @return void
+     */
+    protected function passedValidation(): void
+    {
+        $this->merge([
+            'sub_module' => $this->has('sub_module') ? $this->input('sub_module') : null,
+            'trigger_status' => $this->has('trigger_status') ? $this->input('trigger_status') : null,
+        ]);
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'sub_module' => $this->input('sub_module'),
+                'trigger_status' => $this->input('trigger_status'),
+            ]
+        );
+    }
 }

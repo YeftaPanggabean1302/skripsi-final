@@ -19,9 +19,9 @@ class NotificationSettingCrudApplication
     /**
      * Get reminders by name and ID
      *
-     * @return Reminder[]
+     * @return \Illuminate\Database\Eloquent\Collection|static[]
      */
-    public function getRemindersName(): array
+    public function getRemindersName(): \Illuminate\Database\Eloquent\Collection
     {
         return $this->reminderService->findAll(['id', 'name']);
     }

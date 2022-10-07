@@ -51,9 +51,9 @@ class ReminderService
      * Service get all data
      *
      * @param array $columns
-     * @return Reminder[]
+     * @return \Illuminate\Database\Eloquent\Collection|static[]
      */
-    public function findAll(array $columns = ['*']): array
+    public function findAll(array $columns = ['*']): \Illuminate\Database\Eloquent\Collection
     {
         return $this->reminder->get($columns);
     }
