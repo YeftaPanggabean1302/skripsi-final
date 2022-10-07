@@ -10,7 +10,7 @@ import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import {
-    TableColumn,
+    IndexTableColumn,
     TDataReportSector,
     TPropsReportSector,
 } from "@/Modules/Reports/Sector";
@@ -73,7 +73,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                     <Typography.Text>{index + 1}</Typography.Text>
                 ),
             },
-            ...TableColumn
+            ...IndexTableColumn
         ]), [],
     );
 

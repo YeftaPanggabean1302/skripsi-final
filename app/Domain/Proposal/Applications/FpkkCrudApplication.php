@@ -14,6 +14,7 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Events\FPKKHeadcountApproved;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
@@ -163,13 +164,13 @@ class FpkkCrudApplication
             'headcount_status' => ProposalStatus::DONE,
             'status' => ProposalStatus::APPROVAL
         ]);
+        
+        event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
+
         $fpkk->headcount()->update([
             'available_budget' => ($fpkk->headcount->available_budget) - ($fpkk->allocated_budget),
         ]);
-        //TODO: Find a way to log the used budget
-        //
-        //
-        //
+
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
             ->update([

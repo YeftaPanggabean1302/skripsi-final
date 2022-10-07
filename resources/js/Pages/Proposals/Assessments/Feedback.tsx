@@ -90,7 +90,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
             handover_method: assessment.handover_method,
             handover_type: assessment.handover_type,
             stage_percentage: assessment.stage_percentage?.split(","),
-            upload_file: assessment.attachment.upload_file,
+            upload_file: null,
         },
     });
 

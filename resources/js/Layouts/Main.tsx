@@ -173,11 +173,20 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <img src="/images/spm-icon.svg" alt="" />,
               ),
               getItem(
-                  "Laporan",
-                  "#report",
-                  <img src="/images/report-icon.svg" alt="" />,
-                  [getItem("Tahapan Berdasarkan Sektor", Route.ReportSector)],
-              ),
+                "Laporan",
+                "#report",
+                <img src="/images/report-icon.svg" alt="" />,
+                [
+                    getItem(
+                        "Tahapan Berdasarkan Sektor",
+                        Route.ReportSector,
+                    ),
+                    getItem(
+                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
+                        Route.ReportSectorRecap,
+                    ),
+                ],
+            ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {

@@ -118,6 +118,7 @@ export const Route = {
     UpdateNotification: "/notification-settings/update",
 
     ReportSector: "/reports/sector",
+    ReportSectorRecap: "/reports/sector/recap",
 };
 
 export const EndpointRoute = {
