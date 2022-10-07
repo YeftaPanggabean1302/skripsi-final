@@ -1,28 +1,28 @@
 import React, { useEffect, useState } from "react";
 
-import {
-    Menu,
-    Breadcrumb,
-    Layout,
-    MenuProps,
-    Typography,
-    Space,
-    Avatar,
-    Dropdown,
-} from "antd";
-import UserOutlined from "@ant-design/icons/UserOutlined";
+import { Permission } from "@/Enums/Permission";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { SuccessType } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
+import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
+import UserOutlined from "@ant-design/icons/UserOutlined";
+import { Inertia } from "@inertiajs/inertia";
 import {
     InertiaHead,
     Link as InertiaLink,
     usePage,
 } from "@inertiajs/inertia-react";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { Inertia } from "@inertiajs/inertia";
-import { TUserInfo } from "@/Modules/User";
-import { Permission } from "@/Enums/Permission";
-import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
-import { SuccessType } from "@/Modules/Common";
+import {
+    Avatar,
+    Breadcrumb,
+    Dropdown,
+    Layout,
+    Menu,
+    MenuProps,
+    Space,
+    Typography,
+} from "antd";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -115,8 +115,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                           Permission.daftarHeadcount.toString(),
                       ) && getItem("Headcount", Route.Headcounts),
                       permissionKeys.includes(
-                        Permission.daftarReminder.toString(),
-                    ) && getItem("Reminder", Route.Reminder),
+                          Permission.daftarReminder.toString(),
+                      ) && getItem("Reminder", Route.Reminder),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) && getItem("Notifikasi", Route.Notification),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&

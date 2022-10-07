@@ -315,6 +315,16 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_REMINDER)->post('/create', 'ReminderController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_REMINDER)->put('/update/{id}', 'ReminderController@update');
     });
+
+    Route::group(['prefix' => '/notification-settings', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI)->get('/', 'NotificationSettingController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->get('/create', 'NotificationSettingController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI)->get('/{id}', 'NotificationSettingController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->get('/update/{id}', 'NotificationSettingController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'NotificationSettingController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'NotificationSettingController@update');
+    });
 });
 
 Route::middleware('auth')->group(function () {

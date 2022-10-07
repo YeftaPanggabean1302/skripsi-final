@@ -38,6 +38,7 @@ class PermissionConstant
 
     // MASTER DATA - TEMPLATE NOTIFIKASI
     const DAFTAR_TEMPLATE_NOTIFIKASI = 'daftar-template-notifikasi';
+    const TAMBAH_TEMPLATE_NOTIFIKASI = 'tambah-template-notifikasi';
     const DETAIL_TEMPLATE_NOTIFIKASI = 'detail-template-notifikasi';
     const EDIT_TEMPLATE_NOTIFIKASI = 'edit-template-notifikasi';
 
