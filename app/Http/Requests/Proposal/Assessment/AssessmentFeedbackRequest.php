@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Proposal\Assessment;
 
+use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -27,7 +28,7 @@ class AssessmentFeedbackRequest extends FormRequest
         return [
             'handover_type' => ['required'],
             'handover_method' => ['required'],
-            'stage_percentage' => ['required'],
+            'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
             'upload_file' => ['nullable'],
         ];
     }

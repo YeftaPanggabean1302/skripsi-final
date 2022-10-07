@@ -28,7 +28,7 @@ class AssessmentUpdateRequest extends FormRequest
         return [
             'handover_type' => ['required'],
             'handover_method' => ['required'],
-            'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::LUMPSUM],
+            'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
             'upload_file' => ['required'],
         ];
     }
