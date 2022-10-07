@@ -391,24 +391,32 @@ class SpmService extends BaseService
     {
         $data = [];
         $selectedSpmProposalIds = Spm::pluck('proposal_id')->toArray();
-        $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
+        $finalBastProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
             ->whereNotIn('id', $selectedSpmProposalIds)
             ->whereHas('bast', function ($query) {
                 $query->where('status', ProposalStatus::DONE);
             })->get();
 
-        $finalProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
+        $finalFpkkProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
             ->whereNotIn('id', $selectedSpmProposalIds)
             ->whereHas('fpkk', function ($query) {
                 $query->where('status', ProposalStatus::DONE);
             })->get();
 
-        foreach ($finalProposalDatas as $item) {
+        foreach ($finalBastProposalDatas as $item) {
             $data[] = [
                 'id' => $item->id,
                 'name' => $item->proposal_number . ' - ' . $item->title,
             ];
         }
+
+        foreach ($finalFpkkProposalDatas as $item) {
+            $data[] = [
+                'id' => $item->id,
+                'name' => $item->proposal_number . ' - ' . $item->title,
+            ];
+        }
+
         return $data;
     }
 }

@@ -254,7 +254,7 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $memoProposal->proposal_id,
-                'name' => $memoProposal->proposal_number . ' - ' . $memoProposal->proposal->title,
+                'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
                 'budget' => $memoProposal->budget_realization,
                 'assessmentAttachment' => $assessmentAttachment,
                 'memoAttachment' => $distributionMemoAttachment
