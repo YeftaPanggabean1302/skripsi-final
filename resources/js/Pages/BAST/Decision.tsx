@@ -15,7 +15,6 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { TDataDecisionBastForm } from "@/Modules/BAST";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
