@@ -121,22 +121,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         </Col>
                     </Row>
 
-                    {watch("is_approve") === 1 && (
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <ControlledFileInput
-                                    placeholder="Upload File"
-                                    label="Lampiran"
-                                    control={control}
-                                    name="upload_file"
-                                    labelCol={{ xs: 24 }}
-                                    module="bast"
-                                    accept=".pdf"
-                                />
-                            </Col>
-                        </Row>
-                    )}
-
                     {watch("is_approve") === 0 && (
                         <Row justify="center">
                             <Col xl={12}>
