@@ -49,13 +49,25 @@ class BastService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments): void
+    public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments, string $status): void
     {
-        DB::transaction(function () use ($bast, $attrBast, $attrAttachments) {
+        DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $status) {
             $bast->fill($attrBast);
             $bast->saveOrFail();
             $bast->attachments()->updateOrCreate($attrAttachments);
-
+            if ($status == ProposalStatus::PROCESS) {
+                if ($bast->status == ProposalStatus::FEEDBACK) {
+                    $bast->update([
+                        'status' => ProposalStatus::APPROVAL,
+                    ]);
+                    $bast->approvals()->update([
+                        'note' => null,
+                        'state' => ApprovalState::PENDING,
+                        'approved_by' => Auth::id(),
+                    ]);
+                }
+            }
+            
             return $this->bast;
         });
     }
