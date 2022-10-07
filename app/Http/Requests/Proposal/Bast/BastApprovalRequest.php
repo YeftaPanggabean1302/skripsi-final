@@ -25,7 +25,6 @@ class BastApprovalRequest extends FormRequest
     {
         return [
             'is_approve' => ['required', 'boolean'],
-            'attachment' => ['required_if:is_approve,1'],
             'notes' => ['required_if:is_approve,0'],
         ];
     }

@@ -79,14 +79,12 @@ class BastService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(int $id, array $attributes): void
+    public function approved(int $id): void
     {
-        DB::transaction(function () use ($id, $attributes) {
+        DB::transaction(function () use ($id) {
             $bast = $this->bast->findOrFail($id);
 
             $bast->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-
-            $bast->attachments()->create($attributes);
 
             $bast->approvals()->update([
                 'state' => ApprovalState::APPROVED,

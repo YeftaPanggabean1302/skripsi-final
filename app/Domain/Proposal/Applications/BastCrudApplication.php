@@ -99,11 +99,9 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function approved(BastApprovalRequest $request, int $id): void
+    public function approved(int $id): void
     {
-        $this->bastService->approved($id,[
-            'upload_file' => $request->attachment
-        ]);
+        $this->bastService->approved($id);
     }
 
     /**
