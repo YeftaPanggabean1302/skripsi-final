@@ -143,11 +143,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 >
                     <Col xl={12}>
                         <Space direction="horizontal">
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
+                            <Button type="ghost" onClick={cancelHandler}>
                                 Batal
                             </Button>
 
@@ -155,7 +151,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                 loading={isLoading}
                                 disabled={!isValid}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
                                 Simpan
