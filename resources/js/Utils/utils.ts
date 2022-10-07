@@ -164,7 +164,7 @@ export const getRememberedUser = (): RememberUserParams | null => {
 
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
-export const createYupSync = (schema: AnyObjectSchema) => {
+export const createYupSync = (schema) => {
     const rule = ({ getFieldsValue }) => ({
         async validator({ field }) {
             await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
