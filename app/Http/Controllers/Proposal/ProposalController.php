@@ -73,7 +73,6 @@ class ProposalController extends Controller
      */
     public function show(int $id): Response
     {
-        dd($this->proposalLogService->getProposalLogs($id));
         return Inertia::render('Proposals/Detail', [
             'data' => new DetailResource(
                 $this->proposalCrudApplication->find($id)
