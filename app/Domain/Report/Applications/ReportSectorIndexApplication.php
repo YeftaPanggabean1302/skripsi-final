@@ -4,6 +4,7 @@ namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
@@ -29,12 +30,13 @@ class ReportSectorIndexApplication
     ];
 
     public function __construct(
-        public Sector $sector, 
-        public Proposal $proposal,
-        public ProposalDistributionMemo $proposalDistributionMemos,
-        public Fpkk $fpkk,
-        public Pks $pks,
-        public Bast $bast,
+        private Sector $sector, 
+        private Proposal $proposal,
+        private ProposalDistributionMemo $proposalDistributionMemos,
+        private Fpkk $fpkk,
+        private Pks $pks,
+        private Bast $bast,
+        private DistributionMemo $distributionMemo,
     )
     {
     }
@@ -89,7 +91,8 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $periode_to = getValueOrDefault($request->to, [], 2100);
+        $periode = getValueOrDefault($request->periode, [], 0);
+        $subPeriode = getValueOrDefault($request->subPeriode, [], 0);
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
@@ -110,9 +113,27 @@ class ReportSectorIndexApplication
                     });
                 });
             })
-            ->when($request->from, function ($query, $from) use ($periode_to) {
-                return $query->whenBetween('year', [$from, $periode_to]);
+            ->when($request->year && $request->periode, function ($query) use ($request, $periode) {
+                return $query->whereHas('proposals', function ($query) use ($request, $periode) {
+                    $query->whereHas('proposalMemo', function ($query) use ($request, $periode) {
+                        $query->whereHas('distributionMemo', function ($query) use ($request, $periode) {
+                            $query->when($request->periode, function ($query) use ($periode) {
+                                if ($periode == 1) 
+                                    return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
+                                else if ($periode == 2)
+                                    return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
+                                else if ($periode == 3)
+                                    return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
+                                else if ($periode == 4)
+                                    return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
+                                else 
+                                    return $query->whereMonth('created_at', '=', '13');
+                            });
+                        });
+                    });
+                });
             })
+            // TODO: Need to be fill
             ->when($request->subPeriode, function ($query, $subPeriode) {
 
             })
@@ -120,7 +141,40 @@ class ReportSectorIndexApplication
             ->get()
             ->toArray();
 
-        // dd($queryData);
+
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo
+                ->distinct()
+                ->select('year')
+                ->get()
+                ->pluck('year')
+                ->sort()
+                ->values()
+                ->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data triwulan
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function periodeOptions(): array
+    {
+        return convertToSelectOptions(
+            [range(1, 4)]
+        );
     }
 }

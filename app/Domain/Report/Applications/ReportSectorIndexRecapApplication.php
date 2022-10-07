@@ -116,4 +116,24 @@ class ReportSectorIndexRecapApplication
         
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
     }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo
+                ->distinct()
+                ->select('year')
+                ->get()
+                ->pluck('year')
+                ->sort()
+                ->values()
+                ->toArray()
+        );
+    }
 }

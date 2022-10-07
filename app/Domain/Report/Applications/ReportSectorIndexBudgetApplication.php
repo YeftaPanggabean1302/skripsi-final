@@ -72,7 +72,7 @@ class ReportSectorIndexBudgetApplication
             foreach ($sector['proposals'] as $proposal) {
                 $tahap = 1;
                 foreach ($proposal['proposal_memo'] as $propMemo) {
-                    if ($propMemo['proposal_id'] == $proposal['id'] && $tahap <= 3) {
+                    if ($tahap <= 3) {
                         $sector['status']["batch_{$tahap}"]['realization'] = (int)$propMemo['budget_realization'];
                         $total["realization_batch_{$tahap}"] += (int)$propMemo['budget_realization'];
                         $total['realization_total'] += (int)$propMemo['budget_realization'];
@@ -119,8 +119,7 @@ class ReportSectorIndexBudgetApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->with('proposals.proposalMemo')
-            ->with('proposals.proposalMemo.distributionMemo')
+            ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
             ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
@@ -140,5 +139,25 @@ class ReportSectorIndexBudgetApplication
             ->toArray();
 
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo
+                ->distinct()
+                ->select('year')
+                ->get()
+                ->pluck('year')
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

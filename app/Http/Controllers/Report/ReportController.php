@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Report;
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
 use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
+use App\Domain\Report\Applications\ReportStakeholderIndexBudgetApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\ApplicationLayer;
@@ -13,35 +14,50 @@ use Inertia\Inertia;
 class ReportController extends Controller
 {
     public function __construct(
-        public ReportSectorIndexApplication $reportSectorIndexApplication,
-        public ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
-        public ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
+        private ReportSectorIndexApplication $reportSectorIndexApplication,
+        private ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
+        private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
+        private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
     )
     {
     }
 
     public function sectorIndex(DataTableRequest $request) {
-        $sector = $this->reportSectorIndexApplication->fetch($request);
-
+        $response = [
+            'data' => $this->reportSectorIndexApplication->fetch($request),
+            'month_option' => $this->reportSectorIndexApplication->periodeOptions(),
+            'year_option' => $this->reportSectorIndexApplication->yearOptions(),
+        ];
         // delete this after finished developing
-        // return response()->json($sector);
-        return Inertia::render('Reports/Sector/Index', ['data' => $sector]);
+        return response()->json($response);
+        return Inertia::render('Reports/Sector/Index', $response);
     }
 
     public function sectorRecapIndex(DataTableRequest $request) {
-        $sector = $this->reportSectorIndexRecapApplication->fetch($request);
-
+        $response = [
+            'data' => $this->reportSectorIndexRecapApplication->fetch($request),
+            'year_option' => $this->reportSectorIndexRecapApplication->yearOptions(),
+        ];
         // delete this after finished developing
-        // return response()->json($sector);
-        return Inertia::render('Reports/Sector/Recap', ['data' => $sector]);
+        return response()->json($response);
+        return Inertia::render('Reports/Sector/Recap', $response);
     }
 
     public function sectorBudgetIndex(DataTableRequest $request) {
-        // TODO: Fix logic tahapan tiap memo
-        $sector = $this->reportSectorIndexBudgetApplication->fetch($request);
+        $response = [
+            'data' => $this->reportSectorIndexBudgetApplication->fetch($request),
+            'year_option' => $this->reportSectorIndexBudgetApplication->yearOptions(),
+        ];
+        // delete this after finished developing
+        return response()->json($response);
+        return Inertia::render('Reports/Sector/Budget', $response);
+    }
+
+    public function stakeholderBudgetIndex(DataTableRequest $request) {
+        $stakeholder = $this->reportStakeholderIndexBudgetApplication->fetch($request);
 
         // delete this after finished developing
-        // return response()->json($sector);
-        return Inertia::render('Reports/Sector/Budget', ['data' => $sector]);
+        return response()->json($stakeholder);
+        return Inertia::render('Reports/Stakeholder/Budget', ['data' => $stakeholder]);
     }
 }
