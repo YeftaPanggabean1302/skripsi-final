@@ -187,7 +187,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->put('/update/{id}', 'BastController@update');
-        Route::middleware('permission:' . PermissionConstant::HAPUS_BAST)->put('/delete/{id}', 'BastController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_BAST)->delete('/delete/{id}', 'BastController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->post('/decision/{id}', 'BastController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->post('/final/{id}', 'BastController@finalUpload');
     });

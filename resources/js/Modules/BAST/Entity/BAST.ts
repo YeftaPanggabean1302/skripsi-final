@@ -7,6 +7,7 @@ export type TDataBAST = {
     bast_number: string;
     company_name: string;
     secondary_party: string;
+    feedback_note?: string;
     attachment: string;
     proposal_name?: string;
     proposal_id: number;
