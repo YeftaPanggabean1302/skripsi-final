@@ -15,7 +15,6 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { TDataDecisionBastForm } from "@/Modules/BAST";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
@@ -121,22 +120,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         </Col>
                     </Row>
 
-                    {watch("is_approve") === 1 && (
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <ControlledFileInput
-                                    placeholder="Upload File"
-                                    label="Lampiran"
-                                    control={control}
-                                    name="upload_file"
-                                    labelCol={{ xs: 24 }}
-                                    module="bast"
-                                    accept=".pdf"
-                                />
-                            </Col>
-                        </Row>
-                    )}
-
                     {watch("is_approve") === 0 && (
                         <Row justify="center">
                             <Col xl={12}>
@@ -160,11 +143,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 >
                     <Col xl={12}>
                         <Space direction="horizontal">
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
+                            <Button type="ghost" onClick={cancelHandler}>
                                 Batal
                             </Button>
 
@@ -172,7 +151,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                 loading={isLoading}
                                 disabled={!isValid}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
                                 Simpan

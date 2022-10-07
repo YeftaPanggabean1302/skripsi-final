@@ -72,7 +72,8 @@ class BastCrudApplication
                 'status' => $request->status,
                 'proposal_id' => $request->proposal_id,
             ],
-        ['upload_file' => $request->attachment]
+        ['upload_file' => $request->attachment],
+        $request->status
         );
     }
 
@@ -98,11 +99,9 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function approved(BastApprovalRequest $request, int $id): void
+    public function approved(int $id): void
     {
-        $this->bastService->approved($id,[
-            'upload_file' => $request->attachment
-        ]);
+        $this->bastService->approved($id);
     }
 
     /**
@@ -132,6 +131,18 @@ class BastCrudApplication
         $this->bastService->finalUpload($id,[
             'upload_file' => $request->attachment,
         ]);
+    }
+
+    /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->bastService->delete($id);
     }
 
     /**

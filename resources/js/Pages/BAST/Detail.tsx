@@ -1,13 +1,14 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Permission } from "@/Enums/Permission";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
 const dummyFilter = [
@@ -46,9 +47,12 @@ const DetailPage = (props: TPropsBASTDetail) => {
 
     const permissions = props.user.info.role.permissions;
 
-    const isShowEdit =
-        (checkPermission(permissions, Permission.editBast) &&
-            bast.status === EBastStatus.Draft) ||
+    const isDraft =
+        checkPermission(permissions, Permission.editBast) &&
+        bast.status === EBastStatus.Draft;
+
+    const isShowRevision =
+        checkPermission(permissions, Permission.editBast) &&
         bast.status === EBastStatus.Feedback;
 
     const isShowUploadFinal =
@@ -58,6 +62,21 @@ const DetailPage = (props: TPropsBASTDetail) => {
     const isShowDecision =
         checkPermission(permissions, Permission.keputusanBast) &&
         bast.status === EBastStatus.Process;
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteBAST}/${bast?.id}`);
+            },
+        });
+    };
+
     return (
         <>
             <Main
@@ -111,7 +130,29 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                             </Button>
                                         )}
 
-                                        {isShowEdit && (
+                                        {isDraft && (
+                                            <>
+                                                <Button
+                                                    type="ghost"
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${Route.UpdateBAST}/${bast.id}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Edit
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={handleDelete}
+                                                >
+                                                    hapus
+                                                </Button>
+                                            </>
+                                        )}
+
+                                        {isShowRevision && (
                                             <Button
                                                 type="ghost"
                                                 onClick={() =>
@@ -120,7 +161,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                     )
                                                 }
                                             >
-                                                Edit
+                                                Revisi
                                             </Button>
                                         )}
                                     </Space>
@@ -214,6 +255,26 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+                                        {bast.status === EBastStatus.Feedback &&
+                                            bast?.feedback_note && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Feedback
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {bast.feedback_note}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
