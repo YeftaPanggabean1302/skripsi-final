@@ -81,8 +81,8 @@ class ProposalCrudApplication
         $activities = [];
         $proposalActivity = $proposal->activities()
             ->select('id', 'description', 'causer_id', 'created_at', 'properties')
-            ->get();
-        $user = User::where('id', (int)$proposalActivity->first()->causer_id)->first();
+            ->latest()->get();
+        $user = User::where('id', (int)$proposalActivity->first()->causer_id)->with('role')->first();
         
         foreach ($proposalActivity as $item) {
             $properties = $item->properties->toArray();
@@ -92,42 +92,44 @@ class ProposalCrudApplication
             }
 
             if ($user->id != $item->causer_id) {
-                $user = User::where('id', $item->causer_id)->first();
+                $user = User::where('id', $item->causer_id)->with('role')->first();
             }
 
-            $activities[] = [
-                'description' => $item->description,
-                'causer' => $user->name,
-                'created_at' => $item->created_at->format('d F Y'),
-            ];
-
-
             if (array_key_exists('is_rejected', $properties['attributes'])) {
-                $activities[] = [
-                    'description' => 'Proposal di tolak',
-                    'causer' => $user->name,
-                    'created_at' => $item->created_at->format('d F Y'),
-                ];
-                continue;
+                if($properties['attributes']['is_rejected'] == 1) {
+                    $activities[] = [
+                        'description' => 'Proposal di tolak',
+                        'causer' => $user->role->name,
+                        'created_at' => $item->created_at->format('d F Y'),
+                    ];
+                    continue;
+                }
             }
 
             if ($phase) {
                 if ($phase == ProposalPhaseType::DONE) {
                     $activities[] = [
                         'description' => 'Proposal ' . $phase,
-                        'causer' => $user->name,
+                        'causer' => $user->role->name,
                         'created_at' => $item->created_at->format('d F Y'),
                     ];
                     continue;
                 }
                 $activities[] = [
                     'description' => 'Proposal Masuk tahap ' . $phase,
-                    'causer' => $user->name,
+                    'causer' => $user->role->name,
                     'created_at' => $item->created_at->format('d F Y'),
                 ];
             }
+            
+            $activities[] = [
+                'description' => $item->description,
+                'causer' => $user->role->name,
+                'created_at' => $item->created_at->format('d F Y'),
+            ];
+
         };
 
-        return collect($activities)->sortByDesc('created_at')->all();
+        return $activities;
     }
 }
