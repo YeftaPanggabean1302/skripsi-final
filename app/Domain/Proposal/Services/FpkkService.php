@@ -225,7 +225,7 @@ class FpkkService extends BaseService
                 'id' => $smiShareProposal->id,
                 'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
                 'budget' => $approvedBudget,
-                'assessmentAttachment' => $smiShareProposalAttachment,
+                'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
                 'memoAttachment' => null
             ];
         }
@@ -256,8 +256,8 @@ class FpkkService extends BaseService
                 'id' => $memoProposal->proposal_id,
                 'name' => $memoProposal->proposal_number . ' - ' . $memoProposal->proposal->title,
                 'budget' => $memoProposal->budget_realization,
-                'assessmentAttachment' => $assessmentAttachment,
-                'memoAttachment' => $distributionMemoAttachment
+                'assessmentAttachment' => attachmentResource($assessmentAttachment),
+                'memoAttachment' => attachmentResource($distributionMemoAttachment)
             ];
         }
 
@@ -280,6 +280,10 @@ class FpkkService extends BaseService
         if ($lastFeedback == null) {
             return;
         }
+
+        $fpkk->approvals()->update([
+            'notes' => null,
+        ]);
 
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))

@@ -4,9 +4,10 @@ import React from "react";
 interface FileInfoProps {
     title: string;
     label: string;
+    link?: string;
 }
 
-const FileInfo: React.FC<FileInfoProps> = ({ title, label }) => {
+const FileInfo: React.FC<FileInfoProps> = ({ title, label, link }) => {
     return (
         <>
             <Typography.Text
@@ -24,14 +25,27 @@ const FileInfo: React.FC<FileInfoProps> = ({ title, label }) => {
                             <img src="/images/file-text.svg" alt="file" />,
                         </Col>
                         <Col span={21}>
-                            <Typography.Text
-                                style={{
-                                    color: "#333333",
-                                    fontStyle: "italic",
-                                }}
-                            >
-                                {title}
-                            </Typography.Text>
+                            {link ? (
+                                <Typography.Link
+                                    href={link}
+                                    target="_blank"
+                                    style={{
+                                        color: "#333333",
+                                        fontStyle: "italic",
+                                    }}
+                                >
+                                    {title}
+                                </Typography.Link>
+                            ) : (
+                                <Typography.Text
+                                    style={{
+                                        color: "#333333",
+                                        fontStyle: "italic",
+                                    }}
+                                >
+                                    {title}
+                                </Typography.Text>
+                            )}
                         </Col>
                     </>
                 ) : (

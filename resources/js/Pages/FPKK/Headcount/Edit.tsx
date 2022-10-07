@@ -12,7 +12,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
 
-const CreateHeadcountPage = (props) => {
+const EditHeadcountPage = (props) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const allocatedBudget = 100_000_000;
@@ -142,4 +142,4 @@ const CreateHeadcountPage = (props) => {
     );
 };
 
-export default CreateHeadcountPage;
+export default EditHeadcountPage;
