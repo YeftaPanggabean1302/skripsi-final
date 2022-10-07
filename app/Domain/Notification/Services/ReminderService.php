@@ -46,4 +46,15 @@ class ReminderService
     {
         $reminder->updateOrFail($attributes);
     }
+
+    /**
+     * Service get all data
+     *
+     * @param array $columns
+     * @return \Illuminate\Database\Eloquent\Collection|static[]
+     */
+    public function findAll(array $columns = ['*']): \Illuminate\Database\Eloquent\Collection
+    {
+        return $this->reminder->get($columns);
+    }
 }

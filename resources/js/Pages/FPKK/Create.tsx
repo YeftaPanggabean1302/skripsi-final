@@ -212,6 +212,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                     rules={[yupSync]}
                                     name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
+                                    dependencies={["implementation_start_date"]}
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}

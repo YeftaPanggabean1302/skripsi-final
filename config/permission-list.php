@@ -38,6 +38,7 @@ return [
     ],
     'MASTER DATA - TEMPLATE NOTIFIKASI' => [
         PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI,
+        PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI,
         PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI,
         PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI,
     ],

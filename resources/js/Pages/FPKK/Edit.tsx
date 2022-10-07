@@ -1,16 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
-import {
-    Anchor,
-    Button,
-    Col,
-    DatePicker,
-    Form,
-    Input,
-    Row,
-    Select,
-    Space,
-} from "antd";
-import React, { useEffect, useMemo } from "react";
+import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
+import React, { useMemo } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
@@ -140,7 +130,6 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
-                            upload_file: data.data.attachment,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -275,7 +264,6 @@ const EditPage = (props: IFPKKEditProps) => {
                                         uid: data.data.attachment.upload_file,
                                     },
                                 ]}
-                                // TODO: replace placeholder with actual file template
                                 templateUrl={props.fpkkAttachmentTemplate}
                             />
                         </Form.Item>
