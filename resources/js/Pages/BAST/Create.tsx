@@ -176,7 +176,7 @@ const Create = (props) => {
                                     labelCol={{ xs: 24 }}
                                     module="upload_file"
                                     fileVersion={1}
-                                    accept=".pdf"
+                                    accept=".docx,.doc"
                                 />
                             </Col>
 
