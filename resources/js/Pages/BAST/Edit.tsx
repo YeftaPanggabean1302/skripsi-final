@@ -1,7 +1,4 @@
 import Container from "@/Components/Form/Components/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -15,7 +12,7 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
+import { Button, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -158,10 +155,7 @@ const Edit = (props: EditBastProps) => {
                             rules={[yupSync]}
                             shouldUpdate
                         >
-                            <Input
-                                placeholder="Penerima Bantuan"
-                                disabled={!watchProposalId}
-                            />
+                            <Input placeholder="Penerima Bantuan" disabled />
                         </Form.Item>
                         <Form.Item
                             name="secondary_party"
@@ -169,10 +163,7 @@ const Edit = (props: EditBastProps) => {
                             rules={[yupSync]}
                             shouldUpdate
                         >
-                            <Input
-                                placeholder="Pihak Kedua"
-                                disabled={!watchProposalId}
-                            />
+                            <Input placeholder="Pihak Kedua" disabled />
                         </Form.Item>
 
                         <Form.Item
