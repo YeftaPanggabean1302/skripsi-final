@@ -2,9 +2,7 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Services\ProposalService;
 
 class ProposalCrudApplication
