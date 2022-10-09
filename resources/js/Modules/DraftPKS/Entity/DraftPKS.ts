@@ -4,6 +4,9 @@ export type TDataDraftPKS = {
     id: number;
     pks_number: string;
     proposal_title: string;
+    proposal_sector_name: string;
+    proposal_location_province: string;
+    proposal_approved_budget: string;
     description: string;
     beneficiary_company_name: string;
     attachment_sheet: {

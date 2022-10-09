@@ -6,7 +6,6 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import ContainerForm from "@/Components/Form/Components/Container";
 
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
@@ -27,14 +26,12 @@ type PKSFinalUploadProps = {
 
 const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
-    const [form] = Form.useForm();
 
     const {
         handleSubmit,
         control,
         formState: { isValid },
         setError,
-        watch,
     } = useForm<TDataFinalUploadPKSForm>({
         mode: "onChange",
         resolver: yupResolver(schema),

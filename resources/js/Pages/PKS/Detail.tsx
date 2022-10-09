@@ -3,21 +3,18 @@ import Container from "@/Components/Container/Container";
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { PKSDocumentStatus, TDataPKS, TPKSDocument } from "@/Modules/PKS";
-import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
-import { Inertia } from "@inertiajs/inertia";
+import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
+import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Card,
     Col,
-    Modal,
     Row,
     Table,
     TableColumnsType,
-    Tag,
     Typography,
 } from "antd";
 import React from "react";
@@ -33,37 +30,6 @@ type TPropsPKS = {
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
     const { data } = props;
-
-    const onDelete = () => {
-        Inertia.delete(`${EndpointRoute.DeletePKS}/${data.id}`);
-    };
-
-    const getStatusFPKKDocumentColor = (status: string) => {
-        switch (status) {
-            case PKSDocumentStatus.Draft:
-                return "red";
-            case PKSDocumentStatus.Feedback:
-                return "yellow";
-            case PKSDocumentStatus.Verified:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
-
-    const handleDeletePKSDocument = (documentId: number) => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(`/pks/${data?.id}/delete/${documentId}`);
-            },
-        });
-    };
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [

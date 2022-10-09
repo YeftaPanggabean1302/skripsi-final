@@ -143,8 +143,6 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Filter By",
-                    createDataLink: Route.CreatePKS,
-                    createDataText: "Tambah FPKK",
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}

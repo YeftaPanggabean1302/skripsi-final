@@ -1,5 +1,4 @@
 import Container from "@/Components/Form/Components/Container";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -19,8 +18,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        // TODO adjust endpoint
-        Inertia.post(EndpointRoute.LegalReviewSubmissionFinal, data, {
+        Inertia.post(`${EndpointRoute.LegalReviewSubmissionFinal}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -63,7 +61,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                         colon={false}
                         onFinish={onSubmit}
                     >
-                        <Form.Item name="final_upload">
+                        <Form.Item name="upload_file">
                             <Space size="large" style={{ width: "100%" }}>
                                 <div>
                                     <Typography.Text>
@@ -86,8 +84,6 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         placeholder="Tambah File"
                                         help={undefined}
                                         style={{ margin: 0 }}
-                                        // TODO: replace placeholder with actual download template url
-                                        templateUrl="placeholder"
                                     />
                                 </div>
                             </Space>
