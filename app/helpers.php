@@ -1,5 +1,7 @@
 <?php
 
+use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 if (! function_exists('getValueOrDefault'))
@@ -133,5 +135,26 @@ if (! function_exists('attachmentResource'))
                 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]])
                 : null,
         ];
+    }
+}
+
+if (! function_exists('insertLogArray')) 
+{
+    /**
+     * This function is used to insert the log data into the selected array
+     * 
+     * @return array
+     * @throws \Throwable
+     */
+    function insertLogArray(string $description, Carbon $date, User $user): array
+    {
+        $logData = [
+            'description' => $description,
+            'causer_name' => $user->name,
+            'causer_role' => $user->role->name,
+            'created_at' => $date->format('d F Y'),
+        ];
+
+        return $logData;
     }
 }
