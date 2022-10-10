@@ -183,7 +183,7 @@ class LegalReviewService extends BaseService
         if ($phase->role->name === LegalReviewRolePhase::DH_DIVISION_HEAD) {
             return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_KADIV_DH;
         } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
-            return LegalReviewStatus::UPLOAD_FINAL_LEGAL_REVIEW;
+            return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER;
         }
 
         return $legalReview->status;

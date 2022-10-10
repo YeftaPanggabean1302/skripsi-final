@@ -12,5 +12,4 @@ class LegalReviewStatus extends Enum
     const LEGAL_REVIEW_APPROVED_FROM_KADIV_DH = 'Legal Review Disetujui Kadiv DH';
     const LEGAL_REVIEW_APPROVED_FROM_RECEIVER = 'Legal Review Disetujui Penerima';
     const PROCESS_UPDATE_PKS = 'Proses Update PKS';
-    const UPLOAD_FINAL_LEGAL_REVIEW = 'Upload Final Legal Review';
 }
