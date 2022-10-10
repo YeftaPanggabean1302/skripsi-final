@@ -18,7 +18,7 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import {IPaginateResponse} from "@/Modules/Common";
+import { IPaginateResponse } from "@/Modules/Common";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -27,7 +27,7 @@ const dummyFilter = [
 
 type TPropsPKS = {
     data: TDataPKS;
-    list_beneficiary_documents: IPaginateResponse<TPKSDocument>
+    list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
@@ -119,7 +119,10 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             style={{ marginTop: "20px" }}
                             className="support-document-list"
                         >
-                            <Table columns={columns} dataSource={list_beneficiary_documents} />
+                            <Table
+                                columns={columns}
+                                dataSource={list_beneficiary_documents.items}
+                            />
                         </BoxContainer>
                     </Col>
                     <Col span={6}>
