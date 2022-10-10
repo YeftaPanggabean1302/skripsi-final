@@ -18,6 +18,7 @@ import {
     Typography,
 } from "antd";
 import React from "react";
+import {IPaginateResponse} from "@/Modules/Common";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -26,20 +27,22 @@ const dummyFilter = [
 
 type TPropsPKS = {
     data: TDataPKS;
+    list_beneficiary_documents: IPaginateResponse<TPKSDocument>
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, list_beneficiary_documents } = props;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -116,7 +119,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             style={{ marginTop: "20px" }}
                             className="support-document-list"
                         >
-                            <Table columns={columns} dataSource={[]} />
+                            <Table columns={columns} dataSource={list_beneficiary_documents} />
                         </BoxContainer>
                     </Col>
                     <Col span={6}>

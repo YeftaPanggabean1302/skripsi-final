@@ -3,9 +3,12 @@ import { IPaginateResponse } from "@/Modules/Common";
 export type TDataPKS = {
     id: number;
     pks_number: string;
-    title: string;
-    beneficiary: string;
-    attachment: string;
+    proposal_title: string;
+    beneficiary_company_name: string;
+    attachment_sheet: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     about: string;
     status: string;
 };
@@ -38,9 +41,10 @@ export type TCreatePKS = {
 
 export type TPKSDocument = {
     id: number;
-    name: string;
+    support_documents_name: string;
     attachment: {
         upload_file: string;
+        upload_file_url: string;
     };
     status: string;
 };

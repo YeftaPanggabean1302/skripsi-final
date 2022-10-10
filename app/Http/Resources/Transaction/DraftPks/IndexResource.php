@@ -25,7 +25,7 @@ class IndexResource extends JsonResource
             'status' => $this->status,
             'proposal_sector_name' => $this->proposal_sector_name,
             'proposal_location_city' => $this->proposal_location_city,
-            'proposal_approved_budget' => numberFormatId($this->proposal_approved_budget),
+            'proposal_approved_budget' => $this->proposal_approved_budget ? numberFormatId($this->proposal_approved_budget) : null,
         ];
     }
 }
