@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -20,11 +21,7 @@ import moment from "moment";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    setServerError,
-    useServerError,
-    useServerFormError,
-} from "@/Utils/error";
+import { useServerFormError } from "@/Utils/error";
 import {
     EAssessmentType,
     TFormAssessment,
@@ -62,6 +59,10 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
                 test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
             }),
     }),
+    proposed_budget: yup
+        .number()
+        .min(0)
+        .required("Field anggaran usulan wajib diisi"),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
 
@@ -296,8 +297,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
-                                            // TODO: replace placeholder with the correct value
-                                            name="placeholder"
+                                            name="proposed_budget"
                                             label="Anggaran Usulan"
                                         >
                                             <InputNumber

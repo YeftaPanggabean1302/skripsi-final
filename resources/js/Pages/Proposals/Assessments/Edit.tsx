@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -15,27 +16,18 @@ import {
     Typography,
 } from "antd";
 import Title from "antd/lib/typography/Title";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    setServerError,
-    useServerError,
-    useServerFormError,
-} from "@/Utils/error";
+import { useServerFormError } from "@/Utils/error";
 import {
     EAssessmentType,
     TDataAssessmentDetail,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
-import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
 import { EApprovalState } from "@/Modules/Approvals";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
@@ -69,7 +61,11 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
                 test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
             }),
     }),
-    upload_file: yup.string().required("Field file assessment wajib diisi"),
+    proposed_budget: yup
+        .number()
+        .min(0)
+        .required("Field anggaran usulan wajib diisi"),
+    upload_file: yup.string().nullable(),
 });
 
 const yupSync = createYupSync(schema);
@@ -264,7 +260,6 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
 
                             <Form
                                 form={form}
-                                labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
@@ -315,8 +310,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
-                                            // TODO: replace placeholder with the correct value
-                                            name="placeholder"
+                                            name="proposed_budget"
                                             label="Anggaran Usulan"
                                         >
                                             <InputNumber
@@ -359,6 +353,19 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                                 templateUrl={
                                                     download_template_assessment
                                                 }
+                                                defaultFileList={[
+                                                    {
+                                                        name: assessment
+                                                            .attachments[0]
+                                                            .upload_file,
+                                                        url: assessment
+                                                            .attachments[0]
+                                                            .upload_file_url,
+                                                        uid: assessment
+                                                            .attachments[0]
+                                                            .upload_file,
+                                                    },
+                                                ]}
                                             />
                                         </Form.Item>
                                     </Col>
