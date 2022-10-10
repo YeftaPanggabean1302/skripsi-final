@@ -30,12 +30,7 @@ class ReportSectorIndexApplication
     ];
 
     public function __construct(
-        private Sector $sector, 
-        private Proposal $proposal,
-        private ProposalDistributionMemo $proposalDistributionMemos,
-        private Fpkk $fpkk,
-        private Pks $pks,
-        private Bast $bast,
+        private Sector $sector,
         private DistributionMemo $distributionMemo,
     )
     {
@@ -64,9 +59,12 @@ class ReportSectorIndexApplication
                 $sector['status']['PKS'] += count($proposal['pks']);
 
                 $sector['status']['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
+            
+                $sector['status']['SPM'] += $proposal['spm'] ? 1 : 0;
             }
             array_push($sectorData,
                 [
+                    'id' => $sector['id'],
                     'name' => $sector['name'],
                     'FSA' => $sector['status']['FSA'], 
                     'SURVEY' => $sector['status']['SURVEY'],
@@ -98,7 +96,7 @@ class ReportSectorIndexApplication
 
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.fpkk', 'proposals.pks', 'proposals.proposalMemo', 'proposals.bast', 'proposals.proposalMemo.distributionMemo')
+            ->with('proposals.fpkk', 'proposals.pks', 'proposals.proposalMemo', 'proposals.bast', 'proposals.spm', 'proposals.proposalMemo.distributionMemo')
             ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query

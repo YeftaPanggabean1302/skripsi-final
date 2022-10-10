@@ -49,7 +49,7 @@ class ReportStakeholderIndexBudgetApplication
     public function statistic(array $data, DataTableRequest $request): array 
     {
         $stakeholderData = [];
-        // TODO: Logic might be change
+
         foreach ($data as &$proposal) {
             $proposal['status'] = self::STATUS_STAKEHOLDER_BUDGET;
 
@@ -69,17 +69,15 @@ class ReportStakeholderIndexBudgetApplication
                         if ($request->phase == $tahap) {
                             $proposal['status']['budget'] = (int)$memo['distribution_memo']['commitment'];
                             $proposal['status']['phase'] = $tahap;
-                            array_push($stakeholderData, $proposal['status']);
                         }
                     } else {
                         $proposal['status']['budget'] = (int)$memo['distribution_memo']['commitment'];
                         $proposal['status']['phase'] = $tahap;
-                        array_push($stakeholderData, $proposal['status']);
                     }
                 }
                 $tahap++;
             }
-            if (count($proposal['proposal_memo']) == 0 && (!$request->phase || $request->phase <= 0 || $request->phase > 3)) array_push($stakeholderData, $proposal['status']);
+            array_push($stakeholderData, $proposal['status']);
         }
 
         return $stakeholderData;

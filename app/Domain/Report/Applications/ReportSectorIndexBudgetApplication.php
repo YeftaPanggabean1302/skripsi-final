@@ -77,9 +77,9 @@ class ReportSectorIndexBudgetApplication
                         $total["realization_batch_{$tahap}"] += (int)$propMemo['budget_realization'];
                         $total['realization_total'] += (int)$propMemo['budget_realization'];
                         
-                        $sector['status']["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'];
-                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'];
-                        $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'];
+                        $sector['status']["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
                     }
                     $tahap++;
                 }
@@ -87,6 +87,7 @@ class ReportSectorIndexBudgetApplication
             
             array_push($sectorData,
                 [
+                    'id' => $sector['id'],
                     'name' => $sector['name'],
                     'batch_1' => $sector['status']['batch_1'],
                     'batch_2' => $sector['status']['batch_2'],
