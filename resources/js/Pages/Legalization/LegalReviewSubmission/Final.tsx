@@ -4,13 +4,21 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Row, Space, Typography } from "antd";
 import React from "react";
+import * as yup from "yup";
 
 type TPropsLegalReviewFinalProps = {
     id: number;
 };
+
+const schema: yup.SchemaOf<any> = yup.object().shape({
+    upload_file: yup.string().required("Field Upload Final wajib diisi"),
+});
+
+const yupSync = createYupSync(schema);
 
 const Final = (props: TPropsLegalReviewFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -18,11 +26,15 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.LegalReviewSubmissionFinal}/${props.id}`, data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            `${EndpointRoute.LegalReviewSubmissionFinal}/${props.id}`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     // Handle Server Validation Errors
@@ -61,7 +73,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                         colon={false}
                         onFinish={onSubmit}
                     >
-                        <Form.Item name="upload_file">
+                        <Form.Item>
                             <Space size="large" style={{ width: "100%" }}>
                                 <div>
                                     <Typography.Text>
@@ -77,14 +89,18 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                     </div>
                                 </div>
                                 <div>
-                                    <UploadTemplateInput
-                                        module="legal-review-submission"
-                                        label=""
-                                        error=""
-                                        placeholder="Tambah File"
-                                        help={undefined}
-                                        style={{ margin: 0 }}
-                                    />
+                                    <Form.Item
+                                        name="upload_file"
+                                        noStyle
+                                        rules={[yupSync]}
+                                    >
+                                        <UploadTemplateInput
+                                            prefix="legal-review-submission"
+                                            module="legal-review-submission"
+                                            placeholder="Tambah File"
+                                            accept=".pdf"
+                                        />
+                                    </Form.Item>
                                 </div>
                             </Space>
                         </Form.Item>
