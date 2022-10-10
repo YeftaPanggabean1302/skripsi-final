@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\LegalReviewCrudApplication;
 use App\Domain\Transaction\Applications\LegalReviewIndexApplication;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
@@ -61,6 +62,7 @@ class LegalReviewController extends Controller
                 'id',
                 'submission_number'
             ),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
@@ -76,6 +78,7 @@ class LegalReviewController extends Controller
 
         return Inertia::render('Legalization/LegalReview/Detail', [
             'data' => new DetailResource($legalReview),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
@@ -97,6 +100,7 @@ class LegalReviewController extends Controller
                 'id',
                 'submission_number'
             ),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
