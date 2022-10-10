@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\MasterData\Models\TemplateForm;
 use Illuminate\Database\Eloquent\Collection;
 
 if (! function_exists('getValueOrDefault'))
@@ -133,5 +134,39 @@ if (! function_exists('attachmentResource'))
                 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]])
                 : null,
         ];
+    }
+}
+
+if (!function_exists('getFileLinkTempleteForm'))
+{
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
+     *
+     * @param string $name
+     * @return string|null
+     */
+    function getFileLinkTemplateForm(string $name): ?string
+    {
+        $templateForm = TemplateForm::whereName($name)->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
+    }
+}
+
+if (!function_exists('numberFormatId'))
+{
+    /**
+     * Format a number Indonesia
+     *
+     * @param float $currency
+     * @return string
+     */
+    function numberFormatId(float $currency): string
+    {
+        return number_format($currency, 0, ',', '.');
     }
 }

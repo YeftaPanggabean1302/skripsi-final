@@ -4,6 +4,7 @@ import React, { useState } from "react";
 
 interface IHasId {
     id: number;
+
     [key: string]: any;
 }
 
@@ -43,7 +44,7 @@ const TableSelectInput = ({
     const columns = [
         ...columnsProps,
         {
-            title: "Actions",
+            title: "Aksi",
             render: (record) => (
                 <Select
                     key={record.key}
@@ -51,6 +52,7 @@ const TableSelectInput = ({
                     onChange={(value) => handleOnChange(value, record)}
                     value={state.find((e) => e.id === record.id)?.value}
                     options={options}
+                    style={{ width: `${8 * options.length + 100}px` }}
                 />
             ),
         },

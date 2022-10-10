@@ -100,9 +100,7 @@ export const Route = {
     RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
 
     DraftPKS: "/draft-pks",
@@ -225,9 +223,8 @@ export const EndpointRoute = {
     DeleteSPM: "/spm/delete",
     FinalSPM: "/spm/final",
 
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
+    UploadPKS: "/pks/upload",
 
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",

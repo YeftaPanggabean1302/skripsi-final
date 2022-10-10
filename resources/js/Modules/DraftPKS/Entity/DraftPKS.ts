@@ -4,6 +4,9 @@ export type TDataDraftPKS = {
     id: number;
     pks_number: string;
     proposal_title: string;
+    proposal_sector_name: string;
+    proposal_location_province: string;
+    proposal_approved_budget: string;
     description: string;
     beneficiary_company_name: string;
     attachment_sheet: {
@@ -19,7 +22,7 @@ export type TDataDetailDraftPKS = {
     proposal_label?: string;
     proposal_value?: number;
     description: string;
-    beneficiary: string;
+    beneficiary_company_name: string;
     beneficiary_document_ids: number[];
     attachment_sheets: {
         upload_file: string;
@@ -60,5 +63,6 @@ export type TDraftPKSDocument = {
 };
 export enum DraftPKSStatus {
     DRAFT = "Draft",
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     LEGAL_REVIEW_REQUEST = "Permohonan Legal Review",
 }
