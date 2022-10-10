@@ -29,7 +29,6 @@ class FpkkApprovalRequest extends FormRequest
             'role_id' => ['numeric', 'required'],
             'user_id' => ['numeric', 'nullable'],
             'is_approve' => ['required', 'boolean'],
-            'attachment' => ['required_if:is_approve,1', 'string'],
             'notes' => ['required_if:is_approve,0'],
         ];
     }
