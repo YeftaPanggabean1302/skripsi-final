@@ -90,7 +90,6 @@ class ReportController extends Controller
         return Inertia::render('Reports/Stakeholder/Budget', ['data' => $response]);
     }
 
-    // TODO: Need to Complete
     /**
      * Download Report As PDF
      * 
@@ -99,6 +98,7 @@ class ReportController extends Controller
      */
     public function downloadReport() 
     {
+        // TODO: Need to Complete
         $sector = $this->reportSectorCrudApplication->getSectorWithProposal();
 
         $sectorProposal = $this->reportSectorIndexApplication->statistic($sector);
