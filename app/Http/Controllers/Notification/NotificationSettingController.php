@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Notification;
 
+use App\Domain\IAM\Services\UserService;
 use App\Domain\Notification\Applications\NotificationSettingCrudApplication;
 use App\Domain\Notification\Applications\NotificationSettingIndexApplication;
 use App\Domain\Notification\Enums\ModuleName;
-use App\Domain\Notification\Enums\SubModuleName;
-use App\Domain\Notification\Enums\TriggerStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Notification\NotificationSetting\FormCreateRequest;
@@ -24,6 +23,7 @@ class NotificationSettingController extends Controller
     public function __construct(
         private readonly NotificationSettingIndexApplication $notificationSettingIndexApplication,
         private readonly NotificationSettingCrudApplication $notificationSettingCrudApplication,
+        private readonly UserService $userService,
     )
     {
     }
@@ -52,13 +52,7 @@ class NotificationSettingController extends Controller
     {
         return Inertia::render('Notifications/Create', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
-            'sub_module_options' => convertToSelectOptions(SubModuleName::getValues()),
-            'trigger_status_options' => convertToSelectOptions(TriggerStatus::getValues()),
-            'reminder_name_options' => convertToSelectOptions(
-                $this->notificationSettingCrudApplication->getRemindersName(),
-                'id',
-                'name'
-            ),
+            'to_options' => convertToSelectOptions($this->userService->getUsersHasPriviledgeApproved(), 'id', 'name'),
         ]);
     }
 
@@ -89,13 +83,7 @@ class NotificationSettingController extends Controller
 
         return Inertia::render('Notifications/Edit', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
-            'sub_module_options' => convertToSelectOptions(SubModuleName::getValues()),
-            'trigger_status_options' => convertToSelectOptions(TriggerStatus::getValues()),
-            'reminder_name_options' => convertToSelectOptions(
-                $this->notificationSettingCrudApplication->getRemindersName(),
-                'id',
-                'name'
-            ),
+            'to_options' => convertToSelectOptions($this->userService->getUsersHasPriviledgeApproved(), 'id', 'name'),
             'data' => new EditResource($data),
         ]);
     }

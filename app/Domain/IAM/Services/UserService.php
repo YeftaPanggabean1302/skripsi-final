@@ -101,4 +101,22 @@ class UserService extends BaseService
 
         return $this->user->where('role_id', $role->id);
     }
+
+    /**
+     * Get users has priviledge approved
+     *
+     * @return Collection
+     */
+    public function getUsersHasPriviledgeApproved(): Collection
+    {
+        return $this->user->with('role.permissions')
+            ->whereHas('role.permissions', function ($query) {
+                $query
+                    ->where('key', 'like', "%keputusan%")
+                    ->orWhere('key', 'like', "%persetujuan%");
+            })
+            ->has('role.permissions')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
 }

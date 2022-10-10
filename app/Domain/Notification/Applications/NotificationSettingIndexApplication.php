@@ -10,12 +10,10 @@ class NotificationSettingIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'notification_settings.module',
-        'notification_settings.sub_module',
-        'notification_settings.trigger_status',
-        'notification_settings.subject',
+        'users.name',
         'notification_settings.is_whatsapp',
+        'notification_settings.is_email',
         'notification_settings.is_active',
-        'reminders.name',
     ];
 
     public function __construct(private readonly NotificationSetting $notificationSetting)
@@ -42,14 +40,12 @@ class NotificationSettingIndexApplication
             ->select([
                 'notification_settings.id',
                 'notification_settings.module',
-                'notification_settings.sub_module',
-                'notification_settings.trigger_status',
-                'notification_settings.subject',
+                'users.name as to',
                 'notification_settings.is_whatsapp',
+                'notification_settings.is_email',
                 'notification_settings.is_active',
-                'reminders.name as reminder_name',
             ])
-            ->leftJoin('reminders', 'notification_settings.reminder_id', '=', 'reminders.id')
+            ->leftJoin('users', 'notification_settings.to_id', '=', 'users.id')
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
             ->orderBy($sort, $order);
 

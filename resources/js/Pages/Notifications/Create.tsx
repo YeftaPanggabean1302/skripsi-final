@@ -8,54 +8,56 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Input, Row, Select, Space, Switch, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Form,
+    Input,
+    Radio,
+    Row,
+    Select,
+    Space,
+    Switch,
+    Typography,
+} from "antd";
 import React from "react";
 import * as yup from "yup";
 
 type TProps = {
     module_options: SelectOption[];
-    sub_module_options: SelectOption[];
-    trigger_status_options: SelectOption[];
-    reminder_name_options: SelectOption[];
+    to_options: SelectOption[];
 };
 
 type TCreateNotificationSetting = {
     module: string;
-    sub_module: string;
-    is_trigger: boolean;
-    trigger_status: string|null;
-    subject: string;
+    send_via: string;
+    to_id: string;
+    cc: string | null;
+    bcc: string | null;
+    subject: string | null;
     body: string;
-    reminder_id: number;
-    is_whatsapp: boolean;
-    is_email: boolean;
-    is_active: boolean;
 };
 
 const schema: yup.SchemaOf<TCreateNotificationSetting> = yup.object().shape({
     module: yup.string().required("Input modul wajib diisi"),
-    sub_module: yup.string().nullable(),
-    is_trigger: yup.boolean(),
-    trigger_status: yup.string().nullable(),
-    subject: yup.string().required("Input subject wajib diisi"),
-    body: yup.string().required("Input body wajib diisi"),
-    reminder_id: yup.number().required("Input reminder wajib diisi"),
-    is_whatsapp: yup.boolean(),
-    is_email: yup.boolean(),
-    is_active: yup.boolean(),
+    send_via: yup.string().required("Input kirim wajib diisi"),
+    to_id: yup.string().required("Input TO wajib diisi"),
+    cc: yup.string().nullable(),
+    bcc: yup.string().nullable(),
+    subject: yup.string().nullable(),
+    body: yup.string().required("Input deskripsi wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
 
 const Create = (props: TProps): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const { module_options, sub_module_options, reminder_name_options, trigger_status_options } = props;
+    const { module_options, to_options } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
     // watch
-    const watchModule = Form.useWatch('module', form);
-    const watchIsTrigger = Form.useWatch('is_trigger', form);
+    const watchSendVia = Form.useWatch("send_via", form);
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -92,6 +94,9 @@ const Create = (props: TProps): JSX.Element => {
                 style={{ width: "100%" }}
                 onFinish={handleSubmit}
                 layout="vertical"
+                initialValues={{
+                    send_via: "email",
+                }}
             >
                 <Space
                     direction="vertical"
@@ -133,93 +138,71 @@ const Create = (props: TProps): JSX.Element => {
                                         />
                                     </Form.Item>
 
-                                    {watchModule === 'Proposal' && (
-                                        <Form.Item
-                                            name="sub_module"
-                                            label="Sub Modul"
-                                            rules={[yupSync]}
+                                    <Form.Item
+                                        name="send_via"
+                                        label="Kirim Via"
+                                        rules={[yupSync]}
+                                    >
+                                        <Radio.Group
+                                            defaultValue="email"
+                                            buttonStyle="solid"
                                         >
-                                            <Select
-                                                placeholder="Pilih Sub Modul"
-                                                options={sub_module_options}
-                                            />
-                                        </Form.Item>
-                                    )}
-
-                                    <Form.Item
-                                        name="is_trigger"
-                                        label="Trigger (Change Status)"
-                                        rules={[yupSync]}
-                                        valuePropName="checked"
-                                    >
-                                        <Switch />
-                                    </Form.Item>
-
-                                    {watchIsTrigger && (
-                                        <Form.Item
-                                            name="trigger_status"
-                                            label="Trigger Status"
-                                            rules={[yupSync]}
-                                        >
-                                            <Select
-                                                placeholder="Pilih Trigger Status"
-                                                options={trigger_status_options}
-                                            />
-                                        </Form.Item>
-                                    )}
-
-                                    <Form.Item
-                                        name="subject"
-                                        label="Subject"
-                                        rules={[yupSync]}
-                                    >
-                                        <Input placeholder="Subject" />
+                                            <Radio.Button value="email">
+                                                Email
+                                            </Radio.Button>
+                                            <Radio.Button value="whatsapp">
+                                                WhatsApp
+                                            </Radio.Button>
+                                        </Radio.Group>
                                     </Form.Item>
 
                                     <Form.Item
-                                        name="body"
-                                        label="Body"
-                                        rules={[yupSync]}
-                                    >
-                                        <Input.TextArea placeholder="Body" />
-                                    </Form.Item>
-
-                                    <Form.Item
-                                        name="reminder_id"
-                                        label="Reminder"
+                                        name="to_id"
+                                        label="To"
                                         rules={[yupSync]}
                                     >
                                         <Select
-                                            placeholder="Pilih Reminder"
-                                            options={reminder_name_options}
+                                            placeholder="Pilih To"
+                                            options={to_options}
+                                            //TODO: Please provide to only search users
+                                            showSearch
                                         />
                                     </Form.Item>
 
-                                    <Form.Item
-                                        name="is_whatsapp"
-                                        label="Notif WhatsApp"
-                                        rules={[yupSync]}
-                                        valuePropName="checked"
-                                    >
-                                        <Switch />
-                                    </Form.Item>
+                                    {watchSendVia === "email" && (
+                                        <>
+                                            <Form.Item
+                                                name="cc"
+                                                label="Cc"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Cc" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="bcc"
+                                                label="Bcc"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Bcc" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="subject"
+                                                label="Judul"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Judul" />
+                                            </Form.Item>
+                                        </>
+                                    )}
 
                                     <Form.Item
-                                        name="is_email"
-                                        label="Notif Email"
+                                        name="body"
+                                        label="Deskripsi"
                                         rules={[yupSync]}
-                                        valuePropName="checked"
                                     >
-                                        <Switch />
-                                    </Form.Item>
-
-                                    <Form.Item
-                                        name="is_active"
-                                        label="Status"
-                                        rules={[yupSync]}
-                                        valuePropName="checked"
-                                    >
-                                        <Switch />
+                                        <Input.TextArea placeholder="Deskripsi" />
                                     </Form.Item>
                                 </Col>
                             </Row>

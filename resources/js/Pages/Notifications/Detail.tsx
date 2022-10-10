@@ -14,12 +14,11 @@ type TProps = {
 type TDataNotificationSetting = {
     id: number;
     module: string;
-    sub_module: string;
-    is_trigger: boolean;
-    trigger_status: string|null;
-    subject: string;
+    to: string;
+    cc: string|null;
+    bcc: string|null;
+    subject: string|null;
     body: string;
-    reminder_name: string;
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
@@ -81,16 +80,11 @@ const Detail = (props: TProps): JSX.Element => {
                             <Col span={24}>
                                 <Descriptions layout="horizontal" bordered>
                                     <Descriptions.Item label="Modul" span={spanCount} labelStyle={{ width: '200px' }}>{data.module}</Descriptions.Item>
-                                    <Descriptions.Item label="Sub Modul" span={spanCount}>{data.sub_module}</Descriptions.Item>
-                                    <Descriptions.Item label="Trigger" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_trigger)}>
-                                            {data.is_trigger ? 'Aktif' : 'Tidak Aktif'}
-                                        </Tag>
-                                    </Descriptions.Item>
-                                    <Descriptions.Item label="Trigger Status" span={spanCount}>{data.trigger_status}</Descriptions.Item>
+                                    <Descriptions.Item label="To" span={spanCount}>{data.to}</Descriptions.Item>
+                                    <Descriptions.Item label="CC" span={spanCount}>{data.cc}</Descriptions.Item>
+                                    <Descriptions.Item label="BCC" span={spanCount}>{data.bcc}</Descriptions.Item>
                                     <Descriptions.Item label="Subject" span={spanCount}>{data.subject}</Descriptions.Item>
                                     <Descriptions.Item label="Body" span={spanCount}>{data.body}</Descriptions.Item>
-                                    <Descriptions.Item label="Reminder" span={spanCount}>{data.reminder_name}</Descriptions.Item>
                                     <Descriptions.Item label="Notif WhatsApp" span={spanCount}>
                                         <Tag color={getStatusColor(data.is_whatsapp)}>
                                             {data.is_whatsapp ? 'Aktif' : 'Tidak Aktif'}
