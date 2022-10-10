@@ -9,7 +9,7 @@ export type TDataPKS = {
         upload_file: string;
         upload_file_url: string;
     };
-    about: string;
+    description: string;
     status: string;
 };
 

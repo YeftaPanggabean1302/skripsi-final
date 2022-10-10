@@ -58,7 +58,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.about}</Typography.Text>
+                            <Typography.Text>{pks?.description}</Typography.Text>
                         </Col>
                     </Row>
 
