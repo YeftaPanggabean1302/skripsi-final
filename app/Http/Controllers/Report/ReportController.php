@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Report;
 
+use App\Domain\Report\Applications\ReportSectorCrudApplication;
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
 use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
@@ -18,11 +19,13 @@ class ReportController extends Controller
         private ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
         private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
         private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
+        private ReportSectorCrudApplication $reportSectorCrudApplication,
     )
     {
     }
 
-    public function sectorIndex(DataTableRequest $request) {
+    public function sectorIndex(DataTableRequest $request) 
+    {
         $response = [
             'data' => $this->reportSectorIndexApplication->fetch($request),
             'month_option' => $this->reportSectorIndexApplication->periodeOptions(),
@@ -33,7 +36,8 @@ class ReportController extends Controller
         return Inertia::render('Reports/Sector/index', $response);
     }
 
-    public function sectorRecapIndex(DataTableRequest $request) {
+    public function sectorRecapIndex(DataTableRequest $request) 
+    {
         $response = [
             'data' => $this->reportSectorIndexRecapApplication->fetch($request),
             'year_option' => $this->reportSectorIndexRecapApplication->yearOptions(),
@@ -43,7 +47,8 @@ class ReportController extends Controller
         return Inertia::render('Reports/Sector/Recap', $response);
     }
 
-    public function sectorBudgetIndex(DataTableRequest $request) {
+    public function sectorBudgetIndex(DataTableRequest $request) 
+    {
         $response = [
             'data' => $this->reportSectorIndexBudgetApplication->fetch($request),
             'year_option' => $this->reportSectorIndexBudgetApplication->yearOptions(),
@@ -53,11 +58,23 @@ class ReportController extends Controller
         return Inertia::render('Reports/Sector/Budget', $response);
     }
 
-    public function stakeholderBudgetIndex(DataTableRequest $request) {
+    public function stakeholderBudgetIndex(DataTableRequest $request) 
+    {
         $stakeholder = $this->reportStakeholderIndexBudgetApplication->fetch($request);
 
         // delete this after finished developing
         // return response()->json($stakeholder);
         return Inertia::render('Reports/Stakeholder/Budget', ['data' => $stakeholder]);
+    }
+
+    public function downloadReport() 
+    {
+        $sector = $this->reportSectorCrudApplication->getSectorWithProposal();
+
+        $sectorProposal = $this->reportSectorIndexApplication->statistic($sector);
+        $sectorRecap = $this->reportSectorIndexRecapApplication->statistic($sector);
+        $sectorBudget = $this->reportSectorIndexBudgetApplication->statistic($sector);
+
+        return $this->reportSectorCrudApplication->toPdf($sectorProposal, $sectorRecap, $sectorBudget, 'Proposal Sector');
     }
 }
