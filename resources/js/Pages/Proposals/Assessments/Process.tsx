@@ -7,29 +7,40 @@ import {
     Col,
     DatePicker,
     Form,
+    InputNumber,
     Row,
+    Select,
     Space,
     Tag,
     Typography,
 } from "antd";
 import Title from "antd/lib/typography/Title";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
-import { setServerError, useServerError } from "@/Utils/error";
+import {
+    setServerError,
+    useServerError,
+    useServerFormError,
+} from "@/Utils/error";
 import {
     EAssessmentType,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
-import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
 import { EApprovalState } from "@/Modules/Approvals";
+import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { createYupSync } from "@/Utils/utils";
+
+type TPropsAssessment = {
+    download_template_assessment: string;
+    proposal: TDataProposalDetail;
+    handover_types: SelectOption[];
+    handover_methods: SelectOption[];
+};
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
@@ -54,12 +65,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     upload_file: yup.string().required("Field file assessment wajib diisi"),
 });
 
-type TPropsAssessment = {
-    download_template_assessment: string;
-    proposal: TDataProposalDetail;
-    handover_types: SelectOption[];
-    handover_methods: SelectOption[];
-};
+const yupSync = createYupSync(schema);
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const {
@@ -73,19 +79,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const [form] = Form.useForm();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        watch,
-        formState: { isValid },
-    } = useForm<TFormAssessment>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {},
-    });
+    const watchHandoverType = Form.useWatch("handover_type", form);
 
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = async () => {
+        await form.validateFields();
+        const data = form.getFieldsValue();
+
         const payload = {
             ...data,
             stage_percentage:
@@ -103,9 +102,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 },
             },
         );
-    });
+    };
 
-    const onSubmitDraft = handleSubmit((data) => {
+    const onSubmitDraft = async () => {
+        await form.validateFields();
+        const data = form.getFieldsValue();
         const payload = {
             ...data,
             stage_percentage:
@@ -124,12 +125,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 },
             },
         );
-    });
+    };
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, setError);
-    });
+    useServerFormError(form);
 
     const handleCancel = () => {
         Inertia.replace(`${Route.Proposals}/${proposal.id}`);
@@ -171,7 +170,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button
                                     type="default"
                                     htmlType="button"
-                                    disabled={!isValid}
                                     loading={isDraftLoading}
                                     onClick={onSubmitDraft}
                                 >
@@ -180,7 +178,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button
                                     type="primary"
                                     htmlType="button"
-                                    disabled={!isValid}
                                     loading={isLoading}
                                     onClick={onSubmit}
                                 >
@@ -257,7 +254,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                             <Form
                                 form={form}
-                                labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
@@ -274,61 +270,77 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     gutter={24}
                                 >
                                     <Col span={12} className="gutter-row">
-                                        <ControlledSelectInput
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="handover_type"
                                             label="Tipe Penyerahan"
-                                            control={control}
-                                            placeholder="PIlih tipe penyerahan"
-                                            options={handover_types}
-                                        />
+                                        >
+                                            <Select
+                                                placeholder="PIlih tipe penyerahan"
+                                                options={handover_types}
+                                            />
+                                        </Form.Item>
                                     </Col>
                                     <Col span={12} className="gutter-row">
-                                        <ControlledSelectInput
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="handover_method"
                                             label="Metode Serah Terima"
-                                            control={control}
-                                            placeholder="PIlih metode serah terima"
-                                            options={handover_methods}
-                                        />
+                                        >
+                                            <Select
+                                                placeholder="PIlih metode serah terima"
+                                                options={handover_methods}
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span={12} className="gutter-row">
+                                        <Form.Item
+                                            rules={[yupSync]}
+                                            // TODO: replace placeholder with the correct value
+                                            name="placeholder"
+                                            label="Anggaran Usulan"
+                                        >
+                                            <InputNumber
+                                                min={0}
+                                                style={{ width: "100%" }}
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
-                                {watch("handover_type") ===
+                                {watchHandoverType ===
                                     EAssessmentType.Termin && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>
                                                 Prosentase Tahapan
                                             </Title>
-                                            <ControlledPercentageCheckbox
-                                                label=""
+                                            <Form.Item
+                                                rules={[yupSync]}
                                                 name="stage_percentage"
-                                                control={control}
-                                                onlyChecked
-                                            />
+                                            >
+                                                <PercentageCheckbox
+                                                    onlyChecked
+                                                />
+                                            </Form.Item>
                                         </Col>
                                     </Row>
                                 )}
                                 <Row style={{ marginTop: "2rem" }}>
-                                    <Col span={12}>
-                                        <ControlledFileInput
-                                            accept=".docx,.doc"
-                                            placeholder="Upload File Assessment"
-                                            label="File Assessment"
-                                            control={control}
+                                    <Col span={24}>
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="assessments"
-                                        />
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        <Button
-                                            type="primary"
-                                            target="_blank"
-                                            className="btn-success"
-                                            href={download_template_assessment}
+                                            label="File Assessment"
                                         >
-                                            Unduh Template Assessment
-                                        </Button>
+                                            <UploadTemplateInput
+                                                accept=".docx,.doc"
+                                                module="assessments"
+                                                placeholder="Upload File Assessment"
+                                                templateUrl={
+                                                    download_template_assessment
+                                                }
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
                             </Form>
