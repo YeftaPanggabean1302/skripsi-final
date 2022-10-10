@@ -86,6 +86,10 @@ export type TDataLegalReviewDetail = {
         proposal_label: string;
         proposal_value: number;
         status: string;
+        attachment_sheet: {
+            upload_file: string;
+            upload_file_url: string;
+        };
     };
     legal_review_number: string;
 };
