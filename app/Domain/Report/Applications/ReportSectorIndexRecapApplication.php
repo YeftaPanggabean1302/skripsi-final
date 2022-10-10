@@ -64,6 +64,7 @@ class ReportSectorIndexRecapApplication
             $total['commitment'] += $sector['status']['commitment'];
             
             array_push($sectorData, [
+                'id' => $sector['id'],
                 'name' => $sector['name'],
                 'allocation' => $sector['status']['allocation'],
                 'allocation_percentage' => 0,

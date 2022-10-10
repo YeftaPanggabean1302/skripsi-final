@@ -87,6 +87,7 @@ class ReportSectorIndexBudgetApplication
             
             array_push($sectorData,
                 [
+                    'id' => $sector['id'],
                     'name' => $sector['name'],
                     'batch_1' => $sector['status']['batch_1'],
                     'batch_2' => $sector['status']['batch_2'],

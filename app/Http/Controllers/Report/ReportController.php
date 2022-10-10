@@ -30,7 +30,7 @@ class ReportController extends Controller
         ];
         // delete this after finished developing
         // return response()->json($response);
-        return Inertia::render('Reports/Sector/Index', $response);
+        return Inertia::render('Reports/Sector/index', $response);
     }
 
     public function sectorRecapIndex(DataTableRequest $request) {
