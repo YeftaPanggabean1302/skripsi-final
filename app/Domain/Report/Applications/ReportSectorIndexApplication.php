@@ -4,6 +4,7 @@ namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
@@ -29,12 +30,13 @@ class ReportSectorIndexApplication
     ];
 
     public function __construct(
-        public Sector $sector, 
-        public Proposal $proposal,
-        public ProposalDistributionMemo $proposalDistributionMemos,
-        public Fpkk $fpkk,
-        public Pks $pks,
-        public Bast $bast,
+        private Sector $sector, 
+        private Proposal $proposal,
+        private ProposalDistributionMemo $proposalDistributionMemos,
+        private Fpkk $fpkk,
+        private Pks $pks,
+        private Bast $bast,
+        private DistributionMemo $distributionMemo,
     )
     {
     }
@@ -45,35 +47,40 @@ class ReportSectorIndexApplication
      * @param array $data
      * @return array
      */
-    public function statistic(array $data) {
-        $proposalDistributionMemosIds = array_map('current', $this->proposalDistributionMemos->select('proposal_id')->get()->toArray());
-        $fpkkIds = array_map('current', $this->fpkk->select('proposal_id')->get()->toArray());
-        $pksIds = array_map('current', $this->pks->select('proposal_id')->get()->toArray());
-        $bastIds = array_map('current', $this->bast->select('proposal_id')->get()->toArray());
+    public function statistic(array $data): array 
+    {
+        $sectorData = [];
 
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR;
-            foreach ($sector['proposal'] as $proposal) {
-                if ($proposal['sector_id'] == $sector['id']) {
-                    if ($proposal['phase'] != 'DONE')
-                        $sector['status'][$proposal['phase']] = $sector['status'][$proposal['phase']] + 1;
-                    
-                    if (in_array($proposal['id'], $proposalDistributionMemosIds))
-                        $sector['status']['MEMO'] = $sector['status']['MEMO'] + array_count_values($proposalDistributionMemosIds)[$proposal['id']];
-                    
-                    if (in_array($proposal['id'], $fpkkIds))
-                        $sector['status']['FPKK'] = $sector['status']['FPKK'] + array_count_values($fpkkIds)[$proposal['id']];
+            foreach ($sector['proposals'] as $proposal) {
+                if ($proposal['phase'] != 'DONE')
+                    $sector['status'][$proposal['phase']]++;
 
-                    if (in_array($proposal['id'], $pksIds))
-                        $sector['status']['PKS'] = $sector['status']['PKS'] + array_count_values($pksIds)[$proposal['id']];
+                $sector['status']['MEMO'] += count($proposal['proposal_memo']);
 
-                    if (in_array($proposal['id'], $bastIds))
-                        $sector['status']['BAST'] = $sector['status']['BAST'] + array_count_values($bastIds)[$proposal['id']];
-                }
+                $sector['status']['FPKK'] += $proposal['fpkk'] ? 1 : 0;
+
+                $sector['status']['PKS'] += count($proposal['pks']);
+
+                $sector['status']['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
             }
+            array_push($sectorData,
+                [
+                    'name' => $sector['name'],
+                    'FSA' => $sector['status']['FSA'], 
+                    'SURVEY' => $sector['status']['SURVEY'],
+                    'ASSESSMENT' => $sector['status']['ASSESSMENT'],
+                    'MEMO' => $sector['status']['MEMO'],
+                    'FPKK' => $sector['status']['FPKK'],
+                    'PKS' => $sector['status']['PKS'],
+                    'BAST' => $sector['status']['BAST'],
+                    'SPM' => $sector['status']['SPM'],
+                ]
+            );
         }
-
-        return $data;
+        
+        return $sectorData;
     }
 
     /**
@@ -84,30 +91,90 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $periode_to = getValueOrDefault($request->to, [], 2100);
+        $periode = getValueOrDefault($request->periode, [], 0);
+        $subPeriode = getValueOrDefault($request->subPeriode, [], 0);
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->has('proposal')
-            ->with('proposal')
+            ->has('proposals')
+            ->with('proposals.fpkk', 'proposals.pks', 'proposals.proposalMemo', 'proposals.bast', 'proposals.proposalMemo.distributionMemo')
+            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
+                return $query->whereHas('proposals', function ($query) use ($year) {
+                    $query->whereHas('proposalMemo', function ($query) use ($year) {
+                        $query->whereHas('distributionMemo', function ($query) use ($year) {
+                            return $query->where('year', $year);
+                        });
+                    });
+                });
             })
-            ->when($request->from, function ($query, $from) use ($periode_to) {
-                return $query->whenBetween('year', [$from, $periode_to]);
+            ->when($request->year && $request->periode, function ($query) use ($request, $periode) {
+                return $query->whereHas('proposals', function ($query) use ($request, $periode) {
+                    $query->whereHas('proposalMemo', function ($query) use ($request, $periode) {
+                        $query->whereHas('distributionMemo', function ($query) use ($request, $periode) {
+                            $query->when($request->periode, function ($query) use ($periode) {
+                                if ($periode == 1) 
+                                    return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
+                                else if ($periode == 2)
+                                    return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
+                                else if ($periode == 3)
+                                    return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
+                                else if ($periode == 4)
+                                    return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
+                                else 
+                                    return $query->whereMonth('created_at', '=', '13');
+                            });
+                        });
+                    });
+                });
             })
+            // TODO: Need to be fill
             ->when($request->subPeriode, function ($query, $subPeriode) {
 
             })
             ->orderBy($sort, $order)
             ->get()
             ->toArray();
-        
+
+
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo
+                ->distinct()
+                ->select('year')
+                ->get()
+                ->pluck('year')
+                ->sort()
+                ->values()
+                ->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data triwulan
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function periodeOptions(): array
+    {
+        return convertToSelectOptions(
+            [range(1, 4)]
+        );
     }
 }
