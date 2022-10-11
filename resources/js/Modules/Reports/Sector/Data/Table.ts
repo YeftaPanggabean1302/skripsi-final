@@ -71,37 +71,37 @@ export const RecapTableColumn = [
     {
         title: "Alokasi",
         key: "allocation",
-        dataIndex: ["status", "allocation"],
+        dataIndex: "allocation",
         sorter: true,
     },
     {
         title: "% Alokasi",
         key: "allocation_percentage",
-        dataIndex: ["status", "allocation_percentage"],
+        dataIndex: "allocation_percentage",
         sorter: true,
     },
     {
         title: "Komitmen",
         key: "commitment",
-        dataIndex: ["status", "commitment"],
+        dataIndex: "commitment",
         sorter: true,
     },
     {
         title: "% Komitmen",
         key: "commitment_percentage",
-        dataIndex: ["status", "commitment_percentage"],
+        dataIndex: "commitment_percentage",
         sorter: true,
     },
     {
         title: "Realisasi",
         key: "realization",
-        dataIndex: ["status", "realization"],
+        dataIndex: "realization",
         sorter: true,
     },
     {
         title: "% Realisasi",
         key: "realization_percentage",
-        dataIndex: ["status", "realization_percentage"],
+        dataIndex: "realization_percentage",
         sorter: true,
     },
 ];
