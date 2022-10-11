@@ -26,9 +26,7 @@ class ReportSectorIndexRecapApplication
 
     public function __construct(
         public Sector $sector, 
-        public Proposal $proposal,
         public ProposalDistributionMemo $proposalDistributionMemos,
-        public DistributionMemo $distributionMemo,
     )
     {
     }
@@ -127,11 +125,13 @@ class ReportSectorIndexRecapApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->distinct()
-                ->select('year')
+            $this->proposalDistributionMemo
+                ->has('distributionMemo')
+                ->with(['distributionMemo' => function ($query) {
+                    $query->pluck('year');
+                }])
                 ->get()
-                ->pluck('year')
+                ->pluck('distributionMemo.year')
                 ->sort()
                 ->values()
                 ->toArray()
