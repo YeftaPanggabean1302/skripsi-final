@@ -32,7 +32,7 @@ class ReportSectorIndexBudgetApplication
 
     public function __construct(
         public Sector $sector, 
-        public ProposalDistributionMemo $proposalDistributionMemos,
+        public ProposalDistributionMemo $proposalDistributionMemo,
     )
     {
     }
