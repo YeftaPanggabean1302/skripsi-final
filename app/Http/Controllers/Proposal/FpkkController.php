@@ -334,7 +334,9 @@ class FpkkController extends Controller
             $this->fpkkCrudApplication->feedbackHeadcount($id, $request);
         }
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil di approve');
+        $responseSuccess = $request->input('is_approve') ? 'Data headcount berhasil di approve' : 'Feedback Headcount berhasil ditambahkan';
+
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", $responseSuccess);
     }
 
     /**
