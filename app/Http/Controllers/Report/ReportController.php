@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Report;
 
-use App\Domain\Report\Applications\ReportSectorCrudApplication;
+use App\Domain\Report\Applications\ReportSectorApplication;
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
 use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
@@ -20,7 +20,7 @@ class ReportController extends Controller
         private ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
         private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
         private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
-        private ReportSectorCrudApplication $reportSectorCrudApplication,
+        private ReportSectorApplication $reportSectorApplication,
     )
     {
     }
@@ -100,7 +100,7 @@ class ReportController extends Controller
      */
     public function downloadReport(DataTableRequest $request)
     {
-        $sector = $this->reportSectorCrudApplication->getSectorWithProposal($request);
+        $sector = $this->reportSectorApplication->getSectorWithProposal($request);
         
         $data = [
             'year' => getValueOrDefault($request->year, [], 0),

@@ -5,7 +5,7 @@ namespace App\Domain\Report\Applications;
 use App\Domain\MasterData\Models\Sector;
 use App\Http\Requests\DataTableRequest;
 
-class ReportSectorCrudApplication
+class ReportSectorApplication
 {
     public function __construct(
         private Sector $sector
