@@ -35,6 +35,7 @@ const DataTable = <T extends { id: number }>({
     enableRowSelection = true,
     onSelectRow,
     extra,
+    summary,
 }: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
@@ -71,6 +72,9 @@ const DataTable = <T extends { id: number }>({
                     return {
                         onClick: () => onSelectRow && onSelectRow(record), // click row
                     };
+                }}
+                {...(summary) && {
+                    summary,
                 }}
                 rowKey={(record) => record.id.toString()}
                 dataSource={data?.items || []}
