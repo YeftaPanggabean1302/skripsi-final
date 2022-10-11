@@ -206,7 +206,10 @@ export const EndpointRoute = {
         "/components/select-options/stakeholder-departments",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    SelectOptionsPKSFromSubmission:
+        "/components/select-options/pks-from-submission",
     AutoFieldDetailProposalSPM: "/components/auto-field/detail-proposal-spm",
+    AutoFieldDetailPKS: "/components/auto-field/detail-pks",
 
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",

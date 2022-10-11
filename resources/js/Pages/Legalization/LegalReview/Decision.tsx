@@ -21,7 +21,6 @@ type TPropsLegalReviewDecision = {
 
 const schema: yup.SchemaOf<TFormApprovalLegalReview> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
     notes: yup.string().required("Field Feedback wajib diisi"),
 });
 
@@ -106,19 +105,6 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                                 <Input.TextArea />
                             </Form.Item>
                         )}
-                        <Form.Item
-                            label="Lampiran"
-                            name="upload_file"
-                            rules={[yupSync]}
-                        >
-                            <UploadTemplateInput
-                                accept=".docx,.doc"
-                                module="legal-review"
-                                placeholder="Upload File"
-                                // TODO: replace placeholder with actual template url
-                                templateUrl="placeholder"
-                            />
-                        </Form.Item>
                         <Row justify="start">
                             <Space>
                                 <Button

@@ -11,9 +11,33 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import * as yup from "yup";
 import { TFormLegalReview } from "@/Modules/LegalReview";
 import { createYupSync } from "@/Utils/utils";
+import Axios, { AxiosResponse } from "axios";
+import { useFetch } from "@/Utils/hooks";
+import { TDataUser } from "@/Modules/User";
 
 interface ICreateLegalReviewProps {
+    user: {
+        info: TDataUser;
+    };
     select_option_legal_review_submissions: SelectOption[];
+    download_template_legal_review: string;
+}
+
+interface IFetchDraftPKS {
+    data: SelectOption[];
+}
+
+interface IFetchDetailPKS {
+    data: {
+        proposal_number: string;
+        attachment_sheets: {
+            version?: string;
+            upload_file: string;
+            upload_file_url: string;
+            created_at: string;
+            updated_at: string;
+        }[];
+    };
 }
 
 const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
@@ -21,6 +45,7 @@ const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
     legal_review_submission_id: yup
         .number()
         .required("Field pengajuan legal review wajib diisi"),
+    pks_id: yup.number().required("Field nomor proposal wajib diisi"),
     description: yup.string().required("Field description wajib diisi"),
     upload_file: yup.string().required("Field upload file wajib diisi"),
 });
@@ -31,6 +56,13 @@ const Create = (props: ICreateLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
+    const watchLegalReviewSubmissionId = Form.useWatch(
+        "legal_review_submission_id",
+        form,
+    );
+
+    const watchPksId = Form.useWatch("pks_id", form);
+
     const onSubmit = (data) => {
         setIsLoading(true);
         Inertia.post(EndpointRoute.LegalReviewCreate, data, {
@@ -39,6 +71,24 @@ const Create = (props: ICreateLegalReviewProps) => {
             },
         });
     };
+
+    const { data: draftPksData } = useFetch<
+        AxiosResponse<IFetchDraftPKS> | undefined
+    >(["draft-pks", watchLegalReviewSubmissionId], () =>
+        Axios.post(EndpointRoute.SelectOptionsPKSFromSubmission, {
+            columns: "pks_number",
+            legal_review_submission_id: watchLegalReviewSubmissionId,
+            user_id: props.user.info.id,
+        }),
+    );
+
+    const { data: detailPksData } = useFetch<
+        AxiosResponse<IFetchDetailPKS> | undefined
+    >(["detail-pks", watchPksId], () =>
+        Axios.post(EndpointRoute.AutoFieldDetailPKS, {
+            pks_id: watchPksId,
+        }),
+    );
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -100,17 +150,22 @@ const Create = (props: ICreateLegalReviewProps) => {
                             rules={[yupSync]}
                         >
                             <Select
+                                onChange={() =>
+                                    form.setFields([
+                                        { name: "pks_id", value: undefined },
+                                    ])
+                                }
                                 options={
                                     props.select_option_legal_review_submissions
                                 }
                             />
                         </Form.Item>
-                        <Form.Item label="Nomor / Judul Proposal">
-                            <Input
-                                disabled
-                                // TODO: replace proposal_label with actual proposal name (FE)
-                                value="proposal_label"
-                            />
+                        <Form.Item
+                            name="pks_id"
+                            label="Nomor / Judul Proposal"
+                            rules={[yupSync]}
+                        >
+                            <Select options={draftPksData?.data.data} />
                         </Form.Item>
                         <Form.Item
                             name="description"
@@ -122,10 +177,15 @@ const Create = (props: ICreateLegalReviewProps) => {
                         <Form.Item label="Lampiran Draft PKS">
                             <Anchor>
                                 <Anchor.Link
-                                    // TODO: replace upload_file with actual upload file name (FE)
-                                    title="upload_file"
-                                    // TODO: replace upload_file_url with actual upload file url (FE)
-                                    href="upload_file_url"
+                                    title={
+                                        detailPksData?.data.data
+                                            .attachment_sheets[0]?.upload_file
+                                    }
+                                    href={
+                                        detailPksData?.data.data
+                                            .attachment_sheets[0]
+                                            ?.upload_file_url
+                                    }
                                     target="blank"
                                 />
                             </Anchor>
@@ -139,8 +199,9 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 accept=".docx,.doc"
                                 module="legal-review"
                                 placeholder="Upload File"
-                                // TODO: replace placeholder with actual template url
-                                templateUrl="placeholder"
+                                templateUrl={
+                                    props.download_template_legal_review
+                                }
                             />
                         </Form.Item>
 

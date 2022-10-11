@@ -134,7 +134,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         arr?.length ===
                         list_draft_pks.items.filter((pks) =>
                             data.legalReviewSubmissionPksUser?.some(
-                                (selectedPks) => Number(selectedPks.pks_id) === Number(pks.id),
+                                (selectedPks) =>
+                                    Number(selectedPks.pks_id) ===
+                                    Number(pks.id),
                             ),
                         ).length
                     );
@@ -229,7 +231,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {showButtonApproval.some(elem => elem === data.status) && (
+                                        {showButtonApproval.some(
+                                            (elem) => elem === data.status,
+                                        ) && (
                                             <Button
                                                 type="primary"
                                                 onClick={() =>
@@ -250,12 +254,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
                                             data.phases && (
-                                            <Button
-                                                onClick={handleButtonRevision}
-                                            >
-                                                Revisi
-                                            </Button>
-                                        )}
+                                                <Button
+                                                    onClick={
+                                                        handleButtonRevision
+                                                    }
+                                                >
+                                                    Revisi
+                                                </Button>
+                                            )}
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST && (
                                             <Button
