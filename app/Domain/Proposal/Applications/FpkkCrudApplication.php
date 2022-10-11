@@ -6,6 +6,7 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Applications\Headcount\HeadcountCrudApplication;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\FpkkService;
@@ -15,6 +16,7 @@ use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Events\FPKKHeadcountApproved;
+use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
@@ -24,6 +26,7 @@ class FpkkCrudApplication
     public function __construct(
         private readonly TemplateFormService $templateFormService,
         private readonly FpkkService $fpkkService,
+        private readonly HeadcountCrudApplication $headcountCrudApplication
     ) {
     }
 
@@ -80,6 +83,15 @@ class FpkkCrudApplication
     public function addHeadcount(AddHeadcountRequest $request, int $fpkkId): void
     {
         $fpkk = $this->find($fpkkId);
+        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
+
+        if($fpkk->headcount_status == ProposalStatus::FEEDBACK) {
+            $headcount->approvals()->update([
+                'status' => ApprovalState::APPROVED,
+                'notes' => null
+            ]);
+        }
+        
         $fpkk->update([
             'headcount_id' => $request->headcount_id,
             'headcount_status' => ProposalStatus::APPROVAL
@@ -88,7 +100,7 @@ class FpkkCrudApplication
             ->where('role_id', Role::where('name', RoleList::DAA_STAFF)->value('id'))
             ->update([
                 'status' => PhaseStatus::APPROVED,
-        ]);
+            ]);
     }
 
     /**
@@ -158,6 +170,13 @@ class FpkkCrudApplication
     public function approvedHeadcount(int $id): void
     {
         $fpkk = $this->find($id);
+        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
+
+        $headcount->approvals()->update([
+            'status' => ApprovalState::APPROVED,
+            'notes' => null
+        ]);
+
         $fpkk->update([
             'headcount_status' => ProposalStatus::DONE,
             'status' => ProposalStatus::APPROVAL
@@ -173,7 +192,7 @@ class FpkkCrudApplication
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
             ->update([
                 'status' => PhaseStatus::APPROVED,
-        ]);
+            ]);
     }
 
     /**
@@ -183,9 +202,16 @@ class FpkkCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function feedbackHeadcount(int $id): void
+    public function feedbackHeadcount(int $id, HeadcountApprovalRequest $request): void
     {
         $fpkk = $this->find($id);
+        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
+
+        $headcount->approvals()->update([
+            'status' => ApprovalState::FEEDBACK,
+            'notes' => $request->notes,
+        ]);
+
         $fpkk->update([
             'headcount_status' => ProposalStatus::FEEDBACK,
         ]);
@@ -211,7 +237,9 @@ class FpkkCrudApplication
      */
     public function finalUpload(FpkkFinalUploadRequest $request, $id): void
     {
-        $this->fpkkService->finalUpload($id,[
+        $this->fpkkService->finalUpload(
+            $id,
+            [
                 'upload_file' => $request->attachment,
             ]
         );
@@ -276,7 +304,7 @@ class FpkkCrudApplication
             : null;
     }
 
-     /**
+    /**
      * Dapatkan data path attachment yang terbaru dari FPKK
      *
      * @return string|null
