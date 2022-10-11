@@ -124,7 +124,7 @@ class FpkkController extends Controller
 
         $props = [
             'data' => new FpkkEditResource($fpkkData),
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($fpkkData->proposal_id),
             'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ];
 
