@@ -154,7 +154,6 @@ if (!function_exists('insertLogArray')) {
     }
 }
 
-return $logData;
 if (!function_exists('getFileLinkTempleteForm')) {
     /**
      * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
