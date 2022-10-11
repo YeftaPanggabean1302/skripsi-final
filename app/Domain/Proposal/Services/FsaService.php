@@ -32,14 +32,16 @@ class FsaService extends BaseService
      *
      * @param array $attrFsa
      * @param array $attrAttchment
-     * @return void
+     * @return Fsa
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrFsa, array $attrAttchment): void
+    public function createWithAttachment(array $attrFsa, array $attrAttchment): Fsa
     {
-        DB::transaction(function () use ($attrFsa, $attrAttchment) {
-            $this->fsa->fill($attrFsa)->saveOrFail();
-            $this->fsa->attachments()->create($attrAttchment);
+        return DB::transaction(function () use ($attrFsa, $attrAttchment) {
+            return tap($this->fsa->newModelInstance($attrFsa), function ($instance) use ($attrAttchment) {
+                $instance->save();
+                $instance->attachments()->create($attrAttchment);
+            });
         });
     }
 

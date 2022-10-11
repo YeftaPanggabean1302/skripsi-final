@@ -98,4 +98,20 @@ class User extends Authenticatable
             ->has('role.permissions')
             ->orderBy('name');
     }
+
+    /**
+     * Scope query get users by role name
+     *
+     * @param Builder $query
+     * @param string|array $role_name
+     * @return Builder
+     */
+    public function scopeHasRoleName(Builder $query, string|array $role_name): Builder
+    {
+        return $query->with('role')
+            ->when(
+                is_array($role_name), fn($query) => $query->whereIn('name', $role_name),
+                fn($query) => $query->whereName($role_name)
+            );
+    }
 }

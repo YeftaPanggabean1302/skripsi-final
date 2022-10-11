@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Events\ApprovalEvent;
 use App\Events\FPKKHeadcountApproved;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Auth\Events\Registered;
 use App\Listeners\LogHeadcountTransaction;
+use App\Listeners\Proposal\FsaApprovalNotification;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
@@ -22,6 +24,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         FPKKHeadcountApproved::class => [
             LogHeadcountTransaction::class,
+        ],
+        ApprovalEvent::class => [
+            FsaApprovalNotification::class,
         ],
     ];
 
