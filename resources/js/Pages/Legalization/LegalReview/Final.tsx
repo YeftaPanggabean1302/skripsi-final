@@ -1,17 +1,24 @@
 import Container from "@/Components/Form/Components/Container";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Form, Row, Space, Typography } from "antd";
 import React from "react";
+import * as yup from "yup";
 
 type TPropsLegalReviewFinalProps = {
     id: number;
 };
+
+const schema: yup.SchemaOf<any> = yup.object().shape({
+    upload_file: yup.string().required("Field Upload Final wajib diisi"),
+});
+
+const yupSync = createYupSync(schema);
 
 const Final = (props: TPropsLegalReviewFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -19,7 +26,6 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        // TODO adjust endpoint
         Inertia.post(`${EndpointRoute.LegalReviewFinal}/${props.id}`, data, {
             onFinish: () => {
                 setIsLoading(false);
@@ -29,7 +35,14 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleCancel = () => {
@@ -63,7 +76,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                         colon={false}
                         onFinish={onSubmit}
                     >
-                        <Form.Item name="final_upload">
+                        <Form.Item>
                             <Space size="large" style={{ width: "100%" }}>
                                 <div>
                                     <Typography.Text>
@@ -78,14 +91,17 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         </Typography.Text>
                                     </div>
                                 </div>
-                                <div>
+                                <Form.Item
+                                    name="upload_file"
+                                    noStyle
+                                    rules={[yupSync]}
+                                >
                                     <UploadTemplateInput
                                         module="legal-review"
                                         placeholder="Tambah File"
-                                        // TODO: replace placeholder with actual download template url
-                                        templateUrl="placeholder"
+                                        accept=".pdf"
                                     />
-                                </div>
+                                </Form.Item>
                             </Space>
                         </Form.Item>
                         <Row justify="start">
