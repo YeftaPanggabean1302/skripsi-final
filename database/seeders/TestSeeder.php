@@ -33,8 +33,8 @@ class TestSeeder extends Seeder
             TestLegalReviewSeeder::class,
             TestProgramMonitoringSeeder::class,
 
-            // TestReminderSeeder::class,
-            // TestNotificationSettingSeeder::class,
+            TestReminderSeeder::class,
+            TestNotificationSettingSeeder::class,
         ]);
     }
 }
