@@ -29,7 +29,7 @@ class LegalReviewFactory extends Factory
             'legal_review_number' => $this->faker->randomNumber() . '/Legal-Review/TJSL/2022',
             'legal_review_submission_id' => $legalReviewSubmission->id,
             'pks_id' => $legalReviewSubmission->legalReviewSubmissionPksUser()->inRandomOrder()->first()->pivot->pks_id,
-            'status' => LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER,
+            'status' => LegalReviewStatus::PROCESS_UPDATE_PKS,
             'description' => $this->faker->text(),
             'created_at' => now(),
             'created_by' => 1,

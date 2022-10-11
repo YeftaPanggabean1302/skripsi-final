@@ -76,7 +76,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{data.attachments.length - i - 1}</div>
+                <div key={i}>{data.attachment_sheets.length - i - 1}</div>
             ),
         },
         {
@@ -132,10 +132,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             ),
         },
     ];
-
-    const handleButtonEdit = () => {
-        return Inertia.replace(`${Route.UpdateProposal}/${data}`);
-    };
 
     const handleDelete = () => {
         Modal.confirm({
@@ -342,8 +338,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     onClick={() => null}
                                                     italic
                                                 >
-                                                    {/* TODO: replace with actual upload file name from draft pks */}
-                                                    {"-"}
+                                                    {
+                                                        data.attachment_sheet_submissions[0]
+                                                            .upload_file
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -366,7 +364,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     italic
                                                 >
                                                     {
-                                                        data.attachments[0]
+                                                        data.attachment_sheets[0]
                                                             .upload_file
                                                     }
                                                 </Typography.Text>
@@ -428,7 +426,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={attachmentColumns}
-                                    dataSource={data.attachments}
+                                    dataSource={data.attachment_sheets}
                                     pagination={false}
                                 />
                             </BoxContainer>
