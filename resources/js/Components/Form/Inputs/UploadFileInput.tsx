@@ -84,6 +84,7 @@ const UploadFileInput = forwardRef(
                             );
                         } else {
                             message.error("Fatal error in uploaded");
+                            return;
                         }
                     });
             },

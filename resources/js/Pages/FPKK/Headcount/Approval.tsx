@@ -1,5 +1,4 @@
 import { Main } from "@/Layouts/Main";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
 

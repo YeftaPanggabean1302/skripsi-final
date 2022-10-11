@@ -54,7 +54,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: {
             name: isUpdate ? data.name : null,
-            attachment: isUpdate? data.attachments : null,
+            attachment: isUpdate ? data.attachments : null,
             isActive: isUpdate ? data.is_active : true,
         },
     });
@@ -162,14 +162,16 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 disabled={isLoading}
                                 prefix={watch("name")}
                                 fileVersion={file_version}
-                                accept=".docx, .doc"
-                                defaultFileList={[{
-                                    uid: data?.id.toString(),
-                                    name: data?.attachments,
-                                    fileName: data?.attachments,
-                                    status: "done",
-                                    url: `/commons/attachment/show/${data?.attachments}`,
-                                }]}
+                                accept=".docx,.doc"
+                                defaultFileList={[
+                                    {
+                                        uid: data?.id.toString(),
+                                        name: data?.attachments,
+                                        fileName: data?.attachments,
+                                        status: "done",
+                                        url: `/commons/attachment/show/${data?.attachments}`,
+                                    },
+                                ]}
                             />
                         </Col>
                     </Row>

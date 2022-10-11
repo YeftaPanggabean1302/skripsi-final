@@ -301,7 +301,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data.pks.beneficiary}
+                                                    {
+                                                        data.pks
+                                                            .beneficiary_company_name
+                                                    }
                                                 </Typography.Text>
                                             </Col>
                                         </Row>

@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Transaction\LegalReview;
 
-use App\Domain\Common\Enums\PhaseStatus;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;

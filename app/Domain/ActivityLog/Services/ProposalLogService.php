@@ -2,11 +2,11 @@
 
 namespace App\Domain\ActivityLog\Services;
 
-use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 
-class ProposalLogService {
+class ProposalLogService 
+{
     
     public function __construct(
         private readonly ProposalCrudApplication  $proposalCrudApplication,
@@ -28,13 +28,11 @@ class ProposalLogService {
         $proposal = $this->proposalCrudApplication->find($id);
 
         $proposalActivity = $proposal->activities()
-            ->select('id', 'description', 'causer_id', 'created_at', 'properties')
+            ->select('id', 'description', 'causer_id', 'causer_type', 'created_at', 'properties')
             ->latest()
-            ->get();
-        $user = User::where('id', (int)$proposalActivity->first()->causer_id)
-            ->with('role')
-            ->first();
-        
+            ->take(10)
+            ->get(); 
+            
         foreach ($proposalActivity as $item) {
             $properties = $item->properties->toArray();
             $phase = null;
@@ -42,9 +40,7 @@ class ProposalLogService {
                 $phase = ucwords(strtolower($properties['attributes']['phase']));
             }
 
-            if ($user->id != $item->causer_id) {
-                $user = User::where('id', $item->causer_id)->with('role')->first();
-            }
+            $user = $item->causer_type::find($item->causer_id);
 
             if (array_key_exists('is_rejected', $properties['attributes']) && $properties['attributes']['is_rejected'] == 1) {
                 $activities [] = insertLogArray('Proposal di tolak', 
@@ -54,17 +50,16 @@ class ProposalLogService {
             }
 
             if ($phase) {
-                if ($phase == ProposalPhaseType::DONE) {
+                if ($phase == ucwords(strtolower(ProposalPhaseType::DONE))) {
                     $activities [] = insertLogArray('Proposal ' . $phase, 
                     $item->created_at, 
                     $user);
-                    continue;
-                }
-
-                $activities [] = insertLogArray('Proposal Masuk tahap ' . $phase, 
+                } else {
+                    $activities [] = insertLogArray('Proposal masuk tahap ' . $phase, 
                     $item->created_at, 
                     $user);
-                
+                }
+
                 if (array_key_exists('old', $properties)) {
                     $activities [] = insertLogArray('Proposal tahap ' . ucwords(strtolower($properties['old']['phase'])) . ' di approve', 
                         $item->created_at,
@@ -77,6 +72,6 @@ class ProposalLogService {
             $user);
         }
 
-        return collect($activities)->take(10)->toArray();
+        return $activities;
     }
 }

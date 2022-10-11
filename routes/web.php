@@ -220,11 +220,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW)->get('/{id}', 'LegalReviewSubmissionController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewSubmissionController@edit');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->get('/revision/{id}', 'LegalReviewSubmissionController@revision');
-        Route::get('/final/{id}', 'LegalReviewSubmissionController@final');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL)->get('/final/{id}', 'LegalReviewSubmissionController@final');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW)->get('/{id}/approval', 'LegalReviewSubmissionController@decision');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'LegalReviewSubmissionController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewSubmissionController@update');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewSubmissionController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewSubmissionController@approval');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW)->post('/{id}/add-pic-dh', 'LegalReviewSubmissionController@addPicDh');
     });
@@ -255,11 +256,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW)->get('/{id}', 'LegalReviewController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->get('/update/{id}', 'LegalReviewController@edit');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->get('/revision/{id}', 'LegalReviewController@revision');
-        Route::get('/final/{id}', 'LegalReviewController@final');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL)->get('/final/{id}', 'LegalReviewController@final');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->get('/{id}/approval', 'LegalReviewController@decision');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_LEGAL_REVIEW)->post('/create', 'LegalReviewController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
     });
 
@@ -305,6 +307,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector', 'ReportController@sectorIndex');
         Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_SEKTOR)->get('/sector/recap', 'ReportController@sectorRecapIndex');
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR)->get('/sector/budget', 'ReportController@sectorBudgetIndex');
+        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/budget', 'ReportController@stakeholderBudgetIndex');
     });
 
     Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {

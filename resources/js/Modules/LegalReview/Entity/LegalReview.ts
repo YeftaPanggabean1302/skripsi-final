@@ -79,7 +79,7 @@ export type TDataLegalReviewDetail = {
         status: string;
     };
     pks: {
-        beneficiary: string;
+        beneficiary_company_name: string;
         description: string;
         id: number;
         pks_number: string;

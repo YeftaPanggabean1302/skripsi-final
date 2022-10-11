@@ -25,6 +25,7 @@ import { createYupSync } from "@/Utils/utils";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
 import moment from "moment";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -69,6 +70,7 @@ interface IPropsEditFPKK {
     user: {
         info: TDataUser;
     };
+    fpkkAttachmentTemplate: string;
 }
 
 const RevisionPage = (props: IPropsEditFPKK) => {
@@ -113,6 +115,10 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
+                    {
+                        label: "Detail FPKK",
+                        href: `${Route.FPKK}/${data.data.id}`,
+                    },
                     { label: "Revisi FPKK", href: null },
                 ]}
             >
@@ -124,6 +130,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
+                            attachment: data.data.attachment.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
@@ -245,13 +252,11 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             label="Lampiran FPKK"
                             name="attachment"
                         >
-                            <UploadFileInput
+                            <UploadTemplateInput
                                 placeholder="Tambah File"
-                                label=""
                                 module="upload_file"
                                 prefix="fpkk"
-                                fileVersion={1}
-                                error=""
+                                accept=".docx,.doc"
                                 defaultFileList={[
                                     {
                                         name: data.data.attachment.upload_file,
@@ -260,6 +265,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                         uid: data.data.attachment.upload_file,
                                     },
                                 ]}
+                                templateUrl={props.fpkkAttachmentTemplate}
                             />
                         </Form.Item>
 

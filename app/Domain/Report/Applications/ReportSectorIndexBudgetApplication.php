@@ -45,32 +45,67 @@ class ReportSectorIndexBudgetApplication
      * @param array $data
      * @return array
      */
-    public function statistic(array $data) {
-        $proposalDistributionMemos = $this->proposalDistributionMemos->get()->toArray();
-        $distributionMemo = $this->distributionMemo->get()->toArray();
+    public function statistic(array $data): array 
+    {
+        $total = [
+            'commitment_batch_1' => 0,
+            'commitment_percentage_batch_1' => 0,
+            'realization_batch_1' => 0,
+            'realization_percentage_batch_1' => 0,
+            'commitment_batch_2' => 0,
+            'commitment_percentage_batch_2' => 0,
+            'realization_batch_2' => 0,
+            'realization_percentage_batch_2' => 0,
+            'commitment_batch_3' => 0,
+            'commitment_percentage_batch_3' => 0,
+            'realization_batch_3' => 0,
+            'realization_percentage_batch_3' => 0,
+            'commitment_total' => 0,
+            'commitment_total_percentage' => 0,
+            'realization_total' => 0,
+            'realization_total_percentage' => 0,
+        ];
+        $sectorData = [];
 
-        // TODO: Memperbaiki logic untuk tiap tahapan memo
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR_BUDGET;
-            foreach ($sector['proposal'] as $proposal) {
-                if ($proposal['sector_id'] == $sector['id']) {
-                    $tahap = 1;
-                    foreach ($proposalDistributionMemos as $propMemo) {
-                        if ($propMemo['proposal_id'] == $proposal['id'] && $tahap <= 3) {
-                            $sector['status']["batch_{$tahap}"]['realization'] = (int)$propMemo['budget_realization'];
-                            
-                            foreach ($distributionMemo as $memo) 
-                                if ($propMemo['distribution_memo_id'] == $memo['id'])
-                                    $sector['status']["batch_{$tahap}"]['commitment'] = (int)$memo['commitment'];
-
-                            $tahap++;
-                        }
+            foreach ($sector['proposals'] as $proposal) {
+                $tahap = 1;
+                foreach ($proposal['proposal_memo'] as $propMemo) {
+                    if ($tahap <= 3) {
+                        $sector['status']["batch_{$tahap}"]['realization'] = (int)$propMemo['budget_realization'];
+                        $total["realization_batch_{$tahap}"] += (int)$propMemo['budget_realization'];
+                        $total['realization_total'] += (int)$propMemo['budget_realization'];
+                        
+                        $sector['status']["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
                     }
+                    $tahap++;
                 }
             }
+            
+            array_push($sectorData,
+                [
+                    'id' => $sector['id'],
+                    'name' => $sector['name'],
+                    'batch_1' => $sector['status']['batch_1'],
+                    'batch_2' => $sector['status']['batch_2'],
+                    'batch_3' => $sector['status']['batch_3']
+                ]
+            );
         }
+        foreach ($sectorData as &$sector) {
+            $total['commitment_percentage_batch_1'] += $sector['batch_1']['commitment'] / ($total['commitment_batch_1'] == 0 ? 1 : $total['commitment_batch_1']) * 100;
+            $total['realization_percentage_batch_1'] += $sector['batch_1']['realization'] / ($total['realization_batch_1'] == 0 ? 1 : $total['realization_batch_1']) * 100;
+            $total['commitment_percentage_batch_2'] += $sector['batch_2']['commitment'] / ($total['commitment_batch_2'] == 0 ? 1 : $total['commitment_batch_2']) * 100;
+            $total['realization_percentage_batch_2'] += $sector['batch_2']['realization'] / ($total['realization_batch_2'] == 0 ? 1 : $total['realization_batch_2']) * 100;
+            $total['commitment_percentage_batch_3'] += $sector['batch_3']['commitment'] / ($total['commitment_batch_3'] == 0 ? 1 : $total['commitment_batch_3']) * 100;
+            $total['realization_percentage_batch_3'] += $sector['batch_3']['realization'] / ($total['realization_batch_3'] == 0 ? 1 : $total['realization_batch_3']) * 100;
+        }
+        array_push($sectorData, $total);
 
-        return $data;
+        return $sectorData;
     }
 
     /**
@@ -85,19 +120,45 @@ class ReportSectorIndexBudgetApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->with('proposal')
+            ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
             ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
+                return $query->whereHas('proposals', function ($query) use ($year) {
+                    $query->whereHas('proposalMemo', function ($query) use ($year) {
+                        $query->whereHas('distributionMemo', function ($query) use ($year) {
+                            return $query->where('year', $year);
+                        });
+                    });
+                });
             })
             ->orderBy($sort, $order)
             ->get()
             ->toArray();
 
         return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function yearOptions(): array
+    {
+        return convertToSelectOptions(
+            $this->distributionMemo
+                ->distinct()
+                ->select('year')
+                ->get()
+                ->pluck('year')
+                ->sort()
+                ->values()
+                ->toArray()
+        );
     }
 }

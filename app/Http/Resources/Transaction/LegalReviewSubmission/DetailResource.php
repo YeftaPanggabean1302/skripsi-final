@@ -2,15 +2,18 @@
 
 namespace App\Http\Resources\Transaction\LegalReviewSubmission;
 
-use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class DetailResource extends JsonResource
 {
+    use HasActivities;
+
     /**
      * The "data" wrapper that should be applied.
      *
@@ -34,7 +37,7 @@ class DetailResource extends JsonResource
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'legalReviewSubmissionPksUser' => $this->whenLoaded('legalReviewSubmissionPksUser', $this->legalReviewSubmissionPivot()),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
-            'activities' => $this->whenLoaded('activities', $this->activities()->get()),
+            'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }
@@ -42,14 +45,14 @@ class DetailResource extends JsonResource
     /**
      * Optimize response in pivot table
      *
-     * @return mixed
+     * @return Collection
      */
-    public function legalReviewSubmissionPivot(): mixed
+    public function legalReviewSubmissionPivot(): Collection
     {
         return $this->legalReviewSubmissionPksUser()->get()->map(function ($legalReviewSubmission) {
             return [
-                'pks_id' => $legalReviewSubmission->pivot->pks_id,
-                'user_id' => $legalReviewSubmission->pivot->user_id,
+                'pks_id' => (int) $legalReviewSubmission->pivot->pks_id,
+                'user_id' => (int) $legalReviewSubmission->pivot->user_id,
             ];
         });
     }

@@ -33,6 +33,7 @@ class PksIndexApplication
                 'pks.*',
                 'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
+                'proposals.approved_budget as proposal_approved_budget',
                 'attachment_sheets.upload_file as attachment_sheets_upload_file',
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
