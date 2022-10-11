@@ -190,6 +190,7 @@ class FpkkController extends Controller
     {
         return Inertia::render('FPKK/Revision', [
             'data' => new FpkkDetailResource($this->fpkkCrudApplication->find($id)),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 

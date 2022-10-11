@@ -9,6 +9,7 @@ use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -138,10 +139,6 @@ class LegalReviewService extends BaseService
                     'approved_by' => Auth::id(),
                 ]);
                 $instance->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
-
-                if ($instance->status === LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER) {
-                    $instance->pks()->update(['status' => LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER]);
-                }
             });
         });
     }
@@ -190,5 +187,25 @@ class LegalReviewService extends BaseService
         }
 
         return $legalReview->status;
+    }
+
+    /**
+     * Submited final upload in legal review
+     *
+     * @param Model|LegalReview $legalReview
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function uploadFinal(Model|LegalReview $legalReview, array $attributes): void
+    {
+        DB::transaction(function () use ($legalReview, $attributes) {
+            return tap($legalReview->update([
+                'status' => LegalReviewStatus::PROCESS_UPDATE_PKS
+            ]), function () use ($legalReview, $attributes) {
+                $legalReview->attachmentFinals()->create($attributes);
+                $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
+            });
+        });
     }
 }

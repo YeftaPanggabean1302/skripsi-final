@@ -117,9 +117,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, array $attributes): void
+    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request): void
     {
-        DB::transaction(function () use ($fpkk, $request, $attributes) {
+        DB::transaction(function () use ($fpkk, $request) {
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $fpkk->phases()->create([
@@ -128,13 +128,6 @@ class FpkkService extends BaseService
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
-            }
-
-            if (count($attributes) > 0) {
-                Attachment::where('module_type', 'App\Domain\Proposal\Models\Fpkk')
-                    ->where('module_id', $fpkk->id)
-                    ->delete();
-                $fpkk->attachments()->create(['upload_file' => $request->attachment]);
             }
 
             $fpkk->phases()

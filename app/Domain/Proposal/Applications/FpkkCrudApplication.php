@@ -128,9 +128,7 @@ class FpkkCrudApplication
     public function approved(FpkkApprovalRequest $request, int $id): void
     {
         $fpkk = $this->find($id);
-        $this->fpkkService->approved($fpkk, $request, [
-            'upload_file' => $request->attachment
-        ]);
+        $this->fpkkService->approved($fpkk, $request);
     }
 
     /**
@@ -164,7 +162,7 @@ class FpkkCrudApplication
             'headcount_status' => ProposalStatus::DONE,
             'status' => ProposalStatus::APPROVAL
         ]);
-        
+
         event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
 
         $fpkk->headcount()->update([
