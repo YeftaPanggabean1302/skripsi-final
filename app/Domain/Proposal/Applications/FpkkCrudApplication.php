@@ -6,7 +6,6 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\MasterData\Applications\Headcount\HeadcountCrudApplication;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\FpkkService;
@@ -25,8 +24,7 @@ class FpkkCrudApplication
 {
     public function __construct(
         private readonly TemplateFormService $templateFormService,
-        private readonly FpkkService $fpkkService,
-        private readonly HeadcountCrudApplication $headcountCrudApplication
+        private readonly FpkkService $fpkkService
     ) {
     }
 
