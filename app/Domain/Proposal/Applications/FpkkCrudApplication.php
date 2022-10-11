@@ -83,15 +83,13 @@ class FpkkCrudApplication
     public function addHeadcount(AddHeadcountRequest $request, int $fpkkId): void
     {
         $fpkk = $this->find($fpkkId);
-        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
 
-        if($fpkk->headcount_status == ProposalStatus::FEEDBACK) {
-            $headcount->approvals()->update([
-                'status' => ApprovalState::APPROVED,
+        if($fpkk->approvals()->first()->notes) {
+            $fpkk->approvals()->first()->update([
                 'notes' => null
             ]);
         }
-        
+
         $fpkk->update([
             'headcount_id' => $request->headcount_id,
             'headcount_status' => ProposalStatus::APPROVAL
@@ -170,16 +168,15 @@ class FpkkCrudApplication
     public function approvedHeadcount(int $id): void
     {
         $fpkk = $this->find($id);
-        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
-
-        $headcount->approvals()->update([
-            'status' => ApprovalState::APPROVED,
-            'notes' => null
-        ]);
 
         $fpkk->update([
             'headcount_status' => ProposalStatus::DONE,
             'status' => ProposalStatus::APPROVAL
+        ]);
+
+        $fpkk->approvals()->update([
+            'state' => ApprovalState::PENDING,
+            'notes' => null,
         ]);
 
         event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
@@ -205,15 +202,13 @@ class FpkkCrudApplication
     public function feedbackHeadcount(int $id, HeadcountApprovalRequest $request): void
     {
         $fpkk = $this->find($id);
-        $headcount = $this->headcountCrudApplication->find($fpkk->headcount_id);
-
-        $headcount->approvals()->update([
-            'status' => ApprovalState::FEEDBACK,
-            'notes' => $request->notes,
-        ]);
 
         $fpkk->update([
             'headcount_status' => ProposalStatus::FEEDBACK,
+        ]);
+        $fpkk->approvals()->update([
+            'state' => ApprovalState::FEEDBACK,
+            'notes' => 'Headcount: ' . $request->notes,
         ]);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
@@ -262,9 +257,9 @@ class FpkkCrudApplication
      *
      * @return array
      */
-    public function getProcessedProposals(): array
+    public function getProcessedProposals(int $id = null): array
     {
-        return $this->fpkkService->getProposalsData();
+        return $this->fpkkService->getProposalsData($id);
     }
 
     /**
