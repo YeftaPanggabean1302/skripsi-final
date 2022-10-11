@@ -37,6 +37,7 @@ class DetailResource extends JsonResource
             'pks' => $this->whenLoaded('pks', new DraftPksDetailResource($this->pks)),
             'description' => $this->description,
             'status' => $this->status,
+            'attachment_sheet_submissions' => $this->whenLoaded('legalReviewSubmission', new AttachmentCollection($this->legalReviewSubmission->attachmentSheets()->latest()->get())),
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),

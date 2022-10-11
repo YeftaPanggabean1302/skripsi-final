@@ -20,7 +20,7 @@ class TestLegalReviewSeeder extends Seeder
             LegalReview::factory(10)->hasAttachmentSheets([
                 'upload_file' => 'legal-reviews/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
             ])->create()->each(function ($legalReview) {
-                $legalReview->pks()->update(['status' => LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER]);
+                $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
             });
         });
     }

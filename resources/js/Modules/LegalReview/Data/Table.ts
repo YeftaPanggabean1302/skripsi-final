@@ -15,8 +15,8 @@ export const TableColumn = [
     },
     {
         title: "Lampiran Legal Review",
-        key: "attachments_upload_file",
-        dataIndex: "attachments_upload_file",
+        key: "attachments_sheet_upload_file",
+        dataIndex: "attachments_sheet_upload_file",
     },
     {
         title: "Status",
