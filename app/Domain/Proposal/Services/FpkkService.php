@@ -268,13 +268,16 @@ class FpkkService extends BaseService
             }
 
             $distributionMemoAttachment = null;
-            if($proposalData->type == ProposalType::TJSL) {
-                $distributionMemoId = ProposalDistributionMemo::where('proposal_id', $proposalData->id)->latest()->distinct()->value('distribution_memo_id');
+            if ($proposalData->type == ProposalType::TJSL) {
+                $distributionMemoId = ProposalDistributionMemo::where('proposal_id', $proposalData->id)
+                    ->latest()
+                    ->distinct()
+                    ->value('distribution_memo_id');
 
                 $distributionMemoAttachment = Attachment::where('module_type', DistributionMemo::class)
-                ->where('module_id',  $distributionMemoId)
-                ->latest()
-                ->value('upload_file');
+                    ->where('module_id',  $distributionMemoId)
+                    ->latest()
+                    ->value('upload_file');
             }
 
             $assessmentAttachment = Attachment::where('module_type', Assessment::class)
