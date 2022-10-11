@@ -8,49 +8,49 @@ export const IndexTableColumn = [
     {
         title: "FSA",
         key: "fsa",
-        dataIndex: ["status", "FSA"],
+        dataIndex: "FSA",
         sorter: true,
     },
     {
         title: "Survey",
         key: "survey",
-        dataIndex: ["status", "SURVEY"],
+        dataIndex: "SURVEY",
         sorter: true,
     },
     {
         title: "Assessment",
         key: "Assessment",
-        dataIndex:["status", "ASSESSMENT"],
+        dataIndex:"ASSESSMENT",
         sorter: true,
     },
     {
         title: "Memo Penyaluran",
         key: "memo",
-        dataIndex: ["status", "MEMO"],
+        dataIndex: "MEMO",
         sorter: true,
     },
     {
         title: "FPKK",
         key: "fpkk",
-        dataIndex: ["status", "FPKK"],
+        dataIndex: "FPKK",
         sorter: true,
     },
     {
         title: "PKS & Legal Review",
         key: "pks",
-        dataIndex: ["status", "PKS"],
+        dataIndex: "PKS",
         sorter: true,
     },
     {
         title: "BAST",
         key: "bast",
-        dataIndex: ["status", "BAST"],
+        dataIndex: "BAST",
         sorter: true,
     },
     {
         title: "SPM/PUM",
         key: "spm",
-        dataIndex: ["status", "SPM"],
+        dataIndex: "SPM",
         sorter: true,
     },
     {
@@ -103,5 +103,65 @@ export const RecapTableColumn = [
         key: "realization_percentage",
         dataIndex: ["status", "realization_percentage"],
         sorter: true,
+    },
+];
+
+export const BudgetTableColumn = [
+    {
+        title: "Sektor",
+        key: "name",
+        dataIndex: "name",
+        sorter: true,
+    },
+    {
+        title: "Tahap 1",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_1",
+                dataIndex: "commitment",
+                sorter: true,
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_1",
+                dataIndex: "realization",
+                sorter: true,
+            },
+        ],
+    },
+    {
+        title: "Tahap 2",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_2",
+                dataIndex: "commitment",
+                sorter: true,
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_2",
+                dataIndex: "realization",
+                sorter: true,
+            },
+        ],
+    },
+    {
+        title: "Tahap 3",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_3",
+                dataIndex: "commitment",
+                sorter: true,
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_3",
+                dataIndex: "realization",
+                sorter: true,
+            },
+        ],
     },
 ];
