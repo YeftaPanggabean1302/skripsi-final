@@ -17,7 +17,6 @@ export type TDataFPKK = CommonType & {
     };
     id: string;
     feedback_note?: string;
-    headcount_feedback?: string;
     implementation_end_date: string;
     implementation_start_date: string;
     memo_attachment?: {

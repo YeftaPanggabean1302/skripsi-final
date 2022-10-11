@@ -542,7 +542,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                             <Typography.Text>
                                                                 {
                                                                     data.data
-                                                                        .headcount_feedback
+                                                                        .feedback_note
                                                                 }
                                                             </Typography.Text>
                                                         </Col>
