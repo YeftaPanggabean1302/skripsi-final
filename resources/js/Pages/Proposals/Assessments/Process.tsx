@@ -109,7 +109,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmitDraft = async () => {
         await form.validateFields();
         const data = form.getFieldsValue();
-        console.log(EAssessmentType.Termin);
         const payload = {
             ...data,
             stage_percentage:
