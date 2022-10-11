@@ -5,7 +5,6 @@ namespace App\Http\Resources\Proposal\Fpkk;
 use Carbon\Carbon;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
-use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Models\DistributionMemo;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +18,6 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $headcount = $this->headcount_id ? Headcount::where('headcount_id', $this->headcount_id)->first() : null;
         $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
         $distributionMemo = DistributionMemo::
         whereHas('proposalMemo', function ($query) {
@@ -53,7 +51,6 @@ class FpkkDetailResource extends JsonResource
             'director_count' => $this->fpkk_type - 1,
             'headcount_status' => $this->headcount_status,
             'feedback_note' => $this->approvals()->first()->notes ? $this->approvals()->first()->notes : null,
-            'headcount_feedback_note' => $headcount ? $headcount->approvals()->first()->notes : null,
         ];
     }
 }
