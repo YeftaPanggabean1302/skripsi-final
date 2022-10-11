@@ -27,6 +27,7 @@ type TDataReminder = {
 
 const Detail = (props: TProps): JSX.Element => {
     const {data} = props;
+    const spanCount = 3;
 
     const getStatusColor = (status: boolean) => {
         switch (status) {
@@ -75,24 +76,24 @@ const Detail = (props: TProps): JSX.Element => {
                         <Row gutter={30}>
                             <Col span={24}>
                                 <Descriptions layout="horizontal" bordered>
-                                    <Descriptions.Item label="Nama Reminder" span={6} labelStyle={{ width: '200px' }}>{data.name}</Descriptions.Item>
-                                    <Descriptions.Item label="Durasi" span={6}>{data.duration_day} Hari</Descriptions.Item>
-                                    <Descriptions.Item label="Reminder" span={6}>{data.remind_day} Hari</Descriptions.Item>
-                                    <Descriptions.Item label="Repeat" span={6}>
+                                    <Descriptions.Item label="Nama Reminder" span={spanCount} labelStyle={{ width: '200px' }}>{data.name}</Descriptions.Item>
+                                    <Descriptions.Item label="Durasi" span={spanCount}>{data.duration_day} Hari</Descriptions.Item>
+                                    <Descriptions.Item label="Reminder" span={spanCount}>{data.remind_day} Hari</Descriptions.Item>
+                                    <Descriptions.Item label="Repeat" span={spanCount}>
                                         <Tag color={getStatusColor(data.is_repeat)}>
                                             {data.is_repeat ? 'Aktif' : 'Tidak Aktif'}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Every" span={6}>{data.every}</Descriptions.Item>
-                                    <Descriptions.Item label="Status" span={6}>
+                                    <Descriptions.Item label="Every" span={spanCount}>{data.every}</Descriptions.Item>
+                                    <Descriptions.Item label="Status" span={spanCount}>
                                         <Tag color={getStatusColor(data.is_active)}>
                                             {data.is_active ? 'Aktif' : 'Tidak Aktif'}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Buat" span={6}>{data.created_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Dibuat Oleh" span={6}>{data.created_by}</Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Ubah" span={6}>{data.updated_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Diubah Oleh" span={6}>{data.updated_by}</Descriptions.Item>
+                                    <Descriptions.Item label="Tanggal Buat" span={spanCount}>{data.created_at}</Descriptions.Item>
+                                    <Descriptions.Item label="Dibuat Oleh" span={spanCount}>{data.created_by}</Descriptions.Item>
+                                    <Descriptions.Item label="Tanggal Ubah" span={spanCount}>{data.updated_at}</Descriptions.Item>
+                                    <Descriptions.Item label="Diubah Oleh" span={spanCount}>{data.updated_by}</Descriptions.Item>
                                 </Descriptions>
                             </Col>
                         </Row>

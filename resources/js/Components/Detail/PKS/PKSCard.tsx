@@ -35,7 +35,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.title}</Typography.Text>
+                            <Typography.Text>{pks?.proposal_title}</Typography.Text>
                         </Col>
                     </Row>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -46,7 +46,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                         </Col>
                         <Col span={15}>
                             <Typography.Text>
-                                {pks?.beneficiary}
+                                {pks?.beneficiary_company_name}
                             </Typography.Text>
                         </Col>
                     </Row>
@@ -58,7 +58,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.about}</Typography.Text>
+                            <Typography.Text>{pks?.description}</Typography.Text>
                         </Col>
                     </Row>
 
@@ -75,7 +75,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                                     color: "#01058A",
                                 }}
                             >
-                                {pks?.attachment}
+                                {pks?.attachment_sheet?.upload_file}
                             </Typography.Text>
                         </Col>
                     </Row>

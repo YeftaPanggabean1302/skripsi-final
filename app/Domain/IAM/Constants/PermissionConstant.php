@@ -38,6 +38,7 @@ class PermissionConstant
 
     // MASTER DATA - TEMPLATE NOTIFIKASI
     const DAFTAR_TEMPLATE_NOTIFIKASI = 'daftar-template-notifikasi';
+    const TAMBAH_TEMPLATE_NOTIFIKASI = 'tambah-template-notifikasi';
     const DETAIL_TEMPLATE_NOTIFIKASI = 'detail-template-notifikasi';
     const EDIT_TEMPLATE_NOTIFIKASI = 'edit-template-notifikasi';
 
@@ -152,11 +153,11 @@ class PermissionConstant
     const EDIT_PENGAJUAN_LEGAL_REVIEW = 'edit-pengajuan-legal-review';
     const HAPUS_PENGAJUAN_LEGAL_REVIEW = 'hapus-pengajuan-legal-review';
     const KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW = 'keputusan-pengajuan-legal-review';
-
-    // TRANSAKSI - LEGAL REVIEW
     const PENUNJUKKAN_PIC_LEGAL_REVIEW = 'penunjukkan-pic-legal-review';
     const DOWNLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'download-pengajuan-legal-review-final';
     const UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'upload-pengajuan-legal-review-final';
+
+    // TRANSAKSI - LEGAL REVIEW
     const DAFTAR_LEGAL_REVIEW = 'daftar-legal-review';
     const TAMBAH_LEGAL_REVIEW = 'tambah-legal-review';
     const DETAIL_LEGAL_REVIEW = 'detail-legal-review';

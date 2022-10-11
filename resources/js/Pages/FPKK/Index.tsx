@@ -29,7 +29,7 @@ const FPKKPage = ({
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status")
+        status: queryParams.get("status"),
     });
 
     useDidUpdateEffect(() => {
@@ -102,7 +102,7 @@ const FPKKPage = ({
                             color: "#01058A",
                         }}
                     >
-                        {record.attachment}
+                        {record.attachment.upload_file}
                     </Typography.Text>
                 ),
             },

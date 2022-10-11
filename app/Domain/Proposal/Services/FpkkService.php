@@ -117,9 +117,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, array $attributes): void
+    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request): void
     {
-        DB::transaction(function () use ($fpkk, $request, $attributes) {
+        DB::transaction(function () use ($fpkk, $request) {
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $fpkk->phases()->create([
@@ -128,13 +128,6 @@ class FpkkService extends BaseService
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
-            }
-
-            if (count($attributes) > 0) {
-                Attachment::where('module_type', 'App\Domain\Proposal\Models\Fpkk')
-                    ->where('module_id', $fpkk->id)
-                    ->delete();
-                $fpkk->attachments()->create(['upload_file' => $request->attachment]);
             }
 
             $fpkk->phases()
@@ -225,7 +218,7 @@ class FpkkService extends BaseService
                 'id' => $smiShareProposal->id,
                 'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
                 'budget' => $approvedBudget,
-                'assessmentAttachment' => $smiShareProposalAttachment,
+                'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
                 'memoAttachment' => null
             ];
         }
@@ -254,10 +247,10 @@ class FpkkService extends BaseService
 
             $availableProposals[] = [
                 'id' => $memoProposal->proposal_id,
-                'name' => $memoProposal->proposal_number . ' - ' . $memoProposal->proposal->title,
+                'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
                 'budget' => $memoProposal->budget_realization,
-                'assessmentAttachment' => $assessmentAttachment,
-                'memoAttachment' => $distributionMemoAttachment
+                'assessmentAttachment' => attachmentResource($assessmentAttachment),
+                'memoAttachment' => attachmentResource($distributionMemoAttachment)
             ];
         }
 
@@ -280,6 +273,10 @@ class FpkkService extends BaseService
         if ($lastFeedback == null) {
             return;
         }
+
+        $fpkk->approvals()->update([
+            'notes' => null,
+        ]);
 
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))

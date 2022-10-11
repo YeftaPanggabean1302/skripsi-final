@@ -100,9 +100,7 @@ export const Route = {
     RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
 
     DraftPKS: "/draft-pks",
@@ -112,6 +110,10 @@ export const Route = {
     Reminder: "/reminders",
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",
+
+    Notification: "/notification-settings",
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
 
     ReportSector: "/reports/sector",
     ReportSectorRecap: "/reports/sector/recap",
@@ -221,9 +223,8 @@ export const EndpointRoute = {
     DeleteSPM: "/spm/delete",
     FinalSPM: "/spm/final",
 
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
+    UploadPKS: "/pks/upload",
 
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
@@ -247,4 +248,7 @@ export const EndpointRoute = {
 
     CreateReminder: "/reminders/create",
     UpdateReminder: "/reminders/update",
+
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
 };

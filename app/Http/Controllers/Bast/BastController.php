@@ -189,4 +189,18 @@ class BastController extends Controller
 
         return ApplicationLayer::responseSuccess("/basts/{$id}", "Final upload Bast berhasil");
     }
+
+    /**
+     * Aksi ini untuk delete data
+     *
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function delete(int $id): RedirectResponse|Redirector
+    {
+        $this->bastCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess("/basts", "Data Bast berhasil di hapus");
+    }
 }

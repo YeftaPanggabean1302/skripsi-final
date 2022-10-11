@@ -49,13 +49,25 @@ class BastService extends BaseService
      * @param array $attrAttachments
      * @return void
      */
-    public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments): void
+    public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments, string $status): void
     {
-        DB::transaction(function () use ($bast, $attrBast, $attrAttachments) {
+        DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $status) {
             $bast->fill($attrBast);
             $bast->saveOrFail();
             $bast->attachments()->updateOrCreate($attrAttachments);
-
+            if ($status == ProposalStatus::PROCESS) {
+                if ($bast->status == ProposalStatus::FEEDBACK) {
+                    $bast->update([
+                        'status' => ProposalStatus::APPROVAL,
+                    ]);
+                    $bast->approvals()->update([
+                        'note' => null,
+                        'state' => ApprovalState::PENDING,
+                        'approved_by' => Auth::id(),
+                    ]);
+                }
+            }
+            
             return $this->bast;
         });
     }
@@ -67,14 +79,12 @@ class BastService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(int $id, array $attributes): void
+    public function approved(int $id): void
     {
-        DB::transaction(function () use ($id, $attributes) {
+        DB::transaction(function () use ($id) {
             $bast = $this->bast->findOrFail($id);
 
             $bast->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-
-            $bast->attachments()->create($attributes);
 
             $bast->approvals()->update([
                 'state' => ApprovalState::APPROVED,

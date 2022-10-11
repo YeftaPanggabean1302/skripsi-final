@@ -1,4 +1,4 @@
-import { TDataDetailDraftPKS, TDataDraftPKS } from "@/Modules/DraftPKS";
+import { TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
 
@@ -46,7 +46,7 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                         </Col>
                         <Col span={15}>
                             <Typography.Text>
-                                {pks?.beneficiary}
+                                {pks?.beneficiary_company_name}
                             </Typography.Text>
                         </Col>
                     </Row>

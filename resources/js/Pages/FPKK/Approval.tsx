@@ -1,8 +1,6 @@
 import { Main } from "@/Layouts/Main";
-import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
 
 import { Inertia } from "@inertiajs/inertia";
 
@@ -14,7 +12,6 @@ import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 
 type TDataUser = {
     id: number;
@@ -204,18 +201,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                                         />
                                     </Form.Item>
                                 )}
-                            <Form.Item
-                                name="attachment"
-                                label="Lampiran"
-                                rules={[yupSync]}
-                            >
-                                <UploadFileInput
-                                    placeholder="Tambah File"
-                                    label=""
-                                    module="fpkk"
-                                    error=""
-                                />
-                            </Form.Item>
                         </>
                     )}
                 </Container>

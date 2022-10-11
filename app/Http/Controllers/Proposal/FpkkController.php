@@ -190,6 +190,7 @@ class FpkkController extends Controller
     {
         return Inertia::render('FPKK/Revision', [
             'data' => new FpkkDetailResource($this->fpkkCrudApplication->find($id)),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
@@ -312,7 +313,9 @@ class FpkkController extends Controller
             $this->fpkkCrudApplication->feedback($request, $id);
         }
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di approve');
+        $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
+
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Data fpkk berhasil di {$label}");
     }
 
     /**

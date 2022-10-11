@@ -1,7 +1,5 @@
 import Container from "@/Components/Form/Components/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -12,11 +10,10 @@ import {
 } from "@/Modules/BAST";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Row, Space, Typography } from "antd";
+import { Button, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
@@ -28,6 +25,8 @@ const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
     attachment: yup.string(),
     status: yup.string(),
 });
+
+const yupSync = createYupSync(schema);
 
 type EditBastProps = {
     data: {
@@ -44,27 +43,10 @@ const Edit = (props: EditBastProps) => {
     } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        watch,
-        setValue,
-    } = useForm<TFormBast>({
-        mode: "onChange",
-        defaultValues: {
-            attachment: bast.attachment,
-            company_name: bast.company_name,
-            proposal_id: bast.proposal_id,
-            secondary_party: bast.secondary_party,
-            upload_file: bast.attachment,
-            status: bast.status,
-            bast_number: bast.bast_number,
-        },
-        resolver: yupResolver(schema),
-    });
 
-    const onSubmit = handleSubmit((data) => {
+    const watchProposalId = Form.useWatch("proposal_id", form);
+
+    const onSubmit = (data) => {
         setIsLoading(true);
         data.attachment = data.upload_file;
         data.status = EBastStatus.Process;
@@ -74,17 +56,26 @@ const Edit = (props: EditBastProps) => {
                 setIsLoading(false);
             },
         });
-    });
+    };
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
-    const handleDraft = handleSubmit((data) => {
-        form.validateFields();
+    const handleDraft = async () => {
+        await form.validateFields();
 
         setIsLoading(true);
+
+        const data = form.getFieldsValue();
         data.attachment = data.upload_file;
         data.status = EBastStatus.Draft;
 
@@ -93,7 +84,7 @@ const Edit = (props: EditBastProps) => {
                 setIsLoading(false);
             },
         });
-    });
+    };
 
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
@@ -104,16 +95,13 @@ const Edit = (props: EditBastProps) => {
 
     React.useEffect(() => {
         const selectedProposal = props.proposals?.find(
-            (proposal) => proposal.id === watch("proposal_id"),
+            (proposal) => proposal.id === watchProposalId,
         );
         form.setFieldsValue({
             company_name: selectedProposal?.beneficiary,
             secondary_party: selectedProposal?.secondary_party,
         });
-
-        setValue("company_name", selectedProposal?.beneficiary);
-        setValue("secondary_party", selectedProposal?.secondary_party);
-    }, [watch("proposal_id")]);
+    }, [watchProposalId]);
 
     return (
         <>
@@ -131,107 +119,81 @@ const Edit = (props: EditBastProps) => {
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
+                        initialValues={{
+                            attachment: bast.attachment,
+                            company_name: bast.company_name,
+                            proposal_id: bast.proposal_id,
+                            secondary_party: bast.secondary_party,
+                            upload_file: bast.attachment,
+                            status: bast.status,
+                            bast_number: bast.bast_number,
+                        }}
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Row justify="start">
-                            <Col md={{ span: 24 }}>
-                                <ControlledTextInput
-                                    control={control}
-                                    name="bast_number"
-                                    label="No"
-                                    placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
-                                />
-                            </Col>
-                        </Row>
-
-                        <ControlledSelectInput
-                            showSearch
+                        <Form.Item
+                            name="bast_number"
+                            label="No"
+                            rules={[yupSync]}
+                        >
+                            <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                        </Form.Item>
+                        <Form.Item
                             name="proposal_id"
                             label="Nomor / Judul Proposal"
-                            placeholder="Nomor / Judul Proposal"
-                            optionFilterProp="children"
-                            control={control}
-                            options={proposalOptions}
-                        />
+                            rules={[yupSync]}
+                        >
+                            <Select
+                                options={proposalOptions}
+                                optionFilterProp="children"
+                                placeholder="Nomor / Judul Proposal"
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            name="company_name"
+                            label="Penerima Bantuan"
+                            rules={[yupSync]}
+                            shouldUpdate
+                        >
+                            <Input placeholder="Penerima Bantuan" disabled />
+                        </Form.Item>
+                        <Form.Item
+                            name="secondary_party"
+                            label="Pihak Kedua"
+                            rules={[yupSync]}
+                            shouldUpdate
+                        >
+                            <Input placeholder="Pihak Kedua" disabled />
+                        </Form.Item>
 
-                        <Row justify="start">
-                            <Col md={{ span: 24 }}>
-                                <ControlledTextInput
-                                    control={control}
-                                    name="company_name"
-                                    label="Penerima Bantuan"
-                                    placeholder="Penerima Bantuan"
-                                    disabled={!watch("proposal_id")}
-                                />
-                            </Col>
-                        </Row>
-
-                        <Row justify="start">
-                            <Col md={{ span: 24 }}>
-                                <ControlledTextInput
-                                    control={control}
-                                    name="secondary_party"
-                                    label="Pihak Kedua"
-                                    placeholder="Pihak Kedua"
-                                    disabled={!watch("proposal_id")}
-                                />
-                            </Col>
-                        </Row>
-
-                        <Row justify="space-between" gutter={30}>
-                            <Col md={{ span: 12 }} style={{ display: "flex" }}>
-                                <Typography.Text
-                                    style={{
-                                        margin: "5px 1rem 5px 0",
-                                    }}
-                                >
-                                    Lampiran BAST
-                                </Typography.Text>
-                                <ControlledFileInput
-                                    placeholder="Upload File"
-                                    label=""
-                                    control={control}
-                                    name="upload_file"
-                                    module="upload_file"
-                                    defaultFileList={[
-                                        {
-                                            uid: bast?.id.toString(),
-                                            name: bast?.attachment,
-                                            fileName: bast?.attachment,
-                                            status: "done",
-                                            url: `/attachment/show/${bast?.attachment}`,
-                                        },
-                                    ]}
-                                />
-                            </Col>
-
-                            <Col md={{ span: 12 }}>
-                                <Button
-                                    target="_blank"
-                                    href={props.download_bast_template}
-                                    icon={
-                                        <img
-                                            src="/images/download.svg"
-                                            style={{ marginRight: "10px" }}
-                                        />
-                                    }
-                                    style={{
-                                        color: "#01048A",
-                                        borderColor: "#01048A",
-                                    }}
-                                >
-                                    Download Template BAST
-                                </Button>
-                            </Col>
-                        </Row>
+                        <Form.Item
+                            name="upload_file"
+                            label="Lampiran BAST"
+                            rules={[yupSync]}
+                        >
+                            <UploadTemplateInput
+                                placeholder="Tambah File"
+                                module="upload_file"
+                                accept=".docx,.doc"
+                                templateUrl={props.download_bast_template}
+                                defaultFileList={[
+                                    {
+                                        uid: bast?.id.toString(),
+                                        name: bast?.attachment,
+                                        fileName: bast?.attachment,
+                                        status: "done",
+                                        url: `/attachment/show/${bast?.attachment}`,
+                                    },
+                                ]}
+                            />
+                        </Form.Item>
 
                         <Row justify="start">
                             <Space>
                                 <Button
                                     type="ghost"
+                                    loading={isLoading}
                                     onClick={handleDraft}
-                                    disabled={!isValid}
                                 >
                                     Simpan
                                 </Button>
@@ -239,7 +201,6 @@ const Edit = (props: EditBastProps) => {
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
-                                    disabled={!isValid}
                                 >
                                     Kirim
                                 </Button>

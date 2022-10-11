@@ -40,12 +40,17 @@ class DraftPksIndexApplication
         $queryData = $this->pks
             ->select([
                 'pks.*',
-                'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
+                'proposals.approved_budget as proposal_approved_budget',
+                'beneficiaries.company_name as beneficiary_company_name',
+                'sectors.name as proposal_sector_name',
+                'locations.city as proposal_location_city',
                 'attachment_sheets.upload_file as attachment_sheets_upload_file',
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
+            ->leftJoin('sectors', 'proposals.sector_id', '=', 'sectors.id')
+            ->leftJoin('locations', 'proposals.location_id', '=', 'locations.id')
             ->leftJoin('attachments as attachment_sheets', function (JoinClause $join) {
                 $join->on('attachment_sheets.module_id', '=', 'pks.id')
                     ->where('attachment_sheets.module_type', '=', Pks::class . '.sheet')

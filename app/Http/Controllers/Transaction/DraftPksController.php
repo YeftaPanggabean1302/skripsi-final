@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksCrudApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
@@ -60,6 +61,7 @@ class DraftPksController extends Controller
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
             'beneficiary_company_name' => $proposal?->beneficiary->company_name,
             'beneficiary_id' => $proposal?->beneficiary->id,
+            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
 
@@ -107,6 +109,7 @@ class DraftPksController extends Controller
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
             'beneficiary_company_name' => $proposal->beneficiary->company_name,
             'beneficiary_id' => $proposal->beneficiary->id,
+            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
 

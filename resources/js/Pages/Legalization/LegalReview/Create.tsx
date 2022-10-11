@@ -108,7 +108,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                         <Form.Item label="Nomor / Judul Proposal">
                             <Input
                                 disabled
-                                // TODO: replace proposal_label with actual proposal name
+                                // TODO: replace proposal_label with actual proposal name (FE)
                                 value="proposal_label"
                             />
                         </Form.Item>
@@ -122,9 +122,9 @@ const Create = (props: ICreateLegalReviewProps) => {
                         <Form.Item label="Lampiran Draft PKS">
                             <Anchor>
                                 <Anchor.Link
-                                    // TODO: replace upload_file with actual upload file name
+                                    // TODO: replace upload_file with actual upload file name (FE)
                                     title="upload_file"
-                                    // TODO: replace upload_file_url with actual upload file url
+                                    // TODO: replace upload_file_url with actual upload file url (FE)
                                     href="upload_file_url"
                                     target="blank"
                                 />
