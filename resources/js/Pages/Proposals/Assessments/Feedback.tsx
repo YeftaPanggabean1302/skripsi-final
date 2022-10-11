@@ -63,6 +63,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     }),
     proposed_budget: yup
         .number()
+        .typeError("Field anggaran usulan wajib diisi")
         .min(0)
         .required("Field anggaran usulan wajib diisi"),
     upload_file: yup.string().nullable(),

@@ -61,6 +61,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     }),
     proposed_budget: yup
         .number()
+        .typeError("Field anggaran usulan wajib diisi")
         .min(0)
         .required("Field anggaran usulan wajib diisi"),
     upload_file: yup.string().required("Field file assessment wajib diisi"),
@@ -108,6 +109,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const onSubmitDraft = async () => {
         await form.validateFields();
         const data = form.getFieldsValue();
+        console.log(EAssessmentType.Termin);
         const payload = {
             ...data,
             stage_percentage:

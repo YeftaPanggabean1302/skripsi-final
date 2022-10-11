@@ -63,6 +63,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
     }),
     proposed_budget: yup
         .number()
+        .typeError("Field anggaran usulan wajib diisi")
         .min(0)
         .required("Field anggaran usulan wajib diisi"),
     upload_file: yup.string().nullable(),
@@ -115,7 +116,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
         const payload = {
             ...data,
             stage_percentage:
-                data.handover_type === EAssessmentType.Lumpsum
+                data.handover_type === EAssessmentType.Termin
                     ? data.stage_percentage.join(",")
                     : undefined,
             is_draft: true,
