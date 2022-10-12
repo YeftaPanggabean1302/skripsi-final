@@ -1,4 +1,4 @@
-import { IPaginateResponse, TAttachment } from "@/Modules/Common";
+import { IPaginateResponse, LogActivity, TAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 
 export type TDataSPMProposal = {
@@ -51,6 +51,7 @@ export type TPropsSPMDetail = {
         };
     };
     user: TUserInfo;
+    logs: LogActivity[];
 };
 
 export type TPropsCreateSPM = {

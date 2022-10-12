@@ -22,6 +22,8 @@ import {
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { LogActivity } from "@/Modules/Common";
+import LogActivityList from "@/Components/List/LogActivity";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -30,6 +32,7 @@ const dummyFilter = [
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
+    logs: LogActivity[];
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
@@ -497,42 +500,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     options={dummyFilter}
                                 />
 
-                                <Space direction="vertical" size="middle">
-                                    {[
-                                        {
-                                            id: 1,
-                                            actor: "Anda",
-                                            action: "Menambahkan Proposal",
-                                            date: "13 April 2022",
-                                        },
-                                        {
-                                            id: 2,
-                                            actor: "Anda",
-                                            action: "Mengupdate Proposal",
-                                            date: "14 April 2022",
-                                        },
-                                    ].map((log) => (
-                                        <Row key={log.id}>
-                                            <Col span={7}>
-                                                <Typography.Text
-                                                    style={{ color: "#01048A" }}
-                                                >
-                                                    {log.actor}
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={10}>
-                                                <Typography.Text type="secondary">
-                                                    {log.action}
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={7}>
-                                                <Typography.Text type="secondary">
-                                                    {log.date}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                    ))}
-                                </Space>
+                                <LogActivityList logs={props.logs} />
                             </Card>
                         </Col>
                     </Row>

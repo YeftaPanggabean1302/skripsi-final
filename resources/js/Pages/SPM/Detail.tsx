@@ -1,6 +1,7 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
 import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -30,7 +31,7 @@ const dummyFilter = [
 ];
 
 const DetailPage = (props: TPropsSPMDetail) => {
-    const { data, user } = props;
+    const { data, user, logs } = props;
 
     const permissions = props.user.info.role.permissions;
 
@@ -479,44 +480,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         options={dummyFilter}
                                     />
 
-                                    <Space direction="vertical" size="middle">
-                                        {[
-                                            {
-                                                id: 1,
-                                                actor: "Anda",
-                                                action: "Menambahkan Proposal",
-                                                date: "13 April 2022",
-                                            },
-                                            {
-                                                id: 2,
-                                                actor: "Anda",
-                                                action: "Mengupdate Proposal",
-                                                date: "14 April 2022",
-                                            },
-                                        ].map((log) => (
-                                            <Row key={log.id}>
-                                                <Col span={7}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#01048A",
-                                                        }}
-                                                    >
-                                                        {log.actor}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={10}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.action}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.date}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        ))}
-                                    </Space>
+                                    <LogActivityList logs={logs} />
                                 </Card>
                                 <Card
                                     style={{
