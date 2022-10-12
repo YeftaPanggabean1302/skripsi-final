@@ -212,6 +212,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'DraftPksController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'DraftPksController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {

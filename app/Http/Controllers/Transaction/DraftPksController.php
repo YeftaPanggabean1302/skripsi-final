@@ -141,4 +141,18 @@ class DraftPksController extends Controller
 
         return ApplicationLayer::responseSuccess("/draft-pks/{$id}", 'Draft PKS berhasil diperbaharui');
     }
+
+    /**
+     * Action delete data
+     *
+     * @param integer $id
+     * @return Redirector|RedirectResponse
+     */
+    public function delete(int $id): Redirector|RedirectResponse
+    {
+        $draftPks = $this->draftPksCrudApplication->find($id);
+        abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
+
+        return ApplicationLayer::responseSuccess("/draft-pks", 'Draft PKS berhasil dihapus');
+    }
 }
