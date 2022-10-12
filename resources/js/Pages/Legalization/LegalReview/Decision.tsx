@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Row, Form, Space, Select, Input } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -13,7 +13,6 @@ import {
 } from "@/Modules/LegalReview";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
-import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 type TPropsLegalReviewDecision = {
     id: number;
@@ -69,7 +68,7 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                     { label: "Legal Review", href: Route.LegalReview },
                     {
                         label: "Detail Legal Review",
-                        href: `${Route.LegalReview}/${props.id}`, // TODO: need to adjust when data is ready
+                        href: `${Route.LegalReview}/${props.id}`,
                     },
                     { label: "Decision", href: null },
                 ]}

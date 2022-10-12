@@ -66,7 +66,7 @@ const Revision = (props: IRevisionLegalReviewProps) => {
     );
 
     const watchPksId = Form.useWatch("pks_id", form);
-    console.log(watchPksId);
+
     const { data: draftPksData } = useFetch<
         AxiosResponse<IFetchDraftPKS> | undefined
     >(["draft-pks", watchLegalReviewSubmissionId], () =>
@@ -136,7 +136,8 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                             legal_review_submission_id:
                                 props.data.legal_review_submission_id,
                             description: props.data.description,
-                            upload_file: props.data.attachment_sheets[0].upload_file,
+                            upload_file:
+                                props.data.attachment_sheets[0].upload_file,
                         }}
                         onFinish={onSubmit}
                         layout="vertical"
