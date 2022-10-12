@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\LegalReviewCrudApplication;
 use App\Domain\Transaction\Applications\LegalReviewIndexApplication;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
@@ -13,6 +14,7 @@ use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\LegalReview\FormCreateRequest;
 use App\Http\Requests\Transaction\LegalReview\FormUpdateRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormUploadFinalRequest;
 use App\Http\Resources\Transaction\LegalReview\DetailResource;
 use App\Http\Resources\Transaction\LegalReview\EditResource;
 use App\Http\Resources\Transaction\LegalReview\IndexCollection;
@@ -61,6 +63,7 @@ class LegalReviewController extends Controller
                 'id',
                 'submission_number'
             ),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
@@ -76,6 +79,7 @@ class LegalReviewController extends Controller
 
         return Inertia::render('Legalization/LegalReview/Detail', [
             'data' => new DetailResource($legalReview),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
@@ -97,6 +101,7 @@ class LegalReviewController extends Controller
                 'id',
                 'submission_number'
             ),
+            'download_template_legal_review' => getFileLinkTemplateForm(TemplateFormNameType::LEGAL_REVIEW),
         ]);
     }
 
@@ -129,8 +134,10 @@ class LegalReviewController extends Controller
      */
     public function decision(int $id)
     {
+        $legalReview = $this->legalReviewCrudApplication->find($id);
+
         return Inertia::render('Legalization/LegalReview/Decision', [
-            'id' => $id
+            'id' => $legalReview->id
         ]);
     }
 
@@ -143,9 +150,28 @@ class LegalReviewController extends Controller
      */
     public function final(int $id)
     {
+        $legalReview = $this->legalReviewCrudApplication->find($id);
+        abort_if($legalReview->status !== LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER, 404);
+
         return Inertia::render('Legalization/LegalReview/Final', [
-            'id' => $id
+            'id' => $legalReview->id
         ]);
+    }
+
+    /**
+     * Aksi untuk menjalankan proses final upload
+     *
+     * @param FormUploadFinalRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function uploadFinal(FormUploadFinalRequest $request, int $id)
+    {
+        $legalReview = $this->legalReviewCrudApplication->find($id);
+        $this->legalReviewService->uploadFinal($legalReview, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/legal-reviews/{$id}", 'Upload final legal review berhasil ditambahkan');
     }
 
     /**

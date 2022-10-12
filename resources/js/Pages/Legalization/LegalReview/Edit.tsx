@@ -101,7 +101,7 @@ const Edit = (props: IEditLegalReviewProps) => {
                             legal_review_submission_id:
                                 props.data.legal_review_submission_id,
                             description: props.data.description,
-                            upload_file: props.data.attachments[0].upload_file,
+                            upload_file: props.data.attachment_sheets[0].upload_file,
                         }}
                         onFinish={onSubmit}
                         layout="vertical"
@@ -160,11 +160,11 @@ const Edit = (props: IEditLegalReviewProps) => {
                                 placeholder="Upload File"
                                 defaultFileList={[
                                     {
-                                        name: props.data.attachments[0]
+                                        name: props.data.attachment_sheets[0]
                                             .upload_file,
-                                        url: props.data.attachments[0]
+                                        url: props.data.attachment_sheets[0]
                                             .upload_file_url,
-                                        uid: props.data.attachments[0]
+                                        uid: props.data.attachment_sheets[0]
                                             .upload_file,
                                     },
                                 ]}

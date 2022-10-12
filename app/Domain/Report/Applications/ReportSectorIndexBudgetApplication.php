@@ -32,9 +32,7 @@ class ReportSectorIndexBudgetApplication
 
     public function __construct(
         public Sector $sector, 
-        public Proposal $proposal,
-        public ProposalDistributionMemo $proposalDistributionMemos,
-        public DistributionMemo $distributionMemo,
+        public ProposalDistributionMemo $proposalDistributionMemo,
     )
     {
     }
@@ -65,7 +63,9 @@ class ReportSectorIndexBudgetApplication
             'realization_total' => 0,
             'realization_total_percentage' => 0,
         ];
-        $sectorData = [];
+        $sectorData = [
+            'sectors' => [],
+        ];
 
         foreach ($data as &$sector) {
             $sector['status'] = self::STATUS_SECTOR_BUDGET;
@@ -77,16 +77,17 @@ class ReportSectorIndexBudgetApplication
                         $total["realization_batch_{$tahap}"] += (int)$propMemo['budget_realization'];
                         $total['realization_total'] += (int)$propMemo['budget_realization'];
                         
-                        $sector['status']["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'];
-                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'];
-                        $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'];
+                        $sector['status']["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
                     }
                     $tahap++;
                 }
             }
             
-            array_push($sectorData,
+            array_push($sectorData['sectors'],
                 [
+                    'id' => $sector['id'],
                     'name' => $sector['name'],
                     'batch_1' => $sector['status']['batch_1'],
                     'batch_2' => $sector['status']['batch_2'],
@@ -94,7 +95,7 @@ class ReportSectorIndexBudgetApplication
                 ]
             );
         }
-        foreach ($sectorData as &$sector) {
+        foreach ($sectorData['sectors'] as &$sector) {
             $total['commitment_percentage_batch_1'] += $sector['batch_1']['commitment'] / ($total['commitment_batch_1'] == 0 ? 1 : $total['commitment_batch_1']) * 100;
             $total['realization_percentage_batch_1'] += $sector['batch_1']['realization'] / ($total['realization_batch_1'] == 0 ? 1 : $total['realization_batch_1']) * 100;
             $total['commitment_percentage_batch_2'] += $sector['batch_2']['commitment'] / ($total['commitment_batch_2'] == 0 ? 1 : $total['commitment_batch_2']) * 100;
@@ -102,7 +103,7 @@ class ReportSectorIndexBudgetApplication
             $total['commitment_percentage_batch_3'] += $sector['batch_3']['commitment'] / ($total['commitment_batch_3'] == 0 ? 1 : $total['commitment_batch_3']) * 100;
             $total['realization_percentage_batch_3'] += $sector['batch_3']['realization'] / ($total['realization_batch_3'] == 0 ? 1 : $total['realization_batch_3']) * 100;
         }
-        array_push($sectorData, $total);
+        $sectorData['total'] = $total;
 
         return $sectorData;
     }
@@ -150,11 +151,13 @@ class ReportSectorIndexBudgetApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->distinct()
-                ->select('year')
+            $this->proposalDistributionMemo
+                ->has('distributionMemo')
+                ->with(['distributionMemo' => function ($query) {
+                    $query->pluck('year');
+                }])
                 ->get()
-                ->pluck('year')
+                ->pluck('distributionMemo.year')
                 ->sort()
                 ->values()
                 ->toArray()

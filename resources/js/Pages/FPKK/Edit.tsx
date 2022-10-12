@@ -119,6 +119,10 @@ const EditPage = (props: IFPKKEditProps) => {
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
+                    {
+                        label: "Detail FPKK",
+                        href: `${Route.FPKK}/${data.data.id}`,
+                    },
                     { label: "Update FPKK", href: null },
                 ]}
             >
@@ -130,6 +134,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         style={{ width: "100%" }}
                         initialValues={{
                             ...data.data,
+                            attachment: data.data.attachment.upload_file,
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(

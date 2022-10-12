@@ -23,6 +23,9 @@ class IndexResource extends JsonResource
             'beneficiary_company_name' => $this->beneficiary_company_name,
             'attachment_sheet' => attachmentResource($this->attachment_sheets_upload_file),
             'status' => $this->status,
+            'proposal_sector_name' => $this->proposal_sector_name,
+            'proposal_location_city' => $this->proposal_location_city,
+            'proposal_approved_budget' => $this->proposal_approved_budget ? numberFormatId($this->proposal_approved_budget) : null,
         ];
     }
 }

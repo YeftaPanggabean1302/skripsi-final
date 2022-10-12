@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 
@@ -117,9 +118,9 @@ class FpkkService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request, array $attributes): void
+    public function approved(Fpkk $fpkk, FpkkApprovalRequest $request): void
     {
-        DB::transaction(function () use ($fpkk, $request, $attributes) {
+        DB::transaction(function () use ($fpkk, $request) {
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $fpkk->phases()->create([
@@ -128,13 +129,6 @@ class FpkkService extends BaseService
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
-            }
-
-            if (count($attributes) > 0) {
-                Attachment::where('module_type', 'App\Domain\Proposal\Models\Fpkk')
-                    ->where('module_id', $fpkk->id)
-                    ->delete();
-                $fpkk->attachments()->create(['upload_file' => $request->attachment]);
             }
 
             $fpkk->phases()
@@ -190,13 +184,11 @@ class FpkkService extends BaseService
      *
      * @return array
      */
-    public function getProposalsData(): array
+    public function getProposalsData(int $proposalId = null): array
     {
         $availableProposals = [];
 
-        $excludedProposalStatuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::FEEDBACK, ProposalStatus::UPLOAD_FINAL, ProposalStatus::DONE];
-
-        $selectedProposalIds = Fpkk::pluck('proposal_id')->whereNotIn('status', $excludedProposalStatuses)->toArray();
+        $selectedProposalIds = Fpkk::pluck('proposal_id')->toArray();
 
         $smiShareProposals = Proposal::whereHas('assessment', function ($query) {
             $query->where('status', ProposalStatus::DONE);
@@ -222,9 +214,9 @@ class FpkkService extends BaseService
             }
 
             $availableProposals[] = [
-                'id' => $smiShareProposal->id,
+                'id' => (int)$smiShareProposal->id,
                 'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
-                'budget' => $approvedBudget,
+                'budget' => (float)$approvedBudget,
                 'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
                 'memoAttachment' => null
             ];
@@ -235,7 +227,9 @@ class FpkkService extends BaseService
             ->whereHas('distributionMemo', function ($query) {
                 $query->where('status', DistributionMemoStatus::APPROVED);
             })
-            ->whereNotIn('id', $selectedProposalIds)
+            ->whereNotIn('proposal_id', $selectedProposalIds)
+            ->latest()
+            ->distinct()
             ->get();
 
         foreach ($memoProposals as $memoProposal) {
@@ -253,11 +247,50 @@ class FpkkService extends BaseService
                 ->value('upload_file');
 
             $availableProposals[] = [
-                'id' => $memoProposal->proposal_id,
+                'id' => (int)$memoProposal->proposal_id,
                 'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
-                'budget' => $memoProposal->budget_realization,
+                'budget' => (float)$memoProposal->budget_realization,
                 'assessmentAttachment' => attachmentResource($assessmentAttachment),
                 'memoAttachment' => attachmentResource($distributionMemoAttachment)
+            ];
+        }
+
+        if ($proposalId) {
+            $proposalData = Proposal::where('id', $proposalId)
+                ->with('assessment')
+                ->first();
+
+            $approvedBudget = $smiShareProposal['approved_budget'];
+            if ($proposalData->assessment->handover_type == HandoverType::TERMIN) {
+                $terminPercentages = explode(",", $proposalData['assessment']['stage_percentage']);
+
+                $approvedBudget = $approvedBudget * ($terminPercentages[($proposalData['assessment']['payment_stage']) - 1] / 100);
+            }
+
+            $distributionMemoAttachment = null;
+            if ($proposalData->type == ProposalType::TJSL) {
+                $distributionMemoId = ProposalDistributionMemo::where('proposal_id', $proposalData->id)
+                    ->latest()
+                    ->distinct()
+                    ->value('distribution_memo_id');
+
+                $distributionMemoAttachment = Attachment::where('module_type', DistributionMemo::class)
+                    ->where('module_id',  $distributionMemoId)
+                    ->latest()
+                    ->value('upload_file');
+            }
+
+            $assessmentAttachment = Attachment::where('module_type', Assessment::class)
+                ->where('module_id', $proposalData->assessment->id)
+                ->latest()
+                ->value('upload_file');
+
+            $availableProposals[] = [
+                'id' => (int)$proposalData->id,
+                'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
+                'budget' => (float)$approvedBudget,
+                'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
+                'memoAttachment' => $distributionMemoAttachment ? attachmentResource($distributionMemoAttachment) : null
             ];
         }
 

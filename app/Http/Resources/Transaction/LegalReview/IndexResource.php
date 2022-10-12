@@ -20,7 +20,7 @@ class IndexResource extends JsonResource
             'id' => $this->id,
             'legal_review_number' => $this->legal_review_number,
             'proposal_number' => $this->proposal_number,
-            'attachments_upload_file' => $this->attachments_upload_file,
+            'attachments_sheet_upload_file' => $this->attachments_sheet_upload_file,
             'status' => $this->status,
         ];
     }

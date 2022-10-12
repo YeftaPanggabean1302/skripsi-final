@@ -11,7 +11,6 @@ import {
     EDecision,
     TDataApprovalLegalReviewSubmission,
 } from "@/Modules/LegalReviewSubmission";
-import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 
@@ -59,18 +58,18 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
     return (
         <>
             <Main
-                title="Pengajuan Legal Review"
+                title="Keputusan Pengajuan Legal Review"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     {
-                        label: "Pengajuan Legal Review",
+                        label: "Daftar Pengajuan Legal Review",
                         href: Route.LegalReviewSubmission,
                     },
                     {
                         label: "Detail Pengajuan Legal Review",
                         href: `${Route.LegalReviewSubmission}/${props.id}`,
                     },
-                    { label: "Decision", href: null },
+                    { label: "Keputusan", href: null },
                 ]}
             >
                 <Container title="Keputusan Pengajuan Legal Review">
@@ -104,21 +103,6 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                                 <Input.TextArea />
                             </Form.Item>
                         )}
-                        <Form.Item
-                            label="Lampiran"
-                            name="upload_file"
-                            rules={[yupSync]}
-                        >
-                            <UploadTemplateInput
-                                accept={docFileType}
-                                module="legal-review-submission"
-                                error=""
-                                label=""
-                                placeholder="Upload File"
-                                // TODO: replace placeholder with actual template url
-                                templateUrl="placeholder"
-                            />
-                        </Form.Item>
                         <Row justify="start">
                             <Space>
                                 <Button

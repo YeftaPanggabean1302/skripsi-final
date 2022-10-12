@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers\Report;
 
+use App\Domain\Report\Applications\ReportSectorApplication;
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
 use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
 use App\Domain\Report\Applications\ReportStakeholderIndexBudgetApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
-use App\Shareds\ApplicationLayer;
+use PDF;
+use Inertia\Response;
 use Inertia\Inertia;
 
 class ReportController extends Controller
@@ -18,46 +20,99 @@ class ReportController extends Controller
         private ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
         private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
         private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
+        private ReportSectorApplication $reportSectorApplication,
     )
     {
     }
 
-    public function sectorIndex(DataTableRequest $request) {
+    /**
+     * Show Sector report page
+     * 
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function sectorIndex(DataTableRequest $request): Response
+    {
         $response = [
             'data' => $this->reportSectorIndexApplication->fetch($request),
-            'month_option' => $this->reportSectorIndexApplication->periodeOptions(),
-            'year_option' => $this->reportSectorIndexApplication->yearOptions(),
+            'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
+            'subBatchList' => $this->reportSectorIndexApplication->subPeriodeOptions(),
+            'yearList' => $this->reportSectorIndexApplication->yearOptions(),
         ];
-        // delete this after finished developing
-        // return response()->json($response);
-        return Inertia::render('Reports/Sector/Index', $response);
+
+        return Inertia::render('Reports/Sector/index', $response);
     }
 
-    public function sectorRecapIndex(DataTableRequest $request) {
+    /**
+     * Show Sector Recap report page
+     * 
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function sectorRecapIndex(DataTableRequest $request): Response
+    {
         $response = [
             'data' => $this->reportSectorIndexRecapApplication->fetch($request),
-            'year_option' => $this->reportSectorIndexRecapApplication->yearOptions(),
+            'yearList' => $this->reportSectorIndexRecapApplication->yearOptions(),
         ];
-        // delete this after finished developing
-        // return response()->json($response);
+
         return Inertia::render('Reports/Sector/Recap', $response);
     }
 
-    public function sectorBudgetIndex(DataTableRequest $request) {
+    /**
+     * Show Sector Budget report page
+     * 
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function sectorBudgetIndex(DataTableRequest $request): Response
+    {
         $response = [
             'data' => $this->reportSectorIndexBudgetApplication->fetch($request),
-            'year_option' => $this->reportSectorIndexBudgetApplication->yearOptions(),
+            'yearList' => $this->reportSectorIndexBudgetApplication->yearOptions(),
         ];
-        // delete this after finished developing
-        // return response()->json($response);
+
         return Inertia::render('Reports/Sector/Budget', $response);
     }
 
-    public function stakeholderBudgetIndex(DataTableRequest $request) {
-        $stakeholder = $this->reportStakeholderIndexBudgetApplication->fetch($request);
+    /**
+     * Show Sector report stakeholder page
+     * 
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function stakeholderBudgetIndex(DataTableRequest $request): Response
+    {
+        $response = [
+            'data' => $this->reportStakeholderIndexBudgetApplication->fetch($request),
+            'yearList' => $this->reportStakeholderIndexBudgetApplication->yearOptions(),
+            'batchList' => $this->reportStakeholderIndexBudgetApplication->phaseOptions(),
+        ];
 
-        // delete this after finished developing
-        // return response()->json($stakeholder);
-        return Inertia::render('Reports/Stakeholder/Budget', ['data' => $stakeholder]);
+        return Inertia::render('Reports/Stakeholder/Budget', ['data' => $response]);
+    }
+
+    /**
+     * Download Report As PDF
+     * 
+     * @param DataTableRequest $request
+     * @return 
+     */
+    public function downloadReport(DataTableRequest $request)
+    {
+        $sector = $this->reportSectorApplication->getSectorWithProposal($request);
+        
+        $data = [
+            'year' => getValueOrDefault($request->year, [], 0),
+            'periode' => getValueOrDefault($request->batch, [], 0),
+            'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
+            'Sector' => $sector,
+            'SectorProposal' => $this->reportSectorIndexApplication->statistic($sector),
+            'SectorRecap' => $this->reportSectorIndexRecapApplication->statistic($sector),
+            'SectorBudget' => $this->reportSectorIndexBudgetApplication->statistic($sector),
+        ];
+
+        $pdf = PDF::loadView('report', ['data' => $data]);
+        return $pdf->download("report.pdf");
     }
 }

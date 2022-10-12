@@ -85,20 +85,20 @@ const PKS = (props: TPropsPKS): JSX.Element => {
             },
             {
                 title: "Judul Proposal",
-                key: "title",
-                dataIndex: "title",
+                key: "proposal_title",
+                dataIndex: "proposal_title",
                 sorter: true,
             },
             {
                 title: "Penerima Bantuan",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "beneficiary_company_name",
+                dataIndex: "beneficiary_company_name",
                 sorter: true,
             },
             {
                 title: "Lampiran PKS",
-                key: "attachment",
-                dataIndex: "attachment",
+                key: "attachment_sheet",
+                dataIndex: "attachment_sheet",
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text
@@ -107,7 +107,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                             color: "#01058A",
                         }}
                     >
-                        {record.attachment || "-"}
+                        {record.attachment_sheet?.upload_file || "-"}
                     </Typography.Text>
                 ),
             },
@@ -143,8 +143,6 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Filter By",
-                    createDataLink: Route.CreatePKS,
-                    createDataText: "Tambah FPKK",
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}

@@ -1,0 +1,41 @@
+---
+- name: Staging deployment
+  hosts: staging
+  remote_user: smiuser
+  gather_facts: no
+  vars:
+    deploy_path: D:\www\smi-tjsl-fullstack
+  tasks:
+    - name: "Update source code from git remote"
+      ansible.windows.win_shell: |
+        git fetch origin
+        git pull origin staging
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running yarn install"
+      ansible.windows.win_shell: yarn install
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running yarn scripts"
+      ansible.windows.win_shell: "yarn run {{ item }}"
+      args:
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - prod
+
+    - name: "Running composer install"
+      ansible.windows.win_shell: composer install
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running php artisan commands"
+      ansible.windows.win_shell: "php artisan {{ item }}"
+      args:
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - config:clear
+        - cache:clear
+        - view:clear
+        - migrate

@@ -40,12 +40,12 @@ class Paginator
     /**
      * Set config pagination data
      *
-     * @param EloquentBuilder|QueryBuilder $query
+     * @param $query
      * @param int|null $page
      * @param int|null $perPage
      * @return Paginator
      */
-    public static function paginate(EloquentBuilder|QueryBuilder $query, ?int $page = 1, ?int $perPage = 10): Paginator
+    public static function paginate($query, ?int $page = 1, ?int $perPage = 10): Paginator
     {
         $perPage = $perPage ?? 10;
         $data = $query->paginate($perPage, ['*'], 'page', $page);
@@ -53,7 +53,7 @@ class Paginator
         return self::fromPaginator($data);
     }
 
-    public static function paginateArray(array $query, ?int $page = 1, ?int $perPage = 10)
+    public static function paginateArray(array $query, ?int $page = 1, ?int $perPage = 10): Paginator|static
     {
         $perPage = $perPage ?? 10;
         $data = $query instanceof Collection ? $query : Collection::make($query);

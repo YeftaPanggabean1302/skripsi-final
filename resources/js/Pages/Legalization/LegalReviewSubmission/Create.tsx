@@ -44,6 +44,7 @@ const yupSync = createYupSync(schema);
 
 interface ICreateLegalReviewSubmissionsProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
+    download_template_legal_review_submission: string|null;
 }
 
 const CreateLegalReviewSubmissions = (
@@ -77,6 +78,12 @@ const CreateLegalReviewSubmissions = (
     const columns: TableColumnsType<any> = React.useMemo(
         () => [
             {
+                title: "Nomor Draft PKS",
+                key: "pks_number",
+                dataIndex: "pks_number",
+                sorter: true,
+            },
+            {
                 title: "Judul Proposal",
                 key: "proposal_title",
                 dataIndex: "proposal_title",
@@ -84,26 +91,26 @@ const CreateLegalReviewSubmissions = (
             },
             {
                 title: "Sektor",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "proposal_sector_name",
+                dataIndex: "proposal_sector_name",
                 sorter: true,
             },
             {
                 title: "Jumlah (Rp)",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "proposal_approved_budget",
+                dataIndex: "proposal_approved_budget",
                 sorter: true,
             },
             {
                 title: "Penerima Bantuan",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "beneficiary_company_name",
+                dataIndex: "beneficiary_company_name",
                 sorter: true,
             },
             {
-                title: "Wilayah",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                title: "Wilayah (Kota)",
+                key: "proposal_location_city",
+                dataIndex: "proposal_location_city",
                 sorter: true,
             },
         ],
@@ -209,8 +216,7 @@ const CreateLegalReviewSubmissions = (
                                                 placeholder="Upload File"
                                                 help={undefined}
                                                 style={{ margin: 0 }}
-                                                // TODO: replace placeholder with actual template url
-                                                templateUrl="placeholder"
+                                                templateUrl={props.download_template_legal_review_submission}
                                             />
                                         </Form.Item>
                                     </Col>

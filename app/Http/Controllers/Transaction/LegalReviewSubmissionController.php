@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\IAM\Services\UserService;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionCrudApplication;
 use App\Domain\Transaction\Applications\LegalReviewSubmissionIndexApplication;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
@@ -14,6 +17,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormAddPicDhRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormCreateRequest;
 use App\Http\Requests\Transaction\LegalReviewSubmission\FormUpdateRequest;
+use App\Http\Requests\Transaction\LegalReviewSubmission\FormUploadFinalRequest;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\EditResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\IndexCollection;
@@ -31,6 +35,7 @@ class LegalReviewSubmissionController extends Controller
         private readonly LegalReviewSubmissionCrudApplication  $legalReviewSubmissionCrudApplication,
         private readonly LegalReviewSubmissionService          $legalReviewSubmissionService,
         private readonly DraftPksIndexApplication              $draftPksIndexApplication,
+        private readonly UserService                           $userService,
     )
     {
     }
@@ -62,6 +67,7 @@ class LegalReviewSubmissionController extends Controller
 
         return Inertia::render('Legalization/LegalReviewSubmission/Create', [
             'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
         ]);
     }
 
@@ -95,19 +101,22 @@ class LegalReviewSubmissionController extends Controller
         return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
             'data' => new EditResource($legalReviewSubmission),
             'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
         ]);
     }
 
     /**
      * Menampilkan halaman decision
      *
-     * @param DataTableRequest $request
+     * @param int $id
      * @return Response
      */
     public function decision(int $id)
     {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+
         return Inertia::render('Legalization/LegalReviewSubmission/Decision', [
-            'id' => $id
+            'id' => $legalReviewSubmission->id,
         ]);
     }
 
@@ -133,14 +142,32 @@ class LegalReviewSubmissionController extends Controller
     /**
      * Menampilkan halaman final
      *
-     * @param DataTableRequest $request
+     * @param int $id
      * @return Response
      */
     public function final(int $id)
     {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+
         return Inertia::render('Legalization/LegalReviewSubmission/Final', [
-            'id' => $id
+            'id' => $legalReviewSubmission->id,
         ]);
+    }
+
+    /**
+     * Aksi untuk menjalankan proses final upload
+     *
+     * @param FormUploadFinalRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function uploadFinal(FormUploadFinalRequest $request, int $id)
+    {
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $this->legalReviewSubmissionService->uploadFinal($legalReviewSubmission, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Upload final pengajuan legal review berhasil ditambahkan');
     }
 
     /**
@@ -169,11 +196,14 @@ class LegalReviewSubmissionController extends Controller
     {
         $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
+        $users = $this->userService->getUsersByRoleName(RoleList::DH_PIC)->get(['id', 'name']);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Detail', [
             'data' => new DetailResource($legalReviewSubmission),
             'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::FEEDBACK]),
             'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
+            'user_pic_options' => convertToSelectOptions($users, 'id', 'name'),
         ]);
     }
 

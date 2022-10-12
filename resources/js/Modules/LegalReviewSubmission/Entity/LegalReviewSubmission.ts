@@ -20,6 +20,8 @@ export type TLegalReviewSubmissionActivity = {
     subject_id: number;
     causer_type: string;
     causer_id: number;
+    causer_name: string|null;
+    causer_role_name: string|null;
     properties: string;
     created_at: string;
     updated_at: string;
@@ -97,6 +99,7 @@ export enum ELegalReviewSubmissionStatus {
     APPROVED_LEGAL_REVIEW_REQUEST = "Disetujui Permohonan Legal Review",
     ADD_PIC_DH = "Tambah PIC DH",
     CREATED_LEGAL_REVIEW = "Pembuatan Legal Review",
+    UPLOAD_LEGAL_REVIEW_REQUEST = "Upload Final Permohonan Legal Review",
 }
 
 export enum EDecision {

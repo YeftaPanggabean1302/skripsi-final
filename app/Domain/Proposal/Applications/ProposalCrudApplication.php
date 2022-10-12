@@ -9,7 +9,7 @@ class ProposalCrudApplication
 {
     public function __construct(
         private readonly ProposalService $proposalService,
-    )
+    ) 
     {
     }
 

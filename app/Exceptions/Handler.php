@@ -43,20 +43,22 @@ class Handler extends ExceptionHandler
             }
         });
 
-        $this->renderable(function (NotFoundHttpException $e, $request) {
-            if ($request->is('js/*') || $request->is('css/*')) {
-                return response(null, 404);
-            }
+        if (app()->environment(['staging', 'production'])) {
+            $this->renderable(function (NotFoundHttpException $e, $request) {
+                if ($request->is('js/*') || $request->is('css/*')) {
+                    return response(null, 404);
+                }
 
-            return redirect('/404');
-        });
+                return redirect('/404');
+            });
 
-        $this->renderable(function (ForbiddenException $e, $request) {
-            return redirect('/403');
-        });
+            $this->renderable(function (ForbiddenException $e, $request) {
+                return redirect('/403');
+            });
 
-        $this->renderable(function (AuthenticationException $e, $request) {
-            return redirect()->route('login');
-        });
+            $this->renderable(function (AuthenticationException $e, $request) {
+                return redirect()->route('login');
+            });
+        }
     }
 }
