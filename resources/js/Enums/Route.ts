@@ -228,6 +228,7 @@ export const EndpointRoute = {
 
     CreateDraftPKS: "/draft-pks/create",
     UpdateDraftPKS: "/draft-pks/update",
+    DeleteDraftPKS: "/draft-pks/delete",
     SelectOptionsProposalsBeneficiaryDocument:
         "/components/select-options/proposals-beneficiary-document",
 
