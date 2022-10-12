@@ -60,7 +60,7 @@ type TEditNotificationSetting = {
 const schema: yup.SchemaOf<TEditNotificationSetting> = yup.object().shape({
     module: yup.string().required("Input modul wajib diisi"),
     send_via: yup.string().required("Input kirim wajib diisi"),
-    to_id: yup.string().required("Input TO wajib diisi"),
+    to_id: yup.string().nullable(),
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
     subject: yup.string().nullable(),
@@ -196,6 +196,7 @@ const Edit = (props: TProps): JSX.Element => {
                                         name="to_id"
                                         label="To"
                                         rules={[yupSync]}
+                                        extra="Jika di kosongkan maka notifikasi ini akan di kirim berdasarkan pengguna yang terkait dengan nama modul"
                                     >
                                         <Select
                                             placeholder="Pilih To"
@@ -203,6 +204,7 @@ const Edit = (props: TProps): JSX.Element => {
                                             optionFilterProp="label"
                                             showSearch
                                             virtual
+                                            allowClear
                                         />
                                     </Form.Item>
 

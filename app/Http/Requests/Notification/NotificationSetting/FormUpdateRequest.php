@@ -26,10 +26,10 @@ class FormUpdateRequest extends FormRequest
         return [
             'module' => ['required'],
             'send_via' => ['required', 'in:email,whatsapp'],
-            'to_id' => ['required'],
-            'cc' => ['required_if:send_via,email'],
-            'bcc' => ['required_if:send_via,email'],
-            'subject' => ['required_if:send_via,email'],
+            'to_id' => ['nullable'],
+            'cc' => ['required_if:send_via,email', 'nullable'],
+            'bcc' => ['required_if:send_via,email', 'nullable'],
+            'subject' => ['required_if:send_via,email', 'nullable'],
             'body' => ['required'],
             'is_active' => ['boolean'],
         ];

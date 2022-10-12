@@ -15,7 +15,7 @@ class AddColumsInNotificationSettingsTable extends Migration
     {
         Schema::table('notification_settings', function (Blueprint $table) {
             $table->string('subject')->nullable()->change();
-            $table->foreignId('to_id')->constrained('users');
+            $table->foreignId('to_id')->nullable()->constrained('users');
             $table->text('cc')->nullable();
             $table->text('bcc')->nullable();
 
