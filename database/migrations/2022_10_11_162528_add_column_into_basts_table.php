@@ -14,7 +14,7 @@ class AddColumnIntoBastsTable extends Migration
     public function up()
     {
         Schema::table('basts', function (Blueprint $table) {
-            $table->boolean('is_proposal_selectable')->default(false);
+            $table->boolean('is_proposal_selectable')->default(true);
         });
     }
 

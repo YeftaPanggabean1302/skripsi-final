@@ -14,7 +14,7 @@ class AddColumnIntoSpmsTable extends Migration
     public function up()
     {
         Schema::table('spms', function (Blueprint $table) {
-            $table->boolean('is_proposal_selectable')->default(false);
+            $table->boolean('is_proposal_selectable')->default(true);
         });
     }
 
