@@ -8,7 +8,7 @@ import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
@@ -108,7 +108,7 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                 module="upload_file"
                                 prefix="bast"
                                 fileVersion={1}
-                                accept=".pdf"
+                                accept={pdfFileType}
                             />
                         </Col>
                     </Row>

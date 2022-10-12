@@ -1,7 +1,7 @@
 import ContainerForm from "@/Components/Form/Components/Container";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataMemo,
@@ -201,7 +201,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                                         module="upload_file"
                                         prefix="memo"
                                         fileVersion={1}
-                                        accept=".pdf"
+                                        accept={pdfFileType}
                                     />
                                 </Form.Item>
 
