@@ -225,7 +225,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        picker="month"
                                         placeholder="Mulai Pelaksanaan"
                                     />
                                 </Form.Item>
@@ -240,7 +239,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        picker="month"
                                         placeholder="Selesai Pelaksanaan"
                                     />
                                 </Form.Item>
