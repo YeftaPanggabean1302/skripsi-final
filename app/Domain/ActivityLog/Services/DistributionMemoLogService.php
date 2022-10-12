@@ -27,16 +27,15 @@ class DistributionMemoLogService
         $distributionMemo = $this->distributionMemoCrudApplication->find($id);
 
         $distributionMemoActivity = $distributionMemo->activities()
-            ->select('id', 'description', 'causer_id', 'created_at', 'properties')
+            ->select('id', 'description', 'causer_id', 'causer_type', 'created_at', 'properties')
             ->latest()
             ->take(10)
             ->get();
-        $user = User::where('id', (int)$distributionMemoActivity->first()->causer_id)
-            ->with('role')
-            ->first();
 
         foreach ($distributionMemoActivity as $item) {
             $properties = $item->properties->toArray();
+
+            $user = $item->causer_type::find($item->causer_id);
 
             $activities[] = insertLogArray(
                 $item->description,

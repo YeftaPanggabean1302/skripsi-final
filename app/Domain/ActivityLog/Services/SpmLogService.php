@@ -27,16 +27,15 @@ class SpmLogService
         $spm = $this->spmCrudApplication->find($id);
 
         $spmActivity = $spm->activities()
-            ->select('id', 'description', 'causer_id', 'created_at', 'properties')
+            ->select('id', 'description', 'causer_id', 'causer_type', 'created_at', 'properties')
             ->latest()
             ->take(10)
             ->get();
-        $user = User::where('id', (int)$spmActivity->first()->causer_id)
-            ->with('role')
-            ->first();
 
         foreach ($spmActivity as $item) {
             $properties = $item->properties->toArray();
+
+            $user = $item->causer_type::find($item->causer_id);
 
             $activities[] = insertLogArray(
                 $item->description,
