@@ -313,7 +313,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 module="spm"
                                                 prefix="spm"
                                                 fileVersion={1}
-                                                accept=".pdf"
+                                                accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                                             />
                                         </Col>
 

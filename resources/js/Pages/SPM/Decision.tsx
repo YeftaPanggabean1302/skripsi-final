@@ -17,6 +17,7 @@ import { TDataDecisionSPMForm } from "@/Modules/SPM";
 import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
+import { Role } from "@/Enums/Role";
 
 const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
@@ -57,6 +58,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const { id } = props;
+    const role = props?.user?.info?.role?.name;
 
     const {
         handleSubmit,
@@ -77,8 +79,8 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         spm.attachment = spm.upload_file;
         spm.upload_file = undefined;
         spm.role_ids = props.directorUsers
-            .filter((directorUser) => spm.user_ids.includes(directorUser.id))
-            .map((director) => +director.role_id);
+            ?.filter((directorUser) => spm.user_ids?.includes(directorUser.id))
+            ?.map((director) => +director.role_id);
 
         return Inertia.post(`${Route.SPM}/${props?.id}/spm-approval`, spm, {
             onFinish: () => {
@@ -119,6 +121,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const isSelectedDirectorDisabled =
         watch("user_ids")?.length === +props.spmType;
 
+    const isShowUploadFile =
+        role === Role.TJSL_FUNCTION_HEAD ||
+        role === Role.DIRECTOR ||
+        role === Role.TJSL_COORDINATOR;
+
     return (
         <Main
             title="Surat Perintah Membayar"
@@ -158,7 +165,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
                     {watch("is_approve") === 1 && (
                         <>
-                            {isShowDirectorInput && (
+                            {!isShowDirectorInput && (
                                 <Row justify="center">
                                     <Col xl={12}>
                                         <ControlledSelectInput
@@ -178,19 +185,21 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                 </Row>
                             )}
 
-                            <Row justify="center">
-                                <Col xl={12}>
-                                    <ControlledFileInput
-                                        placeholder="Upload File"
-                                        label="Lampiran"
-                                        control={control}
-                                        name="upload_file"
-                                        labelCol={{ xs: 24 }}
-                                        module="bast"
-                                        accept=".pdf"
-                                    />
-                                </Col>
-                            </Row>
+                            {!isShowUploadFile && (
+                                <Row justify="center">
+                                    <Col xl={12}>
+                                        <ControlledFileInput
+                                            placeholder="Upload File"
+                                            label="Lampiran"
+                                            control={control}
+                                            name="upload_file"
+                                            labelCol={{ xs: 24 }}
+                                            module="bast"
+                                            accept=".pdf"
+                                        />
+                                    </Col>
+                                </Row>
+                            )}
                         </>
                     )}
 
