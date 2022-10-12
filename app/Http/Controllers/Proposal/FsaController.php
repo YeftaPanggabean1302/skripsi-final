@@ -62,7 +62,8 @@ class FsaController extends Controller
         $fsa = $this->fsaApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            event(new ApprovalEvent($fsa));
+            // TODO: akan diaktifkan jika sudah selesai notif untuk wa dan email nya
+            // event(new ApprovalEvent($fsa));
             $this->fsaApplication->createNewApproval($proposal_id);
         }
 
