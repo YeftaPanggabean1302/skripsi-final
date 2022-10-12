@@ -2,6 +2,7 @@
 
 namespace App\Domain\Notification\Models;
 
+use App\Domain\IAM\Models\User;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,12 +25,11 @@ class NotificationSetting extends Model
      */
     protected $fillable = [
         'module',
-        'sub_module',
-        'is_trigger',
-        'trigger_status',
+        'to_id',
+        'cc',
+        'bcc',
         'subject',
         'body',
-        'reminder_id',
         'is_whatsapp',
         'is_email',
         'is_active',
@@ -41,20 +41,19 @@ class NotificationSetting extends Model
      * @var array
      */
     protected $casts = [
-        'is_trigger' => 'boolean',
         'is_whatsapp' => 'boolean',
         'is_email' => 'boolean',
         'is_active' => 'boolean',
     ];
 
     /**
-     * Relasi kolom reminder_id ke tabel reminder
+     * Relasi ke tabel user
      *
      * @return BelongsTo
      */
-    public function reminder(): BelongsTo
+    public function to(): BelongsTo
     {
-        return $this->belongsTo(Reminder::class);
+        return $this->belongsTo(User::class, 'to_id');
     }
 
     /**
