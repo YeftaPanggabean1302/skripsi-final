@@ -7,6 +7,7 @@ use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Events\ApprovalEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
 use App\Http\Requests\Proposal\FSA\FsaFinalUploadRequest;
@@ -15,7 +16,6 @@ use App\Http\Requests\Proposal\FSA\FsaUpdateRequest;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
 use App\Http\Resources\Proposal\FSA\DetailResource as FsaDetailResource;
 use App\Http\Resources\Proposal\FSA\EditResource;
-use App\Listeners\SendNewFsaNotification;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -26,8 +26,7 @@ class FsaController extends Controller
 {
     public function __construct(
         private readonly FsaApplication $fsaApplication,
-        private readonly ProposalCrudApplication $proposalCrudApplication,
-        private readonly SendNewFsaNotification $sendNewFsaNotification
+        private readonly ProposalCrudApplication $proposalCrudApplication
     )
     {
     }
@@ -59,13 +58,11 @@ class FsaController extends Controller
      */
     public function processSubmited(FsaProcessRequest $request, int $proposal_id): RedirectResponse|Redirector
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->create($request->validated());
+        $this->proposalCrudApplication->find($proposal_id);
+        $fsa = $this->fsaApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            $this->sendNewFsaNotification->handleFsaNotif($proposal);
-
+            event(new ApprovalEvent($fsa));
             $this->fsaApplication->createNewApproval($proposal_id);
         }
 
@@ -113,8 +110,6 @@ class FsaController extends Controller
 
         if ($request->status == ProposalStatus::APPROVAL) {
             // TODO: event send email to approval user
-            $this->sendNewFsaNotification->handleFsaNotif($proposal);
-
             $this->fsaApplication->createNewApproval($proposal_id);
         }
 

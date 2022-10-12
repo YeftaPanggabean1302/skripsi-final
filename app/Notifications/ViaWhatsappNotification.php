@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewFsaNotification extends Notification implements ShouldQueue
+class ViaWhatsappNotification extends Notification
 {
     use Queueable;
 
@@ -16,8 +16,9 @@ class NewFsaNotification extends Notification implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(private readonly object $proposal)
+    public function __construct()
     {
+        //
     }
 
     /**
@@ -28,7 +29,21 @@ class NewFsaNotification extends Notification implements ShouldQueue
      */
     public function via($notifiable)
     {
-        return ['database'];
+        return ['mail'];
+    }
+
+    /**
+     * Get the mail representation of the notification.
+     *
+     * @param  mixed  $notifiable
+     * @return \Illuminate\Notifications\Messages\MailMessage
+     */
+    public function toMail($notifiable)
+    {
+        return (new MailMessage)
+                    ->line('The introduction to the notification.')
+                    ->action('Notification Action', url('/'))
+                    ->line('Thank you for using our application!');
     }
 
     /**
@@ -40,8 +55,7 @@ class NewFsaNotification extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            'proposal_id' => $this->proposal->id,
-            'proposal_name' => $this->proposal->title
+            //
         ];
     }
 }
