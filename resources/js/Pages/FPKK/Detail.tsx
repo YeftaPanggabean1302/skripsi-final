@@ -1,11 +1,14 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { Role } from "@/Enums/Role";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { FPKKPhase, FPKKStatus, TDataFPKK, TPropsFPKK } from "@/Modules/FPKK";
-import { TDataHeadcount, TDataHeadcountDisplay } from "@/Modules/Headcount";
-import { EProposalStatus } from "@/Modules/Proposals";
+import {
+    FPKKPhase,
+    EFPKKStatus,
+    TDataFPKK,
+    EHeadcountStatus,
+} from "@/Modules/FPKK";
+import { TDataHeadcountDisplay } from "@/Modules/Headcount";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
 import { formatCurrency } from "@/Utils/utils";
@@ -113,7 +116,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                 <Col span={16} style={{ textAlign: "end" }}>
                                     <Space>
                                         {data.data.status ===
-                                            EProposalStatus.Process &&
+                                            EFPKKStatus.Process &&
                                             !data.data?.headcount_status && (
                                                 <Button
                                                     type="primary"
@@ -123,9 +126,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Button>
                                             )}
                                         {data.data.status ===
-                                            EProposalStatus.Process &&
+                                            EFPKKStatus.Process &&
                                             data.data?.headcount_status ===
-                                                EProposalStatus.Feedback && (
+                                                EFPKKStatus.Feedback && (
                                                 <Button
                                                     type="primary"
                                                     onClick={handleAddHeadcount}
@@ -134,9 +137,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Button>
                                             )}
                                         {data.data.status ===
-                                            EProposalStatus.Process &&
+                                            EFPKKStatus.Process &&
                                             data.data?.headcount_status ===
-                                                EProposalStatus.Approval && (
+                                                EFPKKStatus.Approval && (
                                                 <Button
                                                     type="primary"
                                                     style={{
@@ -152,7 +155,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             )}
 
                                         {data.data.status ===
-                                            EProposalStatus.Approval && (
+                                            EFPKKStatus.Approval && (
                                             <Button
                                                 type="primary"
                                                 style={{
@@ -164,7 +167,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             </Button>
                                         )}
                                         {data.data.status ===
-                                            EProposalStatus.UploadFinal && (
+                                            EFPKKStatus.UploadFinal && (
                                             <Button
                                                 type="primary"
                                                 style={{
@@ -177,7 +180,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         )}
 
                                         {data.data.status ===
-                                            EProposalStatus.Draft &&
+                                            EFPKKStatus.Draft &&
                                             Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button onClick={handleEdit}>
@@ -185,7 +188,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Button>
                                             )}
                                         {data.data.status ===
-                                            EProposalStatus.Feedback &&
+                                            EFPKKStatus.Feedback &&
                                             Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button
@@ -196,7 +199,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             )}
 
                                         {data.data.status ===
-                                            EProposalStatus.Draft &&
+                                            EFPKKStatus.Draft &&
                                             Number(data.data.created_by) ===
                                                 user.info.id && (
                                                 <Button
@@ -386,7 +389,8 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
-                                        {data.data.feedback_note && (
+                                        {data.data.status ===
+                                            EFPKKStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
@@ -519,6 +523,31 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
+                                                {data.data.headcount_status ===
+                                                    EHeadcountStatus.FEEDBACK && (
+                                                    <Row
+                                                        gutter={[16, 24]}
+                                                        style={{
+                                                            marginBottom:
+                                                                "1rem",
+                                                        }}
+                                                    >
+                                                        <Col span={7}>
+                                                            <Typography.Text type="secondary">
+                                                                Feedback
+                                                                Headcount
+                                                            </Typography.Text>
+                                                        </Col>
+                                                        <Col span={15}>
+                                                            <Typography.Text>
+                                                                {
+                                                                    data.data
+                                                                        .feedback_note
+                                                                }
+                                                            </Typography.Text>
+                                                        </Col>
+                                                    </Row>
+                                                )}
                                             </Col>
                                         </Row>
                                     </Card>

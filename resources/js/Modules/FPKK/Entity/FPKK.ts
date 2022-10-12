@@ -92,10 +92,19 @@ export type TDataApprovalFPKKForm = {
     role_id: number;
 };
 
-export enum FPKKStatus {
-    FeedbackFPKK = "Feedback FPKK",
-    DraftFPKK = "Draft FPKK",
-    ApproveFPKK = "Approve FPKK",
+export enum EFPKKStatus {
+    Process = "Proses",
+    Feedback = "Masukan",
+    Approval = "Persetujuan",
+    Draft = "Draft",
+    UploadFinal = "Upload Final",
+    Done = "Done",
+}
+
+export enum EHeadcountStatus {
+    APPROVAL = "Persetujuan",
+    DONE = "Done",
+    FEEDBACK = "Masukan",
 }
 
 export type FPKKPhase = {

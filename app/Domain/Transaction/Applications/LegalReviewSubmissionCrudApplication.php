@@ -7,6 +7,7 @@ use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class LegalReviewSubmissionCrudApplication
 {
@@ -83,6 +84,6 @@ class LegalReviewSubmissionCrudApplication
     public function queryDataByUserId(): Builder|LegalReviewSubmission
     {
         // TODO: user_id change to Auth::id()
-        return $this->queryDataByStatusDone()->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', 14));
+        return $this->queryDataByStatusDone()->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
     }
 }

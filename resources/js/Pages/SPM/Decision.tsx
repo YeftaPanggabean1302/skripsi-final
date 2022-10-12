@@ -12,7 +12,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { TDataDecisionSPMForm } from "@/Modules/SPM";
 import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
@@ -195,7 +195,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                             name="upload_file"
                                             labelCol={{ xs: 24 }}
                                             module="spm"
-                                            accept=".pdf"
+                                            accept={docFileType}
                                         />
                                     </Col>
                                 </Row>

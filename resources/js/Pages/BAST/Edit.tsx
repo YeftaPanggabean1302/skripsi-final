@@ -8,7 +8,7 @@ import {
     TFormBast,
     TProposalBast,
 } from "@/Modules/BAST";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -174,7 +174,7 @@ const Edit = (props: EditBastProps) => {
                             <UploadTemplateInput
                                 placeholder="Tambah File"
                                 module="upload_file"
-                                accept=".docx,.doc"
+                                accept={docFileType}
                                 templateUrl={props.download_bast_template}
                                 defaultFileList={[
                                     {

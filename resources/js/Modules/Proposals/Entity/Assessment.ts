@@ -5,6 +5,7 @@ export type TFormAssessment = {
     handover_method: string;
     stage_percentage: string[];
     upload_file: string;
+    proposed_budget: number;
 };
 
 export type TFormApprovalAssessment = {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\ActivityLog\Services\DistributionMemoLogService;
 use App\Domain\MasterData\Applications\TemplateFormCrudApplication;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -41,6 +42,7 @@ class DistributionMemoController extends Controller
         private readonly TemplateFormCrudApplication $templateFormCrudApplication,
         private readonly ProposalDistributionMemoDetailApplication $proposalDistributionMemo,
         private readonly ProposalDistributionMemoEditApplication $proposalMemoEditApplication,
+        private readonly DistributionMemoLogService $distributionMemoLogService
     ) {
     }
 
@@ -94,6 +96,7 @@ class DistributionMemoController extends Controller
         $props = [
             'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
+            'logs' => $this->distributionMemoLogService->getDistributionMemoLogs($id),
             'stateMemo' => $stateMemo,
         ];
 

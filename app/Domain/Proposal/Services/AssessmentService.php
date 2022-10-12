@@ -85,9 +85,9 @@ class AssessmentService extends BaseService
     public function updateWithAttachment(Assessment $assessment, array $attributes, array $attrAttchment): void
     {
         DB::transaction(function () use ($assessment, $attributes, $attrAttchment) {
-            return tap($assessment->update($attributes), function ($instance) use ($attrAttchment) {
+            return tap($assessment->update($attributes), function () use ($assessment, $attrAttchment) {
                 if (!empty($attrAttchment['upload_file'])) {
-                    $instance->attachments()->create($attrAttchment);
+                    $assessment->attachments()->create($attrAttchment);
                 }
             });
         });

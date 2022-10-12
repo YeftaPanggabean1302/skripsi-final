@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\ActivityLog\Services\SpmLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
@@ -31,7 +32,8 @@ class SpmController extends Controller
     public function __construct(
         private readonly SpmIndexApplication $spmIndexApplication,
         private readonly SpmCrudApplication $spmCrudApplication,
-        private readonly ProposalCrudApplication $proposalCrudApplication
+        private readonly ProposalCrudApplication $proposalCrudApplication,
+        private readonly SpmLogService $spmLogService,
     ) {
     }
 
@@ -79,6 +81,7 @@ class SpmController extends Controller
 
         $props = [
             'data' => new SpmDetailResource($proposalData),
+            'logs' => $this->spmLogService->getSpmLogs($id),
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
