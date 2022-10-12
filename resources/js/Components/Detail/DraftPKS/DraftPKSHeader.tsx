@@ -1,9 +1,10 @@
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { DraftPKSStatus, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { TDataPermission } from "@/Modules/Permission";
 import { EProposalStatus } from "@/Modules/Proposals";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
 interface IDraftPKSHeaderProps {
@@ -21,7 +22,21 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
         }
     };
     const handleEdit = () => {
-        return Inertia.visit(`${Route.UpdateDraftPKS}/${pks?.id}`);
+        return Inertia.visit(`${EndpointRoute.UpdateDraftPKS}/${pks?.id}`);
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.DeleteDraftPKS}/${pks?.id}`);
+            },
+        });
     };
 
     return (
@@ -41,6 +56,9 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
                 {pks?.status === EProposalStatus.Draft && (
                     <Space>
                         <Button onClick={handleEdit}>Edit</Button>
+                        <Button type="primary" danger onClick={handleDelete}>
+                            Hapus
+                        </Button>
                     </Space>
                 )}
             </Col>

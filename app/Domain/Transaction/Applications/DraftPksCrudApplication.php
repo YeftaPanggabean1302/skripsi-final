@@ -62,4 +62,15 @@ class DraftPksCrudApplication
             $attributes->only('upload_file')->toArray(),
         );
     }
+
+    /**
+     * Fungsi aksi ini untuk menghapus data
+     *
+     * @param integer $id
+     * @return void
+     */
+    public function delete(int $id): void
+    {
+        $this->draftPksService->delete($id);
+    }
 }
