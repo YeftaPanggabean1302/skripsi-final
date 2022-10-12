@@ -31,6 +31,7 @@ class DetailResource extends JsonResource
                 'attachments' => $this->whenLoaded('attachments', attachmentResource($this->attachments()->latest()->first()->upload_file)),
             ],
             $this->whenLoaded('proposal', [
+                'title' =>  $this->proposal->title,
                 'proposal_number' => $this->proposal->proposal_number,
                 'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
                 'locations' => [
