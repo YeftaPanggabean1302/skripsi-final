@@ -1,6 +1,8 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import RichTextInput from "@/Components/Form/Inputs/RichTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import TagInput from "@/Components/Form/Inputs/TagInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -9,7 +11,17 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
-import { Button, Col, Form, Input, Radio, Row, Select, Space, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Form,
+    Input,
+    Radio,
+    Row,
+    Select,
+    Space,
+    Typography,
+} from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -24,8 +36,8 @@ type TDataNotificationSetting = {
     module: string;
     to_id: number;
     to: string;
-    cc: string|null;
-    bcc: string|null;
+    cc: string | null;
+    bcc: string | null;
     subject: string;
     body: string;
     reminder_id: number;
@@ -81,11 +93,15 @@ const Edit = (props: TProps): JSX.Element => {
 
     const handleSubmit = (formData) => {
         setIsLoading(true);
-        return Inertia.put(`${EndpointRoute.UpdateNotification}/${data.id}`, formData, {
-            onFinish: () => {
-                setIsLoading(false);
+        return Inertia.put(
+            `${EndpointRoute.UpdateNotification}/${data.id}`,
+            formData,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     return (
@@ -109,9 +125,9 @@ const Edit = (props: TProps): JSX.Element => {
                     bcc: data.bcc,
                     subject: data.subject,
                     body: data.body,
-                    send_via: data.is_email ? 'email' : 'whatsapp',
+                    send_via: data.is_email ? "email" : "whatsapp",
                     is_active: data.is_active,
-                 }}
+                }}
             >
                 <Space
                     direction="vertical"
@@ -130,9 +146,7 @@ const Edit = (props: TProps): JSX.Element => {
                                 Simpan
                             </Button>
                             <Button type="primary" danger>
-                                <Link
-                                    href={`${Route.Notification}/${data.id}`}
-                                >
+                                <Link href={`${Route.Notification}/${data.id}`}>
                                     Batalkan
                                 </Link>
                             </Button>
@@ -186,8 +200,9 @@ const Edit = (props: TProps): JSX.Element => {
                                         <Select
                                             placeholder="Pilih To"
                                             options={to_options}
-                                            //TODO: Please provide to only search users
+                                            optionFilterProp="label"
                                             showSearch
+                                            virtual
                                         />
                                     </Form.Item>
 
@@ -197,16 +212,30 @@ const Edit = (props: TProps): JSX.Element => {
                                                 name="cc"
                                                 label="Cc"
                                                 rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
                                             >
-                                                <Input placeholder="Cc" />
+                                                <TagInput placeholder="Cc" />
                                             </Form.Item>
 
                                             <Form.Item
                                                 name="bcc"
                                                 label="Bcc"
                                                 rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
                                             >
-                                                <Input placeholder="Bcc" />
+                                                <TagInput placeholder="Bcc" />
                                             </Form.Item>
 
                                             <Form.Item
@@ -224,7 +253,7 @@ const Edit = (props: TProps): JSX.Element => {
                                         label="Deskripsi"
                                         rules={[yupSync]}
                                     >
-                                        <Input.TextArea placeholder="Deskripsi" />
+                                        <RichTextInput />
                                     </Form.Item>
                                 </Col>
                             </Row>

@@ -1,6 +1,8 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import RichTextInput from "@/Components/Form/Inputs/RichTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import TagInput from "@/Components/Form/Inputs/TagInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -164,8 +166,9 @@ const Create = (props: TProps): JSX.Element => {
                                         <Select
                                             placeholder="Pilih To"
                                             options={to_options}
-                                            //TODO: Please provide to only search users
+                                            optionFilterProp="label"
                                             showSearch
+                                            virtual
                                         />
                                     </Form.Item>
 
@@ -175,16 +178,30 @@ const Create = (props: TProps): JSX.Element => {
                                                 name="cc"
                                                 label="Cc"
                                                 rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
                                             >
-                                                <Input placeholder="Cc" />
+                                                <TagInput placeholder="Cc" />
                                             </Form.Item>
 
                                             <Form.Item
                                                 name="bcc"
                                                 label="Bcc"
                                                 rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
                                             >
-                                                <Input placeholder="Bcc" />
+                                                <TagInput placeholder="Bcc" />
                                             </Form.Item>
 
                                             <Form.Item
@@ -202,7 +219,7 @@ const Create = (props: TProps): JSX.Element => {
                                         label="Deskripsi"
                                         rules={[yupSync]}
                                     >
-                                        <Input.TextArea placeholder="Deskripsi" />
+                                        <RichTextInput />
                                     </Form.Item>
                                 </Col>
                             </Row>

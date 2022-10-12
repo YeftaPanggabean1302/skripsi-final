@@ -1,11 +1,12 @@
-@import '~antd/dist/antd.less';
+@import "~antd/dist/antd.less";
 
-.ant-menu-item, .ant-menu-submenu-title {
+.ant-menu-item,
+.ant-menu-submenu-title {
     height: 48px !important;
 }
 
 .ant-menu-item-icon {
-    color: #A7A9C0;
+    color: #a7a9c0;
     line-height: 0 !important;
     font-size: @heading-3-size !important;
     transition: none !important;
@@ -30,7 +31,7 @@
 }
 
 .ant-table {
-    border: 1px solid #E7E8F2;
+    border: 1px solid #e7e8f2;
 }
 
 .ant-table-thead > tr > th::before {
@@ -48,18 +49,18 @@
 }
 
 .brand-tag-green {
-    background: #E4F8DD;
-    color: #229A16;
+    background: #e4f8dd;
+    color: #229a16;
 }
 
 .brand-tag-yellow {
-    background: #FFFCF2;
-    color: #CB8D31;
+    background: #fffcf2;
+    color: #cb8d31;
 }
 
 .brand-tag-red {
-    background:#FFF4F2;
-    color: #CB3A31;
+    background: #fff4f2;
+    color: #cb3a31;
 }
 
 .detail-card {
@@ -98,7 +99,7 @@
 }
 
 .layout {
-    min-height: "100vh"
+    min-height: "100vh";
 }
 
 .sider {
@@ -111,7 +112,7 @@
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid #E7E8F2;
+    border-bottom: 1px solid #e7e8f2;
     width: 100%;
 }
 
@@ -120,7 +121,6 @@
     width: 44px;
     height: 44px;
 }
-
 
 .sider__company__title {
     font-size: 22px;
@@ -142,7 +142,7 @@
 
 .data-table-menu__top-container__filter {
     font-size: 20px;
-    color: #A7A9C0;
+    color: #a7a9c0;
 }
 
 .filter__active {
@@ -157,15 +157,13 @@
     .data-table-menu__no-filter {
         justify-content: end;
     }
-  }
+}
 
-  @media only screen and (min-width: @screen-xl) {
+@media only screen and (min-width: @screen-xl) {
     .data-table-menu__no-filter {
         justify-content: space-between;
     }
-  }
-
-
+}
 
 .data-table-menu__add-button__icon {
     margin-right: 5px;
@@ -194,44 +192,48 @@
 
 .container-form {
     border-radius: 5px;
-    border: 1px solid #DADADA;
+    border: 1px solid #dadada;
     width: 100%;
 }
 
 .container-form-title {
-    border-bottom: 1px solid #DADADA;
+    border-bottom: 1px solid #dadada;
     padding-left: 1rem;
     padding-top: 5px;
 }
 
 .roles-grid {
     display: grid;
-    grid-template-columns: repeat( auto-fit, minmax(300px, 1fr) );
-    grid-gap: .5rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-gap: 0.5rem;
 }
 
-.btn-success, .btn-success:hover {
-    background-color: #229A16;
+.btn-success,
+.btn-success:hover {
+    background-color: #229a16;
     border: none;
 }
 
-.btn-danger, .btn-danger:hover {
-    background-color: #FF0000;
+.btn-danger,
+.btn-danger:hover {
+    background-color: #ff0000;
     border: none;
 }
 
-.btn-secondary, .btn-secondary:hover {
-    background-color: #01048A !important;
+.btn-secondary,
+.btn-secondary:hover {
+    background-color: #01048a !important;
     border: none !important;
 }
 
-.btn-primary, .btn-primary:hover {
-    background-color: #0090DB;
+.btn-primary,
+.btn-primary:hover {
+    background-color: #0090db;
     border: none;
 }
 
 .ant-switch-checked {
-    background-color: #36B37E;
+    background-color: #36b37e;
 }
 
 .ant-checkbox-checked .ant-checkbox-inner {
@@ -250,5 +252,67 @@
 }
 
 .purple-text {
-    color: #01048A;
+    color: #01048a;
+}
+
+.react-quill {
+    .ql-container {
+        min-height: 300px;
+    }
+
+    .ql-editor {
+        min-height: 300px;
+    }
+
+    .ql-toolbar.ql-snow {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+    .ql-container.ql-snow {
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+    }
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    position: relative;
+    display: inline-block;
+    min-height: 350px;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.5715;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    transition: all 0.3s;
+}
+
+.react-quill:focus-within {
+    border: 1px #1a2096 solid;
+    box-shadow: 0 0 0 2px rgb(1 4 138 / 20%);
+    border-right-width: 1px;
+    outline: 0;
+    border-radius: 2px;
+}
+
+.react-quill::-moz-placeholder {
+    opacity: 1;
+}
+.react-quill::placeholder {
+    color: #bfbfbf;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+}
+.react-quill:-moz-placeholder-shown {
+    text-overflow: ellipsis;
+}
+.react-quill:placeholder-shown {
+    text-overflow: ellipsis;
+}
+.react-quill:hover {
+    border-color: #1a2096;
+    border-right-width: 1px;
 }
