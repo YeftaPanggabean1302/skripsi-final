@@ -81,7 +81,22 @@ class FormUpdateRequest extends FormRequest
             [
                 'is_whatsapp' => $this->input('is_whatsapp'),
                 'is_email' => $this->input('is_email'),
+                ...$this->changeValueIfWhatsappActived(),
             ]
         );
+    }
+
+    /**
+     * Change values if whatsapp is active
+     *
+     * @return array
+     */
+    private function changeValueIfWhatsappActived(): array
+    {
+        return [
+            'cc' => null,
+            'bcc' => null,
+            'subject' => null,
+        ];
     }
 }
