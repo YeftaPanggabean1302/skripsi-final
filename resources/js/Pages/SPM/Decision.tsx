@@ -165,7 +165,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
                     {watch("is_approve") === 1 && (
                         <>
-                            {!isShowDirectorInput && (
+                            {isShowDirectorInput && (
                                 <Row justify="center">
                                     <Col xl={12}>
                                         <ControlledSelectInput
