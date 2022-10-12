@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\ActivityLog\Services\FpkkLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
@@ -33,6 +34,7 @@ class FpkkController extends Controller
     public function __construct(
         private readonly FpkkIndexApplication $fpkkIndexApplication,
         private readonly FpkkCrudApplication $fpkkCrudApplication,
+        private readonly FpkkLogService $fpkkLogService,
     ) {
     }
 
@@ -101,6 +103,7 @@ class FpkkController extends Controller
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
+            'logs' => $this->fpkkLogService->getFpkkLogs($id),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
