@@ -88,20 +88,18 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         </Typography.Text>
                                     </div>
                                 </div>
-                                <div>
-                                    <Form.Item
-                                        name="upload_file"
-                                        noStyle
-                                        rules={[yupSync]}
-                                    >
-                                        <UploadTemplateInput
-                                            prefix="legal-review-submission"
-                                            module="legal-review-submission"
-                                            placeholder="Tambah File"
-                                            accept=".pdf"
-                                        />
-                                    </Form.Item>
-                                </div>
+                                <Form.Item
+                                    name="upload_file"
+                                    noStyle
+                                    rules={[yupSync]}
+                                >
+                                    <UploadTemplateInput
+                                        prefix="legal-review-submission"
+                                        module="legal-review-submission"
+                                        placeholder="Tambah File"
+                                        accept=".pdf"
+                                    />
+                                </Form.Item>
                             </Space>
                         </Form.Item>
                         <Row justify="start">

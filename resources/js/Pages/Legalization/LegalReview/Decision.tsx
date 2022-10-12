@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Row, Form, Space, Select, Input } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -13,7 +13,6 @@ import {
 } from "@/Modules/LegalReview";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
-import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 type TPropsLegalReviewDecision = {
     id: number;
@@ -21,7 +20,6 @@ type TPropsLegalReviewDecision = {
 
 const schema: yup.SchemaOf<TFormApprovalLegalReview> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
     notes: yup.string().required("Field Feedback wajib diisi"),
 });
 
@@ -70,7 +68,7 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                     { label: "Legal Review", href: Route.LegalReview },
                     {
                         label: "Detail Legal Review",
-                        href: `${Route.LegalReview}/${props.id}`, // TODO: need to adjust when data is ready
+                        href: `${Route.LegalReview}/${props.id}`,
                     },
                     { label: "Decision", href: null },
                 ]}
@@ -106,19 +104,6 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                                 <Input.TextArea />
                             </Form.Item>
                         )}
-                        <Form.Item
-                            label="Lampiran"
-                            name="upload_file"
-                            rules={[yupSync]}
-                        >
-                            <UploadTemplateInput
-                                accept={docFileType}
-                                module="legal-review"
-                                placeholder="Upload File"
-                                // TODO: replace placeholder with actual template url
-                                templateUrl="placeholder"
-                            />
-                        </Form.Item>
                         <Row justify="start">
                             <Space>
                                 <Button
