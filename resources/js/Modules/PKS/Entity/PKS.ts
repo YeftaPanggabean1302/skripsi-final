@@ -1,3 +1,4 @@
+import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataPKS = {
@@ -15,6 +16,7 @@ export type TDataPKS = {
 
 export type TPropsPKS = {
     data: IPaginateResponse<TDataPKS>;
+    pks_status_options: SelectOption[];
 };
 
 export enum PKSStatus {
