@@ -6,7 +6,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { commonFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -313,7 +313,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 module="spm"
                                                 prefix="spm"
                                                 fileVersion={1}
-                                                accept={commonFileType}
+                                                accept={docFileType}
                                             />
                                         </Col>
 

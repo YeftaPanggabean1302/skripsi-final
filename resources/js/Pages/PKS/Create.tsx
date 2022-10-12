@@ -9,7 +9,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { commonFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TCreatePKS } from "@/Modules/PKS";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
@@ -167,7 +167,7 @@ const CreatePKS = (): JSX.Element => {
                                     rules={[yupSync]}
                                 >
                                     <UploadFileInput
-                                        accept={commonFileType}
+                                        accept={docFileType}
                                         module="pks"
                                         error=""
                                         label=""

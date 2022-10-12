@@ -1,2 +1,2 @@
-export const commonFileType = ".docx,.doc";
-export const finalUploadFileType = ".pdf";
+export const docFileType = ".docx,.doc";
+export const pdfFileType = ".pdf";

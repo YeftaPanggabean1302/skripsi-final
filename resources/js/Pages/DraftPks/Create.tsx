@@ -23,11 +23,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    commonFileType,
-    IPaginateResponse,
-    useLoading,
-} from "@/Modules/Common";
+import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import Axios from "axios";
 import { createYupSync } from "@/Utils/utils";
@@ -286,7 +282,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                     rules={[yupSync]}
                                 >
                                     <UploadTemplateInput
-                                        accept={commonFileType}
+                                        accept={docFileType}
                                         module="draft-pks"
                                         error=""
                                         label=""

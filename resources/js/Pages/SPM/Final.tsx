@@ -8,7 +8,7 @@ import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { finalUploadFileType, useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
@@ -109,7 +109,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                                 module="upload_file"
                                 prefix="spm"
                                 fileVersion={1}
-                                accept={finalUploadFileType}
+                                accept={pdfFileType}
                             />
                         </Col>
                     </Row>

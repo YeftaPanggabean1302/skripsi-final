@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Row, Form, Space, Select, Input } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { commonFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -112,7 +112,7 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                             rules={[yupSync]}
                         >
                             <UploadTemplateInput
-                                accept={commonFileType}
+                                accept={docFileType}
                                 module="legal-review"
                                 placeholder="Upload File"
                                 // TODO: replace placeholder with actual template url

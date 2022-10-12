@@ -334,7 +334,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             label="File Assessment"
                                         >
                                             <UploadTemplateInput
-                                                accept={commonFileType}
+                                                accept={docFileType}
                                                 module="assessments"
                                                 placeholder="Upload File Assessment"
                                                 templateUrl={

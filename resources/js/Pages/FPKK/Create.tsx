@@ -7,7 +7,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { commonFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -228,7 +228,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                             name="attachment"
                         >
                             <UploadTemplateInput
-                                accept={commonFileType}
+                                accept={docFileType}
                                 placeholder="Tambah File"
                                 module="upload_file"
                                 prefix="fpkk"

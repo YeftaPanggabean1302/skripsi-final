@@ -27,7 +27,7 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { commonFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -366,7 +366,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    commonFileType
+                                                                    docFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""
@@ -416,7 +416,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         FSA Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept={commonFileType}
+                                                        accept={docFileType}
                                                         placeholder="Upload"
                                                         label=""
                                                         control={control}
