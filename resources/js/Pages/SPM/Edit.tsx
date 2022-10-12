@@ -6,7 +6,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import {
     SPMStatus,
     TDataFormSPM,
@@ -319,7 +319,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 module="spm"
                                                 prefix="spm"
                                                 fileVersion={1}
-                                                accept=".pdf"
+                                                accept={commonFileType}
                                                 defaultFileList={[
                                                     {
                                                         uid: data?.spm_data?.spm_id?.toString(),

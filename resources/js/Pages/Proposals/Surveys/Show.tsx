@@ -27,7 +27,7 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -172,7 +172,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            survey.data.status === EProposalStatus.UploadFinal && (
+                            survey.data.status ===
+                                EProposalStatus.UploadFinal && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -318,7 +319,9 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                 Penolakan
                                                             </Typography.Text>
                                                             <ControlledFileInput
-                                                                accept=".docx,.doc"
+                                                                accept={
+                                                                    commonFileType
+                                                                }
                                                                 placeholder="Upload"
                                                                 label=""
                                                                 control={
@@ -416,7 +419,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                         Survey Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept=".docx,.doc"
+                                                        accept={commonFileType}
                                                         placeholder="Upload"
                                                         label=""
                                                         control={control}

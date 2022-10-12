@@ -3,7 +3,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TFormBast } from "@/Modules/BAST";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -147,7 +147,7 @@ const Create = (props) => {
                             <UploadTemplateInput
                                 placeholder="Tambah File"
                                 module="upload_file"
-                                accept=".docx,.doc"
+                                accept={commonFileType}
                                 templateUrl={props.download_bast_template}
                             />
                         </Form.Item>

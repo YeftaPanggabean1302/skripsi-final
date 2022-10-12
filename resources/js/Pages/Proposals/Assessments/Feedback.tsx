@@ -19,7 +19,7 @@ import Title from "antd/lib/typography/Title";
 import * as yup from "yup";
 import moment from "moment";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { useServerFormError } from "@/Utils/error";
 import {
@@ -317,7 +317,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             label="File Assessment"
                                         >
                                             <UploadTemplateInput
-                                                accept=".docx,.doc"
+                                                accept={commonFileType}
                                                 module="assessments"
                                                 placeholder="Upload File Assessment"
                                                 templateUrl={

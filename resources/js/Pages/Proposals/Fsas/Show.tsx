@@ -27,7 +27,7 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -67,7 +67,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     } = useForm<TApprovalFSA | TUploadFinalFSA>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && fsa.data.status === EProposalStatus.UploadFinal
+            !proposal.is_rejected &&
+            fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -364,7 +365,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                 Penolakan
                                                             </Typography.Text>
                                                             <ControlledFileInput
-                                                                accept=".docx,.doc"
+                                                                accept={
+                                                                    commonFileType
+                                                                }
                                                                 placeholder="Upload"
                                                                 label=""
                                                                 control={
@@ -413,7 +416,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         FSA Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept=".docx,.doc"
+                                                        accept={commonFileType}
                                                         placeholder="Upload"
                                                         label=""
                                                         control={control}

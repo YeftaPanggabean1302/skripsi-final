@@ -21,7 +21,7 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { EApprovalState } from "@/Modules/Approvals";
@@ -194,7 +194,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             File Survey
                                         </Title>
                                         <ControlledFileInput
-                                            accept=".docx,.doc"
+                                            accept={commonFileType}
                                             placeholder="File"
                                             label=""
                                             control={control}

@@ -21,7 +21,11 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { IPaginateResponse, useLoading } from "@/Modules/Common";
+import {
+    commonFileType,
+    IPaginateResponse,
+    useLoading,
+} from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
     DraftPKSProposal,
@@ -289,7 +293,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     rules={[yupSync]}
                                 >
                                     <UploadTemplateInput
-                                        accept=".docx,.doc"
+                                        accept={commonFileType}
                                         module="draft-pks"
                                         error=""
                                         label=""

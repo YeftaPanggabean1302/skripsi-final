@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { useLoading } from "@/Modules/Common";
+import { commonFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
@@ -155,7 +155,7 @@ const Edit = (props: IEditLegalReviewProps) => {
                             rules={[yupSync]}
                         >
                             <UploadTemplateInput
-                                accept=".docx,.doc"
+                                accept={commonFileType}
                                 module="legal-review"
                                 placeholder="Upload File"
                                 defaultFileList={[
