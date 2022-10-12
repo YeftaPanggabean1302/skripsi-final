@@ -77,3 +77,10 @@ export type TSelectOption = {
     value: number;
     label: string;
 };
+
+export type LogActivity = {
+    causer_name: string;
+    causer_role: string;
+    created_at: string;
+    description: string;
+};

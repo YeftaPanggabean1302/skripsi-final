@@ -1,7 +1,9 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
+import { LogActivity } from "@/Modules/Common";
 import {
     FPKKPhase,
     EFPKKStatus,
@@ -35,10 +37,11 @@ interface IPropsDetailFPKK {
     currentPhase: {
         data: FPKKPhase;
     };
+    logs: LogActivity[];
 }
 
 const DetailPage = (props: IPropsDetailFPKK) => {
-    const { data, headcountData, user } = props;
+    const { data, headcountData, user, logs } = props;
 
     const handleRevision = () => {
         Inertia.visit(`${Route.RevisionFPKK}/${data?.data.id}`);
@@ -574,25 +577,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                     options={dummyFilter}
                                 />
 
-                                <Row>
-                                    <Col span={7}>
-                                        <Typography.Text
-                                            style={{ color: "#01048A" }}
-                                        >
-                                            Anda
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={10}>
-                                        <Typography.Text type="secondary">
-                                            Menambahkan Proposal
-                                        </Typography.Text>
-                                    </Col>
-                                    <Col span={7}>
-                                        <Typography.Text type="secondary">
-                                            13 April 2022
-                                        </Typography.Text>
-                                    </Col>
-                                </Row>
+                                <LogActivityList logs={logs} />
                             </Card>
                         </Col>
                     </Row>

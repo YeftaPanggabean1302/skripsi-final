@@ -1,9 +1,11 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
+import { LogActivity } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -21,11 +23,13 @@ type TPropsBASTDetail = {
         data: TDataBAST;
     };
     user: TUserInfo;
+    logs: LogActivity[];
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
     const {
         data: { data: bast },
+        logs,
     } = props;
 
     const getStatusBastColor = (status: string) => {
@@ -304,44 +308,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         options={dummyFilter}
                                     />
 
-                                    <Space direction="vertical" size="middle">
-                                        {[
-                                            {
-                                                id: 1,
-                                                actor: "Anda",
-                                                action: "Menambahkan Proposal",
-                                                date: "13 April 2022",
-                                            },
-                                            {
-                                                id: 2,
-                                                actor: "Anda",
-                                                action: "Mengupdate Proposal",
-                                                date: "14 April 2022",
-                                            },
-                                        ].map((log) => (
-                                            <Row key={log.id}>
-                                                <Col span={7}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#01048A",
-                                                        }}
-                                                    >
-                                                        {log.actor}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={10}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.action}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.date}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        ))}
-                                    </Space>
+                                    <LogActivityList logs={logs} />
                                 </Card>
                                 <Card
                                     style={{
