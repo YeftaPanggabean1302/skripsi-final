@@ -194,7 +194,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                             control={control}
                                             name="upload_file"
                                             labelCol={{ xs: 24 }}
-                                            module="bast"
+                                            module="spm"
                                             accept=".pdf"
                                         />
                                     </Col>
