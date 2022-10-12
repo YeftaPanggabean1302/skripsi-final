@@ -15,26 +15,10 @@ class ReportStakeholderIndexBudgetApplication
     const ALLOW_TO_SORT_AND_SEARCH = [
         'name'
     ];
-    
-    const STATUS_STAKEHOLDER_BUDGET = [
-        'id' => 0,
-        'title' => '',
-        'proposed_budget' => '',
-        'proposal_status' => '',
-        'is_rejected' => false,
-        'stakeholder_name' => '',
-        'stakeholder_proposer' => '',
-        'stakeholder_department' => '',
-        'budget' => 0,
-        'phase' => 0,
-    ];
 
     public function __construct(
-        private Sector $sector, 
         private Proposal $proposal,
-        private ProposalDistributionMemo $proposalDistributionMemos,
         private DistributionMemo $distributionMemo,
-        private Stakeholder $stakeholder,
     )
     {
     }
@@ -51,33 +35,29 @@ class ReportStakeholderIndexBudgetApplication
         $stakeholderData = [];
 
         foreach ($data as &$proposal) {
-            $proposal['status'] = self::STATUS_STAKEHOLDER_BUDGET;
-
-            $proposal['status']['id'] = $proposal['id'];
-            $proposal['status']['title'] = $proposal['title'];
-            $proposal['status']['proposed_budget'] = $proposal['proposed_budget'];
-            $proposal['status']['proposal_status'] = $proposal['proposal_status'];
-            $proposal['status']['is_rejected'] = $proposal['is_rejected'];
-            $proposal['status']['stakeholder_name'] = $proposal['stakeholder_name'];
-            $proposal['status']['stakeholder_proposer'] = $proposal['stakeholder_proposer'];
-            $proposal['status']['stakeholder_department'] = $proposal['stakeholder_department'];
 
             $tahap = 1;
             foreach ($proposal['proposal_memo'] as $memo) {
                 if ($tahap <= 3) {
                     if ($request->phase && $request->phase > 0 && $request->phase <= 3) {
                         if ($request->phase == $tahap) {
-                            $proposal['status']['budget'] = (int)$memo['distribution_memo']['commitment'];
-                            $proposal['status']['phase'] = $tahap;
+                            $proposal['budget'] = (int)$memo['distribution_memo']['commitment'] ?? 0;
+                            $proposal['phase'] = $tahap;
+
+                            unset($proposal['proposal_memo']);
+                            array_push($stakeholderData, $proposal);
                         }
                     } else {
-                        $proposal['status']['budget'] = (int)$memo['distribution_memo']['commitment'];
-                        $proposal['status']['phase'] = $tahap;
+                        $proposal['budget'] = (int)$memo['distribution_memo']['commitment'] ?? 0;
+                        $proposal['phase'] = $tahap;
+                        
+                        unset($proposal['proposal_memo']);
+                        array_push($stakeholderData, $proposal);
                     }
                 }
                 $tahap++;
             }
-            array_push($stakeholderData, $proposal['status']);
+
         }
 
         return $stakeholderData;
@@ -107,6 +87,13 @@ class ReportStakeholderIndexBudgetApplication
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->with('proposalMemo.distributionMemo')
+            ->when($request->year, function ($query, $year) {
+                return $query->whereHas('proposalMemo', function ($query) use ($year) {
+                    $query->whereHas('distributionMemo', function ($query) use ($year) {
+                        return $query->where('year', $year);
+                    });
+                });
+            })
             ->orderBy($sort, $order)
             ->get()
             ->toArray();
@@ -124,6 +111,8 @@ class ReportStakeholderIndexBudgetApplication
     {
         return convertToSelectOptions(
             $this->distributionMemo
+                ->has('proposalMemo')
+                ->with('proposalMemo')
                 ->distinct()
                 ->select('year')
                 ->get()
@@ -143,7 +132,7 @@ class ReportStakeholderIndexBudgetApplication
     public function phaseOptions(): array
     {
         return convertToSelectOptions(
-            ['tahap 1', 'tahap 2', 'tahap 3']
+            range(1, 3)
         );
     }
 }

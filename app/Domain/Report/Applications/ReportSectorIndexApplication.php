@@ -3,7 +3,7 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
+use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 
@@ -26,7 +26,7 @@ class ReportSectorIndexApplication
 
     public function __construct(
         private Sector $sector,
-        private ProposalDistributionMemo $proposalDistributionMemo,
+        private DistributionMemo $distributionMemo,
     )
     {
     }
@@ -42,35 +42,24 @@ class ReportSectorIndexApplication
         $sectorData = [];
 
         foreach ($data as &$sector) {
-            $sector['status'] = self::STATUS_SECTOR;
+            $sector = array_merge($sector, self::STATUS_SECTOR);
             foreach ($sector['proposals'] as $proposal) {
                 if ($proposal['phase'] != 'DONE')
-                    $sector['status'][$proposal['phase']]++;
+                    $sector[$proposal['phase']]++;
 
-                $sector['status']['MEMO'] += count($proposal['proposal_memo']);
+                $sector['MEMO'] += count($proposal['proposal_memo']);
 
-                $sector['status']['FPKK'] += $proposal['fpkk'] ? 1 : 0;
+                $sector['FPKK'] += $proposal['fpkk'] ? 1 : 0;
 
-                $sector['status']['PKS'] += count($proposal['pks']);
+                $sector['PKS'] += count($proposal['pks']);
 
-                $sector['status']['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
+                $sector['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
             
-                $sector['status']['SPM'] += $proposal['spm'] ? 1 : 0;
+                $sector['SPM'] += $proposal['spm'] ? 1 : 0;
             }
-            array_push($sectorData,
-                [
-                    'id' => $sector['id'],
-                    'name' => $sector['name'],
-                    'FSA' => $sector['status']['FSA'], 
-                    'SURVEY' => $sector['status']['SURVEY'],
-                    'ASSESSMENT' => $sector['status']['ASSESSMENT'],
-                    'MEMO' => $sector['status']['MEMO'],
-                    'FPKK' => $sector['status']['FPKK'],
-                    'PKS' => $sector['status']['PKS'],
-                    'BAST' => $sector['status']['BAST'],
-                    'SPM' => $sector['status']['SPM'],
-                ]
-            );
+
+            unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
+            array_push($sectorData, $sector);
         }
         
         return $sectorData;
@@ -154,13 +143,13 @@ class ReportSectorIndexApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->proposalDistributionMemo
-                ->has('distributionMemo')
-                ->with(['distributionMemo' => function ($query) {
-                    $query->pluck('year');
-                }])
+            $this->distributionMemo
+                ->has('proposalMemo')
+                ->with('proposalMemo')
+                ->distinct()
+                ->select('year')
                 ->get()
-                ->pluck('distributionMemo.year')
+                ->pluck('year')
                 ->sort()
                 ->values()
                 ->toArray()
