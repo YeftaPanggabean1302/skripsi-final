@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateSpmTable extends Migration
+class CreateSpmsTable extends Migration
 {
     /**
      * Run the migrations.
