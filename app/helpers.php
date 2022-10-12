@@ -1,10 +1,11 @@
 <?php
 
+use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
 use App\Domain\MasterData\Models\TemplateForm;
 use Illuminate\Database\Eloquent\Collection;
 
-if (! function_exists('getValueOrDefault'))
-{
+if (!function_exists('getValueOrDefault')) {
     /**
      * Return `$default` if `$value` is null or empty or not in `$constraints`
      *
@@ -21,8 +22,7 @@ if (! function_exists('getValueOrDefault'))
     }
 }
 
-if (! function_exists('csvToArray'))
-{
+if (!function_exists('csvToArray')) {
     /**
      * Return array from file csv
      *
@@ -50,8 +50,7 @@ if (! function_exists('csvToArray'))
     }
 }
 
-if (! function_exists('resolveConcat'))
-{
+if (!function_exists('resolveConcat')) {
     /**
      * Resolve SQL concat with columns
      *
@@ -64,7 +63,7 @@ if (! function_exists('resolveConcat'))
             return null;
         }
 
-        if (! is_array($columns)) {
+        if (!is_array($columns)) {
             $columns = explode(',', $columns);
         }
 
@@ -74,8 +73,7 @@ if (! function_exists('resolveConcat'))
     }
 }
 
-if (! function_exists('convertToSelectOptions'))
-{
+if (!function_exists('convertToSelectOptions')) {
     /**
      * Convert data array to frontend component select options
      *
@@ -114,8 +112,7 @@ if (! function_exists('convertToSelectOptions'))
     }
 }
 
-if (! function_exists('attachmentResource'))
-{
+if (!function_exists('attachmentResource')) {
     /**
      * Fungsi ini untuk menampilkan data attachment lengkap dengan url nya
      *
@@ -137,8 +134,27 @@ if (! function_exists('attachmentResource'))
     }
 }
 
-if (!function_exists('getFileLinkTempleteForm'))
-{
+if (!function_exists('insertLogArray')) {
+    /**
+     * This function is used to insert the log data into the selected array
+     * 
+     * @return array
+     * @throws \Throwable
+     */
+    function insertLogArray(string $description, Carbon $date, User $user): array
+    {
+        $logData = [
+            'description' => $description,
+            'causer_name' => $user->name,
+            'causer_role' => $user->role->name,
+            'created_at' => $date->format('d F Y'),
+        ];
+
+        return $logData;
+    }
+}
+
+if (!function_exists('getFileLinkTempleteForm')) {
     /**
      * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
      *
@@ -157,8 +173,7 @@ if (!function_exists('getFileLinkTempleteForm'))
     }
 }
 
-if (!function_exists('numberFormatId'))
-{
+if (!function_exists('numberFormatId')) {
     /**
      * Format a number Indonesia
      *

@@ -22,6 +22,13 @@ class LegalReview extends Model
         LogsActivity;
 
     /**
+     * Custom class morph for multiple relation in one table
+     *
+     * @var mixed|null
+     */
+    protected mixed $morphClass = null;
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var string[]
@@ -33,6 +40,16 @@ class LegalReview extends Model
         'status',
         'description',
     ];
+
+    /**
+     * Get the class name for polymorphic relations.
+     *
+     * @return string
+     */
+    public function getMorphClass(): string
+    {
+        return $this->morphClass? : self::class;
+    }
 
     /**
      * Relasi many-to-one ke tabel legal_review_submissions
@@ -59,8 +76,22 @@ class LegalReview extends Model
      *
      * @return MorphMany
      */
-    public function attachments(): MorphMany
+    public function attachmentSheets(): MorphMany
     {
+        $this->morphClass = self::class . '.sheet';
+
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+    }
+
+    /**
+     * Relasi one-to-one ke tabel attachment
+     *
+     * @return MorphMany
+     */
+    public function attachmentFinals(): MorphMany
+    {
+        $this->morphClass = self::class . '.final';
+
         return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
 

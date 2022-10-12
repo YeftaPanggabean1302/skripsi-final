@@ -4,7 +4,7 @@ export type TDataLegalReview = {
     id: number;
     legal_review_number: string;
     proposal_number: string;
-    attachments_upload_file: string;
+    attachments_sheet_upload_file: string;
     status: string;
 };
 
@@ -59,7 +59,9 @@ export type TDataLegalReviewDetail = {
     status: string;
     activities: TLegalReviewActivity[];
     approvals: TLegalReviewApproval[];
-    attachments: TLegalReviewAttachment[];
+    attachment_sheet_submissions: TLegalReviewAttachment[];
+    attachment_sheets: TLegalReviewAttachment[];
+    attachment_finals: TLegalReviewAttachment[];
     description: string;
     pks_id: number;
     legal_review_submission_id?: number;

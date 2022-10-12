@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Transaction\LegalReview;
 
+use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;
@@ -12,6 +13,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class DetailResource extends JsonResource
 {
+    use HasActivities;
+
     /**
      * The "data" wrapper that should be applied.
      *
@@ -34,9 +37,11 @@ class DetailResource extends JsonResource
             'pks' => $this->whenLoaded('pks', new DraftPksDetailResource($this->pks)),
             'description' => $this->description,
             'status' => $this->status,
-            'attachments' => $this->whenLoaded('attachments', new AttachmentCollection($this->attachments()->latest()->get())),
+            'attachment_sheet_submissions' => $this->whenLoaded('legalReviewSubmission', new AttachmentCollection($this->legalReviewSubmission->attachmentSheets()->latest()->get())),
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
+            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
-            'activities' => $this->whenLoaded('activities', $this->activities()->get()),
+            'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }

@@ -3,19 +3,14 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
-use App\Domain\Proposal\Models\Bast;
-use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Models\Fpkk;
-use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
-use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 
 class ReportSectorIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
-        'name'
+        'name',
     ];
     
     const STATUS_SECTOR = [
@@ -31,7 +26,7 @@ class ReportSectorIndexApplication
 
     public function __construct(
         private Sector $sector,
-        private DistributionMemo $distributionMemo,
+        private ProposalDistributionMemo $proposalDistributionMemo,
     )
     {
     }
@@ -89,8 +84,8 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $periode = getValueOrDefault($request->periode, [], 0);
-        $subPeriode = getValueOrDefault($request->subPeriode, [], 0);
+        $batch = getValueOrDefault($request->batch, [], 0);
+        $subBatch = getValueOrDefault($request->sub_batch, [], 0);
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
@@ -111,18 +106,18 @@ class ReportSectorIndexApplication
                     });
                 });
             })
-            ->when($request->year && $request->periode, function ($query) use ($request, $periode) {
-                return $query->whereHas('proposals', function ($query) use ($request, $periode) {
-                    $query->whereHas('proposalMemo', function ($query) use ($request, $periode) {
-                        $query->whereHas('distributionMemo', function ($query) use ($request, $periode) {
-                            $query->when($request->periode, function ($query) use ($periode) {
-                                if ($periode == 1) 
+            ->when($request->year && $request->batch, function ($query) use ($request, $batch) {
+                return $query->whereHas('proposals', function ($query) use ($request, $batch) {
+                    $query->whereHas('proposalMemo', function ($query) use ($request, $batch) {
+                        $query->whereHas('distributionMemo', function ($query) use ($request, $batch) {
+                            $query->when($request->batch, function ($query) use ($batch) {
+                                if ($batch == 1) 
                                     return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                                else if ($periode == 2)
+                                else if ($batch == 2)
                                     return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                                else if ($periode == 3)
+                                else if ($batch == 3)
                                     return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                                else if ($periode == 4)
+                                else if ($batch == 4)
                                     return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
                                 else 
                                     return $query->whereMonth('created_at', '=', '13');
@@ -131,9 +126,16 @@ class ReportSectorIndexApplication
                     });
                 });
             })
-            // TODO: Need to be fill
-            ->when($request->subPeriode, function ($query, $subPeriode) {
-
+            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($request, $subBatch) {
+                return $query->whereHas('proposals', function ($query) use ($request, $subBatch) {
+                    $query->whereHas('proposalMemo', function ($query) use ($request, $subBatch) {
+                        $query->whereHas('distributionMemo', function ($query) use ($request, $subBatch) {
+                            $query->when($request->sub_batch, function ($query) use ($subBatch) {
+                                return $query->whereMonth('created_at', '=', $subBatch * 3 + 1);
+                            });
+                        });
+                    });
+                });
             })
             ->orderBy($sort, $order)
             ->get()
@@ -152,11 +154,13 @@ class ReportSectorIndexApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->distinct()
-                ->select('year')
+            $this->proposalDistributionMemo
+                ->has('distributionMemo')
+                ->with(['distributionMemo' => function ($query) {
+                    $query->pluck('year');
+                }])
                 ->get()
-                ->pluck('year')
+                ->pluck('distributionMemo.year')
                 ->sort()
                 ->values()
                 ->toArray()
@@ -172,7 +176,20 @@ class ReportSectorIndexApplication
     public function periodeOptions(): array
     {
         return convertToSelectOptions(
-            [range(1, 4)]
+            range(1, 4)
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data triwulan
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function subPeriodeOptions(): array
+    {
+        return convertToSelectOptions(
+            range(1, 3)
         );
     }
 }

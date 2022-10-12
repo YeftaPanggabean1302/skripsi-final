@@ -34,7 +34,6 @@ class EditResource extends JsonResource
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'legalReviewSubmissionPksUser' => $this->whenLoaded('legalReviewSubmissionPksUser', $this->legalReviewSubmissionPksUser()->pluck('pks_id')),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
-            'activities' => $this->whenLoaded('activities', $this->activities()->get()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
         ];
     }

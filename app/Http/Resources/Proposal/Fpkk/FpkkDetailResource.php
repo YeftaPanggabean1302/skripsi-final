@@ -2,10 +2,10 @@
 
 namespace App\Http\Resources\Proposal\Fpkk;
 
+use Carbon\Carbon;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Models\Fpkk;
-use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class FpkkDetailResource extends JsonResource

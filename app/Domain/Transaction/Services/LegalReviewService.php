@@ -23,7 +23,8 @@ class LegalReviewService extends BaseService
     protected $with = [
         'legalReviewSubmission',
         'pks',
-        'attachments',
+        'attachmentSheets',
+        'attachmentFinals',
         'approvals',
         'phases',
         'activities',
@@ -50,7 +51,7 @@ class LegalReviewService extends BaseService
         return DB::transaction(function () use ($attrLegalReviews, $attrAttachment) {
             return tap($this->legalReview->newModelInstance($attrLegalReviews), function ($instance) use ($attrAttachment) {
                 $instance->save();
-                $instance->attachments()->create($attrAttachment);
+                $instance->attachmentSheets()->create($attrAttachment);
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {
                     $this->updateOrCreateApproval($instance);
@@ -75,7 +76,7 @@ class LegalReviewService extends BaseService
             return tap($this->legalReview->findOrFail($id), function ($instance) use ($attrLegalReviews, $attrAttachment) {
                 $instance->update($attrLegalReviews);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachments()->create($attrAttachment);
+                    $instance->attachmentSheets()->create($attrAttachment);
                 }
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\ActivityLog\Services\ProposalLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -25,6 +26,7 @@ class ProposalController extends Controller
     public function __construct(
         private readonly ProposalIndexApplication $proposalIndexApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
+        private readonly ProposalLogService       $proposalLogService,
     )
     {
     }
@@ -75,6 +77,7 @@ class ProposalController extends Controller
             'data' => new DetailResource(
                 $this->proposalCrudApplication->find($id)
             ),
+            'logs' => $this->proposalLogService->getProposalLogs($id),
         ]);
     }
 
