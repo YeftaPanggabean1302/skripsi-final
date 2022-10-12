@@ -152,6 +152,7 @@ class DraftPksController extends Controller
     {
         $draftPks = $this->draftPksCrudApplication->find($id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
+        $this->draftPksCrudApplication->delete($id);
 
         return ApplicationLayer::responseSuccess("/draft-pks", 'Draft PKS berhasil dihapus');
     }
