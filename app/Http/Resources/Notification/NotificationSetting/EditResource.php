@@ -26,7 +26,8 @@ class EditResource extends JsonResource
         return [
             'id' => $this->id,
             'module' => $this->module,
-            'to_id' => $this->to_id,
+            'to_value' => $this->to->id,
+            'to_label' => $this->to->name,
             'cc' => $this->cc,
             'bcc' => $this->bcc,
             'subject' => $this->subject,

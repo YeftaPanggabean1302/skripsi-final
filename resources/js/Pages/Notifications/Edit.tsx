@@ -34,7 +34,8 @@ type TProps = {
 type TDataNotificationSetting = {
     id: number;
     module: string;
-    to_id: number;
+    to_value: number;
+    to_label: string;
     to: string;
     cc: string | null;
     bcc: string | null;
@@ -120,7 +121,7 @@ const Edit = (props: TProps): JSX.Element => {
                 layout="vertical"
                 initialValues={{
                     module: data.module,
-                    to_id: data.to_id,
+                    to_id: data.to_value,
                     cc: data.cc,
                     bcc: data.bcc,
                     subject: data.subject,
