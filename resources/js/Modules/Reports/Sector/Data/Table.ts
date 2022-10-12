@@ -3,61 +3,51 @@ export const IndexTableColumn = [
         title: "Sektor",
         key: "name",
         dataIndex: "name",
-        sorter: true,
     },
     {
         title: "FSA",
         key: "fsa",
-        dataIndex: ["status", "FSA"],
-        sorter: true,
+        dataIndex: "FSA",
     },
     {
         title: "Survey",
         key: "survey",
-        dataIndex: ["status", "SURVEY"],
-        sorter: true,
+        dataIndex: "SURVEY",
     },
     {
         title: "Assessment",
         key: "Assessment",
-        dataIndex:["status", "ASSESSMENT"],
-        sorter: true,
+        dataIndex:"ASSESSMENT",
     },
     {
         title: "Memo Penyaluran",
         key: "memo",
-        dataIndex: ["status", "MEMO"],
-        sorter: true,
+        dataIndex: "MEMO",
     },
     {
         title: "FPKK",
         key: "fpkk",
-        dataIndex: ["status", "FPKK"],
-        sorter: true,
+        dataIndex: "FPKK",
     },
     {
         title: "PKS & Legal Review",
         key: "pks",
-        dataIndex: ["status", "PKS"],
-        sorter: true,
+        dataIndex: "PKS",
     },
     {
         title: "BAST",
         key: "bast",
-        dataIndex: ["status", "BAST"],
-        sorter: true,
+        dataIndex: "BAST",
     },
     {
         title: "SPM/PUM",
         key: "spm",
-        dataIndex: ["status", "SPM"],
-        sorter: true,
+        dataIndex: "SPM",
     },
     {
         title: "Pemantauan / avg %",
         key: "budget_amount",
         dataIndex: "budget_amount",
-        sorter: true,
     },
 ];
 
@@ -66,42 +56,88 @@ export const RecapTableColumn = [
         title: "Sektor",
         key: "name",
         dataIndex: "name",
-        sorter: true,
     },
     {
         title: "Alokasi",
         key: "allocation",
-        dataIndex: ["status", "allocation"],
-        sorter: true,
+        dataIndex: "allocation",
     },
     {
         title: "% Alokasi",
         key: "allocation_percentage",
-        dataIndex: ["status", "allocation_percentage"],
-        sorter: true,
+        dataIndex: "allocation_percentage",
     },
     {
         title: "Komitmen",
         key: "commitment",
-        dataIndex: ["status", "commitment"],
-        sorter: true,
+        dataIndex: "commitment",
     },
     {
         title: "% Komitmen",
         key: "commitment_percentage",
-        dataIndex: ["status", "commitment_percentage"],
-        sorter: true,
+        dataIndex: "commitment_percentage",
     },
     {
         title: "Realisasi",
         key: "realization",
-        dataIndex: ["status", "realization"],
-        sorter: true,
+        dataIndex: "realization",
     },
     {
         title: "% Realisasi",
         key: "realization_percentage",
-        dataIndex: ["status", "realization_percentage"],
-        sorter: true,
+        dataIndex: "realization_percentage",
+    },
+];
+
+export const BudgetTableColumn = [
+    {
+        title: "Sektor",
+        key: "name",
+        dataIndex: "name",
+    },
+    {
+        title: "Tahap 1",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_1",
+                dataIndex: ["batch_1", "commitment"],
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_1",
+                dataIndex: ["batch_1", "realization"],
+            },
+        ],
+    },
+    {
+        title: "Tahap 2",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_2",
+                dataIndex: ["batch_2", "commitment"],
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_2",
+                dataIndex: ["batch_2", "realization"],
+            },
+        ],
+    },
+    {
+        title: "Tahap 3",
+        children: [
+            {
+                title: "Komitment",
+                key: "commitment_tahap_3",
+                dataIndex: ["batch_3", "commitment"],
+            },
+            {
+                title: "Realisasi",
+                key: "realization_tahap_3",
+                dataIndex: ["batch_3", "realization"],
+            },
+        ],
     },
 ];

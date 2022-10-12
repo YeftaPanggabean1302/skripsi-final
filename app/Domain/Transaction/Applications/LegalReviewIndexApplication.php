@@ -31,20 +31,19 @@ class LegalReviewIndexApplication
             ->select([
                 'legal_reviews.*',
                 'proposals.proposal_number',
-                'attachments.upload_file as attachments_upload_file',
+                'attachments_sheet.upload_file as attachments_sheet_upload_file',
             ])
             ->leftJoin('pks', 'legal_reviews.pks_id', '=', 'pks.id')
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
-            ->leftJoin('attachments', function ($join) {
-                $join->on('attachments.module_id', '=', 'legal_reviews.id')
-                    ->where('attachments.module_type', '=', LegalReview::class)
-                    ->orderByDesc('attachments.id');
+            ->leftJoin('attachments as attachments_sheet', function ($join) {
+                $join->on('attachments_sheet.module_id', '=', 'legal_reviews.id')
+                    ->where('attachments_sheet.module_type', '=', LegalReview::class . '.sheet');
             })
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('legal_reviews.legal_review_number', 'like', "%{$search}%")
                     ->where('proposals.number', 'like', "%{$search}%")
-                    ->where('attachments.upload_file', 'like', "%{$search}%")
+                    ->where('attachments_sheet.upload_file', 'like', "%{$search}%")
                     ->where('status', 'like', "%{$search}%");
             })
             ->orderBy($sort, $order);
