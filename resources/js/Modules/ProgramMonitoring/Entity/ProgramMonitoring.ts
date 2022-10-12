@@ -30,6 +30,7 @@ export type TPropsProgramMonitoringDetail = {
         >;
         progress: string;
         proposal_number: string;
+        title: string;
         user_name: string;
     };
 };

@@ -1,28 +1,12 @@
-import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TPropsProgramMonitoringDetail } from "@/Modules/ProgramMonitoring";
-import {
-    SPMStatus,
-    TPropsSPMDetail,
-    TSPMProposalBeneficiaryDocument,
-} from "@/Modules/SPM";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    Button,
-    Card,
-    Col,
-    Row,
-    Space,
-    Table,
-    TableColumnsType,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
 const dummyFilter = [
@@ -35,8 +19,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
 
     const permissions = props.user.info.role.permissions;
 
-    const isShowEdit =
-        checkPermission(permissions, Permission.editSpmpum) 
+    const isShowEdit = checkPermission(permissions, Permission.editSpmpum);
 
     return (
         <>
@@ -63,7 +46,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         color={"yellow"}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        20 %
+                                        {data?.progress} %
                                     </Tag>
                                 </Col>
                                 <Col span={12} style={{ textAlign: "end" }}>
@@ -73,7 +56,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                 type="ghost"
                                                 onClick={() =>
                                                     Inertia.visit(
-                                                        `${Route.UpdateProgramMonitoring}/${data.spm_data?.spm_id}`,
+                                                        `${Route.UpdateProgramMonitoring}/${data?.id}`,
                                                     )
                                                 }
                                             >
@@ -102,7 +85,8 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data?.proposal_number || "-"}
+                                                    {data?.proposal_number ||
+                                                        "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -117,7 +101,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data?. || "-"}
+                                                    {data?.title || "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -132,8 +116,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {data?.spm_data
-                                                        ?.beneficiary_name ||
+                                                    {data?.beneficiary_company_name ||
                                                         "-"}
                                                 </Typography.Text>
                                             </Col>
@@ -144,119 +127,12 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Assessment
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                    }}
-                                                    italic
-                                                    target="_blank"
-                                                    href={
-                                                        data
-                                                            ?.assessment_attachment
-                                                            ?.upload_file_url
-                                                    }
-                                                >
-                                                    {data?.assessment_attachment
-                                                        ?.upload_file || "-"}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Memo Pengajuan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                    }}
-                                                    italic
-                                                    target="_blank"
-                                                    href={
-                                                        data?.pks_attachment
-                                                            ?.upload_file_url
-                                                    }
-                                                >
-                                                    {data?.pks_attachment
-                                                        ?.upload_file || "-"}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    FPKK
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                    }}
-                                                    italic
-                                                    target="_blank"
-                                                    href={
-                                                        data?.fpkk_attachment
-                                                            ?.upload_file_url
-                                                    }
-                                                >
-                                                    {data?.fpkk_attachment
-                                                        ?.upload_file || "-"}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    BAST
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                    }}
-                                                    italic
-                                                    target="_blank"
-                                                    href={
-                                                        data?.bast_attachment
-                                                            ?.upload_file_url
-                                                    }
-                                                >
-                                                    {data?.bast_attachment
-                                                        ?.upload_file || "-"}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Jumlah Bantuan
+                                                    Pembuat Laporan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp.{data?.payment_amount}
+                                                    {data?.user_name || "-"}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -266,59 +142,43 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Metode Pembayaran
+                                                    Lokasi Bantuan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {
-                                                        data?.spm_data
-                                                            ?.payment_type
-                                                    }{" "}
-                                                    -{" "}
-                                                    {
-                                                        data?.spm_data
-                                                            ?.beneficiary_name
-                                                    }{" "}
-                                                    {
-                                                        data?.beneficiary
-                                                            ?.bank_name
-                                                    }{" "}
-                                                    {
-                                                        data?.beneficiary
-                                                            ?.bank_branch_office
-                                                    }{" "}
-                                                    NoRek:{" "}
-                                                    {
-                                                        data?.beneficiary
-                                                            ?.bank_account_number
-                                                    }
+                                                    Desa{" "}
+                                                    {data?.locations?.village}{" "}
+                                                    Kecamatan{" "}
+                                                    {data?.locations?.district},{" "}
+                                                    {data?.locations?.city},
+                                                    Provinsi{" "}
+                                                    {data?.locations?.province}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
-
                                         <Row
                                             gutter={[16, 24]}
                                             style={{ marginBottom: "1rem" }}
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Lampiran SPM
+                                                    Lampiran Laporan Pemantauan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                    }}
-                                                    italic
                                                     target="_blank"
                                                     href={
-                                                        data?.spm_attachment
+                                                        data?.attachments
                                                             ?.upload_file_url
                                                     }
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
                                                 >
-                                                    {data?.spm_attachment
+                                                    {data?.attachments
                                                         ?.upload_file || "-"}
                                                 </Typography.Link>
                                             </Col>
@@ -343,7 +203,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                     headStyle={{
                                         borderBottom: "1.5px solid #dadada",
                                     }}
-                                    title="Workflow/Log Feedback SPM"
+                                    title="Workflow/Log Pemantauan Program TJSL"
                                 >
                                     <SelectInput
                                         placeholder="Filter"
@@ -400,7 +260,8 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                     headStyle={{
                                         borderBottom: "1.5px solid #dadada",
                                     }}
-                                    title="Log History File SPM"
+                                    title="Log History File Progress 
+                                    Realisasi"
                                 ></Card>
                             </div>
                         </Col>
