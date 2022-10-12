@@ -117,6 +117,10 @@ export const Route = {
 
     ReportSector: "/reports/sector",
     ReportSectorRecap: "/reports/sector/recap",
+
+    ProgramMonitoring: "/program-monitorings",
+    CreateProgramMonitoring: "/program-monitorings/create",
+    UpdateProgramMonitoring: "/program-monitorings/update",
 };
 
 export const EndpointRoute = {
