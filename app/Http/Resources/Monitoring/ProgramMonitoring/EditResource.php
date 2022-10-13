@@ -31,8 +31,9 @@ class EditResource extends JsonResource
                 'attachments' => $this->whenLoaded('attachments', attachmentResource($this->attachments()->latest()->first()->upload_file)),
             ],
             $this->whenLoaded('proposal', [
-                'proposa_id' => $this->proposal->id,
+                'proposal_id' => $this->proposal->id,
                 'proposal_number' => $this->proposal->proposal_number,
+                'proposal_title' => $this->proposal->title,
                 'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
                 'locations' => [
                     'province' => $this->proposal->location->province,

@@ -179,11 +179,20 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   Route.BAST,
                   <MenuIcon src="/images/bast-icon.svg" width={18} />,
               ),
+
               getItem(
                   "SPM/PUM",
                   Route.SPM,
                   <MenuIcon src="/images/spm-icon.svg" width={18} />,
               ),
+              permissionKeys.includes(
+                  Permission.daftarPemantauanProgram.toString(),
+              ) &&
+                  getItem(
+                      "Pemantauan Program",
+                      Route.ProgramMonitoring,
+                      <img src="/images/program-monitoring-icon.svg" alt="" />,
+                  ),
               getItem(
                   "Laporan",
                   "#report",

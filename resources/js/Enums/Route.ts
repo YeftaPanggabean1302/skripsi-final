@@ -117,6 +117,10 @@ export const Route = {
 
     ReportSector: "/reports/sector",
     ReportSectorRecap: "/reports/sector/recap",
+
+    ProgramMonitoring: "/program-monitorings",
+    CreateProgramMonitoring: "/program-monitorings/create",
+    UpdateProgramMonitoring: "/program-monitorings/update",
 };
 
 export const EndpointRoute = {
@@ -257,4 +261,12 @@ export const EndpointRoute = {
 
     CreateNotification: "/notification-settings/create",
     UpdateNotification: "/notification-settings/update",
+
+    ProgramMonitoring: "/program-monitorings",
+    CreateProgramMonitoring: "/program-monitorings/create",
+    UpdateProgramMonitoring: "/program-monitorings/update",
+    SelectOptionProposalProgramMonitoring:
+        "/components/select-options/proposals-spm-approved",
+    AutoFieldDetailProposalProgramMonitoring:
+        "/components/auto-field/detail-proposal-monitoring-program",
 };
