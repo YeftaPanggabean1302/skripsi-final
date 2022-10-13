@@ -80,4 +80,38 @@ class User extends Authenticatable
     {
         return $this->role->permissions()->where('key', $permission)->exists();
     }
+
+    /**
+     * Scope query get users has priviledge approved
+     *
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeHasPriviledgeApproved(Builder $query): Builder
+    {
+        return $query->with('role.permissions')
+            ->whereHas('role.permissions', function ($query) {
+                $query
+                    ->where('key', 'like', "%keputusan%")
+                    ->orWhere('key', 'like', "%persetujuan%");
+            })
+            ->has('role.permissions')
+            ->orderBy('name');
+    }
+
+    /**
+     * Scope query get users by role name
+     *
+     * @param Builder $query
+     * @param string|array $role_name
+     * @return Builder
+     */
+    public function scopeHasRoleName(Builder $query, string|array $role_name): Builder
+    {
+        return $query->with('role')
+            ->when(
+                is_array($role_name), fn($query) => $query->whereIn('name', $role_name),
+                fn($query) => $query->whereName($role_name)
+            );
+    }
 }

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { TableColumnsType, Select, Typography } from "antd";
+import { DownloadOutlined } from '@ant-design/icons';
+import { TableColumnsType, Select, Typography, Button } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -167,6 +168,10 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                                 }));
                             }}
                         />
+
+                        <Button type="primary" icon={<DownloadOutlined />} href={`${location.href}/download`}>
+                            Download
+                        </Button>
                     </>
                 }
             />

@@ -352,6 +352,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/users', 'SelectOptionController@users');
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
         Route::post('/select-options/proposals-spm-approved', 'SelectOptionController@proposalsSpmApproved');
+        Route::post('/select-options/proposals-fpkk-approved', 'SelectOptionController@proposalsFpkkApproved');
 
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');

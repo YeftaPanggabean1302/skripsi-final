@@ -42,14 +42,14 @@ class FsaApplication
      * Create new data from request
      *
      * @param array $attributes
-     * @return void
+     * @return Fsa
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Fsa
     {
         $attributes = collect($attributes);
 
-        $this->fsaService->createWithAttachment(
+        return $this->fsaService->createWithAttachment(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );

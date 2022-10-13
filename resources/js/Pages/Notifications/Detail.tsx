@@ -6,6 +6,7 @@ import { Main } from "@/Layouts/Main";
 import { Link } from "@inertiajs/inertia-react";
 import { Button, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
 import React from "react";
+import { sanitize } from "dompurify";
 
 type TProps = {
     data: TDataNotificationSetting;
@@ -14,12 +15,11 @@ type TProps = {
 type TDataNotificationSetting = {
     id: number;
     module: string;
-    sub_module: string;
-    is_trigger: boolean;
-    trigger_status: string|null;
-    subject: string;
+    to: string;
+    cc: string | null;
+    bcc: string | null;
+    subject: string | null;
     body: string;
-    reminder_name: string;
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
@@ -30,7 +30,7 @@ type TDataNotificationSetting = {
 };
 
 const Detail = (props: TProps): JSX.Element => {
-    const {data} = props;
+    const { data } = props;
     const spanCount = 3;
 
     const getStatusColor = (status: boolean) => {
@@ -80,36 +80,114 @@ const Detail = (props: TProps): JSX.Element => {
                         <Row gutter={30}>
                             <Col span={24}>
                                 <Descriptions layout="horizontal" bordered>
-                                    <Descriptions.Item label="Modul" span={spanCount} labelStyle={{ width: '200px' }}>{data.module}</Descriptions.Item>
-                                    <Descriptions.Item label="Sub Modul" span={spanCount}>{data.sub_module}</Descriptions.Item>
-                                    <Descriptions.Item label="Trigger" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_trigger)}>
-                                            {data.is_trigger ? 'Aktif' : 'Tidak Aktif'}
+                                    <Descriptions.Item
+                                        label="Modul"
+                                        span={spanCount}
+                                        labelStyle={{ width: "200px" }}
+                                    >
+                                        {data.module}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="To"
+                                        span={spanCount}
+                                    >
+                                        {data.to}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="CC"
+                                        span={spanCount}
+                                    >
+                                        {data.cc}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="BCC"
+                                        span={spanCount}
+                                    >
+                                        {data.bcc}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Subject"
+                                        span={spanCount}
+                                    >
+                                        {data.subject}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Body"
+                                        span={spanCount}
+                                    >
+                                        <div
+                                            dangerouslySetInnerHTML={{
+                                                // eslint-disable-next-line @typescript-eslint/naming-convention
+                                                __html: sanitize(data.body),
+                                            }}
+                                        />
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Notif WhatsApp"
+                                        span={spanCount}
+                                    >
+                                        <Tag
+                                            color={getStatusColor(
+                                                data.is_whatsapp,
+                                            )}
+                                        >
+                                            {data.is_whatsapp
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Trigger Status" span={spanCount}>{data.trigger_status}</Descriptions.Item>
-                                    <Descriptions.Item label="Subject" span={spanCount}>{data.subject}</Descriptions.Item>
-                                    <Descriptions.Item label="Body" span={spanCount}>{data.body}</Descriptions.Item>
-                                    <Descriptions.Item label="Reminder" span={spanCount}>{data.reminder_name}</Descriptions.Item>
-                                    <Descriptions.Item label="Notif WhatsApp" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_whatsapp)}>
-                                            {data.is_whatsapp ? 'Aktif' : 'Tidak Aktif'}
+                                    <Descriptions.Item
+                                        label="Notif Email"
+                                        span={spanCount}
+                                    >
+                                        <Tag
+                                            color={getStatusColor(
+                                                data.is_email,
+                                            )}
+                                        >
+                                            {data.is_email
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Notif Email" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_email)}>
-                                            {data.is_email ? 'Aktif' : 'Tidak Aktif'}
+                                    <Descriptions.Item
+                                        label="Status"
+                                        span={spanCount}
+                                    >
+                                        <Tag
+                                            color={getStatusColor(
+                                                data.is_active,
+                                            )}
+                                        >
+                                            {data.is_active
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Status" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_active)}>
-                                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
-                                        </Tag>
+                                    <Descriptions.Item
+                                        label="Tanggal Buat"
+                                        span={spanCount}
+                                    >
+                                        {data.created_at}
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Buat" span={spanCount}>{data.created_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Dibuat Oleh" span={spanCount}>{data.created_by}</Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Ubah" span={spanCount}>{data.updated_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Diubah Oleh" span={spanCount}>{data.updated_by}</Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Dibuat Oleh"
+                                        span={spanCount}
+                                    >
+                                        {data.created_by}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Tanggal Ubah"
+                                        span={spanCount}
+                                    >
+                                        {data.updated_at}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Diubah Oleh"
+                                        span={spanCount}
+                                    >
+                                        {data.updated_by}
+                                    </Descriptions.Item>
                                 </Descriptions>
                             </Col>
                         </Row>

@@ -139,13 +139,13 @@ const EditPage = (props: IFPKKEditProps) => {
                                 data.data.implementation_end_date &&
                                 moment(
                                     data.data.implementation_end_date,
-                                    "MMM DD YYYY hh:mm:ss",
+                                    "YYYY-MM-DD",
                                 ),
                             implementation_start_date:
                                 data.data.implementation_end_date &&
                                 moment(
                                     data.data.implementation_start_date,
-                                    "MMM DD YYYY hh:mm:ss",
+                                    "YYYY-MM-DD",
                                 ),
                         }}
                         onFinish={handleSubmit}

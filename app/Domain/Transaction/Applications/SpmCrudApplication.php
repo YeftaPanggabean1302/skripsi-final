@@ -100,9 +100,7 @@ class SpmCrudApplication
     public function approved(SpmApprovalRequest $request, int $id): void
     {
         $spm = $this->find($id);
-        $this->spmService->approved($spm, $request, [
-            'upload_file' => $request->attachment
-        ]);
+        $this->spmService->approved($spm, $request);
     }
 
     /**

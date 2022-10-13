@@ -165,7 +165,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(
-            `${EndpointRoute.SelectOptionsProposalsBeneficiaryDocument}`,
+            `${EndpointRoute.SelectOptionsProposalsFpkkApproved}`,
             {
                 keyword: keyword,
                 columns: "proposal_number",

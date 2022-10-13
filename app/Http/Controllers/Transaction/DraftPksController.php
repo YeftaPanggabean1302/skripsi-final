@@ -43,6 +43,7 @@ class DraftPksController extends Controller
 
         return Inertia::render('DraftPks/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'draft_pks_status_options' => convertToSelectOptions(DraftPksStatusEnum::getValues()),
         ]);
     }
 

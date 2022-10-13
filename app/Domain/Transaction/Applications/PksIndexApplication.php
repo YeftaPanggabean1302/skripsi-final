@@ -44,14 +44,19 @@ class PksIndexApplication
                     ->orderByDesc('attachment_sheets.id');
             })
             ->when($request->search, function ($query, $search) {
-                return $query
-                    ->where('pks_number', 'like', "%{$search}%")
-                    ->where('beneficiaries.company_name', 'like', "%{$search}%")
-                    ->where('proposals.title', 'like', "%{$search}%")
-                    ->where('attachment_sheets.upload_file', 'like', "%{$search}%")
-                    ->where('status', 'like', "%{$search}%");
+                return $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('pks.pks_number', 'like', "%{$search}%")
+                        ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
+                        ->orWhere('proposals.title', 'like', "%{$search}%")
+                        ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
+                        ->orWhere('pks.status', 'like', "%{$search}%");
+                });
             })
-            ->whereNotIn('status', DraftPksStatusEnum::getValues())
+            ->when(
+                $request->status, fn($query) => $query->where('pks.status', $request->status),
+                fn($query) => $query->whereNotIn('pks.status', DraftPksStatusEnum::getValues())
+            )
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

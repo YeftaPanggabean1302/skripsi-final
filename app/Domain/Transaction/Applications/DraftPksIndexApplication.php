@@ -35,7 +35,12 @@ class DraftPksIndexApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, ['pks_number'], 'id');
+        $sort = getValueOrDefault($request->sort, [
+            'pks.pks_number',
+            'pks.status',
+            'proposals.title',
+            'beneficiaries.company_name',
+        ], 'id');
 
         $queryData = $this->pks
             ->select([
@@ -57,14 +62,19 @@ class DraftPksIndexApplication
                     ->orderByDesc('attachment_sheets.id');
             })
             ->when($request->search, function (Builder $query, $search) {
-                return $query
-                    ->where('pks_number', 'like', "%{$search}%")
-                    ->where('beneficiaries.company_name', 'like', "%{$search}%")
-                    ->where('proposals.title', 'like', "%{$search}%")
-                    ->where('attachment_sheets.upload_file', 'like', "%{$search}%")
-                    ->where('status', 'like', "%{$search}%");
+                return $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('pks.pks_number', 'like', "%{$search}%")
+                        ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
+                        ->orWhere('proposals.title', 'like', "%{$search}%")
+                        ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
+                        ->orWhere('pks.status', 'like', "%{$search}%");
+                });
             })
-            ->whereIn('status', DraftPksStatusEnum::getValues())
+            ->when(
+                $request->status, fn($query) => $query->where('pks.status', $request->status),
+                fn($query) => $query->whereIn('pks.status', DraftPksStatusEnum::getValues())
+            )
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
