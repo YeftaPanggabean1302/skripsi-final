@@ -2,7 +2,7 @@ import DataTable from "@/Components/DataTable/DataTable";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag, Typography } from "antd";
+import { TableColumnsType, Typography } from "antd";
 import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
 
@@ -13,7 +13,6 @@ import {
     TDataProgramMonitoring,
     TPropsProgramMonitoring,
 } from "@/Modules/ProgramMonitoring";
-import { SPMStatus, TDataSPM } from "@/Modules/SPM";
 import { checkPermission } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
@@ -125,19 +124,6 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
         Permission.tambahPemantauanProgram,
     );
 
-    // const filterOptions = React.useMemo(() => {
-    //     return props?.spmStatuses?.map((status) => {
-    //         return {
-    //             label: status,
-    //             value: status,
-    //         };
-    //     });
-    // }, []);
-
-    // const handleFilter = (name: string) => {
-    //     return setFilters({ ...filters, page: "1", status: name });
-    // };
-
     return (
         <Main
             title="Pemantauan Program"
@@ -159,6 +145,7 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
                         createDataText: "Tambah Pemantauan Program",
                         createDataLink: Route.CreateProgramMonitoring,
                     }),
+                    hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}
