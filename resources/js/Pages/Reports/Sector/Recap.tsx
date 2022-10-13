@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { TableColumnsType, Select, Typography } from "antd";
+import { TableColumnsType, Select, Typography, Button } from "antd";
+import { DownloadOutlined } from '@ant-design/icons';
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -102,20 +103,27 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 extra={
-                    <Select
-                        placeholder="Tahun"
-                        style={{ minWidth: "10rem" }}
-                        allowClear={true}
-                        value={filters.year}
-                        onChange={handleFilterByYear}
-                        options={props.yearList}
-                        onClear={() => {
-                            setFilters((oldFilter) => ({
-                                ...oldFilter,
-                                year: null,
-                            }));
-                        }}
-                    />
+                    <>
+                        <Select
+                            placeholder="Tahun"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.year}
+                            onChange={handleFilterByYear}
+                            options={props.yearList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    year: null,
+                                }));
+                            }}
+                        />
+
+
+                    <Button type="primary" icon={<DownloadOutlined />} href={`${location.href}/download`}>
+                        Download
+                    </Button>
+                    </>
                 }
             />
         </Main>
