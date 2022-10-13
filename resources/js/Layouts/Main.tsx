@@ -23,6 +23,7 @@ import {
     Space,
     Typography,
 } from "antd";
+import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -55,6 +56,17 @@ type MainProps = {
     breadcrumbs: BreadcrumbItem[];
 };
 
+const MenuIcon = ({ src, width = 24 }: { src: string; width?: number }) => (
+    <Space
+        style={{ width: 24 }}
+        direction="vertical"
+        align="center"
+        className="ant-menu-item-icon"
+    >
+        <img src={src} width={width} alt="" />
+    </Space>
+);
+
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     const { success } = usePage().props;
 
@@ -73,12 +85,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "Dashboard",
                   Route.Dashboard,
-                  <img src="/images/dashboard-icon.svg" alt="" />,
+                  <MenuIcon src="/images/dashboard-icon.svg" />,
               ),
               getItem(
                   "Data Pengguna",
                   "#IAM",
-                  <img src="/images/user-icon.svg" alt="" />,
+                  <MenuIcon src="/images/user-icon.svg" />,
                   [
                       permissionKeys.includes(
                           Permission.daftarUser.toString(),
@@ -94,7 +106,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "Master Data",
                   "#MD",
-                  <img src="/images/masterdata-icon.svg" alt="" />,
+                  <MenuIcon src="/images/masterdata-icon.svg" width={18} />,
                   [
                       permissionKeys.includes(
                           Permission.daftarSektor.toString(),
@@ -126,7 +138,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Proposals",
                       Route.Proposals,
-                      <img src="/images/proposals-icon.svg" alt="" />,
+                      <MenuIcon src="/images/proposals-icon.svg" />,
                   ),
               permissionKeys.includes(
                   Permission.daftarMemoPenyaluran.toString(),
@@ -134,17 +146,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Memo Penyaluran",
                       Route.DistributionMemo,
-                      <img src="/images/memo-icon.svg" alt="" />,
+                      <MenuIcon src="/images/memo-icon.svg" width={18} />,
                   ),
               getItem(
                   "FPKK",
                   Route.FPKK,
-                  <img src="/images/fpkk-icon.svg" alt="" />,
+                  <MenuIcon src="/images/fpkk-icon.svg" width={20} />,
               ),
               getItem(
                   "Legal Review",
                   "#LG",
-                  <img src="/images/legalization-icon.svg" alt="" />,
+                  <MenuIcon src="/images/legalization-icon.svg" width={21} />,
                   [
                       getItem(
                           "Pengajuan Legal Review",
@@ -156,7 +168,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "PKS",
                   "#PKS",
-                  <img src="/images/pks-icon.svg" alt="" />,
+                  <MenuIcon src="/images/pks-icon.svg" width={20} />,
                   [
                       getItem("Draft PKS", Route.DraftPKS),
                       getItem("PKS", Route.PKS),
@@ -165,17 +177,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "BAST",
                   Route.BAST,
-                  <img src="/images/bast-icon.svg" alt="" />,
+                  <MenuIcon src="/images/bast-icon.svg" width={18} />,
               ),
               getItem(
                   "SPM/PUM",
                   Route.SPM,
-                  <img src="/images/spm-icon.svg" alt="" />,
+                  <MenuIcon src="/images/spm-icon.svg" width={18} />,
               ),
               getItem(
                   "Laporan",
                   "#report",
-                  <img src="/images/report-icon.svg" alt="" />,
+                  <MenuIcon src="/images/report-icon.svg" width={18} />,
                   [
                       getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
                       getItem(
@@ -257,20 +269,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     };
 
     return (
-        <Layout hasSider className="layout">
+        <Layout>
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
+
             <Sider
-                style={{
-                    overflow: "auto",
-                    height: "100vh",
-                    position: "fixed",
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                }}
                 theme="light"
                 collapsible
                 collapsed={collapsed}
+                trigger={null}
                 onCollapse={(value) => setCollapsed(value)}
                 width="270px"
                 className="sider"
@@ -305,14 +311,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
             <Layout
                 style={{
                     background: "#FFFFFF",
-                    marginLeft: collapsed ? 80 : 270,
-                    transition: "all 200ms",
                 }}
             >
                 <Header
                     style={{
                         padding: 0,
-                        paddingLeft: "1.5rem",
                         height: "70px",
                         background: "#ffffff",
                         borderBottom: "1px solid #E7E8F2",
@@ -325,10 +328,18 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         zIndex: 10,
                     }}
                 >
-                    <Space direction="vertical" size={0}>
+                    <Space direction="horizontal" size={12} align="center">
+                        {React.createElement(
+                            collapsed ? MenuUnfoldOutlined : MenuFoldOutlined,
+                            {
+                                className: "trigger",
+                                onClick: () => setCollapsed(!collapsed),
+                            },
+                        )}
                         <Text
                             style={{
                                 fontWeight: "600",
+                                lineHeight: "64px",
                                 fontSize: "24px",
                                 color: "#25233A",
                             }}
@@ -425,7 +436,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                 </Header>
                 <Content
                     style={{
-                        paddingBottom: "24px",
                         margin: "0 24px",
                     }}
                 >
@@ -447,7 +457,13 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             </Breadcrumb.Item>
                         ))}
                     </Breadcrumb>
-                    <div>{children}</div>
+                    <div
+                        style={{
+                            paddingBottom: "24px",
+                        }}
+                    >
+                        {children}
+                    </div>
                 </Content>
             </Layout>
         </Layout>

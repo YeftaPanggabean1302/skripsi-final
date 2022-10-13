@@ -30,6 +30,14 @@
     transition: none !important;
 }
 
+.ant-layout-header .trigger {
+    padding: 0 24px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: color 0.3s;
+    display: block;
+}
+
 .ant-table {
     border: 1px solid #e7e8f2;
 }
@@ -103,10 +111,7 @@
 }
 
 .sider {
-    // border-right: 1px solid #FAFAFD;
     background-color: @secondary-color;
-    position: fixed;
-    height: 100%;
 }
 
 .sider__container {
@@ -116,8 +121,13 @@
     width: 100%;
 }
 
-.ant-layout-sider-children {
+.ant-layout-sider-children,
+.ant-layout {
     overflow-y: auto;
+}
+
+.ant-layout.ant-layout-has-sider {
+    height: 100vh;
 }
 
 .sider__logo {
