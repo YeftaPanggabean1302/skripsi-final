@@ -3,27 +3,14 @@
 namespace App\Domain\Notification\Applications;
 
 use App\Domain\Notification\Models\NotificationSetting;
-use App\Domain\Notification\Models\Reminder;
 use App\Domain\Notification\Services\NotificationSettingService;
-use App\Domain\Notification\Services\ReminderService;
 
 class NotificationSettingCrudApplication
 {
     public function __construct(
         private readonly NotificationSettingService $notificationSettingService,
-        private readonly ReminderService $reminderService,
     )
     {
-    }
-
-    /**
-     * Get reminders by name and ID
-     *
-     * @return \Illuminate\Database\Eloquent\Collection|static[]
-     */
-    public function getRemindersName(): \Illuminate\Database\Eloquent\Collection
-    {
-        return $this->reminderService->findAll(['id', 'name']);
     }
 
     /**

@@ -72,6 +72,6 @@ class ProposalLogService
             $user);
         }
 
-        return $activities;
+        return collect($activities)->take(10)->toArray();
     }
 }

@@ -212,6 +212,7 @@ Route::middleware('auth')->group(function () {
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'DraftPksController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'DraftPksController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -350,6 +351,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/proposals-beneficiary-document', 'SelectOptionController@proposalsHasBeneficiaryDocument');
         Route::post('/select-options/users', 'SelectOptionController@users');
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
+        Route::post('/select-options/proposals-fpkk-approved', 'SelectOptionController@proposalsFpkkApproved');
+
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');
         Route::post('/auto-field/detail-proposal-program-monitoring', 'AutoFieldController@detailProposalProgramMonitoring');

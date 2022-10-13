@@ -7,7 +7,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataFPKK, TDataFPKKProposal, TFormFPKK } from "@/Modules/FPKK";
 import { createYupSync } from "@/Utils/utils";
@@ -139,13 +139,13 @@ const EditPage = (props: IFPKKEditProps) => {
                                 data.data.implementation_end_date &&
                                 moment(
                                     data.data.implementation_end_date,
-                                    "MMM DD YYYY hh:mm:ss",
+                                    "YYYY-MM-DD",
                                 ),
                             implementation_start_date:
                                 data.data.implementation_end_date &&
                                 moment(
                                     data.data.implementation_start_date,
-                                    "MMM DD YYYY hh:mm:ss",
+                                    "YYYY-MM-DD",
                                 ),
                         }}
                         onFinish={handleSubmit}
@@ -258,7 +258,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         >
                             <UploadTemplateInput
                                 placeholder="Tambah File"
-                                accept=".docx,.doc"
+                                accept={docFileType}
                                 module="upload_file"
                                 prefix="fpkk"
                                 defaultFileList={[

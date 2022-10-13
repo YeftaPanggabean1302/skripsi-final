@@ -4,8 +4,6 @@ namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 
@@ -26,7 +24,7 @@ class ReportSectorIndexRecapApplication
 
     public function __construct(
         public Sector $sector, 
-        public ProposalDistributionMemo $proposalDistributionMemo,
+        public DistributionMemo $distributionMemo,
     )
     {
     }
@@ -47,30 +45,23 @@ class ReportSectorIndexRecapApplication
         $sectorData = [];
 
         foreach ($data as &$sector) {
-            $sector['status'] = self::STATUS_SECTOR_RECAP;
+            $sector = array_merge($sector, self::STATUS_SECTOR_RECAP);
+
             foreach ($sector['proposals'] as $proposal) {
-                $sector['status']['allocation'] += $proposal['proposed_budget'];
+                $sector['allocation'] += $proposal['proposed_budget'] ?? 0;
 
                 foreach ($proposal['proposal_memo'] as $propMemo) {
-                    $sector['status']['realization'] += $propMemo['budget_realization'];
+                    $sector['realization'] += $propMemo['budget_realization'] ?? 0;
                     
-                    $sector['status']['commitment'] += $propMemo['distribution_memo']['commitment'];
+                    $sector['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
                 }
             }
-            $total['allocation'] += $sector['status']['allocation'];
-            $total['realization'] += $sector['status']['realization'];
-            $total['commitment'] += $sector['status']['commitment'];
+            $total['allocation'] += $sector['allocation'] ?? 0;
+            $total['realization'] += $sector['realization'] ?? 0;
+            $total['commitment'] += $sector['commitment'] ?? 0;
             
-            array_push($sectorData, [
-                'id' => $sector['id'],
-                'name' => $sector['name'],
-                'allocation' => $sector['status']['allocation'],
-                'allocation_percentage' => 0,
-                'commitment' => $sector['status']['commitment'],
-                'commitment_percentage' => 0,
-                'realization' => $sector['status']['realization'],
-                'realization_percentage' => 0,
-            ]);
+            unset($sector['proposals']);
+            array_push($sectorData, $sector);
         }
         foreach ($sectorData as &$sector) {
             $sector['allocation_percentage'] += $sector['allocation'] / ($total['allocation'] == 0 ? 1 : $total['allocation']) * 100;
@@ -125,13 +116,13 @@ class ReportSectorIndexRecapApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->proposalDistributionMemo
-                ->has('distributionMemo')
-                ->with(['distributionMemo' => function ($query) {
-                    $query->pluck('year');
-                }])
+            $this->distributionMemo
+                ->has('proposalMemo')
+                ->with('proposalMemo')
+                ->distinct()
+                ->select('year')
                 ->get()
-                ->pluck('distributionMemo.year')
+                ->pluck('year')
                 ->sort()
                 ->values()
                 ->toArray()

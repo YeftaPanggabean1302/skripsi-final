@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bast;
 
+use App\Domain\ActivityLog\Services\BastLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -25,7 +26,8 @@ class BastController extends Controller
 {
     public function __construct(
         private readonly BastIndexApplication $bastIndexApplication,
-        private readonly BastCrudApplication $bastCrudApplication
+        private readonly BastCrudApplication $bastCrudApplication,
+        private readonly BastLogService $bastLogService,
     ) {
     }
 
@@ -72,6 +74,7 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Detail', [
             'data' => new BastDetailResource($data),
+            'logs' => $this->bastLogService->getBastLogs($id)
         ]);
     }
 

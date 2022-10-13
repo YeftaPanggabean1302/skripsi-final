@@ -11,10 +11,7 @@ import React from "react";
 type TIndexNotificationSetting = {
     id: number;
     module: string;
-    sub_module: string;
-    trigger_status: string;
     subject: string;
-    reminder_name: string;
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
@@ -82,27 +79,9 @@ const Index = (props: IProps): JSX.Element => {
             sorter: true,
         },
         {
-            title: "Sub Modul",
-            key: "sub_module",
-            dataIndex: "sub_module",
-            sorter: true,
-        },
-        {
-            title: "Trigger Status",
-            key: "trigger_status",
-            dataIndex: "trigger_status",
-            sorter: true,
-        },
-        {
-            title: "Subject",
-            key: "subject",
-            dataIndex: "subject",
-            sorter: true,
-        },
-        {
-            title: "Nama Reminder",
-            key: "reminder_name",
-            dataIndex: "reminder_name",
+            title: "To",
+            key: "to",
+            dataIndex: "to",
             sorter: true,
         },
         {

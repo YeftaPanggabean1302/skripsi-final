@@ -11,13 +11,13 @@ export type TDataLegalReview = {
 export type TFormLegalReview = {
     legal_review_number: string;
     legal_review_submission_id: number;
+    pks_id: number;
     description: string;
     upload_file: string;
 };
 
 export type TFormApprovalLegalReview = {
     approve: string;
-    upload_file: string;
     notes?: string;
 };
 
@@ -63,6 +63,7 @@ export type TDataLegalReviewDetail = {
     attachment_sheets: TLegalReviewAttachment[];
     attachment_finals: TLegalReviewAttachment[];
     description: string;
+    pks_id: number;
     legal_review_submission_id?: number;
     legal_review_submission?: {
         description: string;
@@ -88,6 +89,10 @@ export type TDataLegalReviewDetail = {
         proposal_label: string;
         proposal_value: number;
         status: string;
+        attachment_sheet: {
+            upload_file: string;
+            upload_file_url: string;
+        };
     };
     legal_review_number: string;
 };
@@ -105,6 +110,6 @@ export enum ELegalReviewStatus {
 }
 
 export enum EDecision {
-    Feedback = "Feedback",
-    Ditolak = "Ditolak",
+    Feedback = "Masukan",
+    Approve = "Disetujui",
 }

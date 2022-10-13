@@ -192,9 +192,9 @@ class SpmService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function approved(Spm $spm, SpmApprovalRequest $request, array $attributes): void
+    public function approved(Spm $spm, SpmApprovalRequest $request): void
     {
-        DB::transaction(function () use ($spm, $request, $attributes) {
+        DB::transaction(function () use ($spm, $request) {
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
                     $spm->phases()->create([
@@ -203,10 +203,6 @@ class SpmService extends BaseService
                         'status' => PhaseStatus::PENDING
                     ]);
                 }
-            }
-
-            if (count($attributes) > 0) {
-                $spm->attachments()->create(['upload_file' => $request->attachment]);
             }
 
             $spm->phases()
