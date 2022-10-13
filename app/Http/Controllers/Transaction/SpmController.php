@@ -75,6 +75,7 @@ class SpmController extends Controller
     {
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
 
         $props = [
@@ -94,15 +95,17 @@ class SpmController extends Controller
     public function edit(int $id): Response
     {
         $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
         $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
-
+        
         abort_if (!in_array($spmData->status, $statuses), 404);
 
         $props = [
-            'data' => new SpmEditResource($this->proposalCrudApplication->find($spmData->proposal_id)),
+            'data' => new SpmEditResource($proposalData),
             'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
             'paymentTypes' => ['Tunai', 'Transfer'],
-            'proposals' => $this->spmCrudApplication->getFinalProposals(),
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
         ];
 
         return Inertia::render('SPM/Edit', $props);
@@ -238,7 +241,8 @@ class SpmController extends Controller
      */
     public function delete(int $id): Redirector|RedirectResponse
     {
-        $this->spmCrudApplication->delete($id);
+        $selectedProposalId = $this->spmCrudApplication->find($id)->proposal_id;
+        $this->spmCrudApplication->delete($id, $selectedProposalId);
 
         return ApplicationLayer::responseSuccess('/spm', 'Data proposal berhasil di hapus');
     }

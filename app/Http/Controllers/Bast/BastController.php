@@ -88,7 +88,7 @@ class BastController extends Controller
         return Inertia::render('BAST/Edit', [
             'data' => new BastEditResource($data),
             'id' => $id,
-            'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($id),
             'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
@@ -165,7 +165,7 @@ class BastController extends Controller
         $this->bastCrudApplication->find($id);
 
         if ($request->input('is_approve')) {
-            $this->bastCrudApplication->approved($request, $id);
+            $this->bastCrudApplication->approved($id);
         } else {
             $this->bastCrudApplication->feedback($request, $id);
         }
@@ -199,7 +199,8 @@ class BastController extends Controller
      */
     public function delete(int $id): RedirectResponse|Redirector
     {
-        $this->bastCrudApplication->delete($id);
+        $selectedProposalId = $this->bastCrudApplication->find($id)->proposal_id;
+        $this->bastCrudApplication->delete($id, $selectedProposalId);
 
         return ApplicationLayer::responseSuccess("/basts", "Data Bast berhasil di hapus");
     }

@@ -5,13 +5,14 @@ namespace App\Http\Controllers\Proposal;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
-use App\Domain\IAM\Enums\RoleList;
 use App\Shareds\ApplicationLayer;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Routing\Redirector;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
@@ -292,7 +293,9 @@ class FpkkController extends Controller
      */
     public function delete(int $id): RedirectResponse|Redirector
     {
-        $this->fpkkCrudApplication->delete($id);
+        $currentProposalId = $this->fpkkCrudApplication->find($id)->proposalId;
+        $proposalData = Proposal::where('id', $currentProposalId)->first();
+        $this->fpkkCrudApplication->delete($id, $proposalData);
 
         return ApplicationLayer::responseSuccess("/fpkks", "Data Fpkk berhasil di hapus");
     }
