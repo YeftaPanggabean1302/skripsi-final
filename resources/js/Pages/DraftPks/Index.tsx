@@ -9,11 +9,12 @@ import {
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
 
 const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, draft_pks_status_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -21,6 +22,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        status: queryParams.get('status') || "",
     });
 
     const handleOnSelectRow = (record: TDataDraftPKS) => {
@@ -42,6 +44,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataDraftPKS>,
     ) => {
         const sort = sorter.field?.toString();
@@ -51,6 +54,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         }
 
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
@@ -110,7 +114,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: false,
+                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusPKSColor(record.status)}>
                         {record.status}
@@ -120,6 +124,10 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         ],
         [],
     );
+
+    const handleFilterByStatus = (status: string) => {
+        return setFilters({ ...filters, page: "1", status });
+    };
 
     return (
         <Main
@@ -140,7 +148,9 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter By",
+                    filterText: "Filter By Status",
+                    optionsFilter: draft_pks_status_options,
+                    onChangeFilter: handleFilterByStatus,
                     createDataLink: Route.CreateDraftPKS,
                     createDataText: "Tambah Draft PKS",
                 }}

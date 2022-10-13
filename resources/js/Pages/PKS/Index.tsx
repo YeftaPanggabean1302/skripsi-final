@@ -5,11 +5,12 @@ import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
 
 const PKS = (props: TPropsPKS): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, pks_status_options } = props;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -17,6 +18,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
+        status: queryParams.get("status") || ""
     });
 
     const handleOnSelectRow = (record: TDataPKS) => {
@@ -38,6 +40,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataPKS>,
     ) => {
         const sort = sorter.field?.toString();
@@ -47,6 +50,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         }
 
         setFilters({
+            ...filters,
             search: queryParams.get("search"),
             sort: sort || null,
             order,
@@ -99,7 +103,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 title: "Lampiran PKS",
                 key: "attachment_sheet",
                 dataIndex: "attachment_sheet",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text
                         italic
@@ -115,7 +119,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: false,
+                sorter: true,
                 render: (_, record) => (
                     <Tag color={getStatusFPKKColor(record.status)}>
                         {record.status}
@@ -125,6 +129,10 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         ],
         [],
     );
+
+    const handleFilterByStatus = (status: string) => {
+        return setFilters({ ...filters, page: "1", status });
+    };
 
     return (
         <Main
@@ -142,7 +150,9 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter By",
+                    filterText: "Filter By Status",
+                    optionsFilter: pks_status_options,
+                    onChangeFilter: handleFilterByStatus,
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}

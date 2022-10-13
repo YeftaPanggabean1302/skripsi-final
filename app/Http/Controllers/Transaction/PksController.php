@@ -48,6 +48,9 @@ class PksController extends Controller
 
         return Inertia::render('PKS/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'pks_status_options' => convertToSelectOptions(
+                array_merge(PksStatusEnum::getValues(), [LegalReviewStatus::PROCESS_UPDATE_PKS])
+            ),
         ]);
     }
 
