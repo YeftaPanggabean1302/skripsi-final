@@ -262,4 +262,31 @@ class SelectOptionController extends Controller
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
+
+    /**
+     * Component select options get data proposal proposal_number by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function proposalsFpkkApproved(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'proposal_number');
+
+        $query = $this->proposalService->model
+            ->with('fpkk')
+            ->has('fpkk')
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->whereHas('fpkk', fn($query) => $query->where('status', ProposalStatus::DONE))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposal_number', 'title']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
 }
