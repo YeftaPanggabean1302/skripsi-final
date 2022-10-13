@@ -27,7 +27,8 @@ class Bast extends Model
         'company_name',
         'status',
         'proposal_id',
-        'secondary_party'
+        'secondary_party',
+        'is_proposal_selectable'
     ];
 
     /**

@@ -30,6 +30,7 @@ class Assessment extends Model
         'handover_method',
         'stage_percentage',
         'status',
+        'is_proposal_selectable'
     ];
 
     /**

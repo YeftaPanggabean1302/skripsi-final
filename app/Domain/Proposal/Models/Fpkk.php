@@ -34,7 +34,8 @@ class Fpkk extends Model
         'status',
         'headcount_status',
         'proposal_id',
-        'headcount_id'
+        'headcount_id',
+        'is_proposal_selectable'
     ];
 
     /**
