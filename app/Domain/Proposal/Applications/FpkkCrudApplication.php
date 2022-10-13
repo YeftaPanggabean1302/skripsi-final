@@ -259,7 +259,7 @@ class FpkkCrudApplication
             );
         } else {
             updateProposalSelectability(
-                ['is_selectable' => true],
+                ['is_proposal_selectable' => true],
                 Assessment::class,
                 $proposal->id
             );

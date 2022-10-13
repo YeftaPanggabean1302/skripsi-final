@@ -296,7 +296,7 @@ class FpkkController extends Controller
      */
     public function delete(int $id): RedirectResponse|Redirector
     {
-        $currentProposalId = $this->fpkkCrudApplication->find($id)->proposalId;
+        $currentProposalId = $this->fpkkCrudApplication->find($id)->proposal_id;
         $proposalData = Proposal::where('id', $currentProposalId)->first();
         $this->fpkkCrudApplication->delete($id, $proposalData);
 

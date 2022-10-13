@@ -11,6 +11,7 @@ use App\Domain\Transaction\Services\SpmService;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Models\Bast;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
@@ -149,7 +150,7 @@ class SpmCrudApplication
     {
         updateProposalSelectability(
             ['is_proposal_selectable' => true], 
-            Fpkk::class,
+            Bast::class,
             $proposalId);
 
         $this->spmService->delete($id);

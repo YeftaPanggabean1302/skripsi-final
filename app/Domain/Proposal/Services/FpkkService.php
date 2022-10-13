@@ -64,7 +64,7 @@ class FpkkService extends BaseService
                 );
             } else {
                 updateProposalSelectability(
-                    ['is_assigned_to_fpkk' => true], 
+                    ['is_proposal_selectable' => false], 
                     Assessment::class, 
                     $proposal->id, 
                 );
