@@ -2,8 +2,8 @@
 
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
-use App\Domain\MasterData\Models\TemplateForm;
 use Illuminate\Database\Eloquent\Collection;
+use App\Domain\MasterData\Models\TemplateForm;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -183,5 +183,23 @@ if (!function_exists('numberFormatId')) {
     function numberFormatId(float $currency): string
     {
         return number_format($currency, 0, ',', '.');
+    }
+}
+
+if (!function_exists('updateProposalSelectability')) {
+    /**
+     * Update a feature proposal selectability status
+     *
+     * @param array $attribute
+     * @param string $modelPath
+     * @param int $proposalId
+     * @return string
+     */
+    function updateProposalSelectability(array $attribute, string $modelPath, int $proposalId): void
+    {
+        $modelPath::where('proposal_id', $proposalId)
+            ->latest()
+            ->first()
+            ->update($attribute);
     }
 }
