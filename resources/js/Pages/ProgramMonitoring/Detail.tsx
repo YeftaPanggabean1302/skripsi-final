@@ -1,12 +1,13 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Permission } from "@/Enums/Permission";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TPropsProgramMonitoringDetail } from "@/Modules/ProgramMonitoring";
 import { checkPermission } from "@/Utils/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 
 const dummyFilter = [
@@ -19,7 +20,33 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
 
     const permissions = props.user.info.role.permissions;
 
-    const isShowEdit = checkPermission(permissions, Permission.editSpmpum);
+    const isShowEdit = checkPermission(
+        permissions,
+        Permission.editPemantauanProgram,
+    );
+
+    const isShowDelete = checkPermission(
+        permissions,
+        Permission.hapusPemantauanProgram,
+    );
+
+    const onDelete = () => {
+        Inertia.delete(`${EndpointRoute.ProgramMonitoring}/${data.id}`);
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                onDelete();
+            },
+        });
+    };
 
     return (
         <>
@@ -61,6 +88,16 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                 }
                                             >
                                                 Edit
+                                            </Button>
+                                        )}
+
+                                        {isShowDelete && (
+                                            <Button
+                                                danger
+                                                onClick={handleDelete}
+                                                type="primary"
+                                            >
+                                                Hapus
                                             </Button>
                                         )}
                                     </Space>
