@@ -50,11 +50,20 @@ class SpmService extends BaseService
     public function createWithAttachment(array $attributes, array $attrAttchment): void
     {
         DB::transaction(function () use ($attributes, $attrAttchment) {
-            updateProposalSelectability(
-                ['is_proposal_selectable' => false],
-                Bast::class,
-                $attributes['proposal_id'],
-            );
+            $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+            if ($proposal->type == ProposalType::TJSL) {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Bast::class, 
+                    $proposal->id, 
+                );
+            } else {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Fpkk::class, 
+                    $proposal->id, 
+                );
+            }
 
             $this->spm->fill($attributes)->saveOrFail();
             $latestSpmId = Spm::latest()->value('id');
@@ -96,16 +105,34 @@ class SpmService extends BaseService
             $spm->fill($attributes)->updateOrFail();
 
             if ($oldSpm->proposal_id != $attributes['proposal_id']) {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => true],
-                    Fpkk::class,
-                    $oldSpm->proposal_id,
-                );
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Fpkk::class,
-                    $spm['proposal_id'],
-                );
+                if ($oldSpm->proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true], 
+                        Bast::class, 
+                        $oldSpm->proposal_id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true], 
+                        Fpkk::class, 
+                        $oldSpm->proposal_id, 
+                    );
+                }
+
+                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                if ($proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false], 
+                        Bast::class, 
+                        $proposal->id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false], 
+                        Fpkk::class, 
+                        $proposal->id, 
+                    );
+                }
             }
 
             if (count($attrAttchment) > 0) {
@@ -413,27 +440,27 @@ class SpmService extends BaseService
             ['status', ProposalStatus::DONE],
             ['is_proposal_selectable', true]
         ])
-        ->with('proposal')
-        ->whereHas('proposal', function ($query) {
-            $query->where([
-                ['is_usable', true],
-                ['type', ProposalType::TJSL]
-            ]);
-        })
-        ->get();
+            ->with('proposal')
+            ->whereHas('proposal', function ($query) {
+                $query->where([
+                    ['is_usable', true],
+                    ['type', ProposalType::TJSL]
+                ]);
+            })
+            ->get();
 
         $finalFpkkProposalDatas = Fpkk::where([
             ['status', ProposalStatus::DONE],
             ['is_proposal_selectable', true]
         ])
-        ->with('proposal')
-        ->whereHas('proposal', function ($query) {
-            $query->where([
-                ['is_usable', true],
-                ['type', ProposalType::SMI_SHARE]
-            ]);
-        })
-        ->get();
+            ->with('proposal')
+            ->whereHas('proposal', function ($query) {
+                $query->where([
+                    ['is_usable', true],
+                    ['type', ProposalType::SMI_SHARE]
+                ]);
+            })
+            ->get();
 
         foreach ($finalBastProposalDatas as $item) {
             $data[] = [

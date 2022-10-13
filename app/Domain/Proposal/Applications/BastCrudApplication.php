@@ -187,8 +187,8 @@ class BastCrudApplication
         $pksProposals = Pks::select('proposal_id')->whereHas('proposal', function ($query) {
             $query->where('type', ProposalType::TJSL);
         })
-        ->where('status', PksStatusEnum::PKS_APPROVED)
-        ->get();
+            ->where('status', PksStatusEnum::PKS_APPROVED)
+            ->get();
 
         foreach ($pksProposals as $item) {
             $data = Proposal::with('beneficiary')->where('id', $item)->first();

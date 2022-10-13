@@ -102,7 +102,7 @@ class FpkkService extends BaseService
 
             $oldFpkk = $fpkk->replicate();
             $fpkk->fill($attributes)->updateOrFail();
-            $proposal = null;
+            
             if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
                 if ($oldFpkk->proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
@@ -128,7 +128,7 @@ class FpkkService extends BaseService
                 } else {
                     updateProposalSelectability(
                         ['is_proposal_selectable' => false], 
-                        ProposalDistributionMemo::class, 
+                        Assessment::class, 
                         $proposal->id, 
                     );
                 }
