@@ -11,6 +11,7 @@ use App\Domain\Transaction\Services\SpmService;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Models\Bast;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
@@ -145,8 +146,13 @@ class SpmCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id): void
+    public function delete(int $id, int $proposalId): void
     {
+        updateProposalSelectability(
+            ['is_proposal_selectable' => true], 
+            Bast::class,
+            $proposalId);
+
         $this->spmService->delete($id);
     }
 
@@ -165,9 +171,9 @@ class SpmCrudApplication
      *
      * @return array
      */
-    public function getFinalProposals(): array
+    public function getFinalProposals(int $id = null): array
     {
-        return $this->spmService->getFinalProposals();
+        return $this->spmService->getFinalProposals($id);
     }
 
     /**

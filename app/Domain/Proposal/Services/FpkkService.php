@@ -55,6 +55,21 @@ class FpkkService extends BaseService
     public function createWithAttachment(array $attributes, array $attrAttchment, string $status): void
     {
         DB::transaction(function () use ($attributes, $attrAttchment, $status) {
+            $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+            if ($proposal->type == ProposalType::TJSL) {
+                updateProposalSelectability(
+                    ['is_assigned_to_fpkk' => true], 
+                    ProposalDistributionMemo::class, 
+                    $proposal->id, 
+                );
+            } else {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Assessment::class, 
+                    $proposal->id, 
+                );
+            }
+
             $this->fpkk->fill($attributes)->saveOrFail();
             $this->fpkk->attachments()->create($attrAttchment);
             $this->fpkk->phases()->create([
@@ -85,14 +100,41 @@ class FpkkService extends BaseService
     {
         DB::transaction(function () use ($fpkk, $attributes, $attrAttchment, $status) {
 
+            $oldFpkk = $fpkk->replicate();
             $fpkk->fill($attributes)->updateOrFail();
+            
+            if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
+                if ($oldFpkk->proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_assigned_to_fpkk' => false], 
+                        ProposalDistributionMemo::class, 
+                        $oldFpkk->proposal_id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true], 
+                        Assessment::class, 
+                        $oldFpkk->proposal_id, 
+                    );
+                }
 
-            if (count($attrAttchment) > 0) {
-                Attachment::where('module_type', 'App\Domain\Proposal\Models\Fpkk')
-                    ->where('module_id', $fpkk->id)
-                    ->delete();
-                $fpkk->attachments()->create($attrAttchment);
+                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                if ($proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_assigned_to_fpkk' => true], 
+                        ProposalDistributionMemo::class, 
+                        $proposal->id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false], 
+                        Assessment::class, 
+                        $proposal->id, 
+                    );
+                }
             }
+
+            $fpkk->attachments()->create($attrAttchment);
 
             if ($status == ProposalStatus::PROCESS) {
                 if ($fpkk->status == ProposalStatus::DRAFT) {
@@ -188,14 +230,14 @@ class FpkkService extends BaseService
     {
         $availableProposals = [];
 
-        $selectedProposalIds = Fpkk::pluck('proposal_id')->toArray();
-
         $smiShareProposals = Proposal::whereHas('assessment', function ($query) {
-            $query->where('status', ProposalStatus::DONE);
+            $query->where([
+                ['status', ProposalStatus::DONE],
+                ['is_proposal_selectable', true]
+            ]);
         })
             ->with('assessment')
             ->where('type', ProposalType::SMI_SHARE)
-            ->whereNotIn('id', $selectedProposalIds)
             ->get();
 
         foreach ($smiShareProposals as $smiShareProposal) {
@@ -227,9 +269,7 @@ class FpkkService extends BaseService
             ->whereHas('distributionMemo', function ($query) {
                 $query->where('status', DistributionMemoStatus::APPROVED);
             })
-            ->whereNotIn('proposal_id', $selectedProposalIds)
             ->latest()
-            ->distinct()
             ->get();
 
         foreach ($memoProposals as $memoProposal) {
@@ -271,7 +311,6 @@ class FpkkService extends BaseService
             if ($proposalData->type == ProposalType::TJSL) {
                 $distributionMemoId = ProposalDistributionMemo::where('proposal_id', $proposalData->id)
                     ->latest()
-                    ->distinct()
                     ->value('distribution_memo_id');
 
                 $distributionMemoAttachment = Attachment::where('module_type', DistributionMemo::class)

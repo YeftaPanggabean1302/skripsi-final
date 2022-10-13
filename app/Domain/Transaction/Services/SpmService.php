@@ -7,12 +7,15 @@ use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
+use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Transaction\Models\Spm;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
+use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
@@ -47,6 +50,21 @@ class SpmService extends BaseService
     public function createWithAttachment(array $attributes, array $attrAttchment): void
     {
         DB::transaction(function () use ($attributes, $attrAttchment) {
+            $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+            if ($proposal->type == ProposalType::TJSL) {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Bast::class, 
+                    $proposal->id, 
+                );
+            } else {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Fpkk::class, 
+                    $proposal->id, 
+                );
+            }
+
             $this->spm->fill($attributes)->saveOrFail();
             $latestSpmId = Spm::latest()->value('id');
 
@@ -63,7 +81,7 @@ class SpmService extends BaseService
             if ($attributes['beneficiary_document_ids']) {
                 $this->storeDocumentIds($latestSpmId, $attributes['beneficiary_document_ids']);
             }
-            
+
             if ($attributes['status'] == ProposalStatus::APPROVAL) {
                 $this->createSpmPhase($latestSpmId);
             }
@@ -83,8 +101,39 @@ class SpmService extends BaseService
     public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
-
+            $oldSpm = $spm->replicate();
             $spm->fill($attributes)->updateOrFail();
+
+            if ($oldSpm->proposal_id != $attributes['proposal_id']) {
+                if ($oldSpm->proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true], 
+                        Bast::class, 
+                        $oldSpm->proposal_id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true], 
+                        Fpkk::class, 
+                        $oldSpm->proposal_id, 
+                    );
+                }
+
+                $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
+                if ($proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false], 
+                        Bast::class, 
+                        $proposal->id, 
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false], 
+                        Fpkk::class, 
+                        $proposal->id, 
+                    );
+                }
+            }
 
             if (count($attrAttchment) > 0) {
                 $spm->attachments()->create($attrAttchment);
@@ -143,9 +192,9 @@ class SpmService extends BaseService
         $pivotBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
 
         if (!$beneficiaryDocumentIds) {
-            if($pivotBeneficiaryDocumentIds){
+            if ($pivotBeneficiaryDocumentIds) {
                 foreach ($pivotBeneficiaryDocumentIds as $item) {
-                        $spm->beneficiaryDocuments()->detach($item);
+                    $spm->beneficiaryDocuments()->detach($item);
                 }
             }
             return;
@@ -370,6 +419,7 @@ class SpmService extends BaseService
         } else {
             $proposal->assessment()->update([
                 'payment_stage' => ($proposal->assessment->payment_stage) + 1,
+                'is_proposal_usable' => true,
             ]);
             $proposal->update([
                 'is_assigned_to_memo' => false,
@@ -383,33 +433,54 @@ class SpmService extends BaseService
      * @return array
      * @throws \Throwable
      */
-    public function getFinalProposals(): array
+    public function getFinalProposals(int $id = null): array
     {
         $data = [];
-        $selectedSpmProposalIds = Spm::pluck('proposal_id')->toArray();
-        $finalBastProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::TJSL]])
-            ->whereNotIn('id', $selectedSpmProposalIds)
-            ->whereHas('bast', function ($query) {
-                $query->where('status', ProposalStatus::DONE);
-            })->get();
+        $finalBastProposalDatas = Bast::where([
+            ['status', ProposalStatus::DONE],
+            ['is_proposal_selectable', true]
+        ])
+            ->with('proposal')
+            ->whereHas('proposal', function ($query) {
+                $query->where([
+                    ['is_usable', true],
+                    ['type', ProposalType::TJSL]
+                ]);
+            })
+            ->get();
 
-        $finalFpkkProposalDatas = Proposal::where([['is_usable', true], ['type', ProposalType::SMI_SHARE]])
-            ->whereNotIn('id', $selectedSpmProposalIds)
-            ->whereHas('fpkk', function ($query) {
-                $query->where('status', ProposalStatus::DONE);
-            })->get();
+        $finalFpkkProposalDatas = Fpkk::where([
+            ['status', ProposalStatus::DONE],
+            ['is_proposal_selectable', true]
+        ])
+            ->with('proposal')
+            ->whereHas('proposal', function ($query) {
+                $query->where([
+                    ['is_usable', true],
+                    ['type', ProposalType::SMI_SHARE]
+                ]);
+            })
+            ->get();
 
         foreach ($finalBastProposalDatas as $item) {
             $data[] = [
-                'id' => $item->id,
-                'name' => $item->proposal_number . ' - ' . $item->title,
+                'id' => $item->proposal->id,
+                'name' => $item->proposal->proposal_number . ' - ' . $item->proposal->title,
             ];
         }
 
         foreach ($finalFpkkProposalDatas as $item) {
             $data[] = [
-                'id' => $item->id,
-                'name' => $item->proposal_number . ' - ' . $item->title,
+                'id' => $item->proposal->id,
+                'name' => $item->proposal->proposal_number . ' - ' . $item->proposal->title,
+            ];
+        }
+
+        if ($id) {
+            $proposalData = Proposal::where('id', $id)->first();
+            $data[] = [
+                'id' => $proposalData->id,
+                'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
             ];
         }
 

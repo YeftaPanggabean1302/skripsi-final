@@ -5,9 +5,10 @@ namespace App\Domain\Proposal\Services;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalStatus; 
 
 class BastService extends BaseService
 {
@@ -33,6 +34,11 @@ class BastService extends BaseService
     public function createWithAttachment(array $attrBast, array $attrAttachments): void
     {
         DB::transaction(function () use ($attrBast, $attrAttachments) {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => false], 
+                Fpkk::class, 
+                $attrBast['proposal_id'], 
+            );
             $this->bast->fill($attrBast);
             $this->bast->saveOrFail();
             $this->bast->attachments()->create($attrAttachments);
@@ -52,8 +58,23 @@ class BastService extends BaseService
     public function updateWithAttachment(Bast $bast, array $attrBast, array $attrAttachments, string $status): void
     {
         DB::transaction(function () use ($bast, $attrBast, $attrAttachments, $status) {
+            $oldBast = $bast->replicate();
             $bast->fill($attrBast);
             $bast->saveOrFail();
+
+            if ($oldBast->proposal_id != $attrBast['proposal_id']) {
+               updateProposalSelectability(
+                    ['is_proposal_selectable' => true], 
+                    Fpkk::class, 
+                    $oldBast->proposal_id, 
+                );
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false], 
+                    Fpkk::class, 
+                    $bast['proposal_id'], 
+                );
+            }
+
             $bast->attachments()->updateOrCreate($attrAttachments);
             if ($status == ProposalStatus::PROCESS) {
                 if ($bast->status == ProposalStatus::FEEDBACK) {

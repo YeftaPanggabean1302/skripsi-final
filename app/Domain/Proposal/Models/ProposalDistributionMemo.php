@@ -19,7 +19,8 @@ class ProposalDistributionMemo extends Model
     protected $fillable = [
         'distribution_memo_id',
         'proposal_id',
-        'budget_realization'
+        'budget_realization',
+        'is_assigned_to_fpkk'
     ];
 
     /**

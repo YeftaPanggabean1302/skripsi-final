@@ -34,7 +34,8 @@ class Spm extends Model
         'payment_amount',
         'payment_type',
         'status',
-        'proposal_id'
+        'proposal_id',
+        'is_proposal_selectable'
     ];
 
     /**

@@ -4,7 +4,9 @@ namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
+use App\Events\FPKKHeadcountApproved;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -14,11 +16,13 @@ use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Domain\MasterData\Services\TemplateFormService;
-use App\Events\FPKKHeadcountApproved;
-use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 
 class FpkkCrudApplication
 {
@@ -245,8 +249,22 @@ class FpkkCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id): void
+    public function delete(int $id, Proposal $proposal): void
     {
+        if ($proposal->type == ProposalType::TJSL) {
+            updateProposalSelectability(
+                ['is_assigned_to_fpkk' => false],
+                ProposalDistributionMemo::class,
+                $proposal->id
+            );
+        } else {
+            updateProposalSelectability(
+                ['is_proposal_selectable' => true],
+                Assessment::class,
+                $proposal->id
+            );
+        }
+
         $this->fpkkService->delete($id);
     }
 
