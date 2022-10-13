@@ -147,8 +147,13 @@ class SpmCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function delete(int $id): void
+    public function delete(int $id, int $proposalId): void
     {
+        updateProposalSelectability(
+            ['is_proposal_selectable' => true], 
+            Fpkk::class,
+            $proposalId);
+
         $this->spmService->delete($id);
     }
 
@@ -167,9 +172,9 @@ class SpmCrudApplication
      *
      * @return array
      */
-    public function getFinalProposals(): array
+    public function getFinalProposals(int $id = null): array
     {
-        return $this->spmService->getFinalProposals();
+        return $this->spmService->getFinalProposals($id);
     }
 
     /**
