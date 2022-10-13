@@ -155,25 +155,25 @@ class Proposal extends Model
     /**
      * Relasi one to many ke tabel fpkks
      *
-     * @return HasOne
+     * @return HasMany
      */
-    public function fpkk(): HasOne
+    public function fpkk(): HasMany
     {
-        return $this->hasOne(Fpkk::class);
+        return $this->hasMany(Fpkk::class);
     }
 
     /**
-     * Relasi one to many ke tabel fpkks
+     * Relasi one to many ke tabel basts
      *
-     * @return HasOne
+     * @return HasMany
      */
-    public function bast(): HasOne
+    public function bast(): HasMany
     {
-        return $this->hasOne(Bast::class, 'proposal_id');
+        return $this->hasMany(Bast::class, 'proposal_id');
     }
 
     /**
-     * Relasi one to many ke tabel fpkks
+     * Relasi one to many ke tabel pks
      *
      * @return HasMany
      */
@@ -183,12 +183,12 @@ class Proposal extends Model
     }
 
     /**
-     * Relasi one to many ke tabel fpkks
+     * Relasi one to many ke tabel spm
      *
-     * @return HasOne
+     * @return HasMany
      */
-    public function spm(): HasOne
+    public function spm(): HasMany
     {
-        return $this->hasOne(Spm::class, 'proposal_id');
+        return $this->hasMany(Spm::class, 'proposal_id');
     }
 }
