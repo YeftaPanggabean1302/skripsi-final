@@ -357,5 +357,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');
         Route::post('/auto-field/detail-proposal-program-monitoring', 'AutoFieldController@detailProposalProgramMonitoring');
         Route::post('/auto-field/detail-proposal-spm', 'AutoFieldController@detailProposalSpm');
+        Route::post('/auto-field/detail-proposal-monitoring-program', 'AutoFieldController@detailProposalMonitoringProgram');
     });
 });

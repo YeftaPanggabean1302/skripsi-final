@@ -6,6 +6,7 @@ use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Component\AutoField\DetailPksResource;
+use App\Http\Resources\Component\AutoField\DetailProposalMonitoringProgramResource;
 use App\Http\Resources\Component\AutoField\DetailProposalPksResource;
 use App\Http\Resources\Component\AutoField\DetailProposalProgramMonitoringResource;
 use App\Http\Resources\Component\AutoField\DetailProposalSpmResource;
@@ -94,6 +95,25 @@ class AutoFieldController extends Controller
 
         return ApplicationLayer::responseJsonSuccess(
             (new DetailProposalSpmResource($data))->toArray($request)
+        );
+    }
+
+    /**
+     * Get detail data proposal spm by proposal_id
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function detailProposalMonitoringProgram(Request $request)
+    {
+        $request->validate([
+            'proposal_id' => ['required']
+        ]);
+
+        $data = $this->proposalService->findById($request->proposal_id);
+
+        return ApplicationLayer::responseJsonSuccess(
+            (new DetailProposalMonitoringProgramResource($data))->toArray($request)
         );
     }
 }
