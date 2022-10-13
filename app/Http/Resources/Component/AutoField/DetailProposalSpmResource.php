@@ -2,9 +2,12 @@
 
 namespace App\Http\Resources\Component\AutoField;
 
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use App\Domain\Transaction\Models\Spm;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 
 class DetailProposalSpmResource extends JsonResource
 {
@@ -23,29 +26,28 @@ class DetailProposalSpmResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        $relatedPksData = $this->pks()->first();
-        $relatedBastData = $this->bast()->first();
-        $pksAttachment = $relatedPksData ? $relatedPksData->attachmentFinals()->upload_file : null;
+        $attachmentData = $this->getCorrectAttachmentData();
+        
         return [
             'proposal_id' => $this->id,
-            'proposal_name' => $this->proposal_number .' - '. $this->title,
-            'payment_amount' => $this->fpkk->allocated_budget,
+            'proposal_name' => $this->proposal_number . ' - ' . $this->title,
+            'payment_amount' => $attachmentData['fpkk_allocated_budget'],
             'beneficiary' => [
                 'company_name' => $this->beneficiary->company_name,
                 'bank_ref_name' => $this->beneficiary->bank_ref_name,
                 'bank_name' => $this->beneficiary->bank_name,
-                'bank_account_number' =>$this->beneficiary->bank_account_number,
+                'bank_account_number' => $this->beneficiary->bank_account_number,
                 'bank_branch_office' => $this->beneficiary->bank_branch_office
             ],
 
             'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
 
-            'pks_attachment' => $relatedPksData ? attachmentResource($pksAttachment) : null,
+            'pks_attachment' => $this->whenLoaded('pks', $attachmentData['pks_attachment']),
 
-            'fpkk_attachment' => $this->whenLoaded('fpkk', attachmentResource($this->fpkk->attachments()->first()->upload_file)),
+            'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
 
-            'bast_attachment' => $this->whenLoaded('bast', $relatedBastData ? attachmentResource($this->bast->attachments()->first()->upload_file) : null),
-            
+            'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
+
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->beneficiaryDocumentResource()),
         ];
     }
@@ -56,15 +58,88 @@ class DetailProposalSpmResource extends JsonResource
      * 
      * @return array
      * @throws \Throwable
-    */
-    private function beneficiaryDocumentResource (): array 
+     */
+    private function beneficiaryDocumentResource(): array
     {
-        return collect($this->beneficiary->beneficiaryDocument()->get())->map(function($item) {
+        return collect($this->beneficiary->beneficiaryDocument()->get())->map(function ($item) {
             return [
                 'document_id' => $item->id,
                 'document_name' => $item->supportDocument->name,
                 'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();
+    }
+
+    /**
+     * Fungsi ini untuk mengambil data attachment sesuai dengan tahap relasi proposal
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    public function getCorrectAttachmentData(): array
+    {
+        $data = [];
+        $fpkkData = $this->fpkk()->get();
+        $bastData = $this->bast()->get();
+        $pksData = $this->pks()->get();
+
+        $duplicateSpmProposalId = Spm::where('proposal_id', $this->proposal_id)
+            ->latest()
+            ->pluck('payment_amount', 'proposal_id')
+            ->toArray();
+
+        $duplicateSpmProposalIdCount = count($duplicateSpmProposalId) - 1 < 0 ? 0 : count($duplicateSpmProposalId) - 1;
+
+        $proposalHasPksCounter = 0;
+        foreach ($duplicateSpmProposalId as $item) {
+            if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                $proposalHasPksCounter++;
+            }
+        }
+
+        $proposalHasPksCounter - 1 < 0 ? 0 : $proposalHasPksCounter - 1;
+        $correctPksData = $pksData[$proposalHasPksCounter] ?? null;
+        if ($correctPksData) {
+            $data = [
+                'fpkk_attachment' => attachmentResource(
+                    $fpkkData[$duplicateSpmProposalIdCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'bast_attachment' => attachmentResource(
+                    $bastData[$duplicateSpmProposalIdCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'pks_attachment' => attachmentResource(
+                    $correctPksData
+                        ->attachmentSheets()
+                        ->first()
+                        ->upload_file
+                ),
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalIdCount]->allocated_budget,
+            ];
+        } else {
+            $data = [
+                'fpkk_attachment' => attachmentResource(
+                    $fpkkData[$duplicateSpmProposalIdCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'bast_attachment' => attachmentResource(
+                    $bastData[$duplicateSpmProposalIdCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'pks_attachment' => null,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalIdCount]->allocated_budget,
+            ];
+        }
+
+        return $data;
     }
 }
