@@ -57,8 +57,15 @@ class ReportStakeholderIndexBudgetApplication
                 $tahap++;
             }
 
-        }
+            if (count($proposal['proposal_memo']) == 0) {
+                $proposal['budget'] = 0;
+                $proposal['phase'] = 0;
 
+                unset($proposal['proposal_memo']);
+                array_push($stakeholderData, $proposal);
+            }
+        }
+        
         return $stakeholderData;
     }
 

@@ -9,6 +9,10 @@ use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
 use App\Domain\Report\Applications\ReportStakeholderIndexBudgetApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Resources\Report\ReportBudgetDetailCollection;
+use App\Http\Resources\Report\ReportIndexDetailCollection;
+use App\Http\Resources\Report\ReportRecapDetailCollection;
+use App\Http\Resources\Report\ReportStakeholderDetailCollection;
 use PDF;
 use Inertia\Response;
 use Inertia\Inertia;
@@ -37,7 +41,7 @@ class ReportController extends Controller
 
         $response = [
             'data' => [
-                'items' => $this->reportSectorIndexApplication->statistic($data),
+                'items' => (new ReportIndexDetailCollection($this->reportSectorIndexApplication->statistic($data))),
                 'meta' => $data->meta
             ],
             'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
@@ -60,7 +64,7 @@ class ReportController extends Controller
 
         $response = [
             'data' => [
-                'items' => $this->reportSectorIndexRecapApplication->statistic($data),
+                'items' => (new ReportRecapDetailCollection($this->reportSectorIndexRecapApplication->statistic($data))),
                 'meta' => $data->meta
             ],
             'yearList' => $this->reportSectorIndexRecapApplication->yearOptions(),
@@ -82,7 +86,7 @@ class ReportController extends Controller
 
         $response = [
             'data' => [
-                'items' => $items['sectors'],
+                'items' => (new ReportBudgetDetailCollection($items['sectors'])),
                 'meta' => $data->meta
             ],
             'total' => $this->reportSectorIndexBudgetApplication->totalBudgetStatistic($items),
@@ -104,7 +108,7 @@ class ReportController extends Controller
 
         $response = [
             'data' => [
-                'items' => $this->reportStakeholderIndexBudgetApplication->statistic($data, $request),
+                'items' => (new ReportStakeholderDetailCollection($this->reportStakeholderIndexBudgetApplication->statistic($data, $request))),
                 'meta' => $data->meta
             ],
             'yearList' => $this->reportStakeholderIndexBudgetApplication->yearOptions(),

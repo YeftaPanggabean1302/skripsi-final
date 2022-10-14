@@ -15,14 +15,14 @@ class ReportRecapDetailResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
-            'name' => $this->name,
-            'allocation' => $this->allocation,
-            'allocation_percentage' => 0,
-            'commitment' => $this->commitment,
-            'commitment_percentage' => 0,
-            'realization' => $this->realization,
-            'realization_percentage' => 0,
+            'id' => $this['id'],
+            'name' => $this['name'],
+            'allocation' => $this['allocation'],
+            'allocation_percentage' => $this['allocation_percentage'],
+            'commitment' => $this['commitment'],
+            'commitment_percentage' => $this['commitment_percentage'],
+            'realization' => $this['realization'],
+            'realization_percentage' => $this['realization_percentage'],
         ];
     }
 
