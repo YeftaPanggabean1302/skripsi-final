@@ -2,7 +2,6 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
