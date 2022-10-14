@@ -2,11 +2,8 @@
 
 namespace App\Domain\Report\Applications;
 
-use App\Domain\MasterData\Models\Sector;
-use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 

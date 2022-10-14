@@ -29,22 +29,11 @@ class ReportSectorIndexBudgetApplication
     ];
 
     const TOTAL_BUDGET = [
-        'commitment_batch_1' => 0,
-        'commitment_percentage_batch_1' => 0,
-        'realization_batch_1' => 0,
-        'realization_percentage_batch_1' => 0,
-        'commitment_batch_2' => 0,
-        'commitment_percentage_batch_2' => 0,
-        'realization_batch_2' => 0,
-        'realization_percentage_batch_2' => 0,
-        'commitment_batch_3' => 0,
-        'commitment_percentage_batch_3' => 0,
-        'realization_batch_3' => 0,
-        'realization_percentage_batch_3' => 0,
-        'commitment_total' => 0,
-        'commitment_total_percentage' => 0,
-        'realization_total' => 0,
-        'realization_total_percentage' => 0,
+        'name' => '',
+        'commitment' => 0,
+        'commitment_percentage' => 0,
+        'realization' => 0,
+        'realization_percentage' => 0,
     ];
 
     public function __construct(
@@ -62,19 +51,22 @@ class ReportSectorIndexBudgetApplication
      */
     public function totalBudgetStatistic(array $data): array 
     {
-        $total = self::TOTAL_BUDGET;
-        
-        foreach ($data as $sector) {
-            $total['commitment_percentage_batch_1'] += $sector['batch_1']['commitment'] / ($total['commitment_batch_1'] == 0 ? 1 : $total['commitment_batch_1']) * 100;
-            $total['realization_percentage_batch_1'] += $sector['batch_1']['realization'] / ($total['realization_batch_1'] == 0 ? 1 : $total['realization_batch_1']) * 100;
-            $total['commitment_percentage_batch_2'] += $sector['batch_2']['commitment'] / ($total['commitment_batch_2'] == 0 ? 1 : $total['commitment_batch_2']) * 100;
-            $total['realization_percentage_batch_2'] += $sector['batch_2']['realization'] / ($total['realization_batch_2'] == 0 ? 1 : $total['realization_batch_2']) * 100;
-            $total['commitment_percentage_batch_3'] += $sector['batch_3']['commitment'] / ($total['commitment_batch_3'] == 0 ? 1 : $total['commitment_batch_3']) * 100;
-            $total['realization_percentage_batch_3'] += $sector['batch_3']['realization'] / ($total['realization_batch_3'] == 0 ? 1 : $total['realization_batch_3']) * 100;
-        }
-        $sectorData = $total;
+        $total = [
+            'total_per_sector' => [], 
+            'commitment_total' => $data['total']['commitment_total'],
+            'realization_total' => $data['total']['realization_total'],
+            'commitment_total_percentage' => $data['total']['commitment_total'] > 0 ? 100 : 0,
+            'realization_total_percentage' => $data['total']['realization_total'] > 0 ? 100 : 0,
+        ];
 
-        return $sectorData;
+        for ($i = 0; $i < 3; $i++) {
+            $data['total'][$i]['commitment_percentage'] += $data['total'][$i]['commitment'] / ($data['total']['commitment_total'] == 0 ? 1 : $data['total']['commitment_total']) * 100;
+            $data['total'][$i]['realization_percentage'] += $data['total'][$i]['realization'] / ($data['total']['realization_total'] == 0 ? 1 : $data['total']['realization_total']) * 100;
+            
+            array_push($total['total_per_sector'], $data['total'][$i]);
+        }
+
+        return $total;
     }
 
     /**
@@ -85,8 +77,19 @@ class ReportSectorIndexBudgetApplication
      */
     public function statistic(Paginator $data): array 
     {
-        $total = self::TOTAL_BUDGET;
-        $sectorData = [];
+        $total = [
+            self::TOTAL_BUDGET, 
+            self::TOTAL_BUDGET, 
+            self::TOTAL_BUDGET, 
+            'commitment_total' => 0,
+            'realization_total' => 0
+        ];
+        
+        $total[0]['name'] = 'Tahap 1';
+        $total[1]['name'] = 'Tahap 2';
+        $total[2]['name'] = 'Tahap 3';
+
+        $sectorData = ['sectors' => []];
 
         foreach ($data->items as $sector) {
 
@@ -98,11 +101,11 @@ class ReportSectorIndexBudgetApplication
                 foreach ($proposal['proposal_memo'] as $propMemo) {
                     if ($tahap <= 3) {
                         $sector["batch_{$tahap}"]['realization'] = (int)$propMemo['budget_realization'] ?? 0;
-                        $total["realization_batch_{$tahap}"] += (int)$propMemo['budget_realization'] ?? 0;
+                        $total[$tahap-1]["realization"] += (int)$propMemo['budget_realization'] ?? 0;
                         $total['realization_total'] += (int)$propMemo['budget_realization'] ?? 0;
                         
                         $sector["batch_{$tahap}"]['commitment'] = (int)$propMemo['distribution_memo']['commitment'] ?? 0;
-                        $total["commitment_batch_{$tahap}"] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
+                        $total[$tahap-1]["commitment"] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
                         $total['commitment_total'] += (int)$propMemo['distribution_memo']['commitment'] ?? 0;
                     }
                     $tahap++;
@@ -110,8 +113,9 @@ class ReportSectorIndexBudgetApplication
             }
             
             unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
-            array_push($sectorData, $sector);
+            array_push($sectorData['sectors'], $sector);
         }
+        $sectorData['total'] = $total;
 
         return $sectorData;
     }

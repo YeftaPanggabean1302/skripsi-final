@@ -82,14 +82,14 @@ class ReportController extends Controller
 
         $response = [
             'data' => [
-                'items' => $items,
+                'items' => $items['sectors'],
                 'meta' => $data->meta
             ],
             'total' => $this->reportSectorIndexBudgetApplication->totalBudgetStatistic($items),
             'yearList' => $this->reportSectorIndexBudgetApplication->yearOptions(),
         ];
 
-        return Inertia::render('Dashboard', $response);
+        return Inertia::render('Reports/Sector/Budget', $response);
     }
 
     /**
@@ -129,7 +129,8 @@ class ReportController extends Controller
             'year' => getValueOrDefault($request->year, [], 0),
             'periode' => getValueOrDefault($request->batch, [], 0),
             'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
-            'Sector' => $sector->items,
+            // TODO: uncomment jika diperlukan
+            // 'Sector' => $sector->items,
             'SectorProposal' => $this->reportSectorIndexApplication->statistic($sector),
             'SectorRecap' => $this->reportSectorIndexRecapApplication->statistic($sector),
             'SectorBudget' => 
