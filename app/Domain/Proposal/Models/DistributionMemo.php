@@ -39,7 +39,8 @@ class DistributionMemo extends Model
      */
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')
+        ->orderByDesc('id');
     }
 
     /**

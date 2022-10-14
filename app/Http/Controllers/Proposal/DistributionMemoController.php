@@ -97,6 +97,7 @@ class DistributionMemoController extends Controller
             'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
             'logs' => $this->distributionMemoLogService->getDistributionMemoLogs($id),
+            'attachmentLogs' => $this->distributionMemoLogService-> getDistributionMemoAttachmentsHistory($id),
             'stateMemo' => $stateMemo,
         ];
 
