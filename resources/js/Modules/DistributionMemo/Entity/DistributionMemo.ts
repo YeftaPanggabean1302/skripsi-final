@@ -1,4 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 import { string } from "yup";
 
 export type TDataMemo = {
@@ -16,6 +17,7 @@ export type TDataMemo = {
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
     yearList: TSelectOption[];
+    user: TUserInfo;
 };
 
 export type TDataFormMemo = {

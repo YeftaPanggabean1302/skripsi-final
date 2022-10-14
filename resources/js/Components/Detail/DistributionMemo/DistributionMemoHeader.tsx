@@ -49,10 +49,17 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.delete(`${EndpointRoute.DeleteDistributionMemo}/${memo?.id}`);
+                Inertia.delete(
+                    `${EndpointRoute.DeleteDistributionMemo}/${memo?.id}`,
+                );
             },
         });
     };
+
+    const isHasPermissionEditDistributionMemo = checkPermission(
+        permissions,
+        Permission.editMemoPenyaluran,
+    );
 
     return (
         <Row>
@@ -68,44 +75,50 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                 </Tag>
             </Col>
             <Col span={12} style={{ textAlign: "end" }}>
-                {memo?.status === MemoStatus.DraftMemo && (
-                    <Space>
-                        <Button onClick={handleEdit}>Edit</Button>
-                    </Space>
-                )}
+                {isHasPermissionEditDistributionMemo &&
+                    memo?.status === MemoStatus.DraftMemo && (
+                        <Space>
+                            <Button onClick={handleEdit}>Edit</Button>
+                        </Space>
+                    )}
 
-                {memo?.status === MemoStatus.Feedback && (
-                    <Space>
-                        <Button
-                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
-                            type="primary"
-                        >
-                            Revisi
-                        </Button>
-                    </Space>
-                )}
+                {isHasPermissionEditDistributionMemo &&
+                    memo?.status === MemoStatus.Feedback && (
+                        <Space>
+                            <Button
+                                href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                                type="primary"
+                            >
+                                Revisi
+                            </Button>
+                        </Space>
+                    )}
 
                 {checkPermission(
                     permissions,
                     Permission.keputusanMemoPenyaluran,
-                ) && memo?.status === MemoStatus.NeedApproval && (
-                    <Space>
-                        <Button onClick={handleApproval} type="primary">
-                            Kesimpulan Memo
-                        </Button>
-                    </Space>
-                )}
+                ) &&
+                    memo?.status === MemoStatus.NeedApproval && (
+                        <Space>
+                            <Button onClick={handleApproval} type="primary">
+                                Keputusan Memo
+                            </Button>
+                        </Space>
+                    )}
 
-                {checkPermission(
-                    permissions,
-                    Permission.hapusMemoPenyaluran,
-                ) && memo?.status === MemoStatus.DraftMemo && (
-                    <Space>
-                        <Button onClick={handleDelete} type="primary" danger style={{ marginLeft: "1rem" }}>
-                            Hapus Memo
-                        </Button>
-                    </Space>
-                )}
+                {checkPermission(permissions, Permission.hapusMemoPenyaluran) &&
+                    memo?.status === MemoStatus.DraftMemo && (
+                        <Space>
+                            <Button
+                                onClick={handleDelete}
+                                type="primary"
+                                danger
+                                style={{ marginLeft: "1rem" }}
+                            >
+                                Hapus Memo
+                            </Button>
+                        </Space>
+                    )}
             </Col>
         </Row>
     );

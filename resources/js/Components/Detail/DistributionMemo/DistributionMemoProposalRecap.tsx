@@ -11,6 +11,7 @@ interface DistributionMemoProposalRecapProps extends TableProps<any> {
 const DistributionMemoProposalRecap: React.FC<
     DistributionMemoProposalRecapProps
 > = ({ proposalMemo, ...rest }) => {
+    console.log(proposalMemo);
     const columns = React.useMemo(
         () => [
             {
@@ -21,13 +22,13 @@ const DistributionMemoProposalRecap: React.FC<
                 width: 300,
             },
             {
-                title: "Jumlah (Rp)",
-                key: "total_budget",
-                dataIndex: "total_budget",
+                title: "Jumlah Proposal",
+                key: "total_proposal",
+                dataIndex: "total_proposal",
                 sorter: false,
                 render: (_, record: TProposalRecap) => (
                     <Typography.Text>
-                        {formatCurrency(record?.total_budget) || "-"}
+                        {record?.proposals?.length || "0"}
                     </Typography.Text>
                 ),
                 width: 200,
@@ -103,6 +104,7 @@ const DistributionMemoProposalRecap: React.FC<
                                         style={{
                                             width: "285px",
                                             marginLeft: "60px",
+                                            paddingRight: "20px",
                                         }}
                                     >
                                         {index + 1} . {proposal.title}

@@ -25,9 +25,10 @@ import { useForm } from "react-hook-form";
 const Edit = (props: TDistributionMemoUpdateProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [selectedRows, setSelectedRows] = React.useState({
-        items: props.proposalMemo.items.filter((proposal) => { 
-            return props?.choosenProposal.includes(proposal.id.toString());
-        }) || [],
+        items:
+            props.proposalMemo.items.filter((proposal) => {
+                return props?.choosenProposal.includes(proposal.id.toString());
+            }) || [],
     });
 
     const { error } = props;
@@ -76,11 +77,15 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             status: MemoStatus.NeedApproval,
         };
 
-        Inertia.put(`${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`, updatedData, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.put(
+            `${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`,
+            updatedData,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
 
     const onSave = handleSubmit((data) => {
@@ -91,14 +96,21 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                 id_proposal: row.id,
                 total: row.total_budget,
             })),
-            status: MemoStatus.DraftMemo,
+            status:
+                props.memo.data.status === MemoStatus.DraftMemo
+                    ? MemoStatus.DraftMemo
+                    : MemoStatus.Feedback,
         };
 
-        Inertia.put(`${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`, updatedData, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.put(
+            `${EndpointRoute.UpdateDistributionMemo}/${props.memo.data.id}`,
+            updatedData,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     });
 
     return (
@@ -125,11 +137,17 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 Simpan
                             </Button>
                             <Button
-                                disabled={!isValid || selectedRows.items.length === 0}
+                                disabled={
+                                    !isValid || selectedRows.items.length === 0
+                                }
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ 
-                                    backgroundColor: !isValid || selectedRows.items.length === 0 ? "inherit" : "#01048A"
+                                style={{
+                                    backgroundColor:
+                                        !isValid ||
+                                        selectedRows.items.length === 0
+                                            ? "inherit"
+                                            : "#01048A",
                                 }}
                             >
                                 Kirim
@@ -153,7 +171,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
-                                                errorMessage={error?.errors?.memo_number}
+                                                errorMessage={
+                                                    error?.errors?.memo_number
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -166,7 +186,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                                 placeholder="Tahapan"
-                                                errorMessage={error?.errors?.batch}
+                                                errorMessage={
+                                                    error?.errors?.batch
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -180,8 +202,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
-                                                errorMessage={error?.errors?.year}
-
+                                                errorMessage={
+                                                    error?.errors?.year
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -199,7 +222,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 initialValue={getValues(
                                                     "description",
                                                 )}
-                                                errorMessage={error?.errors?.description}
+                                                errorMessage={
+                                                    error?.errors?.description
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -214,17 +239,22 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     >
                                         Lampiran Memo
                                     </Typography.Text>
-                                    
+
                                     <ControlledFileInput
                                         placeholder="Tambah File"
                                         label=""
-                                        defaultFileList={[{
-                                            uid: props?.memo?.data?.id.toString(),
-                                            name: props?.memo?.data?.attachment,
-                                            fileName: props?.memo?.data?.attachment,
-                                            status: "done",
-                                            url: `/attachment/show/${props?.memo?.data?.attachment}`,
-                                        }]}
+                                        defaultFileList={[
+                                            {
+                                                uid: props?.memo?.data?.id.toString(),
+                                                name: props?.memo?.data
+                                                    ?.attachment,
+                                                fileName:
+                                                    props?.memo?.data
+                                                        ?.attachment,
+                                                status: "done",
+                                                url: `/attachment/show/${props?.memo?.data?.attachment}`,
+                                            },
+                                        ]}
                                         control={control}
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
@@ -232,8 +262,9 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                         prefix={watch("batch")}
                                         fileVersion={1}
                                         accept=".doc, .docx"
-                                        errorMessage={error?.errors?.upload_file}
-
+                                        errorMessage={
+                                            error?.errors?.upload_file
+                                        }
                                     />
                                 </Col>
                             </Row>
@@ -245,7 +276,8 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                         showTitle={false}
                         rowSelection={{
                             type: "checkbox",
-                            defaultSelectedRowKeys: props?.choosenProposal || [],
+                            defaultSelectedRowKeys:
+                                props?.choosenProposal || [],
                             onChange: (
                                 selectedRowKeys: React.Key[],
                                 selectedRows: TProposalMemo[],
