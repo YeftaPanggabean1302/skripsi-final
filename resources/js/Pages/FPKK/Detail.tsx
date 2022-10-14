@@ -1,6 +1,7 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { LogActivity } from "@/Modules/Common";
@@ -13,7 +14,7 @@ import {
 import { TDataHeadcountDisplay } from "@/Modules/Headcount";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
-import { formatCurrency } from "@/Utils/utils";
+import { checkPermission, formatCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
@@ -85,6 +86,51 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         });
     };
 
+    const isHasPermissionAddHeadCount =
+        checkPermission(
+            user.info.role.permissions,
+            Permission.tambahHeadcount,
+        ) &&
+        data.data.status === EFPKKStatus.Process &&
+        !data.data?.headcount_status;
+
+    const isHasPermissionReviseHeadCount =
+        checkPermission(user.info.role.permissions, Permission.editHeadcount) &&
+        data.data.status === EFPKKStatus.Process &&
+        data.data?.headcount_status === EFPKKStatus.Feedback;
+
+    const isHasPermissionDecideHeadCount =
+        checkPermission(
+            user.info.role.permissions,
+            Permission.menyetujuiBebanHeadcount,
+        ) &&
+        data.data.status === EFPKKStatus.Process &&
+        data.data?.headcount_status === EFPKKStatus.Approval;
+
+    const isHasPermissionApproveFPKK =
+        checkPermission(user.info.role.permissions, Permission.keputusanFpkk) &&
+        data.data.status === EFPKKStatus.Approval;
+
+    const isHasPermissionUploadFinalFPKK =
+        checkPermission(
+            user.info.role.permissions,
+            Permission.uploadFpkkFinal,
+        ) && data.data.status === EFPKKStatus.UploadFinal;
+    const isHasPermissionEditFPKK =
+        checkPermission(user.info.role.permissions, Permission.editFpkk) &&
+        data.data.status === EFPKKStatus.Draft &&
+        Number(data.data.created_by) === user.info.id;
+
+    const isHasPermissionReviseFPKK =
+        checkPermission(user.info.role.permissions, Permission.editFpkk) &&
+        data.data.status === EFPKKStatus.Feedback &&
+        Number(data.data.created_by) === user.info.id;
+
+    const isHasPermissionDeleteFPKK =
+        checkPermission(user.info.role.permissions, Permission.hapusFpkk) &&
+        data.data.status === EFPKKStatus.Draft &&
+        Number(data.data.created_by) === user.info.id;
+
     return (
         <>
             <Main
@@ -118,47 +164,38 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
                                 <Col span={16} style={{ textAlign: "end" }}>
                                     <Space>
-                                        {data.data.status ===
-                                            EFPKKStatus.Process &&
-                                            !data.data?.headcount_status && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={handleAddHeadcount}
-                                                >
-                                                    Tambah Headcount
-                                                </Button>
-                                            )}
-                                        {data.data.status ===
-                                            EFPKKStatus.Process &&
-                                            data.data?.headcount_status ===
-                                                EFPKKStatus.Feedback && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={handleAddHeadcount}
-                                                >
-                                                    Revisi Headcount
-                                                </Button>
-                                            )}
-                                        {data.data.status ===
-                                            EFPKKStatus.Process &&
-                                            data.data?.headcount_status ===
-                                                EFPKKStatus.Approval && (
-                                                <Button
-                                                    type="primary"
-                                                    style={{
-                                                        backgroundColor:
-                                                            "#01048A",
-                                                    }}
-                                                    onClick={
-                                                        handleHeadcountApproval
-                                                    }
-                                                >
-                                                    Keputusan Headcount
-                                                </Button>
-                                            )}
+                                        {isHasPermissionAddHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                onClick={handleAddHeadcount}
+                                            >
+                                                Tambah Headcount
+                                            </Button>
+                                        )}
 
-                                        {data.data.status ===
-                                            EFPKKStatus.Approval && (
+                                        {isHasPermissionReviseHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                onClick={handleAddHeadcount}
+                                            >
+                                                Revisi Headcount
+                                            </Button>
+                                        )}
+                                        {isHasPermissionDecideHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: "#01048A",
+                                                }}
+                                                onClick={
+                                                    handleHeadcountApproval
+                                                }
+                                            >
+                                                Keputusan Headcount
+                                            </Button>
+                                        )}
+
+                                        {isHasPermissionApproveFPKK && (
                                             <Button
                                                 type="primary"
                                                 style={{
@@ -169,8 +206,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 Keputusan FPKK
                                             </Button>
                                         )}
-                                        {data.data.status ===
-                                            EFPKKStatus.UploadFinal && (
+                                        {isHasPermissionUploadFinalFPKK && (
                                             <Button
                                                 type="primary"
                                                 style={{
@@ -182,37 +218,26 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             </Button>
                                         )}
 
-                                        {data.data.status ===
-                                            EFPKKStatus.Draft &&
-                                            Number(data.data.created_by) ===
-                                                user.info.id && (
-                                                <Button onClick={handleEdit}>
-                                                    Edit
-                                                </Button>
-                                            )}
-                                        {data.data.status ===
-                                            EFPKKStatus.Feedback &&
-                                            Number(data.data.created_by) ===
-                                                user.info.id && (
-                                                <Button
-                                                    onClick={handleRevision}
-                                                >
-                                                    Revisi
-                                                </Button>
-                                            )}
+                                        {isHasPermissionEditFPKK && (
+                                            <Button onClick={handleEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isHasPermissionReviseFPKK && (
+                                            <Button onClick={handleRevision}>
+                                                Revisi
+                                            </Button>
+                                        )}
 
-                                        {data.data.status ===
-                                            EFPKKStatus.Draft &&
-                                            Number(data.data.created_by) ===
-                                                user.info.id && (
-                                                <Button
-                                                    danger
-                                                    type="primary"
-                                                    onClick={handleDeleteFPKK}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
+                                        {isHasPermissionDeleteFPKK && (
+                                            <Button
+                                                danger
+                                                type="primary"
+                                                onClick={handleDeleteFPKK}
+                                            >
+                                                Hapus
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Col>
                             </Row>
