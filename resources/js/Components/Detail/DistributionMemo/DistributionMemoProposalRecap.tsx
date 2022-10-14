@@ -11,7 +11,6 @@ interface DistributionMemoProposalRecapProps extends TableProps<any> {
 const DistributionMemoProposalRecap: React.FC<
     DistributionMemoProposalRecapProps
 > = ({ proposalMemo, ...rest }) => {
-    console.log(proposalMemo);
     const columns = React.useMemo(
         () => [
             {

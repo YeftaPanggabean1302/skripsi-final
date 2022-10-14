@@ -21,7 +21,7 @@ import { Permission } from "@/Enums/Permission";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
-    console.log(props.user.info.role.permissions);
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
