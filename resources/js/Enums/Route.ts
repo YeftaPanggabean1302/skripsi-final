@@ -116,6 +116,7 @@ export const Route = {
     UpdateNotification: "/notification-settings/update",
 
     ReportSector: "/reports/sector",
+    ReportSectorBudget: "/reports/sector/budget",
     ReportSectorRecap: "/reports/sector/recap",
 
     ProgramMonitoring: "/program-monitorings",

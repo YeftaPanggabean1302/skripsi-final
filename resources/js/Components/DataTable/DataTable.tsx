@@ -9,9 +9,9 @@ interface IDataTableProps<T> extends TableProps<T> {
     loading?: boolean;
     columns: ColumnsType<T>;
     data: IPaginateResponse<T>;
-    filters: Pick<DataTableMenuProps, "handleSearch">;
+    filters?: Pick<DataTableMenuProps, "handleSearch">;
     actions: Omit<DataTableMenuProps, "handleSearch" | "totalSelectedItems">;
-    handleTableChange: (
+    handleTableChange?: (
         pagination: TablePaginationConfig,
         filterTable: Record<string, FilterValue>,
         sorter: SorterResult<T>,
@@ -21,6 +21,8 @@ interface IDataTableProps<T> extends TableProps<T> {
     onSelectRow?: (record: T) => void;
     onSelectedRowKeysChange?: React.Dispatch<React.SetStateAction<React.Key[]>>;
     extra?: React.ReactNode;
+    hideMenu?: boolean;
+    hidePagination?: boolean;
 }
 
 const DataTable = <T extends { id: number }>({
@@ -36,6 +38,8 @@ const DataTable = <T extends { id: number }>({
     onSelectRow,
     extra,
     summary,
+    hideMenu = false,
+    hidePagination = false,
 }: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
@@ -46,16 +50,18 @@ const DataTable = <T extends { id: number }>({
 
     return (
         <div>
-            <DataTableMenu
-                {...filters}
-                {...actions}
-                {...(enableRowSelection
-                    ? {
-                          totalSelectedItems: selectedRowKeys.length,
-                      }
-                    : {})}
-                extra={extra}
-            />
+            {!hideMenu && (
+                <DataTableMenu
+                    {...filters}
+                    {...actions}
+                    {...(enableRowSelection
+                        ? {
+                            totalSelectedItems: selectedRowKeys.length,
+                        }
+                        : {})}
+                    extra={extra}
+                />
+            )}
             <Table
                 loading={loading}
                 scroll={{ x: 400 }}
@@ -81,13 +87,18 @@ const DataTable = <T extends { id: number }>({
                 size="large"
                 style={{ marginTop: 24 }}
                 onChange={handleTableChange}
-                pagination={{
-                    current: data?.meta?.page,
-                    pageSize: data?.meta?.perPage,
-                    total: data?.meta?.total,
-                    pageSizeOptions: [10, 20, 50],
-                    showSizeChanger: true,
-                    showTotal,
+                {...(!hidePagination) && {
+                    pagination: {
+                        current: data?.meta?.page,
+                        pageSize: data?.meta?.perPage,
+                        total: data?.meta?.total,
+                        pageSizeOptions: [10, 20, 50],
+                        showSizeChanger: true,
+                        showTotal,
+                    }
+                }}
+                {...(hidePagination) && {
+                    pagination: false,
                 }}
             />
         </div>

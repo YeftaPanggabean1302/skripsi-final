@@ -198,10 +198,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   "#report",
                   <MenuIcon src="/images/report-icon.svg" width={18} />,
                   [
-                      getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
                       getItem(
-                          "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
-                          Route.ReportSectorRecap,
+                        "Tahapan Berdasarkan Sektor",
+                        Route.ReportSector
+                      ),
+                      getItem(
+                        "Realisasi Anggaran Berdasarkan Sektor",
+                        Route.ReportSectorBudget,
+                      ),
+                      getItem(
+                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
+                        Route.ReportSectorRecap,
                       ),
                   ],
               ),

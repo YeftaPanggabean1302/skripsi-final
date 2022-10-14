@@ -2,11 +2,8 @@
 
 namespace App\Domain\Report\Applications;
 
-use App\Domain\MasterData\Models\Sector;
-use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Proposal;
-use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
 
@@ -26,17 +23,19 @@ class ReportStakeholderIndexBudgetApplication
     /**
      * Menghitung semua data berdasarkan sector
      *
-     * @param array $data
+     * @param Paginator $data
      * @param DataTableRequest $request
      * @return array
      */
-    public function statistic(array $data, DataTableRequest $request): array 
+    public function statistic(Paginator $data, DataTableRequest $request): array 
     {
         $stakeholderData = [];
 
-        foreach ($data as &$proposal) {
+        foreach ($data->items as $proposal) {
 
+            $proposal = is_array($proposal) ? $proposal : $proposal->toArray();
             $tahap = 1;
+
             foreach ($proposal['proposal_memo'] as $memo) {
                 if ($tahap <= 3) {
                     if ($request->phase && $request->phase > 0 && $request->phase <= 3) {
@@ -88,17 +87,13 @@ class ReportStakeholderIndexBudgetApplication
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->with('proposalMemo.distributionMemo')
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposalMemo', function ($query) use ($year) {
-                    $query->whereHas('distributionMemo', function ($query) use ($year) {
-                        return $query->where('year', $year);
-                    });
+                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
+                    return $query->where('year', $year);
                 });
             })
-            ->orderBy($sort, $order)
-            ->get()
-            ->toArray();
+            ->orderBy($sort, $order);
 
-        return Paginator::paginateArray($this->statistic($queryData, $request), $request->page, $request->per_page);
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 
     /**

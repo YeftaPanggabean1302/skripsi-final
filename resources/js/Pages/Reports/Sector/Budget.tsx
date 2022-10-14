@@ -11,12 +11,27 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import {
     BudgetTableColumn,
+    BudgetRecapTableColumn,
     TDataReportSectorBudget,
+    TDataTotalPerSector,
     TPropsReportSectorBudget,
 } from "@/Modules/Reports/Sector";
+import { IPaginateResponse } from "@/Modules/Common";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
+    const { total: { total_per_sector: totalPerSector } } = props;
+
+    const recapData: IPaginateResponse<TDataTotalPerSector> = {
+        items: totalPerSector.map((item, index) => ( {...item, id: index, } )),
+        meta: {
+            page: 1,
+            perPage: totalPerSector.length,
+            total: totalPerSector.length,
+            totalPage: 1,
+        },
+    };
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -73,6 +88,19 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
         ]), [],
     );
 
+    const recapColumns: TableColumnsType<TDataTotalPerSector> = React.useMemo(
+        () => ([
+            {
+                title: "No",
+                key: "no",
+                render: (unusedParam, record, index) => (
+                    <Typography.Text>{index + 1}</Typography.Text>
+                ),
+            },
+            ...BudgetRecapTableColumn,
+        ]), [],
+    );
+
     const handleFilterByYear = (year: string) => {
         return setFilters({
             ...filters,
@@ -83,10 +111,10 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
 
     return (
         <Main
-            title="Laporan Anggaran Berdasarkan Stakeholder"
+            title="Laporan Anggaran Berdasarkan Sektor"
             breadcrumbs={[
                 { label: "Dashboard", href: null },
-                { label: "Laporan Anggaran Berdasarkan Stakeholder", href: null },
+                { label: "Laporan Anggaran Berdasarkan Sektor", href: null },
             ]}
         >
             <DataTable
@@ -123,22 +151,76 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             <Typography.Paragraph>Total</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_1.commitment + curr.batch_1.commitment;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_1.commitment;
+                                })}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_1.realization + curr.batch_1.realization;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_1.realization;
+                                })}    
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_2.commitment + curr.batch_2.commitment;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_2.commitment;
+                                })}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_2.realization + curr.batch_2.realization;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_2.realization;
+                                })}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={5}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_3.commitment + curr.batch_3.commitment;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_3.commitment;
+                                })}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={6}>
-                            <Typography.Paragraph>0</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {data.items.reduce((prev, curr, idx) => {
+                                    if (idx === 1) {
+                                        return prev.batch_3.realization + curr.batch_3.realization;
+                                    }
+
+                                    // @ts-ignore
+                                    return prev + curr.batch_3.realization;
+                                })}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                     </Table.Summary.Row>
                 )}
@@ -153,6 +235,37 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
             >
                 Laporan Anggaran Berdasarkan Stakeholder
             </Typography.Text>
+
+            <DataTable
+                loading={false}
+                columns={recapColumns}
+                data={recapData}
+                enableRowSelection={false}
+                hideMenu={true}
+                hidePagination={true}
+                actions={{
+                    hideFilter: true,
+                }}
+                summary={() => (
+                    <Table.Summary.Row>
+                        <Table.Summary.Cell index={0} colSpan={2}>
+                            <Typography.Paragraph>Total</Typography.Paragraph>
+                        </Table.Summary.Cell>
+                        <Table.Summary.Cell index={1}>
+                            <Typography.Paragraph>{props.total.commitment_total}</Typography.Paragraph>
+                        </Table.Summary.Cell>
+                        <Table.Summary.Cell index={2}>
+                            <Typography.Paragraph>{props.total.commitment_total_percentage}</Typography.Paragraph>
+                        </Table.Summary.Cell>
+                        <Table.Summary.Cell index={3}>
+                            <Typography.Paragraph>{props.total.realization_total}</Typography.Paragraph>
+                        </Table.Summary.Cell>
+                        <Table.Summary.Cell index={4}>
+                            <Typography.Paragraph>{props.total.realization_total_percentage}</Typography.Paragraph>
+                        </Table.Summary.Cell>
+                    </Table.Summary.Row>
+                )}
+            />
         </Main>
     );
 };
