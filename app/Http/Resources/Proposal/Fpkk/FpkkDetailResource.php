@@ -19,12 +19,12 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $startDate = $this->implementation_start_date;
-        $endDate = $this->implementation_end_date;
+        $startDate = null;
+        $endDate = null;
 
         try {
-            $startDate = Carbon::createFromFormat('M d Y H:i:s', $startDate);
-            $endDate = Carbon::createFromFormat('M d Y H:i:s', $endDate);
+            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $startDate);
+            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $endDate);
         } catch(Exception) {
             $startDate = $this->implementation_start_date;
             $endDate = $this->implementation_end_date;
