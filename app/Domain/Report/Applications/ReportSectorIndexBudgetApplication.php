@@ -55,20 +55,44 @@ class ReportSectorIndexBudgetApplication
     }
 
     /**
-     * Menghitung semua data berdasarkan sector
+     * Menghitung Total Budget per tahap berdasarkan sector
      *
      * @param array $data
      * @return array
      */
-    public function statistic(array $data): array 
+    public function totalBudgetStatistic(array $data): array 
     {
         $total = self::TOTAL_BUDGET;
-        $sectorData = [
-            'sectors' => [],
-        ];
+        
+        foreach ($data as $sector) {
+            $total['commitment_percentage_batch_1'] += $sector['batch_1']['commitment'] / ($total['commitment_batch_1'] == 0 ? 1 : $total['commitment_batch_1']) * 100;
+            $total['realization_percentage_batch_1'] += $sector['batch_1']['realization'] / ($total['realization_batch_1'] == 0 ? 1 : $total['realization_batch_1']) * 100;
+            $total['commitment_percentage_batch_2'] += $sector['batch_2']['commitment'] / ($total['commitment_batch_2'] == 0 ? 1 : $total['commitment_batch_2']) * 100;
+            $total['realization_percentage_batch_2'] += $sector['batch_2']['realization'] / ($total['realization_batch_2'] == 0 ? 1 : $total['realization_batch_2']) * 100;
+            $total['commitment_percentage_batch_3'] += $sector['batch_3']['commitment'] / ($total['commitment_batch_3'] == 0 ? 1 : $total['commitment_batch_3']) * 100;
+            $total['realization_percentage_batch_3'] += $sector['batch_3']['realization'] / ($total['realization_batch_3'] == 0 ? 1 : $total['realization_batch_3']) * 100;
+        }
+        $sectorData = $total;
 
-        foreach ($data as &$sector) {
+        return $sectorData;
+    }
+
+    /**
+     * Menghitung semua data berdasarkan sector
+     *
+     * @param Paginator $data
+     * @return array
+     */
+    public function statistic(Paginator $data): array 
+    {
+        $total = self::TOTAL_BUDGET;
+        $sectorData = [];
+
+        foreach ($data->items as $sector) {
+
+            $sector = is_array($sector) ? $sector : $sector->toArray();
             $sector = array_merge($sector, self::STATUS_SECTOR_BUDGET);
+
             foreach ($sector['proposals'] as $proposal) {
                 $tahap = 1;
                 foreach ($proposal['proposal_memo'] as $propMemo) {
@@ -86,17 +110,8 @@ class ReportSectorIndexBudgetApplication
             }
             
             unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
-            array_push($sectorData['sectors'], $sector);
+            array_push($sectorData, $sector);
         }
-        foreach ($sectorData['sectors'] as &$sector) {
-            $total['commitment_percentage_batch_1'] += $sector['batch_1']['commitment'] / ($total['commitment_batch_1'] == 0 ? 1 : $total['commitment_batch_1']) * 100;
-            $total['realization_percentage_batch_1'] += $sector['batch_1']['realization'] / ($total['realization_batch_1'] == 0 ? 1 : $total['realization_batch_1']) * 100;
-            $total['commitment_percentage_batch_2'] += $sector['batch_2']['commitment'] / ($total['commitment_batch_2'] == 0 ? 1 : $total['commitment_batch_2']) * 100;
-            $total['realization_percentage_batch_2'] += $sector['batch_2']['realization'] / ($total['realization_batch_2'] == 0 ? 1 : $total['realization_batch_2']) * 100;
-            $total['commitment_percentage_batch_3'] += $sector['batch_3']['commitment'] / ($total['commitment_batch_3'] == 0 ? 1 : $total['commitment_batch_3']) * 100;
-            $total['realization_percentage_batch_3'] += $sector['batch_3']['realization'] / ($total['realization_batch_3'] == 0 ? 1 : $total['realization_batch_3']) * 100;
-        }
-        $sectorData['total'] = $total;
 
         return $sectorData;
     }
@@ -120,19 +135,13 @@ class ReportSectorIndexBudgetApplication
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals', function ($query) use ($year) {
-                    $query->whereHas('proposalMemo', function ($query) use ($year) {
-                        $query->whereHas('distributionMemo', function ($query) use ($year) {
-                            return $query->where('year', $year);
-                        });
-                    });
+                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
+                    return $query->where('year', $year);
                 });
             })
-            ->orderBy($sort, $order)
-            ->get()
-            ->toArray();
+            ->orderBy($sort, $order);
 
-        return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 
     /**

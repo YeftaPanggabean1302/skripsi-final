@@ -57,6 +57,6 @@ class Paginator
     {
         $perPage = $perPage ?? 10;
         $data = $query instanceof Collection ? $query : Collection::make($query);
-        return self::fromPaginator(new LengthAwarePaginator($data->forPage($page, $perPage), $data->count(), $perPage, $page));
+        return self::fromPaginator(new LengthAwarePaginator($data, $data->count(), $perPage, $page));
     }
 }

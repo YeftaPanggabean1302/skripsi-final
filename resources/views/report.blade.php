@@ -209,35 +209,55 @@
             <th>% Komitmen Tahap 1</th>
             <th>Realisasi Tahap 1</th>
             <th>% Realisasi Tahap 1</th>
+        </tr>
+        <tr>
+            <td>{{ $data['SectorBudget']['total']['commitment_batch_1'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_1'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_batch_1'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_1'] }}</td>
+        </tr>
+    </table>
+    <table style="margin-top: 1rem">
+        <tr>
             <th>Komitmen Tahap 2</th>
             <th>% Komitmen Tahap 2</th>
             <th>Realisasi Tahap 2</th>
             <th>% Realisasi Tahap 2</th>
+        </tr>
+        <tr>
+            <td>{{ $data['SectorBudget']['total']['commitment_batch_2'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_2'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_batch_2'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_2'] }}</td>
+        </tr>
+    </table>
+    <table style="margin-top: 1rem">
+        <tr>
             <th>Komitmen Tahap 3</th>
             <th>% Komitmen Tahap 3</th>
             <th>Realisasi Tahap 3</th>
             <th>% Realisasi Tahap 3</th>
+        </tr>
+        <tr>
+            <td>{{ $data['SectorBudget']['total']['commitment_batch_3'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_3'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_batch_3'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_3'] }}</td>
+        </tr>
+    </table>
+    <table style="margin-top: 1rem">
+        <tr>
             <th>Total Komitmen</th>
             <th>% Total Komitmen</th>
             <th>Total Realisasi</th>
             <th>% Total Realisasi</th>
         </tr>
-        <td>{{ $data['SectorBudget']['total']['commitment_batch_1'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_1'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_batch_1'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_1'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_batch_2'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_2'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_batch_2'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_2'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_batch_3'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_percentage_batch_3'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_batch_3'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_percentage_batch_3'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_total'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['commitment_total_percentage'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_total'] }}</td>
-        <td>{{ $data['SectorBudget']['total']['realization_total_percentage'] }}</td>
+        <tr>
+            <td>{{ $data['SectorBudget']['total']['commitment_total'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['commitment_total_percentage'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_total'] }}</td>
+            <td>{{ $data['SectorBudget']['total']['realization_total_percentage'] }}</td>
+        </tr>
     </table>
 </body>
 </html>
