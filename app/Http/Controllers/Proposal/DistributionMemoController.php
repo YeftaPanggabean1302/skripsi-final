@@ -143,6 +143,19 @@ class DistributionMemoController extends Controller
     }
 
     /**
+     * Show upload final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        return Inertia::render('DistributionMemo/Final', [
+            'id' => $id
+        ]);
+    }
+
+    /**
      * Action create new data
      *
      * @param DistributionMemoCreateRequest $requestDistributionMemo
