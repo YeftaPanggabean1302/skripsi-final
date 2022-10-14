@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal\Fpkk;
 
+use Exception;
 use Carbon\Carbon;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
@@ -18,8 +19,8 @@ class FpkkDetailResource extends JsonResource
      */
     public function toArray($request)
     {
-        $startDate;
-        $endDate;
+        $startDate = null;
+        $endDate = null;
 
         try {
             $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
