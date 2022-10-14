@@ -111,10 +111,10 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
 
     return (
         <Main
-            title="Laporan Anggaran Berdasarkan Stakeholder"
+            title="Laporan Anggaran Berdasarkan Sektor"
             breadcrumbs={[
                 { label: "Dashboard", href: null },
-                { label: "Laporan Anggaran Berdasarkan Stakeholder", href: null },
+                { label: "Laporan Anggaran Berdasarkan Sektor", href: null },
             ]}
         >
             <DataTable
