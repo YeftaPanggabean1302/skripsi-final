@@ -150,7 +150,7 @@ class DistributionMemoController extends Controller
      */
     public function final(int $id): Response
     {
-        return Inertia::render('DistributionMemo/Final', [
+        return Inertia::render('Proposals/DistributionMemo/Final', [
             'id' => $id
         ]);
     }

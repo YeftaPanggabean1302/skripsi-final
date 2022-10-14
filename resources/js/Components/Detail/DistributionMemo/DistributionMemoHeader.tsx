@@ -24,6 +24,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
             case MemoStatus.NeedApproval:
                 return "orange";
             case MemoStatus.ApproveMemo:
+            case MemoStatus.Done:
                 return "green";
             case MemoStatus.Feedback:
                 return "blue";
@@ -38,6 +39,12 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
 
     const handleApproval = () => {
         return Inertia.get(`${Route.DistributionMemo}/${memo?.id}/approval`);
+    };
+
+    const handleUploadFinal = () => {
+        return Inertia.get(
+            `${Route.DistributionMemo}/${memo?.id}/final-upload`,
+        );
     };
 
     const handleDelete = () => {
@@ -56,10 +63,25 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
         });
     };
 
-    const isHasPermissionEditDistributionMemo = checkPermission(
-        permissions,
-        Permission.editMemoPenyaluran,
-    );
+    const isHasPermissionEditDistributionMemo =
+        checkPermission(permissions, Permission.editMemoPenyaluran) &&
+        memo?.status === MemoStatus.DraftMemo;
+
+    const isHasPermissionRevisionDistributionMemo =
+        checkPermission(permissions, Permission.editMemoPenyaluran) &&
+        memo?.status === MemoStatus.Feedback;
+
+    const isHasPermissionApprovalDistributionMemo =
+        checkPermission(permissions, Permission.keputusanMemoPenyaluran) &&
+        memo?.status === MemoStatus.NeedApproval;
+
+    const isHasPermissionUploadFinalDistributionMemo =
+        checkPermission(permissions, Permission.uploadMemoPenyaluranFinal) &&
+        memo?.status === MemoStatus.ApproveMemo;
+
+    const isHasPermissionDeleteDistributionMemo =
+        checkPermission(permissions, Permission.hapusMemoPenyaluran) &&
+        memo?.status === MemoStatus.DraftMemo;
 
     return (
         <Row>
@@ -71,54 +93,55 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                     color={getStatusMemoColor(memo?.status)}
                     style={{ marginLeft: "0.75rem" }}
                 >
-                    {memo?.status}
+                    {memo?.status} Memo
                 </Tag>
             </Col>
             <Col span={12} style={{ textAlign: "end" }}>
-                {isHasPermissionEditDistributionMemo &&
-                    memo?.status === MemoStatus.DraftMemo && (
-                        <Space>
-                            <Button onClick={handleEdit}>Edit</Button>
-                        </Space>
-                    )}
+                {isHasPermissionEditDistributionMemo && (
+                    <Space>
+                        <Button onClick={handleEdit}>Edit</Button>
+                    </Space>
+                )}
 
-                {isHasPermissionEditDistributionMemo &&
-                    memo?.status === MemoStatus.Feedback && (
-                        <Space>
-                            <Button
-                                href={`${Route.UpdateDistributionMemo}/${memo.id}`}
-                                type="primary"
-                            >
-                                Revisi
-                            </Button>
-                        </Space>
-                    )}
+                {isHasPermissionRevisionDistributionMemo && (
+                    <Space>
+                        <Button
+                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                            type="primary"
+                        >
+                            Revisi
+                        </Button>
+                    </Space>
+                )}
 
-                {checkPermission(
-                    permissions,
-                    Permission.keputusanMemoPenyaluran,
-                ) &&
-                    memo?.status === MemoStatus.NeedApproval && (
-                        <Space>
-                            <Button onClick={handleApproval} type="primary">
-                                Keputusan Memo
-                            </Button>
-                        </Space>
-                    )}
+                {isHasPermissionApprovalDistributionMemo && (
+                    <Space>
+                        <Button onClick={handleApproval} type="primary">
+                            Keputusan Memo
+                        </Button>
+                    </Space>
+                )}
 
-                {checkPermission(permissions, Permission.hapusMemoPenyaluran) &&
-                    memo?.status === MemoStatus.DraftMemo && (
-                        <Space>
-                            <Button
-                                onClick={handleDelete}
-                                type="primary"
-                                danger
-                                style={{ marginLeft: "1rem" }}
-                            >
-                                Hapus Memo
-                            </Button>
-                        </Space>
-                    )}
+                {isHasPermissionUploadFinalDistributionMemo && (
+                    <Space>
+                        <Button onClick={handleUploadFinal} type="primary">
+                            Upload Final
+                        </Button>
+                    </Space>
+                )}
+
+                {isHasPermissionDeleteDistributionMemo && (
+                    <Space>
+                        <Button
+                            onClick={handleDelete}
+                            type="primary"
+                            danger
+                            style={{ marginLeft: "1rem" }}
+                        >
+                            Hapus Memo
+                        </Button>
+                    </Space>
+                )}
             </Col>
         </Row>
     );

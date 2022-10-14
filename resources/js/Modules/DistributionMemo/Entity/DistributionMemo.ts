@@ -30,10 +30,11 @@ export type TDataFormMemo = {
 };
 
 export enum MemoStatus {
-    DraftMemo = "Draft Memo",
-    ApproveMemo = "Approved Memo",
-    NeedApproval = "Need Approval",
-    Feedback = "Feedback",
+    DraftMemo = "Draft",
+    ApproveMemo = "Upload Final",
+    NeedApproval = "Persetujuan",
+    Feedback = "Masukan",
+    Done = "Done",
 }
 
 export type TProposalMemo = {

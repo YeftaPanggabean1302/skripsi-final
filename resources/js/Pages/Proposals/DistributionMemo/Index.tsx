@@ -78,6 +78,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
             case MemoStatus.NeedApproval:
                 return "orange";
             case MemoStatus.ApproveMemo:
+            case MemoStatus.Done:
                 return "green";
             case MemoStatus.Feedback:
                 return "blue";
