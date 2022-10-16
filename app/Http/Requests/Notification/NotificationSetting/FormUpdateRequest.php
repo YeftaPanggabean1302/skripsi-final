@@ -62,6 +62,7 @@ class FormUpdateRequest extends FormRequest
     protected function passedValidation(): void
     {
         $this->merge([
+            'to_id' => !empty($this->input('to_id')) ? $this->input('to_id') : null,
             'is_whatsapp' => $this->input('send_via') === 'whatsapp' ? true : false,
             'is_email' => $this->input('send_via') === 'email' ? true : false,
         ]);
@@ -79,6 +80,7 @@ class FormUpdateRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
+                'to_id' => $this->input('to'),
                 'is_whatsapp' => $this->input('is_whatsapp'),
                 'is_email' => $this->input('is_email'),
                 ...$this->changeValueIfWhatsappActived(),
@@ -94,9 +96,9 @@ class FormUpdateRequest extends FormRequest
     private function changeValueIfWhatsappActived(): array
     {
         return [
-            'cc' => null,
-            'bcc' => null,
-            'subject' => null,
+            'cc' => !$this->input('is_whatsapp') ? $this->input('cc') : null,
+            'bcc' => !$this->input('is_whatsapp') ? $this->input('bcc') : null,
+            'subject' => !$this->input('is_whatsapp') ? $this->input('subject') : null,
         ];
     }
 }

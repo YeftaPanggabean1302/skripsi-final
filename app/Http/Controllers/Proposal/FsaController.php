@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
@@ -62,9 +63,8 @@ class FsaController extends Controller
         $fsa = $this->fsaApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: akan diaktifkan jika sudah selesai notif untuk wa dan email nya
-            // event(new ApprovalEvent($fsa));
             $this->fsaApplication->createNewApproval($proposal_id);
+            event(new ApprovalEvent($fsa, RoleList::TJSL_COORDINATOR));
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
@@ -106,15 +106,15 @@ class FsaController extends Controller
     public function update(FsaUpdateRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->find($id);
+        $fsa = $this->fsaApplication->find($id);
         $this->fsaApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            $this->fsaApplication->createNewApproval($proposal_id);
+            $this->fsaApplication->createNewApproval($proposal->id);
+            event(new ApprovalEvent($fsa, RoleList::TJSL_COORDINATOR));
         }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses FSA berhasil diperbaharui');
     }
 
     /**

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Applications\SurveyApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Events\ApprovalEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\Survey\SurveyApprovalRequest;
 use App\Http\Requests\Proposal\Survey\SurveyFinalUploadRequest;
@@ -58,12 +60,11 @@ class SurveyController extends Controller
     public function processSubmited(SurveyProcessRequest $request, int $proposal_id): Redirector|RedirectResponse
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->create($request->validated());
+        $survey = $this->surveyApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
             $this->surveyApplication->createNewApproval($proposal_id);
+            event(new ApprovalEvent($survey, RoleList::TJSL_COORDINATOR));
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -104,17 +105,16 @@ class SurveyController extends Controller
      */
     public function update(SurveyUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $survey = $this->surveyApplication->find($id);
         $this->surveyApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->surveyApplication->createNewApproval($proposal_id);
+            $this->surveyApplication->createNewApproval($proposal->id);
+            event(new ApprovalEvent($survey, RoleList::TJSL_COORDINATOR));
         }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
     }
 
     /**

@@ -138,7 +138,7 @@ if (!function_exists('attachmentResource')) {
 if (!function_exists('insertLogArray')) {
     /**
      * This function is used to insert the log data into the selected array
-     * 
+     *
      * @return array
      * @throws \Throwable
      */

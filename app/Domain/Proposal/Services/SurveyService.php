@@ -32,14 +32,16 @@ class SurveyService extends BaseService
      *
      * @param array $attrSurveys
      * @param array $attrAttchment
-     * @return void
+     * @return Survey
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrSurveys, array $attrAttchment): void
+    public function createWithAttachment(array $attrSurveys, array $attrAttchment): Survey
     {
-        DB::transaction(function () use ($attrSurveys, $attrAttchment) {
-            $this->survey->fill($attrSurveys)->saveOrFail();
-            $this->survey->attachments()->create($attrAttchment);
+        return DB::transaction(function () use ($attrSurveys, $attrAttchment) {
+            return tap($this->survey->newModelInstance($attrSurveys), function ($instance) use ($attrAttchment) {
+                $instance->save();
+                $instance->attachments()->create($attrAttchment);
+            });
         });
     }
 

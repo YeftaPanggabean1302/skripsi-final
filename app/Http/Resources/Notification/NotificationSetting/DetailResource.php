@@ -26,7 +26,7 @@ class DetailResource extends JsonResource
         return [
             'id' => $this->id,
             'module' => $this->module,
-            'to' => $this->to->name,
+            'to' => $this->to?->name,
             'cc' => $this->cc,
             'bcc' => $this->bcc,
             'subject' => $this->subject,

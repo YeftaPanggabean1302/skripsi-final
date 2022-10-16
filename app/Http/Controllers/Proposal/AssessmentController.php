@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Proposal\Applications\AssessmentApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\HandoverMethod;
 use App\Domain\Proposal\Enums\HandoverType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Events\ApprovalEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\Assessment\AssessmentApprovalRequest;
 use App\Http\Requests\Proposal\Assessment\AssessmentFeedbackRequest;
@@ -61,12 +63,11 @@ class AssessmentController extends Controller
     public function processSubmited(AssessmentProcessRequest $request, int $proposal_id)
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->create($request->validated());
+        $assessment = $this->assessmentApplication->create($request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
             $this->assessmentApplication->updateOrCreateApproval($proposal_id);
+            event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR));
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
@@ -108,17 +109,16 @@ class AssessmentController extends Controller
      */
     public function update(AssessmentUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $assessment = $this->assessmentApplication->find($id);
         $this->assessmentApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
+            $this->assessmentApplication->updateOrCreateApproval($proposal->id);
+            event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR));
         }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
     }
 
     /**
@@ -153,10 +153,13 @@ class AssessmentController extends Controller
     public function approval(AssessmentApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
+        $assessment = $this->assessmentApplication->find($id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->assessmentApplication->approved($id);
+            if ($phase = $assessment->phases()->notApproved()->first()) {
+                event(new ApprovalEvent($assessment, $phase->role->name));
+            }
         } elseif ($request->input('approve') === ApprovalState::REJECTED) {
             $this->assessmentApplication->rejected($id, $request->only('upload_file'));
         } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
@@ -202,17 +205,18 @@ class AssessmentController extends Controller
      */
     public function processFeedback(AssessmentFeedbackRequest $request, int $proposal_id, int $id)
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $assessment = $this->assessmentApplication->find($id);
         $this->assessmentApplication->update($id, $request->validated());
 
         if ($request->status == ProposalStatus::PROCESS) {
-            // TODO: event send email to approval user
-            // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
+            $this->assessmentApplication->updateOrCreateApproval($proposal->id);
+            if ($phase = $assessment->phases()->notApproved()->first()) {
+                event(new ApprovalEvent($assessment, $phase->role->name));
+            }
         }
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment feedback berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment feedback berhasil diperbaharui');
     }
 
     /**
