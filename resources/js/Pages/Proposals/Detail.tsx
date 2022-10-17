@@ -112,7 +112,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 authorized = checkPermission(
                     permissions,
                     Permission.keputusanAssessment,
-                );
+                ) && Number(data.assessment_phases?.role_id) === props.user.info.role.id;
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
                 authorized = checkPermission(
