@@ -76,10 +76,17 @@ class SpmCrudApplication
      */
     public function update(int $id, SpmUpdateRequest $request): void
     {
+        $spmType = 1;
+
+        if ($request['payment_amount'] > SpmBudgetThreshold::TWO_HUNDRED_MILLION) {
+            $spmType = $this->spmService->determineSpmType($request['payment_amount']);
+        }
+
         $this->spmService->updateWithAttachment(
             $this->find($id),
             [
                 'spm_number' => $request->spm_number,
+                'spm_type' => $spmType,
                 'payment_type' => $request->payment_type,
                 'status' => $request->status,
                 'beneficiary_document_ids' => $request->beneficiary_document_ids,
