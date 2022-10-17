@@ -49,6 +49,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     const isAuthorized = () => {
         let authorized = false;
+        console.log("isauthorized", authorized);
         if (data.phase === EProposalPhaseType.FSA) {
             if (getStatus(data) === EProposalStatus.Process)
                 authorized = checkPermission(permissions, Permission.prosesFsa);
@@ -69,6 +70,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 );
         }
 
+        console.log("isauthorized2", authorized);
         if (data.phase === EProposalPhaseType.SURVEY) {
             if (getStatus(data) === EProposalStatus.Process)
                 authorized = checkPermission(
@@ -94,6 +96,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     Permission.uploadSurveyLapanganFinal,
                 );
         }
+        console.log("isauthorized3", authorized);
 
         if (data.phase === EProposalPhaseType.ASSESSMENT) {
             if (getStatus(data) === EProposalStatus.Process)
@@ -222,21 +225,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             )}
 
                                                         {data.type ===
-                                                            EProposalType.SMI_SHARE && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_smi_share,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {getStatus(
-                                                                    data,
-                                                                )}{" "}
-                                                                {getPhase(data)}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.SMI_SHARE &&
+                                                            isAuthorized() && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_smi_share,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {getStatus(
+                                                                        data,
+                                                                    )}{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
                                                     </>
                                                 )}
                                             {data.is_draft && (
