@@ -118,10 +118,13 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 );
 
             if (getStatus(data) === EProposalStatus.Approval)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.keputusanAssessment,
-                ) && Number(data.assessment_phases?.role_id) === props.user.info.role.id;
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.keputusanAssessment,
+                    ) &&
+                    Number(data.assessment_phases?.role_id) ===
+                        props.user.info.role.id;
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
                 authorized = checkPermission(
@@ -251,22 +254,32 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             )}
                                                     </>
                                                 )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    onClick={handleButtonEdit}
-                                                >
-                                                    Edit
-                                                </Button>
-                                            )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    type="primary"
-                                                    danger
-                                                    onClick={handleDelete}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.editProposal,
+                                                ) && (
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.hapusProposal,
+                                                ) && (
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={handleDelete}
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                )}
                                         </Space>
                                         <Space>
                                             {data.url_file_fsa
