@@ -15,11 +15,14 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const FPKKPage = ({
     data,
     moduleOptions,
     fpkkStatuses,
+    user,
     ...rest
 }: TPropsFPKKs): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -102,7 +105,7 @@ const FPKKPage = ({
                             color: "#01058A",
                         }}
                     >
-                        {record.attachment.upload_file}
+                        {record.attachment?.upload_file}
                     </Typography.Text>
                 ),
             },
@@ -133,6 +136,10 @@ const FPKKPage = ({
         });
     }, []);
 
+    const isHasPermissionCreateFPKK = checkPermission(
+        user.info.role.permissions,
+        Permission.tambahFpkk,
+    );
     return (
         <Main
             title="Daftar Formulir Persetujan Kegiatan Kesekretariatan"
@@ -157,8 +164,10 @@ const FPKKPage = ({
                     filterText: "Filter By",
                     optionsFilter: fpkkStatusesFilterOptions,
                     onChangeFilter: handleFilter,
-                    createDataLink: Route.CreateFPKK,
-                    createDataText: "Tambah FPKK",
+                    ...(isHasPermissionCreateFPKK && {
+                        createDataText: "Tambah FPKK",
+                        createDataLink: Route.CreateFPKK,
+                    }),
                 }}
                 handleTableChange={handleTableChange}
             />
