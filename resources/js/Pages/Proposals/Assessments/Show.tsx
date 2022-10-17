@@ -35,6 +35,7 @@ import {
 import { EApprovalState } from "@/Modules/Approvals";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { Link } from "@inertiajs/inertia-react";
+import { toCapitalCase } from "@/Utils/string";
 
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -243,7 +244,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             : `${
                                                   proposal.status_assessment ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>

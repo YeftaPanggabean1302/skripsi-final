@@ -16,7 +16,11 @@ export type TDataFSA = {
     data: {
         approvals: {
             attachment: {
+                created_at: string;
+                updated_at: string;
+                upload_file: string;
                 upload_file_url: string;
+                version: number;
             };
         }[];
         attachments: [
