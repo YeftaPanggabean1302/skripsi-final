@@ -210,6 +210,10 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
                         Route.ReportSectorRecap,
                       ),
+                      getItem(
+                        "Anggaran Berdasarkan Stakeholder",
+                        Route.ReportStakeholderBudget,
+                      ),
                   ],
               ),
           ].filter((item) => {
