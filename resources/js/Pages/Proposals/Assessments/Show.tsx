@@ -20,12 +20,12 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import {
     TFormApprovalAssessment,
-    TDataAssessment,
+    TDataAssessmentDetail,
 } from "@/Modules/Proposals/Entity/Assessment";
 import {
     EProposalStatus,
@@ -36,6 +36,10 @@ import { EApprovalState } from "@/Modules/Approvals";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { Link } from "@inertiajs/inertia-react";
 import { toCapitalCase } from "@/Utils/string";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
+import FileInfo from "@/Components/Text/FileInfo";
 
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -56,12 +60,16 @@ const schemaUploadFinal: yup.SchemaOf<TUploadFinalFSA> = yup.object().shape({
 type TPropsAssessment = {
     download_template_assessment: string;
     proposal: TDataProposalDetail;
-    assessment: TDataAssessment;
+    assessment: TDataAssessmentDetail;
     approval_state_options: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const { proposal, assessment, approval_state_options } = props;
+    const { permissions } = props.user.info.role;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -164,47 +172,62 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
+                                {assessment.status === EProposalStatus.Draft &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.editAssessment,
+                                    ) && (
+                                        <Link
+                                            href={`${Route.Proposals}/${proposal.id}${Route.UpdateAssessmentProposal}/${assessment.id}`}
+                                        >
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                            >
+                                                Edit
+                                            </Button>
+                                        </Link>
+                                    )}
                                 {assessment.status ===
-                                    EProposalStatus.Draft && (
-                                    <Link
-                                        href={`${Route.Proposals}/${proposal.id}${Route.UpdateAssessmentProposal}/${assessment.id}`}
-                                    >
+                                    EProposalStatus.Feedback &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.editAssessment,
+                                    ) && (
+                                        <Link
+                                            href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
+                                        >
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                            >
+                                                Revisi
+                                            </Button>
+                                        </Link>
+                                    )}
+                                {assessment.status ===
+                                    EProposalStatus.Approval &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.keputusanAssessment,
+                                    ) && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isLoading}
+                                            onClick={onSubmit}
                                         >
-                                            Edit
+                                            Kirim
                                         </Button>
-                                    </Link>
-                                )}
-                                {assessment.status ===
-                                    EProposalStatus.Feedback && (
-                                    <Link
-                                        href={`${Route.Proposals}/${proposal.id}${Route.FeedbackAssessmentProposal}/${assessment.id}`}
-                                    >
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                        >
-                                            Revisi
-                                        </Button>
-                                    </Link>
-                                )}
-                                {assessment.status ===
-                                    EProposalStatus.Approval && (
-                                    <Button
-                                        type="primary"
-                                        htmlType="button"
-                                        disabled={!isValid}
-                                        loading={isLoading}
-                                        onClick={onSubmit}
-                                    >
-                                        Kirim
-                                    </Button>
-                                )}
+                                    )}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.UploadFinal && (
+                                        EProposalStatus.UploadFinal &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.uploadAssessmentFinal,
+                                    ) && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
@@ -365,7 +388,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.Approval && (
+                                        EProposalStatus.Approval &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.keputusanAssessment,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -514,7 +541,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.UploadFinal && (
+                                        EProposalStatus.UploadFinal &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.uploadAssessmentFinal,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -542,7 +573,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         Assessment Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept={docFileType}
+                                                        accept={pdfFileType}
                                                         placeholder="Final Upload"
                                                         label=""
                                                         control={control}
@@ -554,28 +585,66 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             </Col>
                                         </Row>
                                     )}
-                            </Form>
 
-                            {assessment.status ===
-                                EProposalStatus?.Feedback && (
-                                <>
-                                    <Row style={{ marginTop: "1.5rem" }}>
+                                {assessment.status ===
+                                    EProposalStatus.Approval && (
+                                    <Row style={{ marginTop: "3rem" }}>
                                         <Col span={24}>
-                                            <Title level={5}>Feedback</Title>
+                                            {assessment.attachments.map(
+                                                (dt, i) => (
+                                                    <FileInfo
+                                                        label="Link File Assessment"
+                                                        title={dt.upload_file}
+                                                        link={
+                                                            dt.upload_file_url
+                                                        }
+                                                    />
+                                                ),
+                                            )}
                                         </Col>
                                     </Row>
-                                    <Row>
-                                        <Col span={24}>
-                                            {
+                                )}
+
+                                {assessment.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            title={
                                                 assessment.approvals[
                                                     assessment.approvals
                                                         .length - 1
-                                                ].notes
+                                                ].attachment.upload_file
                                             }
-                                        </Col>
-                                    </Row>
-                                </>
-                            )}
+                                        />
+                                    </div>
+                                )}
+                            </Form>
+
+                            {assessment.status === EProposalStatus?.Feedback &&
+                                checkPermission(
+                                    permissions,
+                                    Permission.editAssessment,
+                                ) && (
+                                    <>
+                                        <Row style={{ marginTop: "1.5rem" }}>
+                                            <Col span={24}>
+                                                <Title level={5}>
+                                                    Feedback
+                                                </Title>
+                                            </Col>
+                                        </Row>
+                                        <Row>
+                                            <Col span={24}>
+                                                {
+                                                    assessment.approvals[
+                                                        assessment.approvals
+                                                            .length - 1
+                                                    ].notes
+                                                }
+                                            </Col>
+                                        </Row>
+                                    </>
+                                )}
                         </Col>
                         <Col
                             span={8}

@@ -31,8 +31,10 @@ import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
-import { createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync } from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
+import { TDataUser } from "@/Modules/User";
+import { Permission } from "@/Enums/Permission";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -40,6 +42,9 @@ type TPropsAssessment = {
     handover_types: SelectOption[];
     assessment: TDataAssessmentDetail;
     handover_methods: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
@@ -62,7 +67,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
                 test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
             }),
     }),
-    proposed_budget: yup
+    budget_approved: yup
         .number()
         .typeError("Field anggaran usulan wajib diisi")
         .min(0)
@@ -73,6 +78,7 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
 const yupSync = createYupSync(schema);
 
 const EditAssessmentDetail = (props: TPropsAssessment) => {
+    const { permissions } = props.user.info.role;
     const {
         download_template_assessment,
         proposal,
@@ -86,6 +92,11 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
 
     const watchHandoverType = Form.useWatch("handover_type", form);
+
+    const isHasPermissionEdit = checkPermission(
+        permissions,
+        Permission.editAssessment,
+    );
 
     const onSubmit = async () => {
         await form.validateFields();
@@ -174,22 +185,26 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="default"
-                                    htmlType="button"
-                                    loading={isDraftLoading}
-                                    onClick={onSubmitDraft}
-                                >
-                                    Draft
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionEdit && (
+                                    <>
+                                        <Button
+                                            type="default"
+                                            htmlType="button"
+                                            loading={isDraftLoading}
+                                            onClick={onSubmitDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            loading={isLoading}
+                                            onClick={onSubmit}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -261,12 +276,25 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
+                            <Row style={{ marginTop: "0.5rem" }}>
+                                <Col flex="110px">
+                                    <Typography.Text type="secondary">
+                                        Anggaran Usulan
+                                    </Typography.Text>
+                                </Col>
+                                <Col flex="auto">
+                                    <Typography.Text>
+                                        {proposal.proposed_budget}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
 
                             <Form
                                 form={form}
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
+                                disabled={!isHasPermissionEdit}
                                 onFinish={onSubmit}
                                 layout="vertical"
                                 initialValues={{
@@ -314,10 +342,11 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
-                                            name="proposed_budget"
-                                            label="Anggaran Usulan"
+                                            name="budget_approved"
+                                            label="Anggaran Disetujui"
                                         >
                                             <InputNumber
+                                                placeholder="Anggaran Disetujui"
                                                 min={0}
                                                 style={{ width: "100%" }}
                                             />
