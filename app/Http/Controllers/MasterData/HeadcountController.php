@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\MasterData;
 
+use App\Domain\ActivityLog\Services\HeadcountLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -21,6 +22,7 @@ class HeadcountController extends Controller
     public function __construct(
         public HeadcountIndexApplication $headcountIndexApplication,
         public HeadcountCrudApplication $headcountCrudApplication,
+        public HeadcountLogService $headcountLogService
     )
     {
     }
@@ -77,7 +79,8 @@ class HeadcountController extends Controller
     {
         $data = $this->headcountCrudApplication->find($id);
         $props = [
-            'data' => new HeadcountDetailResource($data)
+            'data' => new HeadcountDetailResource($data),
+            'logs' => $this->headcountLogService->getHeadcountLogs($id)
         ];
 
         return Inertia::render('MasterData/Headcount/Show', $props);
