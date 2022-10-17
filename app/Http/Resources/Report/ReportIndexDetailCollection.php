@@ -11,5 +11,5 @@ class ReportIndexDetailCollection extends ResourceCollection
      *
      * @var string|null
      */
-    public static $wrap = null;
+    public static $wrap = 'items';
 }

@@ -2,21 +2,26 @@
 
 namespace App\Http\Resources\Report;
 
-use App\Shareds\Paginator;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ReportIndexDetailResource extends JsonResource
 {
-    const STATUS_SECTOR = [
-        'FSA' => 0, 
-        'SURVEY' => 0,
-        'ASSESSMENT' => 0,
-        'MEMO' => 0,
-        'FPKK' => 0,
-        'PKS' => 0,
-        'BAST' => 0,
-        'SPM' => 0
-    ];
+
+    public function calculate() {
+        $this->bast = 0;
+        $this->fpkk = 0;
+        $this->pks = 0;
+        $this->spm = 0;
+        $this->proposalMemo = 0;
+
+        foreach ($this->proposals as $proposal) {
+            $this->proposalMemo += $proposal->proposal_memo_count;
+            $this->fpkk += $proposal->fpkk_count;
+            $this->pks += $proposal->pks_count;
+            $this->bast += $proposal->bast_count;       
+            $this->spm += $proposal->spm_count;
+        }
+    }
 
     /**
      * Transform the resource into an array.
@@ -26,52 +31,18 @@ class ReportIndexDetailResource extends JsonResource
      */
     public function toArray($request)
     {
+        $this->calculate();
         return [
-            'id' => $this['id'],
-            'name' => $this['name'],
-            'ASSESSMENT' => $this['ASSESSMENT'],
-            'BAST' => $this['BAST'],
-            'FPKK' => $this['FPKK'],
-            'FSA' => $this['FSA'],
-            'MEMO' => $this['MEMO'],
-            'PKS' => $this['PKS'],
-            'SPM' => $this['SPM'],
-            'SURVEY' => $this['SURVEY'],
+            'id' => $this->id,
+            'name' => $this->name,
+            'ASSESSMENT' => $this->assessment_count,
+            'BAST' => $this->bast,
+            'FPKK' => $this->fpkk,
+            'FSA' => $this->fsa_count,
+            'MEMO' => $this->proposalMemo,
+            'PKS' => $this->pks,
+            'SPM' => $this->spm,
+            'SURVEY' => $this->survey_count,
         ];
-    }
-
-    /**
-     * Menghitung semua data berdasarkan sector
-     *
-     * @param Paginator $data
-     * @return array
-     */
-    public function statistic(Paginator $data): array
-    {
-        $sectorData = [];
-
-        foreach ($data->items as $sector) {
-
-            $sector = is_array($sector) ? $sector : $sector->toArray();
-            $sector = array_merge($sector, self::STATUS_SECTOR);
-
-            foreach ($sector['proposals'] as $proposal) {
-                if ($proposal['phase'] != 'DONE')
-                    $sector[$proposal['phase']]++;
-
-                $sector['MEMO'] += count($proposal['proposal_memo']);
-
-                $sector['FPKK'] += $proposal['fpkk'] ? 1 : 0;
-
-                $sector['PKS'] += count($proposal['pks']);
-
-                $sector['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
-            
-                $sector['SPM'] += $proposal['spm'] ? 1 : 0;
-            }
-
-            unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
-            array_push($sectorData, $sector);
-        }
     }
 }

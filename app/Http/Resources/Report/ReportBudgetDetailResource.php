@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ReportBudgetDetailResource extends JsonResource
 {
+
     /**
      * Transform the resource into an array.
      *
@@ -15,11 +16,11 @@ class ReportBudgetDetailResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this['id'],
-            'name' => $this['name'],
-            'batch_1' => $this['batch_1'],
-            'batch_2' => $this['batch_2'],
-            'batch_3' => $this['batch_3'],
+            'id' => $this->id,
+            'name' => $this->name,
+            'batch_1' => $this->sectorBudget['batch_1'],
+            'batch_2' => $this->sectorBudget['batch_2'],
+            'batch_3' => $this->sectorBudget['batch_3'],
         ];
     }
 
