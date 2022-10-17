@@ -1,4 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
 
 export type TDataProposal = {
     id: number;
@@ -104,6 +105,9 @@ export type TPropsProposals = {
         label: string;
         value: string;
     }[];
+    user: {
+        info: TDataUser;
+    }
 };
 
 export enum EProposalType {

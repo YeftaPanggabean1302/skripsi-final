@@ -18,9 +18,18 @@ import {
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
 import { toCapitalCase } from "@/Utils/string";
+import { Permission } from "@/Enums/Permission";
+import { checkPermission } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
+    const { permissions } = props.user.info.role;
+
+    const isHasPermissionCreate = checkPermission(
+        permissions,
+        Permission.tambahProposal,
+    );
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -156,8 +165,12 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Status",
-                    createDataLink: Route.CreateProposal,
-                    createDataText: "Tambah Proposal",
+                    ...(isHasPermissionCreate
+                        ? {
+                              createDataLink: Route.CreateProposal,
+                              createDataText: "Tambah Proposal",
+                          }
+                        : {}),
                     hideFilter: true,
                 }}
                 handleTableChange={handleTableChange}

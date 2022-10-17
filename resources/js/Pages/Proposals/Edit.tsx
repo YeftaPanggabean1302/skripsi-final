@@ -15,6 +15,9 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
+import { TDataUser } from "@/Modules/User";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -36,11 +39,15 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 type TPropsCreatePage = {
     data: TDataEditProposal;
     proposal_types: [];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
+    const { permissions } = props.user.info.role;
 
     const { isLoading, setIsLoading } = useLoading();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
@@ -50,6 +57,11 @@ const Edit = (props: TPropsCreatePage) => {
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
     const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
+
+    const isHasPermissionEdit = checkPermission(
+        permissions,
+        Permission.editProposal,
+    );
 
     const { handleSubmit, control, setError, watch, getValues } =
         useForm<TDataEditProposal>({
@@ -350,22 +362,26 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Batalkan
                                 </Button>
-                                <Button
-                                    type="dashed"
-                                    htmlType="button"
-                                    loading={isDraftLoading}
-                                    onClick={onSubmitDraft}
-                                >
-                                    Draft
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionEdit && (
+                                    <>
+                                        <Button
+                                            type="dashed"
+                                            htmlType="button"
+                                            loading={isDraftLoading}
+                                            onClick={onSubmitDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            loading={isLoading}
+                                            onClick={onSubmit}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </>
+                                )}
                             </Space>
                         </Row>
                     </Form>

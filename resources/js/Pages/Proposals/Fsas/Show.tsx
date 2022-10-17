@@ -298,10 +298,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 </Typography.Text>
                                                 <a
                                                     href={
-                                                        fsa.data.approvals[
-                                                            fsa.data.approvals
-                                                                .length - 1
-                                                        ].attachment
+                                                        fsa.data.approvals[0]
+                                                            .attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -455,17 +453,17 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     EProposalStatus.Approval && (
                                     <Row style={{ marginTop: "3rem" }}>
                                         <Col span={24}>
-                                            {fsa.data.attachments.map(
-                                                (dt, i) => (
-                                                    <FileInfo
-                                                        label="Link File FSA"
-                                                        title={dt.upload_file}
-                                                        link={
-                                                            dt.upload_file_url
-                                                        }
-                                                    />
-                                                ),
-                                            )}
+                                            <FileInfo
+                                                label="Link File FSA"
+                                                title={
+                                                    fsa.data.attachments[0]
+                                                        .upload_file
+                                                }
+                                                link={
+                                                    fsa.data.attachments[0]
+                                                        .upload_file_url
+                                                }
+                                            />
                                         </Col>
                                     </Row>
                                 )}
@@ -474,10 +472,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     <div style={{ marginTop: "3rem" }}>
                                         <FileInfo
                                             title={
-                                                fsa.data.approvals[
-                                                    fsa.data.approvals.length -
-                                                        1
-                                                ].attachment.upload_file
+                                                fsa.data.approvals[0].attachment
+                                                    .upload_file
                                             }
                                         />
                                     </div>

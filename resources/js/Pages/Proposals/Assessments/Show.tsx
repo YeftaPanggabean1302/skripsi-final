@@ -548,10 +548,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                 </Typography.Text>
                                                 <a
                                                     href={
-                                                        assessment.approvals[
-                                                            assessment.approvals
-                                                                .length - 1
-                                                        ]?.attachment
+                                                        assessment.approvals[0]
+                                                            ?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -620,17 +618,17 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     EProposalStatus.Approval && (
                                     <Row style={{ marginTop: "3rem" }}>
                                         <Col span={24}>
-                                            {assessment.attachments.map(
-                                                (dt, i) => (
-                                                    <FileInfo
-                                                        label="Link File Assessment"
-                                                        title={dt.upload_file}
-                                                        link={
-                                                            dt.upload_file_url
-                                                        }
-                                                    />
-                                                ),
-                                            )}
+                                            <FileInfo
+                                                label="Link File Assessment"
+                                                title={
+                                                    assessment.attachments[0]
+                                                        .upload_file
+                                                }
+                                                link={
+                                                    assessment.attachments[0]
+                                                        .upload_file_url
+                                                }
+                                            />
                                         </Col>
                                     </Row>
                                 )}
@@ -640,10 +638,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     <div style={{ marginTop: "3rem" }}>
                                         <FileInfo
                                             title={
-                                                assessment.approvals[
-                                                    assessment.approvals
-                                                        .length - 1
-                                                ].attachment.upload_file
+                                                assessment.approvals[0]
+                                                    .attachment.upload_file
                                             }
                                         />
                                     </div>
