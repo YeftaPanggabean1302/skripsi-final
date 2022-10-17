@@ -29,7 +29,7 @@ class FormCreateRequest extends FormRequest
             'proposal_id' => ['required'],
             'description' => ['required'],
             'upload_file' => ['required'],
-            'support_document_ids' => ['required', 'array'],
+            'support_document_ids' => ['nullable', 'array'],
         ];
     }
 

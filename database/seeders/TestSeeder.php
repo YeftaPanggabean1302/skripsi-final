@@ -28,10 +28,11 @@ class TestSeeder extends Seeder
             TestDistributionMemoSeeder::class,
             TestStakeholderSeeder::class,
             TestProposalSeeder::class,
-            TestDraftPksSeeder::class,
-            TestLegalReviewSubmissionSeeder::class,
-            TestLegalReviewSeeder::class,
-            TestProgramMonitoringSeeder::class,
+
+            // TestDraftPksSeeder::class,
+            // TestLegalReviewSubmissionSeeder::class,
+            // TestLegalReviewSeeder::class,
+            // TestProgramMonitoringSeeder::class,
         ]);
     }
 }

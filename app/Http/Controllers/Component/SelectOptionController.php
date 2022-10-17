@@ -14,6 +14,7 @@ use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -302,8 +303,12 @@ class SelectOptionController extends Controller
         $concat = resolveConcat($request->columns ?? 'proposal_number');
 
         $query = $this->proposalService->model
-            ->with('fpkk')
+            ->with([
+                'fpkk',
+                'pks',
+            ])
             ->has('fpkk')
+            ->doesntHave('pks', 'and', fn($query) => $query->where('status', '!=', DraftPksStatusEnum::DRAFT))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
