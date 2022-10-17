@@ -44,7 +44,11 @@ class ReportSectorIndexApplication
                         'bast',
                         'spm',
                         'fpkk',
+                        'programMonitoring'
                     ]);
+                },
+                'proposals.programMonitoring' => function ($query) {
+                    $query->select('*');
                 }
             ])
             ->withCount([

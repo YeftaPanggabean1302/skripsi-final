@@ -13,14 +13,21 @@ class ReportIndexDetailResource extends JsonResource
         $this->pks = 0;
         $this->spm = 0;
         $this->proposalMemo = 0;
+        $this->pemantauan = 0;
 
+        $counter = 0;
+        
         foreach ($this->proposals as $proposal) {
+            $counter++;
             $this->proposalMemo += $proposal->proposal_memo_count;
             $this->fpkk += $proposal->fpkk_count;
             $this->pks += $proposal->pks_count;
             $this->bast += $proposal->bast_count;       
             $this->spm += $proposal->spm_count;
+            $this->pemantauan += $proposal->programMonitoring?->progress;
         }
+
+        $this->pemantauan = $this->pemantauan / ($counter == 0 ? 1 : $counter);
     }
 
     /**
@@ -43,6 +50,7 @@ class ReportIndexDetailResource extends JsonResource
             'PKS' => $this->pks,
             'SPM' => $this->spm,
             'SURVEY' => $this->survey_count,
+            'pemantauan' => $this->pemantauan,
         ];
     }
 }
