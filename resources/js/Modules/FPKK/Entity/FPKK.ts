@@ -1,5 +1,5 @@
 import { TDataUser, TUserInfo } from "@/Modules/User";
-import { CommonType, IPaginateResponse } from "../../Common";
+import { CommonType, IPaginateResponse } from "@/Modules/Common";
 
 export type TDataFPKK = CommonType & {
     fpkk_number: string;
