@@ -383,11 +383,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                 </Typography.Text>
                                                 <a
                                                     href={
-                                                        survey.data.approvals[
-                                                            survey.data
-                                                                .approvals
-                                                                .length - 1
-                                                        ]?.attachment
+                                                        survey.data.approvals[0]
+                                                            ?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -456,17 +453,17 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     EProposalStatus.Approval && (
                                     <Row style={{ marginTop: "3rem" }}>
                                         <Col span={24}>
-                                            {survey.data.attachments.map(
-                                                (dt, i) => (
-                                                    <FileInfo
-                                                        label="Link File Survey"
-                                                        title={dt.upload_file}
-                                                        link={
-                                                            dt.upload_file_url
-                                                        }
-                                                    />
-                                                ),
-                                            )}
+                                            <FileInfo
+                                                label="Link File Survey"
+                                                title={
+                                                    survey.data.attachments[0]
+                                                        .upload_file
+                                                }
+                                                link={
+                                                    survey.data.attachments[0]
+                                                        .upload_file_url
+                                                }
+                                            />
                                         </Col>
                                     </Row>
                                 )}
@@ -476,10 +473,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     <div style={{ marginTop: "3rem" }}>
                                         <FileInfo
                                             title={
-                                                survey.data.approvals[
-                                                    survey.data.approvals
-                                                        .length - 1
-                                                ].attachment.upload_file
+                                                survey.data.approvals[0]
+                                                    .attachment.upload_file
                                             }
                                         />
                                     </div>
