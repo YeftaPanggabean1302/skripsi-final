@@ -69,6 +69,10 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
         });
     };
 
+    const handleCancel = () => {
+        Inertia.visit(Route.ProgramMonitoring);
+    };
+
     React.useEffect(() => {
         handleSearchProposal();
     }, []);
@@ -214,13 +218,18 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
 
                                     <Space direction="horizontal">
                                         <Button
+                                            type="ghost"
+                                            disabled={isLoading}
+                                            onClick={handleCancel}
+                                        >
+                                            Kembali
+                                        </Button>
+
+                                        <Button
                                             loading={isLoading}
                                             disabled={!isValid}
                                             type="primary"
                                             onClick={handleSave}
-                                            style={{
-                                                backgroundColor: "#01048A",
-                                            }}
                                         >
                                             Kirim
                                         </Button>

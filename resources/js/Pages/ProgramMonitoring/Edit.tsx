@@ -83,6 +83,10 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
         });
     };
 
+    const handleCancel = () => {
+        Inertia.visit(`${Route.ProgramMonitoring}/${data?.id}`);
+    };
+
     React.useEffect(() => {
         handleSearchProposal();
     }, []);
@@ -203,6 +207,17 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
 
                                     <Row justify="start">
                                         <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="progress"
+                                                label="Prosentase Progres Program TJSL "
+                                                placeholder="Masukkan Prosentase Progres Program TJSL *"
+                                            />
+                                        </Col>
+                                    </Row>
+
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
                                             <ControlledFileInput
                                                 placeholder="Tambah File"
                                                 label="Lampiran Laporan Pemantauan"
@@ -232,13 +247,18 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
 
                                     <Space direction="horizontal">
                                         <Button
+                                            type="ghost"
+                                            disabled={isLoading}
+                                            onClick={handleCancel}
+                                        >
+                                            Kembali
+                                        </Button>
+
+                                        <Button
                                             loading={isLoading}
                                             disabled={!isValid}
                                             type="primary"
                                             onClick={handleSave}
-                                            style={{
-                                                backgroundColor: "#01048A",
-                                            }}
                                         >
                                             Kirim
                                         </Button>
