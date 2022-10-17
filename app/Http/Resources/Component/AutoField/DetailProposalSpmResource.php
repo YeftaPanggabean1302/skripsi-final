@@ -8,6 +8,7 @@ use App\Domain\Transaction\Models\Spm;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use App\Domain\Proposal\Enums\ProposalType;
 
 class DetailProposalSpmResource extends JsonResource
 {
@@ -27,7 +28,7 @@ class DetailProposalSpmResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $attachmentData = $this->getCorrectAttachmentData();
-        
+
         return [
             'proposal_id' => $this->id,
             'proposal_name' => $this->proposal_number . ' - ' . $this->title,
@@ -83,32 +84,50 @@ class DetailProposalSpmResource extends JsonResource
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
 
-        $duplicateSpmProposalId = Spm::where('proposal_id', $this->proposal_id)
+        $duplicateSpmProposals = Spm::where('proposal_id', $this->id)
             ->latest()
             ->pluck('payment_amount', 'proposal_id')
             ->toArray();
 
-        $duplicateSpmProposalIdCount = count($duplicateSpmProposalId) - 1 < 0 ? 0 : count($duplicateSpmProposalId) - 1;
+        $duplicateSpmProposalsCount = count($duplicateSpmProposals) - 1 < 0 ? 0 : count($duplicateSpmProposals);
+        
+        if ($this->type == ProposalType::SMI_SHARE) {
+            $data = [
+                'fpkk_attachment' => attachmentResource(
+                    $fpkkData[$duplicateSpmProposalsCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'bast_attachment' => null,
+                'pks_attachment' => null,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+            ];
 
-        $proposalHasPksCounter = 0;
-        foreach ($duplicateSpmProposalId as $item) {
-            if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
-                $proposalHasPksCounter++;
-            }
+            return $data;
         }
 
+        $proposalHasPksCounter = 0;
+        if ($duplicateSpmProposalsCount > 0) {
+            foreach ($duplicateSpmProposals as $item) {
+                if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    $proposalHasPksCounter++;
+                }
+            }
+        }
+        
         $proposalHasPksCounter - 1 < 0 ? 0 : $proposalHasPksCounter - 1;
         $correctPksData = $pksData[$proposalHasPksCounter] ?? null;
         if ($correctPksData) {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposalIdCount]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposalIdCount]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
@@ -119,24 +138,24 @@ class DetailProposalSpmResource extends JsonResource
                         ->first()
                         ->upload_file
                 ),
-                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalIdCount]->allocated_budget,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         } else {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposalIdCount]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposalIdCount]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'pks_attachment' => null,
-                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalIdCount]->allocated_budget,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         }
 
