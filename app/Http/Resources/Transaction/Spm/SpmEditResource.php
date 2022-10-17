@@ -134,13 +134,13 @@ class SpmEditResource extends JsonResource
         if ($correctPksData) {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposals]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposals]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
@@ -155,13 +155,13 @@ class SpmEditResource extends JsonResource
         } else {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposals]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposals]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
