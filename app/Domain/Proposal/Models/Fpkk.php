@@ -26,6 +26,7 @@ class Fpkk extends Model
      */
     protected $fillable = [
         'fpkk_number',
+        'fpkk_type',
         'allocated_budget',
         'implementation_start_date',
         'implementation_end_date',

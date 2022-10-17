@@ -105,6 +105,7 @@ class FpkkController extends Controller
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
             'logs' => $this->fpkkLogService->getFpkkLogs($id),
+            'attachmentLogs' => $this->fpkkLogService->getFpkkAttachmentsHistory($id),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];

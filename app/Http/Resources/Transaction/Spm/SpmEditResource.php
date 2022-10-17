@@ -4,6 +4,7 @@ namespace App\Http\Resources\Transaction\Spm;
 
 use Illuminate\Http\Request;
 use App\Domain\Transaction\Models\Spm;
+use App\Domain\Proposal\Enums\ProposalType;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
@@ -33,7 +34,7 @@ class SpmEditResource extends JsonResource
                 'spm_id' => $spmData->id,
                 'spm_number' => $spmData->spm_number,
                 'spm_type' => $spmData->spm_type,
-                'payment_amount' => $spmData->payment_amount,
+                'payment_amount' => $attachmentData['fpkk_allocated_budget'],
                 'payment_type' => $spmData->payment_type,
                 'beneficiary_name' => $spmData->beneficiary_name,
             ],
@@ -93,7 +94,7 @@ class SpmEditResource extends JsonResource
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
 
-        $duplicateSpmProposalId = Spm::where([
+        $duplicateSpmProposals = Spm::where([
             ['proposal_id', $this->proposal_id],
             ['created_at', '<', $spmCreatedAt]
         ])
@@ -101,12 +102,30 @@ class SpmEditResource extends JsonResource
             ->pluck('payment_amount', 'proposal_id')
             ->toArray();
 
-        $duplicateSpmProposalIdCount = count($duplicateSpmProposalId) - 1 < 0 ? 0 : count($duplicateSpmProposalId) - 1;
+        $duplicateSpmProposalsCount = count($duplicateSpmProposals) - 1 < 0 ? 0 : count($duplicateSpmProposals) - 1;
+
+        if ($this->type == ProposalType::SMI_SHARE) {
+            $data = [
+                'fpkk_attachment' => attachmentResource(
+                    $fpkkData[$duplicateSpmProposalsCount]
+                        ->attachments()
+                        ->first()
+                        ->upload_file
+                ),
+                'bast_attachment' => null,
+                'pks_attachment' => null,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+            ];
+
+            return $data;
+        }
 
         $proposalHasPksCounter = 0;
-        foreach ($duplicateSpmProposalId as $item) {
-            if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
-                $proposalHasPksCounter++;
+        if ($duplicateSpmProposalsCount > 0) {
+            foreach ($duplicateSpmProposals as $item) {
+                if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    $proposalHasPksCounter++;
+                }
             }
         }
 
@@ -115,13 +134,13 @@ class SpmEditResource extends JsonResource
         if ($correctPksData) {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposalIdCount]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposalIdCount]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
@@ -136,13 +155,13 @@ class SpmEditResource extends JsonResource
         } else {
             $data = [
                 'fpkk_attachment' => attachmentResource(
-                    $fpkkData[$duplicateSpmProposalIdCount]
+                    $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
                 ),
                 'bast_attachment' => attachmentResource(
-                    $bastData[$duplicateSpmProposalIdCount]
+                    $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file

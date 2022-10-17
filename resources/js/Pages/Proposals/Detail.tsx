@@ -24,6 +24,10 @@ import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { LogActivity } from "@/Modules/Common";
 import LogActivityList from "@/Components/List/LogActivity";
+import { toCapitalCase } from "@/Utils/string";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -33,12 +37,104 @@ const dummyFilter = [
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
     logs: LogActivity[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
+    const { permissions } = props.user.info.role;
 
+    const isAuthorized = () => {
+        let authorized = false;
+        if (data.phase === EProposalPhaseType.FSA) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized = checkPermission(permissions, Permission.prosesFsa);
+
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
+                authorized = checkPermission(permissions, Permission.editFsa);
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.keputusanFsa,
+                );
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.uploadFsaFinal,
+                );
+        }
+
+        if (data.phase === EProposalPhaseType.SURVEY) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.prosesSurveyLapangan,
+                );
+
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
+                authorized = checkPermission(
+                    permissions,
+                    Permission.editSurveyLapangan,
+                );
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.keputusanSurveyLapangan,
+                );
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.uploadSurveyLapanganFinal,
+                );
+        }
+
+        if (data.phase === EProposalPhaseType.ASSESSMENT) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.prosesAssessment,
+                );
+
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
+                authorized = checkPermission(
+                    permissions,
+                    Permission.editAssessment,
+                );
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.keputusanAssessment,
+                    ) &&
+                    Number(data.assessment_phases?.role_id) ===
+                        props.user.info.role.id;
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized = checkPermission(
+                    permissions,
+                    Permission.uploadAssessmentFinal,
+                );
+        }
+
+        return authorized;
+    };
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
     };
@@ -57,8 +153,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
-    const getStatusByPhase = (record: TDataProposalDetail) => {
-        let status = "";
+    const getStatus = (record: TDataProposalDetail): EProposalStatus => {
+        let status = undefined;
         if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
         if (record.phase === EProposalPhaseType.SURVEY)
             status = record.status_survey;
@@ -66,9 +162,16 @@ const DetailPage = (props: TPropsProposalDetail) => {
             status = record.status_assessment;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
-        return `${status}${status === undefined ? "" : " "}${
-            !record.is_draft ? record.phase : ""
-        }`;
+        return status;
+    };
+
+    const getPhase = (record: TDataProposalDetail) => {
+        const phase =
+            record.phase === EProposalPhaseType.FSA
+                ? record.phase
+                : toCapitalCase(record.phase);
+
+        return !record.is_draft ? phase : "";
     };
 
     return (
@@ -94,7 +197,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {getStatusByPhase(data)}
+                                        {getStatus(data)} {getPhase(data)}
                                     </Tag>
                                 </Col>
                                 <Col
@@ -111,91 +214,126 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
-                                                            EProposalType.TJSL && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_tjsl,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {data.phase}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.TJSL &&
+                                                            isAuthorized() && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_tjsl,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {getStatus(
+                                                                        data,
+                                                                    )}{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
 
                                                         {data.type ===
-                                                            EProposalType.SMI_SHARE && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_smi_share,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {data.phase}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.SMI_SHARE &&
+                                                            isAuthorized() && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_smi_share,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {getStatus(
+                                                                        data,
+                                                                    )}{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
                                                     </>
                                                 )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    onClick={handleButtonEdit}
-                                                >
-                                                    Edit
-                                                </Button>
-                                            )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    type="primary"
-                                                    danger
-                                                    onClick={handleDelete}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.editProposal,
+                                                ) && (
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.hapusProposal,
+                                                ) && (
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={handleDelete}
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                )}
                                         </Space>
                                         <Space>
                                             {data.url_file_fsa
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_fsa
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload FSA
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadFsaFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data.url_file_fsa
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload FSA
+                                                    </Button>
+                                                )}
                                             {data.url_file_survey
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_survey
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload Survey
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadSurveyFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data.url_file_survey
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload Survey
+                                                    </Button>
+                                                )}
                                             {data.url_file_assessment
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_assessment
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload Assessment
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadAssessmentFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data
+                                                                .url_file_assessment
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload Assessment
+                                                    </Button>
+                                                )}
                                         </Space>
                                     </Space>
                                 </Col>
@@ -392,9 +530,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.proposed_budget,
-                                                        ),
+                                                        data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
@@ -412,9 +548,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.approved_budget,
-                                                        ),
+                                                        data.approved_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>

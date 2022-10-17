@@ -21,7 +21,6 @@ use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
@@ -267,7 +266,7 @@ class FpkkService extends BaseService
         $memoProposals = ProposalDistributionMemo::with('proposal')
             ->where('is_assigned_to_fpkk', false)
             ->whereHas('distributionMemo', function ($query) {
-                $query->where('status', DistributionMemoStatus::APPROVED);
+                $query->where('status', ProposalStatus::DONE);
             })
             ->latest()
             ->get();

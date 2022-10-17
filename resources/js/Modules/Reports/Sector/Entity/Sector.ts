@@ -1,5 +1,4 @@
 import { IPaginateResponse } from "@/Modules/Common";
-import { TDataProposal } from "@/Modules/Proposals";
 
 type FilterOption = {
     label: string,
@@ -43,10 +42,8 @@ export type TPropsReportSectorRecap = {
 };
 
 type TDataReportBudgetBatch = {
-    allocation: number;
-    allocation_percentage: number;
+    realization: number;
     commitment: number;
-    commitment_percentage: number;
 };
 
 export type TDataReportSectorBudget = {
@@ -57,7 +54,23 @@ export type TDataReportSectorBudget = {
     batch_3: TDataReportBudgetBatch;
 };
 
+export type TDataTotalPerSector = {
+    id: number;
+    name: string;
+    commitment: number;
+    commitment_percentage: number;
+    realization: number;
+    realization_percentage: number;
+};
+
 export type TPropsReportSectorBudget = {
     data: IPaginateResponse<TDataReportSectorBudget>;
     yearList?: FilterOption[];
+    total?: {
+        commitment_total: number;
+        commitment_total_percentage: number;
+        realization_total: number;
+        realization_total_percentage: number;
+        total_per_sector: TDataTotalPerSector[];
+    };
 };

@@ -74,6 +74,7 @@ const Login = (): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
+        setIsLoading(false);
         setServerError(error, setError);
     });
 

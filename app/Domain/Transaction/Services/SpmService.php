@@ -337,7 +337,7 @@ class SpmService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $spm = $this->spm->findOrFail($id);
 
-            $proposalData = Proposal::with('asssessment')->where('id', $spm->proposal_id)->first();
+            $proposalData = Proposal::with('assessment')->where('id', $spm->proposal_id)->first();
 
             $this->updateProposalUsability($proposalData);
 
@@ -403,23 +403,23 @@ class SpmService extends BaseService
      */
     public function updateProposalUsability(Proposal $proposal): void
     {
-        if ($proposal->assessment()->stage_percentage == null) {
+        if ($proposal->assessment()->first()->stage_percentage == null) {
             $proposal->update([
                 'is_usable' => false,
             ]);
             return;
         }
 
-        $stagePercentages = explode(",", $proposal->assessment()->stage_percentage);
+        $stagePercentages = explode(",", $proposal->assessment()->first()->stage_percentage);
 
-        if ($proposal->assessment()->payment_stage == count($stagePercentages)) {
+        if ($proposal->assessment()->first()->payment_stage == count($stagePercentages)) {
             $proposal->update([
                 'is_usable' => false,
             ]);
         } else {
             $proposal->assessment()->update([
                 'payment_stage' => ($proposal->assessment->payment_stage) + 1,
-                'is_proposal_usable' => true,
+                'is_proposal_selectable' => true,
             ]);
             $proposal->update([
                 'is_assigned_to_memo' => false,

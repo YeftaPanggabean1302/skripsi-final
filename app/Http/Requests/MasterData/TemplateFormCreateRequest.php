@@ -24,7 +24,7 @@ class TemplateFormCreateRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' => ['required', 'string'],
+            'name' => ['required', 'string', 'unique:template_forms,name'],
             'attachment' => ['required', 'string'],
             'isActive' => ['boolean'],
         ];

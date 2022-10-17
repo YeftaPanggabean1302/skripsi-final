@@ -62,7 +62,6 @@ class DetailResource extends JsonResource
             'updated_at' => $this->updated_at->format('d-m-Y'),
             'url_type_tjsl' => $this->type === ProposalType::TJSL ? $this->urlTypeTjsl() : null,
             'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
-            // TODO: sementara general dulu, sambil melihat kebutuhan dari FE untuk respon activity_log
             'activities' => $this->activities()->get(),
             'url_file_fsa' => $this->urlFileFsa(),
             'url_file_survey' => $this->urlFileSurvey(),
@@ -71,7 +70,22 @@ class DetailResource extends JsonResource
             'status_survey' => optional($this->survey)->status,
             'status_assessment' => optional($this->assessment)->status,
             'assessment_feedback' => $this->getAssessmentFeedback(),
+            'assessment_phases' => $this->assessmentPhases(),
         ];
+    }
+
+    /**
+     * Get phases assessment
+     *
+     * @return mixed
+     */
+    public function assessmentPhases(): mixed
+    {
+        if ($assessment = $this->assessment()->first()) {
+            return $assessment->phases()->notApproved()->first(['status', 'description', 'role_id']);
+        }
+
+        return null;
     }
 
     /**

@@ -42,18 +42,16 @@ const workflowColumns: TableColumnsType<TLegalReviewActivity> = [
         title: "Tanggal",
         dataIndex: "created_at",
         key: "created_at",
-        render: (record) =>
-            moment(record, "DD-MM-YYYY hh:mm:ss").format("DD MMMM YYYY"),
     },
     {
         title: "User",
-        dataIndex: "causer_id",
-        key: "causer_id",
+        dataIndex: "causer_name",
+        key: "causer_name",
     },
     {
         title: "Role",
-        dataIndex: "causer_id",
-        key: "causer_id",
+        dataIndex: "causer_role_name",
+        key: "causer_role_name",
     },
     {
         title: "Keterangan",
@@ -150,7 +148,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
     return (
         <>
             <Main
-                title="Detail Proposal"
+                title="Detail Legal Review"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Legal Review", href: Route.LegalReview },
@@ -496,17 +494,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         ))}
                                     </Space>
                                 </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                        // height: "48rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow / Log Feedback Legal Review"
-                                ></Card>
                             </div>
                         </Col>
                     </Row>

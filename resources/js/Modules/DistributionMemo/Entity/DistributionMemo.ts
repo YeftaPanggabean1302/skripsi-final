@@ -1,4 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 import { string } from "yup";
 
 export type TDataMemo = {
@@ -16,6 +17,7 @@ export type TDataMemo = {
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
     yearList: TSelectOption[];
+    user: TUserInfo;
 };
 
 export type TDataFormMemo = {
@@ -28,10 +30,11 @@ export type TDataFormMemo = {
 };
 
 export enum MemoStatus {
-    DraftMemo = "Draft Memo",
-    ApproveMemo = "Approved Memo",
-    NeedApproval = "Need Approval",
-    Feedback = "Feedback",
+    DraftMemo = "Draft",
+    ApproveMemo = "Upload Final",
+    NeedApproval = "Persetujuan",
+    Feedback = "Masukan",
+    Done = "Done",
 }
 
 export type TProposalMemo = {
