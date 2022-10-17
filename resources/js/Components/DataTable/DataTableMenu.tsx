@@ -66,6 +66,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 onChange={(e) => handleSearch(e.target.value)}
                                 placeholder="Pencarian data"
                                 style={{ width: "15rem" }}
+                                allowClear={true}
                             />
                         )}
 
