@@ -233,7 +233,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                     color: "#25233A",
                 }}
             >
-                Laporan Anggaran Berdasarkan Stakeholder
+                Rekapitulasi tiap Tahapan
             </Typography.Text>
 
             <DataTable

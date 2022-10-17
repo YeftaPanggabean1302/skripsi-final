@@ -118,6 +118,7 @@ export const Route = {
     ReportSector: "/reports/sector",
     ReportSectorBudget: "/reports/sector/budget",
     ReportSectorRecap: "/reports/sector/recap",
+    ReportStakeholderBudget: "/reports/stakeholders/budget",
 
     ProgramMonitoring: "/program-monitorings",
     CreateProgramMonitoring: "/program-monitorings/create",
