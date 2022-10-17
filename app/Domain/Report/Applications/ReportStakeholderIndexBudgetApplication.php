@@ -21,55 +21,6 @@ class ReportStakeholderIndexBudgetApplication
     }
 
     /**
-     * Menghitung semua data berdasarkan sector
-     *
-     * @param Paginator $data
-     * @param DataTableRequest $request
-     * @return array
-     */
-    public function statistic(Paginator $data, DataTableRequest $request): array 
-    {
-        $stakeholderData = [];
-
-        foreach ($data->items as $proposal) {
-
-            $proposal = is_array($proposal) ? $proposal : $proposal->toArray();
-            $tahap = 1;
-
-            foreach ($proposal['proposal_memo'] as $memo) {
-                if ($tahap <= 3) {
-                    if ($request->phase && $request->phase > 0 && $request->phase <= 3) {
-                        if ($request->phase == $tahap) {
-                            $proposal['budget'] = (int)$memo['distribution_memo']['commitment'] ?? 0;
-                            $proposal['phase'] = $tahap;
-
-                            unset($proposal['proposal_memo']);
-                            array_push($stakeholderData, $proposal);
-                        }
-                    } else {
-                        $proposal['budget'] = (int)$memo['distribution_memo']['commitment'] ?? 0;
-                        $proposal['phase'] = $tahap;
-                        
-                        unset($proposal['proposal_memo']);
-                        array_push($stakeholderData, $proposal);
-                    }
-                }
-                $tahap++;
-            }
-
-            if (count($proposal['proposal_memo']) == 0) {
-                $proposal['budget'] = 0;
-                $proposal['phase'] = 0;
-
-                unset($proposal['proposal_memo']);
-                array_push($stakeholderData, $proposal);
-            }
-        }
-        
-        return $stakeholderData;
-    }
-
-    /**
      * Menampilkan data semua berdasarkan request sort dan search
      *
      * @param DataTableRequest $request
@@ -100,7 +51,7 @@ class ReportStakeholderIndexBudgetApplication
             })
             ->orderBy($sort, $order);
 
-        return Paginator::paginate($queryData, $request->page, $request->per_page);
+        return Paginator::paginateStakeholderReport($queryData, $request, $request->page, $request->per_page);
     }
 
     /**

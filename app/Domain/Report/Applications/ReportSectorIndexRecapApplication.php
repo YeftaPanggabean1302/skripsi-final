@@ -6,20 +6,12 @@ use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
 
 class ReportSectorIndexRecapApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'name'
-    ];
-    
-    const STATUS_SECTOR_RECAP = [
-        'allocation' => 0,
-        'allocation_percentage' => 0,
-        'commitment' => 0,
-        'commitment_percentage' => 0,
-        'realization' => 0,
-        'realization_percentage' => 0,
     ];
 
     public function __construct(
@@ -27,51 +19,6 @@ class ReportSectorIndexRecapApplication
         public DistributionMemo $distributionMemo,
     )
     {
-    }
-
-    /**
-     * Menghitung semua data berdasarkan sector
-     *
-     * @param Paginator $data
-     * @return array
-     */
-    public function statistic(Paginator $data): array
-    {
-        $total = [
-            'allocation' => 0,
-            'commitment' => 0,
-            'realization' => 0,
-        ];
-        $sectorData = [];
-
-        foreach ($data->items as $sector) {
-            
-            $sector = is_array($sector) ? $sector : $sector->toArray();
-            $sector = array_merge($sector, self::STATUS_SECTOR_RECAP);
-            
-            foreach ($sector['proposals'] as $proposal) {
-                $sector['allocation'] += $proposal['proposed_budget'] ?? 0;
-
-                foreach ($proposal['proposal_memo'] as $propMemo) {
-                    $sector['realization'] += $propMemo['budget_realization'] ?? 0;
-                    
-                    $sector['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
-                }
-            }
-            $total['allocation'] += $sector['allocation'] ?? 0;
-            $total['realization'] += $sector['realization'] ?? 0;
-            $total['commitment'] += $sector['commitment'] ?? 0;
-            
-            unset($sector['proposals']);
-            array_push($sectorData, $sector);
-        }
-        foreach ($sectorData as &$sector) {
-            $sector['allocation_percentage'] += $sector['allocation'] / ($total['allocation'] == 0 ? 1 : $total['allocation']) * 100;
-            $sector['realization_percentage'] += $sector['realization'] / ($total['realization'] == 0 ? 1 : $total['realization']) * 100;
-            $sector['commitment_percentage'] += $sector['commitment'] / ($total['commitment'] == 0 ? 1 : $total['commitment']) * 100;
-        }
-
-        return $sectorData;
     }
 
     /**
@@ -88,7 +35,6 @@ class ReportSectorIndexRecapApplication
         $queryData = $this->sector
             ->has('proposals')
             ->with('proposals.proposalMemo.distributionMemo')
-            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
@@ -100,7 +46,7 @@ class ReportSectorIndexRecapApplication
             })
             ->orderBy($sort, $order);
         
-        return Paginator::paginate($queryData, $request->page, $request->per_page);
+        return Paginator::paginateRecapReport($queryData, $request->page, $request->per_page);
     }
 
     /**
