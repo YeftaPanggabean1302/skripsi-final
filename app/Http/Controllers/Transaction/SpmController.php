@@ -83,6 +83,7 @@ class SpmController extends Controller
         $props = [
             'data' => new SpmDetailResource($proposalData),
             'logs' => $this->spmLogService->getSpmLogs($id),
+            'attachmentLogs' => $this->spmLogService->getSpmAttachmentsHistory($id),
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 

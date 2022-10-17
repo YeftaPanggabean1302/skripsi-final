@@ -39,14 +39,15 @@ class AssessmentService extends BaseService
      *
      * @param array $attributes
      * @param array $attrAttchment
-     * @return void
+     * @return Assessment
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrAttchment): void
+    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
     {
-        DB::transaction(function () use ($attributes, $attrAttchment) {
-            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attributes, $attrAttchment) {
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
+            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attributes, $attrProposals, $attrAttchment) {
                 $instance->save();
+                $instance->proposal->update($attrProposals);
                 $instance->attachments()->create($attrAttchment);
                 if ($attributes['status'] !== ProposalStatus::DRAFT) {
                     $this->createPhases($instance);
@@ -82,10 +83,11 @@ class AssessmentService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Assessment $assessment, array $attributes, array $attrAttchment): void
+    public function updateWithAttachment(Assessment $assessment, array $attributes, array $attrProposals, array $attrAttchment): void
     {
-        DB::transaction(function () use ($assessment, $attributes, $attrAttchment) {
-            return tap($assessment->update($attributes), function () use ($assessment, $attrAttchment) {
+        DB::transaction(function () use ($assessment, $attributes, $attrProposals, $attrAttchment) {
+            return tap($assessment->update($attributes), function () use ($assessment, $attrProposals, $attrAttchment) {
+                $assessment->proposal->update($attrProposals);
                 if (!empty($attrAttchment['upload_file'])) {
                     $assessment->attachments()->create($attrAttchment);
                 }

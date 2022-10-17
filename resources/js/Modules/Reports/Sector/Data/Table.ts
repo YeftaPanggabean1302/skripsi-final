@@ -141,3 +141,31 @@ export const BudgetTableColumn = [
         ],
     },
 ];
+
+export const BudgetRecapTableColumn = [
+    {
+        title: "Tahapan",
+        key: "name",
+        dataIndex: "name",
+    },
+    {
+        title: "Komitment",
+        key: "commitment",
+        dataIndex: "commitment",
+    },
+    {
+        title: "% Komitment",
+        key: "commitment_percentage",
+        dataIndex: "commitment_percentage",
+    },
+    {
+        title: "Realisasi",
+        key: "realization",
+        dataIndex: "realization",
+    },
+    {
+        title: "% Realisasi",
+        key: "realization_percentage",
+        dataIndex: "realization_percentage",
+    },
+];

@@ -103,7 +103,7 @@ class ReportController extends Controller
             'batchList' => $this->reportStakeholderIndexBudgetApplication->phaseOptions(),
         ];
 
-        return Inertia::render('Dashboard', $response);
+        return Inertia::render('Reports/Stakeholder/Budget', $response);
     }
 
     /**

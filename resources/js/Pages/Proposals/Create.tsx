@@ -16,6 +16,9 @@ import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { useDidUpdateEffect } from "@/Utils/hooks";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -36,11 +39,15 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 
 type TPropsCreatePage = {
     proposal_types: [];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const Create = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { proposal_types } = props;
+    const { permissions } = props.user.info.role;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [sectorOptions, setSectorOptions] = React.useState([]);
@@ -49,6 +56,11 @@ const Create = (props: TPropsCreatePage) => {
     const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
     const [isDraft, setIsDraft] = React.useState(false);
+
+    const isHasPermissionCreate = checkPermission(
+        permissions,
+        Permission.tambahProposal,
+    );
 
     const {
         handleSubmit,
@@ -163,6 +175,7 @@ const Create = (props: TPropsCreatePage) => {
                         labelCol={{ span: 3 }}
                         labelAlign="left"
                         colon={false}
+                        disabled={!isHasPermissionCreate}
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
@@ -313,25 +326,29 @@ const Create = (props: TPropsCreatePage) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Batalkan
                                 </Button>
-                                <Button
-                                    type="dashed"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isDraft && isLoading}
-                                    onClick={() => {
-                                        handleIsDraftButton();
-                                    }}
-                                >
-                                    Draft
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={!isValid}
-                                    loading={!isDraft && isLoading}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionCreate && (
+                                    <>
+                                        <Button
+                                            type="dashed"
+                                            htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isDraft && isLoading}
+                                            onClick={() => {
+                                                handleIsDraftButton();
+                                            }}
+                                        >
+                                            Draft
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="submit"
+                                            disabled={!isValid}
+                                            loading={!isDraft && isLoading}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </>
+                                )}
                             </Space>
                         </Row>
                     </Form>

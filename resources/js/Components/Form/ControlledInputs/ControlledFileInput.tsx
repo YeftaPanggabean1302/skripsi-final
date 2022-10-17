@@ -14,6 +14,7 @@ type ControlledFileProps<T> = UploadProps &
         prefix?: string | null;
         fileVersion?: number | null;
         errorMessage?: string;
+        accept?: string;
     };
 
 const ControlledFileInput = <T,>({

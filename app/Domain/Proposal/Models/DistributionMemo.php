@@ -29,7 +29,9 @@ class DistributionMemo extends Model
         'year',
         'description',
         'status',
-        'attachment_final_id'
+        'attachment_final_id',
+        'total',
+        'commitment'
     ];
    
     /**
@@ -39,7 +41,8 @@ class DistributionMemo extends Model
      */
     public function attachments(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')
+        ->orderByDesc('id');
     }
 
     /**

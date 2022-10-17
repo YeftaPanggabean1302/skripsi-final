@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\IAM\Models\Role;
 use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -141,12 +142,12 @@ if (!function_exists('insertLogArray')) {
      * @return array
      * @throws \Throwable
      */
-    function insertLogArray(string $description, Carbon $date, User $user): array
+    function insertLogArray(string $description, Carbon $date, User|Role $user): array
     {
         $logData = [
             'description' => $description,
             'causer_name' => $user->name,
-            'causer_role' => $user->role->name,
+            'causer_role' => $user->role->name ?? $user->name ,
             'created_at' => $date->format('d F Y'),
         ];
 
