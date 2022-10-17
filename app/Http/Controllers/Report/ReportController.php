@@ -120,7 +120,7 @@ class ReportController extends Controller
             'year' => getValueOrDefault($request->year, [], 0),
             'periode' => getValueOrDefault($request->batch, [], 0),
             'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
-            'data' => $this->reportSectorApplication->statistic($sector),
+            'data' => $sector,
         ];
         
         $pdf = PDF::loadView('report', ['data' => $data]);

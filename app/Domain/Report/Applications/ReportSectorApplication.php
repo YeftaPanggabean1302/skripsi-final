@@ -198,6 +198,6 @@ class ReportSectorApplication
             ->get()
             ->toArray();
 
-        return $queryData;
+        return $this->statistic($queryData);
     }
 }
