@@ -82,7 +82,6 @@ class DistributionMemoLogService
 
      /**
      * Get selected distribution memo attachment history
-     * fungsi ini hanya akan mengambil 10 log terbaru
      * 
      * @param int $id
      * @return array

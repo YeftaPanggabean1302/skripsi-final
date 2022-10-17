@@ -74,7 +74,8 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Detail', [
             'data' => new BastDetailResource($data),
-            'logs' => $this->bastLogService->getBastLogs($id)
+            'logs' => $this->bastLogService->getBastLogs($id),
+            'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($id),
         ]);
     }
 
