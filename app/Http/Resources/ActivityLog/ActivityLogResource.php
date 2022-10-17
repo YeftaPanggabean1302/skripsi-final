@@ -23,7 +23,7 @@ class ActivityLogResource extends JsonResource
             'causer_role_name' => $this->causer_type::find($this->causer_id)?->role?->name,
             'propoerties' => $this->properties,
             'event' => $this->event,
-            'created_at' => $this->created_at->translatedFormat('d M Y H:i:s'),
+            'created_at' => $this->created_at->translatedFormat('d F Y'),
         ];
     }
 }
