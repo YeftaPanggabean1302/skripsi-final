@@ -7,6 +7,7 @@ export type TDataProposal = {
     location_province: string;
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
+    stakeholder_institution: string | null;
     phase: EProposalPhaseType | null;
     status_fsa: string | null;
     status_survey: string | null;
