@@ -27,13 +27,15 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
-import { EApprovalState } from "@/Modules/Approvals";
 import { toCapitalCase } from "@/Utils/string";
+import FileInfo from "@/Components/Text/FileInfo";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     upload_file: yup.string(),
@@ -50,10 +52,13 @@ type TPropsSurvey = {
     conditions: SelectOption[];
     survey: TDataSurvey;
     approval_state_options: SelectOption[];
-    user: TDataUser;
+    user: {
+        info: TDataUser;
+    };
 };
 
 const ApprovalSurveyDetail = (props: TPropsSurvey) => {
+    const { permissions } = props.user.info.role;
     const { proposal, survey, approval_state_options } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
@@ -174,7 +179,11 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                             ),
                         !proposal.is_rejected &&
                             survey.data.status ===
-                                EProposalStatus.UploadFinal && (
+                                EProposalStatus.UploadFinal &&
+                            checkPermission(
+                                permissions,
+                                Permission.uploadSurveyLapanganFinal,
+                            ) && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -213,14 +222,14 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     <Tag
                                         color={
                                             survey.data.status ===
-                                            EApprovalState.Rejected
+                                            EProposalStatus.Rejected
                                                 ? `red`
                                                 : `blue`
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
-                                            ? EApprovalState.Rejected
+                                            ? EProposalStatus.Rejected
                                             : `${
                                                   proposal.status_survey ||
                                                   "Proses"
@@ -262,7 +271,11 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EProposalStatus.Approval && (
+                                        EProposalStatus.Approval &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.keputusanSurveyLapangan,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -394,7 +407,11 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EProposalStatus.UploadFinal && (
+                                        EProposalStatus.UploadFinal &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.uploadSurveyLapanganFinal,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -422,7 +439,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                         Survey Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept={docFileType}
+                                                        accept={pdfFileType}
                                                         placeholder="Upload"
                                                         label=""
                                                         control={control}
@@ -435,24 +452,24 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         </Row>
                                     )}
 
-                                <Row style={{ marginTop: "3rem" }}>
-                                    <Col span={24}>
-                                        {survey.data.attachments.map(
-                                            (dt, i) => (
-                                                <Button
-                                                    type="primary"
-                                                    shape="round"
-                                                    icon={<DownloadOutlined />}
-                                                    key={i}
-                                                    target="_blank"
-                                                    href={dt.upload_file_url}
-                                                >
-                                                    Unduh File Survey
-                                                </Button>
-                                            ),
-                                        )}
-                                    </Col>
-                                </Row>
+                                {survey.data.status ===
+                                    EProposalStatus.Approval && (
+                                    <Row style={{ marginTop: "3rem" }}>
+                                        <Col span={24}>
+                                            {survey.data.attachments.map(
+                                                (dt, i) => (
+                                                    <FileInfo
+                                                        label="Link File Survey"
+                                                        title={dt.upload_file}
+                                                        link={
+                                                            dt.upload_file_url
+                                                        }
+                                                    />
+                                                ),
+                                            )}
+                                        </Col>
+                                    </Row>
+                                )}
                             </Form>
                         </Col>
                         <Col

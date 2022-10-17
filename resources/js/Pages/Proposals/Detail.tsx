@@ -222,21 +222,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             )}
 
                                                         {data.type ===
-                                                            EProposalType.SMI_SHARE && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_smi_share,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {getStatus(
-                                                                    data,
-                                                                )}{" "}
-                                                                {getPhase(data)}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.SMI_SHARE &&
+                                                            isAuthorized() && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_smi_share,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {getStatus(
+                                                                        data,
+                                                                    )}{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
                                                     </>
                                                 )}
                                             {data.is_draft && (
