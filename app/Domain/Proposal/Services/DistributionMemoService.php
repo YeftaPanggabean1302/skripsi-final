@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Enums\DistributionMemoStatus;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class DistributionMemoService extends BaseService
 {
@@ -72,7 +73,7 @@ class DistributionMemoService extends BaseService
         DB::transaction(function () use ($id) {
             $distributionMemo = $this->distributionMemo->findOrFail($id);
 
-            $distributionMemo->update(['status' => DistributionMemoStatus::APPROVED]);
+            $distributionMemo->update(['status' => ProposalStatus::UPLOAD_FINAL]);
 
             $distributionMemo->approvals()->update([
                 'state' => ApprovalState::APPROVED,
@@ -96,7 +97,7 @@ class DistributionMemoService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $distributionMemo = $this->distributionMemo->findOrFail($id);
 
-            $distributionMemo->update(['status' => DistributionMemoStatus::FEEDBACK]);
+            $distributionMemo->update(['status' => ProposalStatus::FEEDBACK]);
 
             $distributionMemo->approvals()->update([
                 'state' => ApprovalState::FEEDBACK,
@@ -127,6 +128,7 @@ class DistributionMemoService extends BaseService
 
             $distributionMemo->update([
                 'attachment_final_id' => $distributionMemo->attachments()->latest()->value('id'),
+                'status' => ProposalStatus::DONE
             ]);
 
             return $distributionMemo;

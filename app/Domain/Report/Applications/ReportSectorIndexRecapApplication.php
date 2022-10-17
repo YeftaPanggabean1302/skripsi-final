@@ -32,10 +32,10 @@ class ReportSectorIndexRecapApplication
     /**
      * Menghitung semua data berdasarkan sector
      *
-     * @param array $data
+     * @param Paginator $data
      * @return array
      */
-    public function statistic(array $data): array
+    public function statistic(Paginator $data): array
     {
         $total = [
             'allocation' => 0,
@@ -44,9 +44,11 @@ class ReportSectorIndexRecapApplication
         ];
         $sectorData = [];
 
-        foreach ($data as &$sector) {
+        foreach ($data->items as $sector) {
+            
+            $sector = is_array($sector) ? $sector : $sector->toArray();
             $sector = array_merge($sector, self::STATUS_SECTOR_RECAP);
-
+            
             foreach ($sector['proposals'] as $proposal) {
                 $sector['allocation'] += $proposal['proposed_budget'] ?? 0;
 
@@ -85,26 +87,20 @@ class ReportSectorIndexRecapApplication
 
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
+            ->with('proposals.proposalMemo.distributionMemo')
             ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals', function ($query) use ($year) {
-                    $query->whereHas('proposalMemo', function ($query) use ($year) {
-                        $query->whereHas('distributionMemo', function ($query) use ($year) {
-                            return $query->where('year', $year);
-                        });
-                    });
+                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
+                    return $query->where('year', $year);
                 });
             })
-            ->orderBy($sort, $order)
-            ->get()
-            ->toArray();
+            ->orderBy($sort, $order);
         
-        return Paginator::paginateArray($this->statistic($queryData), $request->page, $request->per_page);
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
 
     /**

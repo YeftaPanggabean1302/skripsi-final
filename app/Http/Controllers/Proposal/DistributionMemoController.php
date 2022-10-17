@@ -12,7 +12,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
 use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
 use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
@@ -28,6 +27,7 @@ use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
 use App\Domain\Proposal\Applications\ProposalDistributionMemoEditApplication;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
 use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 
@@ -58,7 +58,7 @@ class DistributionMemoController extends Controller
 
         return Inertia::render('Proposals/DistributionMemo/Index', [
             'data' => ((new MemoIndexCollection($data->items))->additional(['meta' => $data->meta])),
-            'memoStatus' => DistributionMemoStatus::getValues(),
+            'memoStatus' => ProposalStatus::getValues(),
             'yearList' => $this->distributionMemoIndexApplication->yearList(),
         ]);
     }
@@ -117,9 +117,7 @@ class DistributionMemoController extends Controller
         $proposalDistributionMemo = $this->proposalMemoEditApplication->fetch($request, $distributionMemoProposalIds);
         $choosenProposal = $this->proposalMemoDetailApplication->fetch($request, $id);
 
-        if (!$distributionMemo->status == DistributionMemoStatus::DRAFT) {
-            abort(404);
-        }
+        abort_if($distributionMemo->status !== ProposalStatus::DRAFT, 404);
 
         $props = [
             'memo' => new MemoEditResource($distributionMemo),
@@ -146,6 +144,19 @@ class DistributionMemoController extends Controller
     }
 
     /**
+     * Show upload final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        return Inertia::render('Proposals/DistributionMemo/Final', [
+            'id' => $id
+        ]);
+    }
+
+    /**
      * Action create new data
      *
      * @param DistributionMemoCreateRequest $requestDistributionMemo
@@ -159,7 +170,7 @@ class DistributionMemoController extends Controller
         $latestMemoId = DistributionMemo::latest()->value('id');
 
         $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
-        
+
         $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
 
         $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
