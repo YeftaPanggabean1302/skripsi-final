@@ -29,7 +29,9 @@ class DistributionMemo extends Model
         'year',
         'description',
         'status',
-        'attachment_final_id'
+        'attachment_final_id',
+        'total',
+        'commitment'
     ];
    
     /**
