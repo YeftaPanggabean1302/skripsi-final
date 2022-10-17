@@ -37,6 +37,7 @@ class FeedbackResource extends JsonResource
             'status' => $this->status,
             'attachment' => new AttachmentResource($attachment),
             'approvals' => new ApprovalCollection($this->whenLoaded('approvals')),
+            'approved_budget' => $this->proposal->approved_budget,
         ];
     }
 }
