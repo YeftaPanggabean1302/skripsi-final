@@ -112,10 +112,17 @@ class FpkkCrudApplication
      */
     public function update(int $id, FpkkUpdateRequest $request): void
     {
+        $fpkkType = 1;
+
+        if ($request['allocated_budget'] > FpkkBudgetThreshold::FIFTY_MILLION) {
+            $fpkkType = $this->fpkkService->determineFpkkType($request['allocated_budget']);
+        }
+
         $this->fpkkService->updateWithAttachment(
             $this->find($id),
             [
                 'fpkk_number' => $request->fpkk_number,
+                'fpkk_type' => $fpkkType,
                 'allocated_budget' => $request->allocated_budget,
                 'implementation_start_date' => $request->implementation_start_date,
                 'implementation_end_date' => $request->implementation_end_date,
