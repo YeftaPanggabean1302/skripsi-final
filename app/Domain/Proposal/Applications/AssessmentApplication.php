@@ -43,15 +43,16 @@ class AssessmentApplication
      * Create new data from request
      *
      * @param array $attributes
-     * @return void
+     * @return Assessment
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Assessment
     {
         $attributes = collect($attributes);
 
-        $this->assessmentService->createWithAttachment(
-            $attributes->except('upload_file')->toArray(),
+        return $this->assessmentService->createWithAttachment(
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }
@@ -81,7 +82,8 @@ class AssessmentApplication
 
         $this->assessmentService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('upload_file')->toArray(),
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }
