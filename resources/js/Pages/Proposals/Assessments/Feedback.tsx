@@ -31,8 +31,10 @@ import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import { createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync } from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
+import { Permission } from "@/Enums/Permission";
+import { TDataUser } from "@/Modules/User";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -40,6 +42,9 @@ type TPropsAssessment = {
     handover_types: SelectOption[];
     assessment: TDataAssessment;
     handover_methods: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
@@ -62,17 +67,21 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
                 test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
             }),
     }),
-    proposed_budget: yup
+    approved_budget: yup
         .number()
-        .typeError("Field anggaran usulan wajib diisi")
-        .min(0)
-        .required("Field anggaran usulan wajib diisi"),
+        .typeError("Field anggaran disetujui wajib diisi")
+        .min(
+            1,
+            "Field anggaran disetujui tidak boleh kurang dari sama dengan 0",
+        )
+        .required("Field anggaran disetujui wajib diisi"),
     upload_file: yup.string().nullable(),
 });
 
 const yupSync = createYupSync(schema);
 
 const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
+    const { permissions } = props.user.info.role;
     const {
         download_template_assessment,
         proposal,
@@ -85,6 +94,11 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     const [form] = Form.useForm();
 
     const watchHandoverType = Form.useWatch("handover_type", form);
+
+    const isHasPermissionFeedback = checkPermission(
+        permissions,
+        Permission.editAssessment,
+    );
 
     const onSubmit = async () => {
         await form.validateFields();
@@ -150,14 +164,16 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionFeedback && (
+                                    <Button
+                                        type="primary"
+                                        htmlType="button"
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -229,20 +245,36 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
+                            <Row style={{ marginTop: "0.5rem" }}>
+                                <Col flex="110px">
+                                    <Typography.Text type="secondary">
+                                        Anggaran Usulan
+                                    </Typography.Text>
+                                </Col>
+                                <Col flex="auto">
+                                    <Typography.Text>
+                                        Rp{" "}
+                                        {String(
+                                            proposal.proposed_budget,
+                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
 
                             <Form
                                 form={form}
-                                labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
                                 onFinish={onSubmit}
+                                disabled={!isHasPermissionFeedback}
                                 layout="vertical"
                                 initialValues={{
                                     handover_method: assessment.handover_method,
                                     handover_type: assessment.handover_type,
                                     stage_percentage:
                                         assessment.stage_percentage?.split(","),
+                                    approved_budget: assessment.approved_budget,
                                     upload_file: null,
                                 }}
                             >
@@ -283,11 +315,23 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
-                                            name="proposed_budget"
-                                            label="Anggaran Usulan"
+                                            name="approved_budget"
+                                            label="Anggaran Disetujui"
                                         >
                                             <InputNumber
-                                                min={0}
+                                                placeholder="Anggaran Disetujui"
+                                                formatter={(value) =>
+                                                    `${value}`?.replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ",",
+                                                    )
+                                                }
+                                                parser={(value) =>
+                                                    value?.replace(
+                                                        /\$\s?|(,*)/g,
+                                                        "",
+                                                    )
+                                                }
                                                 style={{ width: "100%" }}
                                             />
                                         </Form.Item>

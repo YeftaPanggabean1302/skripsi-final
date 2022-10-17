@@ -470,6 +470,20 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         </Col>
                                     </Row>
                                 )}
+
+                                {survey.data.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            title={
+                                                survey.data.approvals[
+                                                    survey.data.approvals
+                                                        .length - 1
+                                                ].attachment.upload_file
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Form>
                         </Col>
                         <Col

@@ -53,7 +53,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
             if (getStatus(data) === EProposalStatus.Process)
                 authorized = checkPermission(permissions, Permission.prosesFsa);
 
-            if (getStatus(data) === EProposalStatus.Draft)
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
                 authorized = checkPermission(permissions, Permission.editFsa);
 
             if (getStatus(data) === EProposalStatus.Approval)
@@ -76,7 +79,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     Permission.prosesSurveyLapangan,
                 );
 
-            if (getStatus(data) === EProposalStatus.Draft)
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
                 authorized = checkPermission(
                     permissions,
                     Permission.editSurveyLapangan,
@@ -102,7 +108,10 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     Permission.prosesAssessment,
                 );
 
-            if (getStatus(data) === EProposalStatus.Draft)
+            if (
+                getStatus(data) === EProposalStatus.Draft ||
+                getStatus(data) === EProposalStatus.Feedback
+            )
                 authorized = checkPermission(
                     permissions,
                     Permission.editAssessment,
@@ -508,9 +517,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.proposed_budget,
-                                                        ),
+                                                        data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
@@ -528,9 +535,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.approved_budget,
-                                                        ),
+                                                        data.approved_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
