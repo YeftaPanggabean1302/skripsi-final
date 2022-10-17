@@ -130,7 +130,7 @@ const Create = (props: TPropsCreatePage) => {
 
     const handleStakeholderInstitutionOptions = (keyword: string) => {
         if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsStakeholderDepartments}`, {
+            Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
                 keyword: keyword,
                 columns: "institution",
             }).then((res) => {
@@ -142,8 +142,7 @@ const Create = (props: TPropsCreatePage) => {
     const handleStakeholderProposerOptions = (keyword: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
             keyword: keyword,
-            columns: "proposer",
-            condition_column: "proposer",
+            condition_column: "institution",
             condition_value: getValues("stakeholder_department"),
         }).then((res) => {
             setProposerOptions(res.data.data);
