@@ -87,6 +87,11 @@ export type TDataProposalDetail = {
         upload_file_url: string;
     };
     assessment_feedback: string | null;
+    assessment_phases?: {
+        status: string;
+        description: string;
+        role_id: string|number;
+    };
 };
 
 export type TPropsProposals = {
