@@ -265,6 +265,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_LEGAL_REVIEW)->delete('/delete/{id}', 'LegalReviewController@delete');
     });
 
     Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {

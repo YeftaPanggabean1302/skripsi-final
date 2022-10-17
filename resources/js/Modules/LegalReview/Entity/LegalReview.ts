@@ -1,4 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
 
 export type TDataLegalReview = {
     id: number;
@@ -76,9 +77,9 @@ export type TDataLegalReviewDetail = {
         status: string;
         submission_number: string;
     };
-    phases: {
+    phases?: {
         description: string;
-        role_id: number;
+        role_id: number|string;
         status: string;
     };
     pks: {
@@ -99,6 +100,9 @@ export type TDataLegalReviewDetail = {
 
 export type TPropsLegalReview = {
     data: IPaginateResponse<TDataLegalReview>;
+    user: {
+        info: TDataUser;
+    };
 };
 
 export enum ELegalReviewStatus {

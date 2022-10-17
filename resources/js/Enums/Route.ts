@@ -256,6 +256,7 @@ export const EndpointRoute = {
     LegalReviewCreate: "/legal-reviews/create",
     LegalReviewUpdate: "/legal-reviews/update",
     LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewDelete: "/legal-reviews/delete",
     LegalReviewApproval: "/approval",
 
     CreateReminder: "/reminders/create",
