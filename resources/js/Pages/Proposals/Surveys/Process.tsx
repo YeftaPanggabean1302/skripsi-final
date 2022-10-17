@@ -25,6 +25,7 @@ import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { EApprovalState } from "@/Modules/Approvals";
+import { toCapitalCase } from "@/Utils/string";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -142,7 +143,9 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             : `${
                                                   proposal.status_survey ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>

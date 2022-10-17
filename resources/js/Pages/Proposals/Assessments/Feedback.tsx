@@ -32,6 +32,7 @@ import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { createYupSync } from "@/Utils/utils";
+import { toCapitalCase } from "@/Utils/string";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -186,7 +187,9 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             : `${
                                                   proposal.status_assessment ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>

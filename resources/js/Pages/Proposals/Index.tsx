@@ -17,6 +17,7 @@ import {
     EProposalPhaseType,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
+import { toCapitalCase } from "@/Utils/string";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
@@ -40,7 +41,14 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
             status = record.status_assessment;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
-        return `${status}${status === undefined ? "" : " "}${!record.is_draft ? record.phase : ""}`;
+        // remove capitalize case phase except FSA
+        const phase =
+            record.phase === EProposalPhaseType.FSA
+                ? record.phase
+                : toCapitalCase(record.phase);
+        return `${status}${status === undefined ? "" : " "}${
+            !record.is_draft ? phase : ""
+        }`;
     };
 
     const proposalStatusOptions = useMemo(() => {

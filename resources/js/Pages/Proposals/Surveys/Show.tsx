@@ -33,6 +33,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
 import { EApprovalState } from "@/Modules/Approvals";
+import { toCapitalCase } from "@/Utils/string";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     upload_file: yup.string(),
@@ -223,7 +224,9 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                             : `${
                                                   proposal.status_survey ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>
