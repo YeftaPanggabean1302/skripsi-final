@@ -517,9 +517,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.proposed_budget,
-                                                        ),
+                                                        data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
@@ -537,9 +535,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.approved_budget,
-                                                        ),
+                                                        data.approved_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>

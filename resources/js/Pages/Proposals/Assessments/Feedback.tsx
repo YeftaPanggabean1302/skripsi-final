@@ -67,11 +67,14 @@ const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
                 test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
             }),
     }),
-    budget_approved: yup
+    approved_budget: yup
         .number()
-        .typeError("Field anggaran usulan wajib diisi")
-        .min(0)
-        .required("Field anggaran usulan wajib diisi"),
+        .typeError("Field anggaran disetujui wajib diisi")
+        .min(
+            1,
+            "Field anggaran disetujui tidak boleh kurang dari sama dengan 0",
+        )
+        .required("Field anggaran disetujui wajib diisi"),
     upload_file: yup.string().nullable(),
 });
 
@@ -250,7 +253,10 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        {proposal.proposed_budget}
+                                        Rp{" "}
+                                        {String(
+                                            proposal.proposed_budget,
+                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -268,6 +274,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     handover_type: assessment.handover_type,
                                     stage_percentage:
                                         assessment.stage_percentage?.split(","),
+                                    approved_budget: assessment.approved_budget,
                                     upload_file: null,
                                 }}
                             >
@@ -308,12 +315,23 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
-                                            name="budget_approved"
+                                            name="approved_budget"
                                             label="Anggaran Disetujui"
                                         >
                                             <InputNumber
                                                 placeholder="Anggaran Disetujui"
-                                                min={0}
+                                                formatter={(value) =>
+                                                    `${value}`?.replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ",",
+                                                    )
+                                                }
+                                                parser={(value) =>
+                                                    value?.replace(
+                                                        /\$\s?|(,*)/g,
+                                                        "",
+                                                    )
+                                                }
                                                 style={{ width: "100%" }}
                                             />
                                         </Form.Item>

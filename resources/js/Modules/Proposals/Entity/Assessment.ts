@@ -5,7 +5,7 @@ export type TFormAssessment = {
     handover_method: string;
     stage_percentage: string[];
     upload_file: string;
-    budget_approved: number;
+    approved_budget: number;
 };
 
 export type TFormApprovalAssessment = {
@@ -20,6 +20,7 @@ export type TDataAssessment = {
     handover_method: string;
     stage_percentage: string;
     status: string;
+    approved_budget: number;
     attachment: TDataAttachment;
     approvals: TAssessmentApproval[];
 };
@@ -30,6 +31,7 @@ export type TDataAssessmentDetail = {
     handover_method: string;
     stage_percentage: string;
     status: string;
+    approved_budget: number;
     attachments: TDataAttachment[];
     approvals: TAssessmentApproval[];
 };

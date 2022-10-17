@@ -309,6 +309,36 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
+                            <Row style={{ marginTop: "0.5rem" }}>
+                                <Col flex="110px">
+                                    <Typography.Text type="secondary">
+                                        Anggaran Usulan
+                                    </Typography.Text>
+                                </Col>
+                                <Col flex="auto">
+                                    <Typography.Text>
+                                        Rp{" "}
+                                        {String(
+                                            proposal.proposed_budget,
+                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
+                            <Row style={{ marginTop: "0.5rem" }}>
+                                <Col flex="110px">
+                                    <Typography.Text type="secondary">
+                                        Anggaran Diajukan
+                                    </Typography.Text>
+                                </Col>
+                                <Col flex="auto">
+                                    <Typography.Text>
+                                        Rp{" "}
+                                        {String(
+                                            proposal.approved_budget,
+                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
 
                             <Form
                                 form={form}
