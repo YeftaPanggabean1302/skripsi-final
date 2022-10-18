@@ -37,13 +37,17 @@ class ReportBudgetTotalResource extends ResourceCollection
                 $totalPhase['commitment_total'] += (int)$sector->sectorBudget["batch_{$i}"]['commitment'] ?? 0;
             }
         }
-    
+
+        $commitmentTotal = $totalPhase['commitment_total'];
+        $realizationTotal = $totalPhase['realization_total'];
+        unset($totalPhase['commitment_total'], $totalPhase['realization_total']);
+
         return [
             'total_per_sector' => $totalPhase,
-            'commitment_total' => $totalPhase['commitment_total'],
-            'realization_total' => $totalPhase['realization_total'],
-            'commitment_total_percentage' => $totalPhase['commitment_total'] > 0 ? 100 : 0,
-            'realization_total_percentage' => $totalPhase['realization_total'] > 0 ? 100 : 0,
+            'commitment_total' => $commitmentTotal,
+            'realization_total' => $realizationTotal,
+            'commitment_total_percentage' => $commitmentTotal > 0 ? 100 : 0,
+            'realization_total_percentage' => $realizationTotal > 0 ? 100 : 0,
         ];
     }
     
