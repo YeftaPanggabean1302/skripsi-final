@@ -42,7 +42,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    upload_file: yup.string().nullable(),
     support_document_ids: yup.array().test({
         message: "Support document wajib dipilih",
         test: (arr) => {
@@ -211,11 +211,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     pks_number: props.data.pks_number,
                     description: props.data.description,
                     proposal_id: props.data.proposal_value,
-                    upload_file:
-                        props.data.attachment_sheets?.length &&
-                        props.data.attachment_sheets[
-                            props.data.attachment_sheets?.length - 1
-                        ]?.upload_file,
+                    upload_file: null,
                     support_document_ids: props.data.beneficiary_document_ids,
                 }}
                 layout="vertical"

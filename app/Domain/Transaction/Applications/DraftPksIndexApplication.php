@@ -88,7 +88,7 @@ class DraftPksIndexApplication
      * @param array $acceptIds
      * @return Paginator
      */
-    public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, ?int $proposal_id, array $acceptIds = []): Paginator
+    public function fetchBeneficiaryDocumentsByProposalId(DataTableRequest $request, ?int $proposal_id, array $acceptIds = [], bool $is_detail = false): Paginator
     {
         $queryData = $this->proposal
             ->distinct()
@@ -100,15 +100,18 @@ class DraftPksIndexApplication
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments.module_id AND at.module_type = attachments.module_type ORDER BY at.id DESC) AS attachments_upload_file'),
             ])
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
-            ->leftJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
-            ->leftJoin('support_documents', 'beneficiary_documents.support_document_id', '=', 'support_documents.id')
+            ->rightJoin('beneficiary_documents', 'beneficiary_documents.beneficiary_id', '=', 'beneficiaries.id')
+            ->rightJoin('support_documents', 'beneficiary_documents.support_document_id', '=', 'support_documents.id')
             ->leftJoin('attachments', function (JoinClause $join) {
                 return $join->on('attachments.module_id', '=', 'beneficiary_documents.id')
                     ->where('attachments.module_type', '=', BeneficiaryDocument::class);
             })
+            ->when($is_detail, function (Builder $query) {
+                return $query->rightJoin('beneficiary_document_pks', 'beneficiary_documents.id', '=', 'beneficiary_document_pks.beneficiary_document_id');
+            })
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
-            ->when(count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
+            ->when($is_detail && count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
             ->orderByDesc('proposals.id');

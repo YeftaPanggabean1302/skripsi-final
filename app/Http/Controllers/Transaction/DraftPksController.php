@@ -79,7 +79,8 @@ class DraftPksController extends Controller
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
             $request,
             $draftPks->proposal_id,
-            $draftPks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
+            $draftPks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray(),
+            true
         );
 
         return Inertia::render('DraftPks/Detail', [
