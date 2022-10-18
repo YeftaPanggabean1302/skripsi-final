@@ -111,18 +111,18 @@ class SelectOptionController extends Controller
     }
 
     /**
-     * Component select options get data stakeholder departments by keyword
+     * Component select options get data stakeholder by keyword
      *
      * @param SelectOptionRequest $request
      * @return JsonResponse
      */
-    public function stakeholderDepartments(SelectOptionRequest $request): JsonResponse
+    public function stakeholders(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'department');
 
         $query = $this->stakeholderService->model
-            ->select('department')
+            ->select($request->columns ?? 'department')
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
@@ -131,7 +131,8 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'department', 'department');
+        $columns = explode(',', $request->columns);
+        $data = convertToSelectOptions($query, $columns[0], $columns);
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
@@ -145,7 +146,7 @@ class SelectOptionController extends Controller
     public function stakeholderProposers(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
-        $concat = resolveConcat($request->columns ?? 'proposer');
+        $concat = resolveConcat('proposer');
 
         $query = $this->stakeholderService->model
             ->when($keyword, function ($query) use ($keyword, $concat) {

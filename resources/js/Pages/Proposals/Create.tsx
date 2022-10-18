@@ -140,20 +140,21 @@ const Create = (props: TPropsCreatePage) => {
         }
     };
 
-    const handleDepartmentOptions = (keyword: string) => {
+    const handleStakeholderInstitutionOptions = (keyword: string) => {
         if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsStakeholderDepartments}`, {
+            Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
                 keyword: keyword,
+                columns: "institution",
             }).then((res) => {
                 setDepartmentOptions(res.data.data);
             });
         }
     };
 
-    const handleProposerOptions = (keyword: string) => {
+    const handleStakeholderProposerOptions = (keyword: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
             keyword: keyword,
-            condition_column: "department",
+            condition_column: "institution",
             condition_value: getValues("stakeholder_department"),
         }).then((res) => {
             setProposerOptions(res.data.data);
@@ -208,13 +209,13 @@ const Create = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
-                                    name="stakeholder_department"
-                                    label="Stakeholder"
+                                    name="beneficiary_id"
+                                    label="Penerima Bantuan"
                                     control={control}
-                                    placeholder="Pilih Departemen Stakeholder"
-                                    onSearch={handleDepartmentOptions}
-                                    options={departmentOptions}
+                                    placeholder="Pilih Penerima Bantuan"
+                                    options={beneficiaryOptions}
                                     disabled={isLoading}
+                                    onSearch={handleBeneficiaryOptions}
                                     showSearch
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
@@ -223,33 +224,40 @@ const Create = (props: TPropsCreatePage) => {
                             </Col>
                         </Row>
 
-                        <ControlledSelectInput
-                            name="stakeholder_id"
-                            label="Pengusul"
-                            control={control}
-                            placeholder="Pilih Pengusul Stakeholder"
-                            onSearch={handleProposerOptions}
-                            options={proposerOptions}
-                            disabled={isLoading}
-                            showSearch
-                            notFoundContent={null}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
-                        />
-
-                        <ControlledSelectInput
-                            name="beneficiary_id"
-                            label="Penerima Bantuan"
-                            control={control}
-                            placeholder="Pilih Penerima Bantuan"
-                            options={beneficiaryOptions}
-                            disabled={isLoading}
-                            onSearch={handleBeneficiaryOptions}
-                            showSearch
-                            notFoundContent={null}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
-                        />
+                        <Row gutter={[16, 24]}>
+                            <Col className="gutter-row" span={12}>
+                                <ControlledSelectInput
+                                    name="stakeholder_department"
+                                    label="Stakeholder Institusi"
+                                    control={control}
+                                    placeholder="Pilih Stakeholder Institusi"
+                                    onSearch={
+                                        handleStakeholderInstitutionOptions
+                                    }
+                                    options={departmentOptions}
+                                    disabled={isLoading}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                />
+                            </Col>
+                            <Col className="gutter-row" span={12}>
+                                <ControlledSelectInput
+                                    name="stakeholder_id"
+                                    label="Stakeholder Pengusul"
+                                    control={control}
+                                    placeholder="Pilih Stakeholder Pengusul"
+                                    onSearch={handleStakeholderProposerOptions}
+                                    options={proposerOptions}
+                                    disabled={isLoading}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                />
+                            </Col>
+                        </Row>
 
                         <ControlledTextInput
                             control={control}

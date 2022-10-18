@@ -346,7 +346,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/sectors', 'SelectOptionController@sectors');
         Route::post('/select-options/locations', 'SelectOptionController@locations');
         Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
-        Route::post('/select-options/stakeholder-departments', 'SelectOptionController@stakeholderDepartments');
+        Route::post('/select-options/stakeholders', 'SelectOptionController@stakeholders');
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
         Route::post('/select-options/proposals', 'SelectOptionController@proposals');
         Route::post('/select-options/proposals-beneficiary-document', 'SelectOptionController@proposalsHasBeneficiaryDocument');

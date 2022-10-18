@@ -208,8 +208,8 @@ export const EndpointRoute = {
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
-    SelectOptionsStakeholderDepartments:
-        "/components/select-options/stakeholder-departments",
+    SelectOptionsStakeholders:
+        "/components/select-options/stakeholders",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
     SelectOptionsPKSFromSubmission:
