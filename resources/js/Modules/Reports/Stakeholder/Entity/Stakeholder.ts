@@ -7,15 +7,15 @@ type FilterOption = {
 
 export type TDataReportStakeholderBudget = {
     id: number;
-    name: string;
-    FSA: number;
-    SURVEY: number;
-    ASSESSMENT: number;
-    MEMO: number;
-    FPKK: number;
-    PKS: number;
-    BAST: number;
-    SPM: number;
+    title: string;
+    is_rejected: boolean;
+    phase: number;
+    proposal_status: string;
+    proposed_budget: string;
+    stakeholder_departement: string;
+    stakeholder_name: string;
+    stakeholder_proposer: string;
+
 };
 
 export type TPropsReportStakeholderBudget = {

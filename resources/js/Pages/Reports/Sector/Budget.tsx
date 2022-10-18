@@ -20,6 +20,7 @@ import { IPaginateResponse } from "@/Modules/Common";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
+    
     const { total: { total_per_sector: totalPerSector } } = props;
 
     const recapData: IPaginateResponse<TDataTotalPerSector> = {

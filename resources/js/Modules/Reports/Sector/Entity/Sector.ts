@@ -16,6 +16,7 @@ export type TDataReportSector = {
     PKS: number;
     BAST: number;
     SPM: number;
+    pemantauan: number;
 };
 
 export type TPropsReportSector = {
