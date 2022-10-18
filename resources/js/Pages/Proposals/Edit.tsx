@@ -64,7 +64,7 @@ const Edit = (props: TPropsCreatePage) => {
     );
 
     const { handleSubmit, control, setError, watch, getValues } =
-        useForm<TDataEditProposal>({
+        useForm<TDataFormProposal>({
             mode: "onChange",
             resolver: yupResolver(schema),
             defaultValues: {
@@ -73,7 +73,7 @@ const Edit = (props: TPropsCreatePage) => {
                 location_id: data.location_id,
                 stakeholder_id: data.stakeholder_id,
                 beneficiary_id: data.beneficiary_id,
-                stakeholder_department: data.stakeholder_department,
+                stakeholder_department: data.stakeholder_institution,
                 title: data.title,
                 type: data.type,
                 description: data.description,
