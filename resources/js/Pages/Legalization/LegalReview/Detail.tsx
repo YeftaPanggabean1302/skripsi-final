@@ -391,6 +391,27 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+                                        {data.status ===
+                                            ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Feedback
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.approvals?.[0]
+                                                                .notes
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>
