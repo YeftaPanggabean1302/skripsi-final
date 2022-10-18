@@ -19,6 +19,7 @@ import {
 } from "antd";
 import React from "react";
 import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -28,11 +29,15 @@ const dummyFilter = [
 type TPropsPKS = {
     data: TDataPKS;
     list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
+    user: {
+        info: TDataUser;
+    }
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, list_beneficiary_documents } = props;
+    const { permissions } = props.user.info.role;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
@@ -86,7 +91,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             <Container>
                 <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
                     <Col span={18}>
-                        <PKSHeader pks={data} permissions={[]} />
+                        <PKSHeader pks={data} permissions={permissions} />
 
                         <PKSCard pks={data} />
 
