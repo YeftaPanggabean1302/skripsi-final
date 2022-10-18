@@ -401,7 +401,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Col>
                                                 <Col span={15}>
                                                     <Typography.Text>
-                                                        {/* TODO: insert data feedback */}
+                                                        {
+                                                            data.approvals?.[0]
+                                                                .notes
+                                                        }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
