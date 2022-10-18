@@ -151,6 +151,7 @@ class SpmEditResource extends JsonResource
                         ->first()
                         ->upload_file
                 ),
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         } else {
             $data = [
@@ -167,6 +168,7 @@ class SpmEditResource extends JsonResource
                         ->upload_file
                 ),
                 'pks_attachment' => null,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         }
 
