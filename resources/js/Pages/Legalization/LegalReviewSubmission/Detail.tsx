@@ -8,6 +8,7 @@ import {
     Card,
     Col,
     Form,
+    Modal,
     Row,
     Space,
     Table,
@@ -29,6 +30,7 @@ import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewSubmissionDetail;
@@ -192,6 +194,21 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         );
     };
 
+    const handleButtonDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                // TODO: api legal review delete
+                // Inertia.delete(`${EndpointRoute.LegalReviewDelete}/${pks?.id}`);
+            },
+        });
+    };
+
     const handleButtonEdit = () => {
         Inertia.visit(`${Route.LegalReviewSubmissionUpdate}/${data.id}`);
     };
@@ -247,9 +264,20 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         )}
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.DRAFT && (
-                                            <Button onClick={handleButtonEdit}>
-                                                Edit
-                                            </Button>
+                                            <>
+                                                <Button
+                                                    onClick={handleButtonEdit}
+                                                >
+                                                    Edit
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={handleButtonDelete}
+                                                >
+                                                    Hapus
+                                                </Button>
+                                            </>
                                         )}
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
@@ -360,6 +388,24 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Feedback
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {/* TODO: insert data feedback */}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>
