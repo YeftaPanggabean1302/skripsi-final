@@ -243,4 +243,18 @@ class LegalReviewSubmissionController extends Controller
 
         return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diubah dengan status ' . $legalReviewSubmission->status);
     }
+
+    /**
+     * Aksi ini untuk melakukan hapus data
+     *
+     * @param integer $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function delete(int $id)
+    {
+        $this->legalReviewSubmissionCrudApplication->delete($id);
+
+        return ApplicationLayer::responseSuccess("/legal-review-submissions", 'Pengajuan legal review berhasil dihapus');
+    }
 }
