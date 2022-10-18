@@ -6,19 +6,15 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { LogActivity } from "@/Modules/Common";
 import {
-    FPKKPhase,
     EFPKKStatus,
-    TDataFPKK,
     EHeadcountStatus,
+    FPKKPhase,
+    TDataFPKK,
 } from "@/Modules/FPKK";
 import { TDataHeadcountDisplay } from "@/Modules/Headcount";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
-import {
-    checkPermission,
-    formatCurrency,
-    formatThousandSeparator,
-} from "@/Utils/utils";
+import { checkPermission, formatThousandSeparator } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
@@ -90,6 +86,17 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         });
     };
 
+    const getCurrentPhasePermission = () => {
+        const currentPhaseUserId = props.currentPhase.data.user_id;
+        if (!currentPhaseUserId) {
+            return +props.currentPhase.data.role_id === user.info.role.id;
+        } else {
+            return +props.currentPhase.data.user_id === user.info.id;
+        }
+    };
+
+    const currentPhasePermission = getCurrentPhasePermission();
+
     const isHasPermissionAddHeadCount =
         checkPermission(
             user.info.role.permissions,
@@ -113,13 +120,15 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionApproveFPKK =
         checkPermission(user.info.role.permissions, Permission.keputusanFpkk) &&
-        data.data.status === EFPKKStatus.Approval;
+        data.data.status === EFPKKStatus.Approval &&
+        currentPhasePermission;
 
     const isHasPermissionUploadFinalFPKK =
         checkPermission(
             user.info.role.permissions,
             Permission.uploadFpkkFinal,
         ) && data.data.status === EFPKKStatus.UploadFinal;
+
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
         data.data.status === EFPKKStatus.Draft &&
