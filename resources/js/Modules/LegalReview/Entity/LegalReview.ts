@@ -1,3 +1,4 @@
+import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
 
@@ -103,6 +104,7 @@ export type TPropsLegalReview = {
     user: {
         info: TDataUser;
     };
+    status_options: SelectOption[];
 };
 
 export enum ELegalReviewStatus {
