@@ -46,8 +46,8 @@ export const IndexTableColumn = [
     },
     {
         title: "Pemantauan / avg %",
-        key: "budget_amount",
-        dataIndex: "budget_amount",
+        key: "pemantauan",
+        dataIndex: "pemantauan",
     },
 ];
 

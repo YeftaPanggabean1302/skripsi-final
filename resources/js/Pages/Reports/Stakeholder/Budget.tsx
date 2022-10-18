@@ -23,6 +23,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
         search: queryParams.get("search"),
         year : queryParams.get("year"),
         sort: queryParams.get("sort"),
+        batch: queryParams.get("batch"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
@@ -54,6 +55,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
             ...filters,
             search: queryParams.get("search"),
             year: queryParams.get("year"),
+            batch: queryParams.get("batch"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -82,6 +84,14 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
         });
     };
 
+    const handleFilterByBatch = (batch: string) => {
+        return setFilters({
+            ...filters,
+            page: "1", 
+            batch, 
+        });
+    };
+
     return (
         <Main
             title="Laporan Anggaran Berdasarkan Stakeholder"
@@ -104,6 +114,20 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                 handleTableChange={handleTableChange}
                 extra={
                     <>
+                        <Select
+                            placeholder="Tahap"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.batch}
+                            onChange={handleFilterByBatch}
+                            options={props.batchList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    batch: null,
+                                }));
+                            }}
+                        />
                         <Select
                             placeholder="Tahun"
                             style={{ minWidth: "10rem" }}
