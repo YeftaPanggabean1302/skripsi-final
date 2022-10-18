@@ -20,7 +20,7 @@ class BastDetailResource extends JsonResource
             'company_name' => $this->company_name,
             'secondary_party' => $this->secondary_party,
             'status' => $this->status,
-            'attachment' => $this->attachments()->latest()->value('upload_file'),
+            'attachment' => attachmentResource($this->attachments()->latest()->value('upload_file')),
             'feedback_note' => $this->approvals()->first()->notes ? $this->approvals()->first()->notes : null,
         ];
     }
