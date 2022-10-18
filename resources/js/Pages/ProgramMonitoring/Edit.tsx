@@ -33,7 +33,12 @@ const schema: yup.SchemaOf<TFormProgramMonitoring> = yup.object().shape({
 const Edit = (props: TPropsEditProgramMonitoring) => {
     const { isLoading, setIsLoading } = useLoading();
     const { data, user } = props;
-    const [proposals, setProposals] = React.useState([]);
+    const [proposals, setProposals] = React.useState([
+        {
+            label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
+            value: props.data.proposal_id,
+        },
+    ]);
     const [form] = Form.useForm();
 
     const {
@@ -79,7 +84,9 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
             keyword: keyword,
             columns: "proposal_number",
         }).then((res) => {
-            setProposals(res.data.data);
+            if (res.data.data?.length) {
+                setProposals(res.data.data);
+            }
         });
     };
 
