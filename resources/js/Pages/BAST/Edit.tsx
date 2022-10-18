@@ -48,7 +48,7 @@ const Edit = (props: EditBastProps) => {
 
     const onSubmit = (data) => {
         setIsLoading(true);
-        data.attachment.upload_file = data.upload_file;
+        data.attachment = data.upload_file;
         data.status = EBastStatus.Process;
 
         Inertia.put(`${EndpointRoute.UpdateBAST}/${props.id}`, data, {
