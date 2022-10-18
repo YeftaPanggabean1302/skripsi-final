@@ -3,6 +3,7 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -12,60 +13,12 @@ class ReportSectorIndexApplication
     const ALLOW_TO_SORT_AND_SEARCH = [
         'name',
     ];
-    
-    const STATUS_SECTOR = [
-        'FSA' => 0, 
-        'SURVEY' => 0,
-        'ASSESSMENT' => 0,
-        'MEMO' => 0,
-        'FPKK' => 0,
-        'PKS' => 0,
-        'BAST' => 0,
-        'SPM' => 0
-    ];
 
     public function __construct(
         private Sector $sector,
         private DistributionMemo $distributionMemo,
     )
     {
-    }
-
-    /**
-     * Menghitung semua data berdasarkan sector
-     *
-     * @param Paginator $data
-     * @return array
-     */
-    public function statistic(Paginator $data): array 
-    {
-        $sectorData = [];
-
-        foreach ($data->items as $sector) {
-
-            $sector = is_array($sector) ? $sector : $sector->toArray();
-            $sector = array_merge($sector, self::STATUS_SECTOR);
-
-            foreach ($sector['proposals'] as $proposal) {
-                if ($proposal['phase'] != 'DONE')
-                    $sector[$proposal['phase']]++;
-
-                $sector['MEMO'] += count($proposal['proposal_memo']);
-
-                $sector['FPKK'] += $proposal['fpkk'] ? 1 : 0;
-
-                $sector['PKS'] += count($proposal['pks']);
-
-                $sector['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
-            
-                $sector['SPM'] += $proposal['spm'] ? 1 : 0;
-            }
-
-            unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
-            array_push($sectorData, $sector);
-        }
-        
-        return $sectorData;
     }
 
     /**
@@ -83,8 +36,32 @@ class ReportSectorIndexApplication
 
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.fpkk', 'proposals.pks', 'proposals.bast', 'proposals.spm', 'proposals.proposalMemo.distributionMemo')
-            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
+            ->with([
+                'proposals' => function ($query) {
+                    $query->withCount([
+                        'proposalMemo',
+                        'pks',
+                        'bast',
+                        'spm',
+                        'fpkk',
+                        'programMonitoring'
+                    ]);
+                },
+                'proposals.programMonitoring' => function ($query) {
+                    $query->select('*');
+                }
+            ])
+            ->withCount([
+                'proposals as assessment_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::ASSESSMENT);
+                },
+                'proposals as fsa_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::FSA);
+                },
+                'proposals as survey_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::SURVEY);
+                }
+            ])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");

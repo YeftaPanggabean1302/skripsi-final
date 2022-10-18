@@ -12,6 +12,7 @@ use App\Domain\MasterData\Models\Location;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domain\MasterData\Models\Beneficiary;
 use App\Domain\MasterData\Models\Stakeholder;
+use App\Domain\Monitoring\Models\ProgramMonitoring;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -190,5 +191,15 @@ class Proposal extends Model
     public function spm(): HasMany
     {
         return $this->hasMany(Spm::class, 'proposal_id');
+    }
+
+    /**
+     * Relasi one to many ke tabel program_monitorings
+     *
+     * @return HasOne
+     */
+    public function programMonitoring(): HasOne
+    {
+        return $this->hasOne(ProgramMonitoring::class);
     }
 }
