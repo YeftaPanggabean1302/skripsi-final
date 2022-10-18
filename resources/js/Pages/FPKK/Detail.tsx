@@ -87,11 +87,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     };
 
     const getCurrentPhasePermission = () => {
-        const currentPhaseUserId = props.currentPhase.data.user_id;
+        const currentPhaseUserId = props.currentPhase?.data.user_id;
         if (!currentPhaseUserId) {
-            return +props.currentPhase.data.role_id === user.info.role.id;
+            return +props.currentPhase?.data.role_id === user.info.role.id;
         } else {
-            return +props.currentPhase.data.user_id === user.info.id;
+            return +props.currentPhase?.data.user_id === user.info.id;
         }
     };
 
