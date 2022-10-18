@@ -26,7 +26,6 @@ const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
         is: 1,
         then: yup.string().required("Field Attachment wajib diisi"),
     }),
-    attachment: yup.string(),
 });
 
 type TDecisionProps = {
@@ -51,8 +50,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
     const onSubmit = handleSubmit((bast) => {
         setIsLoading(true);
-
-        bast.attachment = bast.upload_file;
 
         return Inertia.post(`${Route.BAST}/decision/${props?.id}`, bast, {
             onFinish: () => {
