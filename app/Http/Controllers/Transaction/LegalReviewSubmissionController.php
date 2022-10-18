@@ -21,7 +21,7 @@ use App\Http\Requests\Transaction\LegalReviewSubmission\FormUploadFinalRequest;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\EditResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\IndexCollection;
-use App\Http\Resources\Transaction\DraftPks\IndexCollection as PksIndexCollection;
+use App\Http\Resources\Transaction\LegalReviewSubmission\DraftPks\IndexCollection as DraftPksIndexCollection;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -52,6 +52,7 @@ class LegalReviewSubmissionController extends Controller
 
         return Inertia::render('Legalization/LegalReviewSubmission/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'status_options' => convertToSelectOptions(LegalReviewSubmissionStatus::getValues()),
         ]);
     }
 
@@ -63,10 +64,10 @@ class LegalReviewSubmissionController extends Controller
      */
     public function create(DataTableRequest $request)
     {
-        $listDraftPks = $this->draftPksIndexApplication->fetch($request);
+        $listDraftPks = $this->draftPksIndexApplication->fetchHasBeenAssign($request);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Create', [
-            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'list_draft_pks' => (new DraftPksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
             'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
         ]);
     }
@@ -100,7 +101,7 @@ class LegalReviewSubmissionController extends Controller
 
         return Inertia::render('Legalization/LegalReviewSubmission/Edit', [
             'data' => new EditResource($legalReviewSubmission),
-            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'list_draft_pks' => (new DraftPksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
             'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
         ]);
     }
@@ -135,7 +136,7 @@ class LegalReviewSubmissionController extends Controller
 
         return Inertia::render('Legalization/LegalReviewSubmission/Revision', [
             'data' => new EditResource($legalReviewSubmission),
-            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'list_draft_pks' => (new DraftPksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
         ]);
     }
 
@@ -201,7 +202,7 @@ class LegalReviewSubmissionController extends Controller
         return Inertia::render('Legalization/LegalReviewSubmission/Detail', [
             'data' => new DetailResource($legalReviewSubmission),
             'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::FEEDBACK]),
-            'list_draft_pks' => (new PksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
+            'list_draft_pks' => (new DraftPksIndexCollection($listDraftPks->items))->additional(['meta' => $listDraftPks->meta]),
             'download_template_legal_review_submission' => getFileLinkTemplateForm(TemplateFormNameType::MEMO_REQUEST_LEGAL_REVIEW),
             'user_pic_options' => convertToSelectOptions($users, 'id', 'name'),
         ]);

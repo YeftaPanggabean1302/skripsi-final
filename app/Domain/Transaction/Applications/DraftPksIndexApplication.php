@@ -6,6 +6,7 @@ use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -115,6 +116,36 @@ class DraftPksIndexApplication
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
             ->orderByDesc('proposals.id');
+
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Menampilkan data draft PKS yang belum di assign ke pengajuan legal review semua berdasarkan request sort dan search
+     *
+     * Protection search in query raw & with left join
+     * ref: https://www.stackhawk.com/blog/sql-injection-prevention-laravel/
+     * ref: https://youtu.be/lRi1-RYnQ7A?t=277
+     *
+     * @param DataTableRequest $request
+     * @return Paginator
+     */
+    public function fetchHasBeenAssign(DataTableRequest $request): Paginator
+    {
+        $queryData = $this->pks
+            ->with([
+                'proposal',
+                'proposal.beneficiary',
+                'proposal.sector',
+                'proposal.location',
+                'legalReviewSubmissionPksUser',
+            ])
+            ->orWhereDoesntHave('legalReviewSubmissionPksUser')
+            ->orWhereHas('legalReviewSubmissionPksUser', function (Builder $query) {
+                return $query->where('status', LegalReviewSubmissionStatus::DRAFT);
+            })
+            ->whereIn('status', DraftPksStatusEnum::getValues())
+            ->orderByDesc('id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }
