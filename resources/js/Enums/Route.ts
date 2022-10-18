@@ -249,6 +249,7 @@ export const EndpointRoute = {
 
     LegalReviewSubmissionCreate: "/legal-review-submissions/create",
     LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionDelete: "/legal-review-submissions/delete",
     LegalReviewSubmissionFinal: "/legal-review-submissions/final",
     LegalReviewSubmissionApproval: "/approval",
     LegalReviewSubmissionAddPicDh: "/add-pic-dh",

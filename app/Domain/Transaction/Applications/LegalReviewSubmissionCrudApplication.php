@@ -83,7 +83,18 @@ class LegalReviewSubmissionCrudApplication
      */
     public function queryDataByUserId(): Builder|LegalReviewSubmission
     {
-        // TODO: user_id change to Auth::id()
         return $this->queryDataByStatusDone()->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
+    }
+
+    /**
+     * Action delete data by ID
+     *
+     * @param integer $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->legalReviewSubmissionService->delete($id);
     }
 }

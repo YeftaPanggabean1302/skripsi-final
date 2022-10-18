@@ -66,6 +66,7 @@ class LegalReviewCrudApplication
      *
      * @param integer $id
      * @return void
+     * @throws \Throwable
      */
     public function delete(int $id): void
     {

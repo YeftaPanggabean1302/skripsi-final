@@ -110,8 +110,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const {
         data,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
         list_draft_pks,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
         download_template_legal_review_submission,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
         user_pic_options,
     } = props;
 
@@ -203,8 +206,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                // TODO: api legal review delete
-                // Inertia.delete(`${EndpointRoute.LegalReviewDelete}/${pks?.id}`);
+                Inertia.delete(`${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`);
             },
         });
     };
