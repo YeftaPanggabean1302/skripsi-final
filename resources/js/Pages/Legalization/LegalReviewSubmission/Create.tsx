@@ -32,12 +32,7 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
         .required("Field Nomor Pengajuan wajib diisi"),
     description: yup.string().required("Field Perihal wajib diisi"),
     upload_file: yup.string().required("Field Lampiran wajib diisi"),
-    pks_ids: yup.array().test({
-        message: "Support document wajib dipilih",
-        test: (arr) => {
-            return !!arr?.length;
-        },
-    }),
+    pks_ids: yup.array().nullable(),
 });
 
 const yupSync = createYupSync(schema);
