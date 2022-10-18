@@ -22,7 +22,8 @@ class ReportSectorApplication
         'FPKK' => 0,
         'PKS' => 0,
         'BAST' => 0,
-        'SPM' => 0
+        'SPM' => 0,
+        'pemantauan' => 0,
     ];
 
     const STATUS_SECTOR_BUDGET = [
@@ -97,8 +98,12 @@ class ReportSectorApplication
             $sector['recap'] = array_merge($sector['recap'], self::STATUS_SECTOR_RECAP);
             $sector['budget'] = array_merge($sector['budget'], self::STATUS_SECTOR_BUDGET);
 
+            $counter = 0;
+
             foreach ($sector['proposals'] as $proposal) {
                 // Index Count Proposals on Sectors
+                $counter++;
+
                 if ($proposal['phase'] != 'DONE')
                     $sector['index'][$proposal['phase']]++;
 
@@ -111,6 +116,8 @@ class ReportSectorApplication
                 $sector['index']['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
             
                 $sector['index']['SPM'] += $proposal['spm'] ? 1 : 0;
+
+                $sector['index']['pemantauan'] += $proposal['program_monitoring'] ? $proposal['program_monitoring']['progress'] : 0;
 
                 // Recap Report
                 $sector['recap']['allocation'] += $proposal['proposed_budget'] ?? 0;
@@ -139,6 +146,9 @@ class ReportSectorApplication
                     $totalRecap['commitment'] += $sector['budget']['commitment'] ?? 0;
                 }
             }
+
+            // Index Count Proposals on Sectors
+            $sector['index']['pemantauan'] = $sector['index']['pemantauan'] / ($counter == 0 ? 1 : $counter);
 
             unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
             array_push($sectorData['sectors'], $sector);
@@ -171,6 +181,11 @@ class ReportSectorApplication
             ->when($request->search, function($query, $search) {
                 return $query->where('sectors.name', 'like', "%{$search}%");
             })
+            ->with([
+                'proposals.programMonitoring' => function ($query) {
+                    $query->select('*');
+                }
+            ])
             ->when($request->year, function ($query, $year) {
                 return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
                     return $query->where('year', $year);

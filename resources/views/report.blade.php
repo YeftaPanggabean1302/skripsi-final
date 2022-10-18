@@ -120,7 +120,7 @@
             <th>PKS & Legal Review</th>
             <th>BAST</th>
             <th>SPM/PUM</th>
-            {{-- <th>Pemantauan / avg %</th> --}}
+            <th>Pemantauan / avg %</th>
         </tr>
         @foreach ($data['data']['sectors'] as $item)
             <tr>
@@ -134,7 +134,7 @@
                 <td>{{ $item['index']['PKS'] }}</td>
                 <td>{{ $item['index']['BAST'] }}</td>
                 <td>{{ $item['index']['SPM'] }}</td>
-                {{-- <td>{{ $item['PEMANTAU'] }}</td> --}}
+                <td>{{ $item['index']['pemantauan'] }}</td>
             </tr>
         @endforeach
     </table>
