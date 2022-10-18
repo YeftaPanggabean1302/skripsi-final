@@ -1,37 +1,37 @@
 export const BudgetTableColumn = [
   {
       title: "Nama Proposal",
-      key: "Proposal",
-      dataIndex: "Proposal",
+      key: "title",
+      dataIndex: "title",
   },
   {
     title: "Tahap",
-    key: "batch",
-    dataIndex: "batch",
+    key: "phase",
+    dataIndex: "phase",
   },
   {
     title: "Stakeholder",
-    key: "stakeholder",
-    dataIndex: "stakeholder",
+    key: "stakeholder_name",
+    dataIndex: "stakeholder_name",
   },
   {
     title: "Pengusul",
-    key: "pengusul",
-    dataIndex: "pengusul",
+    key: "stakeholder_proposer",
+    dataIndex: "stakeholder_proposer",
   },
   {
     title: "Direktorat",
-    key: "direktorat",
-    dataIndex: "direktorat",
+    key: "stakeholder_department",
+    dataIndex: "stakeholder_department",
   },
   {
     title: "Anggaran (Rp.)",
-    key: "budget",
-    dataIndex: "budget",
+    key: "proposed_budget",
+    dataIndex: "proposed_budget",
   },
   {
     title: "Status",
-    key: "status",
-    dataIndex: "status",
+    key: "proposal_status",
+    dataIndex: "proposal_status",
   },
 ];
