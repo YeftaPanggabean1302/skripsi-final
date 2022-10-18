@@ -21,7 +21,7 @@ class BastEditResource extends JsonResource
             'status' => $this->status,
             'company_name' => $this->company_name,
             'secondary_party' => $this->secondary_party,
-            'attachment' => $this->attachments()->latest()->value('upload_file'),
+            'attachment' => attachmentResource($this->attachments()->latest()->value('upload_file')),
         ];
     }
 }

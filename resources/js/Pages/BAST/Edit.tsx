@@ -124,11 +124,11 @@ const Edit = (props: EditBastProps) => {
                         colon={false}
                         style={{ width: "100%" }}
                         initialValues={{
-                            attachment: bast.attachment,
+                            attachment: bast.attachment.upload_file,
                             company_name: bast.company_name,
                             proposal_id: bast.proposal_id,
                             secondary_party: bast.secondary_party,
-                            upload_file: bast.attachment,
+                            upload_file: bast.attachment.upload_file,
                             status: bast.status,
                             bast_number: bast.bast_number,
                         }}
@@ -184,10 +184,10 @@ const Edit = (props: EditBastProps) => {
                                 defaultFileList={[
                                     {
                                         uid: bast?.id.toString(),
-                                        name: bast?.attachment,
-                                        fileName: bast?.attachment,
+                                        name: bast?.attachment?.upload_file,
+                                        fileName: bast?.attachment?.upload_file,
                                         status: "done",
-                                        url: `/attachment/show/${bast?.attachment}`,
+                                        url: bast?.attachment?.upload_file_url,
                                     },
                                 ]}
                             />

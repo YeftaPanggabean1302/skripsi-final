@@ -153,7 +153,7 @@ class BastService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $bast = $this->bast->findOrFail($id);
 
-            if (!empty($attribbtes['upload_file'])) {
+            if (!empty($attributes['upload_file'])) {
                 $bast->attachments()->create($attributes);
             }
 

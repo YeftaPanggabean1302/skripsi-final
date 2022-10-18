@@ -249,14 +249,14 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <a href={`/attachment/show/${bast?.attachment}`}>
+                                                <a href={bast?.attachment?.upload_file_url}>
                                                     <Typography.Text
                                                         italic
                                                         style={{
                                                             color: "#01058A",
                                                         }}
                                                     >
-                                                        {bast.attachment}
+                                                        {bast?.attachment?.upload_file}
                                                     </Typography.Text>
                                                 </a>
                                             </Col>

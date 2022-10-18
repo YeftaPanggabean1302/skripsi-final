@@ -8,7 +8,10 @@ export type TDataBAST = {
     company_name: string;
     secondary_party: string;
     feedback_note?: string;
-    attachment: string;
+    attachment: {
+        upload_file: string,
+        upload_file_url: string,
+    };
     proposal_name?: string;
     proposal_id: number;
 };
@@ -39,7 +42,6 @@ export type TProposalBast = {
 export type TDataDecisionBastForm = {
     is_approve: boolean | number;
     notes?: string;
-    attachment?: string;
     upload_file?: string;
 };
 
