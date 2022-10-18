@@ -12,9 +12,12 @@ import {
     TableColumn,
 } from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     const { data } = props;
+    const { permissions } = props.user.info.role;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -23,6 +26,9 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [isAuthorized, setIsAuthorized] = useState(
+        checkPermission(permissions, Permission.tambahLegalReview),
+    );
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -94,8 +100,8 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     filterText: "Filter",
                     optionsFilter: [],
                     onChangeFilter: () => null,
-                    createDataLink: Route.LegalReviewCreate,
-                    createDataText: "Tambah Legal Review",
+                    createDataLink: isAuthorized && Route.LegalReviewCreate,
+                    createDataText: isAuthorized && "Tambah Legal Review",
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}

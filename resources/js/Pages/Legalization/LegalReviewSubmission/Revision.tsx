@@ -34,7 +34,7 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
         .string()
         .required("Field Nomor Pengajuan wajib diisi"),
     description: yup.string().required("Field Perihal wajib diisi"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    upload_file: yup.string().nullable(),
     pks_ids: yup.array().test({
         message: "Support document wajib dipilih",
         test: (arr) => {
@@ -48,6 +48,7 @@ const yupSync = createYupSync(schema);
 interface IUpdateLegalReviewSubmissionProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     data: TDataLegalReviewSubmissionDetail;
+    download_template_legal_review_submission: string;
 }
 
 const Update = (props: IUpdateLegalReviewSubmissionProps) => {
@@ -152,8 +153,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                     initialValues={{
                         submission_number: props.data.submission_number,
                         description: props.data.description,
-                        upload_file:
-                            props.data.attachment_sheets[0].upload_file,
+                        upload_file: null,
                         pks_ids: props.data.legalReviewSubmissionPksUser,
                     }}
                     layout="vertical"
@@ -216,8 +216,9 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 ]}
                                                 help={undefined}
                                                 style={{ margin: 0 }}
-                                                // TODO: replace placeholder with actual template url
-                                                templateUrl="placeholder"
+                                                templateUrl={
+                                                    props.download_template_legal_review_submission
+                                                }
                                             />
                                         </Form.Item>
                                     </Col>

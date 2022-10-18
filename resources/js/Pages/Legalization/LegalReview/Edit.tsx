@@ -51,7 +51,7 @@ const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
         .required("Field pengajuan legal review wajib diisi"),
     pks_id: yup.number().required("Field nomor proposal wajib diisi"),
     description: yup.string().required("Field description wajib diisi"),
-    upload_file: yup.string().required("Field upload file wajib diisi"),
+    upload_file: yup.string().nullable(),
 });
 
 const yupSync = createYupSync(schema);
@@ -152,7 +152,7 @@ const Edit = (props: IEditLegalReviewProps) => {
                             legal_review_submission_id:
                                 props.data.legal_review_submission_id,
                             description: props.data.description,
-                            upload_file: props.data.attachment_sheets[0].upload_file,
+                            upload_file: null,
                         }}
                         onFinish={onSubmit}
                         layout="vertical"

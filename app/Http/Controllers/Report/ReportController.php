@@ -9,6 +9,11 @@ use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
 use App\Domain\Report\Applications\ReportStakeholderIndexBudgetApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
+use App\Http\Resources\Report\ReportBudgetDetailCollection;
+use App\Http\Resources\Report\ReportBudgetTotalResource;
+use App\Http\Resources\Report\ReportIndexDetailCollection;
+use App\Http\Resources\Report\ReportRecapDetailCollection;
+use App\Http\Resources\Report\ReportStakeholderDetailCollection;
 use PDF;
 use Inertia\Response;
 use Inertia\Inertia;
@@ -36,10 +41,7 @@ class ReportController extends Controller
         $data = $this->reportSectorIndexApplication->fetch($request);
 
         $response = [
-            'data' => [
-                'items' => $this->reportSectorIndexApplication->statistic($data),
-                'meta' => $data->meta
-            ],
+            'data' => (new ReportIndexDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
             'subBatchList' => $this->reportSectorIndexApplication->subPeriodeOptions(),
             'yearList' => $this->reportSectorIndexApplication->yearOptions(),
@@ -56,13 +58,10 @@ class ReportController extends Controller
      */
     public function sectorRecapIndex(DataTableRequest $request): Response
     {
-        $data = $this->reportSectorIndexApplication->fetch($request);
-
+        $data = $this->reportSectorIndexRecapApplication->fetch($request);
+        
         $response = [
-            'data' => [
-                'items' => $this->reportSectorIndexRecapApplication->statistic($data),
-                'meta' => $data->meta
-            ],
+            'data' => (new ReportRecapDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'yearList' => $this->reportSectorIndexRecapApplication->yearOptions(),
         ];
 
@@ -78,14 +77,10 @@ class ReportController extends Controller
     public function sectorBudgetIndex(DataTableRequest $request): Response
     {
         $data = $this->reportSectorIndexBudgetApplication->fetch($request);
-        $items = $this->reportSectorIndexBudgetApplication->statistic($data);
 
         $response = [
-            'data' => [
-                'items' => $items['sectors'],
-                'meta' => $data->meta
-            ],
-            'total' => $this->reportSectorIndexBudgetApplication->totalBudgetStatistic($items),
+            'data' => (new ReportBudgetDetailCollection($data->items))->additional(['meta' => $data->meta]),
+            'total' => (new ReportBudgetTotalResource($data->items)),
             'yearList' => $this->reportSectorIndexBudgetApplication->yearOptions(),
         ];
 
@@ -103,10 +98,7 @@ class ReportController extends Controller
         $data = $this->reportStakeholderIndexBudgetApplication->fetch($request);
 
         $response = [
-            'data' => [
-                'items' => $this->reportStakeholderIndexBudgetApplication->statistic($data, $request),
-                'meta' => $data->meta
-            ],
+            'data' => (new ReportStakeholderDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'yearList' => $this->reportStakeholderIndexBudgetApplication->yearOptions(),
             'batchList' => $this->reportStakeholderIndexBudgetApplication->phaseOptions(),
         ];
@@ -123,21 +115,12 @@ class ReportController extends Controller
     public function downloadReport(DataTableRequest $request)
     {
         $sector = $this->reportSectorApplication->getSectorWithProposal($request);
-        $itemsSectorBudget = $this->reportSectorIndexBudgetApplication->statistic($sector);
 
         $data = [
             'year' => getValueOrDefault($request->year, [], 0),
             'periode' => getValueOrDefault($request->batch, [], 0),
             'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
-            // TODO: uncomment jika diperlukan
-            // 'Sector' => $sector->items,
-            'SectorProposal' => $this->reportSectorIndexApplication->statistic($sector),
-            'SectorRecap' => $this->reportSectorIndexRecapApplication->statistic($sector),
-            'SectorBudget' => 
-                [
-                    'sectors' => $itemsSectorBudget, 
-                    'total' => $this->reportSectorIndexBudgetApplication->totalBudgetStatistic($itemsSectorBudget)
-                ]
+            'data' => $sector,
         ];
         
         $pdf = PDF::loadView('report', ['data' => $data]);

@@ -60,4 +60,16 @@ class LegalReviewCrudApplication
             $attributes->only('upload_file')->toArray(),
         );
     }
+
+    /**
+     * Delete legal review by ID
+     *
+     * @param integer $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->legalReviewService->delete($id);
+    }
 }

@@ -8,7 +8,7 @@ import {
 } from "@/Modules/DraftPKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag, Typography } from "antd";
+import { message, TableColumnsType, Tag, Typography } from "antd";
 import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import React, { useState } from "react";
 
@@ -35,6 +35,11 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onSuccess: (res: any) => {
+                if (res.props.error) {
+                    message.error(res.props.error?.errors.search);
+                }
+            }
         });
     }, [filters]);
 

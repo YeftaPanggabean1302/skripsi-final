@@ -228,6 +228,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PENGAJUAN_LEGAL_REVIEW)->post('/create', 'LegalReviewSubmissionController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewSubmissionController@update');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewSubmissionController@uploadFinal');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_PENGAJUAN_LEGAL_REVIEW)->delete('/delete/{id}', 'LegalReviewSubmissionController@delete');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewSubmissionController@approval');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW . '|' . PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW)->post('/{id}/add-pic-dh', 'LegalReviewSubmissionController@addPicDh');
     });
@@ -265,6 +266,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_LEGAL_REVIEW)->put('/update/{id}', 'LegalReviewController@update');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL)->post('/final/{id}', 'LegalReviewController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::DETAIL_LEGAL_REVIEW . '|' . PermissionConstant::DAFTAR_LEGAL_REVIEW . '|' . PermissionConstant::KEPUTUSAN_LEGAL_REVIEW)->post('/{id}/approval', 'LegalReviewController@approval');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_LEGAL_REVIEW)->delete('/delete/{id}', 'LegalReviewController@delete');
     });
 
     Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -346,7 +348,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/sectors', 'SelectOptionController@sectors');
         Route::post('/select-options/locations', 'SelectOptionController@locations');
         Route::post('/select-options/beneficiaries', 'SelectOptionController@beneficiaries');
-        Route::post('/select-options/stakeholder-departments', 'SelectOptionController@stakeholderDepartments');
+        Route::post('/select-options/stakeholders', 'SelectOptionController@stakeholders');
         Route::post('/select-options/stakeholder-proposers', 'SelectOptionController@stakeholderProposers');
         Route::post('/select-options/proposals', 'SelectOptionController@proposals');
         Route::post('/select-options/proposals-beneficiary-document', 'SelectOptionController@proposalsHasBeneficiaryDocument');

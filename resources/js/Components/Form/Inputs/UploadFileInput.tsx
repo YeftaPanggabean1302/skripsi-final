@@ -53,6 +53,7 @@ const UploadFileInput = forwardRef(
                 formData.append("upload_file", file);
                 formData.append("module", module ?? "OTHER");
                 formData.append("prefix", prefix ?? "OTHER");
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
                 // @ts-ignore
                 formData.append("version", fileVersion ?? 0);
 
@@ -77,7 +78,6 @@ const UploadFileInput = forwardRef(
                         onSuccess(null, res.data);
                     })
                     .catch((error) => {
-                        console.log(error);
                         if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],

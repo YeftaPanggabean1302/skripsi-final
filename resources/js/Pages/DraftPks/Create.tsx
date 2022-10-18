@@ -50,12 +50,7 @@ const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
     upload_file: yup.string().required("Field Lampiran wajib diisi"),
-    support_document_ids: yup.array().test({
-        message: "Support document wajib dipilih",
-        test: (arr) => {
-            return !!arr?.length;
-        },
-    }),
+    support_document_ids: yup.array(),
 });
 
 const yupSync = createYupSync(schema);
@@ -330,7 +325,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 (doc) => ({
                                     key: doc.beneficiary_documents_id,
                                     name: doc.support_documents_name,
-                                    attachment: doc.attachment.upload_file,
+                                    attachment: doc.attachment?.upload_file,
                                 }),
                             )}
                             onTableChange={handleTableChange}

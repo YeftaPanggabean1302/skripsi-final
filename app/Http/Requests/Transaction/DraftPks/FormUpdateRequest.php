@@ -29,7 +29,7 @@ class FormUpdateRequest extends FormRequest
             'proposal_id' => ['required'],
             'description' => ['required'],
             'upload_file' => ['nullable'],
-            'support_document_ids' => ['required', 'array'],
+            'support_document_ids' => ['required_without:is_draft', 'array'],
         ];
     }
 

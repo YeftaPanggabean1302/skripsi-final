@@ -24,6 +24,7 @@ class StakeholderFactory extends Factory
         return [
             'proposer' => $this->faker->name,
             'department' => $this->faker->jobTitle,
+            'institution' => $this->faker->company,
             'email1' => $this->faker->freeEmail,
             'title' => $this->faker->title,
             'name' => $this->faker->name,

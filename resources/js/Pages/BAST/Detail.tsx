@@ -249,14 +249,16 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
-                                                    italic
-                                                    style={{
-                                                        color: "#01058A",
-                                                    }}
-                                                >
-                                                    {bast.attachment}
-                                                </Typography.Text>
+                                                <a href={`/attachment/show/${bast?.attachment}`}>
+                                                    <Typography.Text
+                                                        italic
+                                                        style={{
+                                                            color: "#01058A",
+                                                        }}
+                                                    >
+                                                        {bast.attachment}
+                                                    </Typography.Text>
+                                                </a>
                                             </Col>
                                         </Row>
                                         {bast.status === EBastStatus.Feedback &&

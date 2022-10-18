@@ -40,7 +40,7 @@ class ProposalIndexApplication
                 'proposals.*',
                 'beneficiaries.company_name as beneficiary_company_name',
                 'locations.province as location_province',
-                'stakeholders.department as stakeholder_department',
+                'stakeholders.institution as stakeholder_institution',
                 'stakeholders.proposer as stakeholder_proposer',
                 'fsas.status as fsas_status',
                 'surveys.status as surveys_status',
@@ -55,7 +55,7 @@ class ProposalIndexApplication
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%")
-                    ->orWhere('stakeholders.department', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.institution', 'like', "%{$search}%")
                     ->orWhere('stakeholders.proposer', 'like', "%{$search}%")
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                     ->orWhere('locations.province', 'like', "%{$search}%");

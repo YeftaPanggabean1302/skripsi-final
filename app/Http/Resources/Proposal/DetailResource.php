@@ -41,7 +41,7 @@ class DetailResource extends JsonResource
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
             'title' => $this->title,
-            'stakeholder_department' => $this->stakeholder->department,
+            'stakeholder_institution' => $this->stakeholder->institution,
             'stakeholder_proposer' => $this->stakeholder->proposer,
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'beneficiary_address' => $this->beneficiary->address,
