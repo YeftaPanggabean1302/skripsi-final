@@ -89,6 +89,7 @@ class SpmCrudApplication
                 'spm_type' => $spmType,
                 'payment_type' => $request->payment_type,
                 'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
                 'beneficiary_document_ids' => $request->beneficiary_document_ids,
             ],
             [
