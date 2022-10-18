@@ -47,39 +47,6 @@ type TPropsAssessment = {
     };
 };
 
-const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
-    handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
-    handover_method: yup
-        .string()
-        .required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup.array().when("handover_type", {
-        is: EAssessmentType.Termin,
-        then: yup
-            .array()
-            .test({
-                message: "Field prosentase tahapan wajib diisi",
-                test: (arr) => {
-                    return !!arr?.length;
-                },
-            })
-            .test({
-                message: "Field Prosentase is not added equals to 100%",
-                test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
-            }),
-    }),
-    approved_budget: yup
-        .number()
-        .typeError("Field anggaran disetujui wajib diisi")
-        .min(
-            1,
-            "Field anggaran disetujui tidak boleh kurang dari sama dengan 0",
-        )
-        .required("Field anggaran disetujui wajib diisi"),
-    upload_file: yup.string().nullable(),
-});
-
-const yupSync = createYupSync(schema);
-
 const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     const { permissions } = props.user.info.role;
     const {
@@ -89,6 +56,48 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         handover_methods,
         assessment,
     } = props;
+
+    const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
+        handover_type: yup
+            .string()
+            .required("Field tipe penyerahan wajib diisi"),
+        handover_method: yup
+            .string()
+            .required("Field metode serah terima wajib diisi"),
+        stage_percentage: yup.array().when("handover_type", {
+            is: EAssessmentType.Termin,
+            then: yup
+                .array()
+                .test({
+                    message: "Field prosentase tahapan wajib diisi",
+                    test: (arr) => {
+                        return !!arr?.length;
+                    },
+                })
+                .test({
+                    message: "Field Prosentase is not added equals to 100%",
+                    test: (arr) =>
+                        arr.reduce((a, c) => a + Number(c), 0) === 100,
+                }),
+        }),
+        approved_budget: yup
+            .number()
+            .typeError("Field anggaran disetujui wajib diisi")
+            .min(
+                1,
+                "Field anggaran disetujui tidak boleh kurang dari sama dengan 0",
+            )
+            .max(
+                proposal.proposed_budget,
+                "Field anggaran disetujui tidak boleh lebih dari " +
+                    proposal.proposed_budget,
+            )
+            .required("Field anggaran disetujui wajib diisi"),
+        upload_file: yup.string().nullable(),
+    });
+
+    const yupSync = createYupSync(schema);
+
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
