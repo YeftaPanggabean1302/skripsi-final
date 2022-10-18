@@ -3,7 +3,7 @@ import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
 import { Permission } from "@/Enums/Permission";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     SPMStatus,
@@ -11,11 +11,13 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { checkPermission } from "@/Utils/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
     Card,
     Col,
+    Modal,
     Row,
     Space,
     Table,
@@ -88,19 +90,39 @@ const DetailPage = (props: TPropsSPMDetail) => {
         }
     };
 
+    const onDelete = () => {
+        Inertia.delete(`${EndpointRoute.SPM}/${data.spm_data?.spm_id}/delete`);
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                onDelete();
+            },
+        });
+    };
+
     const isShowDecision =
         checkPermission(permissions, Permission.keputusanSpmpum) &&
         data.status === SPMStatus.Approval;
 
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
-        data.status === SPMStatus.Draft &&
-        Number(data.spm_data?.created_by) === user.info.id;
+        data.status === SPMStatus.Draft;
 
     const isShowRevision =
         checkPermission(permissions, Permission.editSpmpum) &&
-        data.status === SPMStatus.Feedback &&
-        Number(data.spm_data?.created_by) === user.info.id;
+        data.status === SPMStatus.Feedback;
+
+    const isShowDelete =
+        checkPermission(permissions, Permission.hapusSpmpum) &&
+        data.status === SPMStatus.Draft;
 
     const isShowUploadFinal =
         checkPermission(permissions, Permission.uploadSpmpumFinal) &&
@@ -182,6 +204,16 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 }
                                             >
                                                 Edit
+                                            </Button>
+                                        )}
+
+                                        {isShowDelete && (
+                                            <Button
+                                                danger
+                                                onClick={handleDelete}
+                                                type="primary"
+                                            >
+                                                Hapus
                                             </Button>
                                         )}
                                     </Space>
