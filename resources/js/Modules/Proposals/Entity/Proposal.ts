@@ -48,7 +48,7 @@ export type TDataEditProposal = {
     number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
-    stakeholder_department: string | null;
+    stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
 };
 
@@ -68,7 +68,7 @@ export type TDataProposalDetail = {
     proposal_number: string;
     proposed_budget: number;
     sector_name: string;
-    stakeholder_department: string | null;
+    stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
     status_survey: string;
     status_fsa: string;
