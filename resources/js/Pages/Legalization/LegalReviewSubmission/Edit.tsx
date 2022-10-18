@@ -35,12 +35,7 @@ const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
         .required("Field Nomor Pengajuan wajib diisi"),
     description: yup.string().required("Field Perihal wajib diisi"),
     upload_file: yup.string().nullable(),
-    pks_ids: yup.array().test({
-        message: "Support document wajib dipilih",
-        test: (arr) => {
-            return !!arr?.length;
-        },
-    }),
+    pks_ids: yup.array().nullable(),
 });
 
 const yupSync = createYupSync(schema);
@@ -80,6 +75,12 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
     const columns: TableColumnsType<any> = React.useMemo(
         () => [
             {
+                title: "Nomor Draft PKS",
+                key: "pks_number",
+                dataIndex: "pks_number",
+                sorter: true,
+            },
+            {
                 title: "Judul Proposal",
                 key: "proposal_title",
                 dataIndex: "proposal_title",
@@ -87,26 +88,26 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
             },
             {
                 title: "Sektor",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "proposal_sector_name",
+                dataIndex: "proposal_sector_name",
                 sorter: true,
             },
             {
                 title: "Jumlah (Rp)",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "proposal_approved_budget",
+                dataIndex: "proposal_approved_budget",
                 sorter: true,
             },
             {
                 title: "Penerima Bantuan",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                key: "beneficiary_company_name",
+                dataIndex: "beneficiary_company_name",
                 sorter: true,
             },
             {
-                title: "Wilayah",
-                key: "beneficiary",
-                dataIndex: "beneficiary",
+                title: "Wilayah (Kota)",
+                key: "proposal_location_city",
+                dataIndex: "proposal_location_city",
                 sorter: true,
             },
         ],

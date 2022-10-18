@@ -28,7 +28,7 @@ class FormUpdateRequest extends FormRequest
             'submission_number' => ['required'],
             'description' => ['required'],
             'upload_file' => ['nullable'],
-            'pks_ids' => ['required', 'array'],
+            'pks_ids' => ['required_without:is_draft', 'array'],
         ];
     }
 
@@ -56,7 +56,7 @@ class FormUpdateRequest extends FormRequest
     {
         $this->merge([
             'status' => $this->is_draft ? LegalReviewSubmissionStatus::DRAFT : LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST,
-            'count' => count($this->pks_ids),
+            'count' => $this->pks_ids ? count($this->pks_ids) : 0,
         ]);
     }
 
