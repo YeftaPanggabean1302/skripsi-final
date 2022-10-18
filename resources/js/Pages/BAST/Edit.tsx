@@ -103,17 +103,21 @@ const Edit = (props: EditBastProps) => {
         });
     }, [watchProposalId]);
 
+
     return (
         <>
             <Main
-                title="Edit BAST"
+                title={bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST"}
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar BAST", href: Route.BAST },
-                    { label: "Edit BAST", href: null },
+                    {
+                        label: bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST",
+                        href: null
+                    },
                 ]}
             >
-                <Container title="Edit BAST">
+                <Container title={bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST"}>
                     <Form
                         form={form}
                         labelAlign="left"
@@ -147,6 +151,7 @@ const Edit = (props: EditBastProps) => {
                                 options={proposalOptions}
                                 optionFilterProp="children"
                                 placeholder="Nomor / Judul Proposal"
+                                disabled={bast.status !== EBastStatus.Draft}
                             />
                         </Form.Item>
                         <Form.Item

@@ -92,7 +92,7 @@ class BastController extends Controller
         return Inertia::render('BAST/Edit', [
             'data' => new BastEditResource($data),
             'id' => $id,
-            'proposals' => $this->bastCrudApplication->getProcessedProposals($id),
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($data->proposal_id),
             'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
