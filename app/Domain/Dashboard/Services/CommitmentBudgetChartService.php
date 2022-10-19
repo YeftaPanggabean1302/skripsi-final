@@ -21,7 +21,7 @@ class CommitmentBudgetChartService
      * @return array
      */
 
-    public function getCommitmentChartData(Carbon $startDate, Carbon $endDate): array
+    public function getChartData(Carbon $startDate, Carbon $endDate): array
     {
         $data = [];
 
