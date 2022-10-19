@@ -5,6 +5,8 @@ namespace App\Domain\Dashboard\Applications;
 use App\Domain\Dashboard\Services\DateFilterService;
 use App\Http\Requests\Dashboard\DashboardFilterRequest;
 use App\Domain\Dashboard\Services\CommitmentBudgetChartService;
+use App\Domain\Dashboard\Services\PaidProposalByProvinceChartService;
+use App\Domain\Dashboard\Services\PaidProposalByStakeholderChartService;
 use App\Domain\Dashboard\Services\SummaryChartService;
 
 class DashboardApplication
@@ -12,6 +14,8 @@ class DashboardApplication
     public function __construct(
         private readonly CommitmentBudgetChartService $commitmentBudgetChartService,
         private readonly SummaryChartService $summaryChartService,
+        private readonly PaidProposalByProvinceChartService $paidProposalByProvinceChartService,
+        private readonly PaidProposalByStakeholderChartService $paidProposalByStakeholderChartService,
     ) {
     }
 
@@ -21,14 +25,18 @@ class DashboardApplication
      * @param DashboardFilterRequest $request
      * @return array
      */
-    // DashboardFilterRequest $request
-    public function fetch(): array
+    public function fetch(DashboardFilterRequest $request): array
     {
         $data = [];
         $dateFilterService = new DateFilterService(null, null, null);
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $data['total_proposal'] = $this->summaryChartService->totalProposal($startDate, $endDate);
+        $data = [
+            'total_proposal' => $this->summaryChartService->totalProposal($startDate, $endDate),
+            'commitment_budget' => $this->commitmentBudgetChartService->getChartData($startDate, $endDate),
+            'paid_proposal_by_stakeholder' => $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate),
+            'paid_proposal_by_province' => $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate),
+        ];
 
         return $data;
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Dashboard\Applications\DashboardApplication;
+use App\Http\Requests\Dashboard\DashboardFilterRequest;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,8 +18,10 @@ class DashboardController extends Controller
      *
      * @return Response
      */
-    public function index(): Response
+    public function index(DashboardFilterRequest $request): Response
     {
-        return Inertia::render('Dashboard');
+        $chart = $this->dashboardApplication->fetch($request);
+
+        return Inertia::render('Dashboard', $chart);
     }
 }
