@@ -33,12 +33,12 @@ export const getBooleanValue = (value: 1 | 0): string => {
 };
 
 export const formatThousandSeparator = (number: string) => {
-    return number.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return number.replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 };
 
 export const formatCurrency = (number: number): string => {
     return number?.toLocaleString("id-Id", {
-        currency: "idr",
+        style: "currency",
     });
 };
 

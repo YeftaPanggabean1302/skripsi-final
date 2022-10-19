@@ -64,14 +64,16 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text
+                            <Typography.Link
+                                href={memo.attachment_url}
+                                target="_blank"
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
                                 {memo?.attachment}
-                            </Typography.Text>
+                            </Typography.Link>
                         </Col>
                     </Row>
 

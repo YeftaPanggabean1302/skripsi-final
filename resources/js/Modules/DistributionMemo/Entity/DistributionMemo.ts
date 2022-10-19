@@ -1,6 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
-import { string } from "yup";
 
 export type TDataMemo = {
     id: number;
@@ -10,6 +9,7 @@ export type TDataMemo = {
     status: string;
     total_proposal: number;
     attachment: string;
+    attachment_url: string;
     description: string;
     attachment_final_id?: string;
 };
