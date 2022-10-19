@@ -9,7 +9,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, formatCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
@@ -104,7 +104,9 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 sorter: true,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.payment_amount || "-"}
+                        {record?.payment_amount
+                            ? formatCurrency(+record?.payment_amount)
+                            : "-"}
                     </Typography.Text>
                 ),
             },
