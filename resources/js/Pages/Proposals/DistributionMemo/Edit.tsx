@@ -33,6 +33,8 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
     const { error } = props;
 
+    const isRevision = props.memo.data.status !== MemoStatus.DraftMemo;
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
         search: queryParams.get("search"),
@@ -96,10 +98,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                 id_proposal: row.id,
                 total: row.total_budget,
             })),
-            status:
-                props.memo.data.status === MemoStatus.DraftMemo
-                    ? MemoStatus.DraftMemo
-                    : MemoStatus.Feedback,
+            status: MemoStatus.DraftMemo,
         };
 
         Inertia.put(
@@ -113,28 +112,37 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
         );
     });
 
+    const onCancel = () => {
+        Inertia.replace(`${Route.DistributionMemo}/${props.memo.data.id}`);
+    };
+
+    const title = `${isRevision ? "Revisi" : "Edit"} Memo Penyaluran`;
+
     return (
         <>
             <Main
                 title="Memo Penyaluran"
                 breadcrumbs={[
                     { label: "Memo Penyaluran", href: Route.DistributionMemo },
-                    { label: "Edit Memo Penyaluran", href: null },
+                    {
+                        label: title,
+                        href: null,
+                    },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
                     <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Edit Memo Penyaluran" />
+                        <HeaderTitle title={title} />
 
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
                                 disabled={!isValid}
                                 type="default"
-                                onClick={onSave}
+                                onClick={isRevision ? onCancel : onSave}
                                 style={{ border: "1px solid #01048A" }}
                             >
-                                Simpan
+                                {isRevision ? "Kembali" : "Simpan"}
                             </Button>
                             <Button
                                 disabled={
@@ -157,7 +165,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Edit Memo Penyaluran
+                                {title}
                             </Typography.Title>
                         }
                     >
