@@ -597,7 +597,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Dummy Data
+                                                    {data?.created_by_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
