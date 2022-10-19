@@ -123,10 +123,6 @@ class DraftPksIndexApplication
     /**
      * Menampilkan data draft PKS yang belum di assign ke pengajuan legal review semua berdasarkan request sort dan search
      *
-     * Protection search in query raw & with left join
-     * ref: https://www.stackhawk.com/blog/sql-injection-prevention-laravel/
-     * ref: https://youtu.be/lRi1-RYnQ7A?t=277
-     *
      * @param DataTableRequest $request
      * @return Paginator
      */

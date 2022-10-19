@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { TableColumnsType, Tag } from "antd";
+import { message, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -16,7 +16,8 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, status_options } = props;
     const { permissions } = props.user.info.role;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
@@ -36,6 +37,11 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onSuccess: (res: any) => {
+                if (res.props.error) {
+                    message.error(res.props.error?.errors.search);
+                }
+            },
         });
     }, [filters]);
 
@@ -45,6 +51,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataLegalReview>,
     ) => {
         const sort = sorter.field?.toString();
@@ -80,12 +87,19 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         Inertia.visit(`${Route.LegalReview}/${record.id}`);
     };
 
+    const handleStatusFilter = (text: string) => {
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            status: text,
+        }));
+    };
+
     return (
         <Main
             title="Legal Review"
             breadcrumbs={[
                 { label: "Dashboard", href: Route.Dashboard },
-                { label: "Legal Review", href: null },
             ]}
         >
             <DataTable
@@ -97,9 +111,9 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter",
-                    optionsFilter: [],
-                    onChangeFilter: () => null,
+                    filterText: "Filter By Status",
+                    optionsFilter: status_options,
+                    onChangeFilter: handleStatusFilter,
                     createDataLink: isAuthorized && Route.LegalReviewCreate,
                     createDataText: isAuthorized && "Tambah Legal Review",
                 }}

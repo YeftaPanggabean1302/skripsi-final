@@ -47,6 +47,7 @@ class LegalReviewController extends Controller
 
         return Inertia::render('Legalization/LegalReview/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'status_options' => convertToSelectOptions(LegalReviewStatus::getValues()),
         ]);
     }
 

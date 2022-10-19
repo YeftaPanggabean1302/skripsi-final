@@ -2,6 +2,7 @@
 
 namespace App\Domain\Transaction\Applications;
 
+use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
@@ -83,7 +84,14 @@ class LegalReviewSubmissionCrudApplication
      */
     public function queryDataByUserId(): Builder|LegalReviewSubmission
     {
-        return $this->queryDataByStatusDone()->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
+        return $this->queryDataByStatusDone()
+            ->with([
+                'legalReviews' => function ($query) {
+                    $query->where('status', LegalReviewStatus::DRAFT);
+                },
+            ])
+            ->orDoesntHave('legalReviews')
+            ->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
     }
 
     /**

@@ -22,7 +22,7 @@ export const TableColumn = [
         title: "Status",
         key: "status",
         dataIndex: "status",
-        sorter: false,
+        sorter: true,
     },
 ];
 

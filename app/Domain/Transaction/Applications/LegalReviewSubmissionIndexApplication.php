@@ -50,7 +50,7 @@ class LegalReviewSubmissionIndexApplication
                 });
             })
             ->when($request->status, function ($query, $status) {
-                return $query->where('status', $status);
+                return $query->where('legal_review_submissions.status', $status);
             })
             ->orderBy($sort, $order);
 

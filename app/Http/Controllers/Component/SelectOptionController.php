@@ -10,6 +10,7 @@ use App\Domain\MasterData\Services\StakeholderService;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
@@ -227,7 +228,12 @@ class SelectOptionController extends Controller
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->whereHas('legalReviewSubmissionPksUser', function ($query) use ($request) {
-                $query->where('legal_review_submission_id', $request->legal_review_submission_id)
+                $query
+                    ->with(['legalReviews' => function ($query) {
+                        $query->where('status', LegalReviewStatus::DRAFT);
+                    }])
+                    ->doesntHave('legalReviews')
+                    ->where('legal_review_submission_id', $request->legal_review_submission_id)
                     ->where('user_id', $request->user_id);
             })
             ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
