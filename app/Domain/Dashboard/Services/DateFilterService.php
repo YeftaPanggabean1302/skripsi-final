@@ -119,12 +119,16 @@ class DateFilterService
      *
      * @param string|null $subPeriod The sub-period.
      * @return $this
-     * @throws Error If the sub-period is invalid.
+     * @throws Error If the sub-period is invalid or the period is `null`.
      */
     public function setSubPeriod(string $subPeriod = null): self
     {
         // Validate the sub-period if exists.
         if ($subPeriod) {
+            if ($this->period === null) {
+                throw new Error('Sub-period cannot be set if the period is null');
+            }
+
             $validSubPeriodForSemester = [self::Q1, self::Q2];
             $validSubPeriodForQuarterly = [self::Q1, self::Q2, self::Q3, self::Q4];
 
@@ -188,18 +192,19 @@ class DateFilterService
     /**
      * Get date range based on the filter passed.
      *
-     * @return array The first string is the `start_date` and the second is `end_date`.
+     * @return string[] The first string is the start date and the second is the end date.
      */
     public function getDateRange(): array
     {
+        $subPeriod = $this->subPeriod ?? $this->findSubPeriod();
         $startMonth = Carbon::JANUARY;
 
-        if ($this->period === self::SEMESTER && $this->subPeriod === self::Q2) {
+        if ($this->period === self::SEMESTER && $subPeriod === self::Q2) {
             $startMonth = Carbon::JULY;
         }
 
         if ($this->period === self::QUARTERLY) {
-            switch ($this->subPeriod) {
+            switch ($subPeriod) {
                 case self::Q4:
                     $startMonth = Carbon::OCTOBER;
                     break;
