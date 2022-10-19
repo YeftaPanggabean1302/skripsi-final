@@ -47,75 +47,98 @@ const DetailPage = (props: TPropsProposalDetail) => {
     const idnCurrency = new Intl.NumberFormat("id-ID");
     const { permissions } = props.user.info.role;
 
-    const isAuthorized = () => {
-        let authorized = false;
+    const checkActionLabel = () => {
+        let authorized = undefined;
         if (data.phase === EProposalPhaseType.FSA) {
             if (getStatus(data) === EProposalStatus.Process)
-                authorized = checkPermission(permissions, Permission.prosesFsa);
+                authorized =
+                    checkPermission(permissions, Permission.prosesFsa) &&
+                    "Proses";
 
-            if (
-                getStatus(data) === EProposalStatus.Draft ||
-                getStatus(data) === EProposalStatus.Feedback
-            )
-                authorized = checkPermission(permissions, Permission.editFsa);
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(permissions, Permission.editFsa) && "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(permissions, Permission.editFsa) &&
+                    "Revisi";
 
             if (getStatus(data) === EProposalStatus.Approval)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.keputusanFsa,
-                );
+                authorized =
+                    checkPermission(permissions, Permission.keputusanFsa) &&
+                    "Persetujuan";
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.uploadFsaFinal,
-                );
+                authorized =
+                    checkPermission(permissions, Permission.uploadFsaFinal) &&
+                    "Upload Final";
+
+            if (!authorized && data.status_fsa)
+                authorized =
+                    checkPermission(permissions, Permission.detailFsa) &&
+                    "Detail";
         }
 
         if (data.phase === EProposalPhaseType.SURVEY) {
             if (getStatus(data) === EProposalStatus.Process)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.prosesSurveyLapangan,
-                );
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.prosesSurveyLapangan,
+                    ) && "Proses";
 
-            if (
-                getStatus(data) === EProposalStatus.Draft ||
-                getStatus(data) === EProposalStatus.Feedback
-            )
-                authorized = checkPermission(
-                    permissions,
-                    Permission.editSurveyLapangan,
-                );
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.editSurveyLapangan,
+                    ) && "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.editSurveyLapangan,
+                    ) && "Revisi";
 
             if (getStatus(data) === EProposalStatus.Approval)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.keputusanSurveyLapangan,
-                );
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.keputusanSurveyLapangan,
+                    ) && "Persetujuan";
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.uploadSurveyLapanganFinal,
-                );
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.uploadSurveyLapanganFinal,
+                    ) && "Upload Final";
+
+            if (!authorized && data.status_survey)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.detailSurveyLapangan,
+                    ) && "Detail";
         }
 
         if (data.phase === EProposalPhaseType.ASSESSMENT) {
             if (getStatus(data) === EProposalStatus.Process)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.prosesAssessment,
-                );
+                authorized =
+                    checkPermission(permissions, Permission.prosesAssessment) &&
+                    "Proses";
 
-            if (
-                getStatus(data) === EProposalStatus.Draft ||
-                getStatus(data) === EProposalStatus.Feedback
-            )
-                authorized = checkPermission(
-                    permissions,
-                    Permission.editAssessment,
-                );
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(permissions, Permission.editAssessment) &&
+                    "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(permissions, Permission.editAssessment) &&
+                    "Revisi";
 
             if (getStatus(data) === EProposalStatus.Approval)
                 authorized =
@@ -124,17 +147,25 @@ const DetailPage = (props: TPropsProposalDetail) => {
                         Permission.keputusanAssessment,
                     ) &&
                     Number(data.assessment_phases?.role_id) ===
-                        props.user.info.role.id;
+                        props.user.info.role.id &&
+                    "Persetujuan " + props.user.info.role.name;
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
-                authorized = checkPermission(
-                    permissions,
-                    Permission.uploadAssessmentFinal,
-                );
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.uploadAssessmentFinal,
+                    ) && "Upload Final";
+
+            if (!authorized && data.status_assessment)
+                authorized =
+                    checkPermission(permissions, Permission.detailAssessment) &&
+                    "Detail";
         }
 
         return authorized;
     };
+
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
     };
@@ -173,6 +204,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
         return !record.is_draft ? phase : "";
     };
+
+    const currentActionLabel = checkActionLabel();
 
     return (
         <>
@@ -215,7 +248,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
-                                                            isAuthorized() && (
+                                                            currentActionLabel && (
                                                                 <Button
                                                                     type="primary"
                                                                     onClick={() =>
@@ -224,9 +257,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                                         )
                                                                     }
                                                                 >
-                                                                    {getStatus(
-                                                                        data,
-                                                                    )}{" "}
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
                                                                     {getPhase(
                                                                         data,
                                                                     )}
@@ -235,7 +268,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                                         {data.type ===
                                                             EProposalType.SMI_SHARE &&
-                                                            isAuthorized() && (
+                                                            currentActionLabel && (
                                                                 <Button
                                                                     type="primary"
                                                                     onClick={() =>
@@ -244,9 +277,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                                         )
                                                                     }
                                                                 >
-                                                                    {getStatus(
-                                                                        data,
-                                                                    )}{" "}
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
                                                                     {getPhase(
                                                                         data,
                                                                     )}
@@ -607,6 +640,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     >
                                                         Survey
                                                     </Checkbox>
+                                                </Col>
+                                            </Row>
+                                        )}
+                                        {data.is_rejected && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Kesimpulan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        Proposal tidak
+                                                        dilanjutkan
+                                                    </Typography.Text>
                                                 </Col>
                                             </Row>
                                         )}

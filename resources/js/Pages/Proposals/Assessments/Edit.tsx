@@ -89,8 +89,9 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
             )
             .max(
                 proposal.proposed_budget,
-                "Field anggaran disetujui tidak boleh lebih dari " +
+                `Field anggaran disetujui tidak boleh lebih dari ${String(
                     proposal.proposed_budget,
+                ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`,
             )
             .required("Field anggaran disetujui wajib diisi"),
         upload_file: yup.string().nullable(),

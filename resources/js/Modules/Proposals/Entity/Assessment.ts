@@ -34,6 +34,11 @@ export type TDataAssessmentDetail = {
     approved_budget: number;
     attachments: TDataAttachment[];
     approvals: TAssessmentApproval[];
+    phases?: {
+        status: string;
+        description: string;
+        role_id: string|number;
+    };
 };
 
 export type TAssessmentApproval = {
