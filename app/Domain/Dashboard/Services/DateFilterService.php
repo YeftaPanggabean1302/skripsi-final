@@ -221,8 +221,8 @@ class DateFilterService
         }
 
         return [
-            $this->carbon->create($this->year, $startMonth)->startOfMonth()->toDateTimeString(),
-            $this->carbon->create($this->year, $endMonth)->endOfMonth()->toDateTimeString(),
+            'start_date' => $this->carbon->create($this->year, $startMonth)->startOfMonth()->toDateString(),
+            'end_date' => $this->carbon->create($this->year, $endMonth)->endOfMonth()->toDateString(),
         ];
     }
 }
