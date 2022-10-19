@@ -9,7 +9,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, formatCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
@@ -79,7 +79,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Nomor SPM",
                 key: "spm_number",
                 dataIndex: "spm_number",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
                         {record.spm_number || "-"}
@@ -90,7 +90,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Penerima Bantuan",
                 key: "beneficiary_name",
                 dataIndex: "beneficiary_name",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
                         {record?.beneficiary_name || "-"}
@@ -101,10 +101,12 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Jumlah Bantuan",
                 key: "payment_amount",
                 dataIndex: "payment_amount",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
-                        {record?.payment_amount || "-"}
+                        {record?.payment_amount
+                            ? formatCurrency(+record?.payment_amount)
+                            : "-"}
                     </Typography.Text>
                 ),
             },
@@ -127,7 +129,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Tag color={getStatusSPMColor(record.status)}>
                         {record.status} SPM
