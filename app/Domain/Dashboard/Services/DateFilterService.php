@@ -3,7 +3,7 @@
 namespace App\Domain\Dashboard\Services;
 
 use Error;
-use Illuminate\Support\Carbon;
+use Carbon\Carbon;
 
 class DateFilterService
 {
@@ -189,7 +189,7 @@ class DateFilterService
     /**
      * Get date range based on the filter passed.
      *
-     * @return string[] The first string is the start date and the second is the end date.
+     * @return Carbon[] The first string is the start date and the second is the end date.
      */
     public function getDateRange(): array
     {
@@ -221,8 +221,8 @@ class DateFilterService
         }
 
         return [
-            'start_date' => $this->carbon->create($this->year, $startMonth)->startOfMonth()->toDateString(),
-            'end_date' => $this->carbon->create($this->year, $endMonth)->endOfMonth()->toDateString(),
+            $this->carbon->create($this->year, $startMonth)->startOfMonth(),
+            $this->carbon->create($this->year, $endMonth)->endOfMonth(),
         ];
     }
 }

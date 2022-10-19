@@ -2,7 +2,6 @@
 
 namespace App\Domain\Dashboard\Applications;
 
-use Carbon\Carbon;
 use App\Domain\Dashboard\Services\DateFilterService;
 use App\Http\Requests\Dashboard\DashboardFilterRequest;
 use App\Domain\Dashboard\Services\CommitmentBudgetChartService;
@@ -26,10 +25,10 @@ class DashboardApplication
     public function fetch(): array
     {
         $data = [];
-        $dateRange = (new DateFilterService(2022, null, null))->getDateRange();
+        $dateFilterService = new DateFilterService(null, null, null);
+        [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $startDate = new Carbon($dateRange['start_date']);
-        $endDate = new Carbon($dateRange['end_date']);
+        $data['total_proposal'] = $this->summaryChartService->totalProposal($startDate, $endDate);
 
         return $data;
     }
