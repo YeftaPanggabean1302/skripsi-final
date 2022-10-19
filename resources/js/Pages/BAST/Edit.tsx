@@ -86,6 +86,10 @@ const Edit = (props: EditBastProps) => {
         });
     };
 
+    const handleCancel = () => {
+        return Inertia.get(`${Route.BAST}/${props?.id}`);
+    };
+
     const proposalOptions = React.useMemo(() => {
         return props?.proposals?.map((proposal) => ({
             label: proposal.name,
@@ -103,21 +107,22 @@ const Edit = (props: EditBastProps) => {
         });
     }, [watchProposalId]);
 
+    const isDraft = bast.status === EBastStatus.Draft;
 
     return (
         <>
             <Main
-                title={bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST"}
+                title={isDraft ? "Edit BAST" : "Revisi BAST"}
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar BAST", href: Route.BAST },
                     {
-                        label: bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST",
-                        href: null
+                        label: isDraft ? "Edit BAST" : "Revisi BAST",
+                        href: null,
                     },
                 ]}
             >
-                <Container title={bast.status === EBastStatus.Draft ? "Edit BAST" : "Revisi BAST"}>
+                <Container title={isDraft ? "Edit BAST" : "Revisi BAST"}>
                     <Form
                         form={form}
                         labelAlign="left"
@@ -198,9 +203,11 @@ const Edit = (props: EditBastProps) => {
                                 <Button
                                     type="ghost"
                                     loading={isLoading}
-                                    onClick={handleDraft}
+                                    onClick={
+                                        isDraft ? handleDraft : handleCancel
+                                    }
                                 >
-                                    Simpan
+                                    {isDraft ? "Simpan" : "Kembali"}
                                 </Button>
                                 <Button
                                     type="primary"
