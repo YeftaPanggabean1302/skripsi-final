@@ -10,7 +10,7 @@ import {
     TPropsSPMDetail,
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, MoneyFormatter } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -393,7 +393,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp.{data?.payment_amount}
+                                                    Rp.{MoneyFormatter.format(parseInt(data?.payment_amount)) || 0}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -460,6 +460,23 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
+
+                                        {data?.status === SPMStatus.Feedback && (
+                                            <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Masukkan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text
+                                                        italic
+                                                    >
+                                                        {data?.feedback_note}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>
