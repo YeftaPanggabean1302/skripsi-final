@@ -11,11 +11,13 @@ export const TableColumn = [
         title: "Perihal",
         key: "description",
         dataIndex: "description",
+        sorter: true,
     },
     {
         title: "Jumlah",
         key: "count",
         dataIndex: "count",
+        sorter: true,
     },
     {
         title: "Lampiran Pengajuan LR",
@@ -26,7 +28,7 @@ export const TableColumn = [
         title: "Status",
         key: "status",
         dataIndex: "status",
-        sorter: false,
+        sorter: true,
     },
 ];
 

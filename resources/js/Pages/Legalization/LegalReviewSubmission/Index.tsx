@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Tag, Typography } from "antd";
+import { message, TableColumnsType, Tag, Typography } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
 import { Main } from "../../../Layouts/Main";
 import { useDidUpdateEffect } from "../../../Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
@@ -12,9 +12,13 @@ import {
     TableColumn,
 } from "../../../Modules/LegalReviewSubmission/index";
 import { Route } from "@/Enums/Route";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, status_options } = props;
+    const { permissions } = props.user.info.role;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -23,6 +27,9 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [isAuthorized, setIsAuthorized] = useState(
+        checkPermission(permissions, Permission.tambahPengajuanLegalReview),
+    );
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -30,6 +37,11 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onSuccess: (res: any) => {
+                if (res.props.error) {
+                    message.error(res.props.error?.errors.search);
+                }
+            },
         });
     }, [filters]);
 
@@ -39,6 +51,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataLegalReviewSubmission>,
     ) => {
         const sort = sorter.field?.toString();
@@ -93,12 +106,19 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
         Inertia.visit(`${Route.LegalReviewSubmission}/${record.id}`);
     };
 
+    const handleStatusFilter = (text: string) => {
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            status: text,
+        }));
+    };
+
     return (
         <Main
-            title="Legal Review"
+            title="Pengajuan Legal Review"
             breadcrumbs={[
                 { label: "Dashboard", href: Route.Dashboard },
-                { label: "Pengajuan Legal Review", href: null },
             ]}
         >
             <DataTable
@@ -110,11 +130,11 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter",
-                    optionsFilter: [],
-                    onChangeFilter: () => null,
-                    createDataLink: Route.LegalReviewSubmissionCreate,
-                    createDataText: "Tambah Pengajuan Legal Review",
+                    filterText: "Filter By Status",
+                    optionsFilter: status_options,
+                    onChangeFilter: handleStatusFilter,
+                    createDataLink: isAuthorized && Route.LegalReviewSubmissionCreate,
+                    createDataText: isAuthorized && "Tambah Pengajuan Legal Review",
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}

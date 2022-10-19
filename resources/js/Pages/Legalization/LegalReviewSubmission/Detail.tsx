@@ -29,14 +29,19 @@ import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
 import * as yup from "yup";
-import { createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { TDataUser } from "@/Modules/User";
+import { Permission } from "@/Enums/Permission";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewSubmissionDetail;
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
     download_template_legal_review_submission: string;
     user_pic_options: SelectOption[];
+    user: {
+        info: TDataUser;
+    }
 };
 
 const proposalColumns: TableColumnsType<TDataDraftPKS> = [
@@ -117,6 +122,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         user_pic_options,
     } = props;
+    const { permissions } = props.user.info.role;
 
     const { isLoading, setIsLoading } = useLoading();
     const [showButtonApproval, setShowButtonApproval] = React.useState([
@@ -252,38 +258,57 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     <Space>
                                         {showButtonApproval.some(
                                             (elem) => elem === data.status,
-                                        ) && (
-                                            <Button
-                                                type="primary"
-                                                onClick={() =>
-                                                    Inertia.visit(
-                                                        `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
-                                                    )
-                                                }
-                                            >
-                                                Keputusan Legal Review
-                                            </Button>
-                                        )}
-                                        {data.status ===
-                                            ELegalReviewSubmissionStatus.DRAFT && (
-                                            <>
-                                                <Button
-                                                    onClick={handleButtonEdit}
-                                                >
-                                                    Edit
-                                                </Button>
+                                        ) &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.keputusanPengajuanLegalReview,
+                                            ) &&
+                                            Number(data.phases.role_id) ===
+                                                props.user.info.role.id && (
                                                 <Button
                                                     type="primary"
-                                                    danger
-                                                    onClick={handleButtonDelete}
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
+                                                        )
+                                                    }
                                                 >
-                                                    Hapus
+                                                    Keputusan Pengajuan Legal
+                                                    Review
                                                 </Button>
-                                            </>
-                                        )}
+                                            )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.DRAFT &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.editPengajuanLegalReview,
+                                            ) && (
+                                                <>
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={
+                                                            handleButtonDelete
+                                                        }
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                </>
+                                            )}
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
-                                            data.phases && (
+                                            data.phases &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.editPengajuanLegalReview,
+                                            ) && (
                                                 <Button
                                                     onClick={
                                                         handleButtonRevision
@@ -293,15 +318,19 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Button>
                                             )}
                                         {data.status ===
-                                            ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST && (
-                                            <Button
-                                                onClick={
-                                                    handleButtonFinalUpload
-                                                }
-                                            >
-                                                Final Upload
-                                            </Button>
-                                        )}
+                                            ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.uploadPengajuanLegalReviewFinal,
+                                            ) && (
+                                                <Button
+                                                    onClick={
+                                                        handleButtonFinalUpload
+                                                    }
+                                                >
+                                                    Final Upload
+                                                </Button>
+                                            )}
                                         <Button
                                             target="_blank"
                                             icon={

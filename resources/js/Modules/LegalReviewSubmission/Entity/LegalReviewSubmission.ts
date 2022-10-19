@@ -1,4 +1,6 @@
+import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from '@/Modules/User';
 
 export type TDataLegalReviewSubmission = {
     id: number;
@@ -84,6 +86,10 @@ export type TFormAddPicDh = {
 
 export type TPropsLegalReviewSubmission = {
     data: IPaginateResponse<TDataLegalReviewSubmission>;
+    status_options: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 export type TDataApprovalLegalReviewSubmission = {
