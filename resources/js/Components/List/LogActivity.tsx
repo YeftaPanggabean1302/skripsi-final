@@ -8,8 +8,8 @@ interface IProps {
 const LogActivityList = (props: IProps) => {
     return (
         <Space direction="vertical" size="middle">
-            {props.logs?.map((log) => (
-                <Row key={log.created_at}>
+            {props.logs?.map((log, logIdx) => (
+                <Row key={`${log.created_at + logIdx}`}>
                     <Col span={7}>
                         <Typography.Text style={{ color: "#01048A" }}>
                             {log.causer_name}

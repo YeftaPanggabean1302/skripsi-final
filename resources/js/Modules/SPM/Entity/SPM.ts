@@ -38,6 +38,7 @@ export type TPropsSPMDetail = {
     data: TDataSPMProposal & {
         status: string;
         spm_attachment: TAttachment;
+        feedback_note: string;
         spm_data: Omit<TDataSPM, "id"> & {
             spm_id: number;
             payment_type: string;

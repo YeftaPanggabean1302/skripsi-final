@@ -27,7 +27,7 @@ class SpmDetailResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $spmData = Spm::find($this->current_spm_id);
-        $spmFeedbackNote = Spm::where('id', $this->current_spm_id)->approvals()->first()->notes;
+        $spmFeedbackNote = $spmData->approvals()->first()->notes;
         $attachmentData = $this->getCorrectAttachmentData($spmData->created_at);
 
         return [
