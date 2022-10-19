@@ -134,13 +134,15 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                             implementation_end_date:
                                 data.data.implementation_end_date &&
                                 moment(
-                                    data.data.implementation_end_date,
+                                    new Date(data.data.implementation_end_date),
                                     "YYYY-MM-DD",
                                 ),
                             implementation_start_date:
                                 data.data.implementation_end_date &&
                                 moment(
-                                    data.data.implementation_start_date,
+                                    new Date(
+                                        data.data.implementation_start_date,
+                                    ),
                                     "YYYY-MM-DD",
                                 ),
                         }}
