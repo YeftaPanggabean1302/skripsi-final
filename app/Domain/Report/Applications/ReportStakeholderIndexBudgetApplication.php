@@ -44,8 +44,12 @@ class ReportStakeholderIndexBudgetApplication
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
             ->with('proposalMemo.distributionMemo')
+            ->when($request->search, function($query, $search) {
+                return $query
+                    ->where('proposals.title', 'like', "%{$search}%");
+            })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
+                return $query->whereHas('proposalMemo.distributionMemo', function ($query) use ($year) {
                     return $query->where('year', $year);
                 });
             })

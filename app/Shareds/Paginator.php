@@ -77,7 +77,7 @@ class Paginator
                 foreach ($proposal->proposalMemo as $propMemo) {
                     $total['realization'] += $propMemo->budget_realization ?? 0;
                     
-                    $total['commitment'] += $propMemo->distribution_memo->commitment ?? 0;
+                    $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
                 }
             }
         }
@@ -118,7 +118,7 @@ class Paginator
             ]
         ];
 
-        foreach ($data->items() as $sector) {
+        foreach ($data->items() as &$sector) {
             $sectorPhase = $STATUS_SECTOR_BUDGET;
 
             foreach ($sector->proposals as $proposal) {
@@ -127,7 +127,7 @@ class Paginator
                     if ($tahap <= 3) {
                         $sectorPhase["batch_{$tahap}"]['realization'] = (int)$propMemo->budget_realization ?? 0;
 
-                        $sectorPhase["batch_{$tahap}"]['commitment'] = (int)$propMemo->distribution_memo?->commitment ?? 0;
+                        $sectorPhase["batch_{$tahap}"]['commitment'] = (int)$propMemo->distributionMemo?->commitment ?? 0 ?? 0;
                     }
                     $tahap++;
                 }
@@ -156,15 +156,15 @@ class Paginator
         foreach ($data->items() as $proposal) {
             $tahap = 1;
 
-            foreach ($proposal->proposalMemo as $memo) {
+            foreach ($proposal->proposalMemo as $propMemo) {
                 if ($tahap <= 3) {
                     if ($request->phase && $request->phase > 0 && $request->phase <= 3) {
                         if ($request->phase == $tahap) {
-                            $proposal->budget = (int)$memo['distribution_memo']['commitment'] ?? 0;
+                            $proposal->budget = (int)$propMemo->distributionMemo?->commitment ?? 0;
                             $proposal->phaseStatus = $tahap;
                         }
                     } else {
-                        $proposal->budget = (int)$memo['distribution_memo']['commitment'] ?? 0;
+                        $proposal->budget = (int)$propMemo->distributionMemo?->commitment ?? 0;
                         
                         $proposal->phaseStatus = $tahap;
                     }

@@ -33,7 +33,6 @@ class ReportSectorIndexBudgetApplication
 
         $queryData = $this->sector
             ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
-            ->select(['id', 'name', 'description', 'year', 'budget_amount'])
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");

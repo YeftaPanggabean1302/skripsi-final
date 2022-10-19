@@ -17,7 +17,7 @@ class ReportRecapDetailResource extends JsonResource
             foreach ($proposal->proposalMemo as $propMemo) {
                 $this->realization += $propMemo->budget_realization ?? 0;
                 
-                $this->commitment += $propMemo->distribution_memo->commitment ?? 0;
+                $this->commitment += $propMemo->distributionMemo->commitment ?? 0;
             }
         }
     }
