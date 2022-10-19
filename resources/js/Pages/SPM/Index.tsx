@@ -79,7 +79,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Nomor SPM",
                 key: "spm_number",
                 dataIndex: "spm_number",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
                         {record.spm_number || "-"}
@@ -90,7 +90,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Penerima Bantuan",
                 key: "beneficiary_name",
                 dataIndex: "beneficiary_name",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
                         {record?.beneficiary_name || "-"}
@@ -101,7 +101,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Jumlah Bantuan",
                 key: "payment_amount",
                 dataIndex: "payment_amount",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Typography.Text>
                         {record?.payment_amount
@@ -129,7 +129,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 title: "Status",
                 key: "status",
                 dataIndex: "status",
-                sorter: true,
+                sorter: false,
                 render: (_, record) => (
                     <Tag color={getStatusSPMColor(record.status)}>
                         {record.status} SPM
