@@ -38,6 +38,7 @@ export const formatThousandSeparator = (number: string) => {
 
 export const formatCurrency = (number: number): string => {
     return number?.toLocaleString("id-Id", {
+        currency: "idr",
         style: "currency",
     });
 };

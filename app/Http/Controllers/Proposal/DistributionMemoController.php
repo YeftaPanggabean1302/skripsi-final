@@ -116,8 +116,10 @@ class DistributionMemoController extends Controller
         $distributionMemoProposalIds = $distributionMemo->proposalMemo()->pluck('proposal_id')->toArray();
         $proposalDistributionMemo = $this->proposalMemoEditApplication->fetch($request, $distributionMemoProposalIds);
         $choosenProposal = $this->proposalMemoDetailApplication->fetch($request, $id);
+        
+        $allowedStatuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
 
-        abort_if($distributionMemo->status !== ProposalStatus::DRAFT || $distributionMemo->status !== ProposalStatus::FEEDBACK, 404);
+        abort_if(!in_array($distributionMemo->status, $allowedStatuses), 404);
 
         $props = [
             'memo' => new MemoEditResource($distributionMemo),
