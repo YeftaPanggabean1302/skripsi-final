@@ -28,7 +28,7 @@ class SummaryChartService
      * @param Carbon $endDate The end date.
      * @return int The program realization.
      */
-    public function programRealization(Carbon $startDate, Carbon $endDate): int
+    public function totalProgramRealization(Carbon $startDate, Carbon $endDate): int
     {
         return Spm::where('status', ProposalStatus::DONE)
             ->whereBetween('created_at', [$startDate, $endDate])
