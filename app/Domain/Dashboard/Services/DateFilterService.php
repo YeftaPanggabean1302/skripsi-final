@@ -145,38 +145,35 @@ class DateFilterService
     }
 
     /**
-     * Find sub-period based on the current date and the period.
+     * Find sub-period based on the current month and the period.
      *
      * @return string|null The sub-period.
      */
     private function findSubPeriod(): string|null
     {
-        if ($this->period === null) {
-            return null;
-        }
-
-        // Find the sub-period by the current date.
-        $firstApril = $this->carbon->create($this->year, Carbon::APRIL)->startOfMonth();
-        $firstJuly = $this->carbon->create($this->year, Carbon::JULY)->startOfMonth();
-        $firstOctober = $this->carbon->create($this->year, Carbon::OCTOBER)->startOfMonth();
+        $month = $this->carbon->month;
 
         if ($this->period === self::SEMESTER) {
-            return $this->carbon->isBefore($firstJuly) ? self::Q1 : self::Q2;
+            return $month <= Carbon::JUNE ? self::Q1 : self::Q2;
         }
 
-        if ($this->carbon->isBefore($firstApril)) {
-            return self::Q1;
+        if ($this->period === self::QUARTERLY) {
+            if ($month <= Carbon::MARCH) {
+                return self::Q1;
+            }
+
+            if ($month <= Carbon::JUNE) {
+                return self::Q2;
+            }
+
+            if ($month <= Carbon::SEPTEMBER) {
+                return self::Q3;
+            }
+
+            return self::Q4;
         }
 
-        if ($this->carbon->isBefore($firstJuly)) {
-            return self::Q2;
-        }
-
-        if ($this->carbon->isBefore($firstOctober)) {
-            return self::Q3;
-        }
-
-        return self::Q4;
+        return null;
     }
 
     /**
