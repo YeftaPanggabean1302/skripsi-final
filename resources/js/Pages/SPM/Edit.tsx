@@ -60,7 +60,7 @@ const Edit = (props: TPropsEditSPM) => {
         mode: "onChange",
         defaultValues: {
             spm_number: data?.spm_data?.spm_number,
-            proposal_id: isRevision ? data?.proposal_name : data?.proposal_id,
+            proposal_id: data?.proposal_id,
             payment_type: data?.spm_data?.payment_type,
             upload_file: data?.spm_attachment?.upload_file,
             payment_amount: data?.spm_data?.payment_amount,
