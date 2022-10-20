@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { message, TableColumnsType, Tag, Typography } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import { Main } from "../../../Layouts/Main";
 import { useDidUpdateEffect } from "../../../Utils/hooks";
 import DataTable from "../../../Components/DataTable/DataTable";
@@ -23,7 +27,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order"),
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
@@ -117,9 +121,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
     return (
         <Main
             title="Pengajuan Legal Review"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-            ]}
+            breadcrumbs={[{ label: "Dashboard", href: Route.Dashboard }]}
         >
             <DataTable
                 loading={false}
@@ -133,8 +135,10 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                     filterText: "Filter By Status",
                     optionsFilter: status_options,
                     onChangeFilter: handleStatusFilter,
-                    createDataLink: isAuthorized && Route.LegalReviewSubmissionCreate,
-                    createDataText: isAuthorized && "Tambah Pengajuan Legal Review",
+                    createDataLink:
+                        isAuthorized && Route.LegalReviewSubmissionCreate,
+                    createDataText:
+                        isAuthorized && "Tambah Pengajuan Legal Review",
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}
