@@ -316,11 +316,14 @@ class SpmService extends BaseService
             ->update([
                 'status' => PhaseStatus::APPROVED,
             ]);
-
-        $spm->phases()->create([
-            'role_id' => Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->value('id'),
-            'status' => PhaseStatus::PENDING,
-        ]);
+        
+        $roles = [RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
+        foreach ($roles as $role) {
+            $spm->phases()->create([
+                'role_id' => Role::where('name', $role)->value('id'),
+                'status' => PhaseStatus::PENDING,
+            ]);
+        }
     }
 
 
