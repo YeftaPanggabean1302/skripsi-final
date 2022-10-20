@@ -154,11 +154,11 @@ class SpmController extends Controller
         $proposalData->current_spm_id = $id;
 
         return Inertia::render('SPM/Edit', [
-            'data' => new SpmDetailResource($proposalData),
+            'data' => new SpmEditResource($proposalData),
             'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
             'isRevision' => true,
             'paymentTypes' => ['Tunai', 'Transfer'],
-            'proposals' => $this->spmCrudApplication->getFinalProposals(),
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
         ]);
     }
 
