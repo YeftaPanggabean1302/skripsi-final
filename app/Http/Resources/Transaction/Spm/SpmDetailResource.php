@@ -36,6 +36,7 @@ class SpmDetailResource extends JsonResource
                 'spm_number' => $spmData->spm_number,
                 'spm_type' => $spmData->spm_type,
                 'payment_type' => $spmData->payment_type,
+                'payment_amount' => $attachmentData['fpkk_allocated_budget'],
                 'beneficiary_name' => $spmData->beneficiary_name,
                 'created_by' => $spmData->created_by,
             ],
@@ -157,6 +158,7 @@ class SpmDetailResource extends JsonResource
                         ->first()
                         ->upload_file
                 ),
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         } else {
             $data = [
@@ -173,6 +175,7 @@ class SpmDetailResource extends JsonResource
                         ->upload_file
                 ),
                 'pks_attachment' => null,
+                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
             ];
         }
 
