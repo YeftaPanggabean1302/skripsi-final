@@ -329,7 +329,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                             <Row style={{ marginTop: "0.5rem" }}>
                                 <Col flex="110px">
                                     <Typography.Text type="secondary">
-                                        Anggaran Diajukan
+                                        Anggaran Disetujui
                                     </Typography.Text>
                                 </Col>
                                 <Col flex="auto">

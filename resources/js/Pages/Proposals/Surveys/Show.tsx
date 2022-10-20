@@ -31,7 +31,6 @@ import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
-import { DownloadOutlined } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
 import FileInfo from "@/Components/Text/FileInfo";
 import { checkPermission } from "@/Utils/utils";
@@ -47,7 +46,6 @@ const schemaUploadFinal: yup.SchemaOf<TUploadFinalSurvey> = yup.object().shape({
 });
 
 type TPropsSurvey = {
-    download_template_fsa: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
     survey: TDataSurvey;
@@ -300,7 +298,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             marginBottom: "5px",
                                                         }}
                                                     >
-                                                        Kesimpulan FSA
+                                                        Kesimpulan Survey
                                                     </Typography.Text>
                                                     <ControlledSelectInput
                                                         name="approve"
@@ -347,7 +345,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                 labelCol={{
                                                                     xs: 24,
                                                                 }}
-                                                                module="fsas"
+                                                                module="surveys"
                                                             />
                                                         </>
                                                     )}
@@ -442,7 +440,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                         control={control}
                                                         name="upload_file"
                                                         labelCol={{ xs: 24 }}
-                                                        module="fsas"
+                                                        module="surveys"
                                                     />
                                                 </Col>
                                             </Col>

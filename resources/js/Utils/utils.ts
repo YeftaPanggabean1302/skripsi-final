@@ -180,3 +180,5 @@ export const createYupSync = (schema) => {
 };
 
 export const phoneRegExp = /\+?([ -]?\d+)+|\(\d+\)([ -]\d+)/;
+export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
+export const anyComma = /\$\s?|(,*)/g;
