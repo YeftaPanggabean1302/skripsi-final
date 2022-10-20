@@ -36,24 +36,17 @@ class ProgramMonitoringIndexApplication
                 'proposals.title as proposal_title',
                 'beneficiaries.company_name',
                 'users.name as user_name',
-                'attachments.upload_file as attachments_upload_file',
             ])
             ->leftJoin('proposals', 'program_monitorings.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
             ->leftJoin('users', 'program_monitorings.created_by', '=', 'users.id')
-            ->leftJoin('attachments', function ($join) {
-                $join->on('attachments.module_id', '=', 'program_monitorings.id')
-                    ->where('attachments.module_type', '=', ProgramMonitoring::class)
-                    ->orderByDesc('attachments.id');
-            })
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('progress', 'like', "%{$search}%")
-                    ->where('proposals.proposal_number', 'like', "%{$search}%")
-                    ->where('proposals.title', 'like', "%{$search}%")
-                    ->where('beneficiaries.company_name', 'like', "%{$search}%")
-                    ->where('users.name', 'like', "%{$search}%")
-                    ->where('attachments.upload_file', 'like', "%{$search}%");
+                    ->orWhere('proposals.proposal_number', 'like', "%{$search}%")
+                    ->orWhere('proposals.title', 'like', "%{$search}%")
+                    ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
+                    ->orWhere('users.name', 'like', "%{$search}%");
             })
             ->orderBy($sort, $order);
 

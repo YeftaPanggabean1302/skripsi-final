@@ -22,7 +22,7 @@ class IndexResource extends JsonResource
             'proposal_title' => $this->proposal_title,
             'company_name' => $this->company_name,
             'user_name' => $this->user_name,
-            'attachments_upload_file' => attachmentResource($this->attachments_upload_file),
+            'attachments_upload_file' => attachmentResource($this->attachments()->first()->upload_file),
             'progress' => $this->progress,
         ];
     }
