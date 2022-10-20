@@ -141,14 +141,14 @@ class SpmService extends BaseService
 
             $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
 
-            if ($status == ProposalStatus::PROCESS) {
-                if ($spm->status == ProposalStatus::DRAFT) {
+            if ($status == ProposalStatus::APPROVAL) {
+                if ($oldSpm->status == ProposalStatus::DRAFT) {
                     $spm->update([
-                        'status' => ProposalStatus::PROCESS,
+                        'status' => ProposalStatus::APPROVAL,
                     ]);
 
                     $this->createSpmPhase($spm->id);
-                } elseif ($spm->status == ProposalStatus::FEEDBACK) {
+                } elseif ($oldSpm->status == ProposalStatus::FEEDBACK) {
                     $spm->update([
                         'status' => ProposalStatus::APPROVAL,
                     ]);

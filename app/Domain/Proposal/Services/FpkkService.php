@@ -136,13 +136,13 @@ class FpkkService extends BaseService
             $fpkk->attachments()->create($attrAttchment);
 
             if ($status == ProposalStatus::PROCESS) {
-                if ($fpkk->status == ProposalStatus::DRAFT) {
+                if ($oldFpkk->status == ProposalStatus::DRAFT) {
                     $fpkk->update([
                         'status' => ProposalStatus::PROCESS,
                     ]);
 
                     $this->createFpkkPhases($fpkk->id);
-                } elseif ($fpkk->status == ProposalStatus::FEEDBACK) {
+                } elseif ($oldFpkk->status == ProposalStatus::FEEDBACK) {
                     $fpkk->update([
                         'status' => ProposalStatus::APPROVAL,
                     ]);
