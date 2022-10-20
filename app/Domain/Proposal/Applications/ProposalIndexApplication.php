@@ -60,16 +60,16 @@ class ProposalIndexApplication
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
-            ->when($request->phase && !$request->status, function ($query) use ($phase) {
+            ->when($request->phase, function ($query) use ($phase) {
                 return $query->where('phase', $phase);
             })
-            ->when($request->phase !== ProposalPhaseType::DONE && $request->status, function ($query) use ($request, $phase) {
+            ->when($request->phase && $request->phase !== ProposalPhaseType::DONE && $request->status, function ($query) use ($request, $phase) {
                 if ($request->status === ApprovalState::REJECTED) {
-                    return $query->where('phase', $phase)->where('is_rejected', true);
+                    return $query->where('is_rejected', true);
                 } else if ($request->status === ProposalStatus::DRAFT) {
-                    return $query->where('phase', $phase)->where('is_draft', true);
+                    return $query->where('is_draft', true);
                 } else if ($request->status === ProposalStatus::DONE) {
-                    return $query->where('phase', $phase)->where('is_rejected', false)->where("{$phase}s.status", $request->status);
+                    return $query->where('is_rejected', false)->where("{$phase}s.status", $request->status);
                 } else {
                     return $query->where("{$phase}s.status", $request->status);
                 }
