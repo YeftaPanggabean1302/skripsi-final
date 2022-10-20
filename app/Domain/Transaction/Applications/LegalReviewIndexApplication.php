@@ -28,7 +28,7 @@ class LegalReviewIndexApplication
         $sort = getValueOrDefault($request->sort, [
             'legal_reviews.legal_review_number',
             'legal_reviews.status',
-            'proposals.number',
+            'proposals.proposal_number',
         ], 'id');
 
         $queryData = $this->legalReview
@@ -47,7 +47,7 @@ class LegalReviewIndexApplication
                 return $query->where(function ($query) use ($search) {
                     $query
                         ->where('legal_reviews.legal_review_number', 'like', "%{$search}%")
-                        ->orWhere('proposals.number', 'like', "%{$search}%")
+                        ->orWhere('proposals.proposal_number', 'like', "%{$search}%")
                         ->orWhere('attachments_sheet.upload_file', 'like', "%{$search}%");
                 });
             })
