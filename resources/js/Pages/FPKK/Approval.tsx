@@ -12,6 +12,7 @@ import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import { Role } from "@/Enums/Role";
 
 type TDataUser = {
     id: number;
@@ -178,7 +179,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                     ) : (
                         <>
-                            {!props.currentPhase?.data?.user_id &&
+                            {props.currentPhase?.data?.role_name == Role.TJSL_FUNCTION_HEAD &&
                                 props.fpkkData.data.director_count > 0 && (
                                     <Form.Item
                                         name="user_ids"
