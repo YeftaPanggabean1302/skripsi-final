@@ -6,15 +6,18 @@ import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { Route, EndpointRoute } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { useServerError, setServerError } from "@/Utils/error";
+import { useServerFormError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
-import { TFormStakeholder, titles, TPropsFormStakeholder } from "@/Modules/Stakeholders";
+import {
+    TFormStakeholder,
+    titles,
+    TPropsFormStakeholder,
+} from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
-import { Rule } from "antd/lib/form";
-import { phoneRegExp } from "@/Utils/utils";
+import { createYupSync, phoneRegExp } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
-    name: yup.string().required("Field nama lengkap wajib diisi"),
+    name: yup.string().required("Field cp stakeholder wajib diisi"),
     title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().required("Field SCR wajib diisi"),
@@ -25,17 +28,24 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     stakeholder_group: yup
         .string()
         .required("Field group stakeholder wajib diisi"),
-    proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup
-        .string()
-        .required("Field no telepon wajib diisi")
-        .matches(phoneRegExp, "Field no telepon tidak valid"),
+    proposer: yup.string().required("Field nama pengusul wajib diisi"),
+    phone: yup.array(
+        yup
+            .string()
+            .required("Field no telepon wajib diisi")
+            .matches(phoneRegExp, "Field no telepon tidak valid"),
+    ),
     mobile: yup
         .string()
         .required("Field mobile wajib diisi")
         .matches(phoneRegExp, "Field mobile tidak valid"),
-    fax: yup.string(),
-    email: yup.string().required("Field email wajib diisi"),
+    fax: yup.array(yup.string()),
+    email: yup.array(
+        yup
+            .string()
+            .required("Field email wajib diisi")
+            .email("Field email tidak valid"),
+    ),
 });
 
 const formItemLayoutWithLabel = {
@@ -45,13 +55,7 @@ const formItemLayoutWithOutLabel = {
     wrapperCol: { span: 20, offset: 4 },
 };
 
-const yupSync = {
-    async validator({ field }, value) {
-        await schema.validateSyncAt(field.split(".")[0], {
-            [field.split(".")[0]]: value,
-        });
-    },
-} as unknown as Rule;
+const yupSync = createYupSync(schema);
 
 const CreatePage = (props: TPropsFormStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -115,17 +119,29 @@ const CreatePage = (props: TPropsFormStakeholder) => {
         );
     };
 
-    // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, (key, obj) =>
+    const handleSetDynamicInput = (fieldName, valueArr, index) => {
+        // filter not null value
+        const filteredValue = valueArr.filter((val) => val);
+        form.setFields([
+            {
+                name: fieldName,
+                value: [undefined, ...filteredValue],
+            },
+        ]);
+        if (!valueArr[0]) {
             form.setFields([
                 {
-                    name: key,
-                    errors: [obj.message],
+                    name: [fieldName, index],
+                    errors: [
+                        "Mohon untuk mengisi field sebelum menambahkan data lain",
+                    ],
                 },
-            ]),
-        );
-    });
+            ]);
+        }
+    };
+
+    // Handle Server Validation Errors
+    useServerFormError(form);
 
     const handleCancel = () => {
         Inertia.replace(Route.Stakeholders);
@@ -150,7 +166,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                         style={{ width: "100%" }}
                         onFinish={onFormSubmit}
                     >
-                        <Form.Item label="Nama Lengkap">
+                        <Form.Item label="Nama Pengusul">
                             <Input.Group compact>
                                 <Form.Item
                                     noStyle
@@ -168,12 +184,8 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                 </Form.Item>
                                 <Form.Item
                                     noStyle
-                                    name="name"
+                                    name="proposer"
                                     rules={[yupSync]}
-                                    {... error?.errors?.name && ({
-                                        validateStatus: "error",
-                                        help: error?.errors?.name,
-                                    })}
                                 >
                                     <Input
                                         style={{ width: "calc(100% - 150px)" }}
@@ -185,15 +197,23 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                             label="Jabatan"
                             name="department"
                             rules={[yupSync]}
-                            {... error?.errors?.department && ({
-                                validateStatus: "error",
-                                help: error?.errors?.department,
-                            })}
                         >
                             <Input />
                         </Form.Item>
-                        <Form.Item label="SCR" name="scr" rules={[yupSync]}>
+                        <Form.Item
+                            label="Nama SCR"
+                            name="scr"
+                            rules={[yupSync]}
+                        >
                             <Input />
+                        </Form.Item>
+                        <Form.Item
+                            label="Divisi SCR"
+                            name="scr_division"
+                            initialValue="DSP"
+                            rules={[yupSync]}
+                        >
+                            <Input disabled />
                         </Form.Item>
                         <Form.Item
                             label="Institusi"
@@ -217,14 +237,6 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                             <Input.TextArea />
                         </Form.Item>
                         <Form.Item
-                            label="Divisi SCR"
-                            name="scr_division"
-                            initialValue="DSP"
-                            rules={[yupSync]}
-                        >
-                            <Input disabled />
-                        </Form.Item>
-                        <Form.Item
                             label="Group Stakeholder"
                             name="stakeholder_group"
                             initialValue="TJSL"
@@ -234,7 +246,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                         </Form.Item>
                         <Form.Item
                             label="CP Stakeholder"
-                            name="proposer"
+                            name="name"
                             rules={[yupSync]}
                         >
                             <Input />
@@ -249,9 +261,13 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "No Telepon" : ""}
-                                            {... error?.errors[`phone${field.name + 1}`] && ({
+                                            {...(error?.errors[
+                                                `phone${field.name + 1}`
+                                            ] && {
                                                 validateStatus: "error",
-                                                help: error?.errors[`phone${field.name + 1}`],
+                                                help: error?.errors[
+                                                    `phone${field.name + 1}`
+                                                ],
                                             })}
                                         >
                                             <Form.Item
@@ -276,22 +292,10 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                         const currentPhoneVal =
                                                                             currentFieldVal.phone;
 
-                                                                        const filteredPhone =
-                                                                            currentPhoneVal.filter(
-                                                                                (
-                                                                                    phone,
-                                                                                ) =>
-                                                                                    phone,
-                                                                            );
-
-                                                                        form.setFieldsValue(
-                                                                            {
-                                                                                currentFieldVal,
-                                                                                phone: [
-                                                                                    null,
-                                                                                    ...filteredPhone,
-                                                                                ],
-                                                                            },
+                                                                        handleSetDynamicInput(
+                                                                            "phone",
+                                                                            currentPhoneVal,
+                                                                            field.name,
                                                                         );
                                                                     }
                                                                 }}
@@ -323,10 +327,6 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                             label="Mobile"
                             name="mobile"
                             rules={[yupSync]}
-                            {... error?.errors?.mobile && ({
-                                validateStatus: "error",
-                                help: error?.errors?.mobile,
-                            })}
                         >
                             <Input />
                         </Form.Item>
@@ -340,9 +340,13 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Fax" : ""}
-                                            {... error?.errors[`fax${field.name + 1}`] && ({
+                                            {...(error?.errors[
+                                                `fax${field.name + 1}`
+                                            ] && {
                                                 validateStatus: "error",
-                                                help: error?.errors[`fax${field.name + 1}`],
+                                                help: error?.errors[
+                                                    `fax${field.name + 1}`
+                                                ],
                                             })}
                                         >
                                             <Form.Item
@@ -367,22 +371,10 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                         const currentFaxVal =
                                                                             currentFieldVal.fax;
 
-                                                                        const filteredFax =
-                                                                            currentFaxVal.filter(
-                                                                                (
-                                                                                    fax,
-                                                                                ) =>
-                                                                                    fax,
-                                                                            );
-
-                                                                        form.setFieldsValue(
-                                                                            {
-                                                                                currentFieldVal,
-                                                                                fax: [
-                                                                                    null,
-                                                                                    ...filteredFax,
-                                                                                ],
-                                                                            },
+                                                                        handleSetDynamicInput(
+                                                                            "fax",
+                                                                            currentFaxVal,
+                                                                            field.name,
                                                                         );
                                                                     }
                                                                 }}
@@ -420,9 +412,13 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Email" : ""}
-                                            {... error?.errors[`email${field.name + 1}`] && ({
+                                            {...(error?.errors[
+                                                `email${field.name + 1}`
+                                            ] && {
                                                 validateStatus: "error",
-                                                help: error?.errors[`email${field.name + 1}`],
+                                                help: error?.errors[
+                                                    `email${field.name + 1}`
+                                                ],
                                             })}
                                         >
                                             <Form.Item
@@ -447,22 +443,10 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                         const currentEmailVal =
                                                                             currentFieldVal.email;
 
-                                                                        const filteredEmail =
-                                                                            currentEmailVal.filter(
-                                                                                (
-                                                                                    email,
-                                                                                ) =>
-                                                                                    email,
-                                                                            );
-
-                                                                        form.setFieldsValue(
-                                                                            {
-                                                                                currentFieldVal,
-                                                                                email: [
-                                                                                    null,
-                                                                                    ...filteredEmail,
-                                                                                ],
-                                                                            },
+                                                                        handleSetDynamicInput(
+                                                                            "email",
+                                                                            currentEmailVal,
+                                                                            field.name,
                                                                         );
                                                                     }
                                                                 }}
