@@ -47,6 +47,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
         formState: { isValid },
         setError,
         getValues,
+        watch,
     } = useForm<TFormSupportDocument>({
         mode: "onChange",
         resolver: yupResolver(schema),
