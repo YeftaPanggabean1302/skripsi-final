@@ -5,64 +5,16 @@ import {
     TDataTemplateForm,
     TPropsTemplateForms
 } from "@/Modules/TemplateForms";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { TableColumnsType, TablePaginationConfig, Tag } from "antd";
-import { FilterValue, SorterResult } from "antd/lib/table/interface";
+import { TableColumnsType, Tag } from "antd";
 import React from "react";
 
 const Index = (props: TPropsTemplateForms): JSX.Element => {
     const { data } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [loading, setLoading] = React.useState(false);
-    const [filters, setFilters] = React.useState({
-        search: queryParams.get("search"),
-        is_active: queryParams.get("is_active"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-    });
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-            onBefore: () => {
-                setLoading(true);
-            },
-            onFinish: () => {
-                setLoading(false);
-            },
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataTemplateForm>
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            search: queryParams.get("search"),
-            is_active: queryParams.get("is_active"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
-    };
+    const { setQueryParams, implementFilterTable, status } =
+        useTableFilter<TDataTemplateForm>();
 
     const columns: TableColumnsType<TDataTemplateForm> = React.useMemo(
         () => [
@@ -118,11 +70,14 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
         ];
     }, []);
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByStatus = (id: string) => {
-        return setFilters({
-            ...filters,
-            page: "1", 
-            is_active: id, 
+        return setQueryParams({
+            page: "1",
+            is_active: id,
         });
     };
 
@@ -135,7 +90,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
             ]}
         >
             <DataTable
-                loading={loading}
+                loading={status.isFetching}
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
@@ -149,7 +104,7 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     createDataLink: Route.CreateTemplateForm,
                     createDataText: "Tambah Template Form",
                 }}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
                 onSelectRow={handleOnSelectRow}
             />
         </Main>

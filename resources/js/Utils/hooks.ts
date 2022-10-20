@@ -8,6 +8,9 @@ type PropsParams = {
 };
 
 export const useTableFilter = <T = any>() => {
+    const [status, setStatus] = useState({
+        isFetching: true
+    });
   const queryParams = new URLSearchParams(window.location.search);
   const params = useMemo(() => {
     const config = {};
@@ -33,6 +36,16 @@ export const useTableFilter = <T = any>() => {
         preserveState: true,
         preserveScroll: true,
         replace: true,
+        onBefore: () => {
+            setStatus({
+                isFetching: true
+            });
+        },
+        onFinish: () => {
+            setStatus({
+                isFetching: false
+            });
+        },
       });
     },
     implementFilterTable: (
@@ -40,15 +53,21 @@ export const useTableFilter = <T = any>() => {
       filterTable: Record<string, FilterValue>,
       sorter: SorterResult<T>,
     ) => {
-      const tableFilters = {};
-      if (!Number.isNaN(pagination.current))
-        tableFilters["page"] = pagination.current;
-      if (!Number.isNaN(pagination.pageSize))
-        tableFilters["per_page"] = pagination.pageSize;
-      if (sorter?.columnKey) tableFilters["sort"] = sorter?.columnKey;
-      if (sorter?.order === "ascend") tableFilters["order"] = "asc";
-      else if (sorter?.order === "descend") tableFilters["order"] = "desc";
-      else tableFilters["order"] = undefined;
+        const tableFilters = {};
+        if (!Number.isNaN(pagination.current))
+            tableFilters["page"] = pagination.current;
+        if (!Number.isNaN(pagination.pageSize))
+            tableFilters["per_page"] = pagination.pageSize;
+
+        if(sorter?.order) {
+            if (sorter?.columnKey) tableFilters["sort"] = sorter?.columnKey;
+
+            if (sorter.order === "ascend") tableFilters["order"] = "asc";
+            else if (sorter.order === "descend") tableFilters["order"] = "desc";
+        } else {
+            tableFilters["sort"] = undefined;
+            tableFilters["order"] = undefined;
+        }
 
       const data = { ...existingParams, ...tableFilters };
 
@@ -57,9 +76,20 @@ export const useTableFilter = <T = any>() => {
         preserveState: true,
         preserveScroll: true,
         replace: true,
+        onBefore: () => {
+            setStatus({
+                isFetching: true
+            });
+        },
+        onFinish: () => {
+            setStatus({
+                isFetching: false
+            });
+        },
       });
     },
     filters: params as Record<keyof T, string>,
+    status
   };
 };
 

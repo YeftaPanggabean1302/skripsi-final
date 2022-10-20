@@ -1,14 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { TableColumnsType, Select } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect, useTableFilter } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import {
     TableColumn,
