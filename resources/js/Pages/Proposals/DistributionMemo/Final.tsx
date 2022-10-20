@@ -113,8 +113,8 @@ const DistributionMemoFinalUpload = (
                                 control={control}
                                 name="upload_file"
                                 labelCol={{ xs: 24 }}
-                                module="upload_file"
-                                prefix="spm"
+                                module="distribution-memos"
+                                prefix="distributionMemo"
                                 fileVersion={1}
                                 accept={pdfFileType}
                             />

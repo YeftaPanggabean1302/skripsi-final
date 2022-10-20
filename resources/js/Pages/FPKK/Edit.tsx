@@ -259,7 +259,7 @@ const EditPage = (props: IFPKKEditProps) => {
                             <UploadTemplateInput
                                 placeholder="Tambah File"
                                 accept={docFileType}
-                                module="upload_file"
+                                module="fpkk"
                                 prefix="fpkk"
                                 defaultFileList={[
                                     {

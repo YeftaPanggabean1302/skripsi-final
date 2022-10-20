@@ -110,8 +110,8 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                 control={control}
                                 name="upload_file"
                                 labelCol={{ xs: 24 }}
-                                module="upload_file"
-                                prefix="memo"
+                                module="pks"
+                                prefix="pks"
                                 fileVersion={1}
                             />
                         </Col>

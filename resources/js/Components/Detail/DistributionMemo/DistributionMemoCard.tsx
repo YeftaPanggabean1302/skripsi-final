@@ -1,3 +1,4 @@
+import { Route } from "@/Enums/Route";
 import { MemoStatus, TDataMemo, TStateMemo } from "@/Modules/DistributionMemo";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
@@ -65,7 +66,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                         </Col>
                         <Col span={15}>
                             <Typography.Link
-                                href={memo.attachment_url}
+                                href={`/commons${Route.AttachmentShow}/${memo.attachment_url}`}
                                 target="_blank"
                                 italic
                                 style={{

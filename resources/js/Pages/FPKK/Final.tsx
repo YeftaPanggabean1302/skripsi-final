@@ -106,7 +106,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                                     <UploadFileInput
                                         placeholder="Tambah File"
                                         label=""
-                                        module="upload_file"
+                                        module="fpkk"
                                         prefix="fpkk"
                                         error=""
                                         accept=".pdf"
