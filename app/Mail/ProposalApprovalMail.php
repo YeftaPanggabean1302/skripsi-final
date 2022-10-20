@@ -2,7 +2,6 @@
 
 namespace App\Mail;
 
-use App\Domain\Notification\Services\NotificationBodyService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -31,8 +30,9 @@ class ProposalApprovalMail extends Mailable implements ShouldQueue
      */
     public function build(): static
     {
+        $subject = renderDoubleCurlyBrackets($this->notificationSetting->subject, $this->data);
         $mail = $this->view('mail.proposal-approval', [
-            'body' => (new NotificationBodyService($this->notificationSetting->body, $this->data))->render(),
+            'body' => renderDoubleCurlyBrackets($this->notificationSetting->body, $this->data),
         ]);
 
         if (!empty($this->notificationSetting->cc)) {
@@ -43,6 +43,6 @@ class ProposalApprovalMail extends Mailable implements ShouldQueue
             $mail->bcc(explode(',', $this->notificationSetting->bcc));
         }
 
-        return $mail->subject('[Proposal] Persetujuan ' . $this->data['phase']);
+        return $mail->subject($subject);
     }
 }

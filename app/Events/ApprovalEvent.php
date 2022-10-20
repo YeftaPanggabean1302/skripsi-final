@@ -14,11 +14,13 @@ class ApprovalEvent
      * Create a new event instance.
      *
      * @param mixed $data
-     * @param mixed $role
+     * @param string $role
+     * @param string $trigger
      */
     public function __construct(
         public mixed $data,
-        public mixed $role
+        public string $role,
+        public string $trigger
     )
     {
     }

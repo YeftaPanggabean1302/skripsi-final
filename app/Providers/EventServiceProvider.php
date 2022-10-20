@@ -4,10 +4,11 @@ namespace App\Providers;
 
 use App\Events\ApprovalEvent;
 use App\Events\FPKKHeadcountApproved;
-use Illuminate\Support\Facades\Event;
+use App\Listeners\Proposal\ProposalApprovedRejectedListener;
+use App\Listeners\Proposal\ProposalFeedbackRevisionListener;
 use Illuminate\Auth\Events\Registered;
 use App\Listeners\LogHeadcountTransaction;
-use App\Listeners\ProposalApprovalNotification;
+use App\Listeners\Proposal\ProposalApprovalListener;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
@@ -26,7 +27,9 @@ class EventServiceProvider extends ServiceProvider
             LogHeadcountTransaction::class,
         ],
         ApprovalEvent::class => [
-            ProposalApprovalNotification::class,
+            ProposalApprovalListener::class,
+            ProposalApprovedRejectedListener::class,
+            ProposalFeedbackRevisionListener::class,
         ],
     ];
 

@@ -25,6 +25,7 @@ class FormUpdateRequest extends FormRequest
     {
         return [
             'module' => ['required'],
+            'trigger' => ['required'],
             'send_via' => ['required', 'in:email,whatsapp'],
             'to_id' => ['nullable'],
             'cc' => ['required_if:send_via,email', 'nullable'],
@@ -80,7 +81,7 @@ class FormUpdateRequest extends FormRequest
         return array_merge(
             parent::validated(),
             [
-                'to_id' => $this->input('to'),
+                'to_id' => $this->input('to_id'),
                 'is_whatsapp' => $this->input('is_whatsapp'),
                 'is_email' => $this->input('is_email'),
                 ...$this->changeValueIfWhatsappActived(),

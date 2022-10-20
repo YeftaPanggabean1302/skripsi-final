@@ -44,9 +44,7 @@ class ViaEmailNotification extends Notification implements ShouldQueue
     public function toMail(mixed $notifiable): Mailable
     {
         $data = [
-            'user' => [
-                'name' => $notifiable->name,
-            ],
+            'user_name' => $notifiable->name,
             ...$this->data,
         ];
 
