@@ -1,13 +1,12 @@
 import { usePage } from "@inertiajs/inertia-react";
 import { FormInstance, notification } from "antd";
 import { useEffect } from "react";
-import { UseFormSetError } from "react-hook-form";
+import { FieldValues, Path, UseFormSetError } from "react-hook-form";
 import { ErrorType } from "../Modules/Common";
 
 export const useServerFormError = (form: FormInstance<any>) => {
   // Handle Server Validation Errors
   useServerError((error) => {
-    console.log("error", error);
     setServerError(error, (key, obj) =>
       form.setFields([
         {
@@ -27,13 +26,13 @@ export const useServerError = (callback: (error: ErrorType) => void) => {
   }, [error]);
 };
 
-export const setServerError = (
+export const setServerError = <TFieldValues extends FieldValues>(
   error: ErrorType,
-  setError: UseFormSetError<any>,
+  setError: UseFormSetError<TFieldValues>,
 ): void => {
   if (error?.statusCode === 422 && Object.keys(error?.errors)?.length > 0) {
     // set server error validation
-    Object.keys(error?.errors).map((key) => {
+    Object.keys(error?.errors).map((key: Path<TFieldValues>) => {
       setError(key, {
         type: "server",
         message: error?.errors[key],

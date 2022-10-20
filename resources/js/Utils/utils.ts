@@ -104,9 +104,8 @@ export const confirmDelete = (): boolean => {
   return confirm("Apakah anda yakin akan menghapus data ini?");
 };
 
-// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
-export const transformArrayToCommaSeparated = (data: any): string => {
-  return data?.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
+export const transformArrayToCommaSeparated = (data: string): string => {
+  return data.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
 };
 
 export const checkActiveUrl = (url: string, include = ""): boolean => {
@@ -123,8 +122,10 @@ export const checkActiveUrl = (url: string, include = ""): boolean => {
   return false;
 };
 
+type FilterDataKeys = "page" | "order" | "sort" | "search" | "per_page";
+
 export const checkFilterActive = (
-  filterData: Record<string, any>,
+  filterData: Record<FilterDataKeys, string | number>,
   excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"],
 ): boolean => {
   const find = Object.keys(filterData).find((key) => {
