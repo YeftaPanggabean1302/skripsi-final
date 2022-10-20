@@ -146,14 +146,14 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         }}
                     />
                 }
-                summary={() => (
+                summary={() => data.items.length > 0 && (
                     <Table.Summary.Row>
                         <Table.Summary.Cell index={0} colSpan={2}>
                             <Typography.Paragraph>Total</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_1.commitment + curr.batch_1.commitment;
                                     }
@@ -165,7 +165,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_1.realization + curr.batch_1.realization;
                                     }
@@ -177,7 +177,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_2.commitment + curr.batch_2.commitment;
                                     }
@@ -189,7 +189,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_2.realization + curr.batch_2.realization;
                                     }
@@ -201,7 +201,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={5}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_3.commitment + curr.batch_3.commitment;
                                     }
@@ -213,7 +213,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={6}>
                             <Typography.Paragraph>
-                                {data.items.reduce((prev, curr, idx) => {
+                                {data.items.length && data.items.reduce((prev, curr, idx) => {
                                     if (idx === 1) {
                                         return prev.batch_3.realization + curr.batch_3.realization;
                                     }
