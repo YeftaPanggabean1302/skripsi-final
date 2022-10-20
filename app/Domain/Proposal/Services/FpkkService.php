@@ -374,7 +374,7 @@ class FpkkService extends BaseService
      */
     public function createFpkkPhases(int $id): void
     {
-        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_FUNCTION_HEAD];
+        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
         $fpkk = $this->fpkk->find($id);
         $fpkk->phases()
             ->where([
