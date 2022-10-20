@@ -22,7 +22,7 @@ class ProposalMemoService
         if($handoverType != HandoverType::LUMPSUM && $stagePercentage != null) {
             $terminPercentages = explode(",", $stagePercentage);
             $proposalPaymentStage = Assessment::where('proposal_id', $id)->value('payment_stage');
-            return $totalBudget * ($terminPercentages[$proposalPaymentStage] / 100);
+            return $totalBudget * ($terminPercentages[$proposalPaymentStage - 1] / 100);
         };
 
         return $totalBudget;
