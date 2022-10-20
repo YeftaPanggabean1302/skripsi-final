@@ -6,13 +6,13 @@ export const TableColumn = [
         sorter: true,
     },
     {
-        title: "Stakeholder",
-        key: "stakeholder_department",
-        dataIndex: "stakeholder_department",
+        title: "Stakeholder Institusi",
+        key: "stakeholder_institution",
+        dataIndex: "stakeholder_institution",
         sorter: true,
     },
     {
-        title: "Pengusul",
+        title: "Stakeholder Pengusul",
         key: "stakeholder_proposer",
         dataIndex: "stakeholder_proposer",
         sorter: true,

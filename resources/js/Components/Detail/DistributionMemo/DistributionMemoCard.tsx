@@ -1,52 +1,16 @@
-import ContainerForm from "@/Components/Form/Components/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import { useLoading } from "@/Modules/Common";
-import {
-    MemoStatus,
-    TDataMemo,
-    TDataUploadFinal,
-} from "@/Modules/DistributionMemo";
-import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Col, Form, Row, Space, Typography } from "antd";
+import { MemoStatus, TDataMemo, TStateMemo } from "@/Modules/DistributionMemo";
+import { Card, Col, Row, Typography } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
 
-interface DistributionMemoCardProps {
+interface IDistributionMemoCardProps {
     memo: TDataMemo;
+    stateMemo?: TStateMemo;
 }
 
-const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
+const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
     memo,
+    stateMemo,
 }) => {
-    const { isLoading, setIsLoading } = useLoading();
-    const [isOpen, setIsOpen] = React.useState(false);
-
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-    } = useForm<TDataUploadFinal>({
-        mode: "onChange",
-    });
-
-    const handleUploadFormMemoFinal = handleSubmit((data) => {
-        setIsLoading(true);
-        return Inertia.post(
-            `/distribution-memos/${memo?.id}/final-upload`,
-            data,
-            {
-                onFinish: () => {
-                    setIsLoading(false);
-                    setIsOpen(false);
-                },
-            },
-        );
-    });
-
-    const handleCancel = () => {
-        setIsOpen(false);
-    };
-
     return (
         <Card
             style={{
@@ -92,6 +56,7 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
                             </Typography.Text>
                         </Col>
                     </Row>
+
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                         <Col span={9}>
                             <Typography.Text type="secondary">
@@ -99,124 +64,37 @@ const DistributionMemoCard: React.FC<DistributionMemoCardProps> = ({
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text
+                            <Typography.Link
+                                href={memo.attachment_url}
+                                target="_blank"
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
                                 {memo?.attachment}
-                            </Typography.Text>
+                            </Typography.Link>
                         </Col>
                     </Row>
 
-                    {memo?.status === MemoStatus.ApproveMemo &&
-                        !memo?.attachment_final_id && (
-                            <Row
-                                gutter={[16, 24]}
-                                style={{
-                                    margin: "1rem 0",
-                                    backgroundColor: "#E4F8DD",
-                                    padding: "10px",
-                                }}
-                                align="middle"
-                                justify="space-between"
-                            >
-                                <Col span={9}>
-                                    <Typography.Text>
-                                        Upload Memo Penyaluran Final
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={6} style={{ flex: 0 }}>
-                                    <Button
-                                        onClick={() => setIsOpen(true)}
-                                        type="primary"
-                                        icon={<img src="/images/file.svg" />}
-                                        style={{
-                                            backgroundColor: "#229A16",
-                                            borderRadius: "2px",
-                                        }}
-                                    >
-                                        Tambah File
-                                    </Button>
-                                </Col>
-                            </Row>
-                        )}
-
-                    {memo?.status === MemoStatus.ApproveMemo && isOpen && (
-                        <ContainerForm title="Upload Memo Penyaluran File">
-                            <Form
-                                labelCol={{ span: 24 }}
-                                labelAlign="left"
-                                colon={false}
-                                style={{ width: "100%" }}
-                                onFinish={handleUploadFormMemoFinal}
-                                layout="vertical"
-                            >
-                                <Form.Item
-                                    label="Upload Memo Penyaluran Final"
-                                    required
-                                >
-                                    <Typography.Text
-                                        type="secondary"
-                                        style={{
-                                            marginBottom: "10px",
-                                            marginTop: "-3px",
-                                            display: "block",
-                                        }}
-                                    >
-                                        (Sudah Ditandatangani)
-                                    </Typography.Text>
-                                    <ControlledFileInput
-                                        placeholder="Tambah File"
-                                        label=""
-                                        control={control}
-                                        name="upload_file"
-                                        labelCol={{ xs: 24 }}
-                                        module="upload_file"
-                                        prefix="memo"
-                                        fileVersion={1}
-                                        accept=".pdf"
-                                    />
-                                </Form.Item>
-
-                                <Row justify="start">
-                                    <Space>
-                                        <Button
-                                            type="primary"
-                                            htmlType="submit"
-                                            disabled={!isValid || isLoading}
-                                        >
-                                            Simpan
-                                        </Button>
-                                        <Button
-                                            type="ghost"
-                                            onClick={handleCancel}
-                                        >
-                                            Batalkan
-                                        </Button>
-                                    </Space>
-                                </Row>
-                            </Form>
-                        </ContainerForm>
-                    )}
-
                     {memo?.status === MemoStatus.Feedback && (
-                        <ContainerForm title="Masukan Memo Penyaluran">
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    marginBottom: "10px",
-                                    marginTop: "-3px",
-                                    display: "block",
-                                }}
-                            >
-                                
-                            </Typography.Text>
-                            <Typography.Text>
-                                
-                            </Typography.Text>
-                        </ContainerForm>
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Masukkan
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Text
+                                    italic
+                                    style={{
+                                        color: "#01058A",
+                                    }}
+                                >
+                                    {stateMemo?.notes}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
                     )}
                 </Col>
             </Row>

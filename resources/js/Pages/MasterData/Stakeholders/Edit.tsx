@@ -6,33 +6,47 @@ import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { Route, EndpointRoute } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { useServerError, setServerError } from "@/Utils/error";
+import { useServerFormError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import {
     TDataStakeholder,
     TFormStakeholder,
     titles,
+    TPropsFormStakeholder,
 } from "@/Modules/Stakeholders";
 import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
-import { Rule } from "antd/lib/form";
+import { createYupSync, phoneRegExp } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
-    name: yup.string().required("Field nama lengkap wajib diisi"),
+    name: yup.string().required("Field cp stakeholder wajib diisi"),
     title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().required("Field SCR wajib diisi"),
-    institution: yup.string(),
-    directorate: yup.string(),
+    institution: yup.string().nullable(),
+    directorate: yup.string().nullable(),
     address: yup.string().required("Field alamat wajib diisi"),
     scr_division: yup.string().required("Field devisi SCR wajib diisi"),
     stakeholder_group: yup
         .string()
         .required("Field group stakeholder wajib diisi"),
-    proposer: yup.string().required("Field cp stakeholder wajib diisi"),
-    phone: yup.string().required("Field phone wajib diisi"),
-    mobile: yup.string().required("Field mobile wajib diisi"),
-    fax: yup.string(),
-    email: yup.string().required("Field email wajib diisi"),
+    proposer: yup.string().required("Field nama pengusul wajib diisi"),
+    phone: yup.array(
+        yup
+            .string()
+            .required("Field no telepon wajib diisi")
+            .matches(phoneRegExp, "Field no telepon tidak valid"),
+    ),
+    mobile: yup
+        .string()
+        .required("Field mobile wajib diisi")
+        .matches(phoneRegExp, "Field mobile tidak valid"),
+    fax: yup.array(yup.string()),
+    email: yup.array(
+        yup
+            .string()
+            .required("Field email wajib diisi")
+            .email("Field email tidak valid"),
+    ),
 });
 
 const formItemLayoutWithLabel = {
@@ -42,15 +56,9 @@ const formItemLayoutWithOutLabel = {
     wrapperCol: { span: 20, offset: 4 },
 };
 
-const yupSync = {
-    async validator({ field }, value) {
-        await schema.validateSyncAt(field.split(".")[0], {
-            [field.split(".")[0]]: value,
-        });
-    },
-} as unknown as Rule;
+const yupSync = createYupSync(schema);
 
-type TPropsStakeholder = {
+type TPropsStakeholder = TPropsFormStakeholder & {
     data: TDataStakeholder;
 };
 
@@ -58,6 +66,8 @@ const EditPage = (props: TPropsStakeholder) => {
     const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const { error } = props;
 
     useEffect(() => {
         const {
@@ -75,15 +85,9 @@ const EditPage = (props: TPropsStakeholder) => {
         } = data;
         form.setFieldsValue({
             ...rest,
-            phone: [phone1, phone2, phone3, phone4].filter(
-                (phone) => phone,
-            ),
-            fax: [fax1, fax2].filter(
-                (fax) => !fax
-            ),
-            email: [email1, email2, email3, email4].filter(
-                (email) => email,
-            ),
+            phone: [phone1, phone2, phone3, phone4].filter((phone) => phone),
+            fax: [fax1, fax2].filter((fax) => fax),
+            email: [email1, email2, email3, email4].filter((email) => email),
         });
     }, []);
 
@@ -109,10 +113,29 @@ const EditPage = (props: TPropsStakeholder) => {
         });
     };
 
+    const handleSetDynamicInput = (fieldName, valueArr, index) => {
+        // filter not null value
+        const filteredValue = valueArr.filter((val) => val);
+        form.setFields([
+            {
+                name: fieldName,
+                value: [undefined, ...filteredValue],
+            },
+        ]);
+        if (!valueArr[0]) {
+            form.setFields([
+                {
+                    name: [fieldName, index],
+                    errors: [
+                        "Mohon untuk mengisi field sebelum menambahkan data lain",
+                    ],
+                },
+            ]);
+        }
+    };
+
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, () => null);
-    });
+    useServerFormError(form);
 
     const handleCancel = () => {
         Inertia.replace(`${Route.Stakeholders}/${data.id}`);
@@ -137,7 +160,7 @@ const EditPage = (props: TPropsStakeholder) => {
                         style={{ width: "100%" }}
                         onFinish={onFormSubmit}
                     >
-                        <Form.Item label="Nama Lengkap">
+                        <Form.Item label="Nama Pengusul">
                             <Input.Group compact>
                                 <Form.Item
                                     noStyle
@@ -155,7 +178,7 @@ const EditPage = (props: TPropsStakeholder) => {
                                 </Form.Item>
                                 <Form.Item
                                     noStyle
-                                    name="name"
+                                    name="proposer"
                                     rules={[yupSync]}
                                 >
                                     <Input
@@ -164,15 +187,23 @@ const EditPage = (props: TPropsStakeholder) => {
                                 </Form.Item>
                             </Input.Group>
                         </Form.Item>
+                        <Form.Item label="Jabatan" name="department">
+                            <Input />
+                        </Form.Item>
                         <Form.Item
-                            label="Jabatan"
-                            name="department"
+                            label="Nama SCR"
+                            name="scr"
                             rules={[yupSync]}
                         >
                             <Input />
                         </Form.Item>
-                        <Form.Item label="SCR" name="scr" rules={[yupSync]}>
-                            <Input />
+                        <Form.Item
+                            label="Divisi SCR"
+                            name="scr_division"
+                            initialValue="DSP"
+                            rules={[yupSync]}
+                        >
+                            <Input disabled />
                         </Form.Item>
                         <Form.Item
                             label="Institusi"
@@ -196,14 +227,6 @@ const EditPage = (props: TPropsStakeholder) => {
                             <Input.TextArea />
                         </Form.Item>
                         <Form.Item
-                            label="Divisi SCR"
-                            name="scr_division"
-                            initialValue="DSP"
-                            rules={[yupSync]}
-                        >
-                            <Input disabled />
-                        </Form.Item>
-                        <Form.Item
                             label="Group Stakeholder"
                             name="stakeholder_group"
                             initialValue="TJSL"
@@ -213,14 +236,13 @@ const EditPage = (props: TPropsStakeholder) => {
                         </Form.Item>
                         <Form.Item
                             label="CP Stakeholder"
-                            name="proposer"
+                            name="name"
                             rules={[yupSync]}
                         >
                             <Input />
                         </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
                             {(fields, { add, remove }) => {
-                                console.log(fields);
                                 return (
                                     <>
                                         {fields.map((field, i) => (
@@ -229,7 +251,17 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 {...(i === 0
                                                     ? formItemLayoutWithLabel
                                                     : formItemLayoutWithOutLabel)}
-                                                label={i === 0 ? "No Telepon" : ""}
+                                                label={
+                                                    i === 0 ? "No Telepon" : ""
+                                                }
+                                                {...(error?.errors[
+                                                    `phone${field.name + 1}`
+                                                ] && {
+                                                    validateStatus: "error",
+                                                    help: error?.errors[
+                                                        `phone${field.name + 1}`
+                                                    ],
+                                                })}
                                             >
                                                 <Form.Item
                                                     {...field}
@@ -242,11 +274,24 @@ const EditPage = (props: TPropsStakeholder) => {
                                                             i === 0 ? (
                                                                 <Button
                                                                     type="primary"
-                                                                    onClick={() =>
-                                                                        fields.length <
-                                                                            4 &&
-                                                                        add()
-                                                                    }
+                                                                    onClick={() => {
+                                                                        if (
+                                                                            fields.length <
+                                                                            4
+                                                                        ) {
+                                                                            add();
+                                                                            const currentFieldVal =
+                                                                                form.getFieldsValue();
+                                                                            const currentPhoneVal =
+                                                                                currentFieldVal.phone;
+
+                                                                            handleSetDynamicInput(
+                                                                                "phone",
+                                                                                currentPhoneVal,
+                                                                                field.name,
+                                                                            );
+                                                                        }
+                                                                    }}
                                                                 >
                                                                     <PlusOutlined />
                                                                 </Button>
@@ -289,6 +334,14 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Fax" : ""}
+                                            {...(error?.errors[
+                                                `fax${field.name + 1}`
+                                            ] && {
+                                                validateStatus: "error",
+                                                help: error?.errors[
+                                                    `fax${field.name + 1}`
+                                                ],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -301,11 +354,24 @@ const EditPage = (props: TPropsStakeholder) => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        2 &&
-                                                                    add()
-                                                                }
+                                                                onClick={() => {
+                                                                    if (
+                                                                        fields.length <
+                                                                        2
+                                                                    ) {
+                                                                        add();
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentFaxVal =
+                                                                            currentFieldVal.fax;
+
+                                                                        handleSetDynamicInput(
+                                                                            "fax",
+                                                                            currentFaxVal,
+                                                                            field.name,
+                                                                        );
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>
@@ -340,6 +406,14 @@ const EditPage = (props: TPropsStakeholder) => {
                                                 ? formItemLayoutWithLabel
                                                 : formItemLayoutWithOutLabel)}
                                             label={i === 0 ? "Email" : ""}
+                                            {...(error?.errors[
+                                                `email${field.name + 1}`
+                                            ] && {
+                                                validateStatus: "error",
+                                                help: error?.errors[
+                                                    `email${field.name + 1}`
+                                                ],
+                                            })}
                                         >
                                             <Form.Item
                                                 {...field}
@@ -352,11 +426,24 @@ const EditPage = (props: TPropsStakeholder) => {
                                                         i === 0 ? (
                                                             <Button
                                                                 type="primary"
-                                                                onClick={() =>
-                                                                    fields.length <
-                                                                        4 &&
-                                                                    add()
-                                                                }
+                                                                onClick={() => {
+                                                                    if (
+                                                                        fields.length <
+                                                                        4
+                                                                    ) {
+                                                                        add();
+                                                                        const currentFieldVal =
+                                                                            form.getFieldsValue();
+                                                                        const currentEmailVal =
+                                                                            currentFieldVal.email;
+
+                                                                        handleSetDynamicInput(
+                                                                            "email",
+                                                                            currentEmailVal,
+                                                                            field.name,
+                                                                        );
+                                                                    }
+                                                                }}
                                                             >
                                                                 <PlusOutlined />
                                                             </Button>

@@ -2,8 +2,14 @@
 
 namespace App\Domain\Transaction\Services;
 
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Services\RoleService;
+use App\Domain\Transaction\Enums\PksRolePhase;
+use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
 use App\Shareds\BaseService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PksService extends BaseService
@@ -16,33 +22,18 @@ class PksService extends BaseService
     protected $with = [
         'proposal',
         'beneficiaryDocuments',
-        'attachmentSheet',
-        'attachmentFinal',
+        'attachmentSheets',
+        'attachmentFinals',
+        'approvals',
+        'phases',
     ];
 
-    public function __construct(private readonly Pks $pks)
+    public function __construct(
+        private readonly Pks $pks,
+        private readonly RoleService $roleService,
+    )
     {
         parent::__construct($pks);
-    }
-
-    /**
-     * Service aksi untuk menyimpan data bersama dengan attachment
-     *
-     * @param array $attributes
-     * @param array $pivotIds
-     * @param array $attrAttchments
-     * @return Pks
-     * @throws \Throwable
-     */
-    public function createWithAttachment(array $attributes, array $pivotIds, array $attrAttchments): Pks
-    {
-        return DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
-            return tap($this->pks->newModelInstance($attributes), function ($instance) use ($pivotIds, $attrAttchments) {
-                $instance->save();
-                $instance->beneficiaryDocuments()->sync($pivotIds);
-                $instance->attachmentSheet()->create($attrAttchments);
-            });
-        });
     }
 
     /**
@@ -50,20 +41,142 @@ class PksService extends BaseService
      *
      * @param int $id
      * @param array $attributes
-     * @param array $pivotIds
-     * @param array $attrAttchments
+     * @param array $attrAttachments
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(int $id, array $attributes, array $pivotIds, array $attrAttchments): void
+    public function updateWithAttachment(int $id, array $attributes, array $attrAttachments): void
     {
-        DB::transaction(function () use ($id, $attributes, $pivotIds, $attrAttchments) {
-            return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $pivotIds, $attrAttchments) {
+        DB::transaction(function () use ($id, $attributes, $attrAttachments) {
+            return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $attrAttachments) {
                 $instance->update($attributes);
-                $instance->beneficiaryDocuments()->sync($pivotIds);
-                if (!empty($attrAttchments['upload_file'])) {
-                    $instance->attachmentSheet()->update($attrAttchments);
+                if (!empty($attrAttachments['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttachments);
                 }
+
+                $this->updateOrCreateApproval($instance);
+                if ($instance->phases()->count() < 1) {
+                    $this->createPhases($instance);
+                }
+            });
+        });
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param Pks $pks
+     * @return void
+     */
+    public function updateOrCreateApproval(Pks $pks): void
+    {
+        $pks->approvals()->updateOrCreate([
+            'state' => ApprovalState::FEEDBACK,
+        ], [
+            'state' => ApprovalState::PENDING,
+            'created_by' => $pks->created_by,
+        ]);
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data phase berdasarkan roles dengan status default PENDING
+     *
+     * @param Pks $pks
+     * @return void
+     */
+    public function createPhases(Pks $pks): void
+    {
+        $pks->phases()->createMany(
+            collect(PksRolePhase::getValues())->map(function ($role) {
+                return [
+                    'role_id' => $this->roleService->findByName($role)->id,
+                    'status' => PhaseStatus::PENDING,
+                ];
+            })->toArray()
+        );
+    }
+
+    /**
+     * Fungsi ini untuk melakukan pengajuan di setujui
+     *
+     * @param Pks $pks
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(Pks $pks): void
+    {
+        DB::transaction(function () use ($pks) {
+            return tap($pks, function ($instance) {
+                $instance->update(['status' => $this->getStatusByPhases($instance)]);
+                $instance->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+                $instance->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
+            });
+        });
+    }
+
+    /**
+     * Fungsi ini untuk melakukan pengajuan di feedback agar di perbaiki pengajuannya
+     *
+     * @param Pks $pks
+     * @param string $notes
+     * @return void
+     * @throws \Throwable
+     */
+    public function feedback(Pks $pks, string $notes): void
+    {
+        DB::transaction(function () use ($pks, $notes) {
+            return tap($pks, function ($instance) use ($notes) {
+                $instance->update(['status' => PksStatusEnum::PKS_FEEDBACK]);
+                $instance->approvals()->update([
+                    'state' => ApprovalState::FEEDBACK,
+                    'approved_by' => Auth::id(),
+                    'notes' => $notes,
+                ]);
+                $instance->phases()->notApproved()->first()->update([
+                    'status' => PhaseStatus::FEEDBACK,
+                    'description' => $notes,
+                ]);
+            });
+        });
+    }
+
+    /**
+     * Get status legal review by phase exists
+     *
+     * @param Pks $pks
+     * @return string|null
+     */
+    public function getStatusByPhases(Pks $pks): string|null
+    {
+        $phase = $pks->phases()->notApproved()->first();
+        if (!$phase) return $pks->status;
+
+        if ($phase->role->name === PksRolePhase::TJSL_STAFF) {
+            return PksStatusEnum::PKS_APPROVAL;
+        } elseif ($phase->role->name === PksRolePhase::TJSL_FUNCTION_HEAD) {
+            return PksStatusEnum::PKS_UPLOAD_FINAL;
+        }
+
+        return $pks->status;
+    }
+
+    /**
+     * Proses upload final
+     *
+     * @param int $id
+     * @param array $attrAttachments
+     * @return void
+     * @throws \Throwable
+     */
+    public function uploadFinal(int $id, array $attrAttachments): void
+    {
+        DB::transaction(function () use ($id, $attrAttachments) {
+            return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
+                $instance->update(['status' => PksStatusEnum::PKS_APPROVED]);
+                $instance->attachmentFinals()->create($attrAttachments);
             });
         });
     }

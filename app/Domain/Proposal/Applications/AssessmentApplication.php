@@ -3,6 +3,7 @@
 namespace App\Domain\Proposal\Applications;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
@@ -42,15 +43,16 @@ class AssessmentApplication
      * Create new data from request
      *
      * @param array $attributes
-     * @return void
+     * @return Assessment
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Assessment
     {
         $attributes = collect($attributes);
 
-        $this->assessmentService->createWithAttachment(
-            $attributes->except('upload_file')->toArray(),
+        return $this->assessmentService->createWithAttachment(
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }
@@ -80,7 +82,8 @@ class AssessmentApplication
 
         $this->assessmentService->updateWithAttachment(
             $this->find($id),
-            $attributes->except('upload_file')->toArray(),
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
     }
@@ -89,25 +92,17 @@ class AssessmentApplication
      * Fungsi ini untuk membuat data approval baru
      *
      * @param int $proposal_id
-     * @param bool $is_update
      * @return void
      */
-    public function updateOrCreateApproval(int $proposal_id, bool $is_update = false): void
+    public function updateOrCreateApproval(int $proposal_id): void
     {
         $assessment = $this->assessmentService->findByProposalId($proposal_id);
-
-        if ($is_update) {
-            $assessment->approvals()->where('state', ApprovalState::FEEDBACK)
-                ->first()
-                ->update([
-                    'state' => ApprovalState::PENDING,
-                ]);
-        } else {
-            $assessment->approvals()->create([
-                'state' => ApprovalState::PENDING,
-                'created_by' => $assessment->created_by,
-            ]);
-        }
+        $assessment->approvals()->updateOrCreate([
+            'state' => ApprovalState::FEEDBACK,
+        ], [
+            'state' => ApprovalState::PENDING,
+            'created_by' => $assessment->created_by,
+        ]);
     }
 
     /**
@@ -121,13 +116,14 @@ class AssessmentApplication
     {
         DB::transaction(function () use ($id) {
             $assessment = $this->find($id);
-
-            $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-
+            if ($assessment->phases()->notApproved()->count() <= 1) {
+                $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
+            }
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
+            $assessment->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
 
             return $assessment;
         });
@@ -145,16 +141,12 @@ class AssessmentApplication
     {
         DB::transaction(function () use ($id, $attributes) {
             $assessment = $this->find($id);
-
             $assessment->update(['status' => ApprovalState::REJECTED]);
-
             $assessment->proposal->update(['is_rejected' => true]);
-
             $assessment->approvals()->update([
                 'state' => ApprovalState::REJECTED,
                 'approved_by' => Auth::id(),
             ]);
-
             $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
 
             return $assessment;
@@ -173,13 +165,15 @@ class AssessmentApplication
     {
         DB::transaction(function () use ($id, $attributes) {
             $assessment = $this->find($id);
-
             $assessment->update(['status' => ApprovalState::FEEDBACK]);
-
             $assessment->approvals()->update([
                 'state' => ApprovalState::FEEDBACK,
                 'approved_by' => Auth::id(),
                 'notes' => $attributes['notes'],
+            ]);
+            $assessment->phases()->notApproved()->first()->update([
+                'status' => PhaseStatus::FEEDBACK,
+                'description' => $attributes['notes'],
             ]);
 
             return $assessment;
@@ -198,11 +192,8 @@ class AssessmentApplication
     {
         DB::transaction(function () use ($id, $attributes) {
             $assessment = $this->find($id);
-
             $assessment->update(['status' => ProposalStatus::DONE]);
-
             $assessment->proposal->update(['phase' => ProposalPhaseType::DONE]);
-
             if (!empty($attributes['upload_file'])) {
                 $assessment->attachments()->create($attributes);
             }

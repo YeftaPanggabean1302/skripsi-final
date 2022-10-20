@@ -2,13 +2,13 @@
 
 namespace App\Domain\Transaction\Applications;
 
-use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Services\LegalReviewSubmissionService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class LegalReviewSubmissionCrudApplication
 {
@@ -65,5 +65,44 @@ class LegalReviewSubmissionCrudApplication
             $attributes->only('pks_ids')->flatten()->values()->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
+    }
+
+    /**
+     * Query data by status
+     *
+     * @return Builder|LegalReviewSubmission
+     */
+    public function queryDataByStatusDone(): Builder|LegalReviewSubmission
+    {
+        return $this->legalReviewSubmissionService->byStatus(LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW);
+    }
+
+    /**
+     * Query data by User ID login
+     *
+     * @return Builder|LegalReviewSubmission
+     */
+    public function queryDataByUserId(): Builder|LegalReviewSubmission
+    {
+        return $this->queryDataByStatusDone()
+            ->with([
+                'legalReviews' => function ($query) {
+                    $query->where('status', LegalReviewStatus::DRAFT);
+                },
+            ])
+            ->orDoesntHave('legalReviews')
+            ->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
+    }
+
+    /**
+     * Action delete data by ID
+     *
+     * @param integer $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $this->legalReviewSubmissionService->delete($id);
     }
 }

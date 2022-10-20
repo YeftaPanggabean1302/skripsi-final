@@ -19,7 +19,6 @@ use App\Http\Resources\Proposal\Assessment\FeedbackResource;
 use App\Http\Resources\Proposal\DetailResource as ProposalDetailResource;
 use App\Shareds\ApplicationLayer;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -85,7 +84,7 @@ class AssessmentController extends Controller
         $proposal = $this->proposalCrudApplication->find($proposal_id);
         $assessment = $this->assessmentApplication->find($id);
 
-        if ($assessment->status !== ProposalStatus::DRAFT) {
+        if (!in_array($assessment->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
             abort(404);
         }
 
@@ -210,7 +209,7 @@ class AssessmentController extends Controller
         if ($request->status == ProposalStatus::PROCESS) {
             // TODO: event send email to approval user
             // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id, true);
+            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment feedback berhasil diperbaharui');

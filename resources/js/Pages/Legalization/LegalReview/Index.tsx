@@ -1,20 +1,24 @@
 import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Tag } from "antd";
+import { message, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataLegalReview,
     TPropsLegalReview,
     TableColumn,
-} from "../../../Modules/LegalReview/index";
+} from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
-    // const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, status_options } = props;
+    const { permissions } = props.user.info.role;
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
@@ -23,6 +27,9 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
+    const [isAuthorized, setIsAuthorized] = useState(
+        checkPermission(permissions, Permission.tambahLegalReview),
+    );
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -30,6 +37,11 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            onSuccess: (res: any) => {
+                if (res.props.error) {
+                    message.error(res.props.error?.errors.search);
+                }
+            },
         });
     }, [filters]);
 
@@ -39,6 +51,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
 
     const handleTableChange = (
         pagination: TablePaginationConfig,
+        filterTable: Record<string, FilterValue>,
         sorter: SorterResult<TDataLegalReview>,
     ) => {
         const sort = sorter.field?.toString();
@@ -71,7 +84,15 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     );
 
     const handleOnSelectRow = (record: TDataLegalReview) => {
-        Inertia.visit(`${Route.Proposals}/${record.id}`);
+        Inertia.visit(`${Route.LegalReview}/${record.id}`);
+    };
+
+    const handleStatusFilter = (text: string) => {
+        return setFilters((oldFilter) => ({
+            ...oldFilter,
+            page: "1",
+            status: text,
+        }));
     };
 
     return (
@@ -79,26 +100,22 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
             title="Legal Review"
             breadcrumbs={[
                 { label: "Dashboard", href: Route.Dashboard },
-                { label: "Legal Review", href: null },
             ]}
         >
             <DataTable
                 loading={false}
                 columns={columns}
-                // TODO: need to replace with real data
-                // data={data}
-                data={{
-                    items: [],
-                    meta: { totalPage: 0, page: 0, perPage: 0, total: 0 },
-                }}
+                data={data}
                 enableRowSelection={false}
                 filters={{
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter",
-                    optionsFilter: [],
-                    onChangeFilter: () => null,
+                    filterText: "Filter By Status",
+                    optionsFilter: status_options,
+                    onChangeFilter: handleStatusFilter,
+                    createDataLink: isAuthorized && Route.LegalReviewCreate,
+                    createDataText: isAuthorized && "Tambah Legal Review",
                 }}
                 handleTableChange={handleTableChange}
                 onSelectRow={handleOnSelectRow}

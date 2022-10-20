@@ -1,0 +1,577 @@
+import React from "react";
+import { Inertia } from "@inertiajs/inertia";
+import Container from "@/Components/Container/Container";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import {
+    Button,
+    Card,
+    Col,
+    Form,
+    Modal,
+    Row,
+    Space,
+    Table,
+    TableColumnsType,
+    Tag,
+    Typography,
+} from "antd";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import {
+    ELegalReviewSubmissionStatus,
+    TDataLegalReviewSubmissionDetail,
+    TFormAddPicDh,
+    TLegalReviewSubmissionActivity,
+    TLegalReviewSubmissionAttachment,
+} from "@/Modules/LegalReviewSubmission";
+import BoxContainer from "@/Components/Container/BoxContainer";
+import { TDataDraftPKS } from "@/Modules/DraftPKS";
+import { IPaginateResponse, useLoading } from "@/Modules/Common";
+import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
+import * as yup from "yup";
+import { checkPermission, createYupSync } from "@/Utils/utils";
+import { ExclamationCircleFilled } from "@ant-design/icons";
+import { TDataUser } from "@/Modules/User";
+import { Permission } from "@/Enums/Permission";
+
+type TPropsLegalReviewDetail = {
+    data: TDataLegalReviewSubmissionDetail;
+    list_draft_pks: IPaginateResponse<TDataDraftPKS>;
+    download_template_legal_review_submission: string;
+    user_pic_options: SelectOption[];
+    user: {
+        info: TDataUser;
+    }
+};
+
+const proposalColumns: TableColumnsType<TDataDraftPKS> = [
+    {
+        title: "Nomor Draft PKS",
+        key: "pks_number",
+        dataIndex: "pks_number",
+        sorter: true,
+    },
+    {
+        title: "Judul Proposal",
+        key: "proposal_title",
+        dataIndex: "proposal_title",
+        sorter: true,
+    },
+    {
+        title: "Sektor",
+        key: "proposal_sector_name",
+        dataIndex: "proposal_sector_name",
+        sorter: true,
+    },
+    {
+        title: "Jumlah (Rp)",
+        key: "proposal_approved_budget",
+        dataIndex: "proposal_approved_budget",
+        sorter: true,
+    },
+    {
+        title: "Penerima Bantuan",
+        key: "beneficiary_company_name",
+        dataIndex: "beneficiary_company_name",
+        sorter: true,
+    },
+    {
+        title: "Wilayah (Kota)",
+        key: "proposal_location_city",
+        dataIndex: "proposal_location_city",
+        sorter: true,
+    },
+];
+
+const workflowColumns: TableColumnsType<TLegalReviewSubmissionActivity> = [
+    {
+        title: "Tanggal",
+        dataIndex: "created_at",
+        key: "created_at",
+    },
+    {
+        title: "Aksi",
+        dataIndex: "event",
+        key: "event",
+    },
+    {
+        title: "Nama",
+        dataIndex: "causer_name",
+        key: "causer_name",
+    },
+    {
+        title: "Role",
+        dataIndex: "causer_role_name",
+        key: "causer_role_name",
+    },
+    {
+        title: "Keterangan",
+        dataIndex: "description",
+        key: "description",
+    },
+];
+
+const DetailPage = (props: TPropsLegalReviewDetail) => {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const {
+        data,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        list_draft_pks,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        download_template_legal_review_submission,
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        user_pic_options,
+    } = props;
+    const { permissions } = props.user.info.role;
+
+    const { isLoading, setIsLoading } = useLoading();
+    const [showButtonApproval, setShowButtonApproval] = React.useState([
+        ELegalReviewSubmissionStatus.APPROVAL_LEGAL_REVIEW_REQUEST,
+        ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST,
+    ]);
+
+    const schema: yup.SchemaOf<TFormAddPicDh> = yup.object().shape({
+        pic_dh_ids: yup
+            .array(
+                yup.object().shape({
+                    pks_id: yup.number().required(),
+                    user_id: yup.number().required(),
+                }),
+            )
+            .test({
+                message: "Semua Proposal wajib diisi PIC DH",
+                test: (arr) => {
+                    return (
+                        arr?.length ===
+                        list_draft_pks.items.filter((pks) =>
+                            data.legalReviewSubmissionPksUser?.some(
+                                (selectedPks) =>
+                                    Number(selectedPks.pks_id) ===
+                                    Number(pks.id),
+                            ),
+                        ).length
+                    );
+                },
+            }),
+    });
+
+    const yupSync = createYupSync(schema);
+
+    const attachmentColumns: TableColumnsType<TLegalReviewSubmissionAttachment> =
+        [
+            {
+                title: "Tanggal",
+                dataIndex: "created_at",
+                key: "created_at",
+            },
+            {
+                title: "Revisi",
+                render: (record, row, i) => (
+                    <div key={i}>{data.attachment_sheets.length - i - 1}</div>
+                ),
+            },
+            {
+                title: "Lampiran",
+                dataIndex: "upload_file",
+                key: "upload_file",
+                render: (record, row, i) => (
+                    <Typography.Text
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        onClick={() => null}
+                        italic
+                    >
+                        {record}
+                    </Typography.Text>
+                ),
+            },
+        ];
+
+    const handleSubmitPicDh = (form) => {
+        setIsLoading(true);
+        return Inertia.post(
+            `${Route.LegalReviewSubmission}/${data.id}${EndpointRoute.LegalReviewSubmissionAddPicDh}`,
+            form,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
+    };
+
+    const handleButtonDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(`${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`);
+            },
+        });
+    };
+
+    const handleButtonEdit = () => {
+        Inertia.visit(`${Route.LegalReviewSubmissionUpdate}/${data.id}`);
+    };
+
+    const handleButtonRevision = () => {
+        Inertia.visit(`${Route.LegalReviewSubmissionRevision}/${data.id}`);
+    };
+
+    const handleButtonFinalUpload = () => {
+        Inertia.visit(`${Route.LegalReviewSubmissionFinal}/${data.id}`);
+    };
+
+    return (
+        <>
+            <Main
+                title="Detail Pengajuan Legal Review"
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    {
+                        label: "Daftar Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                    { label: "Detail Pengajuan Legal Review", href: null },
+                ]}
+            >
+                <Container>
+                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                        <Col span={24}>
+                            <Row>
+                                <Col span={12}>
+                                    <Typography.Text type="secondary">
+                                        Status Proposal :
+                                    </Typography.Text>
+                                    <Tag style={{ marginLeft: "0.75rem" }}>
+                                        {data.status}
+                                    </Tag>
+                                </Col>
+                                <Col span={12} style={{ textAlign: "end" }}>
+                                    <Space>
+                                        {showButtonApproval.some(
+                                            (elem) => elem === data.status,
+                                        ) &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.keputusanPengajuanLegalReview,
+                                            ) &&
+                                            Number(data.phases.role_id) ===
+                                                props.user.info.role.id && (
+                                                <Button
+                                                    type="primary"
+                                                    onClick={() =>
+                                                        Inertia.visit(
+                                                            `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
+                                                        )
+                                                    }
+                                                >
+                                                    Keputusan Pengajuan Legal
+                                                    Review
+                                                </Button>
+                                            )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.DRAFT &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.editPengajuanLegalReview,
+                                            ) && (
+                                                <>
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={
+                                                            handleButtonDelete
+                                                        }
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                </>
+                                            )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
+                                            data.phases &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.editPengajuanLegalReview,
+                                            ) && (
+                                                <Button
+                                                    onClick={
+                                                        handleButtonRevision
+                                                    }
+                                                >
+                                                    Revisi
+                                                </Button>
+                                            )}
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.uploadPengajuanLegalReviewFinal,
+                                            ) && (
+                                                <Button
+                                                    onClick={
+                                                        handleButtonFinalUpload
+                                                    }
+                                                >
+                                                    Final Upload
+                                                </Button>
+                                            )}
+                                        <Button
+                                            target="_blank"
+                                            icon={
+                                                <img
+                                                    src="/images/download.svg"
+                                                    style={{
+                                                        marginRight: "10px",
+                                                    }}
+                                                    alt="icon"
+                                                />
+                                            }
+                                            style={{
+                                                color: "#01048A",
+                                                borderColor: "#01048A",
+                                            }}
+                                            href={
+                                                download_template_legal_review_submission
+                                            }
+                                        >
+                                            Unduh Template
+                                        </Button>
+                                    </Space>
+                                </Col>
+                            </Row>
+                            <Card
+                                style={{
+                                    border: "1px solid #dadada",
+                                    marginTop: "2rem",
+                                }}
+                            >
+                                <Row>
+                                    <Col span={24}>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    No. Pengajuan Legal Review
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.submission_number}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Perihal
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.description}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text
+                                                    style={{
+                                                        color: "#01048A",
+                                                        cursor: "pointer",
+                                                    }}
+                                                    onClick={() => null}
+                                                    italic
+                                                >
+                                                    {
+                                                        data
+                                                            .attachment_sheets[0]
+                                                            .upload_file
+                                                    }
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        {data.status ===
+                                            ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Feedback
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.approvals?.[0]
+                                                                .notes
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
+                                    </Col>
+                                </Row>
+                            </Card>
+
+                            <Form
+                                disabled={isLoading}
+                                onFinish={handleSubmitPicDh}
+                            >
+                                <BoxContainer
+                                    title={
+                                        <Typography.Title
+                                            level={5}
+                                            style={{ marginBottom: 0 }}
+                                        >
+                                            Daftar Proposal yang Diajukan Legal
+                                            Review
+                                        </Typography.Title>
+                                    }
+                                    extra={
+                                        data.status ===
+                                            ELegalReviewSubmissionStatus.ADD_PIC_DH && (
+                                            <Button
+                                                type="primary"
+                                                htmlType="submit"
+                                                className="btn-primary"
+                                            >
+                                                Simpan
+                                            </Button>
+                                        )
+                                    }
+                                    style={{ marginTop: "20px" }}
+                                    className="support-document-list"
+                                >
+                                    {data.status ===
+                                    ELegalReviewSubmissionStatus.ADD_PIC_DH ? (
+                                        <Form.Item
+                                            normalize={(value) =>
+                                                value.map((e) => ({
+                                                    pks_id: e.id,
+                                                    user_id: e.value,
+                                                }))
+                                            }
+                                            name="pic_dh_ids"
+                                            rules={[yupSync]}
+                                        >
+                                            <CustomTableInput
+                                                options={user_pic_options}
+                                                columns={proposalColumns}
+                                                dataSource={list_draft_pks.items.filter(
+                                                    (pks) =>
+                                                        data.legalReviewSubmissionPksUser?.some(
+                                                            (selectedPks) =>
+                                                                Number(
+                                                                    selectedPks.pks_id,
+                                                                ) === pks.id,
+                                                        ),
+                                                )}
+                                                pagination={false}
+                                            />
+                                        </Form.Item>
+                                    ) : (
+                                        <Table
+                                            columns={proposalColumns}
+                                            dataSource={list_draft_pks.items.filter(
+                                                (pks) =>
+                                                    data.legalReviewSubmissionPksUser?.some(
+                                                        (selectedPks) =>
+                                                            Number(
+                                                                selectedPks.pks_id,
+                                                            ) === pks.id,
+                                                    ),
+                                            )}
+                                            pagination={false}
+                                        />
+                                    )}
+                                </BoxContainer>
+                            </Form>
+
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Workflow/Log Feedback Pengajuan Legal
+                                        Review
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={workflowColumns}
+                                    dataSource={data.activities.map(
+                                        (activity) => ({
+                                            ...activity,
+                                            key: activity.id,
+                                        }),
+                                    )}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
+
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Log History File Pengajuan Legal Review
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={attachmentColumns}
+                                    dataSource={data.attachment_sheets.map(
+                                        (attachment, i) => ({
+                                            ...attachment,
+                                            key: i,
+                                        }),
+                                    )}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
+                        </Col>
+                    </Row>
+                </Container>
+            </Main>
+        </>
+    );
+};
+
+export default DetailPage;

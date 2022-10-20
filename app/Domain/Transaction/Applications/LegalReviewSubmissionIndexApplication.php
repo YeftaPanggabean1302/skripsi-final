@@ -25,7 +25,12 @@ class LegalReviewSubmissionIndexApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, ['pks_number'], 'id');
+        $sort = getValueOrDefault($request->sort, [
+            'legal_review_submissions.submission_number',
+            'legal_review_submissions.description',
+            'legal_review_submissions.count',
+            'legal_review_submissions.status',
+        ], 'id');
 
         $queryData = $this->legalReviewSubmission
             ->select([
@@ -37,11 +42,15 @@ class LegalReviewSubmissionIndexApplication
                     ->where('attachments_sheet.module_type', '=', LegalReviewSubmission::class . '.sheet');
             })
             ->when($request->search, function ($query, $search) {
-                return $query
-                    ->where('submission_number', 'like', "%{$search}%")
-                    ->where('description', 'like', "%{$search}%")
-                    ->where('attachments_sheet.upload_file', 'like', "%{$search}%")
-                    ->where('status', 'like', "%{$search}%");
+                return $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('legal_review_submissions.submission_number', 'like', "%{$search}%")
+                        ->orWhere('legal_review_submissions.description', 'like', "%{$search}%")
+                        ->orWhere('attachments_sheet.upload_file', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->status, function ($query, $status) {
+                return $query->where('legal_review_submissions.status', $status);
             })
             ->orderBy($sort, $order);
 

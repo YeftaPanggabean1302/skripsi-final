@@ -16,9 +16,11 @@ class BastIndexResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'bast_number' => $this->bast_number,
             'company_name' => $this->company_name,
             'secondary_party' => $this->secondary_party,
             'status' => $this->status,
+            'attachment' => attachmentResource($this->attachments()->latest()->value('upload_file')),
         ];
     }
 }

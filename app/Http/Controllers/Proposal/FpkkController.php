@@ -2,19 +2,24 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\ActivityLog\Services\FpkkLogService;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Domain\IAM\Models\Role;
 use App\Shareds\ApplicationLayer;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Routing\Redirector;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
-use App\Domain\Proposal\Enums\PhaseStatus;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
+use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
 use App\Domain\Proposal\Applications\FpkkCrudApplication;
@@ -22,8 +27,6 @@ use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
 use App\Domain\Proposal\Applications\FpkkIndexApplication;
 use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountCreateRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountUpdateRequest;
 use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Resources\MasterData\Headcount\HeadcountDetailResource;
 
@@ -31,7 +34,8 @@ class FpkkController extends Controller
 {
     public function __construct(
         private readonly FpkkIndexApplication $fpkkIndexApplication,
-        private readonly FpkkCrudApplication $fpkkCrudApplication
+        private readonly FpkkCrudApplication $fpkkCrudApplication,
+        private readonly FpkkLogService $fpkkLogService,
     ) {
     }
 
@@ -45,20 +49,9 @@ class FpkkController extends Controller
     {
         $data = $this->fpkkIndexApplication->fetch($request);
 
-        return Inertia::render('Proposals/Fpkk/Index', [
+        return Inertia::render('FPKK/Index', [
             'data' => ((new FpkkIndexCollection($data->items))->additional(['meta' => $data->meta])),
-        ]);
-    }
-
-    /**
-     * Show create page
-     * 
-     * @return Response
-     */
-    public function create(): Response
-    {
-        return Inertia::render('Proposals/Fpkk/Create', [
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'fpkkStatuses' => ProposalStatus::getValues(),
         ]);
     }
 
@@ -67,9 +60,30 @@ class FpkkController extends Controller
      *
      * @return Response
      */
-    public function createHeadcount(): Response
+    public function create(): Response
     {
-        return Inertia::render('Proposals/Fpkk/Headcount/Create');
+        return Inertia::render('FPKK/Create', [
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
+        ]);
+    }
+
+    /**
+     * Show create page
+     *
+     * @return Response
+     */
+    public function createHeadcount(int $id): Response
+    {
+        $headcount = $this->fpkkCrudApplication->getCurrentYearHeadcount();
+        $fpkk = $this->fpkkCrudApplication->find($id);
+        $props = [
+            'fpkkId' => $id,
+            'fpkkBudget' => $fpkk->allocated_budget,
+            'headcountsData' => $headcount ? $headcount : null,
+        ];
+
+        return Inertia::render('FPKK/Headcount/Create', $props);
     }
 
     /**
@@ -80,17 +94,23 @@ class FpkkController extends Controller
      */
     public function show(int $id): Response
     {
+        $currentPhase = null;
         $fpkkData = $this->fpkkCrudApplication->find($id);
-
-        $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        if($fpkkData->status == ProposalStatus::FEEDBACK) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
+        }
 
         $props = [
             'data' => new FpkkDetailResource($fpkkData),
-            'headcountData' => new HeadcountDetailResource(Headcount::where('fpkk_id', $id)->first()),
+            'logs' => $this->fpkkLogService->getFpkkLogs($id),
+            'attachmentLogs' => $this->fpkkLogService->getFpkkAttachmentsHistory($id),
+            'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
         ];
 
-        return Inertia::render('Proposals/Fpkk/Show', $props);
+        return Inertia::render('FPKK/Detail', $props);
     }
 
     /**
@@ -109,10 +129,11 @@ class FpkkController extends Controller
 
         $props = [
             'data' => new FpkkEditResource($fpkkData),
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($fpkkData->proposal_id),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ];
 
-        return Inertia::render('Proposals/fpkk/Edit', $props);
+        return Inertia::render('FPKK/Edit', $props);
     }
 
     /**
@@ -123,9 +144,14 @@ class FpkkController extends Controller
      */
     public function editHeadcount(int $id): Response
     {
-        return Inertia::render('Proposals/fpkk/Edit', [
+        $fpkk = $this->fpkkCrudApplication->find($id);
+
+        $props = [
             'data' => new HeadcountDetailResource(Headcount::where('fpkk_id', $id)->first()),
-        ]);
+            'fpkk' => $fpkk,
+        ];
+
+        return Inertia::render('FPKK/Headcount/Edit', $props);
     }
 
 
@@ -137,14 +163,59 @@ class FpkkController extends Controller
      */
     public function decision(int $id): Response
     {
+        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
+        $fpkkData = $this->fpkkCrudApplication->find($id);
+        $currentPhase = null;
+        if($fpkkData->status == ProposalStatus::FEEDBACK) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
+        } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
+            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
+        }
+        // TODO: uncomment if ready to deploy
+        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
+        $directorUsers = $this->fpkkCrudApplication->getDirectorUsers();
+        $props = [
+            'fpkkData' => new FpkkDetailResource($fpkkData),
+            'directorUsers' => $directorUsers,
+            'options' => ['Approve', 'Feedback'],
+            'id' => $id,
+            'currentPhase' => new CurrentPhaseResource($currentPhase),
+        ];
+
+        return Inertia::render('FPKK/Approval', $props);
+    }
+
+    /**
+     * Show revision page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function revision(int $id): Response
+    {
+        return Inertia::render('FPKK/Revision', [
+            'data' => new FpkkDetailResource($this->fpkkCrudApplication->find($id)),
+            'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
+        ]);
+    }
+
+
+    /**
+     * Show headcount approval page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function decisionHeadcount(int $id): Response
+    {
         $props = [
             'options' => ['Approve', 'Feedback'],
             'id' => $id
         ];
 
-        return Inertia::render('Proposals/Fpkk/Approval', $props);
+        return Inertia::render('FPKK/Headcount/Approval', $props);
     }
-    
+
     /**
      * Show approval page
      *
@@ -158,7 +229,23 @@ class FpkkController extends Controller
             'id' => $id
         ];
 
-        return Inertia::render('Proposals/Fpkk/Approval', $props);
+        return Inertia::render('FPKK/Approval', $props);
+    }
+
+    /**
+     * Show upload final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        $props = [
+            'id' => $id,
+            'latestAttachmentPath' => $this->fpkkCrudApplication->getLatestAttachmentPath($id),
+        ];
+
+        return Inertia::render('FPKK/Final', $props);
     }
 
     /**
@@ -175,14 +262,14 @@ class FpkkController extends Controller
     }
 
     /**
-     * Action create new data
+     * Action add headcount data
      *
-     * @param HeadcountCreateRequest $request
+     * @param AddHeadcountRequest $request
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function storeHeadcount(HeadcountCreateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function addHeadcount(AddHeadcountRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->fpkkCrudApplication->createHeadcount($request, $id);
+        $this->fpkkCrudApplication->addHeadcount($request, $id);
 
         return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil ditambahkan');
     }
@@ -198,24 +285,27 @@ class FpkkController extends Controller
     {
         $this->fpkkCrudApplication->update($id, $request);
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data memo penyaluran berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di perbaharui');
     }
 
     /**
-     * Action update data
+     * Aksi ini untuk delete data
      *
-     * @param HeadcountUpdateRequest $request
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
      */
-    public function updateHeadcount(HeadcountUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete(int $id): RedirectResponse|Redirector
     {
-        $this->fpkkCrudApplication->updateHeadcount($request, $id);
+        $currentProposalId = $this->fpkkCrudApplication->find($id)->proposal_id;
+        $proposalData = Proposal::where('id', $currentProposalId)->first();
+        $this->fpkkCrudApplication->delete($id, $proposalData);
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil di perbaharui');
+        return ApplicationLayer::responseSuccess("/fpkks", "Data Fpkk berhasil di hapus");
     }
 
      /**
-     * Aksi approval penyaluran memo
+     * Aksi approval fpkk
      *
      * @param FpkkApprovalRequest $request
      * @param int $id
@@ -230,7 +320,9 @@ class FpkkController extends Controller
             $this->fpkkCrudApplication->feedback($request, $id);
         }
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data fpkk berhasil di approve');
+        $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
+
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Data fpkk berhasil di {$label}");
     }
 
     /**
@@ -249,7 +341,9 @@ class FpkkController extends Controller
             $this->fpkkCrudApplication->feedbackHeadcount($id, $request);
         }
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", 'Data headcount berhasil di approve');
+        $responseSuccess = $request->input('is_approve') ? 'Data headcount berhasil di approve' : 'Feedback Headcount berhasil ditambahkan';
+
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", $responseSuccess);
     }
 
     /**
@@ -264,6 +358,6 @@ class FpkkController extends Controller
     {
         $this->fpkkCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/fpkk/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload penyaluran memo berhasil");
     }
 }

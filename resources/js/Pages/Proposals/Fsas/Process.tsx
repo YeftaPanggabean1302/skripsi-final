@@ -21,9 +21,12 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -34,13 +37,22 @@ type TPropsFsa = {
     download_template_fsa: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const ProcessFsaDetail = (props: TPropsFsa) => {
+    const { permissions } = props.user.info.role;
     const { download_template_fsa, proposal, conditions } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const isHasPermissionProcess = checkPermission(
+        permissions,
+        Permission.prosesFsa,
+    );
 
     const {
         handleSubmit,
@@ -108,15 +120,17 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionProcess && (
+                                    <Button
+                                        type="primary"
+                                        htmlType="button"
+                                        disabled={!isValid}
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -178,6 +192,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
+                                disabled={!isHasPermissionProcess}
                                 onFinish={onSubmit}
                                 layout="vertical"
                             >
@@ -208,7 +223,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             File FSA
                                         </Title>
                                         <ControlledFileInput
-                                            accept=".docx,.doc"
+                                            accept={docFileType}
                                             placeholder="File"
                                             label=""
                                             control={control}

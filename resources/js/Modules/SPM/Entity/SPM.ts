@@ -1,20 +1,115 @@
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, LogActivity, TAttachment } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
-// TODO change data type
-export type TDataSPM = any;
-
-// TODO change data type
-export type TPropsSPM = {
-    data: IPaginateResponse<any>;
+export type TDataSPMProposal = {
+    assessment_attachment: TAttachment;
+    bast_attachment: TAttachment;
+    beneficiary: {
+        company_name: string;
+        bank_ref_name: string;
+        bank_name: string;
+        bank_account_number: string;
+        bank_branch_office: string;
+    };
+    fpkk_attachment: TAttachment;
+    listBeneficiaryDocuments: TSPMProposalBeneficiaryDocument[];
+    pks_attachment: TAttachment;
+    payment_amount: string;
+    proposal_name: string;
+    proposal_id: number;
 };
 
-// TODO change data type
-export type TDataFormMemo = any;
+export type TDataSPM = {
+    attachment: string;
+    beneficiary_name: string;
+    id: number;
+    payment_amount: string;
+    spm_number: string;
+    status: string;
+};
+
+export type TPropsSPM = {
+    data: IPaginateResponse<TDataSPM>;
+    user: TUserInfo;
+    spmStatuses: Array<string>;
+};
+
+export type TPropsSPMDetail = {
+    data: TDataSPMProposal & {
+        status: string;
+        spm_attachment: TAttachment;
+        feedback_note: string;
+        spm_data: Omit<TDataSPM, "id"> & {
+            spm_id: number;
+            payment_type: string;
+            created_by: number;
+        };
+        beneficiary: {
+            bank_account_number: string;
+            bank_branch_office: string;
+            bank_name: string;
+            bank_ref_name: string;
+        };
+    };
+    user: TUserInfo;
+    logs: LogActivity[];
+};
+
+export type TPropsCreateSPM = {
+    proposals: {
+        id: number;
+        name: string;
+    }[];
+    spmAttachmentTemplate: string;
+    user: TUserInfo;
+    paymentTypes: string[];
+};
+
+export type TPropsEditSPM = TPropsCreateSPM &
+    TPropsSPMDetail & {
+        isRevision: boolean;
+    };
+
+export type TDataFormSPM = {
+    spm_number: string;
+    beneficiary_name: string;
+    payment_amount: string;
+    payment_type: string;
+    status: string;
+    proposal_id?: number | string;
+    attachment: string;
+    beneficiary_document_ids?: Array<number>;
+    upload_file?: string;
+};
+
+export type TSPMProposalBeneficiaryDocument = {
+    document_attachment: TAttachment;
+    document_id: number;
+    document_name: string;
+};
+
+export type TDataDecisionSPMForm = {
+    is_approve: boolean | number;
+    role_id: number;
+    notes?: string;
+    attachment?: string;
+    upload_file?: string;
+    role_ids: number[];
+    user_ids?: number[];
+};
+
+export type TDataFinalUploadSPMForm = {
+    upload_file: string;
+    attachment?: string;
+};
 
 export enum SPMStatus {
-    DraftSPM = "Draft SPM",
-    ApproveSPM = "Approved SPM",
-    FeedbackSPM = "Feedback SPM",
+    Process = "Proses",
+    Feedback = "Masukan",
+    Approval = "Persetujuan",
+    Draft = "Draft",
+    UploadFinal = "Upload Final",
+    Done = "Done",
 }
 
 export enum EDecision {

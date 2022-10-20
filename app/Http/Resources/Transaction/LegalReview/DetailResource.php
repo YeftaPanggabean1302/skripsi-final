@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Http\Resources\Transaction\LegalReview;
+
+use App\Domain\ActivityLog\Traits\HasActivities;
+use App\Http\Resources\Approval\ApprovalCollection;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
+use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;
+use App\Http\Resources\Transaction\DraftPks\DetailResource as DraftPksDetailResource;
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class DetailResource extends JsonResource
+{
+    use HasActivities;
+
+    /**
+     * The "data" wrapper that should be applied.
+     *
+     * @var string|null
+     */
+    public static $wrap = null;
+
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  Request  $request
+     * @return array|Arrayable|\JsonSerializable
+     */
+    public function toArray($request): array|\JsonSerializable|Arrayable
+    {
+        return [
+            'id' => $this->id,
+            'legal_review_number' => $this->legal_review_number,
+            'legal_review_submission' => $this->whenLoaded('legalReviewSubmission', new LegalReviewSubmissionDetailResource($this->legalReviewSubmission)),
+            'pks' => $this->whenLoaded('pks', new DraftPksDetailResource($this->pks)),
+            'description' => $this->description,
+            'status' => $this->status,
+            'attachment_sheet_submissions' => $this->whenLoaded('legalReviewSubmission', new AttachmentCollection($this->legalReviewSubmission->attachmentSheets()->latest()->get())),
+            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
+            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
+            'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
+            'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
+        ];
+    }
+}

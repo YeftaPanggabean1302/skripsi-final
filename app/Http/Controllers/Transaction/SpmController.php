@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Http\Controllers\Transaction;
+
+use App\Domain\ActivityLog\Services\SpmLogService;
+use Inertia\Inertia;
+use Inertia\Response;
+use App\Domain\IAM\Models\Role;
+use App\Shareds\ApplicationLayer;
+use App\Domain\IAM\Enums\RoleList;
+use Illuminate\Routing\Redirector;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
+use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
+use App\Http\Resources\Transaction\Spm\SpmEditResource;
+use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+use App\Http\Resources\Transaction\Spm\SpmDetailResource;
+use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
+use App\Http\Resources\Transaction\Spm\SpmIndexCollection;
+use App\Domain\Transaction\Applications\SpmCrudApplication;
+use App\Domain\Transaction\Applications\SpmIndexApplication;
+use App\Http\Requests\Transaction\Spm\SpmFinalUploadRequest;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
+
+class SpmController extends Controller
+{
+    public function __construct(
+        private readonly SpmIndexApplication $spmIndexApplication,
+        private readonly SpmCrudApplication $spmCrudApplication,
+        private readonly ProposalCrudApplication $proposalCrudApplication,
+        private readonly SpmLogService $spmLogService,
+    ) {
+    }
+
+    /**
+     * Show index page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function index(DataTableRequest $request): Response
+    {
+        $data = $this->spmIndexApplication->fetch($request);
+
+        return Inertia::render('SPM/Index', [
+            'data' => ((new SpmIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'spmStatuses' => ProposalStatus::getValues(),
+        ]);
+    }
+
+    /**
+     * Show create page
+     *
+     * @return Response
+     */
+    public function create(): Response
+    {
+        return Inertia::render('SPM/Create', [
+            'proposals' => $this->spmCrudApplication->getFinalProposals(),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer']
+        ]);
+    }
+
+    /**
+     * Show detail page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function show(int $id): Response
+    {
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
+
+        $props = [
+            'data' => new SpmDetailResource($proposalData),
+            'logs' => $this->spmLogService->getSpmLogs($id),
+            'attachmentLogs' => $this->spmLogService->getSpmAttachmentsHistory($id),
+            'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
+        ];
+
+        return Inertia::render('SPM/Detail', $props);
+    }
+
+    /**
+     * Show edit page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function edit(int $id): Response
+    {
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
+        $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
+        
+        abort_if (!in_array($spmData->status, $statuses), 404);
+
+        $props = [
+            'data' => new SpmEditResource($proposalData),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
+        ];
+
+        return Inertia::render('SPM/Edit', $props);
+    }
+
+    /**
+     * Show approval page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function decision(int $id): Response
+    {
+        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
+        $spmData = $this->spmCrudApplication->find($id);
+        $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
+        
+        $directorUsers = $this->spmCrudApplication->getDirectorUsers();
+        // TODO: Uncomment this when ready to MR
+        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
+        $props = [
+            'id' => $id,
+            'options' => ['Approve', 'Feedback'],
+            'directorUsers' => $directorUsers,
+            'currentPhase' => new CurrentPhaseResource($currentPhase),
+            'spmType' => $spmData->spm_type,
+        ];
+
+        return Inertia::render('SPM/Decision', $props);
+    }
+
+    /**
+     * Show revision page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function revision(int $id): Response
+    {
+        $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
+
+        return Inertia::render('SPM/Edit', [
+            'data' => new SpmEditResource($proposalData),
+            'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
+            'isRevision' => true,
+            'paymentTypes' => ['Tunai', 'Transfer'],
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
+        ]);
+    }
+
+    /**
+     * Show upload final page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function final(int $id): Response
+    {
+        $props = [
+            'id' => $id,
+        ];
+
+        return Inertia::render('SPM/Final', $props);
+    }
+
+    /**
+     * Action create new data
+     *
+     * @param SpmCreateRequest $request
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function store(SpmCreateRequest $request): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->spmCrudApplication->create($request);
+
+        return ApplicationLayer::responseSuccess('/spm', 'Data Spm berhasil di tambahkan dengan status ' . $request['status'] . ' Spm');
+    }
+
+    /**
+     * Action update exists data
+     *
+     * @param SpmUpdateRequest $request
+     * @param int $id
+     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     */
+    public function update(SpmUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    {
+        $this->spmCrudApplication->update($id, $request);
+
+        return ApplicationLayer::responseSuccess("/spm/{$id}", 'Data Spm berhasil di perbaharui');
+    }
+
+    /**
+     * Aksi approval Spm
+     *
+     * @param SpmApprovalRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function approval(SpmApprovalRequest $request, int $id): RedirectResponse|Redirector
+    {
+        if ($request->input('is_approve')) {
+            $this->spmCrudApplication->approved($request, $id);
+        } else {
+            $this->spmCrudApplication->feedback($request, $id);
+        }
+
+        return ApplicationLayer::responseSuccess("/spm/{$id}", 'Data Spm berhasil di approve');
+    }
+
+    /**
+     * Aksi ini untuk menjalankan proses final upload
+     *
+     * @param SpmFinalUploadRequest $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function finalUpload(SpmFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    {
+        $this->spmCrudApplication->finalUpload($request, $id);
+
+        return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload penyaluran memo berhasil");
+    }
+
+    /**
+     * Action delete exists data
+     *
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function delete(int $id): Redirector|RedirectResponse
+    {
+        $selectedProposalId = $this->spmCrudApplication->find($id)->proposal_id;
+        $this->spmCrudApplication->delete($id, $selectedProposalId);
+
+        return ApplicationLayer::responseSuccess('/spm', 'Data proposal berhasil di hapus');
+    }
+}

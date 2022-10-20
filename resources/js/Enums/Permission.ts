@@ -1,53 +1,79 @@
+// This file should always be the same with app/Domain/IAM/Constants/PermissionConstant.php
 export enum Permission {
+    // DASHBOARD
     dashboard = "dashboard",
     downloadChartGraphic = "download-chart-graphic",
     pengaturanTampilanDashboard = "pengaturan-tampilan-dashboard",
+
+    // MASTER DATA - SEKTOR
     daftarSektor = "daftar-sektor",
     tambahSektor = "tambah-sektor",
     detailSektor = "detail-sektor",
     editSektor = "edit-sektor",
     hapusSektor = "hapus-sektor",
+
+    // MASTER DATA - TEMPLATE FORM
     daftarTemplateForm = "daftar-template-form",
     tambahTemplateForm = "tambah-template-form",
     detailTemplateForm = "detail-template-form",
     editTemplateForm = "edit-template-form",
     hapusTemplateForm = "hapus-template-form",
+
+    // MASTER DATA - DOKUMEN PENDUKUNG
     daftarDokumenPendukung = "daftar-dokumen-pendukung",
     tambahDokumenPendukung = "tambah-dokumen-pendukung",
     detailDokumenPendukung = "detail-dokumen-pendukung",
     editDokumenPendukung = "edit-dokumen-pendukung",
     hapusDokumenPendukung = "hapus-dokumen-pendukung",
+
+    // MASTER DATA - REMINDER
+    tambahReminder = "tambah-reminder",
     daftarReminder = "daftar-reminder",
     detailReminder = "detail-reminder",
     editReminder = "edit-reminder",
+
+    // MASTER DATA - TEMPLATE NOTIFIKASI
     daftarTemplateNotifikasi = "daftar-template-notifikasi",
+    tambahTemplateNotifikasi = "tambah-template-notifikasi",
     detailTemplateNotifikasi = "detail-template-notifikasi",
     editTemplateNotifikasi = "edit-template-notifikasi",
+
+    // MASTER DATA - WILAYAH
     daftarWilayah = "daftar-wilayah",
     tambahWilayah = "tambah-wilayah",
     detailWilayah = "detail-wilayah",
     editWilayah = "edit-wilayah",
     hapusWilayah = "hapus-wilayah",
+
+    // MASTER DATA - STAKEHOLDER
     daftarStakeholder = "daftar-stakeholder",
     tambahStakeholder = "tambah-stakeholder",
     detailStakeholder = "detail-stakeholder",
     editStakeholder = "edit-stakeholder",
     hapusStakeholder = "hapus-stakeholder",
+
+    // MASTER DATA - HEADCOUNT
     daftarHeadcount = "daftar-headcount",
     tambahHeadcount = "tambah-headcount",
     detailHeadcount = "detail-headcount",
     editHeadcount = "edit-headcount",
     hapusHeadcount = "hapus-headcount",
+
+    // USER MANAGEMENT - USER
     daftarUser = "daftar-user",
     tambahUser = "tambah-user",
     editUser = "edit-user",
     detailUser = "detail-user",
     hapusUser = "hapus-user",
+
+    // USER MANAGEMENT - ROLE
     daftarRole = "daftar-role",
     tambahRole = "tambah-role",
     detailRole = "detail-role",
     editRole = "edit-role",
     hapusRole = "hapus-role",
+
+    // USER MANAGEMENT - PENERIMA BANTUAN
     daftarPenerimaBantuan = "daftar-penerima-bantuan",
     tambahPenerimaBantuan = "tambah-penerima-bantuan",
     aksiTambahDokumenPendukung = "aksi-tambah-dokumen-pendukung",
@@ -55,6 +81,8 @@ export enum Permission {
     detailPenerimaBantuan = "detail-penerima-bantuan",
     editPenerimaBantuan = "edit-penerima-bantuan",
     hapusPenerimaBantuan = "hapus-penerima-bantuan",
+
+    // TRANSAKSI - PROPOSAL
     daftarProposal = "daftar-proposal",
     tambahProposal = "tambah-proposal",
     detailProposal = "detail-proposal",
@@ -78,6 +106,8 @@ export enum Permission {
     keputusanAssessment = "keputusan-assessment",
     downloadAssessmentFinal = "download-assessment-final",
     uploadAssessmentFinal = "upload-assessment-final",
+
+    // TRANSAKSI - MEMO PENYALURAN
     daftarMemoPenyaluran = "daftar-memo-penyaluran",
     tambahMemoPenyaluran = "tambah-memo-penyaluran",
     detailMemoPenyaluran = "detail-memo-penyaluran",
@@ -86,16 +116,21 @@ export enum Permission {
     keputusanMemoPenyaluran = "keputusan-memo-penyaluran",
     downloadMemoPenyaluranFinal = "download-memo-penyaluran-final",
     uploadMemoPenyaluranFinal = "upload-memo-penyaluran-final",
+
+    // TRANSAKSI - FPKK
     daftarFpkk = "daftar-fpkk",
     tambahFpkk = "tambah-fpkk",
     detailFpkk = "detail-fpkk",
     editFpkk = "edit-fpkk",
     hapusFpkk = "hapus-fpkk",
     menambahBebanHeadcount = "menambah-beban-headcount",
+    editBebanHeadcount = "edit-beban-headcount",
     menyetujuiBebanHeadcount = "menyetujui-beban-headcount",
     keputusanFpkk = "keputusan-fpkk",
     downloadFpkkFinal = "download-fpkk-final",
     uploadFpkkFinal = "upload-fpkk-final",
+
+    // TRANSAKSI - PKS
     daftarPks = "daftar-pks",
     tambahPks = "tambah-pks",
     tambahLinkDokumenPendukung = "tambah-link-dokumen-pendukung",
@@ -106,6 +141,8 @@ export enum Permission {
     keputusanPks = "keputusan-pks",
     downloadPksFinal = "download-pks-final",
     uploadPksFinal = "upload-pks-final",
+
+    // TRANSAKSI - PENGAJUAN LEGAL REVIEW
     daftarPengajuanLegalReview = "daftar-pengajuan-legal-review",
     tambahPengajuanLegalReview = "tambah-pengajuan-legal-review",
     detailPengajuanLegalReview = "detail-pengajuan-legal-review",
@@ -115,6 +152,8 @@ export enum Permission {
     penunjukkanPicLegalReview = "penunjukkan-pic-legal-review",
     downloadPengajuanLegalReviewFinal = "download-pengajuan-legal-review-final",
     uploadPengajuanLegalReviewFinal = "upload-pengajuan-legal-review-final",
+
+    // TRANSAKSI - LEGAL REVIEW
     daftarLegalReview = "daftar-legal-review",
     tambahLegalReview = "tambah-legal-review",
     detailLegalReview = "detail-legal-review",
@@ -123,6 +162,8 @@ export enum Permission {
     keputusanLegalReview = "keputusan-legal-review",
     downloadLegalReviewFinal = "download-legal-review-final",
     uploadLegalReviewFinal = "upload-legal-review-final",
+
+    // TRANSAKSI - BAST
     daftarBast = "daftar-bast",
     tambahBast = "tambah-bast",
     detailBast = "detail-bast",
@@ -131,6 +172,8 @@ export enum Permission {
     keputusanBast = "keputusan-bast",
     downloadBastFinal = "download-bast-final",
     uploadBastFinal = "upload-bast-final",
+
+    // TRASAKSI - SPM/PUM
     daftarSpmpum = "daftar-spmpum",
     tambahSpmpum = "tambah-spmpum",
     detailSpmpum = "detail-spmpum",
@@ -139,6 +182,8 @@ export enum Permission {
     keputusanSpmpum = "keputusan-spmpum",
     downloadSpmpumFinal = "download-spmpum-final",
     uploadSpmpumFinal = "upload-spmpum-final",
+
+    // TRANSAKSI - PEMANTAUAN PROGRAM
     daftarPemantauanProgram = "daftar-pemantauan-program",
     tambahPemantauanProgram = "tambah-pemantauan-program",
     detailPemantauanProgram = "detail-pemantauan-program",
@@ -146,87 +191,30 @@ export enum Permission {
     hapusPemantauanProgram = "hapus-pemantauan-program",
     tambahLaporanDokumentasiKegiatan = "tambah-laporan-dokumentasi-kegiatan",
     editLaporanDokumentasiKegiatan = "edit-laporan-dokumentasi-kegiatan",
+
+    // LOG - AUDIT TRAIL
     dashboardAuditTrail = "dashboard-audit-trail",
     daftarAuditTrail = "daftar-audit-trail",
     detailAuditTrail = "detail-audit-trail",
     downloadDaftarAuditTrail = "download-daftar-audit-trail",
+
+    // LAPORAN - WORKFLOW PROCESS
     daftarWorkflowProcess = "daftar-workflow-process",
     detailWorkflowProcess = "detail-workflow-process",
+
+    // LAPORAN - PEMANTAUAN PROGRAM
     laporanDaftarPemantauanProgram = "laporan-daftar-pemantauan-program",
     laporanDetailPemantauanProgram = "laporan-detail-pemantauan-program",
+
+    // LAPORAN - BERDASARKAN SEKTOR
     rekapProposalBerdasarSektor = "rekap-proposal-berdasar-sektor",
     daftarProposalBerdasarkanSektor = "daftar-proposal-berdasarkan-sektor",
     rekapPantauanProgramBerdasarSektor = "rekap-pantauan-program-berdasar-sektor",
     daftarPantauanProgramBerdasarSektor = "daftar-pantauan-program-berdasar-sektor",
+
+    // LAPORAN - BERDASARKAN STAKEHOLDER
     rekapProposalBerdasarStakeholder = "rekap-proposal-berdasar-stakeholder",
     daftarProposalBerdasarkanStakeholder = "daftar-proposal-berdasarkan-stakeholder",
     rekapPantauanProgramBerdasarStakeholder = "rekap-pantauan-program-berdasar-stakeholder",
     daftarPantauanProgramBerdasarStakeholder = "daftar-pantauan-program-berdasar-stakeholder",
-
-    // FullAccess = "full-access",
-    //
-    // ShowUser = "backoffice-show-user",
-    // DetailUser = "backoffice-detail-user",
-    // UpdateUser = "backoffice-update-user",
-    // CreateUser = "backoffice-create-user",
-    // DeleteUser = "backoffice-delete-user",
-    //
-    // ShowRolePermission = "backoffice-show-role-permission",
-    // DetailRolePermission = "backoffice-detail-role-permission",
-    // UpdateRolePermission = "backoffice-update-role-permission",
-    // CreateRolePermission = "backoffice-create-role-permission",
-    // DeleteRolePermission = "backoffice-delete-role-permission",
-    //
-    // ShowLocation = "backoffice-show-location",
-    // DetailLocation = "backoffice-detail-location",
-    // UpdateLocation = "backoffice-update-location",
-    // CreateLocation = "backoffice-create-location",
-    // DeleteLocation = "backoffice-delete-location",
-    //
-    // ShowSector = "backoffice-show-sector",
-    // DetailSector = "backoffice-detail-sector",
-    // CreateSector = "backoffice-create-sector",
-    // UpdateSector = "backoffice-update-sector",
-    // DeleteSector = "backoffice-delete-sector",
-    //
-    // ShowTemplateForm = "backoffice-show-template-form",
-    // DetailTemplateForm = "backoffice-detail-template-form",
-    // UpdateTemplateForm = "backoffice-update-template-form",
-    // CreateTemplateForm = "backoffice-create-template-form",
-    // DeleteTemplateForm = "backoffice-delete-template-form",
-    //
-    // ShowSupportDocument = "backoffice-show-support-document",
-    // DetailSupportDocument = "backoffice-detail-support-document",
-    // UpdateSupportDocument = "backoffice-update-support-document",
-    // CreateSupportDocument = "backoffice-create-support-document",
-    // DeleteSupportDocument = "backoffice-delete-support-document",
-    //
-    // ShowBeneficiary = "backoffice-show-beneficiary",
-    // DetailBeneficiary = "backoffice-detail-beneficiary",
-    // UpdateBeneficiary = "backoffice-update-beneficiary",
-    // CreateBeneficiary = "backoffice-create-beneficiary",
-    // DeleteBeneficiary = "backoffice-delete-beneficiary",
-    //
-    // ShowProposal = "backoffice-show-proposal",
-    // DetailProposal = "backoffice-detail-proposal",
-    // UpdateProposal = "backoffice-update-proposal",
-    // CreateProposal = "backoffice-create-proposal",
-    // DeleteProposal = "backoffice-delete-proposal",
-    //
-    // FSAProcess = "backoffice-fsa-process",
-    // FSAUpdate = "backoffice-fsa-update",
-    // FSADetail = "backoffice-fsa-detail",
-    // FSAApproval = "backoffice-fsa-approval",
-    // FSAFinalUpload = "backoffice-fsa-final-upload",
-    // SurveyProcess = "backoffice-survey-process",
-    // SurveyUpdate = "backoffice-survey-update",
-    // SurveyDetail = "backoffice-survey-detail",
-    // SurveyApproval = "backoffice-survey-approval",
-    // SurveyFinalUpload = "backoffice-survey-final-upload",
-    // AssessmentProcess = "backoffice-assessment-process",
-    // AssessmentUpdate = "backoffice-assessment-update",
-    // AssessmentDetail = "backoffice-assessment-detail",
-    // AssessmentApproval = "backoffice-assessment-approval",
-    // AssessmentFeedback = "backoffice-assessment-feedback",
-    // AssessmentFinalUpload = "backoffice-assessment-final-upload",
 }

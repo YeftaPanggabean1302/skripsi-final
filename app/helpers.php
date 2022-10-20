@@ -1,9 +1,12 @@
 <?php
 
+use App\Domain\IAM\Models\Role;
+use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use App\Domain\MasterData\Models\TemplateForm;
 
-if (! function_exists('getValueOrDefault'))
-{
+if (!function_exists('getValueOrDefault')) {
     /**
      * Return `$default` if `$value` is null or empty or not in `$constraints`
      *
@@ -20,8 +23,7 @@ if (! function_exists('getValueOrDefault'))
     }
 }
 
-if (! function_exists('csvToArray'))
-{
+if (!function_exists('csvToArray')) {
     /**
      * Return array from file csv
      *
@@ -49,8 +51,7 @@ if (! function_exists('csvToArray'))
     }
 }
 
-if (! function_exists('resolveConcat'))
-{
+if (!function_exists('resolveConcat')) {
     /**
      * Resolve SQL concat with columns
      *
@@ -63,7 +64,7 @@ if (! function_exists('resolveConcat'))
             return null;
         }
 
-        if (! is_array($columns)) {
+        if (!is_array($columns)) {
             $columns = explode(',', $columns);
         }
 
@@ -73,8 +74,7 @@ if (! function_exists('resolveConcat'))
     }
 }
 
-if (! function_exists('convertToSelectOptions'))
-{
+if (!function_exists('convertToSelectOptions')) {
     /**
      * Convert data array to frontend component select options
      *
@@ -113,15 +113,14 @@ if (! function_exists('convertToSelectOptions'))
     }
 }
 
-if (! function_exists('attachmentResource'))
-{
+if (!function_exists('attachmentResource')) {
     /**
      * Fungsi ini untuk menampilkan data attachment lengkap dengan url nya
      *
-     * @param string $upload_file
+     * @param string|null $upload_file
      * @return array|null
      */
-    function attachmentResource(string $upload_file): ?array
+    function attachmentResource(?string $upload_file = null): ?array
     {
         if (empty($upload_file)) return null;
 
@@ -133,5 +132,75 @@ if (! function_exists('attachmentResource'))
                 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]])
                 : null,
         ];
+    }
+}
+
+if (!function_exists('insertLogArray')) {
+    /**
+     * This function is used to insert the log data into the selected array
+     * 
+     * @return array
+     * @throws \Throwable
+     */
+    function insertLogArray(string $description, Carbon $date, User|Role $user): array
+    {
+        $logData = [
+            'description' => $description,
+            'causer_name' => $user->name,
+            'causer_role' => $user->role->name ?? $user->name ,
+            'created_at' => $date->format('d F Y'),
+        ];
+
+        return $logData;
+    }
+}
+
+if (!function_exists('getFileLinkTempleteForm')) {
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
+     *
+     * @param string $name
+     * @return string|null
+     */
+    function getFileLinkTemplateForm(string $name): ?string
+    {
+        $templateForm = TemplateForm::whereName($name)->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
+    }
+}
+
+if (!function_exists('numberFormatId')) {
+    /**
+     * Format a number Indonesia
+     *
+     * @param float $currency
+     * @return string
+     */
+    function numberFormatId(float $currency): string
+    {
+        return number_format($currency, 0, ',', '.');
+    }
+}
+
+if (!function_exists('updateProposalSelectability')) {
+    /**
+     * Update a feature proposal selectability status
+     *
+     * @param array $attribute
+     * @param string $modelPath
+     * @param int $proposalId
+     * @return string
+     */
+    function updateProposalSelectability(array $attribute, string $modelPath, int $proposalId): void
+    {
+        $modelPath::where('proposal_id', $proposalId)
+            ->latest()
+            ->first()
+            ->update($attribute);
     }
 }

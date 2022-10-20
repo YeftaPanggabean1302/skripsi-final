@@ -1,4 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
 
 export type TDataProposal = {
     id: number;
@@ -6,6 +7,7 @@ export type TDataProposal = {
     location_province: string;
     stakeholder_name: string | null;
     stakeholder_proposer: string | null;
+    stakeholder_institution: string | null;
     phase: EProposalPhaseType | null;
     status_fsa: string | null;
     status_survey: string | null;
@@ -46,12 +48,12 @@ export type TDataEditProposal = {
     number_of_beneficiary: number;
     proposed_budget: number;
     need_a_survey: boolean;
-    stakeholder_department: string | null;
+    stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
 };
 
 export type TDataProposalDetail = {
-    approved_budget: string;
+    approved_budget: number;
     beneficiary_company_name: string | null;
     beneficiary_address: string | null;
     created_at: string | Date;
@@ -64,9 +66,9 @@ export type TDataProposalDetail = {
     need_a_survey: boolean;
     number_of_beneficiary: string;
     proposal_number: string;
-    proposed_budget: string;
+    proposed_budget: number;
     sector_name: string;
-    stakeholder_department: string | null;
+    stakeholder_institution: string | null;
     stakeholder_proposer: string | null;
     status_survey: string;
     status_fsa: string;
@@ -87,6 +89,11 @@ export type TDataProposalDetail = {
         upload_file_url: string;
     };
     assessment_feedback: string | null;
+    assessment_phases?: {
+        status: string;
+        description: string;
+        role_id: string|number;
+    };
 };
 
 export type TPropsProposals = {
@@ -99,6 +106,9 @@ export type TPropsProposals = {
         label: string;
         value: string;
     }[];
+    user: {
+        info: TDataUser;
+    }
 };
 
 export enum EProposalType {
@@ -118,6 +128,7 @@ export enum EProposalStatus {
     Feedback = "Masukan",
     Approval = "Persetujuan",
     Draft = "Draft",
+    Rejected = "Ditolak",
     UploadFinal = "Upload Final",
     Done = "Done",
 }

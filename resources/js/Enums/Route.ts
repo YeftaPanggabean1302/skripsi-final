@@ -50,13 +50,25 @@ export const Route = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
 
-    LegalReview: "/legal-review",
-    LegalReviewDecision: "/decision",
+    LegalReview: "/legal-reviews",
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewRevision: "/legal-reviews/revision",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewApproval: "/approval",
 
-    BAST: "/bast",
-    CreateBAST: "/bast/create",
-    DecisionBAST: "/bast/decision",
-    UpdateBAST: "/bast/update",
+    LegalReviewSubmission: "/legal-review-submissions",
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionRevision: "/legal-review-submissions/revision",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
+
+    BAST: "/basts",
+    CreateBAST: "/basts/create",
+    DecisionBAST: "/basts/decision",
+    UpdateBAST: "/basts/update",
+    FinalBast: "/basts/final",
 
     DistributionMemo: "/distribution-memos",
     CreateDistributionMemo: "/distribution-memos/create",
@@ -65,22 +77,52 @@ export const Route = {
 
     ProsesFsaProposal: "/fsa-process",
     ProsesSurveyProposal: "/survey-process",
+
+    FPKK: "/fpkks",
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
+    RevisionFPKK: "/fpkks/revision",
+    UploadFinalFPKK: "/fpkks/final",
+    ApproveFPKK: "/approval",
+    ApproveFPKKHeadcount: "/headcount-approval",
+    CreateHeadcountFPKK: "/create-headcount",
+
     ProcessFsaProposal: "/fsa-process",
     ProcessSurveyProposal: "/survey-process",
     ProcessAssessmentProposal: "/assessment-process",
     UpdateAssessmentProposal: "/assessment-update",
     FeedbackAssessmentProposal: "/assessment-feedback",
 
-    SPM: "/spms",
-    CreateSPM: "/spms/create",
-    DecisionSPM: "/spms/decision",
-    UpdateSPM: "/spms/update",
+    SPM: "/spm",
+    CreateSPM: "/spm/create",
+    DecisionSPM: "/spm/decision",
+    UpdateSPM: "/spm/update",
+    RevisionSPM: "/spm/revision",
 
     PKS: "/pks",
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
     UploadPKS: "/pks/upload",
+
+    DraftPKS: "/draft-pks",
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+
+    Reminder: "/reminders",
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
+
+    Notification: "/notification-settings",
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
+
+    ReportSector: "/reports/sector",
+    ReportSectorBudget: "/reports/sector/budget",
+    ReportSectorRecap: "/reports/sector/recap",
+    ReportStakeholderBudget: "/reports/stakeholders/budget",
+
+    ProgramMonitoring: "/program-monitorings",
+    CreateProgramMonitoring: "/program-monitorings/create",
+    UpdateProgramMonitoring: "/program-monitorings/update",
 };
 
 export const EndpointRoute = {
@@ -166,19 +208,70 @@ export const EndpointRoute = {
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
-    SelectOptionsStakeholderDepartments:
-        "/components/select-options/stakeholder-departments",
+    SelectOptionsStakeholders:
+        "/components/select-options/stakeholders",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
+    SelectOptionsPKSFromSubmission:
+        "/components/select-options/pks-from-submission",
+    AutoFieldDetailProposalSPM: "/components/auto-field/detail-proposal-spm",
+    AutoFieldDetailPKS: "/components/auto-field/detail-pks",
+
+    CreateFPKK: "/fpkks/create",
+    UpdateFPKK: "/fpkks/update",
+    DeleteFPKK: "/fpkks/delete",
+    ApprovalFPKK: "/fpkks/approval",
+    FinalUploadFPKK: "/upload-final",
+    CreateHeadcountFPKK: "/add-headcount",
+    ApprovalHeadcountFPKK: "/headcount-approval",
     SelectOptionsProposals: "/components/select-options/proposals",
-    GetProposalDetail: "/pks/get-proposal-detail",
+    GetProposalDetail: "/components/auto-field/detail-proposal-pks",
 
-    CreateSPM: "/spms/create",
-    UpdateSPM: "/spms/update",
-    DeleteSPM: "/smps/delete",
-    FinalSPM: "/spms/final",
+    SPM: "/spm",
+    CreateSPM: "/spm/create",
+    UpdateSPM: "/spm/update",
+    DeleteSPM: "/spm/delete",
+    FinalSPM: "/spm/final",
 
-    CreatePKS: "/pks/create",
     UpdatePKS: "/pks/update",
-    DeletePKS: "/pks/delete",
+    UploadPKS: "/pks/upload",
+
+    CreateDraftPKS: "/draft-pks/create",
+    UpdateDraftPKS: "/draft-pks/update",
+    DeleteDraftPKS: "/draft-pks/delete",
+    SelectOptionsProposalsBeneficiaryDocument:
+        "/components/select-options/proposals-beneficiary-document",
+    SelectOptionsProposalsFpkkApproved:
+        "/components/select-options/proposals-fpkk-approved",
+
+    CreateBAST: "/basts/create",
+    UpdateBAST: "/basts/update",
+    DeleteBAST: "/basts/delete",
+
+    LegalReviewSubmissionCreate: "/legal-review-submissions/create",
+    LegalReviewSubmissionUpdate: "/legal-review-submissions/update",
+    LegalReviewSubmissionDelete: "/legal-review-submissions/delete",
+    LegalReviewSubmissionFinal: "/legal-review-submissions/final",
+    LegalReviewSubmissionApproval: "/approval",
+    LegalReviewSubmissionAddPicDh: "/add-pic-dh",
+
+    LegalReviewCreate: "/legal-reviews/create",
+    LegalReviewUpdate: "/legal-reviews/update",
+    LegalReviewFinal: "/legal-reviews/final",
+    LegalReviewDelete: "/legal-reviews/delete",
+    LegalReviewApproval: "/approval",
+
+    CreateReminder: "/reminders/create",
+    UpdateReminder: "/reminders/update",
+
+    CreateNotification: "/notification-settings/create",
+    UpdateNotification: "/notification-settings/update",
+
+    ProgramMonitoring: "/program-monitorings",
+    CreateProgramMonitoring: "/program-monitorings/create",
+    UpdateProgramMonitoring: "/program-monitorings/update",
+    SelectOptionProposalProgramMonitoring:
+        "/components/select-options/proposals-spm-approved",
+    AutoFieldDetailProposalProgramMonitoring:
+        "/components/auto-field/detail-proposal-monitoring-program",
 };

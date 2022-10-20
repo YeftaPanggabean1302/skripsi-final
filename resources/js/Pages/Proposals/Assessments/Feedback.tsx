@@ -1,60 +1,40 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import {
-    Anchor,
     Button,
     Card,
     Col,
     DatePicker,
     Form,
+    InputNumber,
     Row,
+    Select,
     Space,
     Tag,
     Typography,
 } from "antd";
 import Title from "antd/lib/typography/Title";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import moment from "moment";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
-import { setServerError, useServerError } from "@/Utils/error";
+import { useServerFormError } from "@/Utils/error";
 import {
     EAssessmentType,
     TDataAssessment,
     TFormAssessment,
 } from "@/Modules/Proposals/Entity/Assessment";
 import { TDataProposalDetail } from "@/Modules/Proposals";
-import ControlledPercentageCheckbox from "@/Components/Form/ControlledInputs/ControlledPercentageCheckbox";
 import { EApprovalState } from "@/Modules/Approvals";
-
-const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
-    handover_type: yup.string().required("Field tipe penyerahan wajib diisi"),
-    handover_method: yup
-        .string()
-        .required("Field metode serah terima wajib diisi"),
-    stage_percentage: yup.array().when("handover_type", {
-        is: EAssessmentType.Termin,
-        then: yup
-            .array()
-            .test({
-                message: "Field prosentase tahapan wajib diisi",
-                test: (arr) => {
-                    return !!arr?.length;
-                },
-            })
-            .test({
-                message: "Field Prosentase is not added equals to 100%",
-                test: (arr) => arr.reduce((a, c) => a + Number(c), 0) === 100,
-            }),
-    }),
-    upload_file: yup.string().nullable(),
-});
+import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { checkPermission, createYupSync } from "@/Utils/utils";
+import { toCapitalCase } from "@/Utils/string";
+import { Permission } from "@/Enums/Permission";
+import { TDataUser } from "@/Modules/User";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -62,9 +42,13 @@ type TPropsAssessment = {
     handover_types: SelectOption[];
     assessment: TDataAssessment;
     handover_methods: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
+    const { permissions } = props.user.info.role;
     const {
         download_template_assessment,
         proposal,
@@ -72,29 +56,65 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         handover_methods,
         assessment,
     } = props;
+
+    const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
+        handover_type: yup
+            .string()
+            .required("Field tipe penyerahan wajib diisi"),
+        handover_method: yup
+            .string()
+            .required("Field metode serah terima wajib diisi"),
+        stage_percentage: yup.array().when("handover_type", {
+            is: EAssessmentType.Termin,
+            then: yup
+                .array()
+                .test({
+                    message: "Field prosentase tahapan wajib diisi",
+                    test: (arr) => {
+                        return !!arr?.length;
+                    },
+                })
+                .test({
+                    message: "Field Prosentase is not added equals to 100%",
+                    test: (arr) =>
+                        arr.reduce((a, c) => a + Number(c), 0) === 100,
+                }),
+        }),
+        approved_budget: yup
+            .number()
+            .typeError("Field anggaran disetujui wajib diisi")
+            .min(
+                1,
+                "Field anggaran disetujui tidak boleh kurang dari sama dengan 0",
+            )
+            .max(
+                proposal.proposed_budget,
+                `Field anggaran disetujui tidak boleh lebih dari ${String(
+                    proposal.proposed_budget,
+                ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`,
+            )
+            .required("Field anggaran disetujui wajib diisi"),
+        upload_file: yup.string().nullable(),
+    });
+
+    const yupSync = createYupSync(schema);
+
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const { Link } = Anchor;
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        watch,
-    } = useForm<TFormAssessment>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            handover_method: assessment.handover_method,
-            handover_type: assessment.handover_type,
-            stage_percentage: assessment.stage_percentage?.split(","),
-            upload_file: assessment.attachment.upload_file,
-        },
-    });
+    const watchHandoverType = Form.useWatch("handover_type", form);
 
-    const onSubmit = handleSubmit((data) => {
+    const isHasPermissionFeedback = checkPermission(
+        permissions,
+        Permission.editAssessment,
+    );
+
+    const onSubmit = async () => {
+        await form.validateFields();
+
+        const data = form.getFieldsValue();
+
         const payload = {
             ...data,
             stage_percentage:
@@ -112,12 +132,10 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                 },
             },
         );
-    });
+    };
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, setError);
-    });
+    useServerFormError(form);
 
     const handleCancel = () => {
         Inertia.replace(`${Route.Proposals}/${proposal.id}`);
@@ -156,15 +174,16 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionFeedback && (
+                                    <Button
+                                        type="primary"
+                                        htmlType="button"
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -194,7 +213,9 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             : `${
                                                   proposal.status_assessment ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -234,94 +255,146 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     </Typography.Text>
                                 </Col>
                             </Row>
+                            <Row style={{ marginTop: "0.5rem" }}>
+                                <Col flex="110px">
+                                    <Typography.Text type="secondary">
+                                        Anggaran Usulan
+                                    </Typography.Text>
+                                </Col>
+                                <Col flex="auto">
+                                    <Typography.Text>
+                                        Rp{" "}
+                                        {String(
+                                            proposal.proposed_budget,
+                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                    </Typography.Text>
+                                </Col>
+                            </Row>
 
                             <Form
                                 form={form}
-                                labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
                                 onFinish={onSubmit}
+                                disabled={!isHasPermissionFeedback}
                                 layout="vertical"
+                                initialValues={{
+                                    handover_method: assessment.handover_method,
+                                    handover_type: assessment.handover_type,
+                                    stage_percentage:
+                                        assessment.stage_percentage?.split(","),
+                                    approved_budget: assessment.approved_budget,
+                                    upload_file: null,
+                                }}
                             >
                                 <Row style={{ marginTop: "1.5rem" }}>
                                     <Col span={16}>
                                         <Title level={5}>Penyerahan</Title>
                                     </Col>
                                 </Row>
+
                                 <Row
                                     style={{ marginTop: "0.5rem" }}
                                     gutter={24}
                                 >
                                     <Col span={12} className="gutter-row">
-                                        <ControlledSelectInput
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="handover_type"
                                             label="Tipe Penyerahan"
-                                            control={control}
-                                            placeholder="PIlih tipe penyerahan"
-                                            options={handover_types}
-                                        />
+                                        >
+                                            <Select
+                                                placeholder="PIlih tipe penyerahan"
+                                                options={handover_types}
+                                            />
+                                        </Form.Item>
                                     </Col>
                                     <Col span={12} className="gutter-row">
-                                        <ControlledSelectInput
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="handover_method"
                                             label="Metode Serah Terima"
-                                            control={control}
-                                            placeholder="PIlih metode serah terima"
-                                            options={handover_methods}
-                                        />
+                                        >
+                                            <Select
+                                                placeholder="PIlih metode serah terima"
+                                                options={handover_methods}
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span={12} className="gutter-row">
+                                        <Form.Item
+                                            rules={[yupSync]}
+                                            name="approved_budget"
+                                            label="Anggaran Disetujui"
+                                        >
+                                            <InputNumber
+                                                placeholder="Anggaran Disetujui"
+                                                formatter={(value) =>
+                                                    `${value}`?.replace(
+                                                        /\B(?=(\d{3})+(?!\d))/g,
+                                                        ",",
+                                                    )
+                                                }
+                                                parser={(value) =>
+                                                    value?.replace(
+                                                        /\$\s?|(,*)/g,
+                                                        "",
+                                                    )
+                                                }
+                                                style={{ width: "100%" }}
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
-                                {watch("handover_type") ===
+                                {watchHandoverType ===
                                     EAssessmentType.Termin && (
                                     <Row>
                                         <Col span={24}>
                                             <Title level={5}>
                                                 Prosentase Tahapan
                                             </Title>
-                                            <ControlledPercentageCheckbox
-                                                label=""
+                                            <Form.Item
+                                                rules={[yupSync]}
                                                 name="stage_percentage"
-                                                control={control}
-                                                onlyChecked
-                                            />
+                                            >
+                                                <PercentageCheckbox
+                                                    onlyChecked
+                                                />
+                                            </Form.Item>
                                         </Col>
                                     </Row>
                                 )}
+
                                 <Row style={{ marginTop: "2rem" }}>
-                                    <Col span={12}>
-                                        <ControlledFileInput
-                                            accept=".docx,.doc"
-                                            placeholder="Upload File Assessment"
-                                            label="File Assessment"
-                                            control={control}
+                                    <Col span={24}>
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="assessments"
-                                        />
-                                        <Anchor>
-                                            <Link
-                                                href={
-                                                    assessment.attachment
-                                                        .upload_file_url
-                                                }
-                                                title={
-                                                    assessment.attachment
-                                                        .upload_file
-                                                }
-                                                target="_blank"
-                                            />
-                                        </Anchor>
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        <Button
-                                            type="primary"
-                                            target="_blank"
-                                            className="btn-success"
-                                            href={download_template_assessment}
+                                            label="File Assessment"
                                         >
-                                            Unduh Template Assessment
-                                        </Button>
+                                            <UploadTemplateInput
+                                                accept={docFileType}
+                                                module="assessments"
+                                                placeholder="Upload File Assessment"
+                                                templateUrl={
+                                                    download_template_assessment
+                                                }
+                                                defaultFileList={[
+                                                    {
+                                                        name: assessment
+                                                            .attachment
+                                                            .upload_file,
+                                                        url: assessment
+                                                            .attachment
+                                                            .upload_file_url,
+                                                        uid: assessment
+                                                            .attachment
+                                                            .upload_file,
+                                                    },
+                                                ]}
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
                             </Form>

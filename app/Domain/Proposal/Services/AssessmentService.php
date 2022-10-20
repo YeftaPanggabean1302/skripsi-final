@@ -2,6 +2,10 @@
 
 namespace App\Domain\Proposal\Services;
 
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Services\RoleService;
+use App\Domain\Proposal\Enums\AssessmentRolePhase;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +26,10 @@ class AssessmentService extends BaseService
         'activities',
     ];
 
-    public function __construct(public readonly Assessment $assessment)
+    public function __construct(
+        private readonly Assessment $assessment,
+        private readonly RoleService $roleService,
+    )
     {
         parent::__construct($assessment);
     }
@@ -32,15 +39,39 @@ class AssessmentService extends BaseService
      *
      * @param array $attributes
      * @param array $attrAttchment
-     * @return void
+     * @return Assessment
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrAttchment): void
+    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
     {
-        DB::transaction(function () use ($attributes, $attrAttchment) {
-            $this->assessment->fill($attributes)->saveOrFail();
-            $this->assessment->attachments()->create($attrAttchment);
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
+            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attributes, $attrProposals, $attrAttchment) {
+                $instance->save();
+                $instance->proposal->update($attrProposals);
+                $instance->attachments()->create($attrAttchment);
+                if ($attributes['status'] !== ProposalStatus::DRAFT) {
+                    $this->createPhases($instance);
+                }
+            });
         });
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data phase berdasarkan roles dengan status default PENDING
+     *
+     * @param Assessment $assessment
+     * @return void
+     */
+    public function createPhases(Assessment $assessment): void
+    {
+        $assessment->phases()->createMany(
+            collect(AssessmentRolePhase::getValues())->map(function ($role) {
+                return [
+                    'role_id' => $this->roleService->findByName($role)->id,
+                    'status' => PhaseStatus::PENDING,
+                ];
+            })->toArray()
+        );
     }
 
     /**
@@ -52,14 +83,15 @@ class AssessmentService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Assessment $assessment, array $attributes, array $attrAttchment): void
+    public function updateWithAttachment(Assessment $assessment, array $attributes, array $attrProposals, array $attrAttchment): void
     {
-        DB::transaction(function () use ($assessment, $attributes, $attrAttchment) {
-            $assessment->fill($attributes)->updateOrFail();
-
-            if (count($attrAttchment) > 0) {
-                $assessment->attachments()->create($attrAttchment);
-            }
+        DB::transaction(function () use ($assessment, $attributes, $attrProposals, $attrAttchment) {
+            return tap($assessment->update($attributes), function () use ($assessment, $attrProposals, $attrAttchment) {
+                $assessment->proposal->update($attrProposals);
+                if (!empty($attrAttchment['upload_file'])) {
+                    $assessment->attachments()->create($attrAttchment);
+                }
+            });
         });
     }
 

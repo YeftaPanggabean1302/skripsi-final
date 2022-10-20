@@ -14,9 +14,7 @@ class TestSeeder extends Seeder
     public function run()
     {
         $this->call([
-            RoleSeeder::class,
-            PermissionSeeder::class,
-            RolePermissionSeeder::class,
+            UpdateRolePermissionSeeder::class,
             UserSeeder::class,
             PrivateUserSeeder::class,
             LocationSeeder::class,
@@ -30,8 +28,6 @@ class TestSeeder extends Seeder
             TestDistributionMemoSeeder::class,
             TestStakeholderSeeder::class,
             TestProposalSeeder::class,
-            TestPksSeeder::class,
-            TestLegalReviewSubmissionSeeder::class,
         ]);
     }
 }

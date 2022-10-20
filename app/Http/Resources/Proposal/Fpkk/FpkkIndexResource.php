@@ -18,7 +18,8 @@ class FpkkIndexResource extends JsonResource
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
-            'attachment' => Fpkk::find($this->id)->attachments()->latest()->value('upload_file'),
+            'activity_name' => $this->activity_name,
+            'attachment' => attachmentResource(Fpkk::find($this->id)->attachments()->latest()->value('upload_file')),
             'status' => $this->status
         ];
     }

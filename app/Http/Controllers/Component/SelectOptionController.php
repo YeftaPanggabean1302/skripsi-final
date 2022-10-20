@@ -9,9 +9,13 @@ use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Component\SelectOptionRequest;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -25,12 +29,13 @@ use Illuminate\Http\JsonResponse;
 class SelectOptionController extends Controller
 {
     public function __construct(
-        private readonly SectorService $sectorService,
-        private readonly LocationService $locationService,
+        private readonly SectorService      $sectorService,
+        private readonly LocationService    $locationService,
         private readonly BeneficiaryService $beneficiaryService,
         private readonly StakeholderService $stakeholderService,
-        private readonly ProposalService $proposalService,
-        private readonly UserService $userService,
+        private readonly ProposalService    $proposalService,
+        private readonly UserService        $userService,
+        private readonly DraftPksService    $draftPksService,
     )
     {
     }
@@ -108,18 +113,18 @@ class SelectOptionController extends Controller
     }
 
     /**
-     * Component select options get data stakeholder departments by keyword
+     * Component select options get data stakeholder by keyword
      *
      * @param SelectOptionRequest $request
      * @return JsonResponse
      */
-    public function stakeholderDepartments(SelectOptionRequest $request): JsonResponse
+    public function stakeholders(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
         $concat = resolveConcat($request->columns ?? 'department');
 
         $query = $this->stakeholderService->model
-            ->select('department')
+            ->select($request->columns ?? 'department')
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
@@ -128,7 +133,8 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'department', 'department');
+        $columns = explode(',', $request->columns);
+        $data = convertToSelectOptions($query, $columns[0], $columns);
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
@@ -142,7 +148,7 @@ class SelectOptionController extends Controller
     public function stakeholderProposers(SelectOptionRequest $request): JsonResponse
     {
         $keyword = $request->keyword;
-        $concat = resolveConcat($request->columns ?? 'proposer');
+        $concat = resolveConcat('proposer');
 
         $query = $this->stakeholderService->model
             ->when($keyword, function ($query) use ($keyword, $concat) {
@@ -173,7 +179,7 @@ class SelectOptionController extends Controller
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
-            ->where('phase', ProposalStatus::DONE)
+            ->where([['phase', ProposalStatus::DONE], ['is_usable', true]])
             ->take(10)
             ->get();
 
@@ -205,4 +211,122 @@ class SelectOptionController extends Controller
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
+
+    /**
+     * Component select options get data PKS number by keyword, legal_review_submission_id & user_id
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function pksFromSubmission(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'pks_number');
+
+        $query = $this->draftPksService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->whereHas('legalReviewSubmissionPksUser', function ($query) use ($request) {
+                $query
+                    ->with(['legalReviews' => function ($query) {
+                        $query->where('status', LegalReviewStatus::DRAFT);
+                    }])
+                    ->doesntHave('legalReviews')
+                    ->where('legal_review_submission_id', $request->legal_review_submission_id)
+                    ->where('user_id', $request->user_id);
+            })
+            ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', 'pks_number');
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data proposal title by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function proposalsHasBeneficiaryDocument(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'title');
+
+        $query = $this->proposalService->model
+            ->has('beneficiary.beneficiaryDocument')
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->where('phase', ProposalStatus::DONE)
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposal_number', 'title']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get data proposal title by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function proposalsSpmApproved(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'proposal_number');
+
+        $query = $this->proposalService->model
+            ->with('spm')
+            ->has('spm')
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->whereHas('spm', fn($query) => $query->where('status', ProposalStatus::DONE))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposal_number', 'title']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+     /**
+     * Component select options get data proposal proposal_number by keyword
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function proposalsFpkkApproved(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'proposal_number');
+
+        $query = $this->proposalService->model
+            ->with([
+                'fpkk',
+                'pks',
+            ])
+            ->has('fpkk')
+            ->doesntHave('pks', 'and', fn($query) => $query->where('status', '!=', DraftPksStatusEnum::DRAFT))
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->whereHas('fpkk', fn($query) => $query->where('status', ProposalStatus::DONE))
+            ->take(10)
+            ->get();
+
+        $data = convertToSelectOptions($query, 'id', ['proposal_number', 'title']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
 }

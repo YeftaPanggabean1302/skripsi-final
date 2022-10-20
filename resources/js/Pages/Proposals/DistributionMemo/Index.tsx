@@ -1,6 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography, Select } from "antd";
-import { 
+import {
     SorterResult,
     FilterValue,
     TablePaginationConfig,
@@ -16,16 +16,19 @@ import {
     TPropsMemo,
 } from "@/Modules/DistributionMemo/index";
 import { useDidUpdateEffect } from "@/Utils/hooks";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         status: queryParams.get("status"),
         year: queryParams.get("year"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order") || "desc",
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
@@ -75,6 +78,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
             case MemoStatus.NeedApproval:
                 return "orange";
             case MemoStatus.ApproveMemo:
+            case MemoStatus.Done:
                 return "green";
             case MemoStatus.Feedback:
                 return "blue";
@@ -166,18 +170,23 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const handleFilterByStatus = (status: string) => {
         return setFilters({
             ...filters,
-            page: "1", 
-            status, 
+            page: "1",
+            status,
         });
     };
 
     const handleFilterByYear = (year: string) => {
         return setFilters({
             ...filters,
-            page: "1", 
-            year, 
+            page: "1",
+            year,
         });
     };
+
+    const isHasPermissionCreateDistributionMemo = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahMemoPenyaluran,
+    );
 
     return (
         <Main
@@ -196,8 +205,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 }}
                 actions={{
                     hideFilter: true,
-                    createDataLink: Route.CreateDistributionMemo,
-                    createDataText: "Tambah Memo Penyaluran",
+                    ...(isHasPermissionCreateDistributionMemo && {
+                        createDataText: "Tambah Memo Penyaluran",
+                        createDataLink: Route.CreateDistributionMemo,
+                    }),
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}

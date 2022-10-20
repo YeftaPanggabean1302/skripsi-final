@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Domain\IAM\Enums\RoleList;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
-use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Models\Pks;
 use Illuminate\Database\Seeder;
@@ -22,12 +22,12 @@ class TestLegalReviewSubmissionSeeder extends Seeder
     {
         LegalReviewSubmission::withoutEvents(function () {
             LegalReviewSubmission::factory(10)
-                ->hasAttachmentSheet([
+                ->hasAttachmentSheets([
                     'upload_file' => 'legal-review-submissions/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                 ])
                 ->create()
                 ->each(function ($legalReviewSubmission) {
-                    $pks = Pks::where('status', PksStatusEnum::LEGAL_REVIEW_REQUEST)->inRandomOrder()->limit(rand(1, 3))->get()->pluck('id');
+                    $pks = Pks::where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)->inRandomOrder()->limit(rand(1, 3))->get()->pluck('id');
                     $role = Role::where('name', RoleList::DH_PIC)->firstOrFail();
 
                     $legalReviewSubmission->update(['count' => count($pks)]);

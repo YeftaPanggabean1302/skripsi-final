@@ -2,8 +2,11 @@
 
 namespace App\Domain\Proposal\Applications;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Domain\Proposal\Services\DistributionMemoService;
 use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
@@ -15,6 +18,7 @@ class DistributionMemoCrudApplication
 {
     public function __construct(
         private readonly DistributionMemoService $distributionMemoService,
+        private readonly TemplateFormService $templateFormService,
     )
     {
     }
@@ -47,12 +51,31 @@ class DistributionMemoCrudApplication
     public function updateTotalAndCommitment(int $id): void
     {
         $commitment = ProposalDistributionMemo::where('distribution_memo_id', $id)->sum('budget_realization');
-        $total = ProposalDistributionMemo::select('id')->where('distribution_memo_id', $id)->count();
+        $total = ProposalDistributionMemo::select('id')
+            ->where('distribution_memo_id', $id)
+            ->count();
 
-        DistributionMemo::where('id', $id)->update([
+        $distributionMemo = $this->find($id);
+        $distributionMemo->update([
             'total' => $total,
             'commitment' => $commitment
         ]);
+    }
+
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama Memo
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::DISTRIBUTION_MEMO);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 
     /**
@@ -70,9 +93,9 @@ class DistributionMemoCrudApplication
      * Get single approve data by ID
      *
      * @param int $id
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return \Illuminate\Database\Eloquent\Model | null
      */
-    public function findApproval(int $id): \Illuminate\Database\Eloquent\Model
+    public function findApproval(int $id): \Illuminate\Database\Eloquent\Model | null
     {
         $memo = $this->distributionMemoService->findById($id);
 
@@ -99,6 +122,24 @@ class DistributionMemoCrudApplication
         ],
         ['upload_file' => $request->upload_file]
         );
+    }
+
+    /**
+     * Delete data from attributes
+     *
+     * @param int $id
+     * @param array $attributeValues
+     * @return void
+     */
+    public function delete(int $id): void
+    {
+        $selectedProposalIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
+        foreach ($selectedProposalIds as $item) {
+            Proposal::where('id', $item)->update([
+                'is_assigned_to_memo' => false
+            ]);
+        }
+        $this->distributionMemoService->delete($id);
     }
 
     /**

@@ -2,13 +2,14 @@
 
 namespace App\Domain\MasterData\Models;
 
-use App\Domain\Approval\Models\Approval;
-use App\Domain\Proposal\Models\Fpkk;
 use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\LogOptions;
+use App\Domain\Proposal\Models\Fpkk;
+use Illuminate\Database\Eloquent\Model;
+use App\Domain\Approval\Models\Approval;
 use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Headcount extends Model
 {
@@ -34,17 +35,7 @@ class Headcount extends Model
      */
     public function fpkks(): \Illuminate\Database\Eloquent\Relations\hasMany
     {
-        return $this->hasMany(FPKK::class, 'headcount_id');
-    }
-
-    /**
-     * Relasi one-to-many ke tabel approvals, dengan ordering DESC
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
-     */
-    public function approvals(): \Illuminate\Database\Eloquent\Relations\MorphMany
-    {
-        return $this->morphMany(Approval::class, 'approvalable', 'module_type', 'module_id')->orderByDesc('id');
+        return $this->hasMany(Fpkk::class, 'headcount_id');
     }
 
     /**
@@ -58,5 +49,15 @@ class Headcount extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Headcount');
+    }
+
+    /**
+     * Define a one-to-onerelationship
+     *
+     * @return HasMany
+     */
+    public function transactionLogs(): HasMany
+    {
+        return $this->hasMany(HeadcountTransactionLog::class, 'headcount_id');
     }
 }

@@ -1,0 +1,34 @@
+import { LogActivity } from "@/Modules/Common";
+import { Col, Row, Space, Typography } from "antd";
+import React from "react";
+
+interface IProps {
+    logs: LogActivity[];
+}
+const LogActivityList = (props: IProps) => {
+    return (
+        <Space direction="vertical" size="middle">
+            {props.logs?.map((log, logIdx) => (
+                <Row key={`${log.created_at + logIdx}`}>
+                    <Col span={7}>
+                        <Typography.Text style={{ color: "#01048A" }}>
+                            {log.causer_name}
+                        </Typography.Text>
+                    </Col>
+                    <Col span={10}>
+                        <Typography.Text type="secondary">
+                            {log.description}
+                        </Typography.Text>
+                    </Col>
+                    <Col span={7}>
+                        <Typography.Text type="secondary">
+                            {log.created_at}
+                        </Typography.Text>
+                    </Col>
+                </Row>
+            ))}
+        </Space>
+    );
+};
+
+export default LogActivityList;

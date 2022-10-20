@@ -1,4 +1,5 @@
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataMemo = {
     id: number;
@@ -8,6 +9,7 @@ export type TDataMemo = {
     status: string;
     total_proposal: number;
     attachment: string;
+    attachment_url: string;
     description: string;
     attachment_final_id?: string;
 };
@@ -15,6 +17,7 @@ export type TDataMemo = {
 export type TPropsMemo = {
     data: IPaginateResponse<TDataMemo>;
     yearList: TSelectOption[];
+    user: TUserInfo;
 };
 
 export type TDataFormMemo = {
@@ -27,10 +30,11 @@ export type TDataFormMemo = {
 };
 
 export enum MemoStatus {
-    DraftMemo = "Draft Memo",
-    ApproveMemo = "Approved Memo",
-    NeedApproval = "Need Approval",
-    Feedback = "Feedback",
+    DraftMemo = "Draft",
+    ApproveMemo = "Upload Final",
+    NeedApproval = "Persetujuan",
+    Feedback = "Masukan",
+    Done = "Done",
 }
 
 export type TProposalMemo = {
@@ -43,15 +47,26 @@ export type TProposalMemo = {
     location_province: string;
 };
 
+type ErrorResponse = {
+    errors: {
+        [key in keyof TDataFormMemo]: string | undefined | null;
+    };
+};
+
 export type TDistributionMemoCreateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    templateForm?: string;
+    error?: ErrorResponse | null;
 };
 
 export type TDistributionMemoUpdateProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
+    choosenProposal: string[];
     memo: {
         data: TDataMemo;
     };
+    // TODO change data type
+    error: any;
 };
 
 export type TProposalRecap = {
@@ -68,4 +83,9 @@ export type TDataApprovalMemoForm = {
 
 export type TDataUploadFinal = {
     upload_file: string;
+};
+
+export type TStateMemo = {
+    id: number;
+    notes: string;
 };

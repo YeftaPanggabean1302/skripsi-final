@@ -1,18 +1,19 @@
 import { Permission } from "@/Enums/Permission";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { MemoStatus, TDataMemo } from "@/Modules/DistributionMemo";
 import { TDataPermission } from "@/Modules/Permission";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Row, Space, Tag, Typography, Modal } from "antd";
+import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
 
-interface DistributionMemoHeaderProps {
+interface IDistributionMemoHeaderProps {
     memo: TDataMemo;
     permissions: TDataPermission[];
 }
 
-const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
+const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
@@ -23,6 +24,7 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
             case MemoStatus.NeedApproval:
                 return "orange";
             case MemoStatus.ApproveMemo:
+            case MemoStatus.Done:
                 return "green";
             case MemoStatus.Feedback:
                 return "blue";
@@ -39,6 +41,48 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
         return Inertia.get(`${Route.DistributionMemo}/${memo?.id}/approval`);
     };
 
+    const handleUploadFinal = () => {
+        return Inertia.get(
+            `${Route.DistributionMemo}/${memo?.id}/final-upload`,
+        );
+    };
+
+    const handleDelete = () => {
+        Modal.confirm({
+            title: "Anda yakin akan menghapus data ini?",
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.delete(
+                    `${EndpointRoute.DeleteDistributionMemo}/${memo?.id}`,
+                );
+            },
+        });
+    };
+
+    const isHasPermissionEditDistributionMemo =
+        checkPermission(permissions, Permission.editMemoPenyaluran) &&
+        memo?.status === MemoStatus.DraftMemo;
+
+    const isHasPermissionRevisionDistributionMemo =
+        checkPermission(permissions, Permission.editMemoPenyaluran) &&
+        memo?.status === MemoStatus.Feedback;
+
+    const isHasPermissionApprovalDistributionMemo =
+        checkPermission(permissions, Permission.keputusanMemoPenyaluran) &&
+        memo?.status === MemoStatus.NeedApproval;
+
+    const isHasPermissionUploadFinalDistributionMemo =
+        checkPermission(permissions, Permission.uploadMemoPenyaluranFinal) &&
+        memo?.status === MemoStatus.ApproveMemo;
+
+    const isHasPermissionDeleteDistributionMemo =
+        checkPermission(permissions, Permission.hapusMemoPenyaluran) &&
+        memo?.status === MemoStatus.DraftMemo;
+
     return (
         <Row>
             <Col span={12}>
@@ -49,23 +93,52 @@ const DistributionMemoHeader: React.FC<DistributionMemoHeaderProps> = ({
                     color={getStatusMemoColor(memo?.status)}
                     style={{ marginLeft: "0.75rem" }}
                 >
-                    {memo?.status}
+                    {memo?.status} Memo
                 </Tag>
             </Col>
             <Col span={12} style={{ textAlign: "end" }}>
-                {memo?.status === MemoStatus.DraftMemo && (
+                {isHasPermissionEditDistributionMemo && (
                     <Space>
                         <Button onClick={handleEdit}>Edit</Button>
                     </Space>
                 )}
 
-                {checkPermission(
-                    permissions,
-                    Permission.keputusanMemoPenyaluran,
-                ) && memo?.status !== MemoStatus.ApproveMemo && (
+                {isHasPermissionRevisionDistributionMemo && (
+                    <Space>
+                        <Button
+                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                            type="primary"
+                        >
+                            Revisi
+                        </Button>
+                    </Space>
+                )}
+
+                {isHasPermissionApprovalDistributionMemo && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
-                            Kesimpulan Memo
+                            Keputusan Memo
+                        </Button>
+                    </Space>
+                )}
+
+                {isHasPermissionUploadFinalDistributionMemo && (
+                    <Space>
+                        <Button onClick={handleUploadFinal} type="primary">
+                            Upload Final
+                        </Button>
+                    </Space>
+                )}
+
+                {isHasPermissionDeleteDistributionMemo && (
+                    <Space>
+                        <Button
+                            onClick={handleDelete}
+                            type="primary"
+                            danger
+                            style={{ marginLeft: "1rem" }}
+                        >
+                            Hapus Memo
                         </Button>
                     </Space>
                 )}

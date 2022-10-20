@@ -29,6 +29,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
         items: [],
     });
 
+    const { error } = props;
+
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
         search: queryParams.get("search"),
@@ -60,6 +62,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
         handleSubmit,
         control,
         watch,
+        formState: { isValid },
     } = useForm<TDataFormMemo>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -119,6 +122,16 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <HeaderTitle title="Tambah Memo Penyaluran" />
 
                         <Space direction="horizontal">
+                            {props?.templateForm && (
+                                <Button
+                                    loading={isLoading}
+                                    type="link"
+                                    href={props?.templateForm}
+                                    style={{ border: "1px solid #01048A" }}
+                                >
+                                    Download Template
+                                </Button>
+                            )}
                             <Button
                                 loading={isLoading}
                                 type="default"
@@ -128,9 +141,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 Simpan
                             </Button>
                             <Button
+                                disabled={!isValid || selectedRows?.items?.length === 0}
                                 type="primary"
                                 onClick={onSubmit}
-                                style={{ backgroundColor: "#01048A" }}
+                                style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
                             >
                                 Kirim
                             </Button>
@@ -153,6 +167,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                errorMessage={error?.errors?.memo_number}
                                             />
                                         </Col>
                                     </Row>
@@ -165,6 +180,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                                 placeholder="Tahapan"
+                                                errorMessage={error?.errors?.batch}
                                             />
                                         </Col>
                                     </Row>
@@ -178,6 +194,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
+                                                errorMessage={error?.errors?.year}
                                             />
                                         </Col>
                                     </Row>
@@ -192,6 +209,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="description"
                                                 label="Perihal"
                                                 placeholder="Perihal"
+                                                errorMessage={error?.errors?.description}
                                             />
                                         </Col>
                                     </Row>
@@ -215,7 +233,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         module="upload_file"
                                         prefix={watch("batch")}
                                         fileVersion={1}
-                                        accept=".pdf"
+                                        accept=".doc, .docx"
+                                        errorMessage={error?.errors?.upload_file}
                                     />
                                 </Col>
                             </Row>

@@ -2,7 +2,6 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
@@ -22,37 +21,22 @@ class ProposalDistributionMemoCrudApplication
      *
      * @param array $proposalArray
      * @param int $id
-     * @param string $type = DistributionMemoStatus::NEED_APPROVAL
      * @return void
      */
-    public function create(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
-    {     
-        $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
-            
+    public function create(array $proposalArray, int $id): void
+    {         
         $chunk = collect($proposalArray)->chunk(30);
         foreach($chunk as $chunks) {
-            $chunks->each(function ($item) use ($id, $lumpsumProposalIds, $type) {
+            $chunks->each(function ($item) use ($id) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
                     'proposal_id' => $item['id_proposal'],
                     'budget_realization' => $item['total']
                 ]);
 
-                if($type != DistributionMemoStatus::NEED_APPROVAL) {
-                    if(in_array($item['id_proposal'], $lumpsumProposalIds)){
-                        Proposal::where('id', $item['id_proposal'])->update([
-                            'is_assigned_to_memo' => true,
-                        ]);
-                    }
-                    else {
-                        $budgetDifference = $this->proposalMemoService->calculateBudgetDifference($item['id_proposal']);
-                        if($budgetDifference == 0) {
-                            Proposal::where('id', $item['id_proposal'])->update([
-                                'is_assigned_to_memo' => true,
-                            ]);
-                        }
-                    }
-                }
+                Proposal::where('id', $item['id_proposal'])->update([
+                    'is_assigned_to_memo' => true,
+                ]);
             });
         }
     }
@@ -63,47 +47,50 @@ class ProposalDistributionMemoCrudApplication
      * Tahap 2 : Menambahkan data dari request yang tidak terdapat pada table proposal_distribution_memo
      * @param array $proposalArray
      * @param int $id
-     * @param string $type = DistributionMemoStatus::NEED_APPROVAL
      * @return void
      */
-    public function update(array $proposalArray, int $id, string $type = DistributionMemoStatus::NEED_APPROVAL): void
+    public function update(array $proposalArray, int $id,): void
     {
         $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
-        $lumpsumProposalIds = $this->proposalMemoService->getLumpsumProposals();
+        $selectedProposalMemoIds = [];
+        foreach ($proposalArray as $item) {
+            array_push($selectedProposalMemoIds, $item['id_proposal']);
+        }
 
-        for($i = 0; $i < (count($proposalMemoIds)); $i++) {
-            if(!in_array($proposalMemoIds[$i], $proposalArray)) {
-                Proposal::where('id', $proposalMemoIds[$i])->update([
+        foreach ($proposalMemoIds as $item) {
+            if(!in_array($item, $selectedProposalMemoIds)) {
+                Proposal::where('id', $item)->update([
                     'is_assigned_to_memo' => false,
                 ]);
-                $this->proposalMemoService->removeFromTable($id, $proposalMemoIds[$i]);
+                $this->proposalMemoService->removeFromTable($id, $item);
             }
         };
-        
-        for($i = 0; $i < (count($proposalArray)); $i++){
-            if(!in_array($proposalArray[$i]['id_proposal'], $proposalMemoIds)){
+       
+        foreach ($selectedProposalMemoIds as $item) {
+            if(!in_array($item, $selectedProposalMemoIds)) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
-                    'proposal_id' => $proposalArray[$i]['id_proposal'],
-                    'budget_realization' => $proposalArray[$i]['total']
+                    'proposal_id' => $item,
+                    'budget_realization' => $proposalArray['total']
                 ]);
-                
-                if($type != DistributionMemoStatus::NEED_APPROVAL) {
-                    if(in_array($proposalArray[$i]['id_proposal'], $lumpsumProposalIds)){
-                        Proposal::where('id', $proposalArray[$i]['id_proposal'])->update([
-                            'is_assigned_to_memo' => true,
-                        ]);
-                    }
-                    else {
-                        $budgetDifference = $this->proposalMemoService->calculateBudgetDifference($proposalArray[$i]['id_proposal']);
-                        if($budgetDifference == 0) {
-                            Proposal::where('id', $proposalArray[$i]['id_proposal'])->update([
-                                'is_assigned_to_memo' => true,
-                            ]);
-                        }
-                    }
-                }
+                Proposal::where('id', $item)->update([
+                    'is_assigned_to_memo' => true,
+                ]);
             }
-        };
+        }
+    }
+
+    /**
+     * Find all proposal assign to spesific memo
+     * @param int $id
+     * @return void
+     */
+    public function deleteSelectedProposals(int $id): void
+    {
+        $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
+
+        foreach ($proposalMemoIds as $item) {
+            $this->proposalMemoService->removeFromTable($id, $item);
+        } 
     }
 }

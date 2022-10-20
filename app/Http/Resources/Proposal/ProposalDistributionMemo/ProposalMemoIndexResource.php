@@ -19,13 +19,10 @@ class ProposalMemoIndexResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'title' => $this->title,
+            'title' => $this->proposal_number .' - '. $this->title,
             'type' => $this->type,
             'sector' => $this->sector->name,
-
-            /** TODO: when stakeholder is done, set 'proposer' => $this->stakeholder->proposer */
-            'proposer' => null,
-
+            'proposer' => $this->stakeholder->proposer,
             'total_budget' => $proposalMemoService->calculateRealizationBudget(
                 $this->approved_budget,
                 $this->assessment->handover_type,

@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,4 +37,14 @@ class Sector extends Model
         'budget_amount' => 'float',
         'is_active' => 'boolean',
     ];
+
+    /**
+     * Define a one-to-many relationship
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     */
+    public function proposals(): \Illuminate\Database\Eloquent\Relations\hasMany
+    {
+        return $this->hasMany(Proposal::class);
+    }
 }

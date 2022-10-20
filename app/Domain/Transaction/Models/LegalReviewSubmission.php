@@ -6,11 +6,12 @@ use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
 use App\Shareds\Traits\HasByUser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -64,25 +65,25 @@ class LegalReviewSubmission extends Model
     /**
      * Relasi one-to-one ke tabel attachment
      *
-     * @return MorphOne
+     * @return MorphMany
      */
-    public function attachmentSheet(): MorphOne
+    public function attachmentSheets(): MorphMany
     {
         $this->morphClass = self::class . '.sheet';
 
-        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
 
     /**
      * Relasi one-to-one ke tabel attachment
      *
-     * @return MorphOne
+     * @return MorphMany
      */
-    public function attachmentFinal(): MorphOne
+    public function attachmentFinals(): MorphMany
     {
         $this->morphClass = self::class . '.final';
 
-        return $this->morphOne(Attachment::class, 'attachmentable', 'module_type', 'module_id');
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id');
     }
 
     /**
@@ -120,5 +121,27 @@ class LegalReviewSubmission extends Model
         $this->morphClass = self::class;
 
         return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+    }
+
+    /**
+     * Scope ini untuk get data berdasarkan status
+     *
+     * @param Builder $query
+     * @param string $status
+     * @return Builder
+     */
+    public function scopeByStatus(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
+     * Relasi one to many ke tabel legal_reviews
+     *
+     * @return HasMany
+     */
+    public function legalReviews(): HasMany
+    {
+        return $this->hasMany(LegalReview::class);
     }
 }

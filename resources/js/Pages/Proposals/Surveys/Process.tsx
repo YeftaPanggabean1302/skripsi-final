@@ -21,10 +21,14 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { EApprovalState } from "@/Modules/Approvals";
+import { toCapitalCase } from "@/Utils/string";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -35,13 +39,22 @@ type TPropsSurvey = {
     download_template_survey: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const ProcessSurveyDetail = (props: TPropsSurvey) => {
+    const { permissions } = props.user.info.role;
     const { download_template_survey, proposal, conditions } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+
+    const isHasPermissionProcess = checkPermission(
+        permissions,
+        Permission.prosesSurveyLapangan,
+    );
 
     const {
         handleSubmit,
@@ -108,15 +121,17 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Kembali
                                 </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={!isValid}
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionProcess && (
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        disabled={!isValid}
+                                        loading={isLoading}
+                                        onClick={onSubmit}
+                                    >
+                                        Kirim
+                                    </Button>
+                                )}
                             </Space>
                         </Row>,
                     ]}
@@ -142,7 +157,9 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             : `${
                                                   proposal.status_survey ||
                                                   "Proses"
-                                              } ${proposal.phase}`}
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -163,6 +180,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                 labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
+                                disabled={!isHasPermissionProcess}
                                 style={{ width: "100%" }}
                                 onFinish={onSubmit}
                                 layout="vertical"
@@ -194,7 +212,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             File Survey
                                         </Title>
                                         <ControlledFileInput
-                                            accept=".docx,.doc"
+                                            accept={docFileType}
                                             placeholder="File"
                                             label=""
                                             control={control}

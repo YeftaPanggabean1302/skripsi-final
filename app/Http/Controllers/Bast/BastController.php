@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bast;
 
+use App\Domain\ActivityLog\Services\BastLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -19,12 +20,14 @@ use App\Domain\Proposal\Applications\BastCrudApplication;
 use App\Http\Resources\Proposal\Bast\BastIndexCollection;
 use App\Domain\Proposal\Applications\BastIndexApplication;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
+use App\Domain\Proposal\Enums\ProposalStatus;
 
 class BastController extends Controller
 {
     public function __construct(
         private readonly BastIndexApplication $bastIndexApplication,
-        private readonly BastCrudApplication $bastCrudApplication
+        private readonly BastCrudApplication $bastCrudApplication,
+        private readonly BastLogService $bastLogService,
     ) {
     }
 
@@ -40,6 +43,7 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Index', [
             'data' => ((new BastIndexCollection($data->items))->additional(['meta' => $data->meta])),
+            'statusList' => ProposalStatus::getValues()
         ]);
     }
 
@@ -53,6 +57,7 @@ class BastController extends Controller
     {
         return Inertia::render('BAST/Create', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm() 
         ]);
     }
 
@@ -69,6 +74,8 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Detail', [
             'data' => new BastDetailResource($data),
+            'logs' => $this->bastLogService->getBastLogs($id),
+            'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($id),
         ]);
     }
 
@@ -84,6 +91,9 @@ class BastController extends Controller
 
         return Inertia::render('BAST/Edit', [
             'data' => new BastEditResource($data),
+            'id' => $id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($data->proposal_id),
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
@@ -109,9 +119,11 @@ class BastController extends Controller
      * @return Response
      * @param int $id
      */
-    public function final(): Response
+    public function final(int $id): Response
     {
-        return Inertia::render('BAST/Final');
+        return Inertia::render('BAST/Final', [
+            'id' => $id
+        ]);
     }
 
      /**
@@ -157,7 +169,7 @@ class BastController extends Controller
         $this->bastCrudApplication->find($id);
 
         if ($request->input('is_approve')) {
-            $this->bastCrudApplication->approved($request, $id);
+            $this->bastCrudApplication->approved($id);
         } else {
             $this->bastCrudApplication->feedback($request, $id);
         }
@@ -180,5 +192,20 @@ class BastController extends Controller
         $this->bastCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/basts/{$id}", "Final upload Bast berhasil");
+    }
+
+    /**
+     * Aksi ini untuk delete data
+     *
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function delete(int $id): RedirectResponse|Redirector
+    {
+        $selectedProposalId = $this->bastCrudApplication->find($id)->proposal_id;
+        $this->bastCrudApplication->delete($id, $selectedProposalId);
+
+        return ApplicationLayer::responseSuccess("/basts", "Data Bast berhasil di hapus");
     }
 }

@@ -8,6 +8,11 @@ use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\BastService;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\TemplateFormService;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
@@ -17,8 +22,8 @@ class BastCrudApplication
 {
     public function __construct(
         private readonly BastService $bastService,
-    )
-    {
+        private readonly TemplateFormService $templateFormService
+    ) {
     }
 
     /**
@@ -32,7 +37,9 @@ class BastCrudApplication
             [
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party, 
+                'secondary_party' => $request->secondary_party,
+                'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
             ],
             ['upload_file' => $request->attachment]
         );
@@ -63,9 +70,12 @@ class BastCrudApplication
             [
                 'bast_number' => $request->bast_number,
                 'company_name' => $request->company_name,
-                'secondary_party' => $request->secondary_party, 
+                'secondary_party' => $request->secondary_party,
+                'status' => $request->status,
+                'proposal_id' => $request->proposal_id,
             ],
-        ['upload_file' => $request->attachment]
+            ['upload_file' => $request->attachment],
+            $request->status
         );
     }
 
@@ -91,11 +101,9 @@ class BastCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function approved(BastApprovalRequest $request, int $id): void
+    public function approved(int $id): void
     {
-        $this->bastService->approved($id,[
-            'upload_file' => $request->attachment
-        ]);
+        $this->bastService->approved($id);
     }
 
     /**
@@ -107,7 +115,7 @@ class BastCrudApplication
      */
     public function feedback(BastApprovalRequest $request, int $id): void
     {
-        $this->bastService->feedback($id,[
+        $this->bastService->feedback($id, [
             'notes' => $request->notes,
         ]);
     }
@@ -122,9 +130,27 @@ class BastCrudApplication
      */
     public function finalUpload(BastFinalUploadRequest $request, $id): void
     {
-        $this->bastService->finalUpload($id,[
+        $this->bastService->finalUpload($id, [
             'upload_file' => $request->attachment,
         ]);
+    }
+
+    /**
+     * Delete data by ID
+     *
+     * @param int $id
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id, int $proposalId): void
+    {
+        updateProposalSelectability(
+            ['is_proposal_selectable' => true],
+            Fpkk::class,
+            $proposalId
+        );
+
+        $this->bastService->delete($id);
     }
 
     /**
@@ -133,36 +159,76 @@ class BastCrudApplication
      * @return array
      * @throws \Throwable
      */
-    public function getProcessedProposals(): array
+    public function getProcessedProposals(int $proposalId = null): array
     {
         $datas = [];
 
-        $fpkkProposals = Fpkk::select('proposal_id')->whereHas('proposal', function($query) {
+        $fpkkProposals = Fpkk::select('proposal_id')->whereHas('proposal', function ($query) {
             $query->where('type', ProposalType::TJSL);
-        })->where('status', ProposalStatus::DONE)->get()->toArray();
-        
-        foreach($fpkkProposals as $item) {
-            $data = Proposal::with('beneficiary')->where('id', $item)->first();
-            $datas [] = [
+        })
+            ->where([
+                ['status', ProposalStatus::DONE],
+                ['is_proposal_selectable', true],
+                ['allocated_budget', '<', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
+            ])
+            ->get();
+
+        foreach ($fpkkProposals as $item) {
+            $data = Proposal::with('beneficiary')->where('id', $item->proposal_id)->first();
+
+            $datas[] = [
                 'id' => $data->id,
-                'name' => $data->proposal_number .' - '. $data->title,
+                'name' => $data->proposal_number . ' - ' . $data->title,
+                'beneficiary' => $data->beneficiary->company_name,
+                'secondary_party' => $data->beneficiary->pic_name1,
+            ];
+        }
+
+        $pksProposals = Pks::select('proposal_id')->whereHas('proposal', function ($query) {
+            $query->where('type', ProposalType::TJSL);
+        })
+            ->where('status', PksStatusEnum::PKS_APPROVED)
+            ->get();
+
+        foreach ($pksProposals as $item) {
+            $data = Proposal::with('beneficiary')->where('id', $item)->first();
+            $datas[] = [
+                'id' => $data->id,
+                'name' => $data->proposal_number . ' - ' . $data->title,
                 'beneficiary' => $data->beneficiary->company_name,
                 'secondary_party' => $item->beneficiary->pic1_name,
             ];
         }
-        // TODO: un-comment when PKS feature is done 
-        // $pksProposals = Pks::select('proposal_id')->get()->toArray();
-        //
-        // foreach($pksProposals as $item) {
-        //     $data = Proposal::with('beneficiary')->where('id', $item)->first();
-        //     $datas [] = [
-        //         'id' => $data->id,
-        //         'name' => $data->proposal_number .' - '. $data->title,
-        //         'beneficiary' => $data->beneficiary->company_name,
-        //         'secondary_party' => $item->beneficiary->pic1_name,
-        //     ];
-        // }
-        
+
+        if ($proposalId) {
+            $proposalData = Proposal::where('id', $proposalId)
+                ->with('beneficiary')
+                ->first();
+
+            $datas[] = [
+                'id' => $proposalData->id,
+                'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
+                'beneficiary' => $proposalData->beneficiary->company_name,
+                'secondary_party' => $proposalData->beneficiary->pic_name1,
+            ];
+        }
+
         return $datas;
+    }
+
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama BAST
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::BAST);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 }

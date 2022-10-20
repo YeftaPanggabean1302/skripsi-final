@@ -3,24 +3,23 @@ import Container from "@/Components/Container/Container";
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { PKSDocumentStatus, TDataPKS, TPKSDocument } from "@/Modules/PKS";
-import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
-import { Inertia } from "@inertiajs/inertia";
+import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
+import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
     Card,
     Col,
-    Modal,
     Row,
     Table,
     TableColumnsType,
-    Tag,
     Typography,
 } from "antd";
 import React from "react";
+import { IPaginateResponse } from "@/Modules/Common";
+import { TDataUser } from "@/Modules/User";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -29,51 +28,26 @@ const dummyFilter = [
 
 type TPropsPKS = {
     data: TDataPKS;
+    list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
+    user: {
+        info: TDataUser;
+    }
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
-    const { data } = props;
-
-    const onDelete = () => {
-        Inertia.delete(`${EndpointRoute.DeletePKS}/${data.id}`);
-    };
-
-    const getStatusFPKKDocumentColor = (status: string) => {
-        switch (status) {
-            case PKSDocumentStatus.Draft:
-                return "red";
-            case PKSDocumentStatus.Feedback:
-                return "yellow";
-            case PKSDocumentStatus.Verified:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
-
-    const handleDeletePKSDocument = (documentId: number) => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(`/pks/${data?.id}/delete/${documentId}`);
-            },
-        });
-    };
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, list_beneficiary_documents } = props;
+    const { permissions } = props.user.info.role;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
-                dataIndex: "name",
-                key: "name",
+                dataIndex: "support_documents_name",
+                key: "support_documents_name",
                 render: (value, record) => (
                     <Typography.Text type="secondary" underline>
-                        {record.name}
+                        {record.support_documents_name}
                     </Typography.Text>
                 ),
             },
@@ -117,7 +91,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             <Container>
                 <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
                     <Col span={18}>
-                        <PKSHeader pks={data} permissions={[]} />
+                        <PKSHeader pks={data} permissions={permissions} />
 
                         <PKSCard pks={data} />
 
@@ -150,7 +124,10 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             style={{ marginTop: "20px" }}
                             className="support-document-list"
                         >
-                            <Table columns={columns} dataSource={[]} />
+                            <Table
+                                columns={columns}
+                                dataSource={list_beneficiary_documents.items}
+                            />
                         </BoxContainer>
                     </Col>
                     <Col span={6}>

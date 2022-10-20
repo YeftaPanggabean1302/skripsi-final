@@ -14,8 +14,8 @@ import Axios from "axios";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
-        error: string;
-        label: string;
+        error?: string;
+        label?: string;
         labelCol?: ColProps;
         placeholder: string;
         module: string;
@@ -53,12 +53,19 @@ const UploadFileInput = forwardRef(
                 formData.append("upload_file", file);
                 formData.append("module", module ?? "OTHER");
                 formData.append("prefix", prefix ?? "OTHER");
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
                 // @ts-ignore
                 formData.append("version", fileVersion ?? 0);
 
                 if (accept) {
                     const acc = accept.split(",");
-                    if (!acc.some((str) => file["name"].toLowerCase().includes(str.toLowerCase()))) {
+                    if (
+                        !acc.some((str) =>
+                            file["name"]
+                                .toLowerCase()
+                                .includes(str.toLowerCase()),
+                        )
+                    ) {
                         message.error(`File type must be ${accept}`);
                         return;
                     }
@@ -71,19 +78,22 @@ const UploadFileInput = forwardRef(
                         onSuccess(null, res.data);
                     })
                     .catch((error) => {
-                        if (error.response.status === 422) {
+                        if (error.response?.status === 422) {
                             message.error(
                                 error.response.data.errors.upload_file[0],
                             );
                         } else {
                             message.error("Fatal error in uploaded");
+                            return;
                         }
                     });
             },
             onPreview: (file) => window.open(file.preview, "_blank"),
             onRemove: (file) => {
                 Axios.delete(
-                    `${EndpointRoute.DeleteFile}/${module}/${file.name}`,
+                    `${EndpointRoute.DeleteFile}/${module}/${file.name
+                        .split("/")
+                        .at(-1)}`,
                 ).then((res) => {
                     onChange(res.data);
                     setFileList([]);
@@ -99,7 +109,13 @@ const UploadFileInput = forwardRef(
                 labelCol={labelCol}
                 {...rest}
             >
-                <Upload {...uploadProps} defaultFileList={defaultFileList} accept={accept} fileList={fileList} showUploadList={showUploadList}>
+                <Upload
+                    {...uploadProps}
+                    defaultFileList={defaultFileList}
+                    accept={accept}
+                    fileList={fileList}
+                    showUploadList={showUploadList}
+                >
                     <Button>
                         {placeholder} <DownOutlined />
                     </Button>

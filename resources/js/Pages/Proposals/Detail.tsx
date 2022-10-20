@@ -22,6 +22,12 @@ import {
 } from "antd";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { LogActivity } from "@/Modules/Common";
+import LogActivityList from "@/Components/List/LogActivity";
+import { toCapitalCase } from "@/Utils/string";
+import { TDataUser } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -30,11 +36,135 @@ const dummyFilter = [
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
+    logs: LogActivity[];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
+    const { permissions } = props.user.info.role;
+
+    const checkActionLabel = () => {
+        let authorized = undefined;
+        if (data.phase === EProposalPhaseType.FSA) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized =
+                    checkPermission(permissions, Permission.prosesFsa) &&
+                    "Proses";
+
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(permissions, Permission.editFsa) && "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(permissions, Permission.editFsa) &&
+                    "Revisi";
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized =
+                    checkPermission(permissions, Permission.keputusanFsa) &&
+                    "Persetujuan";
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized =
+                    checkPermission(permissions, Permission.uploadFsaFinal) &&
+                    "Upload Final";
+
+            if (!authorized && data.status_fsa)
+                authorized =
+                    checkPermission(permissions, Permission.detailFsa) &&
+                    "Detail";
+        }
+
+        if (data.phase === EProposalPhaseType.SURVEY) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.prosesSurveyLapangan,
+                    ) && "Proses";
+
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.editSurveyLapangan,
+                    ) && "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.editSurveyLapangan,
+                    ) && "Revisi";
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.keputusanSurveyLapangan,
+                    ) && "Persetujuan";
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.uploadSurveyLapanganFinal,
+                    ) && "Upload Final";
+
+            if (!authorized && data.status_survey)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.detailSurveyLapangan,
+                    ) && "Detail";
+        }
+
+        if (data.phase === EProposalPhaseType.ASSESSMENT) {
+            if (getStatus(data) === EProposalStatus.Process)
+                authorized =
+                    checkPermission(permissions, Permission.prosesAssessment) &&
+                    "Proses";
+
+            if (getStatus(data) === EProposalStatus.Draft)
+                authorized =
+                    checkPermission(permissions, Permission.editAssessment) &&
+                    "Edit";
+
+            if (getStatus(data) === EProposalStatus.Feedback)
+                authorized =
+                    checkPermission(permissions, Permission.editAssessment) &&
+                    "Revisi";
+
+            if (getStatus(data) === EProposalStatus.Approval)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.keputusanAssessment,
+                    ) &&
+                    Number(data.assessment_phases?.role_id) ===
+                        props.user.info.role.id &&
+                    "Persetujuan " + props.user.info.role.name;
+
+            if (getStatus(data) === EProposalStatus.UploadFinal)
+                authorized =
+                    checkPermission(
+                        permissions,
+                        Permission.uploadAssessmentFinal,
+                    ) && "Upload Final";
+
+            if (!authorized && data.status_assessment)
+                authorized =
+                    checkPermission(permissions, Permission.detailAssessment) &&
+                    "Detail";
+        }
+
+        return authorized;
+    };
 
     const handleButtonEdit = () => {
         return Inertia.replace(`${Route.UpdateProposal}/${data.id}`);
@@ -54,8 +184,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
-    const getStatusByPhase = (record: TDataProposalDetail) => {
-        let status = "";
+    const getStatus = (record: TDataProposalDetail): EProposalStatus => {
+        let status = undefined;
         if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
         if (record.phase === EProposalPhaseType.SURVEY)
             status = record.status_survey;
@@ -63,10 +193,19 @@ const DetailPage = (props: TPropsProposalDetail) => {
             status = record.status_assessment;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
-        return `${status}${status === undefined ? "" : " "}${
-            !record.is_draft ? record.phase : ""
-        }`;
+        return status;
     };
+
+    const getPhase = (record: TDataProposalDetail) => {
+        const phase =
+            record.phase === EProposalPhaseType.FSA
+                ? record.phase
+                : toCapitalCase(record.phase);
+
+        return !record.is_draft ? phase : "";
+    };
+
+    const currentActionLabel = checkActionLabel();
 
     return (
         <>
@@ -91,7 +230,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
-                                        {getStatusByPhase(data)}
+                                        {getStatus(data)} {getPhase(data)}
                                     </Tag>
                                 </Col>
                                 <Col
@@ -108,91 +247,126 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
-                                                            EProposalType.TJSL && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_tjsl,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {data.phase}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.TJSL &&
+                                                            currentActionLabel && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_tjsl,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
 
                                                         {data.type ===
-                                                            EProposalType.SMI_SHARE && (
-                                                            <Button
-                                                                type="primary"
-                                                                onClick={() =>
-                                                                    Inertia.replace(
-                                                                        data.url_type_smi_share,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {data.phase}
-                                                            </Button>
-                                                        )}
+                                                            EProposalType.SMI_SHARE &&
+                                                            currentActionLabel && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_smi_share,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
                                                     </>
                                                 )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    onClick={handleButtonEdit}
-                                                >
-                                                    Edit
-                                                </Button>
-                                            )}
-                                            {data.is_draft && (
-                                                <Button
-                                                    type="primary"
-                                                    danger
-                                                    onClick={handleDelete}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.editProposal,
+                                                ) && (
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.hapusProposal,
+                                                ) && (
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={handleDelete}
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                )}
                                         </Space>
                                         <Space>
                                             {data.url_file_fsa
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_fsa
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload FSA
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadFsaFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data.url_file_fsa
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload FSA
+                                                    </Button>
+                                                )}
                                             {data.url_file_survey
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_survey
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload Survey
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadSurveyFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data.url_file_survey
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload Survey
+                                                    </Button>
+                                                )}
                                             {data.url_file_assessment
-                                                ?.upload_file_url && (
-                                                <Button
-                                                    type="link"
-                                                    href={
-                                                        data.url_file_assessment
-                                                            ?.upload_file_url
-                                                    }
-                                                    target="_blank"
-                                                >
-                                                    Final upload Assessment
-                                                </Button>
-                                            )}
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadAssessmentFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="link"
+                                                        href={
+                                                            data
+                                                                .url_file_assessment
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final upload Assessment
+                                                    </Button>
+                                                )}
                                         </Space>
                                     </Space>
                                 </Col>
@@ -256,7 +430,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Pengusul
+                                                    Stakeholder Pengusul
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -271,13 +445,13 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder
+                                                    Stakeholder Institusi
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
                                                     {
-                                                        data.stakeholder_department
+                                                        data.stakeholder_institution
                                                     }
                                                 </Typography.Text>
                                             </Col>
@@ -389,9 +563,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.proposed_budget,
-                                                        ),
+                                                        data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
@@ -409,9 +581,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 <Typography.Text>
                                                     Rp{" "}
                                                     {idnCurrency.format(
-                                                        parseInt(
-                                                            data.approved_budget,
-                                                        ),
+                                                        data.approved_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
@@ -427,7 +597,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Dummy Data
+                                                    {data?.created_by_name}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -473,6 +643,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Col>
                                             </Row>
                                         )}
+                                        {data.is_rejected && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Kesimpulan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        Proposal tidak
+                                                        dilanjutkan
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>
@@ -497,42 +685,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     options={dummyFilter}
                                 />
 
-                                <Space direction="vertical" size="middle">
-                                    {[
-                                        {
-                                            id: 1,
-                                            actor: "Anda",
-                                            action: "Menambahkan Proposal",
-                                            date: "13 April 2022",
-                                        },
-                                        {
-                                            id: 2,
-                                            actor: "Anda",
-                                            action: "Mengupdate Proposal",
-                                            date: "14 April 2022",
-                                        },
-                                    ].map((log) => (
-                                        <Row key={log.id}>
-                                            <Col span={7}>
-                                                <Typography.Text
-                                                    style={{ color: "#01048A" }}
-                                                >
-                                                    {log.actor}
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={10}>
-                                                <Typography.Text type="secondary">
-                                                    {log.action}
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={7}>
-                                                <Typography.Text type="secondary">
-                                                    {log.date}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                    ))}
-                                </Space>
+                                <LogActivityList logs={props.logs} />
                             </Card>
                         </Col>
                     </Row>

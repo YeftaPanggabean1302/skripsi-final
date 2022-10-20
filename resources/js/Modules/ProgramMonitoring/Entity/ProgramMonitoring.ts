@@ -1,0 +1,68 @@
+import { TAttachment } from "./../../Common/Type/Common";
+import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
+import { TDataLocation } from "@/Modules/Locations";
+
+export type TDataProgramMonitoring = {
+    id: number;
+    company_name: string;
+    progress: string;
+    proposal_number: string;
+    proposal_title: string;
+    user_name: string;
+    attachments_upload_file: TAttachment;
+};
+
+export type TPropsProgramMonitoring = {
+    user: TUserInfo;
+    data: IPaginateResponse<TDataProgramMonitoring>;
+};
+
+export type TPropsProgramMonitoringDetail = {
+    user: TUserInfo;
+    data: {
+        attachments: TAttachment;
+        beneficiary_company_name: string;
+        id: number;
+        locations: Pick<
+            TDataLocation,
+            "city" | "district" | "postal_code" | "province" | "village"
+        >;
+        progress: string;
+        proposal_number: string;
+        title: string;
+        user_name: string;
+    };
+};
+
+export type TFormProgramMonitoring = {
+    proposal_id: number;
+    proposal_title: string;
+    company_name: string;
+    user_name: string;
+    location: string;
+    progress: string;
+    upload_file: string;
+};
+
+export type TPropsCreateProgramMonitoring = {
+    user: TUserInfo;
+};
+
+export type TPropsEditProgramMonitoring = {
+    user: TUserInfo;
+    data: {
+        attachments: TAttachment;
+        beneficiary_company_name: string;
+        id: number;
+        locations: Pick<
+            TDataLocation,
+            "city" | "district" | "postal_code" | "province" | "village"
+        >;
+        progress: string;
+        proposal_id: number;
+        proposal_number: string;
+        proposal_title: string;
+        user_name: string;
+    };
+};

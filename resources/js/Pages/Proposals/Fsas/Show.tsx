@@ -27,11 +27,14 @@ import * as yup from "yup";
 import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { DownloadOutlined } from "@ant-design/icons";
+import FileInfo from "@/Components/Text/FileInfo";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
     upload_file: yup.string(),
@@ -48,10 +51,14 @@ type TPropsFsa = {
     conditions: SelectOption[];
     fsa: TDataFSA;
     approval_state_options: SelectOption[];
-    user: TDataUser;
+    user: {
+        info: TDataUser;
+    };
 };
 
 const AprrovalFsaDetail = (props: TPropsFsa) => {
+    const { permissions } = props.user.info.role;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { proposal, fsa, approval_state_options } = props;
     const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
@@ -67,7 +74,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     } = useForm<TApprovalFSA | TUploadFinalFSA>({
         mode: "onChange",
         resolver:
-            !proposal.is_rejected && fsa.data.status === EProposalStatus.UploadFinal
+            !proposal.is_rejected &&
+            fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -145,7 +153,11 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                     }}
                     actions={[
                         !proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.Approval && (
+                            fsa.data.status === EProposalStatus.Approval &&
+                            checkPermission(
+                                permissions,
+                                Permission.keputusanFsa,
+                            ) && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -170,7 +182,11 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 </Row>
                             ),
                         !proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.UploadFinal && (
+                            fsa.data.status === EProposalStatus.UploadFinal &&
+                            checkPermission(
+                                permissions,
+                                Permission.uploadFsaFinal,
+                            ) && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -282,10 +298,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 </Typography.Text>
                                                 <a
                                                     href={
-                                                        fsa.data.approvals[
-                                                            fsa.data.approvals
-                                                                .length - 1
-                                                        ].attachment
+                                                        fsa.data.approvals[0]
+                                                            .attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -304,7 +318,11 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                        EProposalStatus.Approval && (
+                                        EProposalStatus.Approval &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.keputusanFsa,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -364,7 +382,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                 Penolakan
                                                             </Typography.Text>
                                                             <ControlledFileInput
-                                                                accept=".docx,.doc"
+                                                                accept={
+                                                                    docFileType
+                                                                }
                                                                 placeholder="Upload"
                                                                 label=""
                                                                 control={
@@ -385,7 +405,11 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
 
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                        EProposalStatus.UploadFinal && (
+                                        EProposalStatus.UploadFinal &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.uploadFsaFinal,
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
@@ -413,7 +437,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         FSA Final Upload
                                                     </Typography.Text>
                                                     <ControlledFileInput
-                                                        accept=".docx,.doc"
+                                                        accept={pdfFileType}
                                                         placeholder="Upload"
                                                         label=""
                                                         control={control}
@@ -425,23 +449,35 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             </Col>
                                         </Row>
                                     )}
-
-                                <Row style={{ marginTop: "3rem" }}>
-                                    <Col span={24}>
-                                        {fsa.data.attachments.map((dt, i) => (
-                                            <Button
-                                                type="primary"
-                                                shape="round"
-                                                icon={<DownloadOutlined />}
-                                                key={i}
-                                                target="_blank"
-                                                href={dt.upload_file_url}
-                                            >
-                                                Unduh File FSA
-                                            </Button>
-                                        ))}
-                                    </Col>
-                                </Row>
+                                {fsa.data.status ===
+                                    EProposalStatus.Approval && (
+                                    <Row style={{ marginTop: "3rem" }}>
+                                        <Col span={24}>
+                                            <FileInfo
+                                                label="Link File FSA"
+                                                title={
+                                                    fsa.data.attachments[0]
+                                                        .upload_file
+                                                }
+                                                link={
+                                                    fsa.data.attachments[0]
+                                                        .upload_file_url
+                                                }
+                                            />
+                                        </Col>
+                                    </Row>
+                                )}
+                                {fsa.data.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            title={
+                                                fsa.data.approvals[0].attachment
+                                                    .upload_file
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Form>
                         </Col>
                         <Col

@@ -15,6 +15,9 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import Axios from "axios";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
+import { TDataUser } from "@/Modules/User";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -36,11 +39,15 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 type TPropsCreatePage = {
     data: TDataEditProposal;
     proposal_types: [];
+    user: {
+        info: TDataUser;
+    };
 };
 
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, proposal_types } = props;
+    const { permissions } = props.user.info.role;
 
     const { isLoading, setIsLoading } = useLoading();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
@@ -51,8 +58,13 @@ const Edit = (props: TPropsCreatePage) => {
     const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
 
+    const isHasPermissionEdit = checkPermission(
+        permissions,
+        Permission.editProposal,
+    );
+
     const { handleSubmit, control, setError, watch, getValues } =
-        useForm<TDataEditProposal>({
+        useForm<TDataFormProposal>({
             mode: "onChange",
             resolver: yupResolver(schema),
             defaultValues: {
@@ -61,7 +73,7 @@ const Edit = (props: TPropsCreatePage) => {
                 location_id: data.location_id,
                 stakeholder_id: data.stakeholder_id,
                 beneficiary_id: data.beneficiary_id,
-                stakeholder_department: data.stakeholder_department,
+                stakeholder_department: data.stakeholder_institution,
                 title: data.title,
                 type: data.type,
                 description: data.description,
@@ -162,20 +174,21 @@ const Edit = (props: TPropsCreatePage) => {
         }
     };
 
-    const handleDepartmentOptions = (keyword: string) => {
+    const handleStakeholderInstitutionOptions = (keyword: string) => {
         if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsStakeholderDepartments}`, {
+            Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
                 keyword: keyword,
+                columns: "institution",
             }).then((res) => {
                 setDepartmentOptions(res.data.data);
             });
         }
     };
 
-    const handleProposerOptions = (keyword: string) => {
+    const handleStakeholderProposerOptions = (keyword: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsStakeholderProposers}`, {
             keyword: keyword,
-            condition_column: "department",
+            condition_column: "institution",
             condition_value: getValues("stakeholder_department"),
         }).then((res) => {
             setProposerOptions(res.data.data);
@@ -230,13 +243,13 @@ const Edit = (props: TPropsCreatePage) => {
 
                             <Col className="gutter-row" span={12}>
                                 <ControlledSelectInput
-                                    name="stakeholder_department"
-                                    label="Stakeholder"
+                                    name="beneficiary_id"
+                                    label="Penerima Bantuan"
                                     control={control}
-                                    placeholder="Pilih Departemen Stakeholder"
-                                    onSearch={handleDepartmentOptions}
-                                    options={departmentOptions}
+                                    placeholder="Pilih Penerima Bantuan"
+                                    options={beneficiaryOptions}
                                     disabled={isLoading}
+                                    onSearch={handleBeneficiaryOptions}
                                     showSearch
                                     notFoundContent={null}
                                     defaultActiveFirstOption={false}
@@ -245,33 +258,40 @@ const Edit = (props: TPropsCreatePage) => {
                             </Col>
                         </Row>
 
-                        <ControlledSelectInput
-                            name="stakeholder_id"
-                            label="Pengusul"
-                            control={control}
-                            placeholder="Pilih Pengusul Stakeholder"
-                            onSearch={handleProposerOptions}
-                            options={proposerOptions}
-                            disabled={isLoading}
-                            showSearch
-                            notFoundContent={null}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
-                        />
-
-                        <ControlledSelectInput
-                            name="beneficiary_id"
-                            label="Penerima Bantuan"
-                            control={control}
-                            placeholder="Pilih Penerima Bantuan"
-                            options={beneficiaryOptions}
-                            disabled={isLoading}
-                            onSearch={handleBeneficiaryOptions}
-                            showSearch
-                            notFoundContent={null}
-                            defaultActiveFirstOption={false}
-                            filterOption={false}
-                        />
+                        <Row gutter={[16, 24]}>
+                            <Col className="gutter-row" span={12}>
+                                <ControlledSelectInput
+                                    name="stakeholder_department"
+                                    label="Stakeholder Institusi"
+                                    control={control}
+                                    placeholder="Pilih Stakeholder Institusi"
+                                    onSearch={
+                                        handleStakeholderInstitutionOptions
+                                    }
+                                    options={departmentOptions}
+                                    disabled={isLoading}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                />
+                            </Col>
+                            <Col className="gutter-row" span={12}>
+                                <ControlledSelectInput
+                                    name="stakeholder_id"
+                                    label="Stakeholder Pengusul"
+                                    control={control}
+                                    placeholder="Pilih Stakeholder Pengusul"
+                                    onSearch={handleStakeholderProposerOptions}
+                                    options={proposerOptions}
+                                    disabled={isLoading}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                />
+                            </Col>
+                        </Row>
 
                         <ControlledTextInput
                             control={control}
@@ -350,22 +370,26 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Button type="ghost" onClick={handleCancel}>
                                     Batalkan
                                 </Button>
-                                <Button
-                                    type="dashed"
-                                    htmlType="button"
-                                    loading={isDraftLoading}
-                                    onClick={onSubmitDraft}
-                                >
-                                    Draft
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="button"
-                                    loading={isLoading}
-                                    onClick={onSubmit}
-                                >
-                                    Kirim
-                                </Button>
+                                {isHasPermissionEdit && (
+                                    <>
+                                        <Button
+                                            type="dashed"
+                                            htmlType="button"
+                                            loading={isDraftLoading}
+                                            onClick={onSubmitDraft}
+                                        >
+                                            Draft
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            loading={isLoading}
+                                            onClick={onSubmit}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </>
+                                )}
                             </Space>
                         </Row>
                     </Form>

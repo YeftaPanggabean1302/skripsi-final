@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Proposal\Fpkk;
 
+use Exception;
+use Carbon\Carbon;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,13 +17,26 @@ class FpkkEditResource extends JsonResource
      */
     public function toArray($request)
     {
+        $startDate = null;
+        $endDate = null;
+
+        try {
+            $startDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_start_date);
+            $endDate = Carbon::createFromFormat('M d Y H:i:s:A', $this->implementation_end_date);
+        } catch(Exception) {
+            $startDate = $this->implementation_start_date;
+            $endDate = $this->implementation_end_date;
+        }
+
         return [
             'id' => $this->id,
             'fpkk_number' => $this->fpkk_number,
-            'proposal_id' => $this->proposal_id,
+            'proposal_id' => (int) $this->proposal_id,
             'activity_name' => $this->activity_name,
             'activity_description' => $this->activity_description,
-            'attachment' => Fpkk::find($this->id)->attachments()->latest()->value('upload_file'),
+            'implementation_start_date' => $startDate,
+            'implementation_end_date' => $endDate,
+            'attachment' => attachmentResource(Fpkk::find($this->id)->attachments()->latest()->value('upload_file')),
             'status' => $this->status
         ];
     }

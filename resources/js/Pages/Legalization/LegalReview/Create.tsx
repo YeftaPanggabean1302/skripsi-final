@@ -1,28 +1,105 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select } from "antd";
+import { Button, Row, Form, Space, Input, Select, Anchor } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
-import { Route } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import * as yup from "yup";
+import { TFormLegalReview } from "@/Modules/LegalReview";
+import { createYupSync } from "@/Utils/utils";
+import Axios, { AxiosResponse } from "axios";
+import { useFetch } from "@/Utils/hooks";
+import { TDataUser } from "@/Modules/User";
 
-const Create = () => {
+interface ICreateLegalReviewProps {
+    user: {
+        info: TDataUser;
+    };
+    select_option_legal_review_submissions: SelectOption[];
+    download_template_legal_review: string;
+}
+
+interface IFetchDraftPKS {
+    data: SelectOption[];
+}
+
+interface IFetchDetailPKS {
+    data: {
+        proposal_number: string;
+        attachment_sheets: {
+            version?: string;
+            upload_file: string;
+            upload_file_url: string;
+            created_at: string;
+            updated_at: string;
+        }[];
+    };
+}
+
+const schema: yup.SchemaOf<TFormLegalReview> = yup.object().shape({
+    legal_review_number: yup.string().required("Field nomor wajib diisi"),
+    legal_review_submission_id: yup
+        .number()
+        .required("Field pengajuan legal review wajib diisi"),
+    pks_id: yup.number().required("Field nomor proposal wajib diisi"),
+    description: yup.string().required("Field description wajib diisi"),
+    upload_file: yup.string().required("Field upload file wajib diisi"),
+});
+
+const yupSync = createYupSync(schema);
+
+const Create = (props: ICreateLegalReviewProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
+    const watchLegalReviewSubmissionId = Form.useWatch(
+        "legal_review_submission_id",
+        form,
+    );
+
+    const watchPksId = Form.useWatch("pks_id", form);
+
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post("EndpointRoute.CreateLegalReview", data, {
+        Inertia.post(EndpointRoute.LegalReviewCreate, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
     };
 
+    const { data: draftPksData } = useFetch<
+        AxiosResponse<IFetchDraftPKS> | undefined
+    >(["draft-pks", watchLegalReviewSubmissionId], () =>
+        Axios.post(EndpointRoute.SelectOptionsPKSFromSubmission, {
+            columns: "pks_number",
+            legal_review_submission_id: watchLegalReviewSubmissionId,
+            user_id: props.user.info.id,
+        }),
+    );
+
+    const { data: detailPksData } = useFetch<
+        AxiosResponse<IFetchDetailPKS> | undefined
+    >(["detail-pks", watchPksId], () =>
+        Axios.post(EndpointRoute.AutoFieldDetailPKS, {
+            pks_id: watchPksId,
+        }),
+    );
+
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleDraft = async () => {
@@ -30,11 +107,15 @@ const Create = () => {
 
         setIsLoading(true);
         const data = form.getFieldsValue();
-        Inertia.put("EndpointRoute.DraftLegalReview", data, {
-            onFinish: () => {
-                setIsLoading(false);
+        Inertia.post(
+            EndpointRoute.LegalReviewCreate,
+            { ...data, is_draft: true },
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
             },
-        });
+        );
     };
 
     return (
@@ -56,23 +137,72 @@ const Create = () => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Form.Item label="Nomor">
+                        <Form.Item
+                            name="legal_review_number"
+                            label="Nomor"
+                            rules={[yupSync]}
+                        >
                             <Input />
                         </Form.Item>
-                        <Form.Item label="No Memo DSP ">
-                            <Select />
+                        <Form.Item
+                            name="legal_review_submission_id"
+                            label="No Memo DSP "
+                            rules={[yupSync]}
+                        >
+                            <Select
+                                onChange={() =>
+                                    form.setFields([
+                                        { name: "pks_id", value: undefined },
+                                    ])
+                                }
+                                options={
+                                    props.select_option_legal_review_submissions
+                                }
+                            />
                         </Form.Item>
-                        <Form.Item label="Nomor / Judul Proposal">
-                            <Input />
+                        <Form.Item
+                            name="pks_id"
+                            label="Nomor / Judul Proposal"
+                            rules={[yupSync]}
+                        >
+                            <Select options={draftPksData?.data.data} />
                         </Form.Item>
-                        <Form.Item label="Perihal">
+                        <Form.Item
+                            name="description"
+                            label="Perihal"
+                            rules={[yupSync]}
+                        >
                             <Input.TextArea rows={4} />
                         </Form.Item>
                         <Form.Item label="Lampiran Draft PKS">
-                            <Select />
+                            <Anchor>
+                                <Anchor.Link
+                                    title={
+                                        detailPksData?.data.data
+                                            .attachment_sheets[0]?.upload_file
+                                    }
+                                    href={
+                                        detailPksData?.data.data
+                                            .attachment_sheets[0]
+                                            ?.upload_file_url
+                                    }
+                                    target="blank"
+                                />
+                            </Anchor>
                         </Form.Item>
-                        <Form.Item label="Lampiran Legal Review">
-                            <Select />
+                        <Form.Item
+                            name="upload_file"
+                            label="Lampiran Legal Review"
+                            rules={[yupSync]}
+                        >
+                            <UploadTemplateInput
+                                accept={docFileType}
+                                module="legal-review"
+                                placeholder="Upload File"
+                                templateUrl={
+                                    props.download_template_legal_review
+                                }
+                            />
                         </Form.Item>
 
                         <Row justify="start">

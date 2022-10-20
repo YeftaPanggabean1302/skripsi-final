@@ -1,34 +1,40 @@
-import React from "react";
-import {
-    Button,
-    Row,
-    Form,
-    Space,
-    Col,
-    Input,
-    Select,
-    Upload,
-    Typography,
-} from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { Inertia } from "@inertiajs/inertia";
-import { TDataFormProposal } from "@/Modules/Proposals";
-import { useLoading } from "@/Modules/Common";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { setServerError, useServerError } from "@/Utils/error";
-import { Main } from "@/Layouts/Main";
 import Container from "@/Components/Form/Components/Container";
-import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { EBastStatus, TFormBast } from "@/Modules/BAST";
+import { docFileType, useLoading } from "@/Modules/Common";
+import { setServerError, useServerError } from "@/Utils/error";
+import { createYupSync } from "@/Utils/utils";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Form, Input, Row, Select, Space } from "antd";
+import React from "react";
+import * as yup from "yup";
 
-const Create = () => {
+const schema: yup.SchemaOf<TFormBast> = yup.object().shape({
+    bast_number: yup.string().required("Field No wajib diisi"),
+    company_name: yup.string().required("Field Penerima Bantuan wajib diisi"),
+    secondary_party: yup.string().required("Field Pihak Kedua wajib diisi"),
+    proposal_id: yup.number().required("Field Proposal ID wajib diisi"),
+    upload_file: yup.string().required("Field attachment wajib diisi"),
+    attachment: yup.string(),
+    status: yup.string(),
+});
+
+const yupSync = createYupSync(schema);
+
+const Create = (props) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
+    const watchProposalId = Form.useWatch("proposal_id", form);
+
     const onSubmit = (data) => {
         setIsLoading(true);
-        Inertia.post("EndpointRoute.CreateLegalReview", data, {
+        data.attachment = data.upload_file;
+        data.status = EBastStatus.Process;
+
+        Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -37,20 +43,47 @@ const Create = () => {
 
     // Handle Server Validation Errors
     useServerError((error) => {
-        setServerError(error, () => null);
+        setServerError(error, (key, obj) =>
+            form.setFields([
+                {
+                    name: key,
+                    errors: [obj.message],
+                },
+            ]),
+        );
     });
 
     const handleDraft = async () => {
-        form.validateFields();
+        await form.validateFields();
 
         setIsLoading(true);
         const data = form.getFieldsValue();
-        Inertia.put("EndpointRoute.DraftLegalReview", data, {
+        data.attachment = data.upload_file;
+        data.status = EBastStatus.Draft;
+
+        Inertia.post(EndpointRoute.CreateBAST, data, {
             onFinish: () => {
                 setIsLoading(false);
             },
         });
     };
+
+    const proposalOptions = React.useMemo(() => {
+        return props?.proposals?.map((proposal) => ({
+            label: proposal.name,
+            value: proposal.id,
+        }));
+    }, []);
+
+    React.useEffect(() => {
+        const selectedProposal = props.proposals?.find(
+            (proposal) => proposal.id === watchProposalId,
+        );
+        form.setFieldsValue({
+            company_name: selectedProposal?.beneficiary,
+            secondary_party: selectedProposal?.secondary_party,
+        });
+    }, [watchProposalId]);
 
     return (
         <>
@@ -58,7 +91,7 @@ const Create = () => {
                 title="Tambah BAST"
                 breadcrumbs={[
                     { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Daftar BAST", href: Route.LegalReview },
+                    { label: "Daftar BAST", href: Route.BAST },
                     { label: "Tambah BAST", href: null },
                 ]}
             >
@@ -71,39 +104,61 @@ const Create = () => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Form.Item label="Nomor">
-                            <Input />
+                        <Form.Item
+                            name="bast_number"
+                            label="No"
+                            rules={[yupSync]}
+                        >
+                            <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
                         </Form.Item>
-                        <Form.Item label="Nomor / Judul Proposal">
-                            <Select />
+                        <Form.Item
+                            name="proposal_id"
+                            label="Nomor / Judul Proposal"
+                            rules={[yupSync]}
+                        >
+                            <Select
+                                options={proposalOptions}
+                                optionFilterProp="children"
+                                placeholder="Nomor / Judul Proposal"
+                            />
                         </Form.Item>
-                        <Form.Item label="Penerima Bantuan">
-                            <Input />
+                        <Form.Item
+                            name="company_name"
+                            label="Penerima Bantuan"
+                            rules={[yupSync]}
+                            shouldUpdate
+                        >
+                            <Input placeholder="Penerima Bantuan" disabled />
                         </Form.Item>
-                        <Form.Item label="Pihak Kedua">
-                            <Input />
+                        <Form.Item
+                            name="secondary_party"
+                            label="Pihak Kedua"
+                            rules={[yupSync]}
+                            shouldUpdate
+                        >
+                            <Input placeholder="Pihak Kedua" disabled />
                         </Form.Item>
-                        <Form.Item>
-                            <Space align="center" size="large">
-                                <Typography.Text style={{ cursor: "default" }}>
-                                    Lampiran BAST
-                                </Typography.Text>
-                                <UploadFileInput
-                                    module="bast"
-                                    error=""
-                                    label=""
-                                    placeholder="Tambah File"
-                                    help={undefined}
-                                    style={{
-                                        margin: 0,
-                                    }}
-                                />
-                            </Space>
+
+                        <Form.Item
+                            name="upload_file"
+                            label="Lampiran BAST"
+                            rules={[yupSync]}
+                        >
+                            <UploadTemplateInput
+                                placeholder="Tambah File"
+                                module="upload_file"
+                                accept={docFileType}
+                                templateUrl={props.download_bast_template}
+                            />
                         </Form.Item>
 
                         <Row justify="start">
                             <Space>
-                                <Button type="ghost" onClick={handleDraft}>
+                                <Button
+                                    type="ghost"
+                                    loading={isLoading}
+                                    onClick={handleDraft}
+                                >
                                     Simpan
                                 </Button>
                                 <Button

@@ -39,6 +39,8 @@ export type TSharedDataProps = {
     success?: SuccessType;
 };
 
+export type TAttachment = { upload_file: string; upload_file_url: string };
+
 type ErrorValidationType = {
     property: string;
     message: string;
@@ -74,4 +76,11 @@ export type OptionType = SelectOptionType | SelectOptionBodyType;
 export type TSelectOption = {
     value: number;
     label: string;
+};
+
+export type LogActivity = {
+    causer_name: string;
+    causer_role: string;
+    created_at: string;
+    description: string;
 };

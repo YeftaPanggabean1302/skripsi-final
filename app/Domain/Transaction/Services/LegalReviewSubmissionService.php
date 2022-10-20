@@ -9,6 +9,8 @@ use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Shareds\BaseService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -20,8 +22,7 @@ class LegalReviewSubmissionService extends BaseService
      * @var array
      */
     protected $with = [
-        'attachmentSheet',
-        'attachmentFinal',
+        'attachmentSheets',
         'legalReviewSubmissionPksUser',
         'approvals',
         'activities',
@@ -51,7 +52,7 @@ class LegalReviewSubmissionService extends BaseService
             return tap($this->legalReviewSubmission->newModelInstance($attrLegalReviewSubmission), function ($instance) use ($attrPivotIds, $attrAttachment) {
                 $instance->save();
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
-                $instance->attachmentSheet()->create($attrAttachment);
+                $instance->attachmentSheets()->create($attrAttachment);
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);
@@ -78,7 +79,7 @@ class LegalReviewSubmissionService extends BaseService
                 $instance->update($attrLegalReviewSubmission);
                 $instance->legalReviewSubmissionPksUser()->sync($attrPivotIds);
                 if (!empty($attrAttachment['upload_file'])) {
-                    $instance->attachmentSheet()->update($attrAttachment);
+                    $instance->attachmentSheets()->create($attrAttachment);
                 }
 
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
@@ -135,14 +136,17 @@ class LegalReviewSubmissionService extends BaseService
     public function approved(LegalReviewSubmission $legalReviewSubmission): void
     {
         DB::transaction(function () use ($legalReviewSubmission) {
-            $legalReviewSubmission->update(['status' => $this->getStatusByPhases($legalReviewSubmission)]);
-            $legalReviewSubmission->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-            $legalReviewSubmission->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
-
-            return $legalReviewSubmission;
+            return tap($legalReviewSubmission->update([
+                'status' => $this->getStatusByPhases($legalReviewSubmission)
+            ]), function () use ($legalReviewSubmission) {
+                $legalReviewSubmission->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+                $legalReviewSubmission->phases()->notApproved()->first()?->update([
+                    'status' => PhaseStatus::APPROVED
+                ]);
+            });
         });
     }
 
@@ -157,18 +161,19 @@ class LegalReviewSubmissionService extends BaseService
     public function feedback(LegalReviewSubmission $legalReviewSubmission, string $notes): void
     {
         DB::transaction(function () use ($legalReviewSubmission, $notes) {
-            $legalReviewSubmission->update(['status' => LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]);
-            $legalReviewSubmission->approvals()->update([
-                'state' => ApprovalState::FEEDBACK,
-                'approved_by' => Auth::id(),
-                'notes' => $notes,
-            ]);
-            $legalReviewSubmission->phases()->notApproved()->first()->update([
-                'status' => PhaseStatus::FEEDBACK,
-                'description' => $notes,
-            ]);
-
-            return $legalReviewSubmission;
+            return tap($legalReviewSubmission->update([
+                'status' => LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST
+            ]), function () use ($legalReviewSubmission, $notes) {
+                $legalReviewSubmission->approvals()->update([
+                    'state' => ApprovalState::FEEDBACK,
+                    'approved_by' => Auth::id(),
+                    'notes' => $notes,
+                ]);
+                $legalReviewSubmission->phases()->notApproved()->first()->update([
+                    'status' => PhaseStatus::FEEDBACK,
+                    'description' => $notes,
+                ]);
+            });
         });
     }
 
@@ -188,25 +193,60 @@ class LegalReviewSubmissionService extends BaseService
         } elseif ($phase->role->name === LegalReviewSubmissionRolePhase::DH_TEAM_LEADER) {
             return LegalReviewSubmissionStatus::ADD_PIC_DH;
         }
+
+        return $legalReviewSubmission->status;
     }
 
     /**
      * Submited PIC DH per Draft PKS
      *
-     * @param LegalReviewSubmission $legalReviewSubmission
+     * @param Model|LegalReviewSubmission $legalReviewSubmission
      * @param array $attributes
      * @return void
      * @throws \Throwable
      */
-    public function submitPicDh(LegalReviewSubmission $legalReviewSubmission, array $attributes): void
+    public function submitPicDh(Model|LegalReviewSubmission $legalReviewSubmission, array $attributes): void
     {
         DB::transaction(function () use ($legalReviewSubmission, $attributes) {
-            $legalReviewSubmission->update(['status' => LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW]);
-            foreach ($attributes['pic_dh_ids'] as $attribute) {
-                $legalReviewSubmission->legalReviewSubmissionPksUser()->updateExistingPivot($attribute['pks_id'], ['user_id' => $attribute['user_id']]);
-            }
+            return tap($legalReviewSubmission->update([
+                'status' => LegalReviewSubmissionStatus::UPLOAD_FINAL_LEGAL_REVIEW_REQUEST
+            ]), function () use ($legalReviewSubmission, $attributes) {
+                foreach ($attributes['pic_dh_ids'] as $attribute) {
+                    $legalReviewSubmission->legalReviewSubmissionPksUser()->updateExistingPivot($attribute['pks_id'], [
+                        'user_id' => $attribute['user_id']
+                    ]);
+                }
+            });
+        });
+    }
 
-            return $legalReviewSubmission;
+    /**
+     * Get data by status
+     *
+     * @param string $status
+     * @return Builder|LegalReviewSubmission
+     */
+    public function byStatus(string $status): Builder|LegalReviewSubmission
+    {
+        return $this->legalReviewSubmission->byStatus($status);
+    }
+
+    /**
+     * Submited final upload in legal review submission
+     *
+     * @param Model|LegalReviewSubmission $legalReviewSubmission
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function uploadFinal(Model|LegalReviewSubmission $legalReviewSubmission, array $attributes): void
+    {
+        DB::transaction(function () use ($legalReviewSubmission, $attributes) {
+            return tap($legalReviewSubmission->update([
+                'status' => LegalReviewSubmissionStatus::CREATED_LEGAL_REVIEW
+            ]), function () use ($legalReviewSubmission, $attributes) {
+                $legalReviewSubmission->attachmentFinals()->create($attributes);
+            });
         });
     }
 }

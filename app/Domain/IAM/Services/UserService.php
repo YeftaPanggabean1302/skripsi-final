@@ -4,7 +4,7 @@ namespace App\Domain\IAM\Services;
 
 use Adldap\Laravel\Facades\Adldap;
 use Adldap\Models\Model;
-use Adldap\Query\Builder;
+use Adldap\Query\Factory;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,7 +15,10 @@ class UserService extends BaseService
         'role'
     ];
 
-    public function __construct(User $user)
+    public function __construct(
+        private readonly User $user,
+        private readonly RoleService $roleService,
+    )
     {
         parent::__construct($user);
     }
@@ -28,7 +31,7 @@ class UserService extends BaseService
      */
     public function findByRole(int $role): Collection
     {
-        return User::where('role_id', $role)->get();
+        return $this->user->where('role_id', $role)->get();
     }
 
     /**
@@ -36,9 +39,9 @@ class UserService extends BaseService
      *
      * @param string $keyword
      * @param array $select
-     * @return Builder
+     * @return Factory
      */
-    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Builder
+    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Factory
     {
         return Adldap::search()->select($select)->where('givenname', 'starts_with', $keyword);
     }
@@ -48,9 +51,9 @@ class UserService extends BaseService
      *
      * @param string $username
      * @param array $select
-     * @return Builder
+     * @return Factory
      */
-    public function ldapGetByUsername(string $username, array $select = ['*']): Builder
+    public function ldapGetByUsername(string $username, array $select = ['*']): Factory
     {
         return Adldap::search()->select($select)->where('samaccountname', '=', $username);
     }
@@ -84,5 +87,28 @@ class UserService extends BaseService
                 $this->ldapSyncSingle($user, $findUser);
             }
         });
+    }
+
+    /**
+     * Get users by role name
+     *
+     * @param string $role_name
+     * @return \Illuminate\Database\Eloquent\Builder|User
+     */
+    public function getUsersByRoleName(string $role_name): \Illuminate\Database\Eloquent\Builder|User
+    {
+        $role = $this->roleService->findByName($role_name);
+
+        return $this->user->where('role_id', $role->id);
+    }
+
+    /**
+     * Get users has priviledge approved
+     *
+     * @return Collection
+     */
+    public function getUsersHasPriviledgeApproved(): Collection
+    {
+        return $this->user->hasPriviledgeApproved()->get(['id', 'name']);
     }
 }

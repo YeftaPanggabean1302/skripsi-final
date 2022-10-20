@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\DistributionMemo;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -29,7 +29,7 @@ class DistributionMemoFactory extends Factory
             'total' => 0,
             'description' => $this->faker->sentence(),
             'commitment' => 0,
-            'status' => DistributionMemoStatus::DRAFT,
+            'status' => ProposalStatus::DRAFT,
             'created_by' => 1,
             'updated_by' => 1
         ];

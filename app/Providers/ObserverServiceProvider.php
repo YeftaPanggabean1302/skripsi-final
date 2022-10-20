@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Domain\Monitoring\Models\ProgramMonitoring;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Survey;
+use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Models\Pks;
+use App\Observers\Monitoring\ProgramMonitoringObserver;
 use App\Observers\Proposal\FsaObserver;
+use App\Observers\Transaction\LegalReviewObserver;
 use App\Observers\Transaction\LegalReviewSubmissionObserver;
 use App\Observers\Transaction\PksObserver;
 use Illuminate\Support\ServiceProvider;
@@ -37,8 +41,14 @@ use App\Observers\MasterData\StakeholderObserver;
 use App\Observers\MasterData\TemplateFormObserver;
 use App\Observers\Proposal\DistributionMemoObserver;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
+use App\Domain\Transaction\Models\Spm;
 use App\Observers\MasterData\SupportDocumentObserver;
 use App\Observers\MasterData\BeneficiaryDocumentObserver;
+use App\Observers\Notification\NotificationSettingObserver;
+use App\Observers\Notification\ReminderObserver;
+use App\Observers\Transaction\SpmObserver;
 
 class ObserverServiceProvider extends ServiceProvider
 {
@@ -77,5 +87,10 @@ class ObserverServiceProvider extends ServiceProvider
         Fpkk::observe(FpkkObserver::class);
         Bast::observe(BastObserver::class);
         Headcount::observe(HeadcountObserver::class);
+        LegalReview::observe(LegalReviewObserver::class);
+        ProgramMonitoring::observe(ProgramMonitoringObserver::class);
+        Spm::observe(SpmObserver::class);
+        Reminder::observe(ReminderObserver::class);
+        NotificationSetting::observe(NotificationSettingObserver::class);
     }
 }

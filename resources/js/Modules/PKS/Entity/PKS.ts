@@ -1,17 +1,22 @@
+import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataPKS = {
     id: number;
     pks_number: string;
-    title: string;
-    beneficiary: string;
-    attachment: string;
-    about: string;
+    proposal_title: string;
+    beneficiary_company_name: string;
+    attachment_sheet: {
+        upload_file: string;
+        upload_file_url: string;
+    };
+    description: string;
     status: string;
 };
 
 export type TPropsPKS = {
     data: IPaginateResponse<TDataPKS>;
+    pks_status_options: SelectOption[];
 };
 
 export enum PKSStatus {
@@ -38,9 +43,10 @@ export type TCreatePKS = {
 
 export type TPKSDocument = {
     id: number;
-    name: string;
+    support_documents_name: string;
     attachment: {
         upload_file: string;
+        upload_file_url: string;
     };
     status: string;
 };

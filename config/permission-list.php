@@ -32,11 +32,13 @@ return [
     ],
     'MASTER DATA - REMINDER' => [
         PermissionConstant::DAFTAR_REMINDER,
+        PermissionConstant::TAMBAH_REMINDER,
         PermissionConstant::DETAIL_REMINDER,
         PermissionConstant::EDIT_REMINDER,
     ],
     'MASTER DATA - TEMPLATE NOTIFIKASI' => [
         PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI,
+        PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI,
         PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI,
         PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI,
     ],
@@ -55,11 +57,11 @@ return [
         PermissionConstant::HAPUS_STAKEHOLDER,
     ],
     'MASTER DATA - HEADCOUNT' => [
-        PermissionConstant::DAFTAR_STAKEHOLDER,
-        PermissionConstant::TAMBAH_STAKEHOLDER,
-        PermissionConstant::DETAIL_STAKEHOLDER,
-        PermissionConstant::EDIT_STAKEHOLDER,
-        PermissionConstant::HAPUS_STAKEHOLDER,
+        PermissionConstant::DAFTAR_HEADCOUNT,
+        PermissionConstant::TAMBAH_HEADCOUNT,
+        PermissionConstant::DETAIL_HEADCOUNT,
+        PermissionConstant::EDIT_HEADCOUNT,
+        PermissionConstant::HAPUS_HEADCOUNT,
     ],
     'USER MANAGEMENT - USER' => [
         PermissionConstant::DAFTAR_USER,
@@ -150,6 +152,7 @@ return [
         PermissionConstant::EDIT_PENGAJUAN_LEGAL_REVIEW,
         PermissionConstant::HAPUS_PENGAJUAN_LEGAL_REVIEW,
         PermissionConstant::KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW,
+        PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL,
     ],
     'TRANSAKSI - LEGAL REVIEW' => [
         PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW,
