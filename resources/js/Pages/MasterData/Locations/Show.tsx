@@ -9,10 +9,9 @@ import { Main } from "../../../Layouts/Main";
 import { TPropsLocation } from "../../../Modules/Locations";
 
 const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
-
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -22,7 +21,7 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                 Inertia.delete(`${EndpointRoute.DeleteLocation}/${data.id}`);
             },
         });
-    }
+    };
 
     return (
         <Main
@@ -32,26 +31,28 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                 { label: "Detail", href: `${Route.Locations}/${data.id}` },
             ]}
         >
-            <Row justify="space-between" style={{
-                width: '100%',
-                marginTop: '2rem',
-            }}>
-                <Typography.Title level={2} style={{
-                    color: '#01048A',
-                }}>
+            <Row
+                justify="space-between"
+                style={{
+                    width: "100%",
+                    marginTop: "2rem",
+                }}
+            >
+                <Typography.Title
+                    level={2}
+                    style={{
+                        color: "#01048A",
+                    }}
+                >
                     {/* {data.village} */}
                 </Typography.Title>
                 <Space direction="horizontal" size={10}>
-                    <Button
-                        type="ghost"
-                        >
-                        <Link href={`${Route.UpdateLocation}/${data.id}`}>Edit</Link>
+                    <Button type="ghost">
+                        <Link href={`${Route.UpdateLocation}/${data.id}`}>
+                            Edit
+                        </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={deleteHandler}
-                        type="primary"
-                        >
+                    <Button danger onClick={deleteHandler} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -64,7 +65,6 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                         colon={false}
                         labelStyle={{ color: "#919EAB", width: 200 }}
                         bordered
-
                     >
                         <Descriptions.Item label="ID">
                             {data.id}

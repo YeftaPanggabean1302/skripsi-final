@@ -10,10 +10,9 @@ import { TPropsSector } from "../../../Modules/Sectors";
 import { MoneyFormatter } from "@/Utils/utils";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {
-
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -23,7 +22,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
             },
         });
-    }
+    };
 
     return (
         <Main
@@ -33,26 +32,28 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 { label: "Detail", href: `${Route.Sectors}/${data.id}` },
             ]}
         >
-            <Row justify="space-between" style={{
-                width: '100%',
-                marginTop: '2rem',
-            }}>
-                <Typography.Title level={2} style={{
-                    color: '#01048A',
-                }}>
+            <Row
+                justify="space-between"
+                style={{
+                    width: "100%",
+                    marginTop: "2rem",
+                }}
+            >
+                <Typography.Title
+                    level={2}
+                    style={{
+                        color: "#01048A",
+                    }}
+                >
                     {/* {data.village} */}
                 </Typography.Title>
                 <Space direction="horizontal" size={10}>
-                    <Button
-                        type="ghost"
-                    >
-                        <Link href={`${Route.UpdateSector}/${data.id}`}>Edit</Link>
+                    <Button type="ghost">
+                        <Link href={`${Route.UpdateSector}/${data.id}`}>
+                            Edit
+                        </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={deleteHandler}
-                        type="primary"
-                    >
+                    <Button danger onClick={deleteHandler} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -76,7 +77,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {MoneyFormatter.format(data.budget_amount)}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
-                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
+                            {data.is_active ? "Aktif" : "Tidak Aktif"}
                         </Descriptions.Item>
                     </Descriptions>
                 </Col>
