@@ -47,6 +47,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
         formState: { isValid },
         setError,
         getValues,
+        watch,
     } = useForm<TFormSupportDocument>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -61,8 +62,9 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                   is_active: false,
               },
     });
-
+    console.log(watch("is_active"));
     const onSubmit = handleSubmit((supportDocument) => {
+        console.log(supportDocument);
         const supportDocumentRequest = {
             ...supportDocument,
             document_types: supportDocument?.document_types.join(","),
