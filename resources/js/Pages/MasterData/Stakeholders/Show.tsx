@@ -76,7 +76,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                                 </Col>
                                 <Col xl={18}>
                                     <Typography.Text type="secondary">
-                                        {`${data.title} ${data.name}`}
+                                        {`${data.title} ${data.proposer}`}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -156,7 +156,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                                 </Col>
                                 <Col xl={18}>
                                     <Typography.Text type="secondary">
-                                        {data.proposer}
+                                        {data.name}
                                     </Typography.Text>
                                 </Col>
                             </Row>
