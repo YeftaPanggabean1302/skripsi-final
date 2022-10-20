@@ -126,9 +126,15 @@ type FilterDataKeys = "page" | "order" | "sort" | "search" | "per_page";
 
 export const checkFilterActive = (
   filterData: Record<FilterDataKeys, string | number>,
-  excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"],
+  excludedKeys: FilterDataKeys[] = [
+    "page",
+    "order",
+    "sort",
+    "search",
+    "per_page",
+  ],
 ): boolean => {
-  const find = Object.keys(filterData).find((key) => {
+  const find = Object.keys(filterData).find((key: FilterDataKeys) => {
     return !excludedKeys.includes(key) && !!filterData[key];
   });
 
