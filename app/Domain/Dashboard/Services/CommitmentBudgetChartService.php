@@ -15,7 +15,7 @@ class CommitmentBudgetChartService
 {
     /**
      * This function is used to get the data for the commitment chart
-     * 
+     *
      * @param float $commitmentSum
      * @param Carbon $startDate, $endDate
      * @return array
@@ -45,16 +45,21 @@ class CommitmentBudgetChartService
 
     /**
      * This function is used to get the data for the first pie chart
-     * Approved Commitment on selected year : Allocated Sector Budget Amount on selected year 
-     * 
+     * Approved Commitment on selected year : Allocated Sector Budget Amount on selected year
+     *
      * @param float $commitmentSum, $allocatedSectorBudgetSum
      * @return array
      */
 
     public function getPieChartOne(float $commitmentSum, float $allocatedSectorBudgetSum): array
     {
-        $used = (round($commitmentSum) / $allocatedSectorBudgetSum) * 100;
-        $unused = 100 - $used;
+        try {
+            $used = (round($commitmentSum) / $allocatedSectorBudgetSum) * 100;
+            $unused = 100 - $used;
+        } catch (DivisionByZeroError $e) {
+            $used = 0;
+            $unused = 100;
+        }
 
         return [
             'used' => number_format((float)$used, 1, '.', '') . '%',
@@ -64,8 +69,8 @@ class CommitmentBudgetChartService
 
     /**
      * This function is used to get the data for the second pie chart
-     * Approved Commitment on selected year : Proposal allocated budget with status Done SPM 
-     * 
+     * Approved Commitment on selected year : Proposal allocated budget with status Done SPM
+     *
      * @param float $commitmentSum
      * @param Carbon $startDate, $endDate
      * @return array
@@ -100,8 +105,8 @@ class CommitmentBudgetChartService
 
     /**
      * This function is used to get the data for the first graphic chart
-     * Approved Commitment on selected year : Proposal budget total per sector  
-     * 
+     * Approved Commitment on selected year : Proposal budget total per sector
+     *
      * @param float $allocatedSectorBudgetSum
      * @param Carbon $startDate, $endDate
      * @return array
@@ -110,11 +115,11 @@ class CommitmentBudgetChartService
     public function getGraphicChartOne(float $allocatedSectorBudgetSum, Carbon $startDate, Carbon $endDate): array
     {
         $data = [];
-        
+
         $selectedYearSectorNames = Sector::where('year', $startDate->year)
             ->pluck('id', 'name')
             ->toArray();
-        
+
         $approvedProposal = ProposalDistributionMemo::whereBetween('updated_at', [$startDate, $endDate])
             ->whereHas('distributionMemo', function ($query) use ($startDate, $endDate) {
                 $query->where('status', ProposalStatus::DONE)
@@ -122,8 +127,8 @@ class CommitmentBudgetChartService
             })
             ->select('proposal_id', 'budget_realization')
             ->get();
-        
-        if ($approvedProposal == null){
+
+        if ($approvedProposal == null) {
             return $data;
         }
 
@@ -149,7 +154,7 @@ class CommitmentBudgetChartService
             $percentage = ($value / $allocatedSectorBudgetSum) * 100;
             $data[$key] =  number_format((float)$percentage, 1, '.', '') . '%';
         }
-        
+
         return collect($data)->sortByDesc(function ($value, $key) {
             return $value;
         })->toArray();
@@ -157,8 +162,8 @@ class CommitmentBudgetChartService
 
     /**
      * This function is used to get the data for the first graphic chart
-     * Approved Commitment on selected year : Proposal budget total per sector  
-     * 
+     * Approved Commitment on selected year : Proposal budget total per sector
+     *
      * @param Carbon $startDate, $endDate
      * @return array
      */
@@ -177,7 +182,7 @@ class CommitmentBudgetChartService
             ->unique('proposal_id')
             ->toArray();
 
-        if ($selectedYearProposalId == null){
+        if ($selectedYearProposalId == null) {
             return $data;
         }
 
@@ -187,7 +192,7 @@ class CommitmentBudgetChartService
             ->select('proposal_id', 'payment_amount')
             ->get();
 
-        if ($approvedProposal == null){
+        if ($approvedProposal == null) {
             return $data;
         }
 
