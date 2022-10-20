@@ -8,7 +8,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 class DashboardController extends Controller
-{   
+{
     public function __construct(private readonly DashboardApplication $dashboardApplication)
     {
     }
@@ -16,11 +16,13 @@ class DashboardController extends Controller
     /**
      * Menampilkan halaman dashboard
      *
+     * @param DashboardFilterRequest|null $request
      * @return Response
      */
-    public function index(DashboardFilterRequest $request): Response
+    public function index(DashboardFilterRequest $request = null): Response
     {
         $chart = $this->dashboardApplication->fetch($request);
+        debug($chart); // TODO: remove this line after debugging.
 
         return Inertia::render('Dashboard', $chart);
     }

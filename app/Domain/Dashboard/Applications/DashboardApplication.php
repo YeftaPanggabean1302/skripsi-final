@@ -22,10 +22,10 @@ class DashboardApplication
     /**
      * Menampilkan data semua berdasarkan request
      *
-     * @param DashboardFilterRequest $request
+     * @param DashboardFilterRequest|null $request
      * @return array
      */
-    public function fetch(DashboardFilterRequest $request): array
+    public function fetch(DashboardFilterRequest $request = null): array
     {
         $data = [];
         $dateFilterService = new DateFilterService(null, null, null);
