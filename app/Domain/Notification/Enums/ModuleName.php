@@ -60,7 +60,7 @@ class ModuleName extends Enum
                 $roles = PksRolePhase::getValues();
                 break;
             case self::BAST:
-                $roles[] = RoleList::DSP_DIRECTOR;
+                $roles[] = RoleList::TJSL_FUNCTION_HEAD;
                 break;
             case self::SPM_PUM:
                 $roles = [

@@ -35,10 +35,6 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        if (!config('smi.send_notification_email')) {
-            return;
-        }
-
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PROPOSAL)
             ->whereTrigger($event->trigger)
@@ -71,6 +67,6 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return $event->trigger === TriggerModuleName::APPROVAL;
+        return config('smi.send_notification_email') && $event->trigger === TriggerModuleName::APPROVAL;
     }
 }

@@ -33,10 +33,6 @@ class ProposalApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        if (!config('smi.send_notification_email')) {
-            return;
-        }
-
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PROPOSAL)
             ->whereTrigger($event->trigger)
@@ -60,6 +56,6 @@ class ProposalApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return $event->trigger === TriggerModuleName::APPROVED_REJECTED;
+        return config('smi.send_notification_email') && $event->trigger === TriggerModuleName::APPROVED_REJECTED;
     }
 }

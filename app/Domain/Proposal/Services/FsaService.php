@@ -85,7 +85,7 @@ class FsaService extends BaseService
     {
         DB::transaction(function () use ($fsa, $attrFsa, $attrAttchment) {
             return tap($fsa->update($attrFsa), function () use ($fsa, $attrAttchment) {
-                if (count($attrAttchment) > 0) {
+                if (!empty($attributes['upload_file'])) {
                     $fsa->attachments()->create($attrAttchment);
                 }
 
@@ -162,7 +162,9 @@ class FsaService extends BaseService
         DB::transaction(function () use ($fsa, $attrAttachment) {
             $fsa->update(['status' => ProposalStatus::DONE]);
             $fsa->proposal->update([
-                'phase' => $fsa->proposal->need_a_survey ? ProposalPhaseType::SURVEY : ProposalPhaseType::ASSESSMENT
+                'phase' => $fsa->proposal->need_a_survey
+                    ? ProposalPhaseType::SURVEY
+                    : ProposalPhaseType::ASSESSMENT
             ]);
 
             if (!empty($attributes['upload_file'])) {

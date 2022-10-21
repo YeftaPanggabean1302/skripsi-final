@@ -2,10 +2,17 @@
 
 namespace App\Domain\Proposal\Services;
 
+use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Survey;
+use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class SurveyService extends BaseService
@@ -41,8 +48,28 @@ class SurveyService extends BaseService
             return tap($this->survey->newModelInstance($attrSurveys), function ($instance) use ($attrAttchment) {
                 $instance->save();
                 $instance->attachments()->create($attrAttchment);
+
+                if ($instance->status == ProposalStatus::APPROVAL) {
+                    $this->createNewApproval($instance->proposal_id);
+                    event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
+                }
             });
         });
+    }
+
+    /**
+     * Fungsi ini untuk membuat data approval baru
+     *
+     * @param int $proposal_id
+     * @return void
+     */
+    public function createNewApproval(int $proposal_id): void
+    {
+        $survey = $this->findByProposalId($proposal_id);
+        $survey->approvals()->create([
+            'state' => ApprovalState::PENDING,
+            'created_by' => $survey->created_by,
+        ]);
     }
 
     /**
@@ -57,11 +84,16 @@ class SurveyService extends BaseService
     public function updateWithAttachment(Survey $survey, array $attrSurveys, array $attrAttchment): void
     {
         DB::transaction(function () use ($survey, $attrSurveys, $attrAttchment) {
-            $survey->fill($attrSurveys)->updateOrFail();
+            return tap($survey->update($attrSurveys), function () use ($survey, $attrSurveys, $attrAttchment) {
+                if (!empty($attributes['upload_file'])) {
+                    $survey->attachments()->create($attrAttchment);
+                }
 
-            if (count($attrAttchment) > 0) {
-                $survey->attachments()->create($attrAttchment);
-            }
+                if ($survey->status == ProposalStatus::APPROVAL) {
+                    $this->createNewApproval($survey->proposal_id);
+                    event(new ApprovalEvent($survey, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
+                }
+            });
         });
     }
 
@@ -74,5 +106,66 @@ class SurveyService extends BaseService
     public function findByProposalId(int $proposal_id): Model|Builder|Survey
     {
         return $this->survey->where('proposal_id', $proposal_id)->firstOrFail();
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
+     *
+     * @param Survey $survey
+     * @return void
+     * @throws \Throwable
+     */
+    public function approved(Survey $survey): void
+    {
+        DB::transaction(function () use ($survey) {
+            $survey->update(['status' => ProposalStatus::UPLOAD_FINAL]);
+            $survey->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+            event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di tolak
+     *
+     * @param Survey $survey
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function rejected(Survey $survey, array $attributes): void
+    {
+        DB::transaction(function () use ($survey, $attributes) {
+            $survey->update(['status' => ApprovalState::REJECTED]);
+            $survey->proposal->update(['is_rejected' => true]);
+            $survey->approvals()->update([
+                'state' => ApprovalState::REJECTED,
+                'approved_by' => Auth::id(),
+            ]);
+            $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+            event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan update final upload
+     *
+     * @param Survey $survey
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function finalUpload(Survey $survey, array $attributes): void
+    {
+        DB::transaction(function () use ($survey, $attributes) {
+            $survey->update(['status' => ProposalStatus::DONE]);
+            $survey->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
+
+            if (!empty($attributes['upload_file'])) {
+                $survey->attachments()->create($attributes);
+            }
+        });
     }
 }
