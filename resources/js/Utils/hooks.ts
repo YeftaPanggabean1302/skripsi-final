@@ -9,7 +9,7 @@ type PropsParams = {
 
 export const useTableFilter = <T = any>() => {
   const [status, setStatus] = useState({
-    isFetching: true,
+    isFetching: false,
   });
 
   const [filters, setFilters] = useState(() => {
