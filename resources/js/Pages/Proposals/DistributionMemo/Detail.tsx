@@ -5,16 +5,21 @@ import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/D
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { IPaginateResponse, LogActivity } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import {
     TDataMemo,
     TProposalMemo,
     TStateMemo,
 } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
-import { Card, Col, Row, Typography } from "antd";
+import { Card, Col, Row } from "antd";
 import React from "react";
 
 type TDataMemosProps = {
@@ -25,6 +30,7 @@ type TDataMemosProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     stateMemo?: TStateMemo;
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const dummyFilter = [
@@ -95,41 +101,15 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                         </Card>
                         <Card
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                border: "0px",
+                                minHeight: "21rem",
                             }}
                             headStyle={{
                                 borderBottom: "1.5px solid #dadada",
                             }}
                             title="Log History File Memo"
                         >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
+                            <LoghistoryFile logs={props.attachmentLogs} />
                         </Card>
                     </Col>
                 </Row>

@@ -84,3 +84,10 @@ export type LogActivity = {
     created_at: string;
     description: string;
 };
+
+export type TLogAttachment = {
+    causer_name: string;
+    causer_role: string;
+    created_at: string;
+    attachment: TAttachment;
+};

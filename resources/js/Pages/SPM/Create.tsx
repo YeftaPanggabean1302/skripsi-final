@@ -15,6 +15,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
+import { formatThousandSeparator } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -179,14 +180,13 @@ const Create = (props: TPropsCreateSPM) => {
                                 disabled={!isValid}
                                 type="default"
                                 onClick={handleDraft}
-                                style={{ border: "1px solid #01048A" }}
                             >
                                 Simpan
                             </Button>
                             <Button
                                 type="primary"
+                                disabled={!isValid}
                                 onClick={handleSave}
-                                style={{ backgroundColor: "#01048A" }}
                             >
                                 Kirim
                             </Button>
@@ -427,9 +427,11 @@ const Create = (props: TPropsCreateSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {
-                                                    selectedProposal?.payment_amount
-                                                }
+                                                {selectedProposal?.payment_amount
+                                                    ? `Rp ${formatThousandSeparator(
+                                                          selectedProposal?.payment_amount,
+                                                      )}`
+                                                    : "-"}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
