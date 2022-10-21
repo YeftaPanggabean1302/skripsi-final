@@ -29,7 +29,7 @@ import * as yup from "yup";
 const schema: yup.SchemaOf<TFormProgramMonitoring> = yup.object().shape({
     proposal_id: yup.number().required("Field Proposal wajib dipilih"),
     upload_file: yup.string().required("Field Lampiran wajib diisi"),
-    progress: yup.number().nullable().required("Field Prosentase wajib diisi"),
+    progress: yup.number().nullable().required("Field Persentase wajib diisi"),
     company_name: yup.string(),
     location: yup.string(),
     proposal_title: yup.string(),
@@ -180,13 +180,13 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="progress"
-                                        label="Prosentase Progres Program TJSL"
+                                        label="Persentase Progres Program TJSL"
                                     >
                                         <InputNumber
                                             min={0}
                                             max={100}
                                             style={{ width: "100%" }}
-                                            placeholder="Masukkan Prosentase Progres Program TJSL *"
+                                            placeholder="Masukkan Persentase Progres Program TJSL *"
                                         />
                                     </Form.Item>
                                     <Form.Item
