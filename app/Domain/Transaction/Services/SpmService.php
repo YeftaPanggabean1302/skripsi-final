@@ -368,8 +368,10 @@ class SpmService extends BaseService
     {
         if ($budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
             return 3;
-        } elseif ($budget <= SpmBudgetThreshold::TWO_HUNDRED_MILLION && $budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
-            return 3;
+        } elseif ($budget > SpmBudgetThreshold::TWO_HUNDRED_MILLION && $budget <= SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
+            return 2;
+        } else {
+            return 1;
         }
     }
 
