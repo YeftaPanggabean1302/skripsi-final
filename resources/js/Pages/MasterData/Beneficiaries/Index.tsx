@@ -1,7 +1,7 @@
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Typography } from "antd";
 import React from "react";
-import DataTable from "../../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -12,7 +12,7 @@ const BeneficieriesPage = ({
     company_name_options,
 }: TPropsBeneficieries): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
-    useTableFilter<TDataBeneficiary>();
+        useTableFilter<TDataBeneficiary>();
 
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });

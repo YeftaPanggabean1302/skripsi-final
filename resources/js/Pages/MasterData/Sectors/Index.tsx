@@ -4,7 +4,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 import { TPropsSectors, TDataSector, TableColumn } from "@/Modules/Sectors";
 import { MoneyFormatter } from "@/Utils/utils";
 
