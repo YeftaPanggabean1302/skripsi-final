@@ -17,6 +17,7 @@ import {
     TPropsReportSectorBudget,
 } from "@/Modules/Reports/Sector";
 import { IPaginateResponse } from "@/Modules/Common";
+import { MoneyFormatter } from "@/Utils/utils";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
@@ -109,6 +110,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
             year, 
         });
     };
+    
 
     return (
         <Main
@@ -153,74 +155,104 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_1.commitment + curr.batch_1.commitment;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_1.commitment;
-                                })}
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_1.commitment + curr.batch_1.commitment;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_1.commitment;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_1.realization + curr.batch_1.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_1.realization;
-                                })}    
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_1.realization + curr.batch_1.realization;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_1.realization;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_2.commitment + curr.batch_2.commitment;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_2.commitment;
-                                })}
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_2.commitment + curr.batch_2.commitment;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_2.commitment;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_2.realization + curr.batch_2.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_2.realization;
-                                })}
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_2.realization + curr.batch_2.realization;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_2.realization;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={5}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_3.commitment + curr.batch_3.commitment;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_3.commitment;
-                                })}
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_3.commitment + curr.batch_3.commitment;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_3.commitment;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={6}>
                             <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_3.realization + curr.batch_3.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_3.realization;
-                                })}
+                                {MoneyFormatter.format(
+                                    parseInt(
+                                        // @ts-ignore
+                                        data.items.reduce((prev, curr, idx) => {
+                                            if (idx === 1) {
+                                                return prev.batch_3.realization + curr.batch_3.realization;
+                                            }
+        
+                                            // @ts-ignore
+                                            return prev + curr.batch_3.realization;
+                                        })
+                                    )
+                                )}
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                     </Table.Summary.Row>
@@ -253,16 +285,26 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             <Typography.Paragraph>Total</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>{props.total.commitment_total}</Typography.Paragraph>
+                            <Typography.Paragraph>{MoneyFormatter.format(props.total.commitment_total)}</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
-                            <Typography.Paragraph>{props.total.commitment_total_percentage}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {props.total.commitment_total_percentage % 1 === 0
+                                    ? props.total.commitment_total_percentage 
+                                    : parseFloat(props.total.commitment_total_percentage.toString()).toFixed(2)
+                                }%
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>{props.total.realization_total}</Typography.Paragraph>
+                            <Typography.Paragraph>{MoneyFormatter.format(props.total.realization_total)}</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
-                            <Typography.Paragraph>{props.total.realization_total_percentage}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {props.total.realization_total_percentage % 1 === 0
+                                    ? props.total.realization_total_percentage 
+                                    : parseFloat(props.total.realization_total_percentage.toString()).toFixed(2)
+                                }%
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                     </Table.Summary.Row>
                 )}
