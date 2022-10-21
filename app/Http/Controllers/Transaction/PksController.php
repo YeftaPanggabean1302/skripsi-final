@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Transaction;
 
+use App\Domain\ActivityLog\Services\PksLogService;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
@@ -32,6 +33,7 @@ class PksController extends Controller
         private readonly PksCrudApplication       $pksCrudApplication,
         private readonly PksService               $pksService,
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
+        private readonly PksLogService            $pksLogService,
     )
     {
     }
@@ -75,6 +77,8 @@ class PksController extends Controller
             'data' => new DetailResource($pks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
+            'logs' => $this->pksLogService->getPksLogs($id),
+            'attachmentLogs' => $this->pksLogService->getPksAttachmentsHistory($id),
         ]);
     }
 
