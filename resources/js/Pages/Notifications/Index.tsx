@@ -43,6 +43,12 @@ const Index = (props: IProps): JSX.Element => {
                 sorter: true,
             },
             {
+                title: "Trigger",
+                key: "trigger",
+                dataIndex: "trigger",
+                sorter: true,
+            },
+            {
                 title: "To",
                 key: "to",
                 dataIndex: "to",
