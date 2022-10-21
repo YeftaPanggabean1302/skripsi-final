@@ -22,7 +22,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
 
     const handleDelete = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -76,7 +76,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                                 </Col>
                                 <Col xl={18}>
                                     <Typography.Text type="secondary">
-                                        {`${data.title} ${data.name}`}
+                                        {`${data.title} ${data.proposer}`}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -156,7 +156,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                                 </Col>
                                 <Col xl={18}>
                                     <Typography.Text type="secondary">
-                                        {data.proposer}
+                                        {data.name}
                                     </Typography.Text>
                                 </Col>
                             </Row>
