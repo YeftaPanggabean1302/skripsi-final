@@ -1,7 +1,11 @@
 import React, { useState } from "react";
 import { message, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -20,10 +24,11 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     const { data, status_options } = props;
     const { permissions } = props.user.info.role;
     const queryParams = new URLSearchParams(window.location.search);
+
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order"),
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
@@ -98,9 +103,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     return (
         <Main
             title="Legal Review"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-            ]}
+            breadcrumbs={[{ label: "Dashboard", href: Route.Dashboard }]}
         >
             <DataTable
                 loading={false}
