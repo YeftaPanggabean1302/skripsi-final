@@ -4,7 +4,7 @@ namespace App\Domain\IAM\Services;
 
 use Adldap\Laravel\Facades\Adldap;
 use Adldap\Models\Model;
-use Adldap\Query\Factory;
+use Adldap\Query\Builder;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,9 +39,9 @@ class UserService extends BaseService
      *
      * @param string $keyword
      * @param array $select
-     * @return Factory
+     * @return Builder
      */
-    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Factory
+    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Builder
     {
         return Adldap::search()->select($select)->where('givenname', 'starts_with', $keyword);
     }
@@ -51,9 +51,9 @@ class UserService extends BaseService
      *
      * @param string $username
      * @param array $select
-     * @return Factory
+     * @return Builder
      */
-    public function ldapGetByUsername(string $username, array $select = ['*']): Factory
+    public function ldapGetByUsername(string $username, array $select = ['*']): Builder
     {
         return Adldap::search()->select($select)->where('samaccountname', '=', $username);
     }
