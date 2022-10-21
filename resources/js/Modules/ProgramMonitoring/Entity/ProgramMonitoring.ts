@@ -47,7 +47,7 @@ export type TFormProgramMonitoring = {
     company_name: string;
     user_name: string;
     location: string;
-    progress: string;
+    progress: number;
     upload_file: string;
 };
 
