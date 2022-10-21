@@ -35,6 +35,7 @@ class DashboardApplication
             'total_proposal' => $this->summaryChartService->totalProposal($startDate, $endDate),
             'total_program_realization' => $this->summaryChartService->totalProgramRealization($startDate, $endDate),
             'budget_realization_percentage' => $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate),
+            'proposal_progress_percentages' => $this->summaryChartService->proposalProgressPercentages($startDate, $endDate),
             'commitment_budget' => $this->commitmentBudgetChartService->getChartData($startDate, $endDate),
             'paid_proposal_by_stakeholder' => $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate),
             'paid_proposal_by_province' => $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate),

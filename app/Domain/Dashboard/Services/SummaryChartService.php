@@ -3,8 +3,18 @@
 namespace App\Domain\Dashboard\Services;
 
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\Fpkk;
+use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Models\Survey;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Models\LegalReview;
+use App\Domain\Transaction\Models\LegalReviewSubmission;
+use App\Domain\Transaction\Models\Pks;
 use App\Domain\Transaction\Models\Spm;
 use Carbon\Carbon;
 
@@ -58,5 +68,85 @@ class SummaryChartService
         }
 
         return round($sumSpmPayment / $sumDistributionMemos * 100, 2);
+    }
+
+    /**
+     * Get the percentages of proposal progress in the given date range.
+     *
+     * @param Carbon $startDate The start date.
+     * @param Carbon $endDate The end date.
+     * @return float[] The percentages of proposal progress.
+     */
+    public function proposalProgressPercentages(Carbon $startDate, Carbon $endDate): array
+    {
+        $totalProposal = Proposal::where('is_usable', true)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalSurvey = Survey::where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalFsa = Fsa::where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalAssessment = Assessment::where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalDistributionMemo = DistributionMemo::where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->sum('total');
+
+        $totalFpkk = Fpkk::where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalLegalReview = LegalReviewSubmission::where('status', LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->sum('count');
+
+        $totalPks = Pks::where('status', PksStatusEnum::PKS_APPROVED)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalBast = Bast::where('is_proposal_selectable', true)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        $totalSpm = Spm::where('is_proposal_selectable', true)
+            ->where('status', ProposalStatus::DONE)
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->count();
+
+        return [
+            'survey' => $this->calculatePercentage($totalSurvey, $totalProposal),
+            'fsa' => $this->calculatePercentage($totalFsa, $totalProposal),
+            'assessment' => $this->calculatePercentage($totalAssessment, $totalProposal),
+            'distribution_memo' => $this->calculatePercentage($totalDistributionMemo, $totalProposal),
+            'fpkk' => $this->calculatePercentage($totalFpkk, $totalProposal),
+            'legal_review' => $this->calculatePercentage($totalLegalReview, $totalProposal),
+            'pks' => $this->calculatePercentage($totalPks, $totalProposal),
+            'bast' => $this->calculatePercentage($totalBast, $totalProposal),
+            'spm' => $this->calculatePercentage($totalSpm, $totalProposal),
+        ];
+    }
+
+    /**
+     * Calculate the percentage based on the given numerator and denominator.
+     * If denominator is zero, return zero.
+     *
+     * @param float $numerator The numerator.
+     * @param float $denominator The denominator.
+     * @return float The percentage.
+     */
+    private function calculatePercentage(float $numerator, float $denominator): float
+    {
+        if ($denominator === 0) {
+            return 0;
+        }
+
+        return round($numerator / $denominator * 100, 2);
     }
 }
