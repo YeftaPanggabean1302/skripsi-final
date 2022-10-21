@@ -41,7 +41,7 @@ type TPropsLegalReviewDetail = {
     user_pic_options: SelectOption[];
     user: {
         info: TDataUser;
-    }
+    };
 };
 
 const proposalColumns: TableColumnsType<TDataDraftPKS> = [
@@ -79,6 +79,16 @@ const proposalColumns: TableColumnsType<TDataDraftPKS> = [
         title: "Wilayah (Kota)",
         key: "proposal_location_city",
         dataIndex: "proposal_location_city",
+        sorter: true,
+    },
+];
+
+// TODO: adjust key & dataIndex of pic dh column with the correct data property
+const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
+    {
+        title: "PIC DH",
+        key: "pic_dh",
+        dataIndex: "pic_dh",
         sorter: true,
     },
 ];
@@ -212,7 +222,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.delete(`${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`);
+                Inertia.delete(
+                    `${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`,
+                );
             },
         });
     };
@@ -460,7 +472,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     }
                                     extra={
                                         data.status ===
-                                            ELegalReviewSubmissionStatus.ADD_PIC_DH && (
+                                            ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                        checkPermission(
+                                            permissions,
+                                            Permission.penunjukkanPicLegalReview,
+                                        ) && (
                                             <Button
                                                 type="primary"
                                                 htmlType="submit"
@@ -474,7 +490,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     className="support-document-list"
                                 >
                                     {data.status ===
-                                    ELegalReviewSubmissionStatus.ADD_PIC_DH ? (
+                                        ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.penunjukkanPicLegalReview,
+                                    ) ? (
                                         <Form.Item
                                             normalize={(value) =>
                                                 value.map((e) => ({
@@ -502,7 +522,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Form.Item>
                                     ) : (
                                         <Table
-                                            columns={proposalColumns}
+                                            // TODO: please change true with correct condition
+                                            // TODO: the correct condition should check if data pic dh is exist
+                                            columns={[
+                                                ...proposalColumns,
+                                                ...(true
+                                                    ? proposalColumnsPicDh
+                                                    : []),
+                                            ]}
                                             dataSource={list_draft_pks.items.filter(
                                                 (pks) =>
                                                     data.legalReviewSubmissionPksUser?.some(
