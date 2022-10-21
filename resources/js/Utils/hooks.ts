@@ -8,21 +8,26 @@ type PropsParams = {
 };
 
 export const useTableFilter = <T = any>() => {
-    const [status, setStatus] = useState({
-        isFetching: true
-    });
-  const queryParams = new URLSearchParams(window.location.search);
-  const params = useMemo(() => {
-    const config = {};
-    for (const [key, value] of queryParams.entries()) {
-      config[key] = value;
-    }
-    return config;
-  }, []);
+  const [status, setStatus] = useState({
+    isFetching: true,
+  });
 
-  const existingParams = Object.keys(params).reduce(
-    (a, c) => (params[c] ? { ...a, [c]: params[c] } : a),
-    {},
+  const [filters, setFilters] = useState(() => {
+    const queryParams = new URLSearchParams(window.location.search);
+    const filtersObj = {};
+    for (const [key, value] of queryParams.entries()) {
+      filtersObj[key] = value;
+    }
+    return filtersObj;
+  });
+
+  const existingParams = useMemo(
+    () =>
+      Object.keys(filters).reduce(
+        (a, c) => (filters[c] ? { ...a, [c]: filters[c] } : a),
+        {},
+      ),
+    [filters],
   );
 
   return {
@@ -31,20 +36,21 @@ export const useTableFilter = <T = any>() => {
         ...existingParams,
         ...propsParams,
       };
+      setFilters(data);
       Inertia.visit(window.location.pathname, {
         data: data,
         preserveState: true,
         preserveScroll: true,
         replace: true,
         onBefore: () => {
-            setStatus({
-                isFetching: true
-            });
+          setStatus({
+            isFetching: true,
+          });
         },
         onFinish: () => {
-            setStatus({
-                isFetching: false
-            });
+          setStatus({
+            isFetching: false,
+          });
         },
       });
     },
@@ -53,43 +59,44 @@ export const useTableFilter = <T = any>() => {
       filterTable: Record<string, FilterValue>,
       sorter: SorterResult<T>,
     ) => {
-        const tableFilters = {};
-        if (!Number.isNaN(pagination.current))
-            tableFilters["page"] = pagination.current;
-        if (!Number.isNaN(pagination.pageSize))
-            tableFilters["per_page"] = pagination.pageSize;
+      const tableFilters = {};
+      if (!Number.isNaN(pagination.current))
+        tableFilters["page"] = pagination.current;
+      if (!Number.isNaN(pagination.pageSize))
+        tableFilters["per_page"] = pagination.pageSize;
 
-        if(sorter?.order) {
-            if (sorter?.columnKey) tableFilters["sort"] = sorter?.columnKey;
+      if (sorter?.order) {
+        if (sorter?.columnKey) tableFilters["sort"] = sorter?.columnKey;
 
-            if (sorter.order === "ascend") tableFilters["order"] = "asc";
-            else if (sorter.order === "descend") tableFilters["order"] = "desc";
-        } else {
-            tableFilters["sort"] = undefined;
-            tableFilters["order"] = undefined;
-        }
+        if (sorter.order === "ascend") tableFilters["order"] = "asc";
+        else if (sorter.order === "descend") tableFilters["order"] = "desc";
+      } else {
+        tableFilters["sort"] = undefined;
+        tableFilters["order"] = undefined;
+      }
 
       const data = { ...existingParams, ...tableFilters };
 
+      setFilters(data);
       Inertia.visit(window.location.pathname, {
         data: data,
         preserveState: true,
         preserveScroll: true,
         replace: true,
         onBefore: () => {
-            setStatus({
-                isFetching: true
-            });
+          setStatus({
+            isFetching: true,
+          });
         },
         onFinish: () => {
-            setStatus({
-                isFetching: false
-            });
+          setStatus({
+            isFetching: false,
+          });
         },
       });
     },
-    filters: params as Record<keyof T, string>,
-    status
+    filters: filters as Record<any, string>,
+    status,
   };
 };
 

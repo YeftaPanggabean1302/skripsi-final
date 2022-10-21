@@ -1,13 +1,8 @@
-import React, { useMemo, useState } from "react";
-import { Input, Select, TableColumnsType, Tag } from "antd";
+import React, { useMemo } from "react";
+import { Select, TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useDidUpdateEffect, useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 
 import {
@@ -25,21 +20,13 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
     const { permissions } = props.user.info.role;
 
+    const { setQueryParams, implementFilterTable, filters } =
+        useTableFilter<TDataProposal>();
+
     const isHasPermissionCreate = checkPermission(
         permissions,
         Permission.tambahProposal,
     );
-
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        phase: queryParams.get("phase"),
-        status: queryParams.get("status"),
-    });
 
     const getStatusByPhase = (record: TDataProposal) => {
         let status = "";
@@ -80,46 +67,24 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     }, [filters]);
 
     const handleSearch = (text: string) => {
-        return setFilters((oldFilter) => ({
-            ...oldFilter,
+        return setQueryParams({
             page: "1",
             search: text,
-        }));
+        });
     };
 
     const handleStatusFilter = (text: string) => {
-        return setFilters((oldFilter) => ({
-            ...oldFilter,
+        return setQueryParams({
             page: "1",
             status: text,
-        }));
+        });
     };
 
     const handlePhaseFilter = (text: string) => {
-        return setFilters((oldFilter) => ({
-            ...oldFilter,
+        return setQueryParams({
             page: "1",
             phase: text,
-        }));
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataProposal>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
+            ...(text ? {} : { status: undefined }),
         });
     };
 
@@ -173,7 +138,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                         : {}),
                     hideFilter: true,
                 }}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
                 onSelectRow={handleOnSelectRow}
                 extra={
                     <>
@@ -184,12 +149,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                             value={filters.phase}
                             onChange={handlePhaseFilter}
                             options={proposal_phase_options}
-                            onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
-                                    status: "",
-                                }));
-                            }}
                         />
 
                         <Select
