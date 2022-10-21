@@ -317,7 +317,11 @@ class SpmService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
         
-        $roles = [RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
+        $roles = [RoleList::TJSL_FUNCTION_HEAD];
+        if ($spm->spm_type == 1) {
+            array_unshift($roles, RoleList::TJSL_COORDINATOR);
+        }
+
         foreach ($roles as $role) {
             $spm->phases()->create([
                 'role_id' => Role::where('name', $role)->value('id'),
