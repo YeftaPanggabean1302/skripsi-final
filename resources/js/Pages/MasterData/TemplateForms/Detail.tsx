@@ -59,7 +59,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
 
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",

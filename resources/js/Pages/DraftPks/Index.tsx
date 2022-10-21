@@ -9,7 +9,11 @@ import {
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { message, TableColumnsType, Tag, Typography } from "antd";
-import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import React, { useState } from "react";
 
 const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
@@ -19,10 +23,10 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order"),
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get('status') || "",
+        status: queryParams.get("status") || "",
     });
 
     const handleOnSelectRow = (record: TDataDraftPKS) => {
@@ -39,7 +43,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                 if (res.props.error) {
                     message.error(res.props.error?.errors.search);
                 }
-            }
+            },
         });
     }, [filters]);
 

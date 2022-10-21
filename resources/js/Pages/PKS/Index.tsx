@@ -5,7 +5,11 @@ import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
+import {
+    FilterValue,
+    SorterResult,
+    TablePaginationConfig,
+} from "antd/lib/table/interface";
 import React, { useState } from "react";
 
 const PKS = (props: TPropsPKS): JSX.Element => {
@@ -15,10 +19,10 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
         sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
+        order: queryParams.get("order"),
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status") || ""
+        status: queryParams.get("status") || "",
     });
 
     const handleOnSelectRow = (record: TDataPKS) => {
