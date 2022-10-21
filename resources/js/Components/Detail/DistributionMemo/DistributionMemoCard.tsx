@@ -85,12 +85,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                                 </Typography.Text>
                             </Col>
                             <Col span={15}>
-                                <Typography.Text
-                                    italic
-                                    style={{
-                                        color: "#01058A",
-                                    }}
-                                >
+                                <Typography.Text>
                                     {stateMemo?.notes}
                                 </Typography.Text>
                             </Col>
