@@ -6,15 +6,15 @@ import {
     SorterResult,
     TablePaginationConfig,
 } from "antd/lib/table/interface";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
-import DataTable from "../../../Components/DataTable/DataTable";
+import { Main } from "@/Layouts/Main";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
 
 import {
     TDataLegalReviewSubmission,
     TPropsLegalReviewSubmission,
     TableColumn,
-} from "../../../Modules/LegalReviewSubmission/index";
+} from "@/Modules/LegalReviewSubmission/index";
 import { Route } from "@/Enums/Route";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
