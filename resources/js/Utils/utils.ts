@@ -104,8 +104,9 @@ export const confirmDelete = (): boolean => {
   return confirm("Apakah anda yakin akan menghapus data ini?");
 };
 
-export const transformArrayToCommaSeparated = (data: string): string => {
-  return data.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export const transformArrayToCommaSeparated = (data: any): string => {
+  return data?.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
 };
 
 export const checkActiveUrl = (url: string, include = ""): boolean => {
@@ -122,19 +123,11 @@ export const checkActiveUrl = (url: string, include = ""): boolean => {
   return false;
 };
 
-type FilterDataKeys = "page" | "order" | "sort" | "search" | "per_page";
-
 export const checkFilterActive = (
-  filterData: Record<FilterDataKeys, string | number>,
-  excludedKeys: FilterDataKeys[] = [
-    "page",
-    "order",
-    "sort",
-    "search",
-    "per_page",
-  ],
+  filterData: Record<string, any>,
+  excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"],
 ): boolean => {
-  const find = Object.keys(filterData).find((key: FilterDataKeys) => {
+  const find = Object.keys(filterData).find((key) => {
     return !excludedKeys.includes(key) && !!filterData[key];
   });
 
@@ -179,7 +172,7 @@ export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 export const createYupSync = (schema) => {
   const rule = ({ getFieldsValue }) => ({
     async validator({ field }) {
-      await schema.validateSyncAt(field, getFieldsValue());
+      await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
     },
   });
 
