@@ -85,7 +85,7 @@
 "FPKK",Daftar FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
 "FPKK",Tambah FPKK,,Staff TJSL,,,,,,,,,,,Kepala Divisi DSP
 "FPKK",Detail FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
-"FPKK",Edit FPKK,,Staff TJSL,,,,,,,,,,,
+"FPKK",Edit FPKK,,Staff TJSL,,,,,,,,,,,Kepala Divisi DSP
 "FPKK",Hapus FPKK,,Staff TJSL,,,,,,,,,,,
 "FPKK",Menambah Beban Headcount,,,,,Staff DAA,,,,,,,,
 "FPKK",Menyetujui Beban Headcount,,,,,,Kepala Divisi DAA,,,,,,,
