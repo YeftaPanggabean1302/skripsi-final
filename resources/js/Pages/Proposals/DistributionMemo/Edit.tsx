@@ -266,7 +266,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                         control={control}
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
-                                        module="upload_file"
+                                        module="distribution-memos"
                                         prefix={watch("batch")}
                                         fileVersion={1}
                                         accept=".doc, .docx"
