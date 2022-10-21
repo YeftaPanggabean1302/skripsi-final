@@ -16,6 +16,7 @@ class RoleList extends Enum
     const DH_TEAM_LEADER = 'Team Leader DH';
     const DH_PIC = 'PIC DH';
     const DH_DIVISION_HEAD = 'Kepala Divisi DH';
+    const DSP_DIVISION_HEAD = 'Kepala Divisi DSP';
     const DSP_DIRECTOR = 'Direktur DSP';
     const OPERATIONAL_DIRECTOR = 'Direktur Operasional';
     const OTHER_DIRECTOR = 'Direktur Lainnya';
