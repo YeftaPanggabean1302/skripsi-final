@@ -374,7 +374,6 @@ class FpkkService extends BaseService
      */
     public function createFpkkPhases(int $id): void
     {
-        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
         $fpkk = $this->fpkk->find($id);
         $fpkk->phases()
             ->where([
@@ -385,6 +384,11 @@ class FpkkService extends BaseService
             ->update([
                 'status' => PhaseStatus::APPROVED,
             ]);
+
+        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_FUNCTION_HEAD];
+        if($fpkk->fpkk_type == 1) {
+            array_splice($roles, 2, 0, RoleList::TJSL_COORDINATOR);
+        }
 
         foreach ($roles as $role) {
             $fpkk->phases()->create([
