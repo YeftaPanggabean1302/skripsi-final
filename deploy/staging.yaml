@@ -13,13 +13,13 @@
       args:
         chdir: "{{ deploy_path }}"
 
-    - name: "Running yarn install"
-      ansible.windows.win_shell: yarn install
+    - name: "Running npm install"
+      ansible.windows.win_shell: npm ci
       args:
         chdir: "{{ deploy_path }}"
 
-    - name: "Running yarn scripts"
-      ansible.windows.win_shell: "yarn run {{ item }}"
+    - name: "Running npm scripts"
+      ansible.windows.win_shell: "npm run {{ item }}"
       args:
         chdir: "{{ deploy_path }}"
       with_items:
@@ -35,7 +35,5 @@
       args:
         chdir: "{{ deploy_path }}"
       with_items:
-        - config:clear
-        - cache:clear
-        - view:clear
+        - optimize
         - migrate
