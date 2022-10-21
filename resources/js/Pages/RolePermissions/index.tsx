@@ -1,13 +1,13 @@
-import React, { useState } from "react";
+import React from "react";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { TDataRole } from "@/Modules/Role";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useDidUpdateEffect, useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import DataGrid from "@/Components/DataGrid/DataGrid";
 import CardItemRole from "@/Modules/Role/Components/CardItemRole";
-import type { PaginationProps } from 'antd';
+import type { PaginationProps } from "antd";
 import { Modal } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 
@@ -19,27 +19,16 @@ type TPropsRole = {
 
 const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     const { data } = propsRole;
-    const queryParams = new URLSearchParams(window.location.search);
+    const { setQueryParams, filters } = useTableFilter<TDataRole>();
 
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-    });
-
-    const handlePageChange: PaginationProps["onChange"] = (
-        page,
-        pageSize,
-    ) => {
-        setFilters({
-            ...filters,
-            page: page.toString() || "1",
-            per_page: pageSize.toString() || queryParams.get("per_page") || "10",
+    const handlePageChange: PaginationProps["onChange"] = (page, pageSize) => {
+        setQueryParams({
+            page: page,
+            per_page: pageSize,
         });
     };
-
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, search: text, page: "1" });
+        return setQueryParams({ search: text, page: "1" });
     };
 
     useDidUpdateEffect(() => {

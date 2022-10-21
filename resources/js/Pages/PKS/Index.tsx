@@ -2,65 +2,20 @@ import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
-import React, { useState } from "react";
+
+import React from "react";
 
 const PKS = (props: TPropsPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, pks_status_options } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order"),
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status") || "",
-    });
+
+    const { setQueryParams, implementFilterTable } = useTableFilter<TDataPKS>();
 
     const handleOnSelectRow = (record: TDataPKS) => {
         Inertia.visit(`${Route.PKS}/${record.id}`);
-    };
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataPKS>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
     };
 
     const getStatusFPKKColor = (status: string) => {
@@ -134,8 +89,12 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         [],
     );
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByStatus = (status: string) => {
-        return setFilters({ ...filters, page: "1", status });
+        return setQueryParams({ page: "1", status });
     };
 
     return (
@@ -159,7 +118,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                     onChangeFilter: handleFilterByStatus,
                 }}
                 onSelectRow={handleOnSelectRow}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );
