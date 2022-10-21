@@ -317,7 +317,11 @@ class SpmService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
         
-        $roles = [RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
+        $roles = [RoleList::TJSL_FUNCTION_HEAD];
+        if ($spm->spm_type == 1) {
+            array_unshift($roles, RoleList::TJSL_COORDINATOR);
+        }
+
         foreach ($roles as $role) {
             $spm->phases()->create([
                 'role_id' => Role::where('name', $role)->value('id'),
@@ -368,8 +372,10 @@ class SpmService extends BaseService
     {
         if ($budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
             return 3;
-        } elseif ($budget <= SpmBudgetThreshold::TWO_HUNDRED_MILLION && $budget > SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
-            return 3;
+        } elseif ($budget > SpmBudgetThreshold::TWO_HUNDRED_MILLION && $budget <= SpmBudgetThreshold::FIVE_HUNDRED_MILLION) {
+            return 2;
+        } else {
+            return 1;
         }
     }
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Proposal;
 
-use App\Domain\ActivityLog\Services\FpkkLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
@@ -10,12 +9,14 @@ use App\Shareds\ApplicationLayer;
 use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Routing\Redirector;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
 use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\ActivityLog\Services\FpkkLogService;
 use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
@@ -171,9 +172,16 @@ class FpkkController extends Controller
         } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
             $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         }
-        // TODO: uncomment if ready to deploy
-        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
-        $directorUsers = $this->fpkkCrudApplication->getDirectorUsers();
+        
+        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ?$this->fpkkCrudApplication->getDirectorUsers() : null;
+
+        $isUserIdMatch = $currentPhase->user_id == null ? false : $currentPhase->user_id !== Auth::user()->id;
+
+        abort_if(
+            $fpkkData->status !== ProposalStatus::APPROVAL && 
+            $currentPhase->role_id !== Auth::user()->role->id && 
+            $isUserIdMatch, 403);
+
         $props = [
             'fpkkData' => new FpkkDetailResource($fpkkData),
             'directorUsers' => $directorUsers,
