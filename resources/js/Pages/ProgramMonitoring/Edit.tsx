@@ -33,7 +33,12 @@ const schema: yup.SchemaOf<TFormProgramMonitoring> = yup.object().shape({
 const Edit = (props: TPropsEditProgramMonitoring) => {
     const { isLoading, setIsLoading } = useLoading();
     const { data, user } = props;
-    const [proposals, setProposals] = React.useState([]);
+    const [proposals, setProposals] = React.useState([
+        {
+            label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
+            value: props.data.proposal_id,
+        },
+    ]);
     const [form] = Form.useForm();
 
     const {
@@ -49,7 +54,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
             location: `Desa ${data?.locations?.village} Kecamatan ${data?.locations?.district}, ${data?.locations?.city}, Provinsi ${data?.locations?.province}`,
             progress: data?.progress,
             proposal_id: data?.proposal_id,
-            proposal_title: data?.proposal_title,
+            proposal_title: `${data?.proposal_number} - ${data?.proposal_title}`,
             upload_file: data?.attachments?.upload_file,
             user_name: user?.info?.name,
         },
@@ -79,7 +84,17 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
             keyword: keyword,
             columns: "proposal_number",
         }).then((res) => {
-            setProposals(res.data.data);
+            const listProposal = res.data.data;
+            const indexProposal = res.data.data.findIndex(
+                (proposal) => proposal == props.data.proposal_id,
+            );
+            if (!(indexProposal >= 0)) {
+                listProposal.push({
+                    label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
+                    value: props.data.proposal_id,
+                });
+            }
+            setProposals(listProposal);
         });
     };
 
@@ -88,6 +103,15 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
     };
 
     React.useEffect(() => {
+        form.setFieldsValue({
+            company_name: data?.beneficiary_company_name,
+            location: `Desa ${data?.locations?.village} Kecamatan ${data?.locations?.district}, ${data?.locations?.city}, Provinsi ${data?.locations?.province}`,
+            progress: data?.progress,
+            proposal_id: data?.proposal_id,
+            proposal_title: `${data?.proposal_number} - ${data?.proposal_title}`,
+            upload_file: data?.attachments?.upload_file,
+            user_name: user?.info?.name,
+        });
         handleSearchProposal();
     }, []);
 
