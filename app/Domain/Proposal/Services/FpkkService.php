@@ -57,15 +57,15 @@ class FpkkService extends BaseService
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
             if ($proposal->type == ProposalType::TJSL) {
                 updateProposalSelectability(
-                    ['is_assigned_to_fpkk' => true], 
-                    ProposalDistributionMemo::class, 
-                    $proposal->id, 
+                    ['is_assigned_to_fpkk' => true],
+                    ProposalDistributionMemo::class,
+                    $proposal->id,
                 );
             } else {
                 updateProposalSelectability(
-                    ['is_proposal_selectable' => false], 
-                    Assessment::class, 
-                    $proposal->id, 
+                    ['is_proposal_selectable' => false],
+                    Assessment::class,
+                    $proposal->id,
                 );
             }
 
@@ -101,34 +101,34 @@ class FpkkService extends BaseService
 
             $oldFpkk = $fpkk->replicate();
             $fpkk->fill($attributes)->updateOrFail();
-            
+
             if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
                 if ($oldFpkk->proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
-                        ['is_assigned_to_fpkk' => false], 
-                        ProposalDistributionMemo::class, 
-                        $oldFpkk->proposal_id, 
+                        ['is_assigned_to_fpkk' => false],
+                        ProposalDistributionMemo::class,
+                        $oldFpkk->proposal_id,
                     );
                 } else {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => true], 
-                        Assessment::class, 
-                        $oldFpkk->proposal_id, 
+                        ['is_proposal_selectable' => true],
+                        Assessment::class,
+                        $oldFpkk->proposal_id,
                     );
                 }
 
                 $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
                 if ($proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
-                        ['is_assigned_to_fpkk' => true], 
-                        ProposalDistributionMemo::class, 
-                        $proposal->id, 
+                        ['is_assigned_to_fpkk' => true],
+                        ProposalDistributionMemo::class,
+                        $proposal->id,
                     );
                 } else {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => false], 
-                        Assessment::class, 
-                        $proposal->id, 
+                        ['is_proposal_selectable' => false],
+                        Assessment::class,
+                        $proposal->id,
                     );
                 }
             }
@@ -229,6 +229,8 @@ class FpkkService extends BaseService
     {
         $availableProposals = [];
 
+        $userRole = Auth::user()->role->name;
+
         $smiShareProposals = Proposal::whereHas('assessment', function ($query) {
             $query->where([
                 ['status', ProposalStatus::DONE],
@@ -241,7 +243,7 @@ class FpkkService extends BaseService
 
         foreach ($smiShareProposals as $smiShareProposal) {
 
-            $smiShareProposalAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\Assessment')
+            $smiShareProposalAttachment = Attachment::where('module_type', Assessment::class)
                 ->where('module_id', $smiShareProposal->assessment->id)
                 ->latest()
                 ->value('upload_file');
@@ -254,13 +256,23 @@ class FpkkService extends BaseService
                 $approvedBudget = $approvedBudget * ($terminPercentages[($smiShareProposal['assessment']['payment_stage']) - 1] / 100);
             }
 
-            $availableProposals[] = [
-                'id' => (int)$smiShareProposal->id,
-                'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
-                'budget' => (float)$approvedBudget,
-                'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
-                'memoAttachment' => null
-            ];
+            if ($userRole == RoleList::TJSL_STAFF && $approvedBudget <= FpkkBudgetThreshold::FIFTY_MILLION) {
+                $availableProposals[] = [
+                    'id' => (int)$smiShareProposal->id,
+                    'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
+                    'budget' => (float)$approvedBudget,
+                    'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
+                    'memoAttachment' => null
+                ];
+            } elseif ($userRole == RoleList::DSP_DIVISION_HEAD && $approvedBudget > FpkkBudgetThreshold::FIFTY_MILLION) {
+                $availableProposals[] = [
+                    'id' => (int)$smiShareProposal->id,
+                    'name' => $smiShareProposal->proposal_number . ' - ' . $smiShareProposal->title,
+                    'budget' => (float)$approvedBudget,
+                    'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
+                    'memoAttachment' => null
+                ];
+            }
         }
 
         $memoProposals = ProposalDistributionMemo::with('proposal')
@@ -275,23 +287,33 @@ class FpkkService extends BaseService
 
             $assessmentId = Assessment::where('proposal_id', $memoProposal['proposal_id'])->value('id');
 
-            $assessmentAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\Assessment')
+            $assessmentAttachment = Attachment::where('module_type', Assessment::class)
                 ->where('module_id', $assessmentId)
                 ->latest()
                 ->value('upload_file');
 
-            $distributionMemoAttachment = Attachment::where('module_type', 'App\Domain\Proposal\Models\DistributionMemo')
+            $distributionMemoAttachment = Attachment::where('module_type', DistributionMemo::class)
                 ->where('module_id', $memoProposal['distribution_memo_id'])
                 ->latest()
                 ->value('upload_file');
 
-            $availableProposals[] = [
-                'id' => (int)$memoProposal->proposal_id,
-                'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
-                'budget' => (float)$memoProposal->budget_realization,
-                'assessmentAttachment' => attachmentResource($assessmentAttachment),
-                'memoAttachment' => attachmentResource($distributionMemoAttachment)
-            ];
+            if ($userRole == RoleList::TJSL_STAFF && $memoProposal->budget_realization <= FpkkBudgetThreshold::FIFTY_MILLION) {
+                $availableProposals[] = [
+                    'id' => (int)$memoProposal->proposal_id,
+                    'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
+                    'budget' => (float)$memoProposal->budget_realization,
+                    'assessmentAttachment' => attachmentResource($assessmentAttachment),
+                    'memoAttachment' => attachmentResource($distributionMemoAttachment)
+                ];
+            } elseif ($userRole == RoleList::DSP_DIVISION_HEAD && $memoProposal->budget_realization > FpkkBudgetThreshold::FIFTY_MILLION) {
+                $availableProposals[] = [
+                    'id' => (int)$memoProposal->proposal_id,
+                    'name' => $memoProposal->proposal->proposal_number . ' - ' . $memoProposal->proposal->title,
+                    'budget' => (float)$memoProposal->budget_realization,
+                    'assessmentAttachment' => attachmentResource($assessmentAttachment),
+                    'memoAttachment' => attachmentResource($distributionMemoAttachment)
+                ];
+            }
         }
 
         if ($proposalId) {
@@ -386,6 +408,10 @@ class FpkkService extends BaseService
             ]);
 
         $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_COORDINATOR, RoleList::TJSL_FUNCTION_HEAD];
+
+        if ($fpkk->fpkk_type == 1) {
+            array_splice($roles, 3, 0, RoleList::DSP_DIVISION_HEAD);
+        }
 
         foreach ($roles as $role) {
             $fpkk->phases()->create([
