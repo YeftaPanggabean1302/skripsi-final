@@ -146,7 +146,7 @@ const Create = (props) => {
                         >
                             <UploadTemplateInput
                                 placeholder="Tambah File"
-                                module="upload_file"
+                                module="basts"
                                 accept={docFileType}
                                 templateUrl={props.download_bast_template}
                             />

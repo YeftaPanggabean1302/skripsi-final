@@ -208,7 +208,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="upload_file"
+                                                module="program-monitoring"
                                                 prefix="programMonitoring"
                                                 fileVersion={1}
                                                 accept={pdfFileType}

@@ -150,13 +150,15 @@ class SpmController extends Controller
     public function revision(int $id): Response
     {
         $spmData = $this->spmCrudApplication->find($id);
+        $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
+        $proposalData->current_spm_id = $id;
 
         return Inertia::render('SPM/Edit', [
-            'data' => new SpmDetailResource($this->proposalCrudApplication->find($spmData->proposal_id)),
+            'data' => new SpmEditResource($proposalData),
             'spmAttachmentTemplate' => $this->spmCrudApplication->getFileLinkTemplateForm(),
             'isRevision' => true,
             'paymentTypes' => ['Tunai', 'Transfer'],
-            'proposals' => $this->spmCrudApplication->getFinalProposals(),
+            'proposals' => $this->spmCrudApplication->getFinalProposals($spmData->proposal_id),
         ]);
     }
 

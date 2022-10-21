@@ -46,9 +46,9 @@ export type TFormStakeholder = Pick<
     | "name"
     | "mobile"
 > & {
-    phone: string;
-    email: string;
-    fax: string;
+    phone: string[];
+    email: string[];
+    fax?: string[];
 };
 
 type FilterOption = {

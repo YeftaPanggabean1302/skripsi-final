@@ -38,6 +38,7 @@ class AssessmentService extends BaseService
      * Create new data with attachment
      *
      * @param array $attributes
+     * @param array $attrProposals
      * @param array $attrAttchment
      * @return Assessment
      * @throws \Throwable
@@ -79,6 +80,7 @@ class AssessmentService extends BaseService
      *
      * @param Assessment $assessment
      * @param array $attributes
+     * @param array $attrProposals
      * @param array $attrAttchment
      * @return void
      * @throws \Throwable

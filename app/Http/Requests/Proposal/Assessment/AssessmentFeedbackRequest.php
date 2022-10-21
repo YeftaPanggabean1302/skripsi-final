@@ -30,6 +30,7 @@ class AssessmentFeedbackRequest extends FormRequest
             'handover_method' => ['required'],
             'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
             'upload_file' => ['nullable'],
+            'approved_budget' => ['required'],
         ];
     }
 
@@ -45,6 +46,7 @@ class AssessmentFeedbackRequest extends FormRequest
             'handover_method' => 'Metode Serah Terima',
             'stage_percentage' => 'Prosentase Tahapan',
             'upload_file' => 'File Assessment',
+            'approved_budget' => 'Anggaran yang di setujui',
         ];
     }
 

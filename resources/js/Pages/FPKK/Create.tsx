@@ -230,7 +230,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                             <UploadTemplateInput
                                 accept={docFileType}
                                 placeholder="Tambah File"
-                                module="upload_file"
+                                module="fpkk"
                                 prefix="fpkk"
                                 templateUrl={props.fpkkAttachmentTemplate}
                             />
