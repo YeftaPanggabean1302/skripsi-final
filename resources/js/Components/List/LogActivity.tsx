@@ -7,7 +7,7 @@ interface IProps {
 }
 const LogActivityList = (props: IProps) => {
     return (
-        <Space direction="vertical" size="middle">
+        <Space direction="vertical" size="middle" className="card-scroll">
             {props.logs?.map((log, logIdx) => (
                 <Row key={`${log.created_at + logIdx}`}>
                     <Col span={7}>
