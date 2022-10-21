@@ -11,13 +11,13 @@ stages:
     - node_modules
   allow_failure: false
   before_script:
-    - yarn install
+    - npm ci
 
 test_develop:node_build:
   extends: .test_node_build_job
   only: [develop]
   script:
-  - yarn run dev
+  - npm run dev
 
 deploy_develop:
   stage: deploy
@@ -38,7 +38,7 @@ test_staging:node_build:
   extends: .test_node_build_job
   only: [staging]
   script:
-  - yarn run prod
+  - npm run prod
 
 deploy_staging:
   stage: deploy
