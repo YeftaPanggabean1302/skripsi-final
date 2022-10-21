@@ -4,9 +4,9 @@ import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { TPropsSector } from "../../../Modules/Sectors";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { TPropsSector } from "@/Modules/Sectors";
 import { MoneyFormatter } from "@/Utils/utils";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {

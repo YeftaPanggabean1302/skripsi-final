@@ -4,9 +4,9 @@ import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { TPropsLocation } from "../../../Modules/Locations";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { TPropsLocation } from "@/Modules/Locations";
 
 const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
     const deleteHandler = () => {
