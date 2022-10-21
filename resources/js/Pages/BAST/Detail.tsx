@@ -1,11 +1,12 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
-import { LogActivity } from "@/Modules/Common";
+import { LogActivity, TLogAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -24,6 +25,7 @@ type TPropsBASTDetail = {
     };
     user: TUserInfo;
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
@@ -249,14 +251,22 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <a href={bast?.attachment?.upload_file_url}>
+                                                <a
+                                                    href={
+                                                        bast?.attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
                                                     <Typography.Text
                                                         italic
                                                         style={{
                                                             color: "#01058A",
                                                         }}
                                                     >
-                                                        {bast?.attachment?.upload_file}
+                                                        {
+                                                            bast?.attachment
+                                                                ?.upload_file
+                                                        }
                                                     </Typography.Text>
                                                 </a>
                                             </Col>
@@ -321,7 +331,11 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         borderBottom: "1.5px solid #dadada",
                                     }}
                                     title="Log History File BAST"
-                                ></Card>
+                                >
+                                    <LoghistoryFile
+                                        logs={props.attachmentLogs}
+                                    />
+                                </Card>
                             </div>
                         </Col>
                     </Row>

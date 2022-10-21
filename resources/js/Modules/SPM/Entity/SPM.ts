@@ -1,4 +1,9 @@
-import { IPaginateResponse, LogActivity, TAttachment } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TAttachment,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 
 export type TDataSPMProposal = {
@@ -34,6 +39,13 @@ export type TPropsSPM = {
     spmStatuses: Array<string>;
 };
 
+export type TSPMPhase = {
+    role_id: number;
+    role_name: string;
+    user_id?: number;
+    user_name?: string;
+};
+
 export type TPropsSPMDetail = {
     data: TDataSPMProposal & {
         status: string;
@@ -53,6 +65,10 @@ export type TPropsSPMDetail = {
     };
     user: TUserInfo;
     logs: LogActivity[];
+    currentPhase: {
+        data: TSPMPhase;
+    };
+    attachmentLogs: TLogAttachment[];
 };
 
 export type TPropsCreateSPM = {

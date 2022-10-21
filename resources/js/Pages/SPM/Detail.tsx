@@ -2,6 +2,7 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -108,9 +109,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
         });
     };
 
+    const getCurrentPhasePermission = () => {
+        const currentPhaseUserId = props.currentPhase?.data?.user_id;
+        if (!currentPhaseUserId) {
+            return +props.currentPhase?.data?.role_id === user?.info?.role?.id;
+        } else {
+            return +props.currentPhase?.data?.user_id === user?.info?.id;
+        }
+    };
+
+    const currentPhasePermission = getCurrentPhasePermission();
+
     const isShowDecision =
         checkPermission(permissions, Permission.keputusanSpmpum) &&
-        data.status === SPMStatus.Approval;
+        data.status === SPMStatus.Approval &&
+        currentPhasePermission;
 
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
@@ -393,7 +406,12 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp.{MoneyFormatter.format(parseInt(data?.payment_amount)) || 0}
+                                                    Rp.
+                                                    {MoneyFormatter.format(
+                                                        parseInt(
+                                                            data?.payment_amount,
+                                                        ),
+                                                    ) || 0}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -461,17 +479,19 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                         </Row>
 
-                                        {data?.status === SPMStatus.Feedback && (
-                                            <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                                        {data?.status ===
+                                            SPMStatus.Feedback && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
                                                         Masukkan
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
-                                                    <Typography.Text
-                                                        italic
-                                                    >
+                                                    <Typography.Text italic>
                                                         {data?.feedback_note}
                                                     </Typography.Text>
                                                 </Col>
@@ -540,7 +560,11 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         borderBottom: "1.5px solid #dadada",
                                     }}
                                     title="Log History File SPM"
-                                ></Card>
+                                >
+                                    <LoghistoryFile
+                                        logs={props.attachmentLogs}
+                                    />
+                                </Card>
                             </div>
                         </Col>
                     </Row>

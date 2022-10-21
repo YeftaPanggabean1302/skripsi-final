@@ -14,6 +14,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
+import { formatCurrency } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -189,14 +190,13 @@ const Edit = (props: TPropsEditSPM) => {
                                 onClick={
                                     isRevision ? handleCancel : handleDraft
                                 }
-                                style={{ border: "1px solid #01048A" }}
                             >
                                 {isRevision ? "Batal" : "Simpan"}
                             </Button>
                             <Button
+                                disabled={!isValid}
                                 type="primary"
                                 onClick={handleSave}
-                                style={{ backgroundColor: "#01048A" }}
                             >
                                 Kirim
                             </Button>
@@ -444,7 +444,12 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {data?.spm_data?.payment_amount}
+                                                {formatCurrency(
+                                                    parseInt(
+                                                        data?.spm_data
+                                                            ?.payment_amount,
+                                                    ),
+                                                )}
                                             </Typography.Text>
                                         </Col>
                                     </Row>

@@ -1,5 +1,7 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -250,44 +252,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         options={dummyFilter}
                                     />
 
-                                    <Space direction="vertical" size="middle">
-                                        {[
-                                            {
-                                                id: 1,
-                                                actor: "Anda",
-                                                action: "Menambahkan Proposal",
-                                                date: "13 April 2022",
-                                            },
-                                            {
-                                                id: 2,
-                                                actor: "Anda",
-                                                action: "Mengupdate Proposal",
-                                                date: "14 April 2022",
-                                            },
-                                        ].map((log) => (
-                                            <Row key={log.id}>
-                                                <Col span={7}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#01048A",
-                                                        }}
-                                                    >
-                                                        {log.actor}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={10}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.action}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.date}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        ))}
-                                    </Space>
+                                    <LogActivityList logs={props.logs} />
                                 </Card>
                                 <Card
                                     style={{
@@ -299,7 +264,11 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                     }}
                                     title="Log History File Progress 
                                     Realisasi"
-                                ></Card>
+                                >
+                                    <LoghistoryFile
+                                        logs={props.attachmentLogs}
+                                    />
+                                </Card>
                             </div>
                         </Col>
                     </Row>

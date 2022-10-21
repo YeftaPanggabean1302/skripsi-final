@@ -18,8 +18,14 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -31,7 +37,9 @@ type TPropsPKS = {
     list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
     user: {
         info: TDataUser;
-    }
+    };
+    attachmentLogs: TLogAttachment[];
+    logs: LogActivity[];
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
@@ -139,7 +147,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             headStyle={{
                                 borderBottom: "1.5px solid #dadada",
                             }}
-                            title="Workflow / Log Feedback Memo"
+                            title="Workflow / Log Feedback PKS"
                         >
                             <SelectInput
                                 placeholder="Filter"
@@ -149,25 +157,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 options={dummyFilter}
                             />
 
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
+                            <LogActivityList logs={props.logs} />
                         </Card>
 
                         <Card
@@ -178,35 +168,9 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             headStyle={{
                                 borderBottom: "1.5px solid #dadada",
                             }}
-                            title="Log History File Memo"
+                            title="Log History File PKS"
                         >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
+                            <LoghistoryFile logs={props.attachmentLogs} />
                         </Card>
                     </Col>
                 </Row>

@@ -1,5 +1,9 @@
-import { TAttachment } from "./../../Common/Type/Common";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TAttachment,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { TDataLocation } from "@/Modules/Locations";
 
@@ -33,6 +37,8 @@ export type TPropsProgramMonitoringDetail = {
         title: string;
         user_name: string;
     };
+    attachmentLogs: TLogAttachment[];
+    logs: LogActivity[];
 };
 
 export type TFormProgramMonitoring = {
