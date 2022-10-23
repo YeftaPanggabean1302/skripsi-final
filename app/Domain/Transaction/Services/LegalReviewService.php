@@ -177,10 +177,14 @@ class LegalReviewService extends BaseService
                     'approved_by' => Auth::id(),
                     'notes' => $notes,
                 ]);
-                $instance->phases()->notApproved()->first()->update([
-                    'status' => PhaseStatus::FEEDBACK,
-                    'description' => $notes,
-                ]);
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    $phase->update([
+                        'status' => PhaseStatus::FEEDBACK,
+                        'description' => $notes,
+                    ]);
+                }
+
                 event(new ApprovalEvent($instance, RoleList::DH_PIC, TriggerModuleName::FEEDBACK_REVISION));
             });
         });

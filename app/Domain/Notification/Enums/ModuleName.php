@@ -13,7 +13,7 @@ class ModuleName extends Enum
     const PROPOSAL = 'Proposal';
     const DISTRIBUTION_MEMO = 'Memo Penyaluran';
     const FPKK = 'FPKK';
-    const SUBMISSION_LEGAL_REVIEW = 'Pengajuan Legal Review';
+    const LEGAL_REVIEW_SUBMISSION = 'Pengajuan Legal Review';
     const LEGAL_REVIEW = 'Legal Review';
     const PKS = 'PKS';
     const BAST = 'BAST';
@@ -50,7 +50,7 @@ class ModuleName extends Enum
                     RoleList::OTHER_DIRECTOR,
                 ];
                 break;
-            case self::SUBMISSION_LEGAL_REVIEW:
+            case self::LEGAL_REVIEW_SUBMISSION:
                 $roles = LegalReviewSubmissionRolePhase::getValues();
                 break;
             case self::LEGAL_REVIEW:
@@ -75,19 +75,29 @@ class ModuleName extends Enum
     }
 
     /**
-     * Get the list of module name that can be accessed by the given role.
-     *
-     * Jika ada case berbeda:
-     * $triggers = [];
-     * switch ($module) {
-     *     case self::PROPOSAL:
-     *         $triggers = [...];
+     * Get the list of triiger name that can be accessed by the given module name.
      *
      * @param string|null $module
      * @return array
      */
     public static function getTriggerByModule(?string $module): array
     {
-        return TriggerModuleName::getValues();
+        $triggers = [
+            TriggerModuleName::APPROVAL,
+            TriggerModuleName::APPROVED_REJECTED,
+            TriggerModuleName::FEEDBACK_REVISION,
+        ];
+
+        switch ($module) {
+            case self::LEGAL_REVIEW_SUBMISSION:
+                $triggers = [
+                    ...$triggers,
+                    TriggerModuleName::SEND_TO_PIC_DH,
+                ];
+                break;
+            default:
+        }
+
+        return $triggers;
     }
 }
