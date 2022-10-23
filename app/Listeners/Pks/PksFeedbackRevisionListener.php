@@ -4,7 +4,7 @@ namespace App\Listeners\Pks;
 
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodyProposalModule;
+use App\Domain\Notification\Generates\SetBodyPksModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\Pks;
 use App\Events\ApprovalEvent;
@@ -41,7 +41,7 @@ class PksFeedbackRevisionListener implements ShouldQueue
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
                 // TODO: add class for set data
-                $data = (new SetBodyProposalModule($event))->feedbackRevision()->get();
+                $data = (new SetBodyPksModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     PksApprovalMail::class,
                     $data,
