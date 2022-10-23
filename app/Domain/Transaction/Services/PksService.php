@@ -8,6 +8,7 @@ use App\Domain\IAM\Services\RoleService;
 use App\Domain\Transaction\Enums\PksRolePhase;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
+use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,10 @@ class PksService extends BaseService
                 $this->updateOrCreateApproval($instance);
                 if ($instance->phases()->count() < 1) {
                     $this->createPhases($instance);
+                }
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
                 }
             });
         });
@@ -112,7 +117,11 @@ class PksService extends BaseService
                     'state' => ApprovalState::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
-                $instance->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
             });
         });
     }
@@ -139,6 +148,7 @@ class PksService extends BaseService
                     'status' => PhaseStatus::FEEDBACK,
                     'description' => $notes,
                 ]);
+                event(new ApprovalEvent($instance, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
             });
         });
     }
@@ -154,9 +164,15 @@ class PksService extends BaseService
         $phase = $pks->phases()->notApproved()->first();
         if (!$phase) return $pks->status;
 
-        if ($phase->role->name === PksRolePhase::TJSL_STAFF) {
+        if ($phase->role->name === PksRolePhase::TJSL_STAFF_BENEFICIARY) {
+            return PksStatusEnum::PKS_APPROVAL;
+        } elseif ($phase->role->name === PksRolePhase::DH_PIC) {
             return PksStatusEnum::PKS_APPROVAL;
         } elseif ($phase->role->name === PksRolePhase::TJSL_FUNCTION_HEAD) {
+            return PksStatusEnum::PKS_UPLOAD_VERBAL;
+        } elseif ($phase->role->name === PksRolePhase::STAFF_TJSL) {
+            return PksStatusEnum::PKS_APPROVAL;
+        } elseif ($phase->role->name === PksRolePhase::DIRECTOR) {
             return PksStatusEnum::PKS_UPLOAD_FINAL;
         }
 

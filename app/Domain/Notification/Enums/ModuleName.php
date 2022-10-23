@@ -77,26 +77,17 @@ class ModuleName extends Enum
     /**
      * Get the list of module name that can be accessed by the given role.
      *
+     * Jika ada case berbeda:
+     * $triggers = [];
+     * switch ($module) {
+     *     case self::PROPOSAL:
+     *         $triggers = [...];
+     *
      * @param string|null $module
      * @return array
      */
     public static function getTriggerByModule(?string $module): array
     {
-        $triggers = [];
-
-        switch ($module) {
-            case self::PROPOSAL:
-            case self::DISTRIBUTION_MEMO:
-            case self::FPKK:
-            case self::SUBMISSION_LEGAL_REVIEW:
-            case self::LEGAL_REVIEW:
-            case self::PKS:
-            case self::BAST:
-            case self::SPM_PUM:
-                $triggers = TriggerModuleName::getValues();
-                break;
-        }
-
-        return $triggers;
+        return TriggerModuleName::getValues();
     }
 }

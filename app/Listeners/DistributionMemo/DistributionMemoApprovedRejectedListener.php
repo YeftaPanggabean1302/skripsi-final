@@ -40,6 +40,7 @@ class DistributionMemoApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
+                // TODO: add class for set data
                 $data = (new SetBodyProposalModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     DistributionMemoApprovalMail::class,

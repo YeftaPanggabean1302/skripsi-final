@@ -42,6 +42,7 @@ class DistributionMemoApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
+                // TODO: add class for set data
                 $data = (new SetBodyProposalModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
