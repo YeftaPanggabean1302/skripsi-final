@@ -86,20 +86,14 @@ class ModuleName extends Enum
 
         switch ($module) {
             case self::PROPOSAL:
-                $triggers = TriggerModuleName::getValues();
-                break;
-            case self::FPKK:
             case self::DISTRIBUTION_MEMO:
+            case self::FPKK:
             case self::SUBMISSION_LEGAL_REVIEW:
             case self::LEGAL_REVIEW:
             case self::PKS:
             case self::BAST:
             case self::SPM_PUM:
-                $triggers = [
-                    TriggerModuleName::APPROVAL,
-                    TriggerModuleName::APPROVED_REJECTED,
-                    TriggerModuleName::FEEDBACK_REVISION,
-                ];
+                $triggers = TriggerModuleName::getValues();
                 break;
         }
 

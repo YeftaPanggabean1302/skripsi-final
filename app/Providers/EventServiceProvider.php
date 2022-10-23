@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Events\ApprovalEvent;
 use App\Events\FPKKHeadcountApproved;
+use App\Listeners\DistributionMemo\DistributionMemoApprovalListener;
+use App\Listeners\DistributionMemo\DistributionMemoApprovedRejectedListener;
+use App\Listeners\DistributionMemo\DistributionMemoFeedbackRevisionListener;
 use App\Listeners\Proposal\ProposalApprovedRejectedListener;
 use App\Listeners\Proposal\ProposalFeedbackRevisionListener;
 use Illuminate\Auth\Events\Registered;
@@ -30,6 +33,10 @@ class EventServiceProvider extends ServiceProvider
             ProposalApprovalListener::class,
             ProposalApprovedRejectedListener::class,
             ProposalFeedbackRevisionListener::class,
+
+            DistributionMemoApprovalListener::class,
+            DistributionMemoApprovedRejectedListener::class,
+            DistributionMemoFeedbackRevisionListener::class,
         ],
     ];
 

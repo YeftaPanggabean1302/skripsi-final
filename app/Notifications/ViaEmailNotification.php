@@ -32,7 +32,7 @@ class ViaEmailNotification extends Notification implements ShouldQueue
      */
     public function via(mixed $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     /**

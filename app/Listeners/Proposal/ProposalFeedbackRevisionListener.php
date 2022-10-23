@@ -6,6 +6,7 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Generates\SetBodyProposalModule;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Proposal\Models\Assessment;
 use App\Events\ApprovalEvent;
 use App\Mail\ProposalApprovalMail;
 use App\Notifications\ViaEmailNotification;
@@ -56,6 +57,8 @@ class ProposalFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') && $event->trigger === TriggerModuleName::FEEDBACK_REVISION;
+        return config('smi.send_notification_email') &&
+            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
+            $event->data instanceof Assessment;
     }
 }

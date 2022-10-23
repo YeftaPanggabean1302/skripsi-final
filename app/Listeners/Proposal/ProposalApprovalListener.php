@@ -7,6 +7,9 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Generates\SetBodyProposalModule;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\Fsa;
+use App\Domain\Proposal\Models\Survey;
 use App\Events\ApprovalEvent;
 use App\Mail\ProposalApprovalMail;
 use App\Notifications\ViaEmailNotification;
@@ -67,6 +70,12 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') && $event->trigger === TriggerModuleName::APPROVAL;
+        return config('smi.send_notification_email') &&
+            $event->trigger === TriggerModuleName::APPROVAL &&
+            (
+                $event->data instanceof Fsa ||
+                $event->data instanceof Survey ||
+                $event->data instanceof Assessment
+            );
     }
 }
