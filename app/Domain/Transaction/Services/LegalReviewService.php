@@ -4,10 +4,13 @@ namespace App\Domain\Transaction\Services;
 
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\IAM\Services\RoleService;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Models\LegalReview;
+use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -56,6 +59,10 @@ class LegalReviewService extends BaseService
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {
                     $this->updateOrCreateApproval($instance);
                     $this->createPhases($instance);
+
+                    if ($phase = $instance->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    }
                 }
             });
         });
@@ -83,6 +90,10 @@ class LegalReviewService extends BaseService
                     $this->updateOrCreateApproval($instance);
                     if ($instance->phases()->count() < 1) {
                         $this->createPhases($instance);
+                    }
+
+                    if ($phase = $instance->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
                     }
                 }
             });
@@ -139,7 +150,11 @@ class LegalReviewService extends BaseService
                     'state' => ApprovalState::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
-                $instance->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
             });
         });
     }
@@ -166,6 +181,7 @@ class LegalReviewService extends BaseService
                     'status' => PhaseStatus::FEEDBACK,
                     'description' => $notes,
                 ]);
+                event(new ApprovalEvent($instance, RoleList::DH_PIC, TriggerModuleName::FEEDBACK_REVISION));
             });
         });
     }
