@@ -23,7 +23,8 @@ export type TPropsReportSector = {
     data: IPaginateResponse<TDataReportSector>;
     yearList?: FilterOption[];
     batchList?: FilterOption[];
-    subBatchList?: FilterOption[];
+    subBatchSemesterList?: FilterOption[];
+    subBatchTriwulanList?: FilterOption[];
 };
 
 export type TDataReportSectorRecap = {

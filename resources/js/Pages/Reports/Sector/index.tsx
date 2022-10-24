@@ -87,6 +87,8 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             onClear={() => {
                                 setQueryParams({
                                     year: null,
+                                    batch: null,
+                                    sub_batch: null,
                                 });
                             }}
                         />
@@ -101,8 +103,10 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             onClear={() => {
                                 setQueryParams({
                                     batch: null,
+                                    sub_batch: null,
                                 });
                             }}
+                            disabled={!filters.year}
                         />
 
                         <Select
@@ -111,12 +115,13 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             allowClear={true}
                             value={filters.sub_batch}
                             onChange={handleFilterBySubBatch}
-                            options={props.subBatchList}
+                            options={filters.batch === "Semester" ? props.subBatchSemesterList : props.subBatchTriwulanList}
                             onClear={() => {
                                 setQueryParams({
                                     sub_batch: null,
                                 });
                             }}
+                            disabled={!filters.batch}
                         />
 
                         <Button
