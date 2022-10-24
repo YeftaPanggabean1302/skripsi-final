@@ -170,4 +170,37 @@ class PksController extends Controller
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Final PKS berhasil ditambahkan');
     }
+
+    /**
+     * Menampilkan halaman upload verbal
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function uploadVerbal(int $id): Response
+    {
+        $pks = $this->pksCrudApplication->find($id);
+        abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
+
+        return Inertia::render('PKS/VerbalUpload', [
+            'data' => new EditResource($pks),
+        ]);
+    }
+
+    /**
+     * Aksi ini untuk melakukan upload verbal
+     *
+     * @param Request $request
+     * @param int $id
+     * @return RedirectResponse|Redirector
+     * @throws \Throwable
+     */
+    public function uploadVerbalSubmit(Request $request, int $id): RedirectResponse|Redirector
+    {
+        $request->validate(['upload_file' => ['required']]);
+
+        $this->pksService->uploadVerbal($id, $request->only('upload_file'));
+
+        return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Verbal PKS berhasil ditambahkan');
+    }
 }
