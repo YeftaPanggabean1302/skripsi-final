@@ -6,7 +6,6 @@ use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
-use Illuminate\Support\Facades\DB;
 
 class ReportSectorIndexRecapApplication
 {
@@ -40,9 +39,7 @@ class ReportSectorIndexRecapApplication
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->where('year', $year);
             })
             ->orderBy($sort, $order);
         
@@ -58,9 +55,7 @@ class ReportSectorIndexRecapApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->has('proposalMemo')
-                ->with('proposalMemo')
+            $this->sector
                 ->distinct()
                 ->select('year')
                 ->get()
