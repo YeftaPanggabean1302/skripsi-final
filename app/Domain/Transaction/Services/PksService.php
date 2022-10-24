@@ -4,7 +4,9 @@ namespace App\Domain\Transaction\Services;
 
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\IAM\Services\RoleService;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Transaction\Enums\PksRolePhase;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
@@ -32,8 +34,7 @@ class PksService extends BaseService
     public function __construct(
         private readonly Pks $pks,
         private readonly RoleService $roleService,
-    )
-    {
+    ) {
         parent::__construct($pks);
     }
 
@@ -162,7 +163,9 @@ class PksService extends BaseService
     public function getStatusByPhases(Pks $pks): string|null
     {
         $phase = $pks->phases()->notApproved()->first();
-        if (!$phase) return $pks->status;
+        if (!$phase) {
+            return $pks->status;
+        }
 
         if ($phase->role->name === PksRolePhase::TJSL_STAFF_BENEFICIARY) {
             return PksStatusEnum::PKS_APPROVAL;
@@ -193,6 +196,24 @@ class PksService extends BaseService
             return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
                 $instance->update(['status' => PksStatusEnum::PKS_APPROVED]);
                 $instance->attachmentFinals()->create($attrAttachments);
+            });
+        });
+    }
+
+    /**
+     * Proses upload verbal
+     *
+     * @param int $id
+     * @param array $attrAttachments
+     * @return void
+     * @throws \Throwable
+     */
+    public function uploadVerbal(int $id, array $attrAttachments): void
+    {
+        DB::transaction(function () use ($id, $attrAttachments) {
+            return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
+                $instance->update(['status' => PksStatusEnum::PKS_APPROVAL]);
+                $instance->attachmentVerbals()->create($attrAttachments);
             });
         });
     }

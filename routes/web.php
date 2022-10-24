@@ -274,10 +274,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->get('/{id}/upload-final', 'PksController@uploadFinal');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->get('/{id}/upload-verbal', 'PksController@uploadVerbal');
 
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'PksController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->post('/{id}/upload-verbal', 'PksController@uploadVerbalSubmit');
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
