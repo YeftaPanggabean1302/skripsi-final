@@ -170,7 +170,7 @@ class PksService extends BaseService
             return PksStatusEnum::PKS_APPROVAL;
         } elseif ($phase->role->name === PksRolePhase::TJSL_FUNCTION_HEAD) {
             return PksStatusEnum::PKS_UPLOAD_VERBAL;
-        } elseif ($phase->role->name === PksRolePhase::STAFF_TJSL) {
+        } elseif ($phase->role->name === PksRolePhase::TJSL_STAFF) {
             return PksStatusEnum::PKS_APPROVAL;
         } elseif ($phase->role->name === PksRolePhase::DIRECTOR) {
             return PksStatusEnum::PKS_UPLOAD_FINAL;
