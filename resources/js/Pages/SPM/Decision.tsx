@@ -111,7 +111,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         ];
     }, []);
 
-    const directorOptions = props.directorUsers.map((user) => ({
+    const directorOptions = props.directorUsers?.map((user) => ({
         value: user.id,
         label: `${user.name} - ${user.role}`,
     }));

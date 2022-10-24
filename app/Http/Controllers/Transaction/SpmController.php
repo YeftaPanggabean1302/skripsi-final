@@ -129,12 +129,10 @@ class SpmController extends Controller
         
         $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
 
-        $isUserIdMatch = $currentPhase->user_id == null ? false : $currentPhase->user_id !== Auth::user()->id;
-
         abort_if(
             $spmData->status !== ProposalStatus::APPROVAL && 
             $currentPhase->role_id !== Auth::user()->role->id && 
-            $isUserIdMatch, 403);
+            $currentPhase->user_id !== Auth::user()->id, 403);
         
         $props = [
             'id' => $id,
