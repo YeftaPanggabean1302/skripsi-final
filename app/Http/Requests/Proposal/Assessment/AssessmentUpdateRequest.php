@@ -29,7 +29,7 @@ class AssessmentUpdateRequest extends FormRequest
             'handover_type' => ['required'],
             'handover_method' => ['required'],
             'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
-            'upload_file' => ['required'],
+            'upload_file' => ['nullable'],
             'approved_budget' => ['required'],
         ];
     }

@@ -26,7 +26,7 @@ use Inertia\Response;
 class AssessmentController extends Controller
 {
     public function __construct(
-        private readonly AssessmentApplication $assessmentApplication,
+        private readonly AssessmentApplication   $assessmentApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
     )
     {
@@ -62,12 +62,6 @@ class AssessmentController extends Controller
     {
         $this->proposalCrudApplication->find($proposal_id);
         $this->assessmentApplication->create($request->validated());
-
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
-        }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
     }
@@ -108,17 +102,10 @@ class AssessmentController extends Controller
      */
     public function update(AssessmentUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
         $this->assessmentApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
     }
 
     /**
@@ -153,7 +140,6 @@ class AssessmentController extends Controller
     public function approval(AssessmentApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->assessmentApplication->approved($id);
@@ -202,17 +188,10 @@ class AssessmentController extends Controller
      */
     public function processFeedback(AssessmentFeedbackRequest $request, int $proposal_id, int $id)
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
         $this->assessmentApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::PROCESS) {
-            // TODO: event send email to approval user
-            // ...
-            $this->assessmentApplication->updateOrCreateApproval($proposal_id);
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment feedback berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment feedback berhasil diperbaharui');
     }
 
     /**

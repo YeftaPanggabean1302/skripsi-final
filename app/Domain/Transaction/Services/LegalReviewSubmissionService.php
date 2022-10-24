@@ -4,10 +4,14 @@ namespace App\Domain\Transaction\Services;
 
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Services\RoleService;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
+use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -32,8 +36,7 @@ class LegalReviewSubmissionService extends BaseService
     public function __construct(
         private readonly LegalReviewSubmission $legalReviewSubmission,
         private readonly RoleService $roleService,
-    )
-    {
+    ) {
         parent::__construct($legalReviewSubmission);
     }
 
@@ -57,6 +60,10 @@ class LegalReviewSubmissionService extends BaseService
                 if ($instance->status === LegalReviewSubmissionStatus::APPROVAL_LEGAL_REVIEW_REQUEST) {
                     $this->updateOrCreateApproval($instance);
                     $this->createPhases($instance);
+
+                    if ($phase = $instance->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    }
                 }
             });
         });
@@ -86,6 +93,10 @@ class LegalReviewSubmissionService extends BaseService
                     $this->updateOrCreateApproval($instance);
                     if ($instance->phases()->count() < 1) {
                         $this->createPhases($instance);
+                    }
+
+                    if ($phase = $instance->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
                     }
                 }
             });
@@ -143,9 +154,11 @@ class LegalReviewSubmissionService extends BaseService
                     'state' => ApprovalState::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
-                $legalReviewSubmission->phases()->notApproved()->first()?->update([
-                    'status' => PhaseStatus::APPROVED
-                ]);
+
+                if ($phase = $legalReviewSubmission->phases()->notApproved()->first()) {
+                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    event(new ApprovalEvent($legalReviewSubmission, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
             });
         });
     }
@@ -169,10 +182,15 @@ class LegalReviewSubmissionService extends BaseService
                     'approved_by' => Auth::id(),
                     'notes' => $notes,
                 ]);
-                $legalReviewSubmission->phases()->notApproved()->first()->update([
-                    'status' => PhaseStatus::FEEDBACK,
-                    'description' => $notes,
-                ]);
+
+                if ($phase = $legalReviewSubmission->phases()->notApproved()->first()) {
+                    $phase->update([
+                        'status' => PhaseStatus::FEEDBACK,
+                        'description' => $notes,
+                    ]);
+                }
+
+                event(new ApprovalEvent($legalReviewSubmission, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
             });
         });
     }
@@ -186,7 +204,9 @@ class LegalReviewSubmissionService extends BaseService
     public function getStatusByPhases(LegalReviewSubmission $legalReviewSubmission): string|null
     {
         $phase = $legalReviewSubmission->phases()->notApproved()->first();
-        if (!$phase) return $legalReviewSubmission->status;
+        if (!$phase) {
+            return $legalReviewSubmission->status;
+        }
 
         if ($phase->role->name === LegalReviewSubmissionRolePhase::TJSL_FUNCTION_HEAD) {
             return LegalReviewSubmissionStatus::APPROVED_LEGAL_REVIEW_REQUEST;
@@ -212,9 +232,11 @@ class LegalReviewSubmissionService extends BaseService
                 'status' => LegalReviewSubmissionStatus::UPLOAD_FINAL_LEGAL_REVIEW_REQUEST
             ]), function () use ($legalReviewSubmission, $attributes) {
                 foreach ($attributes['pic_dh_ids'] as $attribute) {
+                    $user = User::find($attribute['user_id']);
                     $legalReviewSubmission->legalReviewSubmissionPksUser()->updateExistingPivot($attribute['pks_id'], [
-                        'user_id' => $attribute['user_id']
+                        'user_id' => $user->id,
                     ]);
+                    event(new ApprovalEvent($user, RoleList::DH_PIC, TriggerModuleName::SEND_TO_PIC_DH));
                 }
             });
         });

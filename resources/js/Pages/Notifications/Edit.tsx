@@ -8,6 +8,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -22,18 +23,19 @@ import {
     Space,
     Typography,
 } from "antd";
+import Axios, { AxiosResponse } from "axios";
 import React from "react";
 import * as yup from "yup";
 
 type TProps = {
     module_options: SelectOption[];
-    to_options: SelectOption[];
     data: TDataNotificationSetting;
 };
 
 type TDataNotificationSetting = {
     id: number;
     module: string;
+    trigger: string;
     to_value: number;
     to_label: string;
     to: string;
@@ -49,6 +51,7 @@ type TDataNotificationSetting = {
 
 type TEditNotificationSetting = {
     module: string;
+    trigger: string;
     send_via: string;
     to_id: string;
     cc: string | null;
@@ -58,8 +61,17 @@ type TEditNotificationSetting = {
     is_active: boolean;
 };
 
+interface IFetchToIds {
+    data: SelectOption[];
+}
+
+interface IFetchTrigger {
+    data: SelectOption[];
+}
+
 const schema: yup.SchemaOf<TEditNotificationSetting> = yup.object().shape({
     module: yup.string().required("Input modul wajib diisi"),
+    trigger: yup.string().required("Input trigger wajib diisi"),
     send_via: yup.string().required("Input kirim wajib diisi"),
     to_id: yup.string().nullable(),
     cc: yup.string().nullable(),
@@ -73,12 +85,13 @@ const yupSync = createYupSync(schema);
 
 const Edit = (props: TProps): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const { module_options, to_options, data } = props;
+    const { module_options, data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
     // watch
     const watchSendVia = Form.useWatch("send_via", form);
+    const watchModule = Form.useWatch("module", form);
 
     // Handle Server Validation Errors
     useServerError((error) => {
@@ -105,6 +118,28 @@ const Edit = (props: TProps): JSX.Element => {
         );
     };
 
+    const { data: TriggerData } = useFetch<
+        AxiosResponse<IFetchTrigger> | undefined
+    >(["trigger", watchModule], () => {
+        if (watchModule) {
+            return Axios.post(EndpointRoute.SelectOptionsTriggersByModule, {
+                module: watchModule,
+            });
+        }
+    });
+
+    const { data: TosData } = useFetch<AxiosResponse<IFetchToIds> | undefined>(
+        ["to-users", watchModule],
+        () => {
+            if (watchModule) {
+                return Axios.post(EndpointRoute.SelectOptionsTosByModule, {
+                    columns: "name",
+                    module: watchModule,
+                });
+            }
+        },
+    );
+
     return (
         <Main
             title="Edit Notifikasi"
@@ -121,6 +156,7 @@ const Edit = (props: TProps): JSX.Element => {
                 layout="vertical"
                 initialValues={{
                     module: data.module,
+                    trigger: data.trigger,
                     to_id: data.to_value,
                     cc: data.cc,
                     bcc: data.bcc,
@@ -163,17 +199,49 @@ const Edit = (props: TProps): JSX.Element => {
                     >
                         <Container>
                             <Row gutter={30}>
-                                <Col md={{ span: 12 }}>
-                                    <Form.Item
-                                        name="module"
-                                        label="Modul"
-                                        rules={[yupSync]}
-                                    >
-                                        <Select
-                                            placeholder="Pilih Modul"
-                                            options={module_options}
-                                        />
-                                    </Form.Item>
+                                <Col md={{ span: 14 }}>
+                                    <Row gutter={30}>
+                                        <Col span={12}>
+                                            <Form.Item
+                                                name="module"
+                                                label="Modul"
+                                                rules={[yupSync]}
+                                            >
+                                                <Select
+                                                    placeholder="Pilih Modul"
+                                                    options={module_options}
+                                                    onChange={() => {
+                                                        form.setFields([
+                                                            {
+                                                                name: "trigger",
+                                                                value: undefined,
+                                                            },
+                                                            {
+                                                                name: "to_id",
+                                                                value: undefined,
+                                                            },
+                                                        ]);
+                                                    }}
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={12}>
+                                            <Form.Item
+                                                name="trigger"
+                                                label="Trigger"
+                                                rules={[yupSync]}
+                                            >
+                                                <Select
+                                                    placeholder="Pilih Trigger"
+                                                    options={
+                                                        TriggerData?.data.data
+                                                    }
+                                                    optionFilterProp="label"
+                                                    virtual
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
 
                                     <Form.Item
                                         name="send_via"
@@ -200,8 +268,8 @@ const Edit = (props: TProps): JSX.Element => {
                                         extra="Jika di kosongkan maka notifikasi ini akan di kirim berdasarkan pengguna yang terkait dengan nama modul"
                                     >
                                         <Select
-                                            placeholder="Pilih To"
-                                            options={to_options}
+                                            placeholder="Pilih Dikirim ke pengguna"
+                                            options={TosData?.data.data}
                                             optionFilterProp="label"
                                             showSearch
                                             virtual

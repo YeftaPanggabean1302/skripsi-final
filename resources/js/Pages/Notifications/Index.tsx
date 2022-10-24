@@ -10,6 +10,7 @@ import React from "react";
 type TIndexNotificationSetting = {
     id: number;
     module: string;
+    trigger: string;
     subject: string;
     is_whatsapp: boolean;
     is_email: boolean;
@@ -39,6 +40,12 @@ const Index = (props: IProps): JSX.Element => {
                 title: "Modul",
                 key: "module",
                 dataIndex: "module",
+                sorter: true,
+            },
+            {
+                title: "Trigger",
+                key: "trigger",
+                dataIndex: "trigger",
                 sorter: true,
             },
             {
@@ -96,7 +103,7 @@ const Index = (props: IProps): JSX.Element => {
     return (
         <Main
             title="Daftar Notifikasi"
-            breadcrumbs={[{ label: "Daftar Notifikasi", href: null }]}
+            breadcrumbs={[{ label: "Dashboard", href: Route.Dashboard }]}
         >
             <DataTable
                 loading={false}
