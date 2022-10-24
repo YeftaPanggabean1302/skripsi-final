@@ -17,13 +17,14 @@ class DashboardController extends Controller
      * Menampilkan halaman dashboard
      *
      * @param DashboardFilterRequest|null $request
-     * @return Response
+     * @return Responses
      */
     public function index(DashboardFilterRequest $request = null): Response
     {
         $chart = $this->dashboardApplication->fetch($request);
-        debug($chart); // TODO: remove this line after debugging.
 
-        return Inertia::render('Dashboard', $chart);
+        return Inertia::render('Dashboard', $chart, [
+            'chart' => $chart,
+        ]);
     }
 }
