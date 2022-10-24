@@ -19,7 +19,7 @@ class DashboardController extends Controller
      * @param DashboardFilterRequest|null $request
      * @return Responses
      */
-    public function index(DashboardFilterRequest $request): Response
+    public function index(DashboardFilterRequest $request = null): Response
     {
         $chart = $this->dashboardApplication->fetch($request);
 
