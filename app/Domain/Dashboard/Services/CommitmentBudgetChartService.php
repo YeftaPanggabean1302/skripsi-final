@@ -136,7 +136,12 @@ class CommitmentBudgetChartService
 
             $proposal = Proposal::where('id', $item->proposal_id)
                 ->with('sector')
+                ->has('sector')
                 ->first();
+
+            if (!$proposal) {
+                break;
+            }
 
             if (!array_key_exists($proposal->sector->name, $data)) {
                 $data[$proposal->sector->name] = round($item->budget_realization);
@@ -157,7 +162,7 @@ class CommitmentBudgetChartService
             } catch (DivisionByZeroError) {
                 $percentage = 0;
             }
-            
+
             $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
@@ -206,7 +211,12 @@ class CommitmentBudgetChartService
 
             $proposal = Proposal::where('id', $item->proposal_id)
                 ->with('sector')
+                ->has('sector')
                 ->first();
+
+            if (!$proposal) {
+                break;
+            }
 
             $paymentAmount = round($item->payment_amount);
             if (!array_key_exists($proposal->sector->name, $data)) {
