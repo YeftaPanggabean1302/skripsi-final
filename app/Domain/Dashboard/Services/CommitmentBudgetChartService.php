@@ -62,8 +62,8 @@ class CommitmentBudgetChartService
         }
 
         return [
-            'used' => number_format((float)$used, 1, '.', '') . '%',
-            'unused' => number_format((float)$unused, 1, '.', '') . '%'
+            'used' => number_format((float)$used, 1, '.', ''),
+            'unused' => number_format((float)$unused, 1, '.', '')
         ];
     }
 
@@ -98,8 +98,8 @@ class CommitmentBudgetChartService
         }
 
         return [
-            'used' => number_format((float)$used, 1, '.', '') . '%',
-            'unused' => number_format((float)$unused, 1, '.', '') . '%'
+            'used' => number_format((float)$used, 1, '.', ''),
+            'unused' => number_format((float)$unused, 1, '.', '')
         ];
     }
 
@@ -151,8 +151,14 @@ class CommitmentBudgetChartService
                 $data[$key] = '0%';
                 continue;
             }
-            $percentage = ($value / $allocatedSectorBudgetSum) * 100;
-            $data[$key] =  number_format((float)$percentage, 1, '.', '') . '%';
+
+            try {
+                $percentage = ($value / $allocatedSectorBudgetSum) * 100;
+            } catch (DivisionByZeroError) {
+                $percentage = 0;
+            }
+            
+            $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
         return collect($data)->sortByDesc(function ($value, $key) {
@@ -216,8 +222,14 @@ class CommitmentBudgetChartService
                 $data[$key] = '0%';
                 continue;
             }
-            $percentage = ($value / $commitmentSum) * 100;
-            $data[$key] =  number_format((float)$percentage, 1, '.', '') . '%';
+
+            try {
+                $percentage = ($value / $commitmentSum) * 100;
+            } catch (DivisionByZeroError) {
+                $percentage = 0;
+            }
+
+            $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
         return collect($data)->sortByDesc(function ($value, $key) {

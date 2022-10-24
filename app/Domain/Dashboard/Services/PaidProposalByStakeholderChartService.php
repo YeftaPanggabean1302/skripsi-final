@@ -34,7 +34,7 @@ class PaidProposalByStakeholderChartService
 
         if ($spmDoneProposalIds == null) {
             foreach ($stakeholderNames as $key => $value) {
-                $data[$key] = 0 . '%';
+                $data[$key] = 0;
             }
 
             return $data;
@@ -55,11 +55,11 @@ class PaidProposalByStakeholderChartService
         $data = array_merge($stakeholderNames, $data);
         foreach ($data as $key => $value) {
             if (is_bool($value)) {
-                $data[$key] = '0%';
+                $data[$key] = 0;
                 continue;
             }
             $percentage = ($value / count($spmDoneProposalIds)) * 100;
-            $data[$key] =  number_format((float)$percentage, 1, '.', '') . '%';
+            $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
         
         return collect($data)->sortByDesc(function ($value, $key) {

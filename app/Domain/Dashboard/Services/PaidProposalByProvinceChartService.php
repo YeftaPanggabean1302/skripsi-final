@@ -30,8 +30,8 @@ class PaidProposalByProvinceChartService
             ->toArray();
 
         if ($paidProposalIds == null) {
-            foreach ($data as $item) {
-                $data[$item] = 0 . '%';
+            foreach ($data as $key => $value) {
+                $data[$key] = 0;
             }
             return $data;
         }
@@ -60,7 +60,7 @@ class PaidProposalByProvinceChartService
 
         foreach ($data as $key => $value) {
             $percentage = ($value / $paymentAmountSum) * 100;
-            $data[$key] =  number_format((float)$percentage, 1, '.', '') . '%';
+            $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
         return collect($data)->sortByDesc(function ($value, $key) {
