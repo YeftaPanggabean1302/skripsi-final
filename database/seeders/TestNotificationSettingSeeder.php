@@ -16,8 +16,6 @@ class TestNotificationSettingSeeder extends Seeder
     public function run()
     {
         NotificationSetting::withoutEvents(function () {
-            // NotificationSetting::factory(20)->create();
-
             NotificationSetting::create([
                 'module' => ModuleName::PROPOSAL,
                 'subject' => 'Test Notification via Email',
