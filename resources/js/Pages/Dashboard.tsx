@@ -2,7 +2,6 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import { useDidUpdateEffect } from "@/Utils/hooks";
 import { toHSL } from "@/Utils/utils";
 import { EllipsisOutlined, FilterOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
