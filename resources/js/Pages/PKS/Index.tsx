@@ -21,6 +21,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     const getStatusPKSColor = (status: string) => {
         switch (status) {
             case PKSStatus.ProcessUpdatePKS:
+            case PKSStatus.DraftPKS:
                 return "red";
             case PKSStatus.DonePKS:
             case PKSStatus.ApprovalPKS:

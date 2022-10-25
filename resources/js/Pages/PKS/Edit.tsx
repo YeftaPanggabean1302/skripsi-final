@@ -194,7 +194,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     href: Route.Dashboard,
                 },
                 {
-                    label: `${isFeedback ? "Feedback PKS" : "Edit PKS"}`,
+                    label: `${isFeedback ? "Revisi PKS" : "Edit PKS"}`,
                     href: null,
                 },
             ]}
@@ -219,14 +219,14 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     <HeaderTitle
                         title={`${
                             isFeedback
-                                ? "Feedback Perjanjian Kerjasama (PKS)"
+                                ? "Revisi Perjanjian Kerjasama (PKS)"
                                 : "Edit Perjanjian Kerjasama (PKS)"
                         }`}
                     />
 
                     <Space direction="horizontal">
                         <Button loading={isLoading} onClick={handleDraft}>
-                            Draft
+                            Simpan
                         </Button>
                         <Button
                             loading={isLoading}

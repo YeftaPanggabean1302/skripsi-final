@@ -16,6 +16,7 @@ export type TDataPKS = {
         id: number;
         role_id: number;
     };
+    approvals: Array<{ notes: string }>;
 };
 
 export type TPropsPKS = {

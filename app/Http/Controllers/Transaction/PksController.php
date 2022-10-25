@@ -203,7 +203,7 @@ class PksController extends Controller
 
         return Inertia::render('PKS/UploadVerbalSheet', [
             'data' => new EditResource($pks),
-            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
+            'download_template_verbal' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
             'id' => $id
         ]);
     }

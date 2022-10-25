@@ -23,6 +23,7 @@ const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
 type UploadVerbalSheetProps = {
     id: string;
     user: TUserInfo;
+    download_template_verbal: string;
 };
 
 const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
@@ -121,8 +122,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                         <Col>
                             <Button
                                 target="_blank"
-                                // TODO cahnge href
-                                href={""}
+                                href={props.download_template_verbal}
                                 icon={
                                     <img
                                         src="/images/download.svg"

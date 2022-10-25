@@ -26,6 +26,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     const getStatusPKSColor = (status: string) => {
         switch (status) {
             case PKSStatus.ProcessUpdatePKS:
+            case PKSStatus.DraftPKS:
                 return "red";
             case PKSStatus.DonePKS:
             case PKSStatus.ApprovalPKS:
@@ -72,7 +73,8 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     const isHasPermissionEdit =
         checkPermission(permissions, Permission.editPks) &&
         (pks?.status === PKSStatus.ProcessUpdatePKS ||
-            pks?.status === PKSStatus.FeedbackPKS);
+            pks?.status === PKSStatus.FeedbackPKS ||
+            pks?.status === PKSStatus.DraftPKS);
 
     return (
         <Row>
