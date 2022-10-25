@@ -37,19 +37,25 @@ class DashboardApplication
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
         // $data = [
-        //     'total_proposal' => $request->proposal_total ?
+        //     'total_proposal' => in_array('total_proposal', $request->active_chart) ?
         //     $this->summaryChartService->totalProposal($startDate, $endDate) : null,
-        //     'total_program_realization' => $request->paid_proposal_total ?
+
+        //     'total_program_realization' => in_array('total_program_realization', $request->active_chart) ?
         //     $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
-        //     'budget_realization_percentage' => $request->paid_commitment_percentage ?
+
+        //     'budget_realization_percentage' => in_array('budget_realization_percentage', $request->active_chart) ?
         //     $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
-        //     'proposal_progress_percentages' => $request->proposal_phase_percentages ?
+
+        //     'proposal_progress_percentages' => in_array('proposal_progress_percentages', $request->active_chart) ?
         //     $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
-        //     'commitment_budget' => $request->commitment_budget_chart ?
+
+        //     'commitment_budget' => in_array('commitment_budget', $request->active_chart) ?
         //     $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
-        //     'paid_proposal_by_stakeholder' => $request->paid_proposal_by_stakeholder_chart ?
+
+        //     'paid_proposal_by_stakeholder' => in_array('paid_proposal_by_stakeholder', $request->active_chart) ?
         //     $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
-        //     'paid_proposal_by_province' => $request->paid_proposal_by_province_chart ?
+
+        //     'paid_proposal_by_province' => in_array('paid_proposal_by_province', $request->active_chart) ?
         //     $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
         // ];
 
