@@ -4,6 +4,9 @@ namespace App\Providers;
 
 use App\Events\ApprovalEvent;
 use App\Events\FPKKHeadcountApproved;
+use App\Listeners\Bast\BastApprovalListener;
+use App\Listeners\Bast\BastApprovedRejectedListener;
+use App\Listeners\Bast\BastFeedbackRevisionListener;
 use Illuminate\Auth\Events\Registered;
 use App\Listeners\LogHeadcountTransaction;
 use App\Listeners\Pks\PksApprovalListener;
@@ -67,6 +70,10 @@ class EventServiceProvider extends ServiceProvider
             FpkkApprovalListener::class,
             FpkkApprovedRejectedListener::class,
             FpkkFeedbackRevisionListener::class,
+
+            BastApprovalListener::class,
+            BastApprovedRejectedListener::class,
+            BastFeedbackRevisionListener::class,
         ],
     ];
 
