@@ -4,6 +4,7 @@ namespace App\Domain\IAM\Services;
 
 use Adldap\Laravel\Facades\Adldap;
 use Adldap\Models\Model;
+use Adldap\Query\Builder;
 use Adldap\Query\Factory;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
@@ -18,8 +19,7 @@ class UserService extends BaseService
     public function __construct(
         private readonly User $user,
         private readonly RoleService $roleService,
-    )
-    {
+    ) {
         parent::__construct($user);
     }
 
@@ -39,9 +39,9 @@ class UserService extends BaseService
      *
      * @param string $keyword
      * @param array $select
-     * @return Factory
+     * @return Builder
      */
-    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Factory
+    public function ldapSearchByUsername(string $keyword, array $select = ['*']): Builder
     {
         return Adldap::search()->select($select)->where('givenname', 'starts_with', $keyword);
     }
@@ -51,9 +51,9 @@ class UserService extends BaseService
      *
      * @param string $username
      * @param array $select
-     * @return Factory
+     * @return Builder
      */
-    public function ldapGetByUsername(string $username, array $select = ['*']): Factory
+    public function ldapGetByUsername(string $username, array $select = ['*']): Builder
     {
         return Adldap::search()->select($select)->where('samaccountname', '=', $username);
     }
@@ -70,6 +70,10 @@ class UserService extends BaseService
         $user->name = $ldap->cn[0] ?? null;
         $user->email = $ldap->mail[0] ?? null;
         $user->division = $ldap->description[0] ?? null;
+
+        $phone_numbers = isset($ldap->mobile[0]) || !empty($ldap->mobile[0]) ? explode(',', $ldap->mobile[0]) : null;
+        $user->phone_numbers = count($phone_numbers) > 0 ? collect($phone_numbers)->map(fn ($item) => trim($item))->implode(',') : null;
+
         if ($user->isDirty()) {
             $user->save();
         }
@@ -83,7 +87,7 @@ class UserService extends BaseService
     public function ldapSyncAll(): void
     {
         $this->findAll()->each(function (User $user) {
-            if ($findUser = $this->ldapGetByUsername($user->username, ['cn', 'mail', 'description'])->first()) {
+            if ($findUser = $this->ldapGetByUsername($user->username, ['cn', 'mail', 'description', 'mobile'])->first()) {
                 $this->ldapSyncSingle($user, $findUser);
             }
         });

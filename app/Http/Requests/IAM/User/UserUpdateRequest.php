@@ -29,7 +29,9 @@ class UserUpdateRequest extends FormRequest
             'username' => ['required', 'unique:users,username,' . $id],
             'email' => ['required', 'unique:users,email,' . $id],
             'name' => ['required'],
-            'division' => ['required'],
+            'division' => ['nullable'],
+            'phone_numbers' => ['nullable'],
+            'whatsapp_numbers' => ['nullable'],
             'roleId' => ['required'],
         ];
     }
