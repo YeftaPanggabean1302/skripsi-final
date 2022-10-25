@@ -55,13 +55,15 @@ class PksService extends BaseService
                     $pks->attachmentSheets()->create($attrAttachments);
                 }
 
-                $this->updateOrCreateApproval($pks);
-                if ($pks->phases()->count() < 1) {
-                    $this->createPhases($pks);
-                }
+                if ($pks->status === PksStatusEnum::PKS_APPROVAL) {
+                    $this->updateOrCreateApproval($pks);
+                    if ($pks->phases()->count() < 1) {
+                        $this->createPhases($pks);
+                    }
 
-                if ($phase = $pks->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($pks, $phase->role->name, TriggerModuleName::APPROVAL));
+                    if ($phase = $pks->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($pks, $phase->role->name, TriggerModuleName::APPROVAL));
+                    }
                 }
             });
         });
