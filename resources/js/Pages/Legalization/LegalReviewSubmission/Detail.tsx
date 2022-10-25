@@ -83,16 +83,6 @@ const proposalColumns: TableColumnsType<TDataDraftPKS> = [
     },
 ];
 
-// TODO: adjust key & dataIndex of pic dh column with the correct data property
-const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
-    {
-        title: "PIC DH",
-        key: "pic_dh",
-        dataIndex: "pic_dh",
-        sorter: true,
-    },
-];
-
 const workflowColumns: TableColumnsType<TLegalReviewSubmissionActivity> = [
     {
         title: "Tanggal",
@@ -199,6 +189,21 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 ),
             },
         ];
+
+    const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
+        {
+            title: "PIC DH",
+            key: "pic_dh",
+            dataIndex: "pic_dh",
+            sorter: true,
+            render: (record, row, i) => {
+                const pksUser = data.legalReviewSubmissionPksUser.find((selectedPks) => Number(selectedPks.pks_id) === Number(row.id));
+                if (pksUser) {
+                    return <>{pksUser.user_name}</>;
+                }
+            },
+        },
+    ];
 
     const handleSubmitPicDh = (form) => {
         setIsLoading(true);
@@ -522,11 +527,12 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Form.Item>
                                     ) : (
                                         <Table
-                                            // TODO: please change true with correct condition
-                                            // TODO: the correct condition should check if data pic dh is exist
                                             columns={[
                                                 ...proposalColumns,
-                                                ...(true
+                                                ...(data.status ===
+                                                    ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST ||
+                                                data.status ===
+                                                    ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
                                                     ? proposalColumnsPicDh
                                                     : []),
                                             ]}

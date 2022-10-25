@@ -49,9 +49,10 @@ export type TLegalReviewSubmissionAttachment = {
     updated_at: string;
 };
 
-type TLegalReviewSubmissionPksUser = {
+export type TLegalReviewSubmissionPksUser = {
     pks_id: number;
-    user_id?: number;
+    user_id?: number|null;
+    user_name?: string|null;
 };
 
 export type TDataLegalReviewSubmissionDetail = {
