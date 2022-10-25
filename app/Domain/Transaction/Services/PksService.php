@@ -211,8 +211,17 @@ class PksService extends BaseService
     {
         DB::transaction(function () use ($id, $attrAttachments) {
             return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
-                $instance->update(['status' => PksStatusEnum::PKS_APPROVAL]);
+                $instance->update(['status' => $this->getStatusByPhases($instance)]);
                 $instance->attachmentVerbals()->create($attrAttachments);
+                $instance->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
             });
         });
     }
