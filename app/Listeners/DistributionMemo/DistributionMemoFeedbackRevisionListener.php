@@ -2,16 +2,16 @@
 
 namespace App\Listeners\DistributionMemo;
 
-use App\Domain\Notification\Enums\ModuleName;
-use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodyProposalModule;
-use App\Domain\Notification\Models\NotificationSetting;
-use App\Domain\Proposal\Models\DistributionMemo;
 use App\Events\ApprovalEvent;
+use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
 use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
+use App\Domain\Notification\Enums\ModuleName;
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Generates\SetBodyDistributionMemoModule;
 
 class DistributionMemoFeedbackRevisionListener implements ShouldQueue
 {
@@ -40,8 +40,7 @@ class DistributionMemoFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                // TODO: add class for set data
-                $data = (new SetBodyProposalModule($event))->feedbackRevision()->get();
+                $data = (new SetBodyDistributionMemoModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     DistributionMemoApprovalMail::class,
                     $data,
