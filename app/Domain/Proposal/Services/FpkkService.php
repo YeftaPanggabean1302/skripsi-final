@@ -4,6 +4,7 @@ namespace App\Domain\Proposal\Services;
 
 use Carbon\Carbon;
 use App\Shareds\BaseService;
+use App\Events\ApprovalEvent;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Enums\RoleList;
@@ -20,8 +21,9 @@ use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
 
@@ -161,6 +163,7 @@ class FpkkService extends BaseService
      */
     public function approved(Fpkk $fpkk, FpkkApprovalRequest $request): void
     {
+
         DB::transaction(function () use ($fpkk, $request) {
             if ($request['user_ids'] && $request['role_ids']) {
                 for ($i = 0; $i < count($request['user_ids']); $i++) {
@@ -172,6 +175,11 @@ class FpkkService extends BaseService
                 }
             }
 
+            $fpkk->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
             $fpkk->phases()
                 ->where([
                     ['role_id', $request->role_id],
@@ -182,10 +190,15 @@ class FpkkService extends BaseService
                 ]);
 
             $needApproval = $fpkk->phases()->where('status', PhaseStatus::PENDING)->first();
+
             if ($needApproval == null) {
                 $fpkk->update([
                     'status' => ProposalStatus::UPLOAD_FINAL,
                 ]);
+            } else {
+                $role = Role::where('id', $needApproval->role_id)->first();
+                $fpkk->approver = Auth::user()->name;
+                event(new ApprovalEvent($fpkk, $role->name, TriggerModuleName::APPROVED_REJECTED));
             }
         });
     }
@@ -212,11 +225,22 @@ class FpkkService extends BaseService
                 ->update([
                     'status' => PhaseStatus::FEEDBACK,
                 ]);
-            $fpkk->phases()
-                ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
-                ->update([
-                    'status' => PhaseStatus::PENDING,
-                ]);
+
+            if ($fpkk->allocated_budget <= FpkkBudgetThreshold::FIFTY_MILLION) {
+                $fpkk->phases()
+                    ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+                    ->update([
+                        'status' => PhaseStatus::PENDING,
+                    ]);
+                event(new ApprovalEvent($fpkk, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
+            } else {
+                $fpkk->phases()
+                    ->where('role_id', Role::where('name', RoleList::DSP_DIVISION_HEAD)->value('id'))
+                    ->update([
+                        'status' => PhaseStatus::PENDING,
+                    ]);
+                event(new ApprovalEvent($fpkk, RoleList::DSP_DIVISION_HEAD, TriggerModuleName::FEEDBACK_REVISION));
+            }
         });
     }
 
@@ -378,11 +402,20 @@ class FpkkService extends BaseService
             'notes' => null,
         ]);
 
-        $fpkk->phases()
-            ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
-            ->update([
-                'status' => PhaseStatus::APPROVED,
-            ]);
+        if ($fpkk->allocated_budget <= FpkkBudgetThreshold::FIFTY_MILLION) {
+            $fpkk->phases()
+                ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
+                ->update([
+                    'status' => PhaseStatus::APPROVED,
+                ]);
+        } else {
+            $fpkk->phases()
+                ->where('role_id', Role::where('name', RoleList::DSP_DIVISION_HEAD)->value('id'))
+                ->update([
+                    'status' => PhaseStatus::APPROVED,
+                ]);
+        }
+
 
         $lastFeedback->update(['status' => PhaseStatus::PENDING]);
     }
