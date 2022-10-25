@@ -3,12 +3,14 @@
 namespace App\Domain\Proposal\Services;
 
 use App\Shareds\BaseService;
+use App\Events\ApprovalEvent;
+use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Enums\DistributionMemoStatus;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Notification\Enums\TriggerModuleName;
 
 class DistributionMemoService extends BaseService
 {
@@ -38,6 +40,16 @@ class DistributionMemoService extends BaseService
             $this->distributionMemo->saveOrFail();
             $this->distributionMemo->attachments()->create($attrAttachments);
 
+            if ($attrDistributionMemo['status'] == ProposalStatus::APPROVAL) {
+                event(
+                    new ApprovalEvent(
+                        $this->distributionMemo,
+                        RoleList::TJSL_FUNCTION_HEAD,
+                        TriggerModuleName::APPROVAL
+                    )
+                );
+            }
+            
             return $this->distributionMemo;
         });
     }
@@ -56,6 +68,16 @@ class DistributionMemoService extends BaseService
             $distributionMemo->fill($attrDistributionMemo);
             $distributionMemo->saveOrFail();
             $distributionMemo->attachments()->updateOrCreate($attrAttachments);
+
+            if ($attrDistributionMemo['status'] == ProposalStatus::APPROVAL) {
+                event(
+                    new ApprovalEvent(
+                        $distributionMemo,
+                        RoleList::TJSL_FUNCTION_HEAD,
+                        TriggerModuleName::APPROVAL
+                    )
+                );
+            }
 
             return $this->distributionMemo;
         });
@@ -79,6 +101,14 @@ class DistributionMemoService extends BaseService
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
+
+            event(
+                new ApprovalEvent(
+                    $distributionMemo,
+                    RoleList::TJSL_COORDINATOR,
+                    TriggerModuleName::APPROVED_REJECTED
+                )
+            );
 
             return $distributionMemo;
         });
@@ -104,6 +134,14 @@ class DistributionMemoService extends BaseService
                 'notes' => $attributes['notes'],
                 'approved_by' => Auth::id(),
             ]);
+
+            event(
+                new ApprovalEvent(
+                    $distributionMemo,
+                    RoleList::TJSL_COORDINATOR,
+                    TriggerModuleName::FEEDBACK_REVISION
+                )
+            );
 
             return $distributionMemo;
         });
