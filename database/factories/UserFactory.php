@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'role_id' => Role::inRandomOrder()->first()->id,
             'username' => $this->faker->userName,
+            'division' => $this->faker->jobTitle,
+            'whatsapp_number' => '082139405016',
             'is_active' => 1,
         ];
     }
