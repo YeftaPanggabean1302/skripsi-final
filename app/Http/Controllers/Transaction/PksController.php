@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
@@ -194,10 +195,11 @@ class PksController extends Controller
     public function uploadVerbal(int $id): Response
     {
         $pks = $this->pksCrudApplication->find($id);
-        // abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
+        abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
 
         return Inertia::render('PKS/VerbalUpload', [
             'data' => new EditResource($pks),
+            'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
         ]);
     }
 
