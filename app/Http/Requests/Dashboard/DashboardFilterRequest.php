@@ -24,10 +24,10 @@ class DashboardFilterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'year' => ['required', 'numeric'],
+            'year' => ['nullable', 'numeric'],
             'period' => ['nullable', 'string'],
             'sub_period' => ['nullable', 'string'],
-            'active_chart.*' => ['nullable', 'string'],
+            'active_chart' => ['nullable', 'string'],
         ];
     }
 }
