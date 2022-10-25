@@ -232,6 +232,11 @@ class SpmService extends BaseService
                 }
             }
 
+            $spm->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
+
             $spm->phases()
                 ->where([
                     ['role_id', $request->role_id],
