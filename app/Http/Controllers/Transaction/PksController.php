@@ -168,6 +168,7 @@ class PksController extends Controller
 
         return Inertia::render('PKS/FinalUpload', [
             'data' => new EditResource($pks),
+            'id' => $id
         ]);
     }
 

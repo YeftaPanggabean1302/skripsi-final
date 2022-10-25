@@ -35,6 +35,7 @@ import { createYupSync } from "@/Utils/utils";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
+import { PKSStatus } from "@/Modules/PKS";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
@@ -62,6 +63,8 @@ interface IEditPKS {
 const EditPKS = (props: IEditPKS): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const queryParams = new URLSearchParams(window.location.search);
+
+    const isFeedback = props.data.status === PKSStatus.FeedbackPKS;
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
@@ -184,14 +187,14 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
 
     return (
         <Main
-            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            title="Daftar Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
                     label: "Dashboard",
                     href: Route.Dashboard,
                 },
                 {
-                    label: "Edit Draft PKS",
+                    label: `${isFeedback ? "Feedback PKS" : "Edit PKS"}`,
                     href: null,
                 },
             ]}
@@ -213,7 +216,13 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                 layout="vertical"
             >
                 <Row align="middle" justify="space-between">
-                    <HeaderTitle title="Edit Draft Perjanjian Kerjasama (PKS)" />
+                    <HeaderTitle
+                        title={`${
+                            isFeedback
+                                ? "Feedback Perjanjian Kerjasama (PKS)"
+                                : "Edit Perjanjian Kerjasama (PKS)"
+                        }`}
+                    />
 
                     <Space direction="horizontal">
                         <Button loading={isLoading} onClick={handleDraft}>
@@ -279,12 +288,12 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 </Form.Item>
                                 <Form.Item
                                     name="upload_file"
-                                    label="Lampiran Draft PKS"
+                                    label="Lampiran PKS"
                                     rules={[yupSync]}
                                 >
                                     <UploadTemplateInput
                                         accept={docFileType}
-                                        module="draft-pks"
+                                        module="pks"
                                         error=""
                                         label=""
                                         placeholder="Upload File"

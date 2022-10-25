@@ -113,6 +113,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                 module="pks"
                                 prefix="pks"
                                 fileVersion={1}
+                                accept=".pdf"
                             />
                         </Col>
                     </Row>

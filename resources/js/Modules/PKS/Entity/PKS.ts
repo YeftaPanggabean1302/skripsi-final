@@ -34,6 +34,7 @@ export enum PKSStatus {
     UploadVerbalSheetPKS = "Upload Lembar Verbal",
     UploadFinalPKS = "Upload Final PKS",
     DonePKS = "DONE PKS",
+    ApprovedPKS = "PKS Disetujui",
 }
 
 export enum PKSDocumentStatus {

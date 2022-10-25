@@ -26,6 +26,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
             case PKSStatus.ApprovalPKS:
             case PKSStatus.UploadFinalPKS:
             case PKSStatus.UploadVerbalSheetPKS:
+            case PKSStatus.ApprovedPKS:
                 return "green";
             case PKSStatus.FeedbackPKS:
                 return "yellow";

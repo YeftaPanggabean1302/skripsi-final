@@ -31,6 +31,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
             case PKSStatus.ApprovalPKS:
             case PKSStatus.UploadFinalPKS:
             case PKSStatus.UploadVerbalSheetPKS:
+            case PKSStatus.ApprovedPKS:
                 return "green";
             case PKSStatus.FeedbackPKS:
                 return "yellow";
@@ -70,7 +71,8 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
 
     const isHasPermissionEdit =
         checkPermission(permissions, Permission.editPks) &&
-        pks?.status === PKSStatus.ProcessUpdatePKS;
+        (pks?.status === PKSStatus.ProcessUpdatePKS ||
+            pks?.status === PKSStatus.FeedbackPKS);
 
     return (
         <Row>
