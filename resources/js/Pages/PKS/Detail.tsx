@@ -47,6 +47,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
     const { data, list_beneficiary_documents } = props;
     const { permissions } = props.user.info.role;
     const roleId = props.user.info.role.id;
+    const roleName = props.user.info.role.name;
     const rolePhaseId = data.phases?.role_id;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
@@ -106,6 +107,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             permissions={permissions}
                             roleId={roleId}
                             rolePhaseId={rolePhaseId}
+                            roleName={roleName}
                         />
 
                         <PKSCard pks={data} />

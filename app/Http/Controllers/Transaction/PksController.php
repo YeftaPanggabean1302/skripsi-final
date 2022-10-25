@@ -112,9 +112,11 @@ class PksController extends Controller
     public function approvalPage(int $id): Response
     {
         $pks = $this->pksCrudApplication->find($id);
-        abort_if(in_array($pks->status, [PksStatusEnum::PKS_APPROVAL]), 404);
+        abort_if(!in_array($pks->status, [PksStatusEnum::PKS_APPROVAL]), 404);
 
-        return Inertia::render('PKS/Approval');
+        return Inertia::render('PKS/Approval', [
+            'id' => $id
+        ]);
     }
 
     /**
@@ -197,9 +199,10 @@ class PksController extends Controller
         $pks = $this->pksCrudApplication->find($id);
         abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
 
-        return Inertia::render('PKS/VerbalUpload', [
+        return Inertia::render('PKS/UploadVerbalSheet', [
             'data' => new EditResource($pks),
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
+            'id' => $id
         ]);
     }
 

@@ -1,4 +1,5 @@
 import { Permission } from "@/Enums/Permission";
+import { Role } from "@/Enums/Role";
 import { Route } from "@/Enums/Route";
 import { TDataPermission } from "@/Modules/Permission";
 import { PKSStatus, TDataPKS } from "@/Modules/PKS";
@@ -11,7 +12,8 @@ interface IPKSHeaderProps {
     pks: TDataPKS;
     permissions: TDataPermission[];
     roleId: number;
-    rolePhaseId: string|number;
+    rolePhaseId: string | number;
+    roleName: string;
 }
 
 const PKSHeader: React.FC<IPKSHeaderProps> = ({
@@ -19,6 +21,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     permissions,
     roleId,
     rolePhaseId,
+    roleName,
 }) => {
     const getStatusPKSColor = (status: string) => {
         switch (status) {
@@ -45,7 +48,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     };
 
     const handleApprovalPKS = () => {
-        return Inertia.get(`${Route.PKS}/${pks?.id}/approval`);
+        return Inertia.get(`${Route.PKS}/approval/${pks?.id}`);
     };
 
     const handleUploadVerbalSheetPKS = () => {
@@ -83,15 +86,24 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 </Tag>
             </Col>
             <Col span={12} style={{ textAlign: "end" }}>
-                {isHasPermissionApproval && (
+                {isHasPermissionApproval && roleName === Role.TJSL_STAFF && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan Kepala Fungsi TJSL
+                            Keputusan Staff TJSL
                         </Button>
                     </Space>
                 )}
 
-                {isHasPermissionApproval && (
+                {isHasPermissionApproval &&
+                    roleName === Role.TJSL_FUNCTION_HEAD && (
+                        <Space>
+                            <Button onClick={handleApprovalPKS} type="primary">
+                                Keputusan Kepala Fungsi TJSL
+                            </Button>
+                        </Space>
+                    )}
+
+                {isHasPermissionApproval && roleName === Role.DH_PIC && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
                             Keputusan PIC DH
@@ -99,7 +111,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                     </Space>
                 )}
 
-                {isHasPermissionApproval && (
+                {isHasPermissionApproval && roleName === Role.DSP_DIRECTOR && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
                             Keputusan Direktur

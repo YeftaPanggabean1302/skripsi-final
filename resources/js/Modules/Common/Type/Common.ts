@@ -91,3 +91,10 @@ export type TLogAttachment = {
     created_at: string;
     attachment: TAttachment;
 };
+
+export enum EApprovalState {
+    PENDING = "Ditunda",
+    APPROVED = "Disetujui",
+    REJECTED = "Ditolak",
+    FEEDBACK = "Masukan",
+}

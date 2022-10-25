@@ -15,7 +15,7 @@ export type TDataPKS = {
     phases: {
         id: number;
         role_id: number;
-    }
+    };
 };
 
 export type TPropsPKS = {
@@ -32,7 +32,7 @@ export enum PKSStatus {
     ProcessUpdatePKS = "Proses Update PKS",
     ApprovalPKS = "Persetujuan PKS",
     UploadVerbalSheetPKS = "Upload Lembar Verbal",
-    UploadFinalPKS = "Upload final PKS",
+    UploadFinalPKS = "Upload Final PKS",
     DonePKS = "DONE PKS",
 }
 
@@ -61,7 +61,7 @@ export type TPKSDocument = {
 };
 
 export type TDataApprovalPKSForm = {
-    is_approve: boolean;
+    approve: string;
     notes: string;
 };
 

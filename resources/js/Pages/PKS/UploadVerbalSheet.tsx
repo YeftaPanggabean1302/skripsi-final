@@ -3,17 +3,18 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import { useForm } from "react-hook-form";
 
-import { Inertia } from "@inertiajs/inertia";
 import ContainerForm from "@/Components/Form/Components/Container";
+import { Inertia } from "@inertiajs/inertia";
 
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import { TDataFinalUploadPKSForm } from "@/Modules/PKS";
+import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
     upload_file: yup.string(),
@@ -21,6 +22,7 @@ const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
 
 type UploadVerbalSheetProps = {
     id: string;
+    user: TUserInfo;
 };
 
 const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
@@ -39,7 +41,6 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
     const handleUploadVerbalSheet = handleSubmit((pks) => {
         setIsLoading(true);
 
-        // TODO change route
         return Inertia.post(`${Route.PKS}/${props?.id}/upload-verbal`, pks, {
             onFinish: () => {
                 setIsLoading(false);
@@ -78,7 +79,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                 },
             ]}
         >
-            <ContainerForm title="Upload Lembar Verbal">
+            <ContainerForm title="Upload Lembar Verbal" size="lg">
                 <Form
                     labelCol={{ span: 24 }}
                     labelAlign="left"
@@ -112,6 +113,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                 labelCol={{ xs: 24 }}
                                 module="pks"
                                 prefix="pks"
+                                accept={docFileType}
                                 fileVersion={1}
                             />
                         </Col>
