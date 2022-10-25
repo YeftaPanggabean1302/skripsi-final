@@ -27,13 +27,7 @@ class DashboardFilterRequest extends FormRequest
             'year' => ['required', 'numeric'],
             'period' => ['nullable', 'string'],
             'sub_period' => ['nullable', 'string'],
-            'proposal_total' => ['nullable', 'boolean'],
-            'paid_proposal_total' => ['nullable', 'boolean'],
-            'proposal_phase_percentage' => ['nullable', 'boolean'],
-            'paid_commitment_percentage' => ['nullable', 'boolean'],
-            'commitment_budget_chart' => ['nullable', 'boolean'],
-            'paid_proposal_by_stakeholder_chart' => ['nullable', 'boolean'],
-            'paid_proposal_by_province_chart' => ['nullable', 'boolean'],
+            'active_chart.*' => ['nullable', 'string'],
         ];
     }
 }
