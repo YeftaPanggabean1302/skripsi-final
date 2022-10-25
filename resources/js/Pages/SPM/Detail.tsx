@@ -406,7 +406,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp.
+                                                    Rp
                                                     {MoneyFormatter.format(
                                                         parseInt(
                                                             data?.payment_amount,
@@ -481,22 +481,22 @@ const DetailPage = (props: TPropsSPMDetail) => {
 
                                         {data?.status ===
                                             SPMStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Masukkan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text italic>
-                                                        {data?.feedback_note}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Masukkan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text italic>
+                                                            {data?.feedback_note}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
