@@ -37,8 +37,7 @@ class SelectOptionController extends Controller
         private readonly ProposalService    $proposalService,
         private readonly UserService        $userService,
         private readonly DraftPksService    $draftPksService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -57,6 +56,7 @@ class SelectOptionController extends Controller
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
+            ->where('year', date('Y'))
             ->take(10)
             ->get();
 
