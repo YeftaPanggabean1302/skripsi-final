@@ -1,4 +1,4 @@
-import { TDataPKS } from "@/Modules/PKS";
+import { PKSStatus, TDataPKS } from "@/Modules/PKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
 
@@ -35,7 +35,9 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.proposal_title}</Typography.Text>
+                            <Typography.Text>
+                                {pks?.proposal_title}
+                            </Typography.Text>
                         </Col>
                     </Row>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -58,7 +60,9 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.description}</Typography.Text>
+                            <Typography.Text>
+                                {pks?.description}
+                            </Typography.Text>
                         </Col>
                     </Row>
 
@@ -69,16 +73,34 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text
+                            <Typography.Link
+                                target="_blank"
+                                href={pks?.attachment_sheet?.upload_file_url}
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
                                 {pks?.attachment_sheet?.upload_file}
-                            </Typography.Text>
+                            </Typography.Link>
                         </Col>
                     </Row>
+
+                    {pks.status === PKSStatus.FeedbackPKS && (
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Masukan
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Text>
+                                    {pks?.approvals.length > 0 &&
+                                        pks.approvals[0].notes}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
+                    )}
                 </Col>
             </Row>
         </Card>

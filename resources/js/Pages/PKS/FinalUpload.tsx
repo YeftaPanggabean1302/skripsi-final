@@ -40,7 +40,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const handleUploadFormPKSFinal = handleSubmit((pks) => {
         setIsLoading(true);
 
-        return Inertia.post(`${Route.PKS}/${props?.id}/final-upload`, pks, {
+        return Inertia.post(`${Route.PKS}/${props?.id}/upload-final`, pks, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -113,6 +113,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                 module="pks"
                                 prefix="pks"
                                 fileVersion={1}
+                                accept=".pdf"
                             />
                         </Col>
                     </Row>

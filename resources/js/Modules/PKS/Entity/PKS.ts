@@ -1,4 +1,4 @@
-import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataPKS = {
@@ -12,6 +12,11 @@ export type TDataPKS = {
     };
     description: string;
     status: string;
+    phases: {
+        id: number;
+        role_id: number;
+    };
+    approvals: Array<{ notes: string }>;
 };
 
 export type TPropsPKS = {
@@ -25,6 +30,12 @@ export enum PKSStatus {
     ApprovePKS = "Approve PKS",
     DraftLRPKS = "Draft LR",
     LRApprovePKS = "LR Approve",
+    ProcessUpdatePKS = "Proses Update PKS",
+    ApprovalPKS = "Persetujuan PKS",
+    UploadVerbalSheetPKS = "Upload Lembar Verbal",
+    UploadFinalPKS = "Upload Final PKS",
+    DonePKS = "DONE PKS",
+    ApprovedPKS = "PKS Disetujui",
 }
 
 export enum PKSDocumentStatus {
@@ -52,7 +63,7 @@ export type TPKSDocument = {
 };
 
 export type TDataApprovalPKSForm = {
-    is_approve: boolean;
+    approve: string;
     notes: string;
 };
 

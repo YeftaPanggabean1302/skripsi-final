@@ -18,13 +18,16 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         Inertia.visit(`${Route.PKS}/${record.id}`);
     };
 
-    const getStatusFPKKColor = (status: string) => {
+    const getStatusPKSColor = (status: string) => {
         switch (status) {
+            case PKSStatus.ProcessUpdatePKS:
             case PKSStatus.DraftPKS:
                 return "red";
-            case PKSStatus.ApprovePKS ||
-                PKSStatus.DraftLRPKS ||
-                PKSStatus.LRApprovePKS:
+            case PKSStatus.DonePKS:
+            case PKSStatus.ApprovalPKS:
+            case PKSStatus.UploadFinalPKS:
+            case PKSStatus.UploadVerbalSheetPKS:
+            case PKSStatus.ApprovedPKS:
                 return "green";
             case PKSStatus.FeedbackPKS:
                 return "yellow";
@@ -80,7 +83,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 dataIndex: "status",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={getStatusFPKKColor(record.status)}>
+                    <Tag color={getStatusPKSColor(record.status)}>
                         {record.status}
                     </Tag>
                 ),

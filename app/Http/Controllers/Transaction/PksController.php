@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Transaction\Applications\DraftPksIndexApplication;
 use App\Domain\Transaction\Applications\PksCrudApplication;
 use App\Domain\Transaction\Applications\PksIndexApplication;
@@ -32,8 +33,7 @@ class PksController extends Controller
         private readonly PksCrudApplication       $pksCrudApplication,
         private readonly PksService               $pksService,
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -90,6 +90,8 @@ class PksController extends Controller
         $pks = $this->pksCrudApplication->find($id);
         abort_if(!in_array($pks->status, [
             LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER,
+            LegalReviewStatus::PROCESS_UPDATE_PKS,
+            PksStatusEnum::DRAFT,
             PksStatusEnum::PKS_FEEDBACK,
         ]), 404);
 
@@ -99,6 +101,22 @@ class PksController extends Controller
             'data' => new EditResource($pks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
+        ]);
+    }
+
+    /**
+     * Show approval page
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function approvalPage(int $id): Response
+    {
+        $pks = $this->pksCrudApplication->find($id);
+        abort_if(!in_array($pks->status, [PksStatusEnum::PKS_APPROVAL]), 404);
+
+        return Inertia::render('PKS/Approval', [
+            'id' => $id
         ]);
     }
 
@@ -151,6 +169,7 @@ class PksController extends Controller
 
         return Inertia::render('PKS/FinalUpload', [
             'data' => new EditResource($pks),
+            'id' => $id
         ]);
     }
 
@@ -182,8 +201,10 @@ class PksController extends Controller
         $pks = $this->pksCrudApplication->find($id);
         abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
 
-        return Inertia::render('PKS/VerbalUpload', [
+        return Inertia::render('PKS/UploadVerbalSheet', [
             'data' => new EditResource($pks),
+            'download_template_verbal' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
+            'id' => $id
         ]);
     }
 

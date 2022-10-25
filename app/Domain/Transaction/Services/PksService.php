@@ -41,28 +41,29 @@ class PksService extends BaseService
     /**
      * Service aksi untuk update data bersama attachment
      *
-     * @param int $id
+     * @param Pks $pks
      * @param array $attributes
      * @param array $attrAttachments
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(int $id, array $attributes, array $attrAttachments): void
+    public function updateWithAttachment(Pks $pks, array $attributes, array $attrAttachments): void
     {
-        DB::transaction(function () use ($id, $attributes, $attrAttachments) {
-            return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $attrAttachments) {
-                $instance->update($attributes);
+        DB::transaction(function () use ($pks, $attributes, $attrAttachments) {
+            return tap($pks->update($attributes), function () use ($pks, $attrAttachments) {
                 if (!empty($attrAttachments['upload_file'])) {
-                    $instance->attachmentSheets()->create($attrAttachments);
+                    $pks->attachmentSheets()->create($attrAttachments);
                 }
 
-                $this->updateOrCreateApproval($instance);
-                if ($instance->phases()->count() < 1) {
-                    $this->createPhases($instance);
-                }
+                if ($pks->status === PksStatusEnum::PKS_APPROVAL) {
+                    $this->updateOrCreateApproval($pks);
+                    if ($pks->phases()->count() < 1) {
+                        $this->createPhases($pks);
+                    }
 
-                if ($phase = $instance->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVAL));
+                    if ($phase = $pks->phases()->notApproved()->first()) {
+                        event(new ApprovalEvent($pks, $phase->role->name, TriggerModuleName::APPROVAL));
+                    }
                 }
             });
         });
@@ -80,7 +81,7 @@ class PksService extends BaseService
             'state' => ApprovalState::FEEDBACK,
         ], [
             'state' => ApprovalState::PENDING,
-            'created_by' => $pks->created_by,
+            'created_by' => $pks->updated_by,
         ]);
     }
 
@@ -175,7 +176,7 @@ class PksService extends BaseService
             return PksStatusEnum::PKS_UPLOAD_VERBAL;
         } elseif ($phase->role->name === PksRolePhase::TJSL_STAFF) {
             return PksStatusEnum::PKS_APPROVAL;
-        } elseif ($phase->role->name === PksRolePhase::DIRECTOR) {
+        } elseif ($phase->role->name === PksRolePhase::DSP_DIRECTOR) {
             return PksStatusEnum::PKS_UPLOAD_FINAL;
         }
 
@@ -212,8 +213,17 @@ class PksService extends BaseService
     {
         DB::transaction(function () use ($id, $attrAttachments) {
             return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
-                $instance->update(['status' => PksStatusEnum::PKS_APPROVAL]);
+                $instance->update(['status' => $this->getStatusByPhases($instance)]);
                 $instance->attachmentVerbals()->create($attrAttachments);
+                $instance->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+
+                if ($phase = $instance->phases()->notApproved()->first()) {
+                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
             });
         });
     }
