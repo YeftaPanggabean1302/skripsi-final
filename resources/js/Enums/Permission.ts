@@ -141,6 +141,7 @@ export enum Permission {
     keputusanPks = "keputusan-pks",
     downloadPksFinal = "download-pks-final",
     uploadPksFinal = "upload-pks-final",
+    uploadPksVerbal = "upload-pks-verbal",
 
     // TRANSAKSI - PENGAJUAN LEGAL REVIEW
     daftarPengajuanLegalReview = "daftar-pengajuan-legal-review",

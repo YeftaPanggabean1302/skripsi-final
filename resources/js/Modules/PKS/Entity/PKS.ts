@@ -1,4 +1,4 @@
-import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataPKS = {
@@ -25,6 +25,11 @@ export enum PKSStatus {
     ApprovePKS = "Approve PKS",
     DraftLRPKS = "Draft LR",
     LRApprovePKS = "LR Approve",
+    ProcessUpdatePKS = "Proses Update PKS",
+    ApprovalPKS = "Persetujuan PKS",
+    UploadVerbalSheetPKS = "Upload Lembar Verbal",
+    UploadFinalPKS = "Upload final PKS",
+    DonePKS = "DONE PKS",
 }
 
 export enum PKSDocumentStatus {

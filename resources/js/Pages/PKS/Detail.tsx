@@ -46,6 +46,8 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, list_beneficiary_documents } = props;
     const { permissions } = props.user.info.role;
+    const roleId = props.user.info.role.id;
+    const rolePhaseId = data.phases?.role_id;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
@@ -99,7 +101,12 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             <Container>
                 <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
                     <Col span={18}>
-                        <PKSHeader pks={data} permissions={permissions} />
+                        <PKSHeader
+                            pks={data}
+                            permissions={permissions}
+                            roleId={roleId}
+                            rolePhaseId={rolePhaseId}
+                        />
 
                         <PKSCard pks={data} />
 
