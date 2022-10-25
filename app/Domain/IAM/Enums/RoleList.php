@@ -7,7 +7,7 @@ use BenSampo\Enum\Enum;
 class RoleList extends Enum
 {
     const DIRECTOR = 'Direktur';
-    const ADMIN = 'Administrator';
+    const ADMINISTRATOR = 'Administrator';
     const TJSL_STAFF = 'Staff TJSL';
     const TJSL_COORDINATOR = 'Koordinator TJSL';
     const TJSL_FUNCTION_HEAD = 'Kepala Fungsi TJSL';

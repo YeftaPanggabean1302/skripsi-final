@@ -14,20 +14,22 @@ class ReportIndexDetailResource extends JsonResource
         $this->spm = 0;
         $this->proposalMemo = 0;
         $this->pemantauan = 0;
+        $this->pemantauan_percentage = 0;
 
         $counter = 0;
-        
+
         foreach ($this->proposals as $proposal) {
             $counter++;
             $this->proposalMemo += $proposal->proposal_memo_count;
             $this->fpkk += $proposal->fpkk_count;
             $this->pks += $proposal->pks_count;
-            $this->bast += $proposal->bast_count;       
+            $this->bast += $proposal->bast_count;
             $this->spm += $proposal->spm_count;
-            $this->pemantauan += $proposal->programMonitoring?->progress;
+            $this->pemantauan += (int)$proposal->program_monitoring_count;
+            $this->pemantauan_percentage += $proposal->programMonitoring?->progress;
         }
 
-        $this->pemantauan = $this->pemantauan / ($counter == 0 ? 1 : $counter);
+        $this->pemantauan_percentage = $this->pemantauan_percentage / ($counter == 0 ? 1 : $counter);
     }
 
     /**
@@ -51,6 +53,7 @@ class ReportIndexDetailResource extends JsonResource
             'SPM' => $this->spm,
             'SURVEY' => $this->survey_count,
             'pemantauan' => $this->pemantauan,
+            'pemantauan_percentage' => $this->pemantauan_percentage,
         ];
     }
 }

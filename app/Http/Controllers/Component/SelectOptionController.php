@@ -7,6 +7,7 @@ use App\Domain\MasterData\Services\BeneficiaryService;
 use App\Domain\MasterData\Services\LocationService;
 use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
+use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
@@ -36,8 +37,7 @@ class SelectOptionController extends Controller
         private readonly ProposalService    $proposalService,
         private readonly UserService        $userService,
         private readonly DraftPksService    $draftPksService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -56,6 +56,7 @@ class SelectOptionController extends Controller
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
+            ->where('year', date('Y'))
             ->take(10)
             ->get();
 
@@ -329,4 +330,49 @@ class SelectOptionController extends Controller
         return ApplicationLayer::responseJsonSuccess($data);
     }
 
+    /**
+     * Component select options get data users by module yang di notifikasi
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function tosByModule(SelectOptionRequest $request): JsonResponse
+    {
+        $keyword = $request->keyword;
+        $concat = resolveConcat($request->columns ?? 'name');
+
+        $query = $this->userService->model
+            ->when($keyword, function ($query) use ($keyword, $concat) {
+                return $query->whereRaw("{$concat} like '%{$keyword}%'");
+            })
+            ->when($request->module, function ($query, $module) {
+                $roles = ModuleName::getRolesByModule($module);
+                return $query->hasRoleName($roles);
+            })
+            ->orderBy('role_id')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'name' => $item->name,
+                    'role_name' => $item->role->name,
+                ];
+            });
+
+        $data = convertToSelectOptions($query->toArray(), 'id', ['name', 'role_name']);
+
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get trigger by module yang di notifikasi
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function triggersByModule(SelectOptionRequest $request): JsonResponse
+    {
+        $data = convertToSelectOptions(ModuleName::getTriggerByModule($request->module));
+        return ApplicationLayer::responseJsonSuccess($data);
+    }
 }

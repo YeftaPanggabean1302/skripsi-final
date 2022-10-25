@@ -15,6 +15,7 @@ type TProps = {
 type TDataNotificationSetting = {
     id: number;
     module: string;
+    trigger: string;
     to: string;
     cc: string | null;
     bcc: string | null;
@@ -86,6 +87,12 @@ const Detail = (props: TProps): JSX.Element => {
                                         labelStyle={{ width: "200px" }}
                                     >
                                         {data.module}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Trigger"
+                                        span={spanCount}
+                                    >
+                                        {data.trigger}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="To"

@@ -208,8 +208,7 @@ export const EndpointRoute = {
     SelectOptionsSector: "/components/select-options/sectors",
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
-    SelectOptionsStakeholders:
-        "/components/select-options/stakeholders",
+    SelectOptionsStakeholders: "/components/select-options/stakeholders",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
     SelectOptionsPKSFromSubmission:
@@ -265,6 +264,8 @@ export const EndpointRoute = {
     UpdateReminder: "/reminders/update",
 
     CreateNotification: "/notification-settings/create",
+    SelectOptionsTosByModule: "/components/select-options/tos-by-module",
+    SelectOptionsTriggersByModule: "/components/select-options/triggers-by-module",
     UpdateNotification: "/notification-settings/update",
 
     ProgramMonitoring: "/program-monitorings",

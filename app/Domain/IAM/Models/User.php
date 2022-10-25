@@ -109,9 +109,10 @@ class User extends Authenticatable
     public function scopeHasRoleName(Builder $query, string|array $role_name): Builder
     {
         return $query->with('role')
-            ->when(
-                is_array($role_name), fn($query) => $query->whereIn('name', $role_name),
-                fn($query) => $query->whereName($role_name)
-            );
+            ->when(is_array($role_name), function (Builder $query) use ($role_name) {
+                return $query->whereHas('role', fn(Builder $query) => $query->whereIn('name', $role_name));
+            }, function (Builder $query) use ($role_name) {
+                return $query->whereHas('role', fn(Builder $query) => $query->whereName($role_name));
+            });
     }
 }

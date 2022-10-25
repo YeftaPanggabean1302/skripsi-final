@@ -33,6 +33,7 @@ class NotificationSetting extends Model
         'is_whatsapp',
         'is_email',
         'is_active',
+        'trigger',
     ];
 
     /**

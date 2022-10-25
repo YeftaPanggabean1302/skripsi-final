@@ -43,7 +43,8 @@ class ReportController extends Controller
         $response = [
             'data' => (new ReportIndexDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
-            'subBatchList' => $this->reportSectorIndexApplication->subPeriodeOptions(),
+            'subBatchSemesterList' => $this->reportSectorIndexApplication->subPeriodeSemesterOptions(),
+            'subBatchTriwulanList' => $this->reportSectorIndexApplication->subPeriodeTriwulanOptions(),
             'yearList' => $this->reportSectorIndexApplication->yearOptions(),
         ];
 

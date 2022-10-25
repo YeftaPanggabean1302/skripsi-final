@@ -33,7 +33,7 @@ class EditResource extends JsonResource
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'number_of_beneficiary' => $this->number_of_beneficiary,
             'sector_id' => $this->sector_id,
-            'sector_name' => $this->sector->name,
+            'sector_name' => $this->sector?->name,
             'location_id' => $this->location_id,
             'location_name' => "{$this->location->province} - {$this->location->village} - {$this->location->district} - {$this->location->city} - {$this->location->postal_code}",
             'status' => $this->phase,

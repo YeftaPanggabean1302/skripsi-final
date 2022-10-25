@@ -10,6 +10,7 @@ class NotificationSettingIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'notification_settings.module',
+        'notification_settings.trigger',
         'users.name',
         'notification_settings.is_whatsapp',
         'notification_settings.is_email',
@@ -40,6 +41,7 @@ class NotificationSettingIndexApplication
             ->select([
                 'notification_settings.id',
                 'notification_settings.module',
+                'notification_settings.trigger',
                 'users.name as to',
                 'notification_settings.is_whatsapp',
                 'notification_settings.is_email',

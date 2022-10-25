@@ -7,7 +7,6 @@ use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Events\ApprovalEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
 use App\Http\Requests\Proposal\FSA\FsaFinalUploadRequest;
@@ -59,13 +58,7 @@ class FsaController extends Controller
     public function processSubmited(FsaProcessRequest $request, int $proposal_id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $fsa = $this->fsaApplication->create($request->validated());
-
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: akan diaktifkan jika sudah selesai notif untuk wa dan email nya
-            // event(new ApprovalEvent($fsa));
-            $this->fsaApplication->createNewApproval($proposal_id);
-        }
+        $this->fsaApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
     }
@@ -106,15 +99,9 @@ class FsaController extends Controller
     public function update(FsaUpdateRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->find($id);
         $this->fsaApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            $this->fsaApplication->createNewApproval($proposal_id);
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses FSA berhasil diperbaharui');
     }
 
     /**
@@ -150,7 +137,6 @@ class FsaController extends Controller
     public function approval(FsaApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
     {
         $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->find($id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->fsaApplication->approved($id);
