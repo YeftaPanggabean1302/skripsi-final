@@ -2,9 +2,10 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import TinyLineChart from "@/Components/Chart/TinyLine";
-import { toHex, toHSL } from "@/Utils/utils";
+import { useDidUpdateEffect } from "@/Utils/hooks";
+import { toHSL } from "@/Utils/utils";
 import { EllipsisOutlined } from "@ant-design/icons";
+import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Card,
@@ -20,6 +21,7 @@ import {
     Space,
     Typography,
 } from "antd";
+import moment from "moment";
 import React, { useEffect } from "react";
 import { Main } from "../Layouts/Main";
 
@@ -28,8 +30,12 @@ interface IDashboardProps {
     total_program_realization: number;
     total_proposal: number;
     commitment_budget: {
-        graphic_chart_1: [];
-        graphic_chart_2: [];
+        graphic_chart_1: {
+            [key: string]: number;
+        };
+        graphic_chart_2: {
+            [key: string]: number;
+        };
         pie_chart_1: {
             used: string;
             unused: string;
@@ -51,8 +57,6 @@ interface IDashboardProps {
 }
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
-    const [form] = Form.useForm();
-
     return (
         <Main
             title="Dashboard"
@@ -60,41 +64,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
         >
             <Row gutter={[24, 24]}>
                 <Col span={24}>
-                    <Form
-                        form={form}
-                        layout="vertical"
-                        style={{ marginTop: "10px" }}
-                    >
-                        <Space>
-                            <Form.Item
-                                label="Tahun"
-                                style={{
-                                    width: "232px",
-                                }}
-                            >
-                                <DatePicker
-                                    style={{ width: "100%" }}
-                                    picker="year"
-                                />
-                            </Form.Item>
-                            <Form.Item
-                                label="Periode"
-                                style={{
-                                    width: "232px",
-                                }}
-                            >
-                                <Select />
-                            </Form.Item>
-                            <Form.Item
-                                label="Sub Periode"
-                                style={{
-                                    width: "232px",
-                                }}
-                            >
-                                <Select />
-                            </Form.Item>
-                        </Space>
-                    </Form>
+                    <FilterForm />
                 </Col>
                 <Col span={8}>
                     <TinyCard
@@ -191,20 +161,23 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     <PieChart
                                         data={[
                                             {
-                                                type: "alokasi",
+                                                type: "used",
                                                 value: Number(
                                                     props.commitment_budget
                                                         .pie_chart_1.used,
                                                 ),
                                             },
                                             {
-                                                type: "komitment",
+                                                type: "unused",
                                                 value: Number(
                                                     props.commitment_budget
                                                         .pie_chart_1.unused,
                                                 ),
                                             },
                                         ]}
+                                        color={(colorField) =>
+                                            toHSL(colorField.type)
+                                        }
                                         angleField="value"
                                         colorField="type"
                                         label={{
@@ -258,28 +231,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             </Col>
                             <Col span={12}>
                                 <BarHorizontalChart
-                                    data={[
-                                        {
-                                            type: "Sarana Prasarana",
-                                            value: 38.5,
-                                        },
-                                        {
-                                            type: "Pendidikan",
-                                            value: 28.4,
-                                        },
-                                        {
-                                            type: "Kesehatan",
-                                            value: 12.3,
-                                        },
-                                        {
-                                            type: "Pelestarian Alam",
-                                            value: 10,
-                                        },
-                                        {
-                                            type: "SMI Berbagi",
-                                            value: 3.1,
-                                        },
-                                    ]}
+                                    data={Object.keys(
+                                        props.commitment_budget.graphic_chart_1,
+                                    ).map((key) => ({
+                                        type: key,
+                                        value: props.commitment_budget
+                                            .graphic_chart_1[key],
+                                    }))}
+                                    color={() => toHSL("used")}
                                     xField="value"
                                     yField="type"
                                     xAxis={{
@@ -308,20 +267,23 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     <PieChart
                                         data={[
                                             {
-                                                type: "komitmen",
+                                                type: "used",
                                                 value: Number(
                                                     props.commitment_budget
                                                         .pie_chart_2.used,
                                                 ),
                                             },
                                             {
-                                                type: "realisasi",
+                                                type: "unused",
                                                 value: Number(
                                                     props.commitment_budget
                                                         .pie_chart_2.unused,
                                                 ),
                                             },
                                         ]}
+                                        color={(colorField) =>
+                                            toHSL(colorField.type)
+                                        }
                                         angleField="value"
                                         colorField="type"
                                         label={{
@@ -385,28 +347,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
 
                             <Col span={12}>
                                 <BarHorizontalChart
-                                    data={[
-                                        {
-                                            type: "Sarana Prasarana",
-                                            value: 38.5,
-                                        },
-                                        {
-                                            type: "Pendidikan",
-                                            value: 28.4,
-                                        },
-                                        {
-                                            type: "Kesehatan",
-                                            value: 12.3,
-                                        },
-                                        {
-                                            type: "Pelestarian Alam",
-                                            value: 10,
-                                        },
-                                        {
-                                            type: "SMI Berbagi",
-                                            value: 3.1,
-                                        },
-                                    ]}
+                                    data={Object.keys(
+                                        props.commitment_budget.graphic_chart_2,
+                                    ).map((key) => ({
+                                        type: key,
+                                        value: props.commitment_budget
+                                            .graphic_chart_2[key],
+                                    }))}
+                                    color={() => toHSL("used")}
                                     xField="value"
                                     yField="type"
                                     xAxis={{
@@ -553,6 +501,106 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                 </Col>
             </Row>
         </Main>
+    );
+};
+
+const FilterForm = () => {
+    const [form] = Form.useForm();
+    const periodWatch = Form.useWatch("period", form);
+
+    const queryParams = new URLSearchParams(window.location.search);
+
+    const periods = ["Semester", "Triwulan"];
+    const semesterSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
+    const triwulanSubPeriods = ["Q2"];
+
+    const handleFilter = (data) => {
+        Inertia.visit(window.location.href, {
+            data: data,
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    };
+
+    return (
+        <Form
+            form={form}
+            layout="vertical"
+            style={{ marginTop: "10px" }}
+            initialValues={{
+                year: moment(queryParams.get("year")),
+                period: queryParams.get("period"),
+                subPeriod: queryParams.get("sub_period"),
+            }}
+        >
+            <Space>
+                <Form.Item
+                    name="year"
+                    label="Tahun"
+                    style={{
+                        width: "232px",
+                    }}
+                >
+                    <DatePicker
+                        style={{ width: "100%" }}
+                        picker="year"
+                        allowClear={false}
+                        onChange={(value) =>
+                            handleFilter({ year: value.year() })
+                        }
+                    />
+                </Form.Item>
+                <Form.Item
+                    name="period"
+                    label="Periode"
+                    style={{
+                        width: "232px",
+                    }}
+                >
+                    <Select
+                        options={periods.map((period) => ({
+                            label: period,
+                            value: period,
+                        }))}
+                        placeholder="Pilih periode"
+                        onChange={(value) => {
+                            form.setFieldsValue({
+                                subPeriod: undefined,
+                            });
+                            handleFilter({
+                                period: value,
+                                sub_period: undefined,
+                            });
+                        }}
+                    />
+                </Form.Item>
+                <Form.Item
+                    name="subPeriod"
+                    label="Sub Periode"
+                    style={{
+                        width: "232px",
+                    }}
+                >
+                    <Select
+                        options={(
+                            (periodWatch === "Semester" &&
+                                semesterSubPeriods) ||
+                            (periodWatch === "Triwulan" &&
+                                triwulanSubPeriods) ||
+                            []
+                        ).map((period) => ({
+                            label: period,
+                            value: period,
+                        }))}
+                        onChange={(value) =>
+                            handleFilter({ sub_period: value })
+                        }
+                        placeholder="Pilih sub periode"
+                    />
+                </Form.Item>
+            </Space>
+        </Form>
     );
 };
 

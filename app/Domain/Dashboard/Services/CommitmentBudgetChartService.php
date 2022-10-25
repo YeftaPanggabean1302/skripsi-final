@@ -156,7 +156,7 @@ class CommitmentBudgetChartService
         $data = array_merge($selectedYearSectorNames, $data);
         foreach ($data as $key => $value) {
             if (is_int($value)) {
-                $data[$key] = '0%';
+                $data[$key] = 0;
                 continue;
             }
 
@@ -235,7 +235,7 @@ class CommitmentBudgetChartService
         $data = array_merge($selectedYearSectorNames, $data);
         foreach ($data as $key => $value) {
             if (is_int($value)) {
-                $data[$key] = '0%';
+                $data[$key] = 0;
                 continue;
             }
 
