@@ -129,6 +129,9 @@ class CommitmentBudgetChartService
             ->get();
 
         if ($approvedProposal == null) {
+            foreach ($selectedYearSectorNames as $key => $value) {
+                $data[$key] = 0;
+            }
             return $data;
         }
 
@@ -194,6 +197,9 @@ class CommitmentBudgetChartService
             ->toArray();
 
         if ($selectedYearProposalId == null) {
+            foreach ($selectedYearSectorNames as $key => $value) {
+                $data[$key] = 0;
+            }
             return $data;
         }
 
