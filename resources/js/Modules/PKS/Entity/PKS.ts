@@ -12,6 +12,10 @@ export type TDataPKS = {
     };
     description: string;
     status: string;
+    phases: {
+        id: number;
+        role_id: number;
+    }
 };
 
 export type TPropsPKS = {

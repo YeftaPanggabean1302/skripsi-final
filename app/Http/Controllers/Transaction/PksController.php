@@ -32,8 +32,7 @@ class PksController extends Controller
         private readonly PksCrudApplication       $pksCrudApplication,
         private readonly PksService               $pksService,
         private readonly DraftPksIndexApplication $draftPksIndexApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -101,6 +100,20 @@ class PksController extends Controller
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
         ]);
+    }
+
+    /**
+     * Show approval page
+     *
+     * @param integer $id
+     * @return Response
+     */
+    public function approvalPage(int $id): Response
+    {
+        $pks = $this->pksCrudApplication->find($id);
+        abort_if(in_array($pks->status, [PksStatusEnum::PKS_APPROVAL]), 404);
+
+        return Inertia::render('PKS/Approval');
     }
 
     /**

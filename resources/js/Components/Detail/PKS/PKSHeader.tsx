@@ -11,7 +11,7 @@ interface IPKSHeaderProps {
     pks: TDataPKS;
     permissions: TDataPermission[];
     roleId: number;
-    rolePhaseId: string;
+    rolePhaseId: string|number;
 }
 
 const PKSHeader: React.FC<IPKSHeaderProps> = ({

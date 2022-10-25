@@ -272,6 +272,7 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'PksController@index');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_PKS)->get('/{id}', 'PksController@approvalPage');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->get('/{id}/upload-final', 'PksController@uploadFinal');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->get('/{id}/upload-verbal', 'PksController@uploadVerbal');
