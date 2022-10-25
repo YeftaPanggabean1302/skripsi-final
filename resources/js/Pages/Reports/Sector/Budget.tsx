@@ -21,7 +21,6 @@ import { MoneyFormatter } from "@/Utils/utils";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
-    console.log(props);
     const phases = props.total.total_per_sector.map((item) => item.phase);
     
     
