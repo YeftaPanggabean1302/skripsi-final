@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Transaction\LegalReviewSubmission;
 
 use App\Domain\ActivityLog\Traits\HasActivities;
+use App\Domain\IAM\Models\User;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use Illuminate\Contracts\Support\Arrayable;
@@ -51,9 +52,12 @@ class DetailResource extends JsonResource
     public function legalReviewSubmissionPivot(): Collection
     {
         return $this->legalReviewSubmissionPksUser()->get()->map(function ($legalReviewSubmission) {
+            $user = User::find($legalReviewSubmission->pivot->user_id);
+
             return [
                 'pks_id' => (int) $legalReviewSubmission->pivot->pks_id,
-                'user_id' => (int) $legalReviewSubmission->pivot->user_id,
+                'user_id' => $user ? $user->id : null,
+                'user_name' => $user ? $user->name : null,
             ];
         });
     }
