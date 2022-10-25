@@ -107,64 +107,47 @@ export const RecapTableColumn = [
     },
 ];
 
-export const BudgetTableColumn = [
-    {
-        title: "Sektor",
-        key: "name",
-        dataIndex: "name",
-    },
-    {
-        title: "Tahap 1",
-        children: [
-            {
-                title: "Komitment",
-                key: "commitment_tahap_1",
-                dataIndex: ["batch_1", "commitment"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-            {
-                title: "Realisasi",
-                key: "realization_tahap_1",
-                dataIndex: ["batch_1", "realization"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-        ],
-    },
-    {
-        title: "Tahap 2",
-        children: [
-            {
-                title: "Komitment",
-                key: "commitment_tahap_2",
-                dataIndex: ["batch_2", "commitment"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-            {
-                title: "Realisasi",
-                key: "realization_tahap_2",
-                dataIndex: ["batch_2", "realization"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-        ],
-    },
-    {
-        title: "Tahap 3",
-        children: [
-            {
-                title: "Komitment",
-                key: "commitment_tahap_3",
-                dataIndex: ["batch_3", "commitment"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-            {
-                title: "Realisasi",
-                key: "realization_tahap_3",
-                dataIndex: ["batch_3", "realization"],
-                render: (value) => MoneyFormatter.format(value),
-            },
-        ],
-    },
-];
+export const BudgetTableColumn = (phases = []) => {
+    const formattedPhases = phases.map((phase) => (
+        {
+            title: phase,
+            children: [
+                {
+                    title: "Komitment",
+                    key: `${phase}_commitment`,
+                    render: (_, record) => {
+                        const recordSectorBudget = record.sectorBudget.find((item) => item.phase === phase);
+                        if (recordSectorBudget) {
+                            return MoneyFormatter.format(recordSectorBudget.commitment);
+                        }
+
+                        return 0;
+                    },
+                },
+                {
+                    title: "Realisasi",
+                    key: `${phase}_realization`,
+                    render: (_, record) => {
+                        const recordSectorBudget = record.sectorBudget.find((item) => item.phase === phase);
+                        if (recordSectorBudget) {
+                            return MoneyFormatter.format(recordSectorBudget.realization);
+                        }
+
+                        return 0;
+                    },
+                },
+            ],
+        }
+    ));
+    return [
+        {
+            title: "Sektor",
+            key: "name",
+            dataIndex: "name",
+        },
+        ...formattedPhases,
+    ];
+};
 
 export const BudgetRecapTableColumn = [
     {
