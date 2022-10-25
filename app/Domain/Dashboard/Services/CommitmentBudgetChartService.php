@@ -129,6 +129,9 @@ class CommitmentBudgetChartService
             ->get();
 
         if ($approvedProposal == null) {
+            foreach ($selectedYearSectorNames as $key => $value) {
+                $data[$key] = 0;
+            }
             return $data;
         }
 
@@ -153,7 +156,7 @@ class CommitmentBudgetChartService
         $data = array_merge($selectedYearSectorNames, $data);
         foreach ($data as $key => $value) {
             if (is_int($value)) {
-                $data[$key] = '0%';
+                $data[$key] = 0;
                 continue;
             }
 
@@ -194,6 +197,9 @@ class CommitmentBudgetChartService
             ->toArray();
 
         if ($selectedYearProposalId == null) {
+            foreach ($selectedYearSectorNames as $key => $value) {
+                $data[$key] = 0;
+            }
             return $data;
         }
 
@@ -229,7 +235,7 @@ class CommitmentBudgetChartService
         $data = array_merge($selectedYearSectorNames, $data);
         foreach ($data as $key => $value) {
             if (is_int($value)) {
-                $data[$key] = '0%';
+                $data[$key] = 0;
                 continue;
             }
 

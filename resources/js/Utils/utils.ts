@@ -179,6 +179,57 @@ export const createYupSync = (schema) => {
   return rule as unknown as Rule;
 };
 
+export const toHex = (str: string): string => {
+  let hash = 0;
+  if (str.length === 0) return "#000000";
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    hash = hash & hash;
+  }
+  let color = "#";
+  for (let i = 0; i < 3; i++) {
+    const value = (hash >> (i * 8)) & 255;
+    color += ("00" + value.toString(16)).slice(-2);
+  }
+  return color;
+};
+
+interface IOptsProps {
+  hue?: number[];
+  sat?: number[];
+  lit?: number[];
+}
+
+export const toHSL = (str: string, optsProps?: IOptsProps): string => {
+  const opts = optsProps || {
+    hue: [0, 310],
+    sat: [50, 95],
+    lit: [55, 60],
+  };
+  opts.hue = opts.hue || [0, 360];
+  opts.sat = opts.sat || [75, 100];
+  opts.lit = opts.lit || [40, 60];
+
+  const range = (hash, min, max) => {
+    const diff = max - min;
+    const x = ((hash % diff) + diff) % diff;
+    return x + min;
+  };
+
+  let hash = 0;
+  if (str.length === 0) return `hsl(${0}, ${0}%, ${0}%)`;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    hash = hash & hash;
+  }
+
+  const h = range(hash, opts.hue[0], opts.hue[1]);
+  const s = range(hash, opts.sat[0], opts.sat[1]);
+  const l = range(hash, opts.lit[0], opts.lit[1]);
+
+  return `hsl(${h}, ${s}%, ${l}%)`;
+};
+
 export const phoneRegExp =
   /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
 export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
