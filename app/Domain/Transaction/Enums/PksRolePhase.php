@@ -11,5 +11,5 @@ class PksRolePhase extends Enum
     const DH_PIC = RoleList::DH_PIC;
     const TJSL_FUNCTION_HEAD = RoleList::TJSL_FUNCTION_HEAD;
     const TJSL_STAFF = RoleList::TJSL_STAFF;
-    const DIRECTOR = RoleList::DIRECTOR;
+    const DSP_DIRECTOR = RoleList::DSP_DIRECTOR;
 }
