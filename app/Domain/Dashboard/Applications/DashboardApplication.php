@@ -31,8 +31,6 @@ class DashboardApplication
         $year = $request->year ?? date('Y');
 
         $dateFilterService = new DateFilterService($year, $request->period, $request->sub_period);
-        // TODO: delete when request from FE is done, replace with above
-        // $dateFilterService = new DateFilterService($year, null, null);
 
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
@@ -60,23 +58,6 @@ class DashboardApplication
             'paid_proposal_by_province' => in_array('paid_proposal_by_province', $active_chart) ?
             $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
         ];
-
-        // $data = [
-        //     'total_proposal' =>
-        //     $this->summaryChartService->totalProposal($startDate, $endDate),
-        //     'total_program_realization' =>
-        //     $this->summaryChartService->totalProgramRealization($startDate, $endDate),
-        //     'budget_realization_percentage' =>
-        //     $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate),
-        //     'proposal_progress_percentages' =>
-        //     $this->summaryChartService->proposalProgressPercentages($startDate, $endDate),
-        //     'commitment_budget' =>
-        //     $this->commitmentBudgetChartService->getChartData($startDate, $endDate),
-        //     'paid_proposal_by_stakeholder' =>
-        //     $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate),
-        //     'paid_proposal_by_province' =>
-        //     $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate),
-        // ];
 
         return $data;
     }
