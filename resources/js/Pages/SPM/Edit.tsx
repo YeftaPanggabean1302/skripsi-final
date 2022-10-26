@@ -50,7 +50,11 @@ const Edit = (props: TPropsEditSPM) => {
     const { proposals, paymentTypes, data, isRevision } = props;
     const id = data?.spm_data?.spm_id;
 
-    const [selectedRows, setSelectedRows] = React.useState([]);
+    const [selectedRows, setSelectedRows] = React.useState(
+        props.data?.listBeneficiaryDocuments?.filter(
+            (document) => document.is_selected,
+        ),
+    );
 
     const {
         handleSubmit,
@@ -510,8 +514,9 @@ const Edit = (props: TPropsEditSPM) => {
                                 ) => ({
                                     name: record.document_name,
                                 }),
-                                // TODO add default value
-                                selectedRowKeys: ["11"],
+                                selectedRowKeys: selectedRows?.map((row) =>
+                                    row.document_id.toString(),
+                                ),
                             }}
                             columns={columns}
                             dataSource={data?.listBeneficiaryDocuments}

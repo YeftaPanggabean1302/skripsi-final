@@ -102,6 +102,7 @@ export type TSPMProposalBeneficiaryDocument = {
     document_attachment: TAttachment;
     document_id: number;
     document_name: string;
+    is_selected?: boolean;
 };
 
 export type TDataDecisionSPMForm = {
