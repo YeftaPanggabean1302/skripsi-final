@@ -138,8 +138,7 @@ class ProposalLogService
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $mergedAttachments = 
-            collect($fsaAttachments)
+        $mergedAttachments = collect($fsaAttachments)
             ->merge($surveyAttachments)
             ->merge($assessmentAttachments)
             ->sortByDesc('created_at');
