@@ -3,12 +3,15 @@
 namespace App\Domain\Proposal\Services;
 
 use App\Shareds\BaseService;
+use App\Events\ApprovalEvent;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Bast;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Support\Facades\Auth;
 use App\Domain\Transaction\Models\Pks;
 use App\Domain\Approval\Enums\ApprovalState;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 
@@ -61,6 +64,14 @@ class BastService extends BaseService
             $this->bast->saveOrFail();
             $this->bast->attachments()->create($attrAttachments);
 
+            if ($attrBast['status'] === ProposalStatus::PROCESS) {
+                event(new ApprovalEvent(
+                    $this->bast,
+                    RoleList::TJSL_FUNCTION_HEAD,
+                    TriggerModuleName::APPROVAL
+                ));
+            }
+            
             return $this->bast;
         });
     }
@@ -139,7 +150,15 @@ class BastService extends BaseService
                 }
             }
 
-            return $this->bast;
+            if ($attrBast['status'] === ProposalStatus::PROCESS) {
+                event(new ApprovalEvent(
+                    $bast,
+                    RoleList::TJSL_FUNCTION_HEAD,
+                    TriggerModuleName::APPROVAL
+                ));
+            }
+
+            return $bast;
         });
     }
 
@@ -161,6 +180,12 @@ class BastService extends BaseService
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
+
+            event(new ApprovalEvent(
+                $bast,
+                RoleList::TJSL_STAFF,
+                TriggerModuleName::APPROVED_REJECTED
+            ));
 
             return $bast;
         });
@@ -185,6 +210,12 @@ class BastService extends BaseService
                 'notes' => $attributes['notes'],
                 'approved_by' => Auth::id(),
             ]);
+
+            event(new ApprovalEvent(
+                $bast,
+                RoleList::TJSL_STAFF,
+                TriggerModuleName::FEEDBACK_REVISION
+            ));
 
             return $bast;
         });

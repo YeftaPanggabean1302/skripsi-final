@@ -25,7 +25,7 @@ class ReportStakeholderDetailResource extends JsonResource
             "stakeholder_proposer" => $this->stakeholder_proposer,
             "stakeholder_department" => $this->stakeholder_department,
             "budget" => $this->budget,
-            "phase" => $this->phaseStatus,
+            "phase" => $this->batch,
         ];
     }
 
