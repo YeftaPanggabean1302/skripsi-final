@@ -34,16 +34,8 @@ class DashboardApplication
 
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $activeChart = $request->active_chart ?? '
-            total_proposal,
-            total_program_realization,
-            budget_realization_percentage,
-            proposal_progress_percentages,
-            commitment_budget,
-            paid_proposal_by_stakeholder,
-            paid_proposal_by_province,
-            ';
-        
+        $activeChart = $request->active_chart ?? 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province';
+
         $activeCharts = explode(',', $activeChart);
 
         $data = [
