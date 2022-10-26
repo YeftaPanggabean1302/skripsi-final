@@ -152,8 +152,8 @@ export const BudgetTableColumn = (phases = []) => {
 export const BudgetRecapTableColumn = [
     {
         title: "Tahapan",
-        key: "name",
-        dataIndex: "name",
+        key: "phase",
+        dataIndex: "phase",
     },
     {
         title: "Komitment",
