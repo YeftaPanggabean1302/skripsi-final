@@ -86,6 +86,56 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                         </Col>
                     </Row>
 
+                    {pks?.attachment_verbals?.length > 0 && (
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Lampiran Lembar Verbal
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Link
+                                    target="_blank"
+                                    href={
+                                        pks?.attachment_verbals[0]
+                                            ?.upload_file_url
+                                    }
+                                    italic
+                                    style={{
+                                        color: "#01058A",
+                                    }}
+                                >
+                                    {pks?.attachment_verbals[0]?.upload_file}
+                                </Typography.Link>
+                            </Col>
+                        </Row>
+                    )}
+
+                    {pks?.attachment_finals?.length > 0 && (
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Lampiran Final Upload PKS
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Link
+                                    target="_blank"
+                                    href={
+                                        pks?.attachment_finals[0]
+                                            ?.upload_file_url
+                                    }
+                                    italic
+                                    style={{
+                                        color: "#01058A",
+                                    }}
+                                >
+                                    {pks?.attachment_finals[0]?.upload_file}
+                                </Typography.Link>
+                            </Col>
+                        </Row>
+                    )}
+
                     {pks.status === PKSStatus.FeedbackPKS && (
                         <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                             <Col span={9}>
