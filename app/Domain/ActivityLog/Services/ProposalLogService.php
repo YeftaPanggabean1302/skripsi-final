@@ -139,11 +139,11 @@ class ProposalLogService
             ->get();
 
         $mergedAttachments = 
-            $fsaAttachments
+            collect($fsaAttachments)
             ->merge($surveyAttachments)
             ->merge($assessmentAttachments)
             ->sortByDesc('created_at');
-
+        
         foreach ($mergedAttachments as $item) {
 
             $user = User::with('role')->where('id', $item->created_by)->first();
