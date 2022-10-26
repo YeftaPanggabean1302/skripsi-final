@@ -78,6 +78,7 @@ class ProposalController extends Controller
                 $this->proposalCrudApplication->find($id)
             ),
             'logs' => $this->proposalLogService->getProposalLogs($id),
+            'attachmentLogs' => $this->proposalLogService->getProposalAttachmentsHistory($id),
         ]);
     }
 
