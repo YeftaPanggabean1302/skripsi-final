@@ -62,7 +62,7 @@ class ProposalLogService
                         ->latest()
                         ->take(10)
                         ->get();
-
+                        
                     foreach ($currentPhaseDataActivities as $activity) {
                         $currentPhaseDataProperties = $activity->properties->toArray();
                         if (array_key_exists('status', $currentPhaseDataProperties['attributes']) && $currentPhaseDataProperties['attributes']['status'] !== ProposalStatus::DONE) {
@@ -108,7 +108,7 @@ class ProposalLogService
             }
         }
 
-        return collect($activities)->take(10)->toArray();
+        return collect($activities)->take(50)->toArray();
     }
 
     /**
