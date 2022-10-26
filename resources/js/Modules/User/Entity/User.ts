@@ -6,6 +6,8 @@ export type TDataUser = {
     username: string;
     name: string;
     division: string;
+    phone_numbers: string;
+    whatsapp_number: string;
     role: TDataRole;
 };
 

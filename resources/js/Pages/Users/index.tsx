@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType, Typography, Space } from "antd";
+import { TableColumnsType, Typography, Space, message } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { TDataUser } from "@/Modules/User";
@@ -22,6 +22,7 @@ type TPropsUser = {
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, role_options } = propsUser;
 
     const { setQueryParams, implementFilterTable } =
@@ -43,7 +44,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             EndpointRoute.SyncUsers,
             {},
             {
-                onError: (err) => console.log(err),
+                onError: (err) => message.error("Sync data failed"),
                 onFinish: () => setLoading(false),
             },
         );
@@ -67,15 +68,21 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 ),
             },
             {
-                title: "Divisi",
-                dataIndex: "division",
-                key: "division",
-                sorter: true,
-            },
-            {
                 title: "Email",
                 dataIndex: "email",
                 key: "email",
+                sorter: true,
+            },
+            {
+                title: "Nomor Whatsapp",
+                dataIndex: "whatsapp_number",
+                key: "whatsapp_number",
+                sorter: true,
+            },
+            {
+                title: "Divisi",
+                dataIndex: "division",
+                key: "division",
                 sorter: true,
             },
             {

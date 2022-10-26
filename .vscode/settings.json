@@ -5,6 +5,8 @@
         "typescript",
         "typescriptreact"
     ],
-    "php.version": "v8.1.10",
-    "diffEditor.ignoreTrimWhitespace": false
+    "diffEditor.ignoreTrimWhitespace": false,
+    "php-cs-fixer.onsave": true,
+    "php-cs-fixer.executablePath": "${extensionPath}/php-cs-fixer.phar",
+    "php-cs-fixer.config": "~/.vscode/.php_cs;",
 }

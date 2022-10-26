@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
+import { Row, Descriptions, Typography, Space, Button, Col, Modal, message } from "antd";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { TDataUser } from "@/Modules/User";
@@ -26,7 +26,7 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
             `${EndpointRoute.SyncSingleUser}/${data.id}`,
             {},
             {
-                onError: (err) => console.log(err),
+                onError: (err) => message.error("Sync data failed"),
             },
         );
     };
@@ -110,6 +110,12 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                         </Descriptions.Item>
                         <Descriptions.Item label="Divisi">
                             {data.division}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Nomor Telepon">
+                            {data.phone_numbers}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Nomor Whatsapp">
+                            {data.whatsapp_number}
                         </Descriptions.Item>
                         <Descriptions.Item label="Peran">
                             {data.role?.name}
