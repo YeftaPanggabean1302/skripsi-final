@@ -122,18 +122,18 @@ class ProposalLogService
     {
         $data = [];
         $proposal = $this->proposalCrudApplication->find($id);
-        
         $fsa = $proposal->fsa()->first();
+        $survey = $proposal->survey()->first();
+        $assessment = $proposal->assessment()->first();
+
         $fsaAttachments = $fsa->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $survey = $proposal->survey()->first();
         $surveyAttachments = $survey->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $assessment = $proposal->assessment()->first();
         $assessmentAttachments = $assessment->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
@@ -156,6 +156,6 @@ class ProposalLogService
             ];
         }
 
-        return $data;
+        return collect($data)->take(10)->toArray();
     }
 }
