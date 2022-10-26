@@ -2,21 +2,22 @@
 
 namespace App\Domain\Dashboard\Services;
 
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Models\Assessment;
-use App\Domain\Proposal\Models\Bast;
-use App\Domain\Proposal\Models\DistributionMemo;
-use App\Domain\Proposal\Models\Fpkk;
+use Carbon\Carbon;
+use DivisionByZeroError;
 use App\Domain\Proposal\Models\Fsa;
-use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Models\Bast;
+use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Survey;
-use App\Domain\Transaction\Enums\LegalReviewStatus;
-use App\Domain\Transaction\Enums\PksStatusEnum;
-use App\Domain\Transaction\Models\LegalReview;
-use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Domain\Transaction\Models\Pks;
 use App\Domain\Transaction\Models\Spm;
-use Carbon\Carbon;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Transaction\Models\LegalReview;
+use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Models\LegalReviewSubmission;
 
 class SummaryChartService
 {
@@ -67,7 +68,11 @@ class SummaryChartService
             return 0;
         }
 
-        return round($sumSpmPayment / $sumDistributionMemos * 100, 2);
+        try {
+            return round($sumSpmPayment / $sumDistributionMemos * 100, 2);
+        } catch (DivisionByZeroError $e) {
+            return 0;
+        }
     }
 
     /**
@@ -147,6 +152,10 @@ class SummaryChartService
             return 0;
         }
 
-        return round($numerator / $denominator * 100, 2);
+        try {
+            return round($numerator / $denominator * 100, 2);
+        } catch (DivisionByZeroError $e) {
+            return 0;
+        }
     }
 }

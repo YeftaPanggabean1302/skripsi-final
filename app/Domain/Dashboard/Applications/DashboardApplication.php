@@ -22,49 +22,43 @@ class DashboardApplication
     /**
      * Menampilkan data semua berdasarkan request
      *
-     * @param DashboardFilterRequest|null $request
+     * @param DashboardFilterRequest $request
      * @return array
      */
     public function fetch(DashboardFilterRequest $request = null): array
     {
         $data = [];
-        $dateFilterService = new DateFilterService(null, null, null);
+        $year = $request->year ?? date('Y');
+
+        $dateFilterService = new DateFilterService($year, $request->period, $request->sub_period);
+
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $dateFilterService = new DateFilterService($request->year, $request->period, $request->sub_period);
+        $activeChart = $request->active_chart ?? 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province';
+
+        $activeCharts = explode(',', $activeChart);
 
         $data = [
-            'total_proposal' => $request->proposal_total ?
+            'total_proposal' => in_array('total_proposal', $activeCharts) ?
             $this->summaryChartService->totalProposal($startDate, $endDate) : null,
-            'total_program_realization' => $request->paid_proposal_total ?
-            $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
-            'budget_realization_percentage' => $request->paid_commitment_percentage ?
-            $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
-            'proposal_progress_percentages' => $request->proposal_phase_percentages ?
-            $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
-            'commitment_budget' => $request->commitment_budget_chart ?
-            $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
-            'paid_proposal_by_stakeholder' => $request->paid_proposal_by_stakeholder_chart ?
-            $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
-            'paid_proposal_by_province' => $request->paid_proposal_by_province_chart ?
-            $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
-        ];
 
-        $data = [
-            'total_proposal' =>
-            $this->summaryChartService->totalProposal($startDate, $endDate),
-            'total_program_realization' =>
-            $this->summaryChartService->totalProgramRealization($startDate, $endDate),
-            'budget_realization_percentage' =>
-            $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate),
-            'proposal_progress_percentages' =>
-            $this->summaryChartService->proposalProgressPercentages($startDate, $endDate),
-            'commitment_budget' =>
-            $this->commitmentBudgetChartService->getChartData($startDate, $endDate),
-            'paid_proposal_by_stakeholder' =>
-            $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate),
-            'paid_proposal_by_province' =>
-            $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate),
+            'total_program_realization' => in_array('total_program_realization', $activeCharts) ?
+            $this->summaryChartService->totalProgramRealization($startDate, $endDate) : null,
+
+            'budget_realization_percentage' => in_array('budget_realization_percentage', $activeCharts) ?
+            $this->summaryChartService->budgetRealizationPercentage($startDate, $endDate) : null,
+
+            'proposal_progress_percentages' => in_array('proposal_progress_percentages', $activeCharts) ?
+            $this->summaryChartService->proposalProgressPercentages($startDate, $endDate) : null,
+
+            'commitment_budget' => in_array('commitment_budget', $activeCharts) ?
+            $this->commitmentBudgetChartService->getChartData($startDate, $endDate) : null,
+
+            'paid_proposal_by_stakeholder' => in_array('paid_proposal_by_stakeholder', $activeCharts) ?
+            $this->paidProposalByStakeholderChartService->getChartData($startDate, $endDate) : null,
+
+            'paid_proposal_by_province' => in_array('paid_proposal_by_province', $activeCharts) ?
+            $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
         ];
 
         return $data;
