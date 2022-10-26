@@ -109,10 +109,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 props.proposal_progress_percentages,
                                             ).map((key) => ({
                                                 type: key,
-                                                value: props
-                                                    .proposal_progress_percentages[
-                                                    key
-                                                ],
+                                                value: Number(
+                                                    props
+                                                        .proposal_progress_percentages[
+                                                        key
+                                                    ],
+                                                ),
                                             }))}
                                             color={(colorField) =>
                                                 toHSL(colorField.type)
@@ -136,10 +138,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             props.proposal_progress_percentages,
                                         ).map((key) => ({
                                             type: key,
-                                            value: props
-                                                .proposal_progress_percentages[
-                                                key
-                                            ],
+                                            value: Number(
+                                                props
+                                                    .proposal_progress_percentages[
+                                                    key
+                                                ],
+                                            ),
                                         }))}
                                         color={(xField) => toHSL(xField.type)}
                                         xField="value"
@@ -256,8 +260,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     .graphic_chart_1,
                                             ).map((key) => ({
                                                 type: key,
-                                                value: props.commitment_budget
-                                                    .graphic_chart_1[key],
+                                                value: Number(
+                                                    props.commitment_budget
+                                                        .graphic_chart_1[key],
+                                                ),
                                             }))}
                                             color={() => toHSL("used")}
                                             xField="value"
@@ -381,8 +387,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     .graphic_chart_2,
                                             ).map((key) => ({
                                                 type: key,
-                                                value: props.commitment_budget
-                                                    .graphic_chart_2[key],
+                                                value: Number(
+                                                    props.commitment_budget
+                                                        .graphic_chart_2[key],
+                                                ),
                                             }))}
                                             color={() => toHSL("used")}
                                             xField="value"
@@ -436,7 +444,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         <Typography.Text
                                             style={{ textAlign: "center" }}
                                         >
-                                            Workflow Progres Program Kegiatan
+                                            Presentase Jumlah Program
                                         </Typography.Text>
                                     </Space>
                                 </Col>
@@ -555,8 +563,6 @@ const FilterForm = () => {
             data: data,
             preserveState: true,
             preserveScroll: true,
-
-            queryStringArrayFormat: "indices",
         });
     };
 
@@ -656,14 +662,6 @@ const FilterForm = () => {
                                         >
                                             Konten Dashboard
                                         </Typography.Text>
-                                        <Space>
-                                            <Button size="small" type="link">
-                                                Reset
-                                            </Button>
-                                            <Button size="small" type="link">
-                                                Simpan
-                                            </Button>
-                                        </Space>
                                     </Row>
                                     <Form.Item name="activeChart">
                                         <Checkbox.Group
