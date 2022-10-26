@@ -201,7 +201,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                             fileVersion={1}
                                             accept={docFileType}
                                             // TODO: please replace placeholder with the correct data
-                                            templateUrl={"placeholder"}
+                                            templateUrl={props.template}
                                         />
                                     </Form.Item>
 

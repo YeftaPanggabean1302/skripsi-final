@@ -53,6 +53,7 @@ export type TFormProgramMonitoring = {
 
 export type TPropsCreateProgramMonitoring = {
     user: TUserInfo;
+    template: string;
 };
 
 export type TPropsEditProgramMonitoring = {
