@@ -41,6 +41,10 @@ class ReportBudgetTotalResource extends ResourceCollection
                 $totalPhase['commitment_total'] += (int)$phaseData['commitment'] ?? 0;
             }
         }
+        foreach ($totalPhase['total_per_sector'] as &$phase) {
+            $phase['commitment_percentage'] = $phase['commitment'] * 100 / ($totalPhase['commitment_total'] == 0 ? 1 : $totalPhase['commitment_total']);
+            $phase['realization_percentage'] = $phase['realization'] * 100 / ($totalPhase['realization_total'] == 0 ? 1 : $totalPhase['realization_total']);
+        }
 
         $commitmentTotal = $totalPhase['commitment_total'];
         $realizationTotal = $totalPhase['realization_total'];
