@@ -169,7 +169,9 @@
     
     <div class="page-break"></div>
 
-    <h1 style="text-align: center">Report Anggaran Sector</h1>
+    {{-- //TODO: Need to Fix --}}
+
+    {{-- <h1 style="text-align: center">Report Anggaran Sector</h1>
     <table>
         <tr>
             <th>No</th>
@@ -202,9 +204,9 @@
                 </td>
             </tr>
         @endforeach
-    </table>
+    </table> --}}
 
-    <table style="margin-top: 1rem">
+    {{-- <table style="margin-top: 1rem">
         <tr>
             <th>Komitmen Tahap 1</th>
             <th>% Komitmen Tahap 1</th>
@@ -259,6 +261,6 @@
             <td>{{ $data['data']['total']['realization_total'] }}</td>
             <td>{{ $data['data']['total']['realization_total'] ? 100 : 0 }}</td>
         </tr>
-    </table>
+    </table> --}}
 </body>
 </html>
