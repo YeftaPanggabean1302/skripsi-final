@@ -532,4 +532,20 @@ class SpmService extends BaseService
 
         return $data;
     }
+
+    /**
+     * Delete SPM by id, including its beneficiary documents.
+     *
+     * @param int $id The SPM id.
+     * @return void
+     * @throws \Throwable
+     */
+    public function delete(int $id): void
+    {
+        $spm = $this->spm->findOrFail($id);
+
+        $spm->beneficiaryDocuments()->detach();
+
+        $spm->deleteOrFail();
+    }
 }
