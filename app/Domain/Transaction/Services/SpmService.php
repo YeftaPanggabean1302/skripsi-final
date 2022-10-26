@@ -3,6 +3,7 @@
 namespace App\Domain\Transaction\Services;
 
 use App\Shareds\BaseService;
+use App\Events\ApprovalEvent;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Enums\RoleList;
@@ -15,8 +16,8 @@ use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Approval\Enums\ApprovalState;
-use Illuminate\Database\Eloquent\Collection;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
 
@@ -53,15 +54,15 @@ class SpmService extends BaseService
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
             if ($proposal->type == ProposalType::TJSL) {
                 updateProposalSelectability(
-                    ['is_proposal_selectable' => false], 
-                    Bast::class, 
-                    $proposal->id, 
+                    ['is_proposal_selectable' => false],
+                    Bast::class,
+                    $proposal->id,
                 );
             } else {
                 updateProposalSelectability(
-                    ['is_proposal_selectable' => false], 
-                    Fpkk::class, 
-                    $proposal->id, 
+                    ['is_proposal_selectable' => false],
+                    Fpkk::class,
+                    $proposal->id,
                 );
             }
 
@@ -84,6 +85,11 @@ class SpmService extends BaseService
 
             if ($attributes['status'] == ProposalStatus::APPROVAL) {
                 $this->createSpmPhase($latestSpmId);
+                event(new ApprovalEvent(
+                    $this->spm,
+                    RoleList::TJSL_COORDINATOR,
+                    TriggerModuleName::APPROVAL
+                ));
             }
         });
     }
@@ -107,30 +113,30 @@ class SpmService extends BaseService
             if ($oldSpm->proposal_id != $attributes['proposal_id']) {
                 if ($oldSpm->proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => true], 
-                        Bast::class, 
-                        $oldSpm->proposal_id, 
+                        ['is_proposal_selectable' => true],
+                        Bast::class,
+                        $oldSpm->proposal_id,
                     );
                 } else {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => true], 
-                        Fpkk::class, 
-                        $oldSpm->proposal_id, 
+                        ['is_proposal_selectable' => true],
+                        Fpkk::class,
+                        $oldSpm->proposal_id,
                     );
                 }
 
                 $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
                 if ($proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => false], 
-                        Bast::class, 
-                        $proposal->id, 
+                        ['is_proposal_selectable' => false],
+                        Bast::class,
+                        $proposal->id,
                     );
                 } else {
                     updateProposalSelectability(
-                        ['is_proposal_selectable' => false], 
-                        Fpkk::class, 
-                        $proposal->id, 
+                        ['is_proposal_selectable' => false],
+                        Fpkk::class,
+                        $proposal->id,
                     );
                 }
             }
@@ -148,6 +154,12 @@ class SpmService extends BaseService
                     ]);
 
                     $this->createSpmPhase($spm->id);
+
+                    event(new ApprovalEvent(
+                        $this->spm,
+                        RoleList::TJSL_COORDINATOR,
+                        TriggerModuleName::APPROVAL
+                    ));
                 } elseif ($oldSpm->status == ProposalStatus::FEEDBACK) {
                     $spm->update([
                         'status' => ProposalStatus::APPROVAL,
@@ -256,6 +268,13 @@ class SpmService extends BaseService
                     'state' => ApprovalState::APPROVED,
                 ]);
             }
+
+            $roleName = Role::where('id', $request->role_id)->value('name');
+            event(new ApprovalEvent(
+                $spm,
+                $roleName,
+                TriggerModuleName::APPROVED_REJECTED
+            ));
         });
     }
     /**
@@ -284,6 +303,12 @@ class SpmService extends BaseService
                 ->update([
                     'status' => PhaseStatus::PENDING,
                 ]);
+
+            event(new ApprovalEvent(
+                $spm,
+                RoleList::TJSL_STAFF,
+                TriggerModuleName::FEEDBACK_REVISION
+            ));
         });
     }
 
@@ -311,6 +336,13 @@ class SpmService extends BaseService
             ]);
 
         $lastFeedback->update(['status' => PhaseStatus::PENDING]);
+
+        $roleName = Role::where('id', $lastFeedback->role_id)->value('name');
+        event(new ApprovalEvent(
+            $this->spm,
+            $roleName,
+            TriggerModuleName::APPROVAL
+        ));
     }
 
     public function createSpmPhase(int $id): void
@@ -321,7 +353,7 @@ class SpmService extends BaseService
             ->update([
                 'status' => PhaseStatus::APPROVED,
             ]);
-        
+
         $roles = [RoleList::TJSL_FUNCTION_HEAD];
         if ($spm->spm_type == 1) {
             array_unshift($roles, RoleList::TJSL_COORDINATOR);
