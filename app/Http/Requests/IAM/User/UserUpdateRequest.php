@@ -31,7 +31,7 @@ class UserUpdateRequest extends FormRequest
             'name' => ['required'],
             'division' => ['nullable'],
             'phone_numbers' => ['nullable'],
-            'whatsapp_numbers' => ['nullable'],
+            'whatsapp_number' => ['nullable'],
             'roleId' => ['required'],
         ];
     }
