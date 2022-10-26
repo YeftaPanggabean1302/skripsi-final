@@ -80,7 +80,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                 },
             ]}
         >
-            <ContainerForm title="Upload Lembar Verbal" size="lg">
+            <ContainerForm title="Upload Lembar Verbal">
                 <Form
                     labelCol={{ span: 24 }}
                     labelAlign="left"
@@ -117,27 +117,6 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                 accept={docFileType}
                                 fileVersion={1}
                             />
-                        </Col>
-
-                        <Col>
-                            <Button
-                                target="_blank"
-                                href={props.download_template_verbal}
-                                icon={
-                                    <img
-                                        src="/images/download.svg"
-                                        style={{
-                                            marginRight: "10px",
-                                        }}
-                                    />
-                                }
-                                style={{
-                                    color: "#01048A",
-                                    borderColor: "#01048A",
-                                }}
-                            >
-                                Download Template Lembar Verbal
-                            </Button>
                         </Col>
                     </Row>
 

@@ -14,6 +14,7 @@ interface IPKSHeaderProps {
     roleId: number;
     rolePhaseId: string | number;
     roleName: string;
+    templateVerbalLink: string;
 }
 
 const PKSHeader: React.FC<IPKSHeaderProps> = ({
@@ -22,6 +23,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     roleId,
     rolePhaseId,
     roleName,
+    templateVerbalLink,
 }) => {
     const getStatusPKSColor = (status: string) => {
         switch (status) {
@@ -76,6 +78,10 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
             pks?.status === PKSStatus.FeedbackPKS ||
             pks?.status === PKSStatus.DraftPKS);
 
+    const isHasPermissionDownload =
+        pks?.status === PKSStatus.UploadVerbalSheetPKS &&
+        roleName === Role.TJSL_STAFF;
+
     return (
         <Row>
             <Col span={12}>
@@ -123,11 +129,35 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                     </Space>
                 )}
 
+                {isHasPermissionDownload && (
+                    <Space>
+                        <Button
+                            target="_blank"
+                            href={templateVerbalLink}
+                            icon={
+                                <img
+                                    src="/images/download.svg"
+                                    style={{
+                                        marginRight: "10px",
+                                    }}
+                                />
+                            }
+                            style={{
+                                color: "#01048A",
+                                borderColor: "#01048A",
+                            }}
+                        >
+                            Download Template LV
+                        </Button>
+                    </Space>
+                )}
+
                 {isHasPermissionUploadVerbal && (
                     <Space>
                         <Button
                             onClick={handleUploadVerbalSheetPKS}
                             type="primary"
+                            style={{ marginLeft: "0.5rem" }}
                         >
                             Upload Lembar Verbal
                         </Button>
@@ -137,7 +167,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionUploadFinal && (
                     <Space>
                         <Button
-                            style={{ marginLeft: "1rem" }}
+                            style={{ marginLeft: "0.5rem" }}
                             onClick={handleUploadFinalPKS}
                             type="primary"
                         >
@@ -149,7 +179,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionEdit && (
                     <Space>
                         <Button
-                            style={{ marginLeft: "1rem" }}
+                            style={{ marginLeft: "0.5rem" }}
                             onClick={handleEdit}
                         >
                             Edit

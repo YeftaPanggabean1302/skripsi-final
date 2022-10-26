@@ -40,6 +40,7 @@ type TPropsPKS = {
     };
     attachmentLogs: TLogAttachment[];
     logs: LogActivity[];
+    download_template_verbal: string;
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
@@ -108,6 +109,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             roleId={roleId}
                             rolePhaseId={rolePhaseId}
                             roleName={roleName}
+                            templateVerbalLink={props.download_template_verbal}
                         />
 
                         <PKSCard pks={data} />
