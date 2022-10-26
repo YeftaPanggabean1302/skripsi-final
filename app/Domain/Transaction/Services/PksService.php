@@ -27,6 +27,7 @@ class PksService extends BaseService
         'beneficiaryDocuments',
         'attachmentSheets',
         'attachmentFinals',
+        'attachmentVerbals',
         'approvals',
         'phases',
     ];
