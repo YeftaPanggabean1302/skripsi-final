@@ -10,9 +10,12 @@ use App\Listeners\Bast\BastFeedbackRevisionListener;
 use Illuminate\Auth\Events\Registered;
 use App\Listeners\LogHeadcountTransaction;
 use App\Listeners\Pks\PksApprovalListener;
+use App\Listeners\Spm\SpmApprovalListener;
 use App\Listeners\Fpkk\FpkkApprovalListener;
 use App\Listeners\Pks\PksApprovedRejectedListener;
 use App\Listeners\Pks\PksFeedbackRevisionListener;
+use App\Listeners\Spm\SpmApprovedRejectedListener;
+use App\Listeners\Spm\SpmFeedbackRevisionListener;
 use App\Listeners\Fpkk\FpkkApprovedRejectedListener;
 use App\Listeners\Fpkk\FpkkFeedbackRevisionListener;
 use App\Listeners\Proposal\ProposalApprovalListener;
@@ -74,6 +77,10 @@ class EventServiceProvider extends ServiceProvider
             BastApprovalListener::class,
             BastApprovedRejectedListener::class,
             BastFeedbackRevisionListener::class,
+
+            SpmApprovalListener::class,
+            SpmApprovedRejectedListener::class,
+            SpmFeedbackRevisionListener::class,
         ],
     ];
 

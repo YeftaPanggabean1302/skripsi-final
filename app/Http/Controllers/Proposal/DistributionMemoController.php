@@ -177,14 +177,6 @@ class DistributionMemoController extends Controller
             $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
             $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
             $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
-
-            event(
-                new ApprovalEvent(
-                    $this->distributionMemoCrudApplication->find($latestMemoId),
-                    RoleList::TJSL_COORDINATOR,
-                    TriggerModuleName::APPROVAL
-                )
-            );
         });
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
@@ -199,12 +191,12 @@ class DistributionMemoController extends Controller
      */
     public function update(DistributionMemoUpdateRequest $requestDistributionMemo, ProposalDistributionMemoUpdateRequest $proposalMemoRequest, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
-
-        $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
-
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
-
+        DB::transaction(function () use ($requestDistributionMemo, $proposalMemoRequest, $id) {
+            $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+            $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
+        });
+       
         return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", 'Data memo penyaluran berhasil di perbaharui');
     }
 
@@ -232,14 +224,10 @@ class DistributionMemoController extends Controller
      */
     public function approval(int $id, DistributionMemoApprovalRequest $request): RedirectResponse|Redirector
     {
-        $data = $this->distributionMemoCrudApplication->find($id);
-
         if ($request->input('is_approve')) {
             $this->distributionMemoCrudApplication->approved($id);
-            event(new ApprovalEvent($data, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
         } else {
             $this->distributionMemoCrudApplication->feedback($id, $request);
-            event(new ApprovalEvent($data, RoleList::TJSL_COORDINATOR, TriggerModuleName::FEEDBACK_REVISION));
         }
 
         $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
