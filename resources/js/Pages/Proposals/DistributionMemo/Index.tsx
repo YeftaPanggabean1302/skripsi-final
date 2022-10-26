@@ -164,6 +164,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 label: MemoStatus.Feedback,
                 value: MemoStatus.Feedback,
             },
+            {
+                label: MemoStatus.Done,
+                value: MemoStatus.Done,
+            },
         ];
     }, []);
 
