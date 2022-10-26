@@ -41,7 +41,11 @@ function getItem(
         key,
         icon,
         children,
-        label,
+        label: !children?.length ? (
+            <InertiaLink href={key.toString()}>{label}</InertiaLink>
+        ) : (
+            label
+        ),
     };
 }
 
@@ -198,21 +202,18 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   "#report",
                   <MenuIcon src="/images/report-icon.svg" width={18} />,
                   [
+                      getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
                       getItem(
-                        "Tahapan Berdasarkan Sektor",
-                        Route.ReportSector
+                          "Realisasi Anggaran Berdasarkan Sektor",
+                          Route.ReportSectorBudget,
                       ),
                       getItem(
-                        "Realisasi Anggaran Berdasarkan Sektor",
-                        Route.ReportSectorBudget,
+                          "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
+                          Route.ReportSectorRecap,
                       ),
                       getItem(
-                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
-                        Route.ReportSectorRecap,
-                      ),
-                      getItem(
-                        "Anggaran Berdasarkan Stakeholder",
-                        Route.ReportStakeholderBudget,
+                          "Anggaran Berdasarkan Stakeholder",
+                          Route.ReportStakeholderBudget,
                       ),
                   ],
               ),
@@ -322,9 +323,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     openKeys={openKeys}
                     mode="inline"
                     items={items}
-                    onClick={(info) => {
-                        Inertia.visit(info.key);
-                    }}
                     onOpenChange={onOpenChange}
                 />
             </Sider>
