@@ -48,7 +48,9 @@ class ProgramMonitoringController extends Controller
      */
     public function create()
     {
-        return Inertia::render('ProgramMonitoring/Create');
+        $template = $this->programMonitoringCrudApplication->getFileLinkTemplateForm();
+
+        return Inertia::render('ProgramMonitoring/Create', ['template' => $template]);
     }
 
     /**

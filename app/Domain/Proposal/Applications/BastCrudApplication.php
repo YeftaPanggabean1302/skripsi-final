@@ -184,19 +184,19 @@ class BastCrudApplication
             ];
         }
 
-        $pksProposals = Pks::select('proposal_id')->whereHas('proposal', function ($query) {
+        $pksProposals = Pks::whereHas('proposal', function ($query) {
             $query->where('type', ProposalType::TJSL);
         })
             ->where('status', PksStatusEnum::PKS_APPROVED)
-            ->get();
+            ->pluck('proposal_id');
 
         foreach ($pksProposals as $item) {
-            $data = Proposal::with('beneficiary')->where('id', $item)->first();
+            $data = Proposal::with('beneficiary')->where('id', (int)$item)->first();
             $datas[] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number . ' - ' . $data->title,
                 'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $item->beneficiary->pic1_name,
+                'secondary_party' => $data->beneficiary->pic_name1,
             ];
         }
 
