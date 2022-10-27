@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Proposal;
 
-use App\Domain\Notification\Common\GenerateBodyProposalModule;
+use App\Domain\Notification\Generates\BodyTemplateProposalModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
@@ -40,7 +40,7 @@ class ProposalFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyProposalModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateProposalModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     ProposalApprovalMail::class,
                     $data,

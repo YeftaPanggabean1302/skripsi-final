@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Bast;
 
-use App\Domain\Notification\Common\GenerateBodyBastModule;
+use App\Domain\Notification\Generates\BodyTemplateBastModule;
 use App\Events\ApprovalEvent;
 use App\Mail\BastApprovalMail;
 use App\Domain\Proposal\Models\Bast;
@@ -41,7 +41,7 @@ class BastApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyBastModule($event))->approvedRejected()->get();
+                $data = (new BodyTemplateBastModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     BastApprovalMail::class,
                     $data,

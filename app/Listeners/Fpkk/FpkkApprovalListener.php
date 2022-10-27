@@ -3,7 +3,7 @@
 namespace App\Listeners\Fpkk;
 
 use App\Domain\IAM\Models\User;
-use App\Domain\Notification\Common\GenerateBodyFpkkModule;
+use App\Domain\Notification\Generates\BodyTemplateFpkkModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
@@ -42,7 +42,7 @@ class FpkkApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyFpkkModule($event))->get();
+                $data = (new BodyTemplateFpkkModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         FpkkApprovalMail::class,

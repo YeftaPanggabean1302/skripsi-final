@@ -2,7 +2,7 @@
 
 namespace App\Listeners\LegalReview;
 
-use App\Domain\Notification\Common\GenerateBodyLegalReviewModule;
+use App\Domain\Notification\Generates\BodyTemplateLegalReviewModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
@@ -40,7 +40,7 @@ class LegalReviewFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyLegalReviewModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateLegalReviewModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     LegalReviewApprovalMail::class,
                     $data,

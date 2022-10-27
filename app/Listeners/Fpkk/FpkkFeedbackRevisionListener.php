@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Fpkk;
 
-use App\Domain\Notification\Common\GenerateBodyFpkkModule;
+use App\Domain\Notification\Generates\BodyTemplateFpkkModule;
 use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
 use App\Domain\Proposal\Models\Fpkk;
@@ -40,7 +40,7 @@ class FpkkFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyFpkkModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateFpkkModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     FpkkApprovalMail::class,
                     $data,

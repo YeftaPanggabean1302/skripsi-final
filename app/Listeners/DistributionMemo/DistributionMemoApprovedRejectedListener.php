@@ -2,7 +2,7 @@
 
 namespace App\Listeners\DistributionMemo;
 
-use App\Domain\Notification\Common\GenerateBodyDistributionMemoModule;
+use App\Domain\Notification\Generates\BodyTemplateDistributionMemoModule;
 use App\Events\ApprovalEvent;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
@@ -40,7 +40,7 @@ class DistributionMemoApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyDistributionMemoModule($event))->approvedRejected()->get();
+                $data = (new BodyTemplateDistributionMemoModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     DistributionMemoApprovalMail::class,
                     $data,

@@ -3,7 +3,7 @@
 namespace App\Listeners\Bast;
 
 use App\Domain\IAM\Models\User;
-use App\Domain\Notification\Common\GenerateBodyBastModule;
+use App\Domain\Notification\Generates\BodyTemplateBastModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
@@ -42,7 +42,7 @@ class BastApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyBastModule($event))->get();
+                $data = (new BodyTemplateBastModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         BastApprovalMail::class,

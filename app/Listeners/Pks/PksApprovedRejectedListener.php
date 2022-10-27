@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Pks;
 
-use App\Domain\Notification\Common\GenerateBodyPksModule;
+use App\Domain\Notification\Generates\BodyTemplatePksModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
@@ -40,7 +40,7 @@ class PksApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyPksModule($event))->approvedRejected()->get();
+                $data = (new BodyTemplatePksModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     PksApprovalMail::class,
                     $data,

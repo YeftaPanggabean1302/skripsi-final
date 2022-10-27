@@ -2,7 +2,7 @@
 
 namespace App\Listeners\DistributionMemo;
 
-use App\Domain\Notification\Common\GenerateBodyDistributionMemoModule;
+use App\Domain\Notification\Generates\BodyTemplateDistributionMemoModule;
 use App\Events\ApprovalEvent;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
@@ -40,7 +40,7 @@ class DistributionMemoFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyDistributionMemoModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateDistributionMemoModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     DistributionMemoApprovalMail::class,
                     $data,

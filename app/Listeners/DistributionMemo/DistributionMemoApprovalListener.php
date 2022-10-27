@@ -4,7 +4,7 @@ namespace App\Listeners\DistributionMemo;
 
 use App\Events\ApprovalEvent;
 use App\Domain\IAM\Models\User;
-use App\Domain\Notification\Common\GenerateBodyDistributionMemoModule;
+use App\Domain\Notification\Generates\BodyTemplateDistributionMemoModule;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
 use App\Notifications\ViaEmailNotification;
@@ -42,7 +42,7 @@ class DistributionMemoApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new GenerateBodyDistributionMemoModule($event))->get();
+                $data = (new BodyTemplateDistributionMemoModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         DistributionMemoApprovalMail::class,
