@@ -59,7 +59,7 @@ class SpmLogService
             
             if ($item->role_id) {
                 $roleName = Role::where('id', $item->role_id)->first();
-                $activities[] = insertLogArray('Fpkk telah disetujui oleh ' . $roleName->name,
+                $activities[] = insertLogArray('SPM telah disetujui oleh ' . $roleName->name,
                     $item->date,
                     $item->user_id ? User::where('id', $item->user_id)->with('role')->first() : $roleName
                 );  
@@ -73,21 +73,21 @@ class SpmLogService
             if (array_key_exists('status', $properties['attributes'])) {
                 if ($properties['attributes']['status'] == ProposalStatus::DONE) {
                     $activities[] = insertLogArray(
-                        'Data FPKK done',
+                        'Data SPM done',
                         $item->date,
                         $user
                     );
                     continue;
                 } elseif ($properties['attributes']['status'] == ProposalStatus::FEEDBACK) {
                     $activities[] = insertLogArray(
-                        'Data FPKK perlu adanya revisi',
+                        'Data SPM perlu adanya revisi',
                         $item->date,
                         $user
                     );
                 }
 
                 $activities[] = insertLogArray(
-                    'Data FPKK berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
+                    'Data SPM berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
                     $item->date,
                     $user
                 );
