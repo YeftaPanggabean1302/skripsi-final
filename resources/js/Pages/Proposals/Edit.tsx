@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
     Button,
     Row,
@@ -141,45 +141,37 @@ const Edit = (props: TPropsCreatePage) => {
     };
 
     const handleSectorOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
-                keyword: keyword,
-            }).then((res) => {
-                setSectorOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
+            keyword: keyword,
+        }).then((res) => {
+            setSectorOptions(res.data.data);
+        });
     };
 
     const handleLocationOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
-                keyword: keyword,
-                columns: "province,village,district,city,postal_code",
-            }).then((res) => {
-                setLocationOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
+            keyword: keyword,
+            columns: "province,village,district,city,postal_code",
+        }).then((res) => {
+            setLocationOptions(res.data.data);
+        });
     };
 
     const handleBeneficiaryOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
-                keyword: keyword,
-            }).then((res) => {
-                setBeneficiaryOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
+            keyword: keyword,
+        }).then((res) => {
+            setBeneficiaryOptions(res.data.data);
+        });
     };
 
     const handleStakeholderInstitutionOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
-                keyword: keyword,
-                columns: "institution",
-            }).then((res) => {
-                setDepartmentOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
+            keyword: keyword,
+            columns: "institution",
+        }).then((res) => {
+            setDepartmentOptions(res.data.data);
+        });
     };
 
     const handleStakeholderProposerOptions = (keyword: string) => {
@@ -191,6 +183,14 @@ const Edit = (props: TPropsCreatePage) => {
             setProposerOptions(res.data.data);
         });
     };
+
+    useEffect(() => {
+        handleSectorOptions(data.sector_name);
+        handleLocationOptions(data.location_name);
+        handleBeneficiaryOptions(data.beneficiary_company_name);
+        handleStakeholderInstitutionOptions(data.stakeholder_institution);
+        handleStakeholderProposerOptions(data.stakeholder_proposer);
+    }, []);
 
     return (
         <>
@@ -283,6 +283,15 @@ const Edit = (props: TPropsCreatePage) => {
                                         onSearch={
                                             handleStakeholderInstitutionOptions
                                         }
+                                        onSelect={() => {
+                                            form.setFieldsValue({
+                                                stakeholder_id: undefined,
+                                            });
+                                            setProposerOptions([]);
+                                            handleStakeholderProposerOptions(
+                                                "",
+                                            );
+                                        }}
                                         options={departmentOptions}
                                         showSearch
                                         notFoundContent={null}

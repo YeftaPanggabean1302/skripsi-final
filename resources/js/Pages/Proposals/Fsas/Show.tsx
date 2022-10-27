@@ -383,7 +383,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    docFileType
+                                                                    pdfFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""
