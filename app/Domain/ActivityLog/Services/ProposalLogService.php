@@ -84,14 +84,16 @@ class ProposalLogService
                 }
             }
 
-            if (strtolower($phase) == strtolower(ProposalPhaseType::DONE)) {
-                $activities[] = insertLogArray(
-                    'Proposal ' . $phase,
-                    $item->created_at,
-                    $user
-                );
-                continue;
-            } elseif ($phase != null) {
+            if ($phase != null) {
+                if (strtolower($phase) == strtolower(ProposalPhaseType::DONE)) {
+                    $activities[] = insertLogArray(
+                        'Proposal ' . $phase,
+                        $item->created_at,
+                        $user
+                    );
+                    continue;
+                }
+
                 $activities[] = insertLogArray(
                     'Proposal masuk tahap ' . $phase,
                     $item->created_at,
