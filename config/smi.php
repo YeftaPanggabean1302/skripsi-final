@@ -14,4 +14,11 @@ return [
     'send_notification_email' => env('SEND_NOTIFICATION_EMAIL', false),
     'send_notification_whatsapp' => env('SEND_NOTIFICATION_WHATSAPP', false),
 
+    'jatis_wa_host' => env('JATIS_WA_HOST', ''),
+    'jatis_wa_client' => env('JATIS_WA_CLIENT', ''),
+    'jatis_wa_number' => env('JATIS_WA_NUMBER', ''),
+    'jatis_wa_sender' => env('JATIS_WA_SENDER', ''),
+    'jatis_wa_username' => env('JATIS_WA_USERNAME', ''),
+    'jatis_wa_password' => env('JATIS_WA_PASSWORD', ''),
+
 ];

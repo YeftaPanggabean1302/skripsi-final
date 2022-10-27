@@ -47,6 +47,8 @@ type TDataNotificationSetting = {
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
+    template_namespace: string | null;
+    template_name: string | null;
 };
 
 type TEditNotificationSetting = {
@@ -59,6 +61,8 @@ type TEditNotificationSetting = {
     subject: string | null;
     body: string;
     is_active: boolean;
+    template_namespace: string | null;
+    template_name: string | null;
 };
 
 interface IFetchToIds {
@@ -77,6 +81,8 @@ const schema: yup.SchemaOf<TEditNotificationSetting> = yup.object().shape({
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
     subject: yup.string().nullable(),
+    template_namespace: yup.string().nullable(),
+    template_name: yup.string().nullable(),
     body: yup.string().required("Input deskripsi wajib diisi"),
     is_active: yup.boolean(),
 });
@@ -161,6 +167,8 @@ const Edit = (props: TProps): JSX.Element => {
                     cc: data.cc,
                     bcc: data.bcc,
                     subject: data.subject,
+                    template_namespace: data.template_namespace,
+                    template_name: data.template_name,
                     body: data.body,
                     send_via: data.is_email ? "email" : "whatsapp",
                     is_active: data.is_active,
@@ -315,6 +323,26 @@ const Edit = (props: TProps): JSX.Element => {
                                                 rules={[yupSync]}
                                             >
                                                 <Input placeholder="Judul" />
+                                            </Form.Item>
+                                        </>
+                                    )}
+
+                                    {watchSendVia === "whatsapp" && (
+                                        <>
+                                            <Form.Item
+                                                name="template_namespace"
+                                                label="Template Namespace"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Namespace dari jatis" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="template_name"
+                                                label="Template Name"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
                                         </>
                                     )}

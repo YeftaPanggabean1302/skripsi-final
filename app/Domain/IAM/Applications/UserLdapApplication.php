@@ -51,7 +51,7 @@ class UserLdapApplication
         $results = [];
         if (config('smi.ldap_search')) {
             $user = $this->userService->ldapGetByUsername($username, ['cn', 'mail', 'description', 'mobile'])->first();
-            $phone_numbers = isset($user->mobile[0]) || !empty($user->mobile[0]) ? explode(',', $user->mobile[0]) : null;
+            $phone_numbers = isset($user->mobile[0]) || !empty($user->mobile[0]) ? explode(',', $user->mobile[0]) : [];
 
             $results = [
                 'name' => $user->cn[0] ?? null,

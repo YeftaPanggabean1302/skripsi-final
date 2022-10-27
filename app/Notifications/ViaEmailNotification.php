@@ -20,8 +20,7 @@ class ViaEmailNotification extends Notification implements ShouldQueue
         public $class,
         public $data,
         public $notificationSetting
-    )
-    {
+    ) {
     }
 
     /**
@@ -59,13 +58,23 @@ class ViaEmailNotification extends Notification implements ShouldQueue
      */
     public function toArray($notifiable)
     {
-        $data = [
-            'user_name' => $notifiable->name,
-            ...$this->data,
-        ];
-
         return [
-            'data' => $data,
+            'data' => [
+                'user_name' => $notifiable->name,
+                ...$this->data,
+            ],
         ];
+    }
+
+    /**
+     * Determine if the notification should be sent.
+     *
+     * @param  mixed  $notifiable
+     * @param  string  $channel
+     * @return bool
+     */
+    public function shouldSend($notifiable, $channel)
+    {
+        return config('smi.send_notification_email');
     }
 }

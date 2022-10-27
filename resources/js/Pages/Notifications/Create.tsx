@@ -39,6 +39,8 @@ type TCreateNotificationSetting = {
     bcc: string | null;
     subject: string | null;
     body: string;
+    template_namespace: string | null;
+    template_name: string | null;
 };
 
 interface IFetchToIds {
@@ -57,6 +59,8 @@ const schema: yup.SchemaOf<TCreateNotificationSetting> = yup.object().shape({
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
     subject: yup.string().nullable(),
+    template_namespace: yup.string().nullable(),
+    template_name: yup.string().nullable(),
     body: yup.string().required("Input deskripsi wajib diisi"),
 });
 
@@ -277,6 +281,26 @@ const Create = (props: TProps): JSX.Element => {
                                                 rules={[yupSync]}
                                             >
                                                 <Input placeholder="Judul" />
+                                            </Form.Item>
+                                        </>
+                                    )}
+
+                                    {watchSendVia === "whatsapp" && (
+                                        <>
+                                            <Form.Item
+                                                name="template_namespace"
+                                                label="Template Namespace"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Namespace dari jatis" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="template_name"
+                                                label="Template Name"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
                                         </>
                                     )}
