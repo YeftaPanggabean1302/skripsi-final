@@ -487,7 +487,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    docFileType
+                                                                    pdfFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""

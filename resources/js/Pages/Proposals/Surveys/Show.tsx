@@ -334,7 +334,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    docFileType
+                                                                    pdfFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""
