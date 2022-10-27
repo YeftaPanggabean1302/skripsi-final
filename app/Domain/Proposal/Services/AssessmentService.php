@@ -35,8 +35,7 @@ class AssessmentService extends BaseService
     public function __construct(
         private readonly Assessment  $assessment,
         private readonly RoleService $roleService,
-    )
-    {
+    ) {
         parent::__construct($assessment);
     }
 
@@ -158,15 +157,15 @@ class AssessmentService extends BaseService
                 $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
             }
 
-            if ($phase = $phases->first()) {
-                $phase->update(['status' => PhaseStatus::APPROVED]);
-                event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
-            }
-
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
+
+            if ($phase = $phases->first()) {
+                $phase->update(['status' => PhaseStatus::APPROVED]);
+                event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+            }
         });
     }
 
