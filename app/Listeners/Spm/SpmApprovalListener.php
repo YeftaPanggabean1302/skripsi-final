@@ -5,6 +5,7 @@ namespace App\Listeners\Spm;
 use App\Events\ApprovalEvent;
 use App\Mail\SpmApprovalMail;
 use App\Domain\IAM\Models\User;
+use App\Domain\Notification\Common\GenerateBodySpmModule;
 use App\Domain\Transaction\Models\Spm;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Notifications\ViaEmailNotification;
@@ -12,7 +13,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Notification;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodySpmModule;
 use App\Domain\Notification\Models\NotificationSetting;
 
 class SpmApprovalListener implements ShouldQueue
@@ -42,7 +42,7 @@ class SpmApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodySpmModule($event))->get();
+                $data = (new GenerateBodySpmModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         SpmApprovalMail::class,
