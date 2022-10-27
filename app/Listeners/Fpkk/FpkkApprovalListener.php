@@ -10,14 +10,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Notification;
 
 class FpkkApprovalListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -36,27 +36,16 @@ class FpkkApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyFpkkModule($event))->get();
+        $users = User::hasRoleName($event->role)->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::FPKK)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateFpkkModule($event))->get();
-                if ($notification->to) {
-                    $notification->to->notify(new ViaEmailNotification(
-                        FpkkApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                } else {
-                    $users = User::hasRoleName($event->role)->get();
-                    Notification::send($users, new ViaEmailNotification(
-                        FpkkApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                }
+            ->each(function (NotificationSetting $notification) use ($data, $users) {
+                $this->sendManyUsersNotification($notification, $data, $users, FpkkApprovalMail::class);
             });
     }
 
@@ -68,8 +57,6 @@ class FpkkApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVAL &&
-            $event->data instanceof Fpkk;
+        return $event->trigger === TriggerModuleName::APPROVAL && $event->data instanceof Fpkk;
     }
 }

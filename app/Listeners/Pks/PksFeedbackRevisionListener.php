@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\Pks;
 use App\Events\ApprovalEvent;
 use App\Mail\PksApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class PksFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class PksFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyPksModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PKS)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplatePksModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    PksApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, PksApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class PksFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof Pks;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof Pks;
     }
 }

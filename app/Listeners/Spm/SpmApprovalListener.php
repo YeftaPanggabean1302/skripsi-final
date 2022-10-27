@@ -8,16 +8,16 @@ use App\Domain\IAM\Models\User;
 use App\Domain\Notification\Generates\BodyTemplateSpmModule;
 use App\Domain\Transaction\Models\Spm;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Facades\Notification;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class SpmApprovalListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -36,27 +36,16 @@ class SpmApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodySpmModule($event))->get();
+        $users = User::hasRoleName($event->role)->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::SPM_PUM)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateSpmModule($event))->get();
-                if ($notification->to) {
-                    $notification->to->notify(new ViaEmailNotification(
-                        SpmApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                } else {
-                    $users = User::hasRoleName($event->role)->get();
-                    Notification::send($users, new ViaEmailNotification(
-                        SpmApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                }
+            ->each(function (NotificationSetting $notification) use ($data, $users) {
+                $this->sendManyUsersNotification($notification, $data, $users, SpmApprovalMail::class);
             });
     }
 
@@ -68,8 +57,6 @@ class SpmApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVAL &&
-            $event->data instanceof Spm;
+        return $event->trigger === TriggerModuleName::APPROVAL && $event->data instanceof Spm;
     }
 }

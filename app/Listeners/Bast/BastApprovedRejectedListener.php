@@ -7,16 +7,15 @@ use App\Events\ApprovalEvent;
 use App\Mail\BastApprovalMail;
 use App\Domain\Proposal\Models\Bast;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
 
-
 class BastApprovedRejectedListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -35,18 +34,15 @@ class BastApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyBastModule($event))->approvedRejected()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::BAST)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateBastModule($event))->approvedRejected()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    BastApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, BastApprovalMail::class);
             });
     }
 
@@ -58,8 +54,6 @@ class BastApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
-            $event->data instanceof Bast;
+        return $event->trigger === TriggerModuleName::APPROVED_REJECTED && $event->data instanceof Bast;
     }
 }

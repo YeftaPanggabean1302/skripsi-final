@@ -10,14 +10,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Bast;
 use App\Events\ApprovalEvent;
 use App\Mail\BastApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Notification;
 
 class BastApprovalListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -36,27 +36,16 @@ class BastApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyBastModule($event))->get();
+        $users = User::hasRoleName($event->role)->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::BAST)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateBastModule($event))->get();
-                if ($notification->to) {
-                    $notification->to->notify(new ViaEmailNotification(
-                        BastApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                } else {
-                    $users = User::hasRoleName($event->role)->get();
-                    Notification::send($users, new ViaEmailNotification(
-                        BastApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                }
+            ->each(function (NotificationSetting $notification) use ($data, $users) {
+                $this->sendManyUsersNotification($notification, $data, $users, BastApprovalMail::class);
             });
     }
 
@@ -68,8 +57,6 @@ class BastApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVAL &&
-            $event->data instanceof Bast;
+        return $event->trigger === TriggerModuleName::APPROVAL && $event->data instanceof Bast;
     }
 }

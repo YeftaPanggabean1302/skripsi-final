@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Assessment;
 use App\Events\ApprovalEvent;
 use App\Mail\ProposalApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class ProposalFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class ProposalFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyProposalModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PROPOSAL)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateProposalModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    ProposalApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, ProposalApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class ProposalFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof Assessment;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof Assessment;
     }
 }

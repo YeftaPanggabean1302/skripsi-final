@@ -12,14 +12,14 @@ use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
 use App\Events\ApprovalEvent;
 use App\Mail\ProposalApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Facades\Notification;
 
 class ProposalApprovalListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -38,27 +38,16 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyProposalModule($event))->get();
+        $users = User::hasRoleName($event->role)->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PROPOSAL)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateProposalModule($event))->get();
-                if ($notification->to) {
-                    $notification->to->notify(new ViaEmailNotification(
-                        ProposalApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                } else {
-                    $users = User::hasRoleName($event->role)->get();
-                    Notification::send($users, new ViaEmailNotification(
-                        ProposalApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                }
+            ->each(function (NotificationSetting $notification) use ($data, $users) {
+                $this->sendManyUsersNotification($notification, $data, $users, ProposalApprovalMail::class);
             });
     }
 
@@ -70,8 +59,7 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVAL &&
+        return $event->trigger === TriggerModuleName::APPROVAL &&
             (
                 $event->data instanceof Fsa ||
                 $event->data instanceof Survey ||

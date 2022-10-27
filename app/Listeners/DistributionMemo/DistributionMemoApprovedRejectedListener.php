@@ -16,6 +16,7 @@ use App\Domain\Notification\Models\NotificationSetting;
 class DistributionMemoApprovedRejectedListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class DistributionMemoApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyDistributionMemoModule($event))->approvedRejected()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::DISTRIBUTION_MEMO)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateDistributionMemoModule($event))->approvedRejected()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    DistributionMemoApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, DistributionMemoApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class DistributionMemoApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
-            $event->data instanceof DistributionMemo;
+        return $event->trigger === TriggerModuleName::APPROVED_REJECTED && $event->data instanceof DistributionMemo;
     }
 }

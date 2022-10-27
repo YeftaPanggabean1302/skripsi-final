@@ -7,7 +7,6 @@ use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
@@ -16,6 +15,7 @@ use App\Domain\Notification\Models\NotificationSetting;
 class FpkkFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +34,15 @@ class FpkkFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyFpkkModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::FPKK)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateFpkkModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    FpkkApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, FpkkApprovalMail::class);
             });
     }
 
@@ -57,8 +54,6 @@ class FpkkFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof Fpkk;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof Fpkk;
     }
 }

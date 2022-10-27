@@ -11,13 +11,14 @@ use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
 use App\Events\ApprovalEvent;
 use App\Mail\ProposalApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class ProposalApprovedRejectedListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -36,18 +37,15 @@ class ProposalApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyProposalModule($event))->approvedRejected()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PROPOSAL)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateProposalModule($event))->approvedRejected()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    ProposalApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, ProposalApprovalMail::class);
             });
     }
 
@@ -59,8 +57,7 @@ class ProposalApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
+        return $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
             (
                 $event->data instanceof Fsa ||
                 $event->data instanceof Survey ||

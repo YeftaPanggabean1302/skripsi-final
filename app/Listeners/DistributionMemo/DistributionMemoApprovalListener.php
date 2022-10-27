@@ -7,9 +7,7 @@ use App\Domain\IAM\Models\User;
 use App\Domain\Notification\Generates\BodyTemplateDistributionMemoModule;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Facades\Notification;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Notification\Enums\TriggerModuleName;
@@ -18,6 +16,7 @@ use App\Domain\Notification\Models\NotificationSetting;
 class DistributionMemoApprovalListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -36,27 +35,16 @@ class DistributionMemoApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyDistributionMemoModule($event))->get();
+        $users = User::hasRoleName($event->role)->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::DISTRIBUTION_MEMO)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateDistributionMemoModule($event))->get();
-                if ($notification->to) {
-                    $notification->to->notify(new ViaEmailNotification(
-                        DistributionMemoApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                } else {
-                    $users = User::hasRoleName($event->role)->get();
-                    Notification::send($users, new ViaEmailNotification(
-                        DistributionMemoApprovalMail::class,
-                        $data,
-                        $notification
-                    ));
-                }
+            ->each(function (NotificationSetting $notification) use ($data, $users) {
+                $this->sendManyUsersNotification($notification, $data, $users, DistributionMemoApprovalMail::class);
             });
     }
 
@@ -68,8 +56,6 @@ class DistributionMemoApprovalListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVAL &&
-            $event->data instanceof DistributionMemo;
+        return $event->trigger === TriggerModuleName::APPROVAL && $event->data instanceof DistributionMemo;
     }
 }

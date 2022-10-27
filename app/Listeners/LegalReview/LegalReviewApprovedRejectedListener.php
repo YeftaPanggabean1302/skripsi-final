@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Events\ApprovalEvent;
 use App\Mail\LegalReviewApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class LegalReviewApprovedRejectedListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class LegalReviewApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new SetBodyLegalReviewModule($event))->approvedRejected()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::LEGAL_REVIEW)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateLegalReviewModule($event))->approvedRejected()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    LegalReviewApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, LegalReviewApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class LegalReviewApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
-            $event->data instanceof LegalReview;
+        return $event->trigger === TriggerModuleName::APPROVED_REJECTED && $event->data instanceof LegalReview;
     }
 }
