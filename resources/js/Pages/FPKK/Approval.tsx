@@ -112,7 +112,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         ];
     }, []);
 
-    const direkturOptions = props.directorUsers.map((user) => ({
+    const direkturOptions = props.directorUsers?.map((user) => ({
         value: user.id,
         label: `${user.name} - ${user.role}`,
     }));

@@ -6,70 +6,20 @@ import {
     TDataDraftPKS,
     TPropsDraftPKS,
 } from "@/Modules/DraftPKS";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
-import { message, TableColumnsType, Tag, Typography } from "antd";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
-import React, { useState } from "react";
+import { TableColumnsType, Tag, Typography } from "antd";
+import React from "react";
 
 const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, draft_pks_status_options } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order"),
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status") || "",
-    });
+
+    const { setQueryParams, implementFilterTable } =
+        useTableFilter<TDataDraftPKS>();
 
     const handleOnSelectRow = (record: TDataDraftPKS) => {
         Inertia.visit(`${Route.DraftPKS}/${record.id}`);
-    };
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-            onSuccess: (res: any) => {
-                if (res.props.error) {
-                    message.error(res.props.error?.errors.search);
-                }
-            },
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataDraftPKS>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
     };
 
     const getStatusPKSColor = (status: string) => {
@@ -134,8 +84,12 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         [],
     );
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByStatus = (status: string) => {
-        return setFilters({ ...filters, page: "1", status });
+        return setQueryParams({ page: "1", status });
     };
 
     return (
@@ -164,7 +118,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     createDataText: "Tambah Draft PKS",
                 }}
                 onSelectRow={handleOnSelectRow}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );

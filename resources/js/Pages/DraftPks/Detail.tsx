@@ -4,16 +4,19 @@ import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import { PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Link } from "@inertiajs/inertia-react";
 import {
-    Button,
     Card,
     Col,
     Row,
@@ -34,6 +37,8 @@ type TPropsDraftPKS = {
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
+    logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
@@ -161,84 +166,47 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                             />
                         </BoxContainer>
                     </Col>
+
                     <Col span={6}>
-                        <Card
+                        <div
                             style={{
                                 border: "1px solid #dadada",
-                                height: "30rem",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Workflow / Log Feedback Memo"
                         >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
+                            <Card
+                                style={{
+                                    border: "0px",
+                                    borderBottom: "1px solid #dadada",
+                                    minHeight: "21rem",
+                                }}
+                                headStyle={{
+                                    borderBottom: "1.5px solid #dadada",
+                                }}
+                                title="Workflow / Log Feedback Draft PKS"
+                            >
+                                <SelectInput
+                                    placeholder="Filter"
+                                    label=""
+                                    error=""
+                                    labelCol={{ xs: 24 }}
+                                    options={dummyFilter}
+                                />
 
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
-
-                        <Card
-                            style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
-                            }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Log History File Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
+                                <LogActivityList logs={props.logs} />
+                            </Card>
+                            <Card
+                                style={{
+                                    border: "0px",
+                                    minHeight: "21rem",
+                                }}
+                                headStyle={{
+                                    borderBottom: "1.5px solid #dadada",
+                                }}
+                                title="Log History File Draft PKS"
+                            >
+                                <LoghistoryFile logs={props.attachmentLogs} />
+                            </Card>
+                        </div>
                     </Col>
                 </Row>
             </Container>

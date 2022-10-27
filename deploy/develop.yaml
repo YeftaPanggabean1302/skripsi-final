@@ -24,18 +24,18 @@
         update: yes
         force: yes
 
-    - name: Running yarn to install deps
+    - name: Running npm to install deps
       ansible.builtin.shell:
         cmd: |
           . $NVM_DIR/nvm.sh
-          nvm exec {{ node_version }} yarn
+          nvm exec {{ node_version }} npm ci
         chdir: "{{ deploy_path }}"
 
-    - name: Running yarn scripts
+    - name: Running npm scripts
       ansible.builtin.shell:
         cmd: |
           . $NVM_DIR/nvm.sh
-          nvm exec {{ node_version }} yarn {{ item }}
+          nvm exec {{ node_version }} npm run {{ item }}
         chdir: "{{ deploy_path }}"
       with_items:
         - dev

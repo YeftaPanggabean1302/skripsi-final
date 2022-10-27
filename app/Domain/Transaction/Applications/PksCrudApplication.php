@@ -10,8 +10,7 @@ class PksCrudApplication
 {
     public function __construct(
         private readonly PksService $pksService
-    )
-    {
+    ) {
     }
 
     /**
@@ -38,7 +37,7 @@ class PksCrudApplication
         $attributes = collect($attributes);
 
         $this->pksService->updateWithAttachment(
-            $id,
+            $this->find($id),
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );

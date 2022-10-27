@@ -17,9 +17,12 @@ import {
     TPropsReportSectorBudget,
 } from "@/Modules/Reports/Sector";
 import { IPaginateResponse } from "@/Modules/Common";
+import { MoneyFormatter } from "@/Utils/utils";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
+    const phases = props.total.total_per_sector.map((item) => item.phase);
+    
     
     const { total: { total_per_sector: totalPerSector } } = props;
 
@@ -85,7 +88,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                     <Typography.Text>{index + 1}</Typography.Text>
                 ),
             },
-            ...BudgetTableColumn,
+            ...BudgetTableColumn(phases),
         ]), [],
     );
 
@@ -109,6 +112,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
             year, 
         });
     };
+    
 
     return (
         <Main
@@ -146,85 +150,33 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         }}
                     />
                 }
-                summary={() => data.items.length > 0 && (
-                    <Table.Summary.Row>
-                        <Table.Summary.Cell index={0} colSpan={2}>
-                            <Typography.Paragraph>Total</Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_1.commitment + curr.batch_1.commitment;
-                                    }
+                summary={() => {
+                    let idx = 0;
+                    if (data.items.length > 0) {
+                        return (
+                            <Table.Summary.Row>
+                                <Table.Summary.Cell index={idx++} colSpan={2}>
+                                    <Typography.Paragraph>Total</Typography.Paragraph>
+                                </Table.Summary.Cell>
+                                {props.total.total_per_sector.map((item) => (
+                                    <>
+                                        <Table.Summary.Cell index={idx++}>
+                                            <Typography.Paragraph>
+                                                {MoneyFormatter.format(item.commitment)}
+                                            </Typography.Paragraph>
+                                        </Table.Summary.Cell>
 
-                                    // @ts-ignore
-                                    return prev + curr.batch_1.commitment;
-                                })}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={2}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_1.realization + curr.batch_1.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_1.realization;
-                                })}    
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_2.commitment + curr.batch_2.commitment;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_2.commitment;
-                                })}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={4}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_2.realization + curr.batch_2.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_2.realization;
-                                })}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={5}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_3.commitment + curr.batch_3.commitment;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_3.commitment;
-                                })}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={6}>
-                            <Typography.Paragraph>
-                                {data.items.length && data.items.reduce((prev, curr, idx) => {
-                                    if (idx === 1) {
-                                        return prev.batch_3.realization + curr.batch_3.realization;
-                                    }
-
-                                    // @ts-ignore
-                                    return prev + curr.batch_3.realization;
-                                })}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                    </Table.Summary.Row>
-                )}
+                                        <Table.Summary.Cell index={idx++}>
+                                            <Typography.Paragraph>
+                                                {MoneyFormatter.format(item.realization)}
+                                            </Typography.Paragraph>
+                                        </Table.Summary.Cell>
+                                    </>
+                                ))}
+                            </Table.Summary.Row>
+                        );
+                    }
+                }}
             />
 
             <Typography.Text
@@ -253,16 +205,26 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             <Typography.Paragraph>Total</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>{props.total.commitment_total}</Typography.Paragraph>
+                            <Typography.Paragraph>{MoneyFormatter.format(props.total.commitment_total)}</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
-                            <Typography.Paragraph>{props.total.commitment_total_percentage}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {props.total.commitment_total_percentage % 1 === 0
+                                    ? props.total.commitment_total_percentage 
+                                    : parseFloat(props.total.commitment_total_percentage.toString()).toFixed(2)
+                                }%
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>{props.total.realization_total}</Typography.Paragraph>
+                            <Typography.Paragraph>{MoneyFormatter.format(props.total.realization_total)}</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
-                            <Typography.Paragraph>{props.total.realization_total_percentage}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {props.total.realization_total_percentage % 1 === 0
+                                    ? props.total.realization_total_percentage 
+                                    : parseFloat(props.total.realization_total_percentage.toString()).toFixed(2)
+                                }%
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                     </Table.Summary.Row>
                 )}

@@ -46,7 +46,7 @@ class DetailResource extends JsonResource
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'beneficiary_address' => $this->beneficiary->address,
             'number_of_beneficiary' => $this->number_of_beneficiary,
-            'sector_name' => $this->sector->name,
+            'sector_name' => $this->sector?->name,
             'location_province' => $this->location->province,
             'status' => $this->is_draft ? 'Draft' : 'Proses ' . $this->phase,
             'phase' => $this->phase,

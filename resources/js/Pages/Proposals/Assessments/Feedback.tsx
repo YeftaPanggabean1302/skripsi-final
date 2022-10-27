@@ -61,9 +61,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         handover_type: yup
             .string()
             .required("Field tipe penyerahan wajib diisi"),
-        handover_method: yup
-            .string()
-            .required("Field metode serah terima wajib diisi"),
+        handover_method: yup.string().nullable(),
         stage_percentage: yup.array().when("handover_type", {
             is: EAssessmentType.Termin,
             then: yup

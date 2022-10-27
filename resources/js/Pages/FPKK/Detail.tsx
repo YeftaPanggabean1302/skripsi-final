@@ -1,10 +1,11 @@
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { LogActivity } from "@/Modules/Common";
+import { LogActivity, TLogAttachment } from "@/Modules/Common";
 import {
     EFPKKStatus,
     EHeadcountStatus,
@@ -39,6 +40,7 @@ interface IPropsDetailFPKK {
         data: FPKKPhase;
     };
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 }
 
 const DetailPage = (props: IPropsDetailFPKK) => {
@@ -601,13 +603,12 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                             <Card
                                 style={{
                                     border: "1px solid #dadada",
-                                    minHeight: "42rem",
-                                    // height: "48rem",
+                                    height: "30rem",
                                 }}
                                 headStyle={{
                                     borderBottom: "1.5px solid #dadada",
                                 }}
-                                title="Workflow / Riwayat Proposal"
+                                title="Workflow / Log Feedback FPKK"
                             >
                                 <SelectInput
                                     placeholder="Filter"
@@ -617,7 +618,20 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                     options={dummyFilter}
                                 />
 
-                                <LogActivityList logs={logs} />
+                                <LogActivityList logs={props.logs} />
+                            </Card>
+
+                            <Card
+                                style={{
+                                    border: "1px solid #dadada",
+                                    height: "30rem",
+                                }}
+                                headStyle={{
+                                    borderBottom: "1.5px solid #dadada",
+                                }}
+                                title="Log History File FPKK"
+                            >
+                                <LoghistoryFile logs={props.attachmentLogs} />
                             </Card>
                         </Col>
                     </Row>

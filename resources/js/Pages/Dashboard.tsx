@@ -1,15 +1,785 @@
-import React from "react";
+import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
+import DonutChart from "@/Components/Chart/Donut";
+import PieChart from "@/Components/Chart/Pie";
+import ProgressChart from "@/Components/Chart/Progress";
+import { toHSL } from "@/Utils/utils";
+import { EllipsisOutlined, FilterOutlined } from "@ant-design/icons";
+import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
+import {
+    Button,
+    Card,
+    Checkbox,
+    Col,
+    DatePicker,
+    Divider,
+    Dropdown,
+    Form,
+    List,
+    Menu,
+    Row,
+    Select,
+    Space,
+    Typography,
+} from "antd";
+import moment from "moment";
+import React, { useEffect } from "react";
 import { Main } from "../Layouts/Main";
 
-const Index = (): JSX.Element => {
+interface IDashboardProps {
+    budget_realization_percentage: number;
+    total_program_realization: number;
+    total_proposal: number;
+    commitment_budget: {
+        graphic_chart_1: {
+            [key: string]: number;
+        };
+        graphic_chart_2: {
+            [key: string]: number;
+        };
+        pie_chart_1: {
+            used: string;
+            unused: string;
+        };
+        pie_chart_2: {
+            used: string;
+            unused: string;
+        };
+    };
+    paid_proposal_by_province: {
+        [key: string]: string;
+    };
+    paid_proposal_by_stakeholder: {
+        [key: string]: string;
+    };
+    proposal_progress_percentages: {
+        [key: string]: number;
+    };
+}
+
+const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
         <Main
             title="Dashboard"
             breadcrumbs={[{ label: "Dashboard", href: "/" }]}
         >
-            dashboard
+            <Row gutter={[24, 24]}>
+                <Col span={24}>
+                    <FilterForm />
+                </Col>
+                {props?.total_proposal !== null && (
+                    <Col span={8}>
+                        <TinyCard
+                            data={props.total_proposal}
+                            title="Jumlah Proposal"
+                            linkDetail="/proposal"
+                        />
+                    </Col>
+                )}
+                {props?.total_program_realization !== null && (
+                    <Col span={8}>
+                        <TinyCard
+                            data={props.total_program_realization}
+                            title="Jumlah Realisasi Program"
+                            linkDetail="/"
+                        />
+                    </Col>
+                )}
+                {props?.budget_realization_percentage !== null && (
+                    <Col span={8}>
+                        <TinyCard
+                            data={`${props.budget_realization_percentage}%`}
+                            title="Presentase Realisasi Anggaran"
+                            linkDetail="/"
+                        />
+                    </Col>
+                )}
+                {props?.proposal_progress_percentages !== null && (
+                    <Col span={24}>
+                        <MenuCard title="Rekap Progres Program">
+                            <Row gutter={24}>
+                                <Col span={8}>
+                                    <Space
+                                        direction="vertical"
+                                        align="center"
+                                        style={{ width: "100%" }}
+                                    >
+                                        <DonutChart
+                                            data={Object.keys(
+                                                props.proposal_progress_percentages,
+                                            ).map((key) => ({
+                                                type: key,
+                                                value: Number(
+                                                    props
+                                                        .proposal_progress_percentages[
+                                                        key
+                                                    ],
+                                                ),
+                                            }))}
+                                            color={(colorField) =>
+                                                toHSL(colorField.type)
+                                            }
+                                            angleField="value"
+                                            colorField="type"
+                                            autoFit
+                                            padding={40}
+                                            label={false}
+                                        />
+                                        <Typography.Text
+                                            style={{ textAlign: "center" }}
+                                        >
+                                            Workflow Progres Program Kegiatan
+                                        </Typography.Text>
+                                    </Space>
+                                </Col>
+                                <Col span={16}>
+                                    <BarHorizontalChart
+                                        data={Object.keys(
+                                            props.proposal_progress_percentages,
+                                        ).map((key) => ({
+                                            type: key,
+                                            value: Number(
+                                                props
+                                                    .proposal_progress_percentages[
+                                                    key
+                                                ],
+                                            ),
+                                        }))}
+                                        color={(xField) => toHSL(xField.type)}
+                                        xField="value"
+                                        yField="type"
+                                        xAxis={{
+                                            max: 100,
+                                            label: {
+                                                formatter(text) {
+                                                    return `${text}%`;
+                                                },
+                                            },
+                                        }}
+                                    />
+                                </Col>
+                            </Row>
+                        </MenuCard>
+                    </Col>
+                )}
+
+                {props?.commitment_budget !== null && (
+                    <>
+                        <Col span={12}>
+                            <MenuCard title="Presentase Anggaran Alokasi : Komitmen">
+                                <Row>
+                                    <Col span={12}>
+                                        <Space
+                                            direction="vertical"
+                                            align="center"
+                                            style={{ width: "100%" }}
+                                        >
+                                            <PieChart
+                                                data={[
+                                                    {
+                                                        type: "used",
+                                                        value: Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_1
+                                                                .used,
+                                                        ),
+                                                    },
+                                                    {
+                                                        type: "unused",
+                                                        value: Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_1
+                                                                .unused,
+                                                        ),
+                                                    },
+                                                ]}
+                                                color={(colorField) =>
+                                                    toHSL(colorField.type)
+                                                }
+                                                angleField="value"
+                                                colorField="type"
+                                                label={{
+                                                    type: "inner",
+                                                    offset: "-50%",
+                                                    content: "{value}%",
+                                                    style: {
+                                                        textAlign: "center",
+                                                        fontSize: 14,
+                                                    },
+                                                }}
+                                                height={300}
+                                            />
+                                            <Space size="large">
+                                                <Space
+                                                    direction="vertical"
+                                                    align="center"
+                                                >
+                                                    <Typography.Title level={3}>
+                                                        {Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_1
+                                                                .used,
+                                                        )}
+                                                        %
+                                                    </Typography.Title>
+                                                    <Typography.Text type="secondary">
+                                                        Alokasi
+                                                    </Typography.Text>
+                                                </Space>
+                                                <Divider
+                                                    type="vertical"
+                                                    style={{ height: 50 }}
+                                                />
+                                                <Space
+                                                    direction="vertical"
+                                                    align="center"
+                                                >
+                                                    <Typography.Title level={3}>
+                                                        {Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_1
+                                                                .unused,
+                                                        )}
+                                                        %
+                                                    </Typography.Title>
+                                                    <Typography.Text type="secondary">
+                                                        Komitment
+                                                    </Typography.Text>
+                                                </Space>
+                                            </Space>
+                                        </Space>
+                                    </Col>
+                                    <Col span={12}>
+                                        <BarHorizontalChart
+                                            data={Object.keys(
+                                                props.commitment_budget
+                                                    .graphic_chart_1,
+                                            ).map((key) => ({
+                                                type: key,
+                                                value: Number(
+                                                    props.commitment_budget
+                                                        .graphic_chart_1[key],
+                                                ),
+                                            }))}
+                                            color={() => toHSL("used")}
+                                            xField="value"
+                                            yField="type"
+                                            xAxis={{
+                                                max: 100,
+                                                label: {
+                                                    formatter(text) {
+                                                        return `${text}%`;
+                                                    },
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                </Row>
+                            </MenuCard>
+                        </Col>
+
+                        <Col span={12}>
+                            <MenuCard title="Presentase Anggaran Komitmen : Realisasi">
+                                <Row>
+                                    <Col span={12}>
+                                        <Space
+                                            direction="vertical"
+                                            align="center"
+                                            style={{ width: "100%" }}
+                                        >
+                                            <PieChart
+                                                data={[
+                                                    {
+                                                        type: "used",
+                                                        value: Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_2
+                                                                .used,
+                                                        ),
+                                                    },
+                                                    {
+                                                        type: "unused",
+                                                        value: Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_2
+                                                                .unused,
+                                                        ),
+                                                    },
+                                                ]}
+                                                color={(colorField) =>
+                                                    toHSL(colorField.type)
+                                                }
+                                                angleField="value"
+                                                colorField="type"
+                                                label={{
+                                                    type: "inner",
+                                                    offset: "-50%",
+                                                    content: "{value}%",
+                                                    style: {
+                                                        textAlign: "center",
+                                                        fontSize: 14,
+                                                    },
+                                                }}
+                                                xAxis={{
+                                                    max: 100,
+                                                    label: {
+                                                        formatter(text) {
+                                                            return `${text}%`;
+                                                        },
+                                                    },
+                                                }}
+                                                height={300}
+                                            />
+
+                                            <Space size="large">
+                                                <Space
+                                                    direction="vertical"
+                                                    align="center"
+                                                >
+                                                    <Typography.Title level={3}>
+                                                        {Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_2
+                                                                .used,
+                                                        )}
+                                                        %
+                                                    </Typography.Title>
+                                                    <Typography.Text type="secondary">
+                                                        Komitmen
+                                                    </Typography.Text>
+                                                </Space>
+                                                <Divider
+                                                    type="vertical"
+                                                    style={{ height: 50 }}
+                                                />
+                                                <Space
+                                                    direction="vertical"
+                                                    align="center"
+                                                >
+                                                    <Typography.Title level={3}>
+                                                        {Number(
+                                                            props
+                                                                .commitment_budget
+                                                                .pie_chart_2
+                                                                .unused,
+                                                        )}
+                                                        %
+                                                    </Typography.Title>
+                                                    <Typography.Text type="secondary">
+                                                        Realisasi
+                                                    </Typography.Text>
+                                                </Space>
+                                            </Space>
+                                        </Space>
+                                    </Col>
+
+                                    <Col span={12}>
+                                        <BarHorizontalChart
+                                            data={Object.keys(
+                                                props.commitment_budget
+                                                    .graphic_chart_2,
+                                            ).map((key) => ({
+                                                type: key,
+                                                value: Number(
+                                                    props.commitment_budget
+                                                        .graphic_chart_2[key],
+                                                ),
+                                            }))}
+                                            color={() => toHSL("used")}
+                                            xField="value"
+                                            yField="type"
+                                            xAxis={{
+                                                max: 100,
+                                                label: {
+                                                    formatter(text) {
+                                                        return `${text}%`;
+                                                    },
+                                                },
+                                            }}
+                                        />
+                                    </Col>
+                                </Row>
+                            </MenuCard>
+                        </Col>
+                    </>
+                )}
+                {props?.paid_proposal_by_stakeholder !== null && (
+                    <Col span={16}>
+                        <MenuCard title="Program Berdasarkan Stakeholder">
+                            <Row gutter={24}>
+                                <Col span={8}>
+                                    <Space
+                                        direction="vertical"
+                                        align="center"
+                                        style={{ width: "100%" }}
+                                    >
+                                        <DonutChart
+                                            data={Object.keys(
+                                                props.paid_proposal_by_stakeholder,
+                                            ).map((key) => ({
+                                                type: key,
+                                                value: Number(
+                                                    props
+                                                        .paid_proposal_by_stakeholder[
+                                                        key
+                                                    ],
+                                                ),
+                                            }))}
+                                            color={(colorField) =>
+                                                toHSL(colorField.type)
+                                            }
+                                            angleField="value"
+                                            colorField="type"
+                                            autoFit
+                                            padding={40}
+                                            label={false}
+                                        />
+                                        <Typography.Text
+                                            style={{ textAlign: "center" }}
+                                        >
+                                            Presentase Jumlah Program
+                                        </Typography.Text>
+                                    </Space>
+                                </Col>
+                                <Col span={16}>
+                                    <BarHorizontalChart
+                                        data={Object.keys(
+                                            props.paid_proposal_by_stakeholder,
+                                        ).map((key) => ({
+                                            type: key,
+                                            value: Number(
+                                                props
+                                                    .paid_proposal_by_stakeholder[
+                                                    key
+                                                ],
+                                            ),
+                                        }))}
+                                        color={(yField) => toHSL(yField.type)}
+                                        xField="value"
+                                        yField="type"
+                                        xAxis={{
+                                            max: 100,
+                                            label: {
+                                                formatter(text) {
+                                                    return `${text}%`;
+                                                },
+                                            },
+                                        }}
+                                    />
+                                </Col>
+                            </Row>
+                        </MenuCard>
+                    </Col>
+                )}
+                {props?.paid_proposal_by_province !== null && (
+                    <Col span={8} style={{ height: "auto" }}>
+                        <MenuCard
+                            title="Anggaran Per Wilayah"
+                            style={{ height: "100%" }}
+                        >
+                            <List
+                                grid={{
+                                    gutter: 16,
+                                    column: 1,
+                                }}
+                                dataSource={Object.keys(
+                                    props.paid_proposal_by_province,
+                                ).map((key) => ({
+                                    title: key,
+                                    percentage: Number(
+                                        props.paid_proposal_by_province[key],
+                                    ),
+                                }))}
+                                renderItem={(item) => (
+                                    <List.Item>
+                                        <Space
+                                            direction="vertical"
+                                            style={{ width: "100%" }}
+                                        >
+                                            <Row justify="space-between">
+                                                <Col>
+                                                    <Typography.Title
+                                                        level={5}
+                                                        style={{
+                                                            marginBottom: "0px",
+                                                        }}
+                                                    >
+                                                        {item.title}
+                                                    </Typography.Title>
+                                                </Col>
+                                                <Col>
+                                                    <Typography.Text
+                                                        type="secondary"
+                                                        style={{
+                                                            marginBottom: "0px",
+                                                        }}
+                                                    >
+                                                        {Number(
+                                                            item.percentage,
+                                                        ).toFixed(1)}
+                                                        %
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <ProgressChart
+                                                percent={item.percentage}
+                                                color={[
+                                                    toHSL(item.title),
+                                                    "#E8EDF3",
+                                                ]}
+                                                autoFit
+                                            />
+                                        </Space>
+                                    </List.Item>
+                                )}
+                            />
+                        </MenuCard>
+                    </Col>
+                )}
+            </Row>
         </Main>
     );
 };
 
-export default Index;
+const FilterForm = () => {
+    const [form] = Form.useForm();
+    const periodWatch = Form.useWatch("period", form);
+
+    const queryParams = new URLSearchParams(window.location.search);
+
+    const periods = ["Semester", "Triwulan"];
+    const semesterSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
+    const triwulanSubPeriods = ["Q2"];
+
+    const handleFilter = (data) => {
+        Inertia.visit(window.location.href, {
+            data: data,
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    return (
+        <Form
+            form={form}
+            layout="vertical"
+            style={{ marginTop: "10px" }}
+            initialValues={{
+                year: moment(queryParams.get("year") || new Date()),
+                period: queryParams.get("period"),
+                subPeriod: queryParams.get("sub_period"),
+                activeChart: queryParams.get("active_chart")?.split(","),
+            }}
+        >
+            <Row justify="space-between">
+                <Col>
+                    <Space>
+                        <Form.Item
+                            name="year"
+                            label="Tahun"
+                            style={{
+                                width: "232px",
+                            }}
+                        >
+                            <DatePicker
+                                style={{ width: "100%" }}
+                                picker="year"
+                                allowClear={false}
+                                onChange={(value) =>
+                                    handleFilter({ year: value.year() })
+                                }
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            name="period"
+                            label="Periode"
+                            style={{
+                                width: "232px",
+                            }}
+                        >
+                            <Select
+                                options={periods.map((period) => ({
+                                    label: period,
+                                    value: period,
+                                }))}
+                                placeholder="Pilih periode"
+                                onChange={(value) => {
+                                    form.setFieldsValue({
+                                        subPeriod: undefined,
+                                    });
+                                    handleFilter({
+                                        period: value,
+                                        sub_period: undefined,
+                                    });
+                                }}
+                                allowClear={true}
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            name="subPeriod"
+                            label="Sub Periode"
+                            style={{
+                                width: "232px",
+                            }}
+                        >
+                            <Select
+                                options={(
+                                    (periodWatch === "Semester" &&
+                                        semesterSubPeriods) ||
+                                    (periodWatch === "Triwulan" &&
+                                        triwulanSubPeriods) ||
+                                    []
+                                ).map((period) => ({
+                                    label: period,
+                                    value: period,
+                                }))}
+                                onChange={(value) =>
+                                    handleFilter({ sub_period: value })
+                                }
+                                placeholder="Pilih sub periode"
+                                allowClear={true}
+                            />
+                        </Form.Item>
+                    </Space>
+                </Col>
+                <Col>
+                    <Form.Item name="activeChart" label=" ">
+                        <Dropdown
+                            trigger={["click"]}
+                            overlay={
+                                <Card size="small">
+                                    <Row justify="space-between" align="middle">
+                                        <Typography.Text
+                                            type="secondary"
+                                            strong
+                                        >
+                                            Konten Dashboard
+                                        </Typography.Text>
+                                    </Row>
+                                    <Form.Item name="activeChart">
+                                        <Checkbox.Group
+                                            onChange={(values) =>
+                                                handleFilter({
+                                                    active_chart:
+                                                        values.join(","),
+                                                })
+                                            }
+                                        >
+                                            <Row
+                                                gutter={[0, 4]}
+                                                style={{ width: "300px" }}
+                                            >
+                                                <Col span={24}>
+                                                    <Checkbox value="total_proposal">
+                                                        Jumlah Proposal
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="total_program_realization">
+                                                        Jumlah Realisasi Program
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="budget_realization_percentage">
+                                                        Presentase Realisasi
+                                                        Anggaran
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="proposal_progress_percentages">
+                                                        Rekap Progres Program
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="commitment_budget">
+                                                        Anggaran
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="paid_proposal_by_stakeholder">
+                                                        Program Berdasarkan
+                                                        Stakeholder
+                                                    </Checkbox>
+                                                </Col>
+                                                <Col span={24}>
+                                                    <Checkbox value="paid_proposal_by_province">
+                                                        Anggaran Per Wilayah
+                                                    </Checkbox>
+                                                </Col>
+                                            </Row>
+                                        </Checkbox.Group>
+                                    </Form.Item>
+                                </Card>
+                            }
+                        >
+                            <Button icon={<FilterOutlined />}>Filter</Button>
+                        </Dropdown>
+                    </Form.Item>
+                </Col>
+            </Row>
+        </Form>
+    );
+};
+
+const TinyCard = ({ title, linkDetail, data }) => (
+    <Card>
+        <Row justify="space-between" align="middle">
+            <Col>
+                <Typography.Text type="secondary">{title}</Typography.Text>
+            </Col>
+        </Row>
+
+        <Row justify="space-between" align="middle">
+            <Col>
+                <Typography.Title
+                    level={4}
+                    style={{
+                        color: "#33343E",
+                        marginBottom: "6px",
+                    }}
+                >
+                    {data}
+                </Typography.Title>
+                <Link href={linkDetail}>
+                    <Typography.Link>Detail</Typography.Link>
+                </Link>
+            </Col>
+        </Row>
+    </Card>
+);
+
+const MenuCard = ({ children, ...rest }) => (
+    <Card
+        {...rest}
+        extra={
+            <Dropdown
+                overlay={
+                    <Menu
+                        items={[
+                            {
+                                label: <div>1st menu item</div>,
+                                key: "0",
+                            },
+                        ]}
+                    />
+                }
+                trigger={["click"]}
+            >
+                <Typography.Text type="secondary" style={{ cursor: "pointer" }}>
+                    <EllipsisOutlined />
+                </Typography.Text>
+            </Dropdown>
+        }
+    >
+        {children}
+    </Card>
+);
+
+export default Dashboard;

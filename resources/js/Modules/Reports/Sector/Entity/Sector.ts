@@ -23,7 +23,8 @@ export type TPropsReportSector = {
     data: IPaginateResponse<TDataReportSector>;
     yearList?: FilterOption[];
     batchList?: FilterOption[];
-    subBatchList?: FilterOption[];
+    subBatchSemesterList?: FilterOption[];
+    subBatchTriwulanList?: FilterOption[];
 };
 
 export type TDataReportSectorRecap = {
@@ -43,6 +44,7 @@ export type TPropsReportSectorRecap = {
 };
 
 type TDataReportBudgetBatch = {
+    phase: string;
     realization: number;
     commitment: number;
 };
@@ -50,14 +52,12 @@ type TDataReportBudgetBatch = {
 export type TDataReportSectorBudget = {
     id: number;
     name: string;
-    batch_1: TDataReportBudgetBatch;
-    batch_2: TDataReportBudgetBatch;
-    batch_3: TDataReportBudgetBatch;
+    sectorBudget: TDataReportBudgetBatch[];
 };
 
 export type TDataTotalPerSector = {
     id: number;
-    name: string;
+    phase: string;
     commitment: number;
     commitment_percentage: number;
     realization: number;

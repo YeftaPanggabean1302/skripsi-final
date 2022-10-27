@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Listeners\LegalReview;
+
+use App\Domain\Notification\Enums\ModuleName;
+use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Notification\Generates\SetBodyLegalReviewModule;
+use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Transaction\Models\LegalReview;
+use App\Events\ApprovalEvent;
+use App\Mail\LegalReviewApprovalMail;
+use App\Notifications\ViaEmailNotification;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\InteractsWithQueue;
+
+class LegalReviewApprovedRejectedListener implements ShouldQueue
+{
+    use InteractsWithQueue;
+
+    /**
+     * Create the event listener.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+    }
+
+    /**
+     * Handle the event.
+     *
+     * @param ApprovalEvent $event
+     * @return void
+     */
+    public function handle(ApprovalEvent $event): void
+    {
+        NotificationSetting::with('to')
+            ->whereModule(ModuleName::LEGAL_REVIEW)
+            ->whereTrigger($event->trigger)
+            ->whereIsActive(true)
+            ->get()
+            ->each(function (NotificationSetting $notification) use ($event) {
+                // TODO: add class for set data
+                $data = (new SetBodyLegalReviewModule($event))->approvedRejected()->get();
+                $event->data->createdBy->notify(new ViaEmailNotification(
+                    LegalReviewApprovalMail::class,
+                    $data,
+                    $notification
+                ));
+            });
+    }
+
+    /**
+     * Determine if the event handler wants to be queued.
+     *
+     * @param ApprovalEvent $event
+     * @return bool
+     */
+    public function shouldQueue(ApprovalEvent $event): bool
+    {
+        return config('smi.send_notification_email') &&
+            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
+            $event->data instanceof LegalReview;
+    }
+}

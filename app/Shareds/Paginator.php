@@ -2,6 +2,8 @@
 
 namespace App\Shareds;
 
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Http\Requests\DataTableRequest;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -71,9 +73,8 @@ class Paginator
             'realization' => 0,
         ];
         foreach ($data->items() as $sector) {
+            $total['allocation'] += $sector->budget_amount ?? 0;
             foreach ($sector->proposals as $proposal) {
-                $total['allocation'] += $proposal->proposed_budget ?? 0; 
-
                 foreach ($proposal->proposalMemo as $propMemo) {
                     $total['realization'] += $propMemo->budget_realization ?? 0;
                     
@@ -103,33 +104,16 @@ class Paginator
         $perPage = $perPage ?? 10;
         $data = $query->paginate($perPage, ['*'], 'page', $page);
 
-        $STATUS_SECTOR_BUDGET = [
-            'batch_1' => [
-                'commitment' => 0,
-                'realization' => 0,
-            ],
-            'batch_2' => [
-                'commitment' => 0,
-                'realization' => 0,
-            ],
-            'batch_3' => [
-                'commitment' => 0,
-                'realization' => 0,
-            ]
-        ];
-
         foreach ($data->items() as &$sector) {
-            $sectorPhase = $STATUS_SECTOR_BUDGET;
-
+            $sectorPhase = [];
             foreach ($sector->proposals as $proposal) {
-                $tahap = 1;
                 foreach ($proposal->proposalMemo as $propMemo) {
-                    if ($tahap <= 3) {
-                        $sectorPhase["batch_{$tahap}"]['realization'] = (int)$propMemo->budget_realization ?? 0;
-
-                        $sectorPhase["batch_{$tahap}"]['commitment'] = (int)$propMemo->distributionMemo?->commitment ?? 0 ?? 0;
-                    }
-                    $tahap++;
+                    array_push($sectorPhase, 
+                        (object) [
+                            'phase' => $propMemo->distributionMemo?->batch, 
+                            'commitment' => $propMemo->distributionMemo?->commitment,
+                            'realization' => $propMemo->budget_realization,
+                        ]);
                 }
             }
 
@@ -153,28 +137,36 @@ class Paginator
         $perPage = $perPage ?? 10;
         $data = $query->paginate($perPage, ['*'], 'page', $page);
 
-        foreach ($data->items() as $proposal) {
-            $tahap = 1;
+        foreach ($data->items() as &$proposal) {
+            if ($proposal->batch == null) {
+                $proposal->batch = '-';
+            }
+            
+            if (strtolower($proposal->proposal_status) == strtolower(ProposalStatus::DONE) && $proposal->type == ProposalType::TJSL) {
+                $proposal->proposal_status = $proposal->memo_status ?? "MEMO";
+                if ($proposal->memo_status && strtolower($proposal->memo_status) == "done") {
+                    $proposal->proposal_status = $proposal->fpkk_status ? $proposal->fpkk_status . " FPKK" : "FPKK";
 
-            foreach ($proposal->proposalMemo as $propMemo) {
-                if ($tahap <= 3) {
-                    if ($request->phase && $request->phase > 0 && $request->phase <= 3) {
-                        if ($request->phase == $tahap) {
-                            $proposal->budget = (int)$propMemo->distributionMemo?->commitment ?? 0;
-                            $proposal->phaseStatus = $tahap;
+                    if ($proposal->allocated_budget > 100_000_000) {
+                        if ($proposal->pks_status && strtolower($proposal->fpkk_status) == "done") {
+                            $proposal->proposal_status = $proposal->pks_status ? $proposal->pks_status . " PKS" : "PKS";
                         }
-                    } else {
-                        $proposal->budget = (int)$propMemo->distributionMemo?->commitment ?? 0;
-                        
-                        $proposal->phaseStatus = $tahap;
+                    }
+
+                    if ($proposal->bast_status && (strtolower($proposal->pks_status) == "done" || strtolower($proposal->fpkk_status) == "done")) {
+                        $proposal->proposal_status = $proposal->bast_status ? $proposal->bast_status . " BAST" : "BAST";
+
+                        if ($proposal->spm_status && strtolower($proposal->pks_status) == "done") {
+                            $proposal->proposal_status = $proposal->spm_status ? $proposal->spm_status . " SPM" : "SPM";
+                        }
                     }
                 }
-                $tahap++;
-            }
+            } else if (strtolower($proposal->proposal_status) == strtolower(ProposalStatus::DONE) && $proposal->type == ProposalType::SMI_SHARE) {
+                $proposal->proposal_status = $proposal->fpkk_status ? $proposal->fpkk_status . " FPKK" : "FPKK";
 
-            if (count($proposal->proposalMemo) == 0) {
-                $proposal->budget = 0;
-                $proposal->phaseStatus = 0;
+                if ($proposal->spm_status && strtolower($proposal->fpkk_status) == "done") {
+                    $proposal->proposal_status = $proposal->spm_status ? $proposal->spm_status . " SPM" : "SPM";
+                }
             }
         }
 

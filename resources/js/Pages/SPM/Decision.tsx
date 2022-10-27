@@ -7,17 +7,15 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 
 import Container from "@/Components/Container/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { TDataDecisionSPMForm } from "@/Modules/SPM";
 import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
-import { Role } from "@/Enums/Role";
 
 const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
@@ -31,6 +29,7 @@ const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
     }),
     attachment: yup.string(),
     role_id: yup.number(),
+    user_id: yup.number(),
     user_ids: yup.array(),
     role_ids: yup.array(),
 });
@@ -71,6 +70,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: {
             role_id: +props.currentPhase?.data?.role_id,
+            user_id: +props.currentPhase?.data?.user_id,
         },
     });
 
@@ -111,20 +111,18 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         ];
     }, []);
 
-    const directorOptions = props.directorUsers.map((user) => ({
-        value: user.id,
-        label: `${user.name} - ${user.role}`,
-    }));
+    const directorOptions =
+        props.directorUsers?.map((user) => ({
+            value: user.id,
+            label: `${user.name} - ${user.role}`,
+        })) || [];
 
-    const isShowDirectorInput = props.spmType === "2" || props.spmType === "3";
+    const isShowDirectorInput =
+        (props.spmType === "2" || props.spmType === "3") &&
+        !props.currentPhase?.data.user_id;
 
     const isSelectedDirectorDisabled =
-        watch("user_ids")?.length === +props.spmType;
-
-    const isShowUploadFile =
-        role === Role.TJSL_FUNCTION_HEAD ||
-        role === Role.DIRECTOR ||
-        role === Role.TJSL_COORDINATOR;
+        watch("user_ids")?.length === +props.spmType - 1;
 
     return (
         <Main
@@ -180,22 +178,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                                 isSelectedDirectorDisabled
                                             }
                                             mode="multiple"
-                                        />
-                                    </Col>
-                                </Row>
-                            )}
-
-                            {!isShowUploadFile && (
-                                <Row justify="center">
-                                    <Col xl={12}>
-                                        <ControlledFileInput
-                                            placeholder="Upload File"
-                                            label="Lampiran"
-                                            control={control}
-                                            name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="spm"
-                                            accept={docFileType}
                                         />
                                     </Col>
                                 </Row>

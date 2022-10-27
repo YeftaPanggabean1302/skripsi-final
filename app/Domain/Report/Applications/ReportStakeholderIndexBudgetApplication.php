@@ -6,6 +6,7 @@ use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
 
 class ReportStakeholderIndexBudgetApplication
 {
@@ -38,20 +39,36 @@ class ReportStakeholderIndexBudgetApplication
                 'proposals.proposed_budget',
                 'proposals.phase as proposal_status',
                 'proposals.is_rejected',
+                'proposals.type',
                 'stakeholders.name as stakeholder_name',
                 'stakeholders.proposer as stakeholder_proposer',
                 'stakeholders.department as stakeholder_department',
+                'proposal_distribution_memos.proposal_id',
+                'proposal_distribution_memos.distribution_memo_id',
+                'distribution_memos.batch as batch',
+                'fpkks.status as fpkk_status',
+                'fpkks.allocated_budget',
+                'distribution_memos.status as memo_status',
+                'pks.status as pks_status',
+                'basts.status as bast_status',
+                'spms.status as spm_status',
             ])
             ->leftJoin('stakeholders', 'proposals.stakeholder_id', '=', 'stakeholders.id')
-            ->with('proposalMemo.distributionMemo')
+            ->leftJoin('proposal_distribution_memos', 'proposals.id', '=', 'proposal_distribution_memos.proposal_id')
+            ->leftJoin('distribution_memos', 'distribution_memos.id', '=', 'proposal_distribution_memos.distribution_memo_id')
+            ->leftJoin('fpkks', 'fpkks.proposal_id', '=', 'proposals.id')
+            ->leftJoin('pks', 'pks.proposal_id', '=', 'proposals.id')
+            ->leftJoin('basts', 'basts.proposal_id', '=', 'proposals.id')
+            ->leftJoin('spms', 'spms.proposal_id', '=', 'proposals.id')
+            ->when($request->batch, function($query, $batch) {
+                return $query->where('batch', '=', $batch);
+            })
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->whereYear('proposals.created_at', '=', $year);
             })
             ->orderBy($sort, $order);
 
@@ -67,11 +84,9 @@ class ReportStakeholderIndexBudgetApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->has('proposalMemo')
-                ->with('proposalMemo')
+            $this->proposal
+                ->select(DB::raw('YEAR(created_at) as year'))
                 ->distinct()
-                ->select('year')
                 ->get()
                 ->pluck('year')
                 ->sort()
@@ -89,7 +104,16 @@ class ReportStakeholderIndexBudgetApplication
     public function phaseOptions(): array
     {
         return convertToSelectOptions(
-            range(1, 3)
+            $this->distributionMemo
+                ->has('proposalMemo')
+                ->with('proposalMemo')
+                ->distinct()
+                ->select('batch')
+                ->get()
+                ->pluck('batch')
+                ->sort()
+                ->values()
+                ->toArray()
         );
     }
 }

@@ -78,6 +78,18 @@ class Pks extends Model
     }
 
     /**
+     * Relasi morph-many ke tabel attachment
+     *
+     * @return MorphMany
+     */
+    public function attachmentVerbals(): MorphMany
+    {
+        $this->morphClass = self::class . '.verbal';
+
+        return $this->morphMany(Attachment::class, 'attachmentable', 'module_type', 'module_id')->orderByDesc('id');
+    }
+
+    /**
      * Relasi one-to-many ke tabel proposals
      *
      * @return BelongsTo

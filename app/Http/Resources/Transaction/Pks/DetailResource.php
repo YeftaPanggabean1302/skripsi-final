@@ -37,6 +37,7 @@ class DetailResource extends JsonResource
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'attachment_verbals' => $this->whenLoaded('attachmentVerbals', new AttachmentCollection($this->attachmentVerbals()->latest()->get())),
             'status' => $this->status,
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
             'activities' => $this->whenLoaded('activities', $this->collectionActivites()),

@@ -50,7 +50,11 @@ const Edit = (props: TPropsEditSPM) => {
     const { proposals, paymentTypes, data, isRevision } = props;
     const id = data?.spm_data?.spm_id;
 
-    const [selectedRows, setSelectedRows] = React.useState([]);
+    const [selectedRows, setSelectedRows] = React.useState(
+        props.data?.listBeneficiaryDocuments?.filter(
+            (document) => document.is_selected,
+        ),
+    );
 
     const {
         handleSubmit,
@@ -66,9 +70,9 @@ const Edit = (props: TPropsEditSPM) => {
             upload_file: data?.spm_attachment?.upload_file,
             payment_amount: data?.spm_data?.payment_amount,
             beneficiary_name: data?.spm_data?.beneficiary_name,
-            beneficiary_document_ids: data?.listBeneficiaryDocuments.map(
-                (document) => document.document_id,
-            ),
+            beneficiary_document_ids: data?.listBeneficiaryDocuments
+                ?.filter((document) => document.is_selected)
+                ?.map((docs) => docs.document_id),
         },
         resolver: yupResolver(schema),
     });
@@ -510,8 +514,9 @@ const Edit = (props: TPropsEditSPM) => {
                                 ) => ({
                                     name: record.document_name,
                                 }),
-                                // TODO add default value
-                                selectedRowKeys: ["11"],
+                                selectedRowKeys: selectedRows?.map((row) =>
+                                    row.document_id.toString(),
+                                ),
                             }}
                             columns={columns}
                             dataSource={data?.listBeneficiaryDocuments}

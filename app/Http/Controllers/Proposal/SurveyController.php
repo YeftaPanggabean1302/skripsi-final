@@ -60,12 +60,6 @@ class SurveyController extends Controller
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->create($request->validated());
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->surveyApplication->createNewApproval($proposal_id);
-        }
-
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
     }
 
@@ -104,17 +98,10 @@ class SurveyController extends Controller
      */
     public function update(SurveyUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->update($id, $request->validated());
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            // ...
-            $this->surveyApplication->createNewApproval($proposal_id);
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
     }
 
     /**

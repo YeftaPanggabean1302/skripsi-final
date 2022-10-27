@@ -41,7 +41,7 @@ type TPropsLegalReviewDetail = {
     user_pic_options: SelectOption[];
     user: {
         info: TDataUser;
-    }
+    };
 };
 
 const proposalColumns: TableColumnsType<TDataDraftPKS> = [
@@ -190,6 +190,21 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             },
         ];
 
+    const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
+        {
+            title: "PIC DH",
+            key: "pic_dh",
+            dataIndex: "pic_dh",
+            sorter: true,
+            render: (record, row, i) => {
+                const pksUser = data.legalReviewSubmissionPksUser.find((selectedPks) => Number(selectedPks.pks_id) === Number(row.id));
+                if (pksUser) {
+                    return <>{pksUser.user_name}</>;
+                }
+            },
+        },
+    ];
+
     const handleSubmitPicDh = (form) => {
         setIsLoading(true);
         return Inertia.post(
@@ -212,7 +227,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.delete(`${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`);
+                Inertia.delete(
+                    `${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`,
+                );
             },
         });
     };
@@ -460,7 +477,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     }
                                     extra={
                                         data.status ===
-                                            ELegalReviewSubmissionStatus.ADD_PIC_DH && (
+                                            ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                        checkPermission(
+                                            permissions,
+                                            Permission.penunjukkanPicLegalReview,
+                                        ) && (
                                             <Button
                                                 type="primary"
                                                 htmlType="submit"
@@ -474,7 +495,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     className="support-document-list"
                                 >
                                     {data.status ===
-                                    ELegalReviewSubmissionStatus.ADD_PIC_DH ? (
+                                        ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.penunjukkanPicLegalReview,
+                                    ) ? (
                                         <Form.Item
                                             normalize={(value) =>
                                                 value.map((e) => ({
@@ -502,7 +527,15 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Form.Item>
                                     ) : (
                                         <Table
-                                            columns={proposalColumns}
+                                            columns={[
+                                                ...proposalColumns,
+                                                ...(data.status ===
+                                                    ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST ||
+                                                data.status ===
+                                                    ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                    ? proposalColumnsPicDh
+                                                    : []),
+                                            ]}
                                             dataSource={list_draft_pks.items.filter(
                                                 (pks) =>
                                                     data.legalReviewSubmissionPksUser?.some(
