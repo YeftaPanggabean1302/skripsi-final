@@ -17,23 +17,6 @@ import { TUserInfo } from "@/Modules/User";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 
-const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-    notes: yup.string().when("is_approve", {
-        is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
-    }),
-    upload_file: yup.string().when("is_approve", {
-        is: 1,
-        then: yup.string().required("Field Attachment wajib diisi"),
-    }),
-    attachment: yup.string(),
-    role_id: yup.number(),
-    user_id: yup.number(),
-    user_ids: yup.array(),
-    role_ids: yup.array(),
-});
-
 type TDecisionProps = {
     id: string;
     options: Array<string>;
@@ -58,6 +41,36 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const [form] = Form.useForm();
     const { id } = props;
     const role = props?.user?.info?.role?.name;
+
+    const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
+        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        notes: yup.string().when("is_approve", {
+            is: 0,
+            then: yup.string().required("Field Feedback wajib diisi"),
+        }),
+        upload_file: yup.string().when("is_approve", {
+            is: 1,
+            then: yup.string().required("Field Attachment wajib diisi"),
+        }),
+        attachment: yup.string(),
+        role_id: yup.number(),
+        user_id: yup.number(),
+        user_ids: yup
+            .array()
+            .test(
+                "required",
+                `Field Direktur wajib dipilih minimal ${+props.spmType - 1}`,
+                (value) => {
+                    if (+props.spmType === 1) {
+                        return true;
+                    } else {
+                        // validate when the selected user is less than required
+                        return value?.length >= +props.spmType - 1;
+                    }
+                },
+            ),
+        role_ids: yup.array(),
+    });
 
     const {
         handleSubmit,
@@ -178,6 +191,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                                 isSelectedDirectorDisabled
                                             }
                                             mode="multiple"
+                                            allowClear
                                         />
                                     </Col>
                                 </Row>
