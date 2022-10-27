@@ -18,7 +18,7 @@ class ProposalLogService
     /**
      * Get selected proposal logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -62,7 +62,7 @@ class ProposalLogService
                         ->latest()
                         ->take(10)
                         ->get();
-                        
+
                     foreach ($currentPhaseDataActivities as $activity) {
                         $currentPhaseDataProperties = $activity->properties->toArray();
                         if (array_key_exists('status', $currentPhaseDataProperties['attributes']) && $currentPhaseDataProperties['attributes']['status'] !== ProposalStatus::DONE) {
@@ -113,7 +113,7 @@ class ProposalLogService
 
     /**
      * Get selected Proposal attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -126,15 +126,15 @@ class ProposalLogService
         $survey = $proposal->survey()->first();
         $assessment = $proposal->assessment()->first();
 
-        $fsaAttachments = $fsa->attachments()
+        $fsaAttachments = $fsa?->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $surveyAttachments = $survey->attachments()
+        $surveyAttachments = $survey?->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $assessmentAttachments = $assessment->attachments()
+        $assessmentAttachments = $assessment?->attachments()
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
@@ -142,7 +142,7 @@ class ProposalLogService
             ->merge($surveyAttachments)
             ->merge($assessmentAttachments)
             ->sortByDesc('created_at');
-        
+
         foreach ($mergedAttachments as $item) {
 
             $user = User::with('role')->where('id', $item->created_by)->first();
