@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Notification;
 use App\Domain\Notification\Applications\NotificationSettingCrudApplication;
 use App\Domain\Notification\Applications\NotificationSettingIndexApplication;
 use App\Domain\Notification\Enums\ModuleName;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Notification\NotificationSetting\FormCreateRequest;
@@ -22,8 +23,7 @@ class NotificationSettingController extends Controller
     public function __construct(
         private readonly NotificationSettingIndexApplication $notificationSettingIndexApplication,
         private readonly NotificationSettingCrudApplication  $notificationSettingCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -38,6 +38,11 @@ class NotificationSettingController extends Controller
 
         return Inertia::render('Notifications/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'filter_options' => convertToSelectOptions([
+                ...TriggerModuleName::getValues(),
+                'Whatsapp',
+                'Email',
+            ]),
         ]);
     }
 

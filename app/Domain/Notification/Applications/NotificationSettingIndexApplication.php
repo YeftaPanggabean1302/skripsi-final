@@ -8,7 +8,7 @@ use App\Shareds\Paginator;
 
 class NotificationSettingIndexApplication
 {
-    const ALLOW_TO_SORT_AND_SEARCH = [
+    public const ALLOW_TO_SORT_AND_SEARCH = [
         'notification_settings.module',
         'notification_settings.trigger',
         'users.name',
@@ -35,7 +35,6 @@ class NotificationSettingIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->notificationSetting
             ->select([
@@ -48,7 +47,20 @@ class NotificationSettingIndexApplication
                 'notification_settings.is_active',
             ])
             ->leftJoin('users', 'notification_settings.to_id', '=', 'users.id')
-            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->search, function ($query, $search) {
+                return $query->where(function ($query) use ($search) {
+                    $query
+                        ->where('notification_settings.module', 'like', "%{$search}%")
+                        ->orWhere('notification_settings.trigger', 'like', "%{$search}%")
+                        ->orWhere('users.name', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filter, function ($query, $filter) {
+                return $query
+                    ->when($filter === 'Whatsapp', fn ($query) => $query->where('notification_settings.is_whatsapp', true))
+                    ->when($filter === 'Email', fn ($query) => $query->where('notification_settings.is_email', true))
+                    ->when(!in_array($filter, ['Whatsapp', 'Email']), fn ($query) => $query->where('notification_settings.trigger', $filter));
+            })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

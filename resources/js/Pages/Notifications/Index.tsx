@@ -1,4 +1,5 @@
 import DataTable from "@/Components/DataTable/DataTable";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { IPaginateResponse } from "@/Modules/Common";
@@ -19,10 +20,12 @@ type TIndexNotificationSetting = {
 
 type IProps = {
     data: IPaginateResponse<TIndexNotificationSetting>;
+    filter_options: SelectOption[];
 };
 
 const Index = (props: IProps): JSX.Element => {
-    const { data } = props;
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    const { data, filter_options } = props;
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TIndexNotificationSetting>();
 
@@ -100,6 +103,10 @@ const Index = (props: IProps): JSX.Element => {
         }
     };
 
+    const handleFilter = (filter: string) => {
+        return setQueryParams({ page: "1", filter });
+    };
+
     return (
         <Main
             title="Daftar Notifikasi"
@@ -115,6 +122,8 @@ const Index = (props: IProps): JSX.Element => {
                 }}
                 actions={{
                     filterText: "Filter By",
+                    optionsFilter: filter_options,
+                    onChangeFilter: handleFilter,
                     createDataLink: Route.CreateNotification,
                     createDataText: "Tambah Notifikasi",
                 }}
