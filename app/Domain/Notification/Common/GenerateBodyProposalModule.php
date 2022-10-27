@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Domain\Notification\Generates;
+namespace App\Domain\Notification\Common;
 
-class SetBodySpmModule
+use Illuminate\Support\Str;
+
+class GenerateBodyProposalModule
 {
     /**
      * Results of the body proposal module notification.
@@ -23,13 +25,18 @@ class SetBodySpmModule
      */
     protected function defaults(): void
     {
-        $url = "/spm/{$this->event->data->id}";
+        $request_name = $this->event->data->createdBy->name;
+        $phase = Str::lower($this->event->data->proposal->phase);
+        $url = "/proposals/{$this->event->data->proposal->id}";
+        if (!$this->event->data->proposal->is_rejected) {
+            $url = "/proposals/{$this->event->data->proposal->id}/$phase-detail/{$this->event->data->id}";
+        }
 
         $this->results = [
-            'request_number' => $this->event->data->spm_number,
-            'request_type' => 'SPM/PUM',
+            'request_number' => $this->event->data->proposal->proposal_number,
+            'request_type' => $this->event->data->proposal->phase,
             'request_status' => $this->event->data->status,
-            'request_name' => $this->event->data->createdBy->name,
+            'request_name' => $request_name,
             'link' => '<a href="' . url($url) . '">' . url($url) . '</a>',
         ];
     }

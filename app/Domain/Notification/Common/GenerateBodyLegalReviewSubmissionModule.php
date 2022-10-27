@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Notification\Generates;
+namespace App\Domain\Notification\Common;
 
-class SetBodyFpkkModule
+class GenerateBodyLegalReviewSubmissionModule
 {
     /**
      * Results of the body proposal module notification.
@@ -23,11 +23,10 @@ class SetBodyFpkkModule
      */
     protected function defaults(): void
     {
-        $url = "/fpkks/{$this->event->data->id}";
+        $url = "/legal-review-submissions/{$this->event->data->id}";
 
         $this->results = [
-            'request_number' => $this->event->data->fpkk_number,
-            'request_type' => 'FPKK',
+            'request_number' => $this->event->data->submission_number,
             'request_status' => $this->event->data->status,
             'request_name' => $this->event->data->createdBy->name,
             'link' => '<a href="' . url($url) . '">' . url($url) . '</a>',

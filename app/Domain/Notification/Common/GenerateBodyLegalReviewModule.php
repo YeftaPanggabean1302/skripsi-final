@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Notification\Generates;
+namespace App\Domain\Notification\Common;
 
-class SetBodyDistributionMemoModule
+class GenerateBodyLegalReviewModule
 {
     /**
      * Results of the body proposal module notification.
@@ -23,11 +23,10 @@ class SetBodyDistributionMemoModule
      */
     protected function defaults(): void
     {
-        $url = "/distribution-memos/{$this->event->data->id}";
+        $url = "/legal-reviews/{$this->event->data->id}";
 
         $this->results = [
-            'request_number' => $this->event->data->memo_number,
-            'request_type' => 'Penyaluran Memo',
+            'request_number' => $this->event->data->legal_review_number,
             'request_status' => $this->event->data->status,
             'request_name' => $this->event->data->createdBy->name,
             'link' => '<a href="' . url($url) . '">' . url($url) . '</a>',

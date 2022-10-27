@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Notification\Generates;
+namespace App\Domain\Notification\Common;
 
-class SetBodyPksModule
+class GenerateBodyBastModule
 {
     /**
      * Results of the body proposal module notification.
@@ -23,10 +23,11 @@ class SetBodyPksModule
      */
     protected function defaults(): void
     {
-        $url = "/pks/{$this->event->data->id}";
+        $url = "/basts/{$this->event->data->id}";
 
         $this->results = [
-            'request_number' => $this->event->data->pks_number,
+            'request_number' => $this->event->data->bast_number,
+            'request_type' => 'BAST',
             'request_status' => $this->event->data->status,
             'request_name' => $this->event->data->createdBy->name,
             'link' => '<a href="' . url($url) . '">' . url($url) . '</a>',
