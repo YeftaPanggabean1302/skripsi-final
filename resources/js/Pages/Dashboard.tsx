@@ -23,7 +23,7 @@ import {
     Typography,
 } from "antd";
 import moment from "moment";
-import React, { useEffect } from "react";
+import React from "react";
 import { Main } from "../Layouts/Main";
 
 interface IDashboardProps {
@@ -57,6 +57,18 @@ interface IDashboardProps {
     };
 }
 
+const generateHsl = (str: string, strArr: string[]) => {
+    const index = strArr.findIndex((key) => str === key);
+    const hue = (((index + 60) * index) % 356) + 5;
+    const sat = (((index + 20) * index) % 56) + 35;
+    const lit = (((index + 20) * index) % 21) + 50;
+    return toHSL(str, {
+        hue: [hue - 5, hue],
+        sat: [sat - 5, sat],
+        lit: [lit - 5, lit],
+    });
+};
+
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
         <Main
@@ -72,7 +84,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <TinyCard
                             data={props.total_proposal}
                             title="Jumlah Proposal"
-                            linkDetail="/proposal"
+                            linkDetail="/proposals"
                         />
                     </Col>
                 )}
@@ -117,11 +129,25 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ),
                                             }))}
                                             color={(colorField) =>
-                                                toHSL(colorField.type)
+                                                generateHsl(
+                                                    colorField.type,
+                                                    Object.keys(
+                                                        props.proposal_progress_percentages,
+                                                    ),
+                                                )
                                             }
                                             angleField="value"
                                             colorField="type"
                                             autoFit
+                                            tooltip={{
+                                                formatter: (datum) => {
+                                                    return {
+                                                        name: datum.type,
+                                                        value:
+                                                            datum.value + "%",
+                                                    };
+                                                },
+                                            }}
                                             padding={40}
                                             label={false}
                                         />
@@ -145,7 +171,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ],
                                             ),
                                         }))}
-                                        color={(xField) => toHSL(xField.type)}
+                                        color={(xField) =>
+                                            generateHsl(
+                                                xField.type,
+                                                Object.keys(
+                                                    props.proposal_progress_percentages,
+                                                ),
+                                            )
+                                        }
                                         xField="value"
                                         yField="type"
                                         xAxis={{
@@ -154,6 +187,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 formatter(text) {
                                                     return `${text}%`;
                                                 },
+                                            },
+                                        }}
+                                        tooltip={{
+                                            formatter: (datum) => {
+                                                return {
+                                                    name: datum.type,
+                                                    value: datum.value + "%",
+                                                };
                                             },
                                         }}
                                     />
@@ -196,7 +237,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     },
                                                 ]}
                                                 color={(colorField) =>
-                                                    toHSL(colorField.type)
+                                                    generateHsl(
+                                                        colorField.type,
+                                                        ["used", "unused"],
+                                                    )
                                                 }
                                                 angleField="value"
                                                 colorField="type"
@@ -207,6 +251,16 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     style: {
                                                         textAlign: "center",
                                                         fontSize: 14,
+                                                    },
+                                                }}
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
                                                     },
                                                 }}
                                                 height={300}
@@ -265,7 +319,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_1[key],
                                                 ),
                                             }))}
-                                            color={() => toHSL("used")}
+                                            color={() =>
+                                                generateHsl("used", [
+                                                    "used",
+                                                    "unused",
+                                                ])
+                                            }
                                             xField="value"
                                             yField="type"
                                             xAxis={{
@@ -274,6 +333,15 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     formatter(text) {
                                                         return `${text}%`;
                                                     },
+                                                },
+                                            }}
+                                            tooltip={{
+                                                formatter: (datum) => {
+                                                    return {
+                                                        name: datum.type,
+                                                        value:
+                                                            datum.value + "%",
+                                                    };
                                                 },
                                             }}
                                         />
@@ -313,7 +381,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     },
                                                 ]}
                                                 color={(colorField) =>
-                                                    toHSL(colorField.type)
+                                                    generateHsl(
+                                                        colorField.type,
+                                                        ["used", "unused"],
+                                                    )
                                                 }
                                                 angleField="value"
                                                 colorField="type"
@@ -332,6 +403,16 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         formatter(text) {
                                                             return `${text}%`;
                                                         },
+                                                    },
+                                                }}
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
                                                     },
                                                 }}
                                                 height={300}
@@ -392,7 +473,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_2[key],
                                                 ),
                                             }))}
-                                            color={() => toHSL("used")}
+                                            color={() =>
+                                                generateHsl("used", [
+                                                    "used",
+                                                    "unused",
+                                                ])
+                                            }
                                             xField="value"
                                             yField="type"
                                             xAxis={{
@@ -401,6 +487,15 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     formatter(text) {
                                                         return `${text}%`;
                                                     },
+                                                },
+                                            }}
+                                            tooltip={{
+                                                formatter: (datum) => {
+                                                    return {
+                                                        name: datum.type,
+                                                        value:
+                                                            datum.value + "%",
+                                                    };
                                                 },
                                             }}
                                         />
@@ -433,8 +528,22 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ),
                                             }))}
                                             color={(colorField) =>
-                                                toHSL(colorField.type)
+                                                generateHsl(
+                                                    colorField.type,
+                                                    Object.keys(
+                                                        props.paid_proposal_by_stakeholder,
+                                                    ),
+                                                )
                                             }
+                                            tooltip={{
+                                                formatter: (datum) => {
+                                                    return {
+                                                        name: datum.type,
+                                                        value:
+                                                            datum.value + "%",
+                                                    };
+                                                },
+                                            }}
                                             angleField="value"
                                             colorField="type"
                                             autoFit
@@ -461,7 +570,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ],
                                             ),
                                         }))}
-                                        color={(yField) => toHSL(yField.type)}
+                                        color={(yField) =>
+                                            generateHsl(
+                                                yField.type,
+                                                Object.keys(
+                                                    props.paid_proposal_by_stakeholder,
+                                                ),
+                                            )
+                                        }
                                         xField="value"
                                         yField="type"
                                         xAxis={{
@@ -470,6 +586,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 formatter(text) {
                                                     return `${text}%`;
                                                 },
+                                            },
+                                        }}
+                                        tooltip={{
+                                            formatter: (datum) => {
+                                                return {
+                                                    name: datum.type,
+                                                    value: datum.value + "%",
+                                                };
                                             },
                                         }}
                                     />
@@ -531,7 +655,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             <ProgressChart
                                                 percent={item.percentage}
                                                 color={[
-                                                    toHSL(item.title),
+                                                    generateHsl(
+                                                        item.title,
+                                                        Object.keys(
+                                                            props.paid_proposal_by_province,
+                                                        ),
+                                                    ),
                                                     "#E8EDF3",
                                                 ]}
                                                 autoFit
@@ -555,8 +684,8 @@ const FilterForm = () => {
     const queryParams = new URLSearchParams(window.location.search);
 
     const periods = ["Semester", "Triwulan"];
-    const semesterSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
-    const triwulanSubPeriods = ["Q2"];
+    const triwulanSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
+    const semesterSubPeriods = ["Q2"];
 
     const handleFilter = (data) => {
         Inertia.visit(window.location.href, {
