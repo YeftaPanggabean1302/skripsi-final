@@ -7,6 +7,10 @@ interface IPKSCardProps {
 }
 
 const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
+    const isApproved = pks.status === PKSStatus.ApprovedPKS;
+
+    const isAttachmentFinalExist = pks?.attachment_finals?.length > 0;
+
     return (
         <Card
             style={{
@@ -75,13 +79,22 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                         <Col span={15}>
                             <Typography.Link
                                 target="_blank"
-                                href={pks?.attachment_sheet?.upload_file_url}
+                                href={
+                                    !isApproved
+                                        ? pks?.attachment_sheet?.upload_file_url
+                                        : isAttachmentFinalExist &&
+                                          pks?.attachment_finals[0]
+                                              ?.upload_file_url
+                                }
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
-                                {pks?.attachment_sheet?.upload_file}
+                                {!isApproved
+                                    ? pks?.attachment_sheet?.upload_file
+                                    : isAttachmentFinalExist &&
+                                      pks?.attachment_finals[0]?.upload_file}
                             </Typography.Link>
                         </Col>
                     </Row>
@@ -106,31 +119,6 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                                     }}
                                 >
                                     {pks?.attachment_verbals[0]?.upload_file}
-                                </Typography.Link>
-                            </Col>
-                        </Row>
-                    )}
-
-                    {pks?.attachment_finals?.length > 0 && (
-                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
-                            <Col span={9}>
-                                <Typography.Text type="secondary">
-                                    Lampiran Final Upload PKS
-                                </Typography.Text>
-                            </Col>
-                            <Col span={15}>
-                                <Typography.Link
-                                    target="_blank"
-                                    href={
-                                        pks?.attachment_finals[0]
-                                            ?.upload_file_url
-                                    }
-                                    italic
-                                    style={{
-                                        color: "#01058A",
-                                    }}
-                                >
-                                    {pks?.attachment_finals[0]?.upload_file}
                                 </Typography.Link>
                             </Col>
                         </Row>
