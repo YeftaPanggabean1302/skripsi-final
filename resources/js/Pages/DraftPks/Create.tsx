@@ -183,22 +183,26 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            title="Tambah Draft Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
+                    label: "PKS",
+                    href: null,
+                },
+                {
+                    label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                    href: Route.DraftPKS,
                 },
                 {
                     label: "Tambah Draft PKS",
-                    href: null,
+                    href: Route.CreateDraftPKS,
                 },
             ]}
         >
             <Form
                 colon={false}
                 form={form}
-                style={{ width: "100%" }}
+                style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={handleSubmit}
                 layout="vertical"
                 initialValues={{
@@ -208,27 +212,29 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             : undefined,
                 }}
             >
-                <Row align="middle" justify="space-between">
-                    <HeaderTitle title="Tambah Draft Perjanjian Kerjasama (PKS)" />
-
-                    <Space direction="horizontal">
-                        <Button loading={isLoading} onClick={handleDraft}>
-                            Draft
-                        </Button>
-                        <Button
-                            loading={isLoading}
-                            type="primary"
-                            htmlType="submit"
-                        >
-                            Kirim
-                        </Button>
-                    </Space>
-                </Row>
                 <BoxContainer
                     title={
-                        <Typography.Title level={5}>
-                            Detail Surat Perintah Membayar
-                        </Typography.Title>
+                        <Row justify="space-between" align="middle">
+                            <Col>
+                                <Typography.Title level={5}>
+                                    Tambah Draft PKS
+                                </Typography.Title>
+                            </Col>
+                            <Col>
+                                <Space direction="horizontal">
+                                    <Button loading={isLoading} onClick={handleDraft}>
+                                        Draft
+                                    </Button>
+                                    <Button
+                                        loading={isLoading}
+                                        type="primary"
+                                        htmlType="submit"
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Col>
+                        </Row>
                     }
                 >
                     <Container>

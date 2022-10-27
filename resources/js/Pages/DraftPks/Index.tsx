@@ -97,8 +97,12 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             title="Daftar Draft Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
+                    label: "PKS",
+                    href: null,
+                },
+                {
                     label: "Daftar Draft Perjanjian Kerjasama (PKS)",
-                    href: Route.PKS,
+                    href: Route.DraftPKS,
                 },
             ]}
         >
