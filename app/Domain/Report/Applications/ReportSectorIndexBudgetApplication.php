@@ -56,7 +56,7 @@ class ReportSectorIndexBudgetApplication
     {
         return convertToSelectOptions(
             $this->sector
-                ->has('proposals')
+                ->has('proposals.proposalMemo')
                 ->distinct()
                 ->select('year')
                 ->get()
