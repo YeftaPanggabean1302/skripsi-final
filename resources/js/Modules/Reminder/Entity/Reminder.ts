@@ -1,0 +1,46 @@
+import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+
+export type TDataReminder = {
+  id: number;
+  name: string;
+  duration_day: number;
+  remind_day: number;
+  is_repeat: boolean;
+  is_active: boolean;
+  every: string;
+  is_whatsapp: boolean;
+  is_email: boolean;
+  to_id: number;
+  cc: string;
+  bcc: string;
+  subject: string;
+  body: string;
+  created_at: string;
+  created_by: string;
+  updated_at: string;
+  updated_by: string;
+};
+
+export type TFormReminder = {
+  name: string;
+  duration_day: number;
+  remind_day: number;
+  is_repeat: boolean;
+  is_active: boolean;
+  every: string;
+  send_via: "email" | "whatsapp";
+  to_id: number;
+  cc: string;
+  bcc: string;
+  subject: string;
+  body: string;
+};
+
+export type TPropsReminders = {
+  data: IPaginateResponse<TDataReminder>;
+  province_options: TSelectOption[];
+};
+
+export type TPropsReminder = {
+  data: TDataReminder;
+};

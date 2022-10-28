@@ -2,19 +2,21 @@
 
 namespace App\Domain\Notification\Models;
 
+use App\Domain\IAM\Models\User;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Reminder extends Model
 {
-    use HasFactory,
-        SoftDeletes,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use SoftDeletes;
+    use HasByUser;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -28,6 +30,13 @@ class Reminder extends Model
         'is_repeat',
         'every',
         'is_active',
+        'is_whatsapp',
+        'is_email',
+        'to_id',
+        'cc',
+        'bcc',
+        'subject',
+        'body',
     ];
 
     /**
@@ -38,6 +47,8 @@ class Reminder extends Model
     protected $casts = [
         'is_repeat' => 'boolean',
         'is_active' => 'boolean',
+        'is_whatsapp' => 'boolean',
+        'is_email' => 'boolean',
     ];
 
     /**
@@ -50,6 +61,16 @@ class Reminder extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Reminder');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Reminder');
+    }
+
+    /**
+     * Relasi ke tabel user
+     *
+     * @return BelongsTo
+     */
+    public function to(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'to_id');
     }
 }
