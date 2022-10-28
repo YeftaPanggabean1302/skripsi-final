@@ -2,9 +2,9 @@
 
 namespace App\Listeners\Fpkk;
 
+use App\Domain\Notification\Generates\BodyTemplateFpkkModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodyFpkkModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Events\ApprovalEvent;
@@ -40,7 +40,7 @@ class FpkkApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodyFpkkModule($event))->approvedRejected()->get();
+                $data = (new BodyTemplateFpkkModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     FpkkApprovalMail::class,
                     $data,

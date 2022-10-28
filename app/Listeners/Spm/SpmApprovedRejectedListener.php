@@ -2,9 +2,9 @@
 
 namespace App\Listeners\Spm;
 
+use App\Domain\Notification\Generates\BodyTemplateSpmModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodySpmModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\Spm;
 use App\Events\ApprovalEvent;
@@ -40,7 +40,7 @@ class SpmApprovedRejectedListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodySpmModule($event))->approvedRejected()->get();
+                $data = (new BodyTemplateSpmModule($event))->approvedRejected()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     SpmApprovalMail::class,
                     $data,

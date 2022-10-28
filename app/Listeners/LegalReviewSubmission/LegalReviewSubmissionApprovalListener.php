@@ -3,9 +3,9 @@
 namespace App\Listeners\LegalReviewSubmission;
 
 use App\Domain\IAM\Models\User;
+use App\Domain\Notification\Generates\BodyTemplateLegalReviewSubmissionModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodyLegalReviewSubmissionModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Events\ApprovalEvent;
@@ -42,8 +42,7 @@ class LegalReviewSubmissionApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                // TODO: add class for set data
-                $data = (new SetBodyLegalReviewSubmissionModule($event))->get();
+                $data = (new BodyTemplateLegalReviewSubmissionModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         LegalReviewSubmissionApprovalMail::class,

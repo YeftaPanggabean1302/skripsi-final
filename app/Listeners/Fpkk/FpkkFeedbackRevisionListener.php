@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Fpkk;
 
+use App\Domain\Notification\Generates\BodyTemplateFpkkModule;
 use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
 use App\Domain\Proposal\Models\Fpkk;
@@ -11,7 +12,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
-use App\Domain\Notification\Generates\SetBodyFpkkModule;
 
 class FpkkFeedbackRevisionListener implements ShouldQueue
 {
@@ -40,7 +40,7 @@ class FpkkFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodyFpkkModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateFpkkModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     FpkkApprovalMail::class,
                     $data,

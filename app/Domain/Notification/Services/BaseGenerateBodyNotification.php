@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain\Notification\Generates;
+namespace App\Domain\Notification\Services;
 
-class SetBodyFpkkModule
+abstract class BaseGenerateBodyNotification
 {
     /**
      * Results of the body proposal module notification.
@@ -11,10 +11,45 @@ class SetBodyFpkkModule
      */
     public array $results = [];
 
-    public function __construct(private readonly mixed $event)
+    public function __construct(protected readonly mixed $event)
     {
         $this->defaults();
     }
+
+    /**
+     * Set default value request_number
+     *
+     * @return string
+     */
+    abstract protected function requestNumber(): string;
+
+    /**
+     * Set default value request_type
+     *
+     * @return string
+     */
+    abstract protected function requestType(): string;
+
+    /**
+     * Set default value request_status
+     *
+     * @return string
+     */
+    abstract protected function requestStatus(): string;
+
+    /**
+     * Set default value request_name
+     *
+     * @return string
+     */
+    abstract protected function requestName(): string;
+
+    /**
+     * Set default value link
+     *
+     * @return string
+     */
+    abstract protected function link(): string;
 
     /**
      * Default value results
@@ -23,14 +58,12 @@ class SetBodyFpkkModule
      */
     protected function defaults(): void
     {
-        $url = "/fpkks/{$this->event->data->id}";
-
         $this->results = [
-            'request_number' => $this->event->data->fpkk_number,
-            'request_type' => 'FPKK',
-            'request_status' => $this->event->data->status,
-            'request_name' => $this->event->data->createdBy->name,
-            'link' => '<a href="' . url($url) . '">' . url($url) . '</a>',
+            'request_number' => $this->requestNumber(),
+            'request_type' => $this->requestType(),
+            'request_status' => $this->requestStatus(),
+            'request_name' => $this->requestName(),
+            'link' => $this->link(),
         ];
     }
 

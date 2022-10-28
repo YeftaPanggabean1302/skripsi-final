@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Spm;
 
+use App\Domain\Notification\Generates\BodyTemplateSpmModule;
 use App\Events\ApprovalEvent;
 use App\Mail\SpmApprovalMail;
 use Illuminate\Queue\InteractsWithQueue;
@@ -10,7 +11,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
-use App\Domain\Notification\Generates\SetBodySpmModule;
 use App\Domain\Transaction\Models\Spm;
 
 class SpmFeedbackRevisionListener implements ShouldQueue
@@ -40,7 +40,7 @@ class SpmFeedbackRevisionListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodySpmModule($event))->feedbackRevision()->get();
+                $data = (new BodyTemplateSpmModule($event))->feedbackRevision()->get();
                 $event->data->createdBy->notify(new ViaEmailNotification(
                     SpmApprovalMail::class,
                     $data,

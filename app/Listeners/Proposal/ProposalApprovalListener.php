@@ -3,9 +3,9 @@
 namespace App\Listeners\Proposal;
 
 use App\Domain\IAM\Models\User;
+use App\Domain\Notification\Generates\BodyTemplateProposalModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Notification\Generates\SetBodyProposalModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
@@ -44,7 +44,7 @@ class ProposalApprovalListener implements ShouldQueue
             ->whereIsActive(true)
             ->get()
             ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new SetBodyProposalModule($event))->get();
+                $data = (new BodyTemplateProposalModule($event))->get();
                 if ($notification->to) {
                     $notification->to->notify(new ViaEmailNotification(
                         ProposalApprovalMail::class,
