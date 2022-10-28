@@ -14,7 +14,7 @@ use App\Http\Resources\Report\ReportBudgetTotalResource;
 use App\Http\Resources\Report\ReportIndexDetailCollection;
 use App\Http\Resources\Report\ReportRecapDetailCollection;
 use App\Http\Resources\Report\ReportStakeholderDetailCollection;
-use PDF;
+use Illuminate\Support\Facades\App;
 use Inertia\Response;
 use Inertia\Inertia;
 
@@ -124,7 +124,9 @@ class ReportController extends Controller
             'data' => $sector,
         ];
         
-        $pdf = PDF::loadView('report', ['data' => $data]);
-        return $pdf->download("report.pdf");
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->getDomPDF()->set_option("enable_php", true);
+        $pdf->loadView('report', ['data' => $data]);
+        return $pdf->stream("report.pdf");
     }
 }

@@ -201,28 +201,27 @@ class ReportSectorApplication
                 return $query->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->where('year', $year);
             })
-            ->when($request->year && $request->batch, function ($query) use ($batch) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($batch) {
-                    if ($batch == 1) 
+            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
+                if (strtolower($batch) == 'semester') {
+                    if ($subBatch == 1) {
+                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
+                    } else if ($subBatch == 2) {
+                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
+                    }
+                } else if (strtolower($batch) == 'triwulan') {
+                    if ($subBatch == 1) 
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($batch == 2)
+                    else if ($subBatch == 2)
                         return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($batch == 3)
+                    else if ($subBatch == 3)
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($batch == 4)
+                    else if ($subBatch == 4)
                         return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
                     else 
                         return $query->whereMonth('created_at', '=', '13');
-                });
-            })
-            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($subBatch) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($subBatch) {
-                    return $query->whereMonth('created_at', '=', $subBatch * 3 + 1);
-                });
+                }
             })
             ->get()
             ->toArray();

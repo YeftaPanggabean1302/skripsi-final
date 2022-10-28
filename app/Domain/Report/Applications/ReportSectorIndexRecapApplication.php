@@ -33,7 +33,7 @@ class ReportSectorIndexRecapApplication
 
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.proposalMemo.distributionMemo')
+            ->with('proposals.proposalMemo.distributionMemo', 'proposals.spm')
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
@@ -56,6 +56,7 @@ class ReportSectorIndexRecapApplication
     {
         return convertToSelectOptions(
             $this->sector
+                ->has('proposals')
                 ->distinct()
                 ->select('year')
                 ->get()

@@ -32,15 +32,14 @@ class ReportSectorIndexBudgetApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->sector
-            ->with('proposals.proposalMemo', 'proposals.proposalMemo.distributionMemo')
+            ->has('proposals.proposalMemo')
+            ->with('proposals.proposalMemo.distributionMemo', 'proposals.spm')
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->where('year', $year);
             })
             ->orderBy($sort, $order);
 
@@ -56,9 +55,8 @@ class ReportSectorIndexBudgetApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->has('proposalMemo')
-                ->with('proposalMemo')
+            $this->sector
+                ->has('proposals')
                 ->distinct()
                 ->select('year')
                 ->get()
