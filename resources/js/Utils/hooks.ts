@@ -118,6 +118,7 @@ interface IStateFetch<T> {
   isError: boolean;
 }
 
+const cache = {};
 export const useFetch = <T>(dep: any[], fn: () => any) => {
   const [state, setState] = useState<IStateFetch<T>>({
     data: undefined,
@@ -135,16 +136,23 @@ export const useFetch = <T>(dep: any[], fn: () => any) => {
       isError: false,
     }));
     try {
+      if (cache[JSON.stringify(dep)]) {
+        setState((old) => ({
+          ...old,
+          isLoading: false,
+        }));
+      }
       const data = await fn();
+      cache[JSON.stringify(dep)] = data;
       setState((old) => ({
         ...old,
-        data,
         error: undefined,
         isLoading: false,
         isSuccess: true,
         isError: false,
       }));
     } catch (error) {
+      delete cache[JSON.stringify(dep)];
       setState((old) => ({
         ...old,
         error,
@@ -160,5 +168,5 @@ export const useFetch = <T>(dep: any[], fn: () => any) => {
     fetcher();
   }, [...dep]);
 
-  return { ...state, refetch: fetcher };
+  return { ...state, data: cache[JSON.stringify(dep)], refetch: fetcher };
 };

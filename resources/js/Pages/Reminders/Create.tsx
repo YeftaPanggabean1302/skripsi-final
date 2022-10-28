@@ -1,15 +1,32 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import RichTextInput from "@/Components/Form/Inputs/RichTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import TagInput from "@/Components/Form/Inputs/TagInput";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { setServerError, useServerError } from "@/Utils/error";
+import { TFormReminder } from "@/Modules/Reminder";
+import { useServerFormError } from "@/Utils/error";
+import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Input, Row, Select, Space, Switch, Typography } from "antd";
-import React from "react";
+import {
+    Button,
+    Col,
+    Form,
+    Input,
+    Radio,
+    Row,
+    Select,
+    Space,
+    Switch,
+    Typography,
+} from "antd";
+import Axios, { AxiosResponse } from "axios";
+import { debounce } from "lodash";
+import React, { useState } from "react";
 import * as yup from "yup";
 
 type TProps = {
@@ -17,22 +34,31 @@ type TProps = {
     reminder_every_options: SelectOption[];
 };
 
-type TCreateReminder = {
-    name: string;
-    duration_day: number;
-    remind_day: number;
-    is_repeat: boolean;
-    is_active: boolean;
-    every: string;
-};
-
-const schema: yup.SchemaOf<TCreateReminder> = yup.object().shape({
-    name: yup.string(),
-    duration_day: yup.number(),
-    remind_day: yup.number(),
+const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
+    name: yup.string().required("Field nama wajib diisi"),
+    duration_day: yup.number().nullable().required("Field durasi wajib diisi"),
+    remind_day: yup.number().nullable().required("Field reminder wajib diisi"),
     is_repeat: yup.boolean(),
     is_active: yup.boolean(),
-    every: yup.string(),
+    every: yup.string().when("is_repeat", {
+        is: true,
+        then: yup.string().required("Field every wajib diisi"),
+    }),
+    to_id: yup.number().nullable(),
+    send_via: yup
+        .string()
+        .equals(["email", "whatsapp"])
+        .required("Field send via wajib diisi"),
+    body: yup.string().required("Field body wajib diisi"),
+    cc: yup.string().when("send_via", {
+        is: "email",
+        then: yup.string().required("Field cc wajib diisi"),
+    }),
+    bcc: yup.string(),
+    subject: yup.string().when("send_via", {
+        is: "email",
+        then: yup.string().required("Field judul wajib diisi"),
+    }),
 });
 
 const yupSync = createYupSync(schema);
@@ -43,17 +69,21 @@ const Create = (props: TProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
+    const watchIsRepeat = Form.useWatch("is_repeat", form);
+    const watchSendVia = Form.useWatch("send_via", form);
+
+    const [userSearch, setUserSearch] = useState("");
+
+    const { data, isLoading: isOptionUserLoading } = useFetch<AxiosResponse>(
+        [userSearch],
+        () =>
+            Axios.post(EndpointRoute.SelectOptionsUsers, {
+                keyword: userSearch,
+            }),
+    );
+
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, (key, obj) =>
-            form.setFields([
-                {
-                    name: key,
-                    errors: [obj.message],
-                },
-            ]),
-        );
-    });
+    useServerFormError(form);
 
     const handleSubmit = (formData) => {
         setIsLoading(true);
@@ -124,7 +154,10 @@ const Create = (props: TProps): JSX.Element => {
                                         label="Durasi (Hari)"
                                         rules={[yupSync]}
                                     >
-                                        <Input type="number" placeholder="Jumlah hari penyelesaian tiap langkah" />
+                                        <Input
+                                            type="number"
+                                            placeholder="Jumlah hari penyelesaian tiap langkah"
+                                        />
                                     </Form.Item>
 
                                     <Form.Item
@@ -132,7 +165,10 @@ const Create = (props: TProps): JSX.Element => {
                                         label="Reminder (Hari)"
                                         rules={[yupSync]}
                                     >
-                                        <Input type="number" placeholder="Jumlah hari sebelum hari H" />
+                                        <Input
+                                            type="number"
+                                            placeholder="Jumlah hari sebelum hari H"
+                                        />
                                     </Form.Item>
 
                                     <Form.Item
@@ -144,16 +180,18 @@ const Create = (props: TProps): JSX.Element => {
                                         <Switch />
                                     </Form.Item>
 
-                                    <Form.Item
-                                        name="every"
-                                        label="Every"
-                                        rules={[yupSync]}
-                                    >
-                                        <Select
-                                            placeholder="Reminder diulang tiap?"
-                                            options={reminder_every_options}
-                                        />
-                                    </Form.Item>
+                                    {watchIsRepeat && (
+                                        <Form.Item
+                                            name="every"
+                                            label="Every"
+                                            rules={[yupSync]}
+                                        >
+                                            <Select
+                                                placeholder="Reminder diulang tiap?"
+                                                options={reminder_every_options}
+                                            />
+                                        </Form.Item>
+                                    )}
 
                                     <Form.Item
                                         name="is_active"
@@ -162,6 +200,90 @@ const Create = (props: TProps): JSX.Element => {
                                         valuePropName="checked"
                                     >
                                         <Switch />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="send_via"
+                                        label="Send via"
+                                        rules={[yupSync]}
+                                    >
+                                        <Radio.Group buttonStyle="solid">
+                                            <Radio.Button value="email">
+                                                Email
+                                            </Radio.Button>
+                                            <Radio.Button value="whatsapp">
+                                                WhatsApp
+                                            </Radio.Button>
+                                        </Radio.Group>
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="to_id"
+                                        label="To"
+                                        rules={[yupSync]}
+                                    >
+                                        <Select
+                                            placeholder="Kepada"
+                                            showSearch
+                                            options={data?.data?.data}
+                                            filterOption={false}
+                                            onSearch={debounce(
+                                                (value) => setUserSearch(value),
+                                                200,
+                                            )}
+                                            virtual
+                                            loading={isOptionUserLoading}
+                                        />
+                                    </Form.Item>
+
+                                    {watchSendVia === "email" && (
+                                        <>
+                                            <Form.Item
+                                                name="cc"
+                                                label="Cc"
+                                                rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
+                                            >
+                                                <TagInput placeholder="Cc" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="bcc"
+                                                label="Bcc"
+                                                rules={[yupSync]}
+                                                normalize={(value) => {
+                                                    if (value.length) {
+                                                        return value.join(",");
+                                                    } else {
+                                                        return;
+                                                    }
+                                                }}
+                                            >
+                                                <TagInput placeholder="Bcc" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="subject"
+                                                label="Judul"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Judul" />
+                                            </Form.Item>
+                                        </>
+                                    )}
+
+                                    <Form.Item
+                                        name="body"
+                                        label="Body"
+                                        rules={[yupSync]}
+                                    >
+                                        <RichTextInput placeholder="Body" />
                                     </Form.Item>
                                 </Col>
                             </Row>
