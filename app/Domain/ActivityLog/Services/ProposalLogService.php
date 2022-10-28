@@ -44,17 +44,7 @@ class ProposalLogService
 
             $user = $item->causer_type::find($item->causer_id);
 
-            if (array_key_exists('is_rejected', $properties['attributes']) && $properties['attributes']['is_rejected'] == 1) {
-                $activities[] = insertLogArray(
-                    'Proposal ditolak',
-                    $item->created_at,
-                    $user
-                );
-                break;
-            }
-
             if ($phase && strtoupper($phase) !== ProposalPhaseType::DONE) {
-
                 $currentPhaseData = $proposal->$phase()->first();
                 if ($currentPhaseData) {
                     $currentPhaseDataActivities = $currentPhaseData->activities()
@@ -66,15 +56,29 @@ class ProposalLogService
                     foreach ($currentPhaseDataActivities as $activity) {
                         $currentPhaseDataProperties = $activity->properties->toArray();
                         if (array_key_exists('status', $currentPhaseDataProperties['attributes']) && $currentPhaseDataProperties['attributes']['status'] !== ProposalStatus::DONE) {
-                            $activities[] = insertLogArray(
-                                $phase . " masuk tahap " . $currentPhaseDataProperties['attributes']['status'],
-                                $item->created_at,
-                                $user
-                            );
 
-                            if ($currentPhaseDataProperties['attributes']['status'] == ProposalStatus::UPLOAD_FINAL) {
+                            if ($currentPhaseDataProperties['attributes']['status'] == ProposalStatus::REJECTED) {
+                                $activities[] = insertLogArray(
+                                    $phase . " Proposal ditolak",
+                                    $item->created_at,
+                                    $user
+                                );
+                                continue;
+                            } elseif ($currentPhaseDataProperties['attributes']['status'] == ProposalStatus::FEEDBACK) {
+                                $activities[] = insertLogArray(
+                                    $phase . " proposal perlu ada revisi",
+                                    $item->created_at,
+                                    $user
+                                );
+                            } elseif ($currentPhaseDataProperties['attributes']['status'] == ProposalStatus::UPLOAD_FINAL) {
                                 $activities[] = insertLogArray(
                                     $phase . " disetujui",
+                                    $item->created_at,
+                                    $user
+                                );
+                            } else {
+                                $activities[] = insertLogArray(
+                                    $phase . " masuk tahap " . $currentPhaseDataProperties['attributes']['status'],
                                     $item->created_at,
                                     $user
                                 );
