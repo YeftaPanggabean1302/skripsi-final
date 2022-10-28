@@ -11,5 +11,6 @@ class ProposalStatus extends Enum
     const DRAFT = 'Draft';
     const FEEDBACK = 'Masukan';
     const UPLOAD_FINAL = 'Upload Final';
+    const REJECTED = 'Ditolak';
     const DONE = 'Done';
 }
