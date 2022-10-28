@@ -93,7 +93,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <TinyCard
                             data={props.total_program_realization}
                             title="Jumlah Realisasi Program"
-                            linkDetail="/"
+                            linkDetail="/spm"
                         />
                     </Col>
                 )}
@@ -102,7 +102,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <TinyCard
                             data={`${props.budget_realization_percentage}%`}
                             title="Presentase Realisasi Anggaran"
-                            linkDetail="/"
+                            linkDetail="/spm"
                         />
                     </Col>
                 )}
