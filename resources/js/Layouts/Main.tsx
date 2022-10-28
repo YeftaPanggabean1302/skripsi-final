@@ -140,7 +140,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
                   getItem(
-                      "Proposals",
+                      "Proposal",
                       Route.Proposals,
                       <MenuIcon src="/images/proposals-icon.svg" />,
                   ),
