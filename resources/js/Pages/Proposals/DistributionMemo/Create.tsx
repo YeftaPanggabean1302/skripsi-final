@@ -111,50 +111,51 @@ const Create = (props: TDistributionMemoCreateProps) => {
     return (
         <>
             <Main
-                title="Memo Penyaluran"
+                title="Tambah Memo Penyaluran"
                 breadcrumbs={[
-                    { label: "Memo Penyaluran", href: Route.DistributionMemo },
-                    { label: "Tambah Memo Penyaluran", href: null },
+                    { label: "Memo penyaluran", href: null },
+                    { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
+                    { label: "Tambah Memo Penyaluran", href: Route.CreateDistributionMemo },
                 ]}
             >
-                <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Memo Penyaluran" />
+                <Form colon={false} style={{ width: "100%", marginTop: "2rem" }} layout="vertical">
 
-                        <Space direction="horizontal">
-                            {props?.templateForm && (
-                                <Button
-                                    loading={isLoading}
-                                    type="link"
-                                    href={props?.templateForm}
-                                    style={{ border: "1px solid #01048A" }}
-                                >
-                                    Download Template
-                                </Button>
-                            )}
-                            <Button
-                                loading={isLoading}
-                                type="default"
-                                onClick={onSave}
-                                style={{ border: "1px solid #01048A" }}
-                            >
-                                Simpan
-                            </Button>
-                            <Button
-                                disabled={!isValid || selectedRows?.items?.length === 0}
-                                type="primary"
-                                onClick={onSubmit}
-                                style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Row>
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
-                                Detail Memo Penyaluran
-                            </Typography.Title>
+                            <Row align="middle" justify="space-between">
+                                <Typography.Title level={5}>
+                                    Detail Memo Penyaluran
+                                </Typography.Title>
+
+                                <Space direction="horizontal">
+                                    {props?.templateForm && (
+                                        <Button
+                                            loading={isLoading}
+                                            type="link"
+                                            href={props?.templateForm}
+                                            style={{ border: "1px solid #01048A" }}
+                                        >
+                                            Download Template
+                                        </Button>
+                                    )}
+                                    <Button
+                                        loading={isLoading}
+                                        type="default"
+                                        onClick={onSave}
+                                        style={{ border: "1px solid #01048A" }}
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        disabled={!isValid || selectedRows?.items?.length === 0}
+                                        type="primary"
+                                        onClick={onSubmit}
+                                        style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
                         }
                     >
                         <Container>

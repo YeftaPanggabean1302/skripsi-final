@@ -117,56 +117,57 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
     };
 
     const title = `${isRevision ? "Revisi" : "Edit"} Memo Penyaluran`;
+    const currentBreadcrumb = {
+        label: title,
+        href: `${Route.DistributionMemo}/${props.memo.data.id}/edit`,
+    };
 
     return (
         <>
             <Main
-                title="Memo Penyaluran"
+                title={title}
                 breadcrumbs={[
-                    { label: "Memo Penyaluran", href: Route.DistributionMemo },
-                    {
-                        label: title,
-                        href: null,
-                    },
+                    { label: "Memo penyaluran", href: null },
+                    { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
+                    { label: "Detail Memo Penyaluran", href: `${Route.DistributionMemo}/${props.memo?.data?.id}` },
+                    currentBreadcrumb,
                 ]}
             >
-                <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle title={title} />
-
-                        <Space direction="horizontal">
-                            <Button
-                                loading={isLoading}
-                                disabled={!isValid}
-                                type="default"
-                                onClick={isRevision ? onCancel : onSave}
-                                style={{ border: "1px solid #01048A" }}
-                            >
-                                {isRevision ? "Kembali" : "Simpan"}
-                            </Button>
-                            <Button
-                                disabled={
-                                    !isValid || selectedRows.items.length === 0
-                                }
-                                type="primary"
-                                onClick={onSubmit}
-                                style={{
-                                    backgroundColor:
-                                        !isValid ||
-                                        selectedRows.items.length === 0
-                                            ? "inherit"
-                                            : "#01048A",
-                                }}
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Row>
+                <Form colon={false} style={{ width: "100%", marginTop: "2rem" }} layout="vertical">
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
-                                {title}
-                            </Typography.Title>
+                            <Row align="middle" justify="space-between">
+                                <Typography.Title level={5}>
+                                    {title}
+                                </Typography.Title>
+                                <Space direction="horizontal">
+                                    <Button
+                                        loading={isLoading}
+                                        disabled={!isValid}
+                                        type="default"
+                                        onClick={isRevision ? onCancel : onSave}
+                                        style={{ border: "1px solid #01048A" }}
+                                    >
+                                        {isRevision ? "Kembali" : "Simpan"}
+                                    </Button>
+                                    <Button
+                                        disabled={
+                                            !isValid || selectedRows.items.length === 0
+                                        }
+                                        type="primary"
+                                        onClick={onSubmit}
+                                        style={{
+                                            backgroundColor:
+                                                !isValid ||
+                                                selectedRows.items.length === 0
+                                                    ? "inherit"
+                                                    : "#01048A",
+                                        }}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
                         }
                     >
                         <Container>

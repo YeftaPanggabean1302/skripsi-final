@@ -196,7 +196,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         <Main
             title="Memo Penyaluran"
             breadcrumbs={[
-                { label: "Memo Penyaluran", href: Route.DistributionMemo },
+                { label: "Memo penyaluran", href: null },
+                { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
             ]}
         >
             <DataTable

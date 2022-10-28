@@ -68,15 +68,9 @@ const DistributionMemoFinalUpload = (
         <Main
             title="Memo Penyaluran"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                {
-                    label: "Daftar Memo Penyaluran",
-                    href: Route.DistributionMemo,
-                },
-                {
-                    label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${id}`,
-                },
+                { label: "Memo penyaluran", href: null },
+                { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
+                { label: "Detail Memo Penyaluran", href: `${Route.DistributionMemo}/${id}` },
                 { label: "Upload Memo Penyaluran Final", href: null },
             ]}
         >
