@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Proposal;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class DistributionMemoUpdateRequest extends FormRequest
 {
@@ -25,7 +26,14 @@ class DistributionMemoUpdateRequest extends FormRequest
     {
         return [
             'memo_number' => ['required'],
-            'batch' => ['required', 'max:20'],
+            'batch' => [
+                'required',
+                'max:20',
+                Rule::unique('App\Domain\Proposal\Models\DistributionMemo', 'batch')
+                    ->whereNot('status', 'Draft')
+                    ->whereNull('deleted_at')
+                    ->ignore($this->id),
+            ],
             'year' => ['required', 'numeric'],
             'description' => ['required'],
             'status' => ['required'],
