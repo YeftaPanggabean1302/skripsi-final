@@ -59,7 +59,10 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     return (
         <Main
             title="Legal Review"
-            breadcrumbs={[{ label: "Dashboard", href: Route.Dashboard }]}
+            breadcrumbs={[
+                { label: "Legal Review", href: null },
+                { label: "Daftar Legal Review", href: Route.LegalReview },
+            ]}
         >
             <DataTable
                 loading={false}

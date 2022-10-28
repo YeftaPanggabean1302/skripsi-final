@@ -123,9 +123,9 @@ const Create = (props: ICreateLegalReviewProps) => {
             <Main
                 title="Tambah Legal Review"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Tambah Legal Review", href: null },
+                    { label: "Legal Review", href: null },
+                    { label: "Daftar Legal Review", href: Route.LegalReview },
+                    { label: "Tambah Legal Review", href: Route.LegalReviewCreate },
                 ]}
             >
                 <Container title="Tambah Legal Review">
