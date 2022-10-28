@@ -41,23 +41,26 @@ class BastLogService
             if (array_key_exists('status', $properties['attributes'])) {
                 if ($properties['attributes']['status'] == ProposalStatus::DONE) {
                     $activities[] = insertLogArray(
-                        'Data BAST done',
+                        'Data BAST Done',
                         $item->created_at,
                         $user
                     );
                     continue;
-
                 } elseif ($properties['attributes']['status'] == ProposalStatus::FEEDBACK) {
                     $activities[] = insertLogArray(
-                        'Data BAST perlu adanya revisi',
+                        'Data BAST perlu adanya Revisi',
                         $item->created_at,
                         $user
                     );
-                }
-
-                if (array_key_exists('old', $properties) && $properties['old']['status'] == ProposalStatus::PROCESS) {
+                    continue;
+                } elseif ($properties['attributes']['status'] == ProposalStatus::UPLOAD_FINAL) {
                     $activities[] = insertLogArray(
-                        'Data BAST di approve',
+                        'Data BAST berubah status menjadi Upload Final',
+                        $item->created_at,
+                        $user
+                    );
+                    $activities[] = insertLogArray(
+                        'Data BAST di Approve',
                         $item->created_at,
                         $user
                     );
@@ -71,11 +74,13 @@ class BastLogService
                 );
             }
 
-            $activities[] = insertLogArray(
-                $item->description,
-                $item->created_at,
-                $user
-            );
+            if (array_key_exists('status', $properties['attributes']) && $properties['attributes']['status'] !== ProposalStatus::DONE) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->created_at,
+                    $user
+                );
+            }
         }
 
         return collect($activities)->take(10)->toArray();
