@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class BastApprovedRejectedListener implements ShouldQueue
 {
@@ -34,7 +35,7 @@ class BastApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyBastModule($event))->approvedRejected()->get();
+        $data = (new BodyTemplateBastModule($event))->approvedRejected()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::BAST)

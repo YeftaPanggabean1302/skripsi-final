@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class FpkkFeedbackRevisionListener implements ShouldQueue
 {
@@ -34,7 +35,7 @@ class FpkkFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyFpkkModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplateFpkkModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::FPKK)

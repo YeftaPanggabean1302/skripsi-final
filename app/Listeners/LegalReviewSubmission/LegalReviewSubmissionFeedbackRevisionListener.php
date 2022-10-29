@@ -35,7 +35,7 @@ class LegalReviewSubmissionFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyLegalReviewSubmissionModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplateLegalReviewSubmissionModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::LEGAL_REVIEW_SUBMISSION)

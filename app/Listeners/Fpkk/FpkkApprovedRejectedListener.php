@@ -9,7 +9,6 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
-use App\Notifications\ViaEmailNotification;
 use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -36,7 +35,7 @@ class FpkkApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyFpkkModule($event))->approvedRejected()->get();
+        $data = (new BodyTemplateFpkkModule($event))->approvedRejected()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::FPKK)

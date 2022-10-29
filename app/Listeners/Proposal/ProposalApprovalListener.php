@@ -38,7 +38,7 @@ class ProposalApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyProposalModule($event))->get();
+        $data = (new BodyTemplateProposalModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

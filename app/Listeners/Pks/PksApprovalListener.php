@@ -36,7 +36,7 @@ class PksApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyPksModule($event))->get();
+        $data = (new BodyTemplatePksModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

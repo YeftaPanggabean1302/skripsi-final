@@ -36,7 +36,7 @@ class SpmApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodySpmModule($event))->get();
+        $data = (new BodyTemplateSpmModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

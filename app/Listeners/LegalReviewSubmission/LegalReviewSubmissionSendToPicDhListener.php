@@ -35,7 +35,7 @@ class LegalReviewSubmissionSendToPicDhListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyLegalReviewSubmissionModule($event))->get();
+        $data = (new BodyTemplateLegalReviewSubmissionModule($event))->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::LEGAL_REVIEW_SUBMISSION)

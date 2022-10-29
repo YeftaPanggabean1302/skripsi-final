@@ -3,9 +3,9 @@
 namespace App\Listeners\Bast;
 
 use App\Domain\IAM\Models\User;
-use App\Domain\Notification\Generates\BodyTemplateBastModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Notification\Generates\BodyTemplateBastModule;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Bast;
 use App\Events\ApprovalEvent;
@@ -36,7 +36,7 @@ class BastApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyBastModule($event))->get();
+        $data = (new BodyTemplateBastModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

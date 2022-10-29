@@ -9,7 +9,6 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Bast;
 use App\Events\ApprovalEvent;
 use App\Mail\BastApprovalMail;
-use App\Notifications\ViaEmailNotification;
 use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -36,7 +35,7 @@ class BastFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyBastModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplateBastModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::BAST)

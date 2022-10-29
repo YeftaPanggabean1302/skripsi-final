@@ -35,7 +35,7 @@ class PksApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyPksModule($event))->approvedRejected()->get();
+        $data = (new BodyTemplatePksModule($event))->approvedRejected()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PKS)

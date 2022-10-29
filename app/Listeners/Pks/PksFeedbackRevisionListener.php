@@ -35,7 +35,7 @@ class PksFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyPksModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplatePksModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::PKS)

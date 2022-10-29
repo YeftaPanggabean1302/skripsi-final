@@ -36,7 +36,7 @@ class LegalReviewSubmissionApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyLegalReviewSubmissionModule($event))->get();
+        $data = (new BodyTemplateLegalReviewSubmissionModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

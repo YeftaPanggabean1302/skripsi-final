@@ -6,12 +6,12 @@ use App\Domain\Notification\Generates\BodyTemplateDistributionMemoModule;
 use App\Events\ApprovalEvent;
 use Illuminate\Queue\InteractsWithQueue;
 use App\Mail\DistributionMemoApprovalMail;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class DistributionMemoFeedbackRevisionListener implements ShouldQueue
 {
@@ -35,7 +35,7 @@ class DistributionMemoFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyDistributionMemoModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplateDistributionMemoModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::DISTRIBUTION_MEMO)

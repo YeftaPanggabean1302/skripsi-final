@@ -12,6 +12,7 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class DistributionMemoApprovalListener implements ShouldQueue
 {
@@ -35,7 +36,7 @@ class DistributionMemoApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyDistributionMemoModule($event))->get();
+        $data = (new BodyTemplateDistributionMemoModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

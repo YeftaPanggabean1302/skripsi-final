@@ -36,7 +36,7 @@ class FpkkApprovalListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodyFpkkModule($event))->get();
+        $data = (new BodyTemplateFpkkModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
         NotificationSetting::with('to')

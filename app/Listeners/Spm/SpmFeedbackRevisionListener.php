@@ -35,7 +35,7 @@ class SpmFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodySpmModule($event))->feedbackRevision()->get();
+        $data = (new BodyTemplateSpmModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::SPM_PUM)

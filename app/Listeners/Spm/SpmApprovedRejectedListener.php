@@ -35,7 +35,7 @@ class SpmApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
-        $data = (new SetBodySpmModule($event))->approvedRejected()->get();
+        $data = (new BodyTemplateSpmModule($event))->approvedRejected()->get();
 
         NotificationSetting::with('to')
             ->whereModule(ModuleName::SPM_PUM)
