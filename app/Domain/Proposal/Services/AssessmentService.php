@@ -51,11 +51,12 @@ class AssessmentService extends BaseService
     public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
     {
         return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
-            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attributes, $attrProposals, $attrAttchment) {
+            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attrProposals, $attrAttchment) {
                 $instance->save();
                 $instance->proposal->update($attrProposals);
                 $instance->attachments()->create($attrAttchment);
-                if ($attributes['status'] !== ProposalStatus::DRAFT) {
+
+                if ($instance->status  === ProposalStatus::APPROVAL) {
                     $this->createPhases($instance);
                     $this->updateOrCreateApproval($instance->proposal_id);
 
@@ -120,7 +121,8 @@ class AssessmentService extends BaseService
                     $assessment->attachments()->create($attrAttchment);
                 }
 
-                if ($assessment->status !== ProposalStatus::DRAFT) {
+                if ($assessment->status === ProposalStatus::APPROVAL) {
+                    $this->createPhases($assessment);
                     $this->updateOrCreateApproval($assessment->proposal_id);
 
                     if ($phase = $assessment->phases()->notApproved()->first()) {
