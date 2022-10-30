@@ -53,7 +53,6 @@ class FormUpdateRequest extends FormRequest
             'bcc' => 'BCC',
             'subject' => 'Judul',
             'body' => 'Deskripsi',
-            'is_active' => 'Status',
         ];
     }
 

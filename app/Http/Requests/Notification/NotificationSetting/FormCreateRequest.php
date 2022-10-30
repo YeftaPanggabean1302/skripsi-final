@@ -34,6 +34,7 @@ class FormCreateRequest extends FormRequest
             'template_namespace' => ['required_if:send_via,whatsapp'],
             'template_name' => ['required_if:send_via,whatsapp'],
             'body' => ['required'],
+            'is_active' => ['boolean'],
         ];
     }
 

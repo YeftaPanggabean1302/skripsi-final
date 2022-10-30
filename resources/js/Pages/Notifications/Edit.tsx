@@ -14,6 +14,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
+    Checkbox,
     Col,
     Form,
     Input,
@@ -23,6 +24,7 @@ import {
     Space,
     Typography,
 } from "antd";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import Axios, { AxiosResponse } from "axios";
 import React from "react";
 import * as yup from "yup";
@@ -94,6 +96,10 @@ const Edit = (props: TProps): JSX.Element => {
     const { module_options, data } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isActiveLabel, setIsActiveLabel] = React.useState(
+        data.is_active ? "Aktif" : "Tidak Aktif",
+    );
+    const [isActiveValue, setIsActiveValue] = React.useState(data.is_active);
 
     // watch
     const watchSendVia = Form.useWatch("send_via", form);
@@ -145,6 +151,11 @@ const Edit = (props: TProps): JSX.Element => {
             }
         },
     );
+
+    const handleIsActiveChange = (e: CheckboxChangeEvent) => {
+        setIsActiveValue(e.target.checked);
+        setIsActiveLabel(e.target.checked ? "Aktif" : "Tidak Aktif");
+    };
 
     return (
         <Main
@@ -353,6 +364,20 @@ const Edit = (props: TProps): JSX.Element => {
                                         rules={[yupSync]}
                                     >
                                         <RichTextInput />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="is_active"
+                                        label="Status"
+                                        rules={[yupSync]}
+                                        valuePropName="checked"
+                                    >
+                                        <Checkbox
+                                            checked={isActiveValue}
+                                            onChange={handleIsActiveChange}
+                                        >
+                                            {isActiveLabel}
+                                        </Checkbox>
                                     </Form.Item>
                                 </Col>
                             </Row>

@@ -13,6 +13,7 @@ import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
+    Checkbox,
     Col,
     Form,
     Input,
@@ -22,6 +23,7 @@ import {
     Space,
     Typography,
 } from "antd";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import Axios, { AxiosResponse } from "axios";
 import React from "react";
 import * as yup from "yup";
@@ -41,6 +43,7 @@ type TCreateNotificationSetting = {
     body: string;
     template_namespace: string | null;
     template_name: string | null;
+    is_active: boolean;
 };
 
 interface IFetchToIds {
@@ -62,6 +65,7 @@ const schema: yup.SchemaOf<TCreateNotificationSetting> = yup.object().shape({
     template_namespace: yup.string().nullable(),
     template_name: yup.string().nullable(),
     body: yup.string().required("Input deskripsi wajib diisi"),
+    is_active: yup.boolean(),
 });
 
 const yupSync = createYupSync(schema);
@@ -71,6 +75,8 @@ const Create = (props: TProps): JSX.Element => {
     const { module_options } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isActiveLabel, setIsActiveLabel] = React.useState("Aktif");
+    const [isActiveValue, setIsActiveValue] = React.useState(true);
 
     // watch
     const watchSendVia = Form.useWatch("send_via", form);
@@ -119,6 +125,11 @@ const Create = (props: TProps): JSX.Element => {
         },
     );
 
+    const handleIsActiveChange = (e: CheckboxChangeEvent) => {
+        setIsActiveValue(e.target.checked);
+        setIsActiveLabel(e.target.checked ? "Aktif" : "Tidak Aktif");
+    };
+
     return (
         <Main
             title="Tambah Notifikasi"
@@ -135,6 +146,7 @@ const Create = (props: TProps): JSX.Element => {
                 layout="vertical"
                 initialValues={{
                     send_via: "email",
+                    is_active: true,
                 }}
             >
                 <Space
@@ -311,6 +323,20 @@ const Create = (props: TProps): JSX.Element => {
                                         rules={[yupSync]}
                                     >
                                         <RichTextInput />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="is_active"
+                                        label="Status"
+                                        rules={[yupSync]}
+                                        valuePropName="checked"
+                                    >
+                                        <Checkbox
+                                            checked={isActiveValue}
+                                            onChange={handleIsActiveChange}
+                                        >
+                                            {isActiveLabel}
+                                        </Checkbox>
                                     </Form.Item>
                                 </Col>
                             </Row>
