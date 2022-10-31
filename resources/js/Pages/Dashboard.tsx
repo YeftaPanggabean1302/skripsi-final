@@ -98,10 +98,13 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     </Col>
                 )}
                 {props?.budget_realization_percentage !== null && (
-                    <Col span={8}>
+                    <Col span={8} style={{ height: "auto" }}>
                         <TinyCard
                             data={`${props.budget_realization_percentage}%`}
                             title="Presentase Realisasi Anggaran"
+                            style={{
+                                height: "100%",
+                            }}
                         />
                     </Col>
                 )}
@@ -825,10 +828,11 @@ interface ITinyCardProps {
     title: string;
     linkDetail?: string;
     data: number | string;
+    style?: React.CSSProperties;
 }
 
-const TinyCard = ({ title, linkDetail, data }: ITinyCardProps) => (
-    <Card>
+const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
+    <Card style={style}>
         <Row justify="space-between" align="middle">
             <Col>
                 <Typography.Text type="secondary">{title}</Typography.Text>
