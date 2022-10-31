@@ -147,10 +147,10 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         Simpan
                                     </Button>
                                     <Button
-                                        disabled={!isValid || selectedRows?.items?.length === 0}
+                                        disabled={!isValid || selectedRows?.items?.length < 1}
                                         type="primary"
                                         onClick={onSubmit}
-                                        style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
+                                        style={{ ...((isValid && selectedRows?.items?.length > 0) && { backgroundColor: "#01048A" }) }}
                                     >
                                         Kirim
                                     </Button>
