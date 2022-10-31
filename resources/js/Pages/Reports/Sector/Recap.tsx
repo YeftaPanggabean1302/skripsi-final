@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { TableColumnsType, Select, Typography, Button } from "antd";
-import { DownloadOutlined } from '@ant-design/icons';
+import { DownloadOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -21,7 +21,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
-        year : queryParams.get("year"),
+        year: queryParams.get("year"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -53,7 +53,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
         setFilters({
             ...filters,
             search: queryParams.get("search"),
-            year : queryParams.get("year"),
+            year: queryParams.get("year"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -62,7 +62,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     };
 
     const columns: TableColumnsType<TDataReportSectorRecap> = React.useMemo(
-        () => ([
+        () => [
             {
                 title: "No",
                 key: "no",
@@ -71,14 +71,15 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                 ),
             },
             ...RecapTableColumn,
-        ]), [],
+        ],
+        [],
     );
 
     const handleFilterByYear = (year: string) => {
         return setFilters({
             ...filters,
-            page: "1", 
-            year, 
+            page: "1",
+            year,
         });
     };
 
@@ -87,7 +88,10 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
             title="Alokasi - Komitmen - Realisasi Berdasarkan Sektor"
             breadcrumbs={[
                 { label: "Dashboard", href: null },
-                { label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor", href: null },
+                {
+                    label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor",
+                    href: null,
+                },
             ]}
         >
             <DataTable
@@ -119,10 +123,13 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                             }}
                         />
 
-
-                    <Button type="primary" icon={<DownloadOutlined />} href={`${location.href}/download`}>
-                        Download
-                    </Button>
+                        <Button
+                            type="primary"
+                            icon={<DownloadOutlined />}
+                            href={`${location.pathname}/download${location.search}`}
+                        >
+                            Download
+                        </Button>
                     </>
                 }
             />

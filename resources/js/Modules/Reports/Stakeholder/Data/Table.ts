@@ -32,9 +32,4 @@ export const BudgetTableColumn = [
     dataIndex: "proposed_budget",
     render: (value) => MoneyFormatter.format(value),
   },
-  {
-    title: "Status",
-    key: "proposal_status",
-    dataIndex: "proposal_status",
-  },
 ];

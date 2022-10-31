@@ -1,6 +1,6 @@
 import React from "react";
 import { DownloadOutlined } from "@ant-design/icons";
-import { TableColumnsType, Select, Typography, Button } from "antd";
+import { TableColumnsType, Select, Typography, Button, Tag } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -26,6 +26,20 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                     ),
                 },
                 ...BudgetTableColumn,
+                {
+                    title: "Status",
+                    key: "proposal_status",
+                    dataIndex: "proposal_status",
+                    render: (text, record) => (
+                        <>
+                            <Tag color="blue">{text}</Tag>
+
+                            <Tag color={record.is_rejected ? "red" : "green"}>
+                                {record.is_rejected ? "Ditolak" : "Diterima"}
+                            </Tag>
+                        </>
+                    ),
+                },
             ],
             [],
         );
@@ -103,7 +117,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                         <Button
                             type="primary"
                             icon={<DownloadOutlined />}
-                            href={`${location.href}/download`}
+                            href={`${location.pathname}/download${location.search}`}
                         >
                             Download
                         </Button>

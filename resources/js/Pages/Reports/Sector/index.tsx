@@ -115,7 +115,11 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             allowClear={true}
                             value={filters.sub_batch}
                             onChange={handleFilterBySubBatch}
-                            options={filters.batch === "Semester" ? props.subBatchSemesterList : props.subBatchTriwulanList}
+                            options={
+                                filters.batch === "Semester"
+                                    ? props.subBatchSemesterList
+                                    : props.subBatchTriwulanList
+                            }
                             onClear={() => {
                                 setQueryParams({
                                     sub_batch: null,
@@ -127,7 +131,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                         <Button
                             type="primary"
                             icon={<DownloadOutlined />}
-                            href={`${location.href}/download`}
+                            href={`${location.pathname}/download${location.search}`}
                         >
                             Download
                         </Button>
