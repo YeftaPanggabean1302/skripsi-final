@@ -345,7 +345,7 @@ class FpkkService extends BaseService
                 ->with('assessment')
                 ->first();
 
-            $approvedBudget = $smiShareProposal['approved_budget'];
+            $approvedBudget = $proposalData['approved_budget'];
             if ($proposalData->assessment->handover_type == HandoverType::TERMIN) {
                 $terminPercentages = explode(",", $proposalData['assessment']['stage_percentage']);
 
@@ -373,7 +373,7 @@ class FpkkService extends BaseService
                 'id' => (int)$proposalData->id,
                 'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
                 'budget' => (float)$approvedBudget,
-                'assessmentAttachment' => attachmentResource($smiShareProposalAttachment),
+                'assessmentAttachment' => attachmentResource($assessmentAttachment),
                 'memoAttachment' => $distributionMemoAttachment ? attachmentResource($distributionMemoAttachment) : null
             ];
         }
