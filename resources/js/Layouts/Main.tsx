@@ -110,7 +110,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "Master Data",
                   "#MD",
-                  <MenuIcon src="/images/masterdata-icon.svg" width={18} />,
+                  <MenuIcon src="/images/masterdata-icon.svg" />,
                   [
                       permissionKeys.includes(
                           Permission.daftarSektor.toString(),
@@ -150,17 +150,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Memo Penyaluran",
                       Route.DistributionMemo,
-                      <MenuIcon src="/images/memo-icon.svg" width={18} />,
+                      <MenuIcon src="/images/memo-icon.svg" />,
                   ),
               getItem(
                   "FPKK",
                   Route.FPKK,
-                  <MenuIcon src="/images/fpkk-icon.svg" width={20} />,
+                  <MenuIcon src="/images/fpkk-icon.svg" />,
               ),
               getItem(
                   "Legal Review",
                   "#LG",
-                  <MenuIcon src="/images/legalization-icon.svg" width={21} />,
+                  <MenuIcon src="/images/legalization-icon.svg" />,
                   [
                       getItem(
                           "Pengajuan Legal Review",
@@ -169,25 +169,20 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       getItem("Legal Review", Route.LegalReview),
                   ],
               ),
-              getItem(
-                  "PKS",
-                  "#PKS",
-                  <MenuIcon src="/images/pks-icon.svg" width={20} />,
-                  [
-                      getItem("Draft PKS", Route.DraftPKS),
-                      getItem("PKS", Route.PKS),
-                  ],
-              ),
+              getItem("PKS", "#PKS", <MenuIcon src="/images/pks-icon.svg" />, [
+                  getItem("Draft PKS", Route.DraftPKS),
+                  getItem("PKS", Route.PKS),
+              ]),
               getItem(
                   "BAST",
                   Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" width={18} />,
+                  <MenuIcon src="/images/bast-icon.svg" />,
               ),
 
               getItem(
                   "SPM/PUM",
                   Route.SPM,
-                  <MenuIcon src="/images/spm-icon.svg" width={18} />,
+                  <MenuIcon src="/images/spm-icon.svg" />,
               ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
@@ -200,7 +195,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   "Laporan",
                   "#report",
-                  <MenuIcon src="/images/report-icon.svg" width={18} />,
+                  <MenuIcon src="/images/report-icon.svg" />,
                   [
                       getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
                       getItem(
