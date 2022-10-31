@@ -14,10 +14,12 @@ class ReportRecapDetailResource extends JsonResource
 
         $this->allocation += $this->budget_amount ?? 0;
         foreach ($this->proposals as $proposal) {
-            foreach ($proposal->proposalMemo as $propMemo) {
-                $this->realization += $propMemo->budget_realization ?? 0;
-                
+            foreach ($proposal->proposalMemo as $propMemo) {                
                 $this->commitment += $propMemo->distributionMemo->commitment ?? 0;
+            }
+
+            foreach ($proposal->spm as $spm) {
+                $this->realization += $spm->payment_amount ?? 0;
             }
         }
     }

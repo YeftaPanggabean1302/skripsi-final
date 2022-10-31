@@ -104,6 +104,7 @@ class ReportSectorIndexApplication
     {
         return convertToSelectOptions(
             $this->sector
+                ->has('proposals')
                 ->distinct()
                 ->select('year')
                 ->get()

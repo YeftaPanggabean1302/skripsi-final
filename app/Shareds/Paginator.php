@@ -75,10 +75,14 @@ class Paginator
         foreach ($data->items() as $sector) {
             $total['allocation'] += $sector->budget_amount ?? 0;
             foreach ($sector->proposals as $proposal) {
+
                 foreach ($proposal->proposalMemo as $propMemo) {
-                    $total['realization'] += $propMemo->budget_realization ?? 0;
-                    
                     $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
+                
+                }
+
+                foreach ($proposal->spm as $spm) {
+                    $total['realization'] += $spm->payment_amount ?? 0;
                 }
             }
         }
@@ -107,13 +111,19 @@ class Paginator
         foreach ($data->items() as &$sector) {
             $sectorPhase = [];
             foreach ($sector->proposals as $proposal) {
+                $total_spm = 0;
+                
+                foreach ($proposal->spm as $spm) {
+                    $total_spm += $spm['payment_amount'];
+                }
+                
                 foreach ($proposal->proposalMemo as $propMemo) {
                     array_push($sectorPhase, 
-                        (object) [
-                            'phase' => $propMemo->distributionMemo?->batch, 
-                            'commitment' => $propMemo->distributionMemo?->commitment,
-                            'realization' => $propMemo->budget_realization,
-                        ]);
+                    (object) [
+                        'phase' => $propMemo->distributionMemo?->batch, 
+                        'commitment' => $propMemo->distributionMemo?->commitment,
+                        'realization' => $total_spm,
+                    ]);
                 }
             }
 
@@ -149,7 +159,7 @@ class Paginator
 
                     if ($proposal->allocated_budget > 100_000_000) {
                         if ($proposal->pks_status && strtolower($proposal->fpkk_status) == "done") {
-                            $proposal->proposal_status = $proposal->pks_status ? $proposal->pks_status . " PKS" : "PKS";
+                            $proposal->proposal_status = $proposal->pks_status ? $proposal->pks_status : "PKS";
                         }
                     }
 
