@@ -13,6 +13,7 @@ use App\Domain\Transaction\Models\Spm;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Proposal\Models\DistributionMemo;
@@ -61,6 +62,9 @@ class SummaryChartService
             ->sum('commitment');
 
         $sumSpmPayment = Spm::where('status', ProposalStatus::DONE)
+            ->whereHas('proposal', function ($query) {
+                return $query->where('type', ProposalType::TJSL);
+            })
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('payment_amount');
 
@@ -126,15 +130,15 @@ class SummaryChartService
             ->count();
 
         return [
-            'survey' => $this->calculatePercentage($totalSurvey, $totalProposal),
-            'fsa' => $this->calculatePercentage($totalFsa, $totalProposal),
-            'assessment' => $this->calculatePercentage($totalAssessment, $totalProposal),
-            'distribution_memo' => $this->calculatePercentage($totalDistributionMemo, $totalProposal),
-            'fpkk' => $this->calculatePercentage($totalFpkk, $totalProposal),
-            'legal_review' => $this->calculatePercentage($totalLegalReview, $totalProposal),
-            'pks' => $this->calculatePercentage($totalPks, $totalProposal),
-            'bast' => $this->calculatePercentage($totalBast, $totalProposal),
-            'spm' => $this->calculatePercentage($totalSpm, $totalProposal),
+            'Survey' => $this->calculatePercentage($totalSurvey, $totalProposal),
+            'FSA' => $this->calculatePercentage($totalFsa, $totalProposal),
+            'Assessment' => $this->calculatePercentage($totalAssessment, $totalProposal),
+            'Memo Penyaluran' => $this->calculatePercentage($totalDistributionMemo, $totalProposal),
+            'FPKK' => $this->calculatePercentage($totalFpkk, $totalProposal),
+            'Legal Review' => $this->calculatePercentage($totalLegalReview, $totalProposal),
+            'PKS' => $this->calculatePercentage($totalPks, $totalProposal),
+            'BAST' => $this->calculatePercentage($totalBast, $totalProposal),
+            'SPM/PUM' => $this->calculatePercentage($totalSpm, $totalProposal),
         ];
     }
 
