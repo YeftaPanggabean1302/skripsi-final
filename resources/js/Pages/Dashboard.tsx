@@ -98,11 +98,13 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     </Col>
                 )}
                 {props?.budget_realization_percentage !== null && (
-                    <Col span={8}>
+                    <Col span={8} style={{ height: "auto" }}>
                         <TinyCard
                             data={`${props.budget_realization_percentage}%`}
                             title="Presentase Realisasi Anggaran"
-                            linkDetail="/spm"
+                            style={{
+                                height: "100%",
+                            }}
                         />
                     </Col>
                 )}
@@ -111,52 +113,54 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <MenuCard title="Rekap Progres Program">
                             <Row gutter={24}>
                                 <Col span={8}>
-                                    <Space
-                                        direction="vertical"
-                                        align="center"
-                                        style={{ width: "100%" }}
-                                    >
-                                        <DonutChart
-                                            data={Object.keys(
-                                                props.proposal_progress_percentages,
-                                            ).map((key) => ({
-                                                type: key,
-                                                value: Number(
-                                                    props
-                                                        .proposal_progress_percentages[
-                                                        key
-                                                    ],
-                                                ),
-                                            }))}
-                                            color={(colorField) =>
-                                                generateHsl(
-                                                    colorField.type,
-                                                    Object.keys(
-                                                        props.proposal_progress_percentages,
+                                    <Row>
+                                        <Col span={24}>
+                                            <DonutChart
+                                                data={Object.keys(
+                                                    props.proposal_progress_percentages,
+                                                ).map((key) => ({
+                                                    type: key,
+                                                    value: Number(
+                                                        props
+                                                            .proposal_progress_percentages[
+                                                            key
+                                                        ],
                                                     ),
-                                                )
-                                            }
-                                            angleField="value"
-                                            colorField="type"
-                                            autoFit
-                                            tooltip={{
-                                                formatter: (datum) => {
-                                                    return {
-                                                        name: datum.type,
-                                                        value:
-                                                            datum.value + "%",
-                                                    };
-                                                },
-                                            }}
-                                            padding={40}
-                                            label={false}
-                                        />
-                                        <Typography.Text
+                                                }))}
+                                                color={(colorField) =>
+                                                    generateHsl(
+                                                        colorField.type,
+                                                        Object.keys(
+                                                            props.proposal_progress_percentages,
+                                                        ),
+                                                    )
+                                                }
+                                                angleField="value"
+                                                colorField="type"
+                                                autoFit
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
+                                                    },
+                                                }}
+                                                label={false}
+                                            />
+                                        </Col>
+                                        <Col
+                                            span={24}
                                             style={{ textAlign: "center" }}
                                         >
-                                            Workflow Progres Program Kegiatan
-                                        </Typography.Text>
-                                    </Space>
+                                            <Typography.Text>
+                                                Workflow Progres Program
+                                                Kegiatan
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
                                 </Col>
                                 <Col span={16}>
                                     <BarHorizontalChart
@@ -210,102 +214,106 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             <MenuCard title="Presentase Anggaran Alokasi : Komitmen">
                                 <Row>
                                     <Col span={12}>
-                                        <Space
-                                            direction="vertical"
-                                            align="center"
-                                            style={{ width: "100%" }}
-                                        >
-                                            <PieChart
-                                                data={[
-                                                    {
-                                                        type: "used",
-                                                        value: Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_1
-                                                                .used,
-                                                        ),
-                                                    },
-                                                    {
-                                                        type: "unused",
-                                                        value: Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_1
-                                                                .unused,
-                                                        ),
-                                                    },
-                                                ]}
-                                                color={(colorField) =>
-                                                    generateHsl(
-                                                        colorField.type,
-                                                        ["used", "unused"],
-                                                    )
-                                                }
-                                                angleField="value"
-                                                colorField="type"
-                                                label={{
-                                                    type: "inner",
-                                                    offset: "-50%",
-                                                    content: "{value}%",
-                                                    style: {
-                                                        textAlign: "center",
-                                                        fontSize: 14,
-                                                    },
-                                                }}
-                                                tooltip={{
-                                                    formatter: (datum) => {
-                                                        return {
-                                                            name: datum.type,
-                                                            value:
-                                                                datum.value +
-                                                                "%",
-                                                        };
-                                                    },
-                                                }}
-                                                height={300}
-                                            />
-                                            <Space size="large">
-                                                <Space
-                                                    direction="vertical"
-                                                    align="center"
-                                                >
-                                                    <Typography.Title level={3}>
-                                                        {Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_1
-                                                                .unused,
-                                                        )}
-                                                        %
-                                                    </Typography.Title>
-                                                    <Typography.Text type="secondary">
-                                                        Alokasi
-                                                    </Typography.Text>
-                                                </Space>
-                                                <Divider
-                                                    type="vertical"
-                                                    style={{ height: 50 }}
+                                        <Row>
+                                            <Col span={24}>
+                                                <PieChart
+                                                    data={[
+                                                        {
+                                                            type: "used",
+                                                            value: Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_1
+                                                                    .used,
+                                                            ),
+                                                        },
+                                                        {
+                                                            type: "unused",
+                                                            value: Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_1
+                                                                    .unused,
+                                                            ),
+                                                        },
+                                                    ]}
+                                                    color={(colorField) =>
+                                                        generateHsl(
+                                                            colorField.type,
+                                                            ["used", "unused"],
+                                                        )
+                                                    }
+                                                    angleField="value"
+                                                    colorField="type"
+                                                    label={{
+                                                        type: "inner",
+                                                        offset: "-50%",
+                                                        content: "{value}%",
+                                                        style: {
+                                                            textAlign: "center",
+                                                            fontSize: 14,
+                                                        },
+                                                    }}
+                                                    tooltip={{
+                                                        formatter: (datum) => {
+                                                            return {
+                                                                name: datum.type,
+                                                                value:
+                                                                    datum.value +
+                                                                    "%",
+                                                            };
+                                                        },
+                                                    }}
+                                                    autoFit
                                                 />
-                                                <Space
-                                                    direction="vertical"
-                                                    align="center"
-                                                >
-                                                    <Typography.Title level={3}>
-                                                        {Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_1
-                                                                .used,
-                                                        )}
-                                                        %
-                                                    </Typography.Title>
-                                                    <Typography.Text type="secondary">
-                                                        Komitment
-                                                    </Typography.Text>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Space size="large">
+                                                    <Space
+                                                        direction="vertical"
+                                                        align="center"
+                                                    >
+                                                        <Typography.Title
+                                                            level={3}
+                                                        >
+                                                            {Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_1
+                                                                    .unused,
+                                                            )}
+                                                            %
+                                                        </Typography.Title>
+                                                        <Typography.Text type="secondary">
+                                                            Alokasi
+                                                        </Typography.Text>
+                                                    </Space>
+                                                    <Divider
+                                                        type="vertical"
+                                                        style={{ height: 50 }}
+                                                    />
+                                                    <Space
+                                                        direction="vertical"
+                                                        align="center"
+                                                    >
+                                                        <Typography.Title
+                                                            level={3}
+                                                        >
+                                                            {Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_1
+                                                                    .used,
+                                                            )}
+                                                            %
+                                                        </Typography.Title>
+                                                        <Typography.Text type="secondary">
+                                                            Komitment
+                                                        </Typography.Text>
+                                                    </Space>
                                                 </Space>
-                                            </Space>
-                                        </Space>
+                                            </Col>
+                                        </Row>
                                     </Col>
                                     <Col span={12}>
                                         <BarHorizontalChart
@@ -354,111 +362,115 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             <MenuCard title="Presentase Anggaran Komitmen : Realisasi">
                                 <Row>
                                     <Col span={12}>
-                                        <Space
-                                            direction="vertical"
-                                            align="center"
-                                            style={{ width: "100%" }}
-                                        >
-                                            <PieChart
-                                                data={[
-                                                    {
-                                                        type: "used",
-                                                        value: Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_2
-                                                                .used,
-                                                        ),
-                                                    },
-                                                    {
-                                                        type: "unused",
-                                                        value: Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_2
-                                                                .unused,
-                                                        ),
-                                                    },
-                                                ]}
-                                                color={(colorField) =>
-                                                    generateHsl(
-                                                        colorField.type,
-                                                        ["used", "unused"],
-                                                    )
-                                                }
-                                                angleField="value"
-                                                colorField="type"
-                                                label={{
-                                                    type: "inner",
-                                                    offset: "-50%",
-                                                    content: "{value}%",
-                                                    style: {
-                                                        textAlign: "center",
-                                                        fontSize: 14,
-                                                    },
-                                                }}
-                                                xAxis={{
-                                                    max: 100,
-                                                    label: {
-                                                        formatter(text) {
-                                                            return `${text}%`;
+                                        <Row>
+                                            <Col span={24}>
+                                                <PieChart
+                                                    data={[
+                                                        {
+                                                            type: "used",
+                                                            value: Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_2
+                                                                    .used,
+                                                            ),
                                                         },
-                                                    },
-                                                }}
-                                                tooltip={{
-                                                    formatter: (datum) => {
-                                                        return {
-                                                            name: datum.type,
-                                                            value:
-                                                                datum.value +
-                                                                "%",
-                                                        };
-                                                    },
-                                                }}
-                                                height={300}
-                                            />
-
-                                            <Space size="large">
-                                                <Space
-                                                    direction="vertical"
-                                                    align="center"
-                                                >
-                                                    <Typography.Title level={3}>
-                                                        {Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_2
-                                                                .unused,
-                                                        )}
-                                                        %
-                                                    </Typography.Title>
-                                                    <Typography.Text type="secondary">
-                                                        Komitmen
-                                                    </Typography.Text>
-                                                </Space>
-                                                <Divider
-                                                    type="vertical"
-                                                    style={{ height: 50 }}
+                                                        {
+                                                            type: "unused",
+                                                            value: Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_2
+                                                                    .unused,
+                                                            ),
+                                                        },
+                                                    ]}
+                                                    color={(colorField) =>
+                                                        generateHsl(
+                                                            colorField.type,
+                                                            ["used", "unused"],
+                                                        )
+                                                    }
+                                                    angleField="value"
+                                                    colorField="type"
+                                                    label={{
+                                                        type: "inner",
+                                                        offset: "-50%",
+                                                        content: "{value}%",
+                                                        style: {
+                                                            textAlign: "center",
+                                                            fontSize: 14,
+                                                        },
+                                                    }}
+                                                    xAxis={{
+                                                        max: 100,
+                                                        label: {
+                                                            formatter(text) {
+                                                                return `${text}%`;
+                                                            },
+                                                        },
+                                                    }}
+                                                    tooltip={{
+                                                        formatter: (datum) => {
+                                                            return {
+                                                                name: datum.type,
+                                                                value:
+                                                                    datum.value +
+                                                                    "%",
+                                                            };
+                                                        },
+                                                    }}
+                                                    autoFit
                                                 />
-                                                <Space
-                                                    direction="vertical"
-                                                    align="center"
-                                                >
-                                                    <Typography.Title level={3}>
-                                                        {Number(
-                                                            props
-                                                                .commitment_budget
-                                                                .pie_chart_2
-                                                                .used,
-                                                        )}
-                                                        %
-                                                    </Typography.Title>
-                                                    <Typography.Text type="secondary">
-                                                        Realisasi
-                                                    </Typography.Text>
+                                            </Col>
+
+                                            <Col span={24}>
+                                                <Space size="large">
+                                                    <Space
+                                                        direction="vertical"
+                                                        align="center"
+                                                    >
+                                                        <Typography.Title
+                                                            level={3}
+                                                        >
+                                                            {Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_2
+                                                                    .unused,
+                                                            )}
+                                                            %
+                                                        </Typography.Title>
+                                                        <Typography.Text type="secondary">
+                                                            Komitmen
+                                                        </Typography.Text>
+                                                    </Space>
+                                                    <Divider
+                                                        type="vertical"
+                                                        style={{ height: 50 }}
+                                                    />
+                                                    <Space
+                                                        direction="vertical"
+                                                        align="center"
+                                                    >
+                                                        <Typography.Title
+                                                            level={3}
+                                                        >
+                                                            {Number(
+                                                                props
+                                                                    .commitment_budget
+                                                                    .pie_chart_2
+                                                                    .used,
+                                                            )}
+                                                            %
+                                                        </Typography.Title>
+                                                        <Typography.Text type="secondary">
+                                                            Realisasi
+                                                        </Typography.Text>
+                                                    </Space>
                                                 </Space>
-                                            </Space>
-                                        </Space>
+                                            </Col>
+                                        </Row>
                                     </Col>
 
                                     <Col span={12}>
@@ -510,52 +522,55 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <MenuCard title="Program Berdasarkan Stakeholder">
                             <Row gutter={24}>
                                 <Col span={8}>
-                                    <Space
-                                        direction="vertical"
-                                        align="center"
-                                        style={{ width: "100%" }}
-                                    >
-                                        <DonutChart
-                                            data={Object.keys(
-                                                props.paid_proposal_by_stakeholder,
-                                            ).map((key) => ({
-                                                type: key,
-                                                value: Number(
-                                                    props
-                                                        .paid_proposal_by_stakeholder[
-                                                        key
-                                                    ],
-                                                ),
-                                            }))}
-                                            color={(colorField) =>
-                                                generateHsl(
-                                                    colorField.type,
-                                                    Object.keys(
-                                                        props.paid_proposal_by_stakeholder,
+                                    <Row>
+                                        <Col span={24}>
+                                            <DonutChart
+                                                data={Object.keys(
+                                                    props.paid_proposal_by_stakeholder,
+                                                ).map((key) => ({
+                                                    type: key,
+                                                    value: Number(
+                                                        props
+                                                            .paid_proposal_by_stakeholder[
+                                                            key
+                                                        ],
                                                     ),
-                                                )
-                                            }
-                                            tooltip={{
-                                                formatter: (datum) => {
-                                                    return {
-                                                        name: datum.type,
-                                                        value:
-                                                            datum.value + "%",
-                                                    };
-                                                },
+                                                }))}
+                                                color={(colorField) =>
+                                                    generateHsl(
+                                                        colorField.type,
+                                                        Object.keys(
+                                                            props.paid_proposal_by_stakeholder,
+                                                        ),
+                                                    )
+                                                }
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
+                                                    },
+                                                }}
+                                                angleField="value"
+                                                colorField="type"
+                                                autoFit
+                                                label={false}
+                                            />
+                                        </Col>
+                                        <Col
+                                            span={24}
+                                            style={{
+                                                textAlign: "center",
                                             }}
-                                            angleField="value"
-                                            colorField="type"
-                                            autoFit
-                                            padding={40}
-                                            label={false}
-                                        />
-                                        <Typography.Text
-                                            style={{ textAlign: "center" }}
                                         >
-                                            Presentase Jumlah Program
-                                        </Typography.Text>
-                                    </Space>
+                                            <Typography.Text>
+                                                Presentase Jumlah Program
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
                                 </Col>
                                 <Col span={16}>
                                     <BarHorizontalChart
@@ -679,13 +694,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
 
 const FilterForm = () => {
     const [form] = Form.useForm();
-    const periodWatch = Form.useWatch("period", form);
 
     const queryParams = new URLSearchParams(window.location.search);
 
-    const periods = ["Semester", "Triwulan"];
     const triwulanSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
-    const semesterSubPeriods = ["Q2"];
 
     const handleFilter = (data) => {
         Inertia.visit(window.location.href, {
@@ -702,7 +714,6 @@ const FilterForm = () => {
             style={{ marginTop: "10px" }}
             initialValues={{
                 year: moment(queryParams.get("year") || new Date()),
-                period: queryParams.get("period"),
                 subPeriod: queryParams.get("sub_period"),
                 activeChart: queryParams.get("active_chart")?.split(","),
             }}
@@ -727,31 +738,6 @@ const FilterForm = () => {
                             />
                         </Form.Item>
                         <Form.Item
-                            name="period"
-                            label="Periode"
-                            style={{
-                                width: "232px",
-                            }}
-                        >
-                            <Select
-                                options={periods.map((period) => ({
-                                    label: period,
-                                    value: period,
-                                }))}
-                                placeholder="Pilih periode"
-                                onChange={(value) => {
-                                    form.setFieldsValue({
-                                        subPeriod: undefined,
-                                    });
-                                    handleFilter({
-                                        period: value,
-                                        sub_period: undefined,
-                                    });
-                                }}
-                                allowClear={true}
-                            />
-                        </Form.Item>
-                        <Form.Item
                             name="subPeriod"
                             label="Sub Periode"
                             style={{
@@ -759,13 +745,7 @@ const FilterForm = () => {
                             }}
                         >
                             <Select
-                                options={(
-                                    (periodWatch === "Semester" &&
-                                        semesterSubPeriods) ||
-                                    (periodWatch === "Triwulan" &&
-                                        triwulanSubPeriods) ||
-                                    []
-                                ).map((period) => ({
+                                options={triwulanSubPeriods.map((period) => ({
                                     label: period,
                                     value: period,
                                 }))}
@@ -857,8 +837,15 @@ const FilterForm = () => {
     );
 };
 
-const TinyCard = ({ title, linkDetail, data }) => (
-    <Card>
+interface ITinyCardProps {
+    title: string;
+    linkDetail?: string;
+    data: number | string;
+    style?: React.CSSProperties;
+}
+
+const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
+    <Card style={style}>
         <Row justify="space-between" align="middle">
             <Col>
                 <Typography.Text type="secondary">{title}</Typography.Text>
@@ -876,9 +863,11 @@ const TinyCard = ({ title, linkDetail, data }) => (
                 >
                     {data}
                 </Typography.Title>
-                <Link href={linkDetail}>
-                    <Typography.Link>Detail</Typography.Link>
-                </Link>
+                {linkDetail && (
+                    <Link href={linkDetail}>
+                        <Typography.Link>Detail</Typography.Link>
+                    </Link>
+                )}
             </Col>
         </Row>
     </Card>
