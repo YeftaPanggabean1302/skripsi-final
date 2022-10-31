@@ -13,6 +13,7 @@ use App\Domain\Transaction\Models\Spm;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Proposal\Models\DistributionMemo;
@@ -61,6 +62,9 @@ class SummaryChartService
             ->sum('commitment');
 
         $sumSpmPayment = Spm::where('status', ProposalStatus::DONE)
+            ->whereHas('proposal', function ($query) {
+                return $query->where('type', ProposalType::TJSL);
+            })
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('payment_amount');
 
