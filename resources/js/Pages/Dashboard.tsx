@@ -275,7 +275,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             props
                                                                 .commitment_budget
                                                                 .pie_chart_1
-                                                                .used,
+                                                                .unused,
                                                         )}
                                                         %
                                                     </Typography.Title>
@@ -296,7 +296,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             props
                                                                 .commitment_budget
                                                                 .pie_chart_1
-                                                                .unused,
+                                                                .used,
                                                         )}
                                                         %
                                                     </Typography.Title>
@@ -428,7 +428,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             props
                                                                 .commitment_budget
                                                                 .pie_chart_2
-                                                                .used,
+                                                                .unused,
                                                         )}
                                                         %
                                                     </Typography.Title>
@@ -449,7 +449,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             props
                                                                 .commitment_budget
                                                                 .pie_chart_2
-                                                                .unused,
+                                                                .used,
                                                         )}
                                                         %
                                                     </Typography.Title>
