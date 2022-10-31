@@ -11,7 +11,7 @@ stages:
     - node_modules
   allow_failure: false
   before_script:
-    - npm ci
+    - npm install
 
 test_develop:node_build:
   extends: .test_node_build_job
