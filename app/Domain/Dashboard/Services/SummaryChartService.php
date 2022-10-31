@@ -126,15 +126,15 @@ class SummaryChartService
             ->count();
 
         return [
-            'survey' => $this->calculatePercentage($totalSurvey, $totalProposal),
-            'fsa' => $this->calculatePercentage($totalFsa, $totalProposal),
-            'assessment' => $this->calculatePercentage($totalAssessment, $totalProposal),
-            'distribution_memo' => $this->calculatePercentage($totalDistributionMemo, $totalProposal),
-            'fpkk' => $this->calculatePercentage($totalFpkk, $totalProposal),
-            'legal_review' => $this->calculatePercentage($totalLegalReview, $totalProposal),
-            'pks' => $this->calculatePercentage($totalPks, $totalProposal),
-            'bast' => $this->calculatePercentage($totalBast, $totalProposal),
-            'spm' => $this->calculatePercentage($totalSpm, $totalProposal),
+            'Survey' => $this->calculatePercentage($totalSurvey, $totalProposal),
+            'FSA' => $this->calculatePercentage($totalFsa, $totalProposal),
+            'Assessment' => $this->calculatePercentage($totalAssessment, $totalProposal),
+            'Memo Penyaluran' => $this->calculatePercentage($totalDistributionMemo, $totalProposal),
+            'FPKK' => $this->calculatePercentage($totalFpkk, $totalProposal),
+            'Legal Review' => $this->calculatePercentage($totalLegalReview, $totalProposal),
+            'PKS' => $this->calculatePercentage($totalPks, $totalProposal),
+            'BAST' => $this->calculatePercentage($totalBast, $totalProposal),
+            'SPM/PUM' => $this->calculatePercentage($totalSpm, $totalProposal),
         ];
     }
 
