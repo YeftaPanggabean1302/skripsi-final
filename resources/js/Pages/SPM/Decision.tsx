@@ -1,6 +1,6 @@
 import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Button, Col, Form, Row, Space } from "antd";
+import { Button, Col, Form, Input, Row, Select, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 
@@ -14,8 +14,13 @@ import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { TDataDecisionSPMForm } from "@/Modules/SPM";
 import { TUserInfo } from "@/Modules/User";
-import { setServerError, useServerError } from "@/Utils/error";
+import {
+    setServerError,
+    useServerError,
+    useServerFormError,
+} from "@/Utils/error";
 import * as yup from "yup";
+import { createYupSync } from "@/Utils/utils";
 
 type TDecisionProps = {
     id: string;
@@ -40,7 +45,9 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const { id } = props;
-    const role = props?.user?.info?.role?.name;
+
+    const wathcIsApprove = Form.useWatch("is_approve", form);
+    const wathcUserIds = Form.useWatch("user_ids", form);
 
     const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
         is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
@@ -72,25 +79,10 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         role_ids: yup.array(),
     });
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-        watch,
-    } = useForm<TDataDecisionSPMForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            role_id: +props.currentPhase?.data?.role_id,
-            user_id: +props.currentPhase?.data?.user_id,
-        },
-    });
+    const yupSync = createYupSync(schema);
 
-    const onSubmit = handleSubmit((spm) => {
+    const onSubmit = (spm) => {
         setIsLoading(true);
-        spm.attachment = spm.upload_file;
-        spm.upload_file = undefined;
         spm.role_ids = props.directorUsers
             ?.filter((directorUser) => spm.user_ids?.includes(directorUser.id))
             ?.map((director) => +director.role_id);
@@ -100,12 +92,10 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 setIsLoading(false);
             },
         });
-    });
+    };
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, setError);
-    });
+    useServerFormError(form);
 
     const cancelHandler = () => {
         Inertia.get(`${Route.SPM}/${props?.id}`);
@@ -131,11 +121,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         })) || [];
 
     const isShowDirectorInput =
-        (props.spmType === "2" || props.spmType === "3") &&
+        (props.spmType == "2" || props.spmType == "3") &&
         !props.currentPhase?.data.user_id;
 
     const isSelectedDirectorDisabled =
-        watch("user_ids")?.length === +props.spmType - 1;
+        wathcUserIds?.length === +props.spmType - 1;
 
     return (
         <Main
@@ -155,61 +145,74 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 labelCol={{ span: 6 }}
                 labelAlign="right"
                 colon={false}
+                disabled={isLoading}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                initialValues={{
+                    role_id: +props.currentPhase?.data?.role_id,
+                    user_id: +props.currentPhase?.data?.user_id,
+                }}
                 layout="vertical"
             >
+                <Form.Item name="role_id" hidden>
+                    <Input />
+                </Form.Item>
+                <Form.Item name="user_id" hidden>
+                    <Input />
+                </Form.Item>
+
                 <Container>
                     <Row justify="center">
                         <Col xl={12}>
-                            <ControlledSelectInput
+                            <Form.Item
+                                rules={[yupSync]}
                                 name="is_approve"
                                 label="Keputusan"
-                                placeholder="Pilih Keputusan"
-                                control={control}
-                                options={isApproveOption}
-                                labelCol={{ xs: 24 }}
-                                disabled={isLoading}
-                            />
+                            >
+                                <Select
+                                    placeholder="Pilih Keputusan"
+                                    options={isApproveOption}
+                                />
+                            </Form.Item>
                         </Col>
                     </Row>
 
-                    {watch("is_approve") === 1 && (
+                    {wathcIsApprove === 1 && (
                         <>
                             {isShowDirectorInput && (
                                 <Row justify="center">
                                     <Col xl={12}>
-                                        <ControlledSelectInput
+                                        <Form.Item
+                                            rules={[yupSync]}
                                             name="user_ids"
                                             label="Direktur"
-                                            placeholder="Pilih Direktur"
-                                            control={control}
-                                            options={directorOptions}
-                                            labelCol={{ xs: 24 }}
-                                            disabled={
-                                                isLoading ||
-                                                isSelectedDirectorDisabled
-                                            }
-                                            mode="multiple"
-                                            allowClear
-                                        />
+                                        >
+                                            <Select
+                                                placeholder="Pilih Direktur"
+                                                options={directorOptions}
+                                                disabled={
+                                                    isSelectedDirectorDisabled
+                                                }
+                                                mode="multiple"
+                                                allowClear
+                                            />
+                                        </Form.Item>
                                     </Col>
                                 </Row>
                             )}
                         </>
                     )}
 
-                    {watch("is_approve") === 0 && (
+                    {wathcIsApprove === 0 && (
                         <Row justify="center">
                             <Col xl={12}>
-                                <ControlledTextAreaInput
-                                    control={control}
+                                <Form.Item
+                                    rules={[yupSync]}
                                     name="notes"
                                     label="Feedback"
-                                    labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
-                                    disabled={isLoading}
-                                />
+                                >
+                                    <Input.TextArea placeholder="Feedback" />
+                                </Form.Item>
                             </Col>
                         </Row>
                     )}
@@ -222,21 +225,9 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 >
                     <Col xl={12}>
                         <Space direction="horizontal">
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
-                                Batal
-                            </Button>
+                            <Button onClick={cancelHandler}>Batal</Button>
 
-                            <Button
-                                loading={isLoading}
-                                disabled={!isValid}
-                                type="primary"
-                                className="btn-success"
-                                htmlType="submit"
-                            >
+                            <Button type="primary" htmlType="submit">
                                 Simpan
                             </Button>
                         </Space>
