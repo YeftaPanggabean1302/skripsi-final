@@ -2,12 +2,14 @@
 
 namespace App\Domain\Whatsapp\Services;
 
-use App\Domain\Whatsapp\Models\WhatsappAuth;
-use App\Domain\Whatsapp\Models\WhatsappContact;
-use App\Domain\Whatsapp\Models\WhatsappMessage;
-
 class WhatsappService
 {
+    /**
+     * Sending message process with provider jatis
+     *
+     * @param WhatsappTemplate $whatsappTemplate
+     * @return void
+     */
     public function sendMessage(
         WhatsappTemplate $whatsappTemplate
     ): void {
