@@ -20,6 +20,7 @@ class DevSeeder extends Seeder
             LocationSeeder::class,
 
             TestUserSeeder::class,
+            TestHeadcountSeeder::class,
             TestSectorSeeder::class,
             TestTemplateFormSeeder::class,
             TestSupportDocumentSeeder::class,
@@ -30,9 +31,11 @@ class DevSeeder extends Seeder
 
             TestProposalSeeder::class,
             TestDistributionMemoSeeder::class,
+            TestFpkkSeeder::class,
             TestDraftPksSeeder::class,
             TestLegalReviewSubmissionSeeder::class,
             TestLegalReviewSeeder::class,
+            TestSpmSeeder::class,
         ]);
     }
 }
