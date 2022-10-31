@@ -61,12 +61,9 @@ class HandleInertiaRequests extends Middleware
                         'message' => "",
                         'errors' => $errorsData
                     ];
-
-                }
-                else if (Session::has('error'))  {
+                } else if (Session::has('error')) {
                     return Session::get('error');
-                }
-                else {
+                } else {
                     return null;
                 }
             },
@@ -82,8 +79,8 @@ class HandleInertiaRequests extends Middleware
                         'id' => $user->id,
                         'name' => $user->name,
                         'role' => $user->role,
-                        'notifications' => auth()->user()->notifications,
-                        'unreadNotifications' => auth()->user()->unreadNotifications
+                        'unreadNotifications' => auth()->user()->unreadNotifications,
+                        'totalUnreadNofications' => auth()->user()->unreadNotifications->count(),
                     ];
                     $userInfo['role']['permissions'] = $role->permissions->pluck('key');
                 }

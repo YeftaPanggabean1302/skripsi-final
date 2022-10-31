@@ -59,10 +59,8 @@ class ViaEmailNotification extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            'data' => [
-                'user_name' => $notifiable->name,
-                ...$this->data,
-            ],
+            'user_name' => $notifiable->name,
+            ...$this->data,
         ];
     }
 
