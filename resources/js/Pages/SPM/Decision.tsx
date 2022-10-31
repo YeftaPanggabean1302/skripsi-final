@@ -12,7 +12,7 @@ import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/Controll
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
-import { TDataDecisionSPMForm } from "@/Modules/SPM";
+import { ESpmType, TDataDecisionSPMForm } from "@/Modules/SPM";
 import { TUserInfo } from "@/Modules/User";
 import {
     setServerError,
@@ -26,7 +26,7 @@ type TDecisionProps = {
     id: string;
     options: Array<string>;
     user: TUserInfo;
-    spmType: string;
+    spmType: ESpmType;
     currentPhase: {
         data: {
             role_id: string;
@@ -121,7 +121,8 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         })) || [];
 
     const isShowDirectorInput =
-        (props.spmType == "2" || props.spmType == "3") &&
+        (props.spmType == ESpmType.MT200mLTE500m ||
+            props.spmType == ESpmType.MT500m) &&
         !props.currentPhase?.data.user_id;
 
     const isSelectedDirectorDisabled =

@@ -134,3 +134,9 @@ export enum EDecision {
     Feedback = "Feedback",
     Diterima = "Diterima",
 }
+
+export enum ESpmType {
+    LTE200m = 1, // SPM tipe 1 saat anggaran <= 200 juta
+    MT200mLTE500m = 2, // SPM tipe 2 saat anggaran > 200 juta dan <= 500 juta
+    MT500m = 3, // SPM tipe 3 saat anggaran > 500 juta
+}
