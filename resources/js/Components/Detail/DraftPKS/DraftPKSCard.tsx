@@ -7,6 +7,12 @@ interface IDraftPKSCardProps {
 }
 
 const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
+    const pksAttachment =
+        pks?.attachment_sheets[
+            pks?.attachment_sheets?.length
+                ? pks?.attachment_sheets?.length - 1
+                : 0
+        ];
     return (
         <Card
             style={{
@@ -75,21 +81,13 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                         <Col span={15}>
                             <Typography.Link
                                 target="_blank"
-                                href={
-                                    pks?.attachment_sheets[
-                                        pks?.attachment_sheets?.length - 1
-                                    ]?.upload_file_url
-                                }
+                                href={pksAttachment?.upload_file_url}
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
-                                {
-                                    pks?.attachment_sheets[
-                                        pks?.attachment_sheets?.length - 1
-                                    ]?.upload_file
-                                }
+                                {pksAttachment?.upload_file}
                             </Typography.Link>
                         </Col>
                     </Row>
