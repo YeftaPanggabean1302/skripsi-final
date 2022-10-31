@@ -57,4 +57,14 @@ class BodyTemplateFpkkModule extends BaseGenerateBodyNotification
 
         return '<a href="' . url($url) . '">' . url($url) . '</a>';
     }
+
+    /**
+     * Set default value link original
+     *
+     * @return string
+     */
+    protected function linkOriginal(): string
+    {
+        return "/fpkks/{$this->event->data->id}";
+    }
 }

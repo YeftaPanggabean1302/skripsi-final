@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Notification;
 
 use App\Http\Controllers\Controller;
+use App\Shareds\ApplicationLayer;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
@@ -15,8 +16,12 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, $id)
     {
-        auth()->user()->notifications->where('id', $id)->markAsRead();
+        foreach (auth()->user()->unreadNotifications as $notification) {
+            if ($notification->id == $id) {
+                $notification->markAsRead();
+            }
+        }
 
-        return response()->json(['success' => true]);
+        return redirect()->to($request->link_original);
     }
 }

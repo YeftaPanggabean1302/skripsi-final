@@ -340,7 +340,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
-        Route::post('/{id}/read', 'NotificationController@markAsRead')->name('notification.read');
+        Route::post('/{id}/read', 'NotificationController@markAsRead');
     });
 });
 

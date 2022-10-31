@@ -57,4 +57,14 @@ class BodyTemplateBastModule extends BaseGenerateBodyNotification
 
         return '<a href="' . url($url) . '">' . url($url) . '</a>';
     }
+
+    /**
+     * Set default value link original
+     *
+     * @return string
+     */
+    protected function linkOriginal(): string
+    {
+        return "/basts/{$this->event->data->id}";
+    }
 }

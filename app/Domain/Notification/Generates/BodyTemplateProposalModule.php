@@ -68,7 +68,7 @@ class BodyTemplateProposalModule extends BaseGenerateBodyNotification
      *
      * @return string
      */
-    public function linkOriginal(): string
+    protected function linkOriginal(): string
     {
         $phase = Str::lower($this->event->data->proposal->phase);
         $url = "/proposals/{$this->event->data->proposal->id}";
