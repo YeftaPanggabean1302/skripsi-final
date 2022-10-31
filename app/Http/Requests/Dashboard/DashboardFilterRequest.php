@@ -25,7 +25,6 @@ class DashboardFilterRequest extends FormRequest
     {
         return [
             'year' => ['nullable', 'numeric'],
-            'period' => ['nullable', 'string'],
             'sub_period' => ['nullable', 'string'],
             'active_chart' => ['nullable', 'string'],
         ];

@@ -7,8 +7,6 @@ use Carbon\Carbon;
 
 class DateFilterService
 {
-    public const SEMESTER = 'Semester';
-    public const QUARTERLY = 'Triwulan';
     public const Q1 = 'Q1';
     public const Q2 = 'Q2';
     public const Q3 = 'Q3';
@@ -29,13 +27,6 @@ class DateFilterService
     private int $year;
 
     /**
-     * The specific period to filter.
-     *
-     * @var string|null Can be `'Semester'`, `'Triwulan'`, or `null`.
-     */
-    private string|null $period;
-
-    /**
      * The specific sub-period to filter.
      *
      * @var string|null Can be `'Q1'`, `'Q2'`, `'Q3'`, `'Q4'`, or `null`.
@@ -46,17 +37,15 @@ class DateFilterService
      * Create new instance with specific filters.
      *
      * @param int|null $year The specific year. If `null`, the current year will be used.
-     * @param int|null $period The specific period.
      * @param int|null $subPeriod The specific sub-period.
      * @return void
      * @throws Error If there are invalid params.
      */
-    public function __construct(int $year = null, string $period = null, string $subPeriod = null)
+    public function __construct(int $year = null, string $subPeriod = null)
     {
         $this->carbon = Carbon::now();
 
         $this->setYear($year ?? $this->carbon->year);
-        $this->setPeriod($period);
         $this->setSubPeriod($subPeriod);
     }
 
@@ -73,49 +62,7 @@ class DateFilterService
     }
 
     /**
-     * Get the filter year.
-     *
-     * @return int The year.
-     */
-    public function getYear(): int
-    {
-        return $this->year;
-    }
-
-    /**
-     * Set the specific period to filter.
-     * The period will be `null` by default.
-     *
-     * @param string|null $period The period.
-     * @return $this
-     * @throws Error If the period is invalid.
-     */
-    public function setPeriod(string $period = null): self
-    {
-        if ($period) {
-            if (!in_array($period, [self::SEMESTER, self::QUARTERLY])) {
-                throw new Error('Invalid period');
-            }
-        }
-
-        $this->period = $period ?? null;
-        return $this;
-    }
-
-    /**
-     * Get the filter period.
-     *
-     * @return string|null The period.
-     */
-    public function getPeriod(): string|null
-    {
-        return $this->period;
-    }
-
-    /**
      * Set the specific sub-period to filter.
-     * The sub-period will be `null` if the period is `null`.
-     * If the period is exists, the sub-period will be set based on the current date.
      *
      * @param string|null $subPeriod The sub-period.
      * @return $this
@@ -123,67 +70,8 @@ class DateFilterService
      */
     public function setSubPeriod(string $subPeriod = null): self
     {
-        // Validate the sub-period if exists.
-        if ($subPeriod) {
-            if ($this->period === null) {
-                throw new Error('Sub-period cannot be set if the period is null');
-            }
-
-            $validSubPeriodForSemester = [self::Q1, self::Q2];
-            $validSubPeriodForQuarterly = [self::Q1, self::Q2, self::Q3, self::Q4];
-
-            if (
-                ($this->period === self::SEMESTER && !in_array($subPeriod, $validSubPeriodForSemester))
-                || ($this->period === self::QUARTERLY && !in_array($subPeriod, $validSubPeriodForQuarterly))
-            ) {
-                throw new Error('Invalid sub-period for ' . $this->period);
-            }
-        }
-
-        $this->subPeriod = $subPeriod ?? $this->findSubPeriod();
+        $this->subPeriod = $subPeriod;
         return $this;
-    }
-
-    /**
-     * Find sub-period based on the current month and the period.
-     *
-     * @return string|null The sub-period.
-     */
-    private function findSubPeriod(): string|null
-    {
-        $month = $this->carbon->month;
-
-        if ($this->period === self::SEMESTER) {
-            return $month <= Carbon::JUNE ? self::Q1 : self::Q2;
-        }
-
-        if ($this->period === self::QUARTERLY) {
-            if ($month <= Carbon::MARCH) {
-                return self::Q1;
-            }
-
-            if ($month <= Carbon::JUNE) {
-                return self::Q2;
-            }
-
-            if ($month <= Carbon::SEPTEMBER) {
-                return self::Q3;
-            }
-
-            return self::Q4;
-        }
-
-        return null;
-    }
-
-    /**
-     * Get sub period.
-     *
-     * @return string|null The sub-period.
-     */
-    public function getSubPeriod(): string|null
-    {
-        return $this->subPeriod;
     }
 
     /**
@@ -193,31 +81,25 @@ class DateFilterService
      */
     public function getDateRange(): array
     {
-        $subPeriod = $this->subPeriod ?? $this->findSubPeriod();
+        $subPeriod = $this->subPeriod;
         $startMonth = Carbon::JANUARY;
-
-        if ($this->period === self::SEMESTER && $subPeriod === self::Q2) {
-            $startMonth = Carbon::JULY;
-        }
-
-        if ($this->period === self::QUARTERLY) {
-            switch ($subPeriod) {
-                case self::Q4:
-                    $startMonth = Carbon::OCTOBER;
-                    break;
-                case self::Q3:
-                    $startMonth = Carbon::JULY;
-                    break;
-                case self::Q2:
-                    $startMonth = Carbon::APRIL;
-                    break;
-            }
-        }
-
         $endMonth = Carbon::DECEMBER;
 
-        if ($this->period) {
-            $endMonth = $this->period === self::SEMESTER ? $startMonth + 5 : $startMonth + 2;
+        switch ($subPeriod) {
+            case self::Q4:
+                $startMonth = Carbon::OCTOBER;
+                break;
+            case self::Q3:
+                $startMonth = Carbon::JULY;
+                $endMonth = Carbon::SEPTEMBER;
+                break;
+            case self::Q2:
+                $startMonth = Carbon::APRIL;
+                $endMonth = Carbon::JUNE;
+                break;
+            case self::Q1:
+                $endMonth = Carbon::MARCH;
+                break;
         }
 
         return [

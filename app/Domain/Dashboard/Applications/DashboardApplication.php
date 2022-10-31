@@ -30,7 +30,7 @@ class DashboardApplication
         $data = [];
         $year = $request->year ?? date('Y');
 
-        $dateFilterService = new DateFilterService($year, $request->period, $request->sub_period);
+        $dateFilterService = new DateFilterService($year, $request->sub_period);
 
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
