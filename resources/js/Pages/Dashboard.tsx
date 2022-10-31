@@ -102,7 +102,6 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <TinyCard
                             data={`${props.budget_realization_percentage}%`}
                             title="Presentase Realisasi Anggaran"
-                            linkDetail="/spm"
                         />
                     </Col>
                 )}
@@ -679,13 +678,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
 
 const FilterForm = () => {
     const [form] = Form.useForm();
-    const periodWatch = Form.useWatch("period", form);
 
     const queryParams = new URLSearchParams(window.location.search);
 
-    const periods = ["Semester", "Triwulan"];
     const triwulanSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
-    const semesterSubPeriods = ["Q2"];
 
     const handleFilter = (data) => {
         Inertia.visit(window.location.href, {
@@ -702,7 +698,6 @@ const FilterForm = () => {
             style={{ marginTop: "10px" }}
             initialValues={{
                 year: moment(queryParams.get("year") || new Date()),
-                period: queryParams.get("period"),
                 subPeriod: queryParams.get("sub_period"),
                 activeChart: queryParams.get("active_chart")?.split(","),
             }}
@@ -727,31 +722,6 @@ const FilterForm = () => {
                             />
                         </Form.Item>
                         <Form.Item
-                            name="period"
-                            label="Periode"
-                            style={{
-                                width: "232px",
-                            }}
-                        >
-                            <Select
-                                options={periods.map((period) => ({
-                                    label: period,
-                                    value: period,
-                                }))}
-                                placeholder="Pilih periode"
-                                onChange={(value) => {
-                                    form.setFieldsValue({
-                                        subPeriod: undefined,
-                                    });
-                                    handleFilter({
-                                        period: value,
-                                        sub_period: undefined,
-                                    });
-                                }}
-                                allowClear={true}
-                            />
-                        </Form.Item>
-                        <Form.Item
                             name="subPeriod"
                             label="Sub Periode"
                             style={{
@@ -759,13 +729,7 @@ const FilterForm = () => {
                             }}
                         >
                             <Select
-                                options={(
-                                    (periodWatch === "Semester" &&
-                                        semesterSubPeriods) ||
-                                    (periodWatch === "Triwulan" &&
-                                        triwulanSubPeriods) ||
-                                    []
-                                ).map((period) => ({
+                                options={triwulanSubPeriods.map((period) => ({
                                     label: period,
                                     value: period,
                                 }))}
@@ -857,7 +821,13 @@ const FilterForm = () => {
     );
 };
 
-const TinyCard = ({ title, linkDetail, data }) => (
+interface ITinyCardProps {
+    title: string;
+    linkDetail?: string;
+    data: number | string;
+}
+
+const TinyCard = ({ title, linkDetail, data }: ITinyCardProps) => (
     <Card>
         <Row justify="space-between" align="middle">
             <Col>
@@ -876,9 +846,11 @@ const TinyCard = ({ title, linkDetail, data }) => (
                 >
                     {data}
                 </Typography.Title>
-                <Link href={linkDetail}>
-                    <Typography.Link>Detail</Typography.Link>
-                </Link>
+                {linkDetail && (
+                    <Link href={linkDetail}>
+                        <Typography.Link>Detail</Typography.Link>
+                    </Link>
+                )}
             </Col>
         </Row>
     </Card>
