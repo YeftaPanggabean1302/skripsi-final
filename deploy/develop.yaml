@@ -28,7 +28,7 @@
       ansible.builtin.shell:
         cmd: |
           . $NVM_DIR/nvm.sh
-          nvm exec {{ node_version }} npm ci
+          nvm exec {{ node_version }} npm install
         chdir: "{{ deploy_path }}"
 
     - name: Running npm scripts
