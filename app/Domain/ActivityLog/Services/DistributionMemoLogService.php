@@ -69,12 +69,20 @@ class DistributionMemoLogService
                     $user
                 );
             }
-
-            $activities[] = insertLogArray(
-                $item->description,
-                $item->created_at,
-                $user
-            );
+            
+            if (array_key_exists('status', $properties['attributes']) && in_array($properties['attributes']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && str_contains($item->description, 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->created_at,
+                    $user
+                );
+            } elseif (!str_contains($item->description, 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->created_at,
+                    $user
+                );
+            }
         }
 
         return collect($activities)->take(10)->toArray();
