@@ -1,4 +1,5 @@
 import DataTable from "@/Components/DataTable/DataTable";
+import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -7,6 +8,7 @@ import {
     TPropsDraftPKS,
 } from "@/Modules/DraftPKS";
 import { useTableFilter } from "@/Utils/hooks";
+import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
@@ -92,6 +94,11 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
         return setQueryParams({ page: "1", status });
     };
 
+    const isHasPermissionCreateDraftPKS = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahPks,
+    );
+
     return (
         <Main
             title="Daftar Draft Perjanjian Kerjasama (PKS)"
@@ -118,8 +125,10 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     filterText: "Filter By Status",
                     optionsFilter: draft_pks_status_options,
                     onChangeFilter: handleFilterByStatus,
-                    createDataLink: Route.CreateDraftPKS,
-                    createDataText: "Tambah Draft PKS",
+                    ...(isHasPermissionCreateDraftPKS && {
+                        createDataText: "Tambah Draft PKS",
+                        createDataLink: Route.CreateDraftPKS,
+                    }),
                 }}
                 onSelectRow={handleOnSelectRow}
                 handleTableChange={implementFilterTable}

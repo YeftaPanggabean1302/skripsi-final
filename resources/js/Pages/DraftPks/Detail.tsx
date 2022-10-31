@@ -145,8 +145,16 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                     (doc) => ({
                                         name: doc.support_documents_name,
                                         attachment: doc.attachment.upload_file,
+                                        attachmentUrl:
+                                            doc.attachment.upload_file_url,
                                     }),
                                 )}
+                                onRow={(record) => {
+                                    return {
+                                        onClick: () =>
+                                            window.open(record.attachmentUrl),
+                                    };
+                                }}
                                 onChange={handleTableChange}
                                 pagination={{
                                     current:
