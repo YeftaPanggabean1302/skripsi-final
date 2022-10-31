@@ -71,7 +71,7 @@ class UserService extends BaseService
         $user->email = $ldap->mail[0] ?? null;
         $user->division = $ldap->description[0] ?? null;
 
-        $phone_numbers = isset($ldap->mobile[0]) || !empty($ldap->mobile[0]) ? explode(',', $ldap->mobile[0]) : null;
+        $phone_numbers = isset($ldap->mobile[0]) || !empty($ldap->mobile[0]) ? explode(',', $ldap->mobile[0]) : [];
         $user->phone_numbers = count($phone_numbers) > 0 ? collect($phone_numbers)->map(fn ($item) => trim($item))->implode(',') : null;
 
         if ($user->isDirty()) {

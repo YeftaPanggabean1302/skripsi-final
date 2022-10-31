@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Proposal\Models\Bast;
 use App\Events\ApprovalEvent;
 use App\Mail\BastApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class BastFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class BastFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new BodyTemplateBastModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::BAST)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateBastModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    BastApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, BastApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class BastFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof Bast;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof Bast;
     }
 }

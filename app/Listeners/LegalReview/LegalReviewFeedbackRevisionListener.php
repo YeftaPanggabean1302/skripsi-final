@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Events\ApprovalEvent;
 use App\Mail\LegalReviewApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class LegalReviewFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class LegalReviewFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new BodyTemplateLegalReviewModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::LEGAL_REVIEW)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateLegalReviewModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    LegalReviewApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, LegalReviewApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class LegalReviewFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof LegalReview;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof LegalReview;
     }
 }

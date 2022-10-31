@@ -24,6 +24,8 @@ type TDataNotificationSetting = {
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
+    template_namespace: string | null;
+    template_name: string | null;
     created_at: string;
     created_by: string;
     updated_at: string;
@@ -128,6 +130,18 @@ const Detail = (props: TProps): JSX.Element => {
                                                 __html: sanitize(data.body),
                                             }}
                                         />
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Namespace"
+                                        span={spanCount}
+                                    >
+                                        {data.template_namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Name"
+                                        span={spanCount}
+                                    >
+                                        {data.template_name}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Notif WhatsApp"

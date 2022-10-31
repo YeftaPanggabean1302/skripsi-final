@@ -13,6 +13,7 @@ import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
+    Checkbox,
     Col,
     Form,
     Input,
@@ -22,6 +23,7 @@ import {
     Space,
     Typography,
 } from "antd";
+import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import Axios, { AxiosResponse } from "axios";
 import React from "react";
 import * as yup from "yup";
@@ -39,6 +41,9 @@ type TCreateNotificationSetting = {
     bcc: string | null;
     subject: string | null;
     body: string;
+    template_namespace: string | null;
+    template_name: string | null;
+    is_active: boolean;
 };
 
 interface IFetchToIds {
@@ -57,7 +62,10 @@ const schema: yup.SchemaOf<TCreateNotificationSetting> = yup.object().shape({
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
     subject: yup.string().nullable(),
+    template_namespace: yup.string().nullable(),
+    template_name: yup.string().nullable(),
     body: yup.string().required("Input deskripsi wajib diisi"),
+    is_active: yup.boolean(),
 });
 
 const yupSync = createYupSync(schema);
@@ -67,6 +75,8 @@ const Create = (props: TProps): JSX.Element => {
     const { module_options } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isActiveLabel, setIsActiveLabel] = React.useState("Aktif");
+    const [isActiveValue, setIsActiveValue] = React.useState(true);
 
     // watch
     const watchSendVia = Form.useWatch("send_via", form);
@@ -115,6 +125,11 @@ const Create = (props: TProps): JSX.Element => {
         },
     );
 
+    const handleIsActiveChange = (e: CheckboxChangeEvent) => {
+        setIsActiveValue(e.target.checked);
+        setIsActiveLabel(e.target.checked ? "Aktif" : "Tidak Aktif");
+    };
+
     return (
         <Main
             title="Tambah Notifikasi"
@@ -131,6 +146,7 @@ const Create = (props: TProps): JSX.Element => {
                 layout="vertical"
                 initialValues={{
                     send_via: "email",
+                    is_active: true,
                 }}
             >
                 <Space
@@ -281,12 +297,46 @@ const Create = (props: TProps): JSX.Element => {
                                         </>
                                     )}
 
+                                    {watchSendVia === "whatsapp" && (
+                                        <>
+                                            <Form.Item
+                                                name="template_namespace"
+                                                label="Template Namespace"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Namespace dari jatis" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="template_name"
+                                                label="Template Name"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Name dari jatis" />
+                                            </Form.Item>
+                                        </>
+                                    )}
+
                                     <Form.Item
                                         name="body"
                                         label="Deskripsi"
                                         rules={[yupSync]}
                                     >
                                         <RichTextInput />
+                                    </Form.Item>
+
+                                    <Form.Item
+                                        name="is_active"
+                                        label="Status"
+                                        rules={[yupSync]}
+                                        valuePropName="checked"
+                                    >
+                                        <Checkbox
+                                            checked={isActiveValue}
+                                            onChange={handleIsActiveChange}
+                                        >
+                                            {isActiveLabel}
+                                        </Checkbox>
                                     </Form.Item>
                                 </Col>
                             </Row>

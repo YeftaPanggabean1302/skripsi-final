@@ -6,16 +6,17 @@ use App\Domain\Notification\Generates\BodyTemplateSpmModule;
 use App\Events\ApprovalEvent;
 use App\Mail\SpmApprovalMail;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Notifications\ViaEmailNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\Spm;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class SpmFeedbackRevisionListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class SpmFeedbackRevisionListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new BodyTemplateSpmModule($event))->feedbackRevision()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::SPM_PUM)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateSpmModule($event))->feedbackRevision()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    SpmApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, SpmApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class SpmFeedbackRevisionListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::FEEDBACK_REVISION &&
-            $event->data instanceof Spm;
+        return $event->trigger === TriggerModuleName::FEEDBACK_REVISION && $event->data instanceof Spm;
     }
 }

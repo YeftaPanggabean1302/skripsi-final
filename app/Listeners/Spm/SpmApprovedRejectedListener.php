@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\Spm;
 use App\Events\ApprovalEvent;
 use App\Mail\SpmApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class SpmApprovedRejectedListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class SpmApprovedRejectedListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new BodyTemplateSpmModule($event))->approvedRejected()->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::SPM_PUM)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateSpmModule($event))->approvedRejected()->get();
-                $event->data->createdBy->notify(new ViaEmailNotification(
-                    SpmApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data->createdBy, SpmApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class SpmApprovedRejectedListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::APPROVED_REJECTED &&
-            $event->data instanceof Spm;
+        return $event->trigger === TriggerModuleName::APPROVED_REJECTED && $event->data instanceof Spm;
     }
 }

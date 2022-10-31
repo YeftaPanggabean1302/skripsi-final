@@ -9,13 +9,14 @@ use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Events\ApprovalEvent;
 use App\Mail\LegalReviewSubmissionApprovalMail;
-use App\Notifications\ViaEmailNotification;
+use App\Shareds\Traits\TriggerApproveNotificationContract;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
 class LegalReviewSubmissionSendToPicDhListener implements ShouldQueue
 {
     use InteractsWithQueue;
+    use TriggerApproveNotificationContract;
 
     /**
      * Create the event listener.
@@ -34,18 +35,15 @@ class LegalReviewSubmissionSendToPicDhListener implements ShouldQueue
      */
     public function handle(ApprovalEvent $event): void
     {
+        $data = (new BodyTemplateLegalReviewSubmissionModule($event))->get();
+
         NotificationSetting::with('to')
             ->whereModule(ModuleName::LEGAL_REVIEW_SUBMISSION)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()
-            ->each(function (NotificationSetting $notification) use ($event) {
-                $data = (new BodyTemplateLegalReviewSubmissionModule($event))->get();
-                $event->data->notify(new ViaEmailNotification(
-                    LegalReviewSubmissionApprovalMail::class,
-                    $data,
-                    $notification
-                ));
+            ->each(function (NotificationSetting $notification) use ($event, $data) {
+                $this->sendSingleUserNotification($notification, $data, $event->data, LegalReviewSubmissionApprovalMail::class);
             });
     }
 
@@ -57,8 +55,6 @@ class LegalReviewSubmissionSendToPicDhListener implements ShouldQueue
      */
     public function shouldQueue(ApprovalEvent $event): bool
     {
-        return config('smi.send_notification_email') &&
-            $event->trigger === TriggerModuleName::SEND_TO_PIC_DH &&
-            $event->data instanceof LegalReviewSubmission;
+        return $event->trigger === TriggerModuleName::SEND_TO_PIC_DH && $event->data instanceof LegalReviewSubmission;
     }
 }

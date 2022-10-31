@@ -31,6 +31,8 @@ class DetailResource extends JsonResource
             'cc' => $this->cc,
             'bcc' => $this->bcc,
             'subject' => $this->subject,
+            'template_namespace' => $this->template_namespace,
+            'template_name' => $this->template_name,
             'body' => $this->body,
             'is_whatsapp' => $this->is_whatsapp,
             'is_email' => $this->is_email,
