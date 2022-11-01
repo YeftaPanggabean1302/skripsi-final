@@ -153,14 +153,6 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                                 }));
                             }}
                         />
-
-                        <Button
-                            type="primary"
-                            icon={<DownloadOutlined />}
-                            href={`${location.pathname}/download${location.search}`}
-                        >
-                            Download
-                        </Button>
                     </>
                 }
                 summary={() => {
