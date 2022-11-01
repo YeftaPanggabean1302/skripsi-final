@@ -120,13 +120,15 @@ const Detail = (props: TProps): JSX.Element => {
                                         label="Dikirim via"
                                         span={spanCount}
                                     >
-                                        {data.created_at}
+                                        {data.is_whatsapp
+                                            ? "Whatsapp"
+                                            : "Email"}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Kepada"
                                         span={spanCount}
                                     >
-                                        {data.to_id}
+                                        {data.to}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Cc"

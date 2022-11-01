@@ -7,7 +7,7 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
 use Illuminate\Database\Seeder;
 
-class TestNotificationSettingSeeder extends Seeder
+class TestNotificationSettingToWhatsappSeeder extends Seeder
 {
     /**
      * Run the database seeds.

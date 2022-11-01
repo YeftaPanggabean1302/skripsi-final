@@ -11,6 +11,7 @@ export type TDataReminder = {
   is_whatsapp: boolean;
   is_email: boolean;
   to_id: number;
+  to: string;
   cc: string;
   bcc: string;
   subject: string;
