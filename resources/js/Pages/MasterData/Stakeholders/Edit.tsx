@@ -148,13 +148,13 @@ const EditPage = (props: TPropsStakeholder) => {
                 breadcrumbs={[
                     { label: "Master Data", href: null },
                     { label: "Daftar Stakeholder", href: Route.Stakeholders },
-                    { label: "Edit", href: null },
+                    { label: "Edit Stakeholder", href: null },
                 ]}
             >
                 <ContainerForm title="Edit Stakeholder">
                     <Form
                         form={form}
-                        labelCol={{ span: 4 }}
+                        labelCol={{ span: 6 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}

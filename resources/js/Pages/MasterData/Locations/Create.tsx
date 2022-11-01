@@ -101,7 +101,8 @@ const CreatePage = () => {
                 title="Tambah Wilayah"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: "Tambah", href: Route.CreateLocation },
+                    { label: "Daftar Wilayah", href: Route.Locations },
+                    { label: "Tambah Wilayah", href: Route.CreateLocation },
                 ]}
             >
                 <ContainerForm title="Tambah Wilayah">

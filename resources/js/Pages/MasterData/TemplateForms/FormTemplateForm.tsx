@@ -1,23 +1,22 @@
+import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "@/Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
-import * as yup from "yup";
 import Container from "@/Components/Container/Container";
+import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
+import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -99,21 +98,18 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                 isUpdate ? "Edit Template Form" : "Tambah Template Form"
             }`}
             breadcrumbs={[
+                { label: "Master Data", href: null },
+                { label: "Daftar Template Form", href: Route.TemplateForm },
                 {
-                    label: "Daftar Template Form",
-                    href: `${Route.TemplateForm}`,
-                },
-                {
-                    label: isUpdate ? "Edit Template" : "Tambah Template",
+                    label: isUpdate
+                        ? "Edit Template Form"
+                        : "Tambah Template Form",
                     href: isUpdate
                         ? `${Route.UpdateTemplateForm}/${data.id}`
                         : `${Route.CreateTemplateForm}`,
                 },
             ]}
         >
-            <HeaderTitle
-                title={isUpdate ? "Edit Template" : "Tambah Template"}
-            />
             <Form
                 form={form}
                 labelCol={{ span: 6 }}

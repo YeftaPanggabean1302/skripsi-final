@@ -99,7 +99,10 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
     return (
         <Main
             title="Daftar Reminder"
-            breadcrumbs={[{ label: "Daftar Reminder", href: null }]}
+            breadcrumbs={[
+                { label: "Master Data", href: null },
+                { label: "Daftar Reminder", href: Route.Reminder },
+            ]}
         >
             <DataTable
                 loading={false}

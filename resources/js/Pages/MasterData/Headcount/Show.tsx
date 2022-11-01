@@ -40,7 +40,8 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
         <Main
             title="Detail Headcount"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
+                { label: "Master Data", href: null },
+                { label: "Daftar Headcount", href: Route.Headcounts },
                 { label: "Detail Headcount", href: null },
             ]}
         >

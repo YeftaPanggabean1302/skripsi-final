@@ -1,21 +1,16 @@
-import React, { useState } from "react";
-import { Input, Select, TableColumnsType, Typography } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
+import { Select, TableColumnsType, Typography } from "antd";
+import React from "react";
 
+import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
-import DataTable from "@/Components/DataTable/DataTable";
 
 import {
+    TableColumn,
     TDataLocation,
     TPropsLocations,
-    TableColumn,
 } from "@/Modules/Locations/index";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
