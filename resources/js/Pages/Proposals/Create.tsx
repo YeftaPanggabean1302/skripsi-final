@@ -183,7 +183,7 @@ const Create = (props: TPropsCreatePage) => {
                 title="Tambah Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Tambah", href: null },
+                    { label: "Tambah Proposal", href: null },
                 ]}
             >
                 <Container title="Tambah Proposal">
@@ -246,10 +246,10 @@ const Create = (props: TPropsCreatePage) => {
                                 <Form.Item
                                     rules={[yupSync]}
                                     name="stakeholder_department"
-                                    label="Stakeholder Institusi"
+                                    label="Stakeholder"
                                 >
                                     <Select
-                                        placeholder="Pilih Stakeholder Institusi"
+                                        placeholder="Pilih Stakeholder"
                                         onSearch={
                                             handleStakeholderInstitutionOptions
                                         }
@@ -274,10 +274,10 @@ const Create = (props: TPropsCreatePage) => {
                                 <Form.Item
                                     rules={[yupSync]}
                                     name="stakeholder_id"
-                                    label="Stakeholder Pengusul"
+                                    label="Nama Pengusul"
                                 >
                                     <Select
-                                        placeholder="Pilih Stakeholder Pengusul"
+                                        placeholder="Pilih Nama Pengusul"
                                         onSearch={
                                             handleStakeholderProposerOptions
                                         }

@@ -34,6 +34,7 @@ import { checkPermission, createYupSync } from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
+import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -324,11 +325,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         >
                                             <Select
                                                 placeholder="PIlih tipe penyerahan"
-                                                options={handover_types}
+                                                options={assessmentTypeOption}
                                             />
                                         </Form.Item>
                                     </Col>
-                                    <Col span={12} className="gutter-row">
+                                    {/* <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="handover_method"
@@ -339,7 +340,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                 options={handover_methods}
                                             />
                                         </Form.Item>
-                                    </Col>
+                                    </Col> */}
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
