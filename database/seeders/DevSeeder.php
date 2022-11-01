@@ -35,6 +35,7 @@ class DevSeeder extends Seeder
             TestDraftPksSeeder::class,
             TestLegalReviewSubmissionSeeder::class,
             TestLegalReviewSeeder::class,
+            TestPksSeeder::class,
             TestSpmSeeder::class,
         ]);
     }
