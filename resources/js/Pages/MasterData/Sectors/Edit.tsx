@@ -28,7 +28,7 @@ const DummyYears = [
         label: "2022",
         value: 2022,
     },
-]
+];
 
 const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
@@ -39,7 +39,6 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
 });
 
 const CreatePage = ({ data }: TPropsSector) => {
-
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const { id: sectorId } = data;
@@ -59,7 +58,7 @@ const CreatePage = ({ data }: TPropsSector) => {
             year: data.year,
             budget_amount: data.budget_amount,
             is_active: data.is_active,
-        }
+        },
     });
 
     const onSubmit = handleSubmit((data) => {
@@ -87,10 +86,14 @@ const CreatePage = ({ data }: TPropsSector) => {
                 title="Edit Sektor"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: 'Edit', href: Route.UpdateSector },
+                    { label: "Daftar Sektor", href: Route.Sectors },
+                    {
+                        label: "Edit Sektor",
+                        href: `${Route.UpdateSector}/${sectorId}`,
+                    },
                 ]}
             >
-                <ContainerForm title="Edit Sektor" >
+                <ContainerForm title="Edit Sektor">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -99,7 +102,6 @@ const CreatePage = ({ data }: TPropsSector) => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                     >
-
                         <ControlledTextInput
                             control={control}
                             name="name"

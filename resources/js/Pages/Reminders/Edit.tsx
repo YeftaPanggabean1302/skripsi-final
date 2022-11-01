@@ -103,6 +103,7 @@ const Edit = (props: TProps): JSX.Element => {
         <Main
             title="Edit Reminder"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Reminder", href: Route.Reminder },
                 { label: "Edit Reminder", href: null },
             ]}

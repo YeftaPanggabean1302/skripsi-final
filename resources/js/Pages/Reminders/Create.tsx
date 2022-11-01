@@ -98,6 +98,7 @@ const Create = (props: TProps): JSX.Element => {
         <Main
             title="Tambah Reminder"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Reminder", href: Route.Reminder },
                 { label: "Tambah Reminder", href: null },
             ]}
@@ -131,7 +132,7 @@ const Create = (props: TProps): JSX.Element => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Form Tambah Reminder
+                                Tambah Reminder
                             </Typography.Title>
                         }
                     >

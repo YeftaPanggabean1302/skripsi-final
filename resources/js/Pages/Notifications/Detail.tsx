@@ -49,6 +49,7 @@ const Detail = (props: TProps): JSX.Element => {
         <Main
             title="Detail Notifikasi"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Notifikasi", href: Route.Notification },
                 { label: "Detail Notifikasi", href: null },
             ]}

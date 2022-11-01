@@ -28,8 +28,9 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
         <Main
             title="Detail Sektor"
             breadcrumbs={[
-                { label: "Sektor", href: `${Route.Sectors}` },
-                { label: "Detail", href: `${Route.Sectors}/${data.id}` },
+                { label: "Master Data", href: null },
+                { label: "Daftar Sektor", href: Route.Sectors },
+                { label: "Detail Sektor", href: `${Route.Sectors}/${data.id}` },
             ]}
         >
             <Row

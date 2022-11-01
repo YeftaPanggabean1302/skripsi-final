@@ -28,7 +28,7 @@ const DummyYears = [
         label: "2022",
         value: 2022,
     },
-]
+];
 
 const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
@@ -39,7 +39,6 @@ const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
 });
 
 const CreatePage = () => {
-
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -79,10 +78,11 @@ const CreatePage = () => {
                 title="Tambah Sektor"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: 'Tambah', href: Route.CreateSector },
+                    { label: "Daftar Sektor", href: Route.Sectors },
+                    { label: "Tambah Sektor", href: Route.CreateSector },
                 ]}
             >
-                <ContainerForm title="Tambah Sektor" >
+                <ContainerForm title="Tambah Sektor">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -91,7 +91,6 @@ const CreatePage = () => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                     >
-
                         <ControlledTextInput
                             control={control}
                             name="name"
@@ -117,7 +116,8 @@ const CreatePage = () => {
                             placeholder="Pilih Tahun"
                             optionFilterProp="children"
                             control={control}
-                            options={DummyYears} />
+                            options={DummyYears}
+                        />
 
                         <ControlledTextInput
                             control={control}

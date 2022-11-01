@@ -110,7 +110,10 @@ const Index = (props: IProps): JSX.Element => {
     return (
         <Main
             title="Daftar Notifikasi"
-            breadcrumbs={[{ label: "Dashboard", href: Route.Dashboard }]}
+            breadcrumbs={[
+                { label: "Master Data", href: null },
+                { label: "Daftar Notifikasi", href: Route.Notification },
+            ]}
         >
             <DataTable
                 loading={false}

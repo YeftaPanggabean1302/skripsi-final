@@ -1,25 +1,24 @@
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Button, Col, Form, Row, Space, Typography } from "antd";
+import { Button, Col, Form, Row, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { Main } from "../../../Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
+import * as yup from "yup";
+import Container from "../../../Components/Container/Container";
+import ControlledMultipleCheckbox from "../../../Components/Form/ControlledInputs/ControlledMultipleCheckbox";
+import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
+import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
+import { SelectOption } from "../../../Components/Form/Inputs/SelectInput";
+import { EndpointRoute, Route } from "../../../Enums/Route";
+import { useLoading } from "../../../Modules/Common";
 import {
     TDataSupportDocument,
     TFormSupportDocument,
 } from "../../../Modules/SupportDocument";
-import * as yup from "yup";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
 import { setServerError, useServerError } from "../../../Utils/error";
-import Container from "../../../Components/Container/Container";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
-import { SelectOption } from "../../../Components/Form/Inputs/SelectInput";
-import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
-import ControlledMultipleCheckbox from "../../../Components/Form/ControlledInputs/ControlledMultipleCheckbox";
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
 
 const schema: yup.SchemaOf<TFormSupportDocument> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -107,9 +106,10 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
             }`}
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
                     label: "Daftar Dokumen Pendukung",
-                    href: `${Route.SupportDocument}`,
+                    href: Route.SupportDocument,
                 },
                 {
                     label: isUpdate
@@ -121,13 +121,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 },
             ]}
         >
-            <HeaderTitle
-                title={
-                    isUpdate
-                        ? "Edit Dokumen Pendukung"
-                        : "Tambah Dokumen Pendukung"
-                }
-            />
             <Form
                 labelCol={{ span: 6 }}
                 labelAlign="right"

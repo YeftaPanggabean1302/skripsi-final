@@ -27,8 +27,12 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
         <Main
             title="Detail Wilayah"
             breadcrumbs={[
-                { label: "Wilayah", href: `${Route.Locations}` },
-                { label: "Detail", href: `${Route.Locations}/${data.id}` },
+                { label: "Master Data", href: null },
+                { label: "Daftar Wilayah", href: Route.Locations },
+                {
+                    label: "Detail Wilayah",
+                    href: `${Route.Locations}/${data.id}`,
+                },
             ]}
         >
             <Row
