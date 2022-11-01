@@ -35,6 +35,8 @@ class DetailResource extends JsonResource
             'body' => $this->body,
             'cc' => $this->cc,
             'bcc' => $this->bcc,
+            'template_namespace' => $this->template_namespace,
+            'template_name' => $this->template_name,
             'is_active' => $this->is_active,
             'created_at' => $this->created_at->translatedformat('d F Y'),
             'created_by' => $this->createdBy->name,

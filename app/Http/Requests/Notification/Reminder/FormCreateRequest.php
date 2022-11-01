@@ -36,6 +36,8 @@ class FormCreateRequest extends FormRequest
             'bcc' => ['nullable'],
             'subject' => ['required_if:send_via,email'],
             'body' => ['required'],
+            'template_namespace' => ['required_if:send_via,whatsapp'],
+            'template_name' => ['required_if:send_via,whatsapp'],
         ];
     }
 
@@ -92,6 +94,7 @@ class FormCreateRequest extends FormRequest
                 'is_whatsapp' => $this->input('is_whatsapp'),
                 'is_email' => $this->input('is_email'),
                 ...$this->changeValueIfWhatsappActived(),
+                ...$this->changeValueIfEmailActived(),
             ]
         );
     }
@@ -107,6 +110,19 @@ class FormCreateRequest extends FormRequest
             'cc' => !$this->input('is_whatsapp') ? $this->input('cc') : null,
             'bcc' => !$this->input('is_whatsapp') ? $this->input('bcc') : null,
             'subject' => !$this->input('is_whatsapp') ? $this->input('subject') : null,
+        ];
+    }
+
+    /**
+     * Change values if email is active
+     *
+     * @return array
+     */
+    private function changeValueIfEmailActived(): array
+    {
+        return [
+            'template_namespace' => !$this->input('is_email') ? $this->input('template_namespace') : null,
+            'template_name' => !$this->input('is_email') ? $this->input('template_name') : null,
         ];
     }
 }
