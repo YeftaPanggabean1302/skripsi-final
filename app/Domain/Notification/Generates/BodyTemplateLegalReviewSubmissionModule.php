@@ -57,4 +57,14 @@ class BodyTemplateLegalReviewSubmissionModule extends BaseGenerateBodyNotificati
 
         return '<a href="' . url($url) . '">' . url($url) . '</a>';
     }
+
+    /**
+     * Set default value link original
+     *
+     * @return string
+     */
+    protected function linkOriginal(): string
+    {
+        return "/legal-review-submissions/{$this->event->data->id}";
+    }
 }

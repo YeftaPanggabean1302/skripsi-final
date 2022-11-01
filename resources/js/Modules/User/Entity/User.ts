@@ -1,3 +1,4 @@
+import { TUnreadNotification } from "./../../Notification/Entity/Notification";
 import { TDataRole } from "../../Role";
 
 export type TDataUser = {
@@ -9,6 +10,8 @@ export type TDataUser = {
     phone_numbers: string;
     whatsapp_number: string;
     role: TDataRole;
+    totalUnreadNofications: number;
+    unreadNotifications: TUnreadNotification[];
 };
 
 export type TFormUser = Omit<TDataUser, "id" | "role"> & {

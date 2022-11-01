@@ -338,6 +338,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'NotificationSettingController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'NotificationSettingController@update');
     });
+
+    Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::post('/{id}/read', 'NotificationController@markAsRead');
+    });
 });
 
 Route::middleware('auth')->group(function () {
