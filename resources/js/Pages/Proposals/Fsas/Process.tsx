@@ -136,7 +136,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
@@ -158,6 +158,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                                   "Proses"
                                               } ${proposal.phase}`}
                                     </Tag>
+                                    {/* TODO: potentially removed */}
                                     {/* {proposal.is_rejected !== null && (
                                         <Tag
                                             color={
@@ -245,7 +246,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 </Row>
                             </Form>
                         </Col>
-                        <Col
+                        {/* <Col
                             span={8}
                             style={{
                                 borderLeft: "1px solid #dadada",
@@ -269,7 +270,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 format={dateFormatList}
                                 style={{ width: "100%", marginTop: "10px" }}
                             />
-                        </Col>
+                        </Col> */}
                     </Row>
                 </Card>
             </Main>

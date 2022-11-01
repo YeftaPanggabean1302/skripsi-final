@@ -2,7 +2,7 @@ import { TDataAttachment } from "@/Modules/Attachments";
 
 export type TFormAssessment = {
     handover_type: string;
-    handover_method: string;
+    // handover_method: string;
     stage_percentage: string[];
     upload_file: string;
     approved_budget: number;

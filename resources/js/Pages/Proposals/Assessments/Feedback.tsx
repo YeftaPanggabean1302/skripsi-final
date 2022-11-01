@@ -35,6 +35,7 @@ import { checkPermission, createYupSync } from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
+import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -61,7 +62,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         handover_type: yup
             .string()
             .required("Field tipe penyerahan wajib diisi"),
-        handover_method: yup.string().nullable(),
+        // handover_method: yup.string().nullable(),
         stage_percentage: yup.array().when("handover_type", {
             is: EAssessmentType.Termin,
             then: yup
@@ -187,7 +188,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
                                     <Title level={4}>
@@ -278,7 +279,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 disabled={!isHasPermissionFeedback}
                                 layout="vertical"
                                 initialValues={{
-                                    handover_method: assessment.handover_method,
+                                    // handover_method: assessment.handover_method,
                                     handover_type: assessment.handover_type,
                                     stage_percentage:
                                         assessment.stage_percentage?.split(","),
@@ -304,11 +305,11 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                         >
                                             <Select
                                                 placeholder="PIlih tipe penyerahan"
-                                                options={handover_types}
+                                                options={assessmentTypeOption}
                                             />
                                         </Form.Item>
                                     </Col>
-                                    <Col span={12} className="gutter-row">
+                                    {/* <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="handover_method"
@@ -319,7 +320,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                                 options={handover_methods}
                                             />
                                         </Form.Item>
-                                    </Col>
+                                    </Col> */}
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
@@ -397,7 +398,8 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                             </Form>
                         </Col>
-                        <Col
+                        {/* TODO: potentially removed */}
+                        {/* <Col
                             span={8}
                             style={{
                                 borderLeft: "1px solid #dadada",
@@ -421,7 +423,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 format={dateFormatList}
                                 style={{ width: "100%", marginTop: "10px" }}
                             />
-                        </Col>
+                        </Col> */}
                     </Row>
                 </Card>
             </Main>

@@ -152,7 +152,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        !proposal.is_rejected &&
+                        (!proposal.is_rejected &&
                             fsa.data.status === EProposalStatus.Approval &&
                             checkPermission(
                                 permissions,
@@ -180,40 +180,41 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         </Button>
                                     </Space>
                                 </Row>
-                            ),
-                        !proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.UploadFinal &&
-                            checkPermission(
-                                permissions,
-                                Permission.uploadFsaFinal,
-                            ) && (
-                                <Row
-                                    justify="end"
-                                    style={{ padding: "0.5rem 1.5rem" }}
-                                >
-                                    <Space>
-                                        <Button
-                                            type="ghost"
-                                            onClick={handleCancel}
-                                        >
-                                            Simpan
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            disabled={!isValid}
-                                            loading={isLoading}
-                                            onClick={onSubmitFinalUpload}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </Space>
-                                </Row>
-                            ),
+                            )) ||
+                            (!proposal.is_rejected &&
+                                fsa.data.status ===
+                                    EProposalStatus.UploadFinal &&
+                                checkPermission(
+                                    permissions,
+                                    Permission.uploadFsaFinal,
+                                ) && (
+                                    <Row
+                                        justify="end"
+                                        style={{ padding: "0.5rem 1.5rem" }}
+                                    >
+                                        <Space>
+                                            <Button
+                                                type="ghost"
+                                                onClick={handleCancel}
+                                            >
+                                                Simpan
+                                            </Button>
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                disabled={!isValid}
+                                                loading={isLoading}
+                                                onClick={onSubmitFinalUpload}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        </Space>
+                                    </Row>
+                                )),
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
@@ -480,7 +481,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 )}
                             </Form>
                         </Col>
-                        <Col
+                        {/* TODO: potentially removed */}
+                        {/* <Col
                             span={8}
                             style={{
                                 borderLeft: "1px solid #dadada",
@@ -504,7 +506,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 format={dateFormatList}
                                 style={{ width: "100%", marginTop: "10px" }}
                             />
-                        </Col>
+                        </Col> */}
                     </Row>
                 </Card>
             </Main>
