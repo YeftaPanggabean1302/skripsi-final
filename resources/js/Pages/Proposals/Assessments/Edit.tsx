@@ -222,7 +222,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
                                     <Title level={4}>
@@ -432,7 +432,8 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                             </Form>
                         </Col>
-                        <Col
+                        {/* TODO: potentially removed */}
+                        {/* <Col
                             span={8}
                             style={{
                                 borderLeft: "1px solid #dadada",
@@ -456,7 +457,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 format={dateFormatList}
                                 style={{ width: "100%", marginTop: "10px" }}
                             />
-                        </Col>
+                        </Col> */}
                     </Row>
                 </Card>
             </Main>

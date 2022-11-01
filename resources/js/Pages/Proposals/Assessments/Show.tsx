@@ -245,7 +245,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                     ]}
                 >
                     <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
                                     <Title level={4}>
@@ -372,7 +372,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         </Typography.Text>
                                         <div>{assessment.handover_type}</div>
                                     </Col>
-                                    <Col span={12}>
+                                    {/* <Col span={12}>
                                         <Typography.Text
                                             type="secondary"
                                             style={{
@@ -383,7 +383,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             Metode Serah Terima
                                         </Typography.Text>
                                         <div>{assessment.handover_method}</div>
-                                    </Col>
+                                    </Col> */}
                                 </Row>
                                 {assessment.stage_percentage && (
                                     <Row style={{ marginTop: "1.5rem" }}>
@@ -676,7 +676,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </>
                                 )}
                         </Col>
-                        <Col
+                        {/* TODO: potentially removed */}
+                        {/* <Col
                             span={8}
                             style={{
                                 borderLeft: "1px solid #dadada",
@@ -700,7 +701,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 format={dateFormatList}
                                 style={{ width: "100%", marginTop: "10px" }}
                             />
-                        </Col>
+                        </Col> */}
                     </Row>
                 </Card>
             </Main>
