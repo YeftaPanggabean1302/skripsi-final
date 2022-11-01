@@ -154,7 +154,10 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                 breadcrumbs={[
                     { label: "Master Data", href: null },
                     { label: "Daftar Stakeholder", href: Route.Stakeholders },
-                    { label: "Tambah Stakeholder", href: null },
+                    {
+                        label: "Tambah Stakeholder",
+                        href: Route.CreateStakeholder,
+                    },
                 ]}
             >
                 <ContainerForm title="Tambah Stakeholder">

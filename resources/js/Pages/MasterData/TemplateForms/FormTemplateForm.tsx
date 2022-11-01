@@ -101,9 +101,15 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                 { label: "Master Data", href: null },
                 { label: "Daftar Template Form", href: Route.TemplateForm },
                 {
-                    label: isUpdate
-                        ? "Edit Template Form"
-                        : "Tambah Template Form",
+                    label: "Master Data",
+                    href: null,
+                },
+                {
+                    label: "Daftar Template Form",
+                    href: `${Route.TemplateForm}`,
+                },
+                {
+                    label: isUpdate ? "Edit Template" : "Tambah Template",
                     href: isUpdate
                         ? `${Route.UpdateTemplateForm}/${data.id}`
                         : `${Route.CreateTemplateForm}`,

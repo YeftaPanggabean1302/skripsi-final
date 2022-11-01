@@ -75,8 +75,14 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
         <Main
             title="Detail Template Form"
             breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Template Form", href: Route.TemplateForm },
+                {
+                    label: "Master Data",
+                    href: null,
+                },
+                {
+                    label: "Daftar Template Form",
+                    href: `${Route.TemplateForm}`,
+                },
                 {
                     label: "Detail Template Form",
                     href: `${Route.TemplateForm}/${id}`,

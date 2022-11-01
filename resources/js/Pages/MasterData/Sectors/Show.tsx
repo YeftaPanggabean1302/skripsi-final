@@ -34,20 +34,12 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                     marginTop: "2rem",
                 }}
             >
-                <Typography.Title
-                    level={2}
-                    style={{
-                        color: "#01048A",
-                    }}
-                >
-                    {/* {data.village} */}
-                </Typography.Title>
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateSector}/${data.id}`}>
