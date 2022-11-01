@@ -87,14 +87,9 @@ const DistributionMemoApproval = (
         <Main
             title="Memo Penyaluran"
             breadcrumbs={[
-                {
-                    label: "Memo Penyaluran",
-                    href: `${Route.DistributionMemo}`,
-                },
-                {
-                    label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${props?.id}`,
-                },
+                { label: "Memo penyaluran", href: null },
+                { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
+                { label: "Detail Memo Penyaluran", href: `${Route.DistributionMemo}/${props?.id}` },
                 {
                     label: "Keputusan",
                     href: `${Route.DistributionMemo}/${props?.id}/approval`,
