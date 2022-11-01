@@ -22,7 +22,9 @@ class ApprovalEvent
     public function __construct(
         public mixed $data,
         public string|array $role,
-        public string $trigger
+        public string $trigger,
+        public string|null $reminder_name = null,
+        public bool $is_reminder = false,
     ) {
     }
 }

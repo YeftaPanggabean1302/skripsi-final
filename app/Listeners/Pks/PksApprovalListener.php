@@ -7,6 +7,7 @@ use App\Domain\Notification\Generates\BodyTemplatePksModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Domain\Transaction\Models\Pks;
 use App\Events\ApprovalEvent;
 use App\Mail\PksApprovalMail;
@@ -39,14 +40,24 @@ class PksApprovalListener implements ShouldQueue
         $data = (new BodyTemplatePksModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
-        NotificationSetting::with('to')
-            ->whereModule(ModuleName::PKS)
-            ->whereTrigger($event->trigger)
-            ->whereIsActive(true)
-            ->get()
-            ->each(function (NotificationSetting $notification) use ($data, $users) {
-                $this->sendManyUsersNotification($notification, $data, $users, PksApprovalMail::class);
-            });
+        if ($event->is_reminder) {
+            Reminder::with('to')
+                ->whereName($event->reminder_name)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (Reminder $reminder) use ($data, $users) {
+                    $this->sendManyUsersNotification($reminder, $data, $users, PksApprovalMail::class);
+                });
+        } else {
+            NotificationSetting::with('to')
+                ->whereModule(ModuleName::PKS)
+                ->whereTrigger($event->trigger)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (NotificationSetting $notification) use ($data, $users) {
+                    $this->sendManyUsersNotification($notification, $data, $users, PksApprovalMail::class);
+                });
+        }
     }
 
     /**

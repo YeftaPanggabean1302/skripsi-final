@@ -3,10 +3,11 @@
 namespace App\Listeners\LegalReview;
 
 use App\Domain\IAM\Models\User;
-use App\Domain\Notification\Generates\BodyTemplateLegalReviewModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Notification\Generates\BodyTemplateLegalReviewModule;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Events\ApprovalEvent;
 use App\Mail\LegalReviewApprovalMail;
@@ -39,14 +40,24 @@ class LegalReviewApprovalListener implements ShouldQueue
         $data = (new BodyTemplateLegalReviewModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
-        NotificationSetting::with('to')
-            ->whereModule(ModuleName::LEGAL_REVIEW)
-            ->whereTrigger($event->trigger)
-            ->whereIsActive(true)
-            ->get()
-            ->each(function (NotificationSetting $notification) use ($data, $users) {
-                $this->sendManyUsersNotification($notification, $data, $users, LegalReviewApprovalMail::class);
-            });
+        if ($event->is_reminder) {
+            Reminder::with('to')
+                ->whereName($event->reminder_name)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (Reminder $reminder) use ($data, $users) {
+                    $this->sendManyUsersNotification($reminder, $data, $users, LegalReviewApprovalMail::class);
+                });
+        } else {
+            NotificationSetting::with('to')
+                ->whereModule(ModuleName::LEGAL_REVIEW)
+                ->whereTrigger($event->trigger)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (NotificationSetting $notification) use ($data, $users) {
+                    $this->sendManyUsersNotification($notification, $data, $users, LegalReviewApprovalMail::class);
+                });
+        }
     }
 
     /**

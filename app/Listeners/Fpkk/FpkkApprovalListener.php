@@ -7,6 +7,7 @@ use App\Domain\Notification\Generates\BodyTemplateFpkkModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Events\ApprovalEvent;
 use App\Mail\FpkkApprovalMail;
@@ -39,14 +40,24 @@ class FpkkApprovalListener implements ShouldQueue
         $data = (new BodyTemplateFpkkModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
-        NotificationSetting::with('to')
-            ->whereModule(ModuleName::FPKK)
-            ->whereTrigger($event->trigger)
-            ->whereIsActive(true)
-            ->get()
-            ->each(function (NotificationSetting $notification) use ($data, $users) {
-                $this->sendManyUsersNotification($notification, $data, $users, FpkkApprovalMail::class);
-            });
+        if ($event->is_reminder) {
+            Reminder::with('to')
+                ->whereName($event->reminder_name)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (Reminder $reminder) use ($data, $users) {
+                    $this->sendManyUsersNotification($reminder, $data, $users, FpkkApprovalMail::class);
+                });
+        } else {
+            NotificationSetting::with('to')
+                ->whereModule(ModuleName::FPKK)
+                ->whereTrigger($event->trigger)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (NotificationSetting $notification) use ($data, $users) {
+                    $this->sendManyUsersNotification($notification, $data, $users, FpkkApprovalMail::class);
+                });
+        }
     }
 
     /**
