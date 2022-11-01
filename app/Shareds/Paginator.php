@@ -78,11 +78,11 @@ class Paginator
 
                 foreach ($proposal->proposalMemo as $propMemo) {
                     $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
-                
                 }
 
                 foreach ($proposal->spm as $spm) {
-                    $total['realization'] += $spm->payment_amount ?? 0;
+                    if (strtolower($spm['status']) == strtolower(ProposalStatus::DONE))
+                        $total['realization'] += $spm->payment_amount ?? 0;
                 }
             }
         }
@@ -114,7 +114,8 @@ class Paginator
                 $total_spm = 0;
                 
                 foreach ($proposal->spm as $spm) {
-                    $total_spm += $spm['payment_amount'];
+                    if (strtolower($spm['status']) == strtolower(ProposalStatus::DONE))
+                        $total_spm += $spm->payment_amount;
                 }
                 
                 foreach ($proposal->proposalMemo as $propMemo) {
@@ -153,7 +154,7 @@ class Paginator
             }
             
             if (strtolower($proposal->proposal_status) == strtolower(ProposalStatus::DONE) && $proposal->type == ProposalType::TJSL) {
-                $proposal->proposal_status = $proposal->memo_status ?? "MEMO";
+                $proposal->proposal_status = $proposal->memo_status . " MEMO" ?? "MEMO";
                 if ($proposal->memo_status && strtolower($proposal->memo_status) == "done") {
                     $proposal->proposal_status = $proposal->fpkk_status ? $proposal->fpkk_status . " FPKK" : "FPKK";
 
