@@ -45,34 +45,31 @@ class NotificationResource extends JsonResource
      * @param  \Illuminate\Notifications\DatabaseNotification  $notification
      * @return string
      */
-    private function generateMessage($notification)
+    private function generateMessage($notification): string
     {
         $data = $notification->data;
-        $message = '';
+        $message = ucfirst($data['request_type']) . ' nomor ' . $data['request_number'];
 
-        // TODO: use condition to generate message based on notification status.
-        if ($data['request_status'] == NotificationMessageStatus::APPROVAL) {
-            $message = $data['request_name'] . ' meminta persetujuan anda untuk ' . $data['request_type'] . ' nomor ' . $data['request_number'];
+        if ($data['request_status'] === NotificationMessageStatus::APPROVAL) {
+            $message = $data['request_name'] . ' meminta persetujuan Anda untuk ' . $message;
         }
 
-        if ($data['request_status'] == NotificationMessageStatus::APPROVED) {
-            $message = $data['request_type'] . ' nomor ' . $data['request_number'] . ' telah disetujui';
+        if ($data['request_status'] === NotificationMessageStatus::APPROVED) {
+            $message = $message . ' telah disetujui';
         }
 
-        if ($data['request_status'] == NotificationMessageStatus::REJECTED) {
-            $message = $data['request_type'] . ' nomor ' . $data['request_number'] . ' telah ditolak';
+        if ($data['request_status'] === NotificationMessageStatus::REJECTED) {
+            $message = $message . ' telah ditolak';
         }
 
-        if ($data['request_status'] == NotificationMessageStatus::FEEDBACK) {
-            $message = $data['request_type'] . ' nomor ' . $data['request_number'] . ' meminta perbaikan';
+        if ($data['request_status'] === NotificationMessageStatus::FEEDBACK) {
+            $message = $message . ' memerlukan perbaikan';
         }
 
-        if ($data['request_status'] == NotificationMessageStatus::SEND_TO_PIC_DH) {
-            $message = $data['request_type'] . ' nomor ' . $data['request_number'] . ' telah dikirim ke PIC DH (' . $data['request_name'] . ')';
+        if ($data['request_status'] === NotificationMessageStatus::SEND_TO_PIC_DH) {
+            $message = $message . ' telah dikirim ke PIC DH';
         }
 
-        return $message
-            ? $message . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y')
-            : $data['request_name'] . ' meminta/telah ' . strtolower($data['request_status']) . ' ' . $data['request_type'] . ' kepada ' . $data['user_name'] . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y');
+        return $message . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y');
     }
 }
