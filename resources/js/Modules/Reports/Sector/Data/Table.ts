@@ -58,7 +58,9 @@ export const IndexTableColumn = [
         title: "Pemantauan / avg %",
         key: "pemantauan",
         dataIndex: "pemantauan",
-        render: (value, record) => `${record.pemantauan} / ${value % 1 === 0 ? value : parseFloat(value).toFixed(2)}%`,
+        render: (value, record) => (
+            `${value} / ${record.pemantauan_percentage % 1 === 0 ? record.pemantauan_percentage : parseFloat(record.pemantauan_percentage).toFixed(2)}%`
+        ),
     },
 ];
 
