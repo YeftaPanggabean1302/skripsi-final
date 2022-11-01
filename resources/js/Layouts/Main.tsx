@@ -406,12 +406,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                 <Menu
                                     items={userInfo.unreadNotifications?.map(
                                         (notification) => {
-                                            const {
-                                                request_name,
-                                                request_status,
-                                                request_number,
-                                                user_name,
-                                            } = notification.data;
                                             return {
                                                 label: (
                                                     <div
@@ -419,22 +413,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                                             width: "400px",
                                                         }}
                                                     >
-                                                        {request_name}{" "}
-                                                        mengajukan{" "}
-                                                        {request_status}{" "}
-                                                        {request_number} kepada{" "}
-                                                        {user_name} pada tanggal{" "}
-                                                        {formatDate(
-                                                            notification.created_at,
-                                                        )}
+                                                        {notification.message}
                                                     </div>
                                                 ),
                                                 key: notification.id,
                                                 onClick: () =>
                                                     handleReadNotification(
                                                         notification.id,
-                                                        notification.data
-                                                            .link_original,
+                                                        notification.link_original,
                                                     ),
                                             };
                                         },
