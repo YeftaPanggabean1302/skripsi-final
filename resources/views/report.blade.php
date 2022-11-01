@@ -9,22 +9,53 @@
     <style>
         @page { size: 30cm 50cm portrait; }
 
-        table {
-            font-family: arial, sans-serif;
-            border-collapse: collapse;
-            width: 100%;
-        }
-        
-        td, th {
-            border: 1px solid #dddddd;
-            text-align: left;
-            padding: 8px;
-        }
-        
-        tr:nth-child(even) {
-            background-color: #00BFFF;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
         }
 
+        table {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            color: rgba(0, 0, 0, 0.85);
+            font-variant: tabular-nums;
+            line-height: 1.5715;
+            list-style: none;
+            font-feature-settings: 'tnum';
+            position: relative;
+            font-size: 14px;
+            background: #fff;
+            border-radius: 6px;
+            width: 100%;
+            text-align: left;
+            border-radius: 6px 6px 0 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            display: table;
+            border: 1px solid #e7e8f2;
+        }
+
+        thead > tr > th,
+        tbody > tr > td,
+        tfoot > tr > th,
+        tfoot > tr > td {
+            position: relative;
+            padding: 1rem;
+            overflow-wrap: break-word;
+        }
+
+        thead > tr > th {
+            position: relative;
+            color: rgba(0, 0, 0, 0.85);
+            text-align: left;
+            background: #FAFAFE;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody > tr > td {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
         .page-break {
             page-break-after: always;
         }
@@ -109,20 +140,24 @@
 
     <h1 style="text-align: center">Report Sector Proposal</h1>
     <table>
-        <tr>
-            <th>No</th>
-            <th>Sector</th>
-            <th>FSA</th>
-            <th>Survey</th>
-            <th>Assessment</th>
-            <th>Memo Penyaluran</th>
-            <th>FPKK</th>
-            <th>PKS & Legal Review</th>
-            <th>BAST</th>
-            <th>SPM/PUM</th>
-            <th>Pemantauan / avg %</th>
-        </tr>
-        @foreach ($data['data']['sectors'] as $item)
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Sector</th>
+                <th>FSA</th>
+                <th>Survey</th>
+                <th>Assessment</th>
+                <th>Memo Penyaluran</th>
+                <th>FPKK</th>
+                <th>PKS & Legal Review</th>
+                <th>BAST</th>
+                <th>SPM/PUM</th>
+                <th>Pemantauan / avg %</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach ($data['data']['sectors'] as $item)
             <tr>
                 <td>{{ $item['id'] }}</td>
                 <td>{{ $item['name'] }}</td>
@@ -134,37 +169,72 @@
                 <td>{{ $item['index']['PKS'] }}</td>
                 <td>{{ $item['index']['BAST'] }}</td>
                 <td>{{ $item['index']['SPM'] }}</td>
-                <td>{{ $item['index']['pemantauan'] }}</td>
+                <td>
+                    {{ $item['index']['pemantauan'] }} / 
+                    @if (substr(number_format($item['index']['pemantauan_percentage'], 2), -2) == '00')
+                        {{ $item['index']['pemantauan_percentage'] }}
+                    @else
+                        {{ number_format($item['index']['pemantauan_percentage'], 2) }}
+                    @endif
+                    %
+                </td>
             </tr>
-        @endforeach
+            @endforeach
+        </tbody>
     </table>
 
     <div class="page-break"></div>
 
     <h1 style="text-align: center">Report Sector Alokasi - Realisasi</h1>
     <table>
-        <tr>
-            <th>No</th>
-            <th>Sector</th>
-            <th>Alokasi</th>
-            <th>% Alokasi</th>
-            <th>Komitmen</th>
-            <th>% Komitmen</th>
-            <th>Realisasi</th>
-            <th>% Realisasi</th>
-        </tr>
-        @foreach ($data['data']['sectors'] as $item)
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Sector</th>
+                <th>Alokasi</th>
+                <th>% Alokasi</th>
+                <th>Komitmen</th>
+                <th>% Komitmen</th>
+                <th>Realisasi</th>
+                <th>% Realisasi</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach ($data['data']['sectors'] as $item)
             <tr>
                 <td>{{ $item['id'] }}</td>
                 <td>{{ $item['name'] }}</td>
-                <td>{{ $item['recap']['allocation'] }}</td>
-                <td>{{ $item['recap']['allocation_percentage'] }}</td>
-                <td>{{ $item['recap']['commitment'] }}</td>
-                <td>{{ $item['recap']['commitment_percentage'] }}</td>
-                <td>{{ $item['recap']['realization'] }}</td>
-                <td>{{ $item['recap']['realization_percentage'] }}</td>
+                <td>{{ number_format($item['recap']['allocation'], 0, ',', '.') }}</td>
+                <td>
+                    @if (substr(number_format($item['recap']['allocation_percentage'], 2), -2) == '00')
+                        {{ $item['recap']['allocation_percentage'] }}
+                    @else
+                        {{ number_format($item['recap']['allocation_percentage'], 2) }}
+                    @endif
+                    %
+                </td>
+                <td>{{ number_format($item['recap']['commitment'], 0, ',', '.') }}</td>
+                <td>
+                    @if (substr(number_format($item['recap']['commitment_percentage'], 2), -2) == '00')
+                        {{ $item['recap']['commitment_percentage'] }}
+                    @else
+                        {{ number_format($item['recap']['commitment_percentage'], 2) }}
+                    @endif
+                    %
+                </td>
+                <td>{{ number_format($item['recap']['realization'], 0, ',', '.') }}</td>
+                <td>
+                    @if (substr(number_format($item['recap']['realization_percentage'], 2), -2) == '00')
+                        {{ $item['recap']['realization_percentage'] }}
+                    @else
+                        {{ number_format($item['recap']['realization_percentage'], 2) }}
+                    @endif
+                    %
+                </td>
             </tr>
         @endforeach
+        </tbody>
     </table>
     
     <div class="page-break"></div>
