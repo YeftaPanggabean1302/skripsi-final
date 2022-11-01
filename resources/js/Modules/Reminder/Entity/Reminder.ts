@@ -15,6 +15,8 @@ export type TDataReminder = {
   cc: string;
   bcc: string;
   subject: string;
+  template_namespace: string;
+  template_name: string;
   body: string;
   created_at: string;
   created_by: string;

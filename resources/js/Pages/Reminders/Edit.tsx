@@ -61,6 +61,14 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
         is: "email",
         then: yup.string().required("Field judul wajib diisi"),
     }),
+    template_namespace: yup.string().when("send_via", {
+        is: "whatsapp",
+        then: yup.string().required("Field Template Namespace wajib diisi"),
+    }),
+    template_name: yup.string().when("send_via", {
+        is: "whatsapp",
+        then: yup.string().required("Field Template Name wajib diisi"),
+    }),
 });
 
 const yupSync = createYupSync(schema);
@@ -129,6 +137,10 @@ const Edit = (props: TProps): JSX.Element => {
                     bcc: data.bcc,
                     subject: data.subject,
                     body: data.body,
+                    // TODO: need to adjust
+                    template_namespace: null,
+                    // TODO: need to adjust
+                    template_name: null,
                 }}
             >
                 <Space
@@ -301,6 +313,26 @@ const Edit = (props: TProps): JSX.Element => {
                                                 rules={[yupSync]}
                                             >
                                                 <Input placeholder="Judul" />
+                                            </Form.Item>
+                                        </>
+                                    )}
+
+                                    {watchSendVia === "whatsapp" && (
+                                        <>
+                                            <Form.Item
+                                                name="template_namespace"
+                                                label="Template Namespace"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Namespace dari jatis" />
+                                            </Form.Item>
+
+                                            <Form.Item
+                                                name="template_name"
+                                                label="Template Name"
+                                                rules={[yupSync]}
+                                            >
+                                                <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
                                         </>
                                     )}

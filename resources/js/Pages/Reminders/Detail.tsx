@@ -149,6 +149,18 @@ const Detail = (props: TProps): JSX.Element => {
                                         {data.subject}
                                     </Descriptions.Item>
                                     <Descriptions.Item
+                                        label="Template Namespace"
+                                        span={spanCount}
+                                    >
+                                        {data.template_namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Name"
+                                        span={spanCount}
+                                    >
+                                        {data.template_name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
                                         label="Body"
                                         span={spanCount}
                                     >
