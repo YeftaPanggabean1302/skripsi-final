@@ -159,13 +159,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     };
 
     const handleSearchProposal = (keyword?: string) => {
-        Axios.post(
-            `${EndpointRoute.SelectOptionsProposalsFpkkApproved}`,
-            {
-                keyword: keyword,
-                columns: "proposal_number",
-            },
-        ).then((res) => {
+        Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
+            keyword: keyword,
+            columns: "proposal_number",
+        }).then((res) => {
             setProposals(res.data.data);
         });
     };
@@ -212,31 +209,23 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             : undefined,
                 }}
             >
-                <BoxContainer
-                    title={
-                        <Row justify="space-between" align="middle">
-                            <Col>
-                                <Typography.Title level={5}>
-                                    Tambah Draft PKS
-                                </Typography.Title>
-                            </Col>
-                            <Col>
-                                <Space direction="horizontal">
-                                    <Button loading={isLoading} onClick={handleDraft}>
-                                        Draft
-                                    </Button>
-                                    <Button
-                                        loading={isLoading}
-                                        type="primary"
-                                        htmlType="submit"
-                                    >
-                                        Kirim
-                                    </Button>
-                                </Space>
-                            </Col>
-                        </Row>
-                    }
-                >
+                <Row align="middle" justify="space-between">
+                    <HeaderTitle title="Tambah Draft Perjanjian Kerjasama (PKS)" />
+
+                    <Space direction="horizontal">
+                        <Button loading={isLoading} onClick={handleDraft}>
+                            Draft
+                        </Button>
+                        <Button
+                            loading={isLoading}
+                            type="primary"
+                            htmlType="submit"
+                        >
+                            Kirim
+                        </Button>
+                    </Space>
+                </Row>
+                <BoxContainer title={<></>}>
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>

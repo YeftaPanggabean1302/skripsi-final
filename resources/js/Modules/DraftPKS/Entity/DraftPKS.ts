@@ -1,5 +1,6 @@
-import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataDraftPKS = {
     id: number;
@@ -35,6 +36,7 @@ export type TDataDetailDraftPKS = {
 export type TPropsDraftPKS = {
     data: IPaginateResponse<TDataDraftPKS>;
     draft_pks_status_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TCreateDraftPKS = {

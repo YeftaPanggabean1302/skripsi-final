@@ -7,6 +7,12 @@ interface IDraftPKSCardProps {
 }
 
 const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
+    const pksAttachment =
+        pks?.attachment_sheets[
+            pks?.attachment_sheets?.length
+                ? pks?.attachment_sheets?.length - 1
+                : 0
+        ];
     return (
         <Card
             style={{
@@ -35,7 +41,9 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.proposal_label}</Typography.Text>
+                            <Typography.Text>
+                                {pks?.proposal_label}
+                            </Typography.Text>
                         </Col>
                     </Row>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -71,18 +79,16 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text
+                            <Typography.Link
+                                target="_blank"
+                                href={pksAttachment?.upload_file_url}
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
-                                {
-                                    pks?.attachment_sheets[
-                                        pks?.attachment_sheets?.length - 1
-                                    ]?.upload_file
-                                }
-                            </Typography.Text>
+                                {pksAttachment?.upload_file}
+                            </Typography.Link>
                         </Col>
                     </Row>
                 </Col>

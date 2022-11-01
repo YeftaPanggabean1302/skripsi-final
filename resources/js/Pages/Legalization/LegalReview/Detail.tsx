@@ -81,19 +81,22 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             title: "Lampiran",
             dataIndex: "upload_file",
             key: "upload_file",
-            render: (record, row, i) => (
-                <Typography.Text
-                    key={i}
-                    style={{
-                        color: "#01048A",
-                        cursor: "pointer",
-                    }}
-                    onClick={() => null}
-                    italic
-                >
-                    {record}
-                </Typography.Text>
-            ),
+            render: (record, row, i) => {
+                return (
+                    <Typography.Link
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        target="_blank"
+                        href={row.upload_file_url}
+                        italic
+                    >
+                        {record}
+                    </Typography.Link>
+                );
+            },
         },
     ];
 
@@ -349,20 +352,29 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            .attachment_sheet_submissions
+                                                            ?.length > 0 &&
+                                                        data
+                                                            .attachment_sheet_submissions[0]
+                                                            .upload_file_url
+                                                    }
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
                                                     italic
                                                 >
-                                                    {
+                                                    {data
+                                                        .attachment_sheet_submissions
+                                                        ?.length > 0 &&
                                                         data
                                                             .attachment_sheet_submissions[0]
-                                                            .upload_file
-                                                    }
-                                                </Typography.Text>
+                                                            .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -375,20 +387,27 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
-                                                    italic
-                                                >
-                                                    {
+                                                    target="_blank"
+                                                    href={
+                                                        data.attachment_sheets
+                                                            ?.length > 0 &&
                                                         data
                                                             .attachment_sheets[0]
-                                                            .upload_file
+                                                            .upload_file_url
                                                     }
-                                                </Typography.Text>
+                                                    italic
+                                                >
+                                                    {data.attachment_sheets
+                                                        ?.length > 0 &&
+                                                        data
+                                                            .attachment_sheets[0]
+                                                            .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         {data.status ===

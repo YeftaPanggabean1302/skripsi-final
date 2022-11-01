@@ -33,6 +33,8 @@ import { checkPermission, createYupSync } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
+import { Role } from "@/Enums/Role";
+import { EProposalStatus } from "@/Modules/Proposals";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewSubmissionDetail;
@@ -197,7 +199,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             dataIndex: "pic_dh",
             sorter: true,
             render: (record, row, i) => {
-                const pksUser = data.legalReviewSubmissionPksUser.find((selectedPks) => Number(selectedPks.pks_id) === Number(row.id));
+                const pksUser = data.legalReviewSubmissionPksUser.find(
+                    (selectedPks) =>
+                        Number(selectedPks.pks_id) === Number(row.id),
+                );
                 if (pksUser) {
                     return <>{pksUser.user_name}</>;
                 }
@@ -348,27 +353,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Final Upload
                                                 </Button>
                                             )}
-                                        <Button
-                                            target="_blank"
-                                            icon={
-                                                <img
-                                                    src="/images/download.svg"
-                                                    style={{
-                                                        marginRight: "10px",
-                                                    }}
-                                                    alt="icon"
-                                                />
-                                            }
-                                            style={{
-                                                color: "#01048A",
-                                                borderColor: "#01048A",
-                                            }}
-                                            href={
-                                                download_template_legal_review_submission
-                                            }
-                                        >
-                                            Unduh Template
-                                        </Button>
                                     </Space>
                                 </Col>
                             </Row>
@@ -420,20 +404,27 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
-                                                    italic
-                                                >
-                                                    {
+                                                    target="_blank"
+                                                    href={
+                                                        data.attachment_sheets
+                                                            ?.length > 0 &&
                                                         data
                                                             .attachment_sheets[0]
-                                                            .upload_file
+                                                            .upload_file_url
                                                     }
-                                                </Typography.Text>
+                                                    italic
+                                                >
+                                                    {data.attachment_sheets
+                                                        ?.length > 0 &&
+                                                        data
+                                                            .attachment_sheets[0]
+                                                            .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         {data.status ===
