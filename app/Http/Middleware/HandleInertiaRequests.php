@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\Notification\NotificationResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
@@ -79,7 +80,7 @@ class HandleInertiaRequests extends Middleware
                         'id' => $user->id,
                         'name' => $user->name,
                         'role' => $user->role,
-                        'unreadNotifications' => auth()->user()->unreadNotifications,
+                        'unreadNotifications' => new NotificationResource(auth()->user()->unreadNotifications),
                         'totalUnreadNofications' => auth()->user()->unreadNotifications->count(),
                     ];
                     $userInfo['role']['permissions'] = $role->permissions->pluck('key');
