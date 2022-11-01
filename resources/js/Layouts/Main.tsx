@@ -102,9 +102,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarRole.toString(),
                       ) && getItem("Peran & Akses", Route.RolePermission),
-                      permissionKeys.includes(
-                          Permission.daftarPenerimaBantuan.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
               getItem(
@@ -121,6 +118,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarTemplateForm.toString(),
                       ) && getItem("Template Form", Route.TemplateForm),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),

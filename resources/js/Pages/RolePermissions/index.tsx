@@ -68,8 +68,8 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
         <Main
             title="Peran & Akses"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Peran & Akses", href: Route.RolePermission },
+                { label: "Data Pengguna", href: null },
+                { label: "Daftar Peran & Akses", href: Route.RolePermission },
             ]}
         >
             <DataGrid

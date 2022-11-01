@@ -63,24 +63,28 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         if (isUpdate) {
-            return Inertia.put(
-                `${EndpointRoute.UpdateUser}/${id}`,
-                data,
-                {
-                    onFinish: (data) => {
-                        setIsLoading(false);
-                        setCreateMore(false);
-                    },
-                }
-            );
+            return Inertia.put(`${EndpointRoute.UpdateUser}/${id}`, data, {
+                onFinish: (data) => {
+                    setIsLoading(false);
+                    setCreateMore(false);
+                },
+            });
         }
 
-        return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}` , data, {
-            onFinish: () => {
-                setIsLoading(false);
-                setCreateMore(false);
+        return Inertia.post(
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
+            }`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                    setCreateMore(false);
+                },
             },
-        });
+        );
     });
 
     const roleOptions = React.useMemo<SelectOption[]>(() => {
@@ -153,12 +157,17 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     return (
         <>
             <Main
-                title={`${isUpdate ? "Perbarui" : "Tambah"} Pengguna`}
+                title={`${isUpdate ? "Edit" : "Tambah"} Pengguna`}
                 breadcrumbs={[
-                    { label: "Data Pengguna", href: `${Route.User}` },
+                    { label: "Data Pengguna", href: null },
+                    { label: "Daftar Pengguna", href: `${Route.User}` },
                     {
-                        label: isUpdate ? "Perbarui" : "Tambah",
-                        href: `${Route.CreateUser}`,
+                        label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
+                        href: `${
+                            isUpdate
+                                ? `${Route.UpdateUser}/${id}`
+                                : Route.CreateUser
+                        }`,
                     },
                 ]}
             >
