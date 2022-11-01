@@ -51,6 +51,6 @@ class NotificationResource extends JsonResource
 
         // TODO: use condition to generate message based on notification status.
 
-        return $data['request_name'] . ' meminta/telah ' . strtolower($data['request_status']) . ' ' . strtolower($data['request_type']) . ' kepada anda pada tanggal ' . $notification->created_at->translatedformat('j F Y');
+        return $data['request_name'] . ' meminta/telah ' . strtolower($data['request_status']) . ' ' . strtolower($data['request_type']) . ' kepada ' . $data['user_name'] . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y');
     }
 }
