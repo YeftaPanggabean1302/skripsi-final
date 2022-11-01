@@ -1,5 +1,14 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button, Col, Modal, message } from "antd";
+import {
+    Row,
+    Descriptions,
+    Typography,
+    Space,
+    Button,
+    Col,
+    Modal,
+    message,
+} from "antd";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { TDataUser } from "@/Modules/User";
@@ -47,10 +56,11 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
 
     return (
         <Main
-            title="Detail User"
+            title="Detail Pengguna"
             breadcrumbs={[
-                { label: "Users", href: `${Route.User}` },
-                { label: "Detail", href: `${Route.User}/${data.id}` },
+                { label: "Data Pengguna", href: null },
+                { label: "Daftar Pengguna", href: `${Route.User}` },
+                { label: "Detail Pengguna", href: `${Route.User}/${data.id}` },
             ]}
         >
             <Row
