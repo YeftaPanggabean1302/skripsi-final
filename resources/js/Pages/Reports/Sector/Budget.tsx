@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Table, TableColumnsType, Select, Typography } from "antd";
+import { Table, TableColumnsType, Select, Typography, Button } from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -22,12 +23,13 @@ import { MoneyFormatter } from "@/Utils/utils";
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
     const phases = props.total.total_per_sector.map((item) => item.phase);
-    
-    
-    const { total: { total_per_sector: totalPerSector } } = props;
+
+    const {
+        total: { total_per_sector: totalPerSector },
+    } = props;
 
     const recapData: IPaginateResponse<TDataTotalPerSector> = {
-        items: totalPerSector.map((item, index) => ( {...item, id: index, } )),
+        items: totalPerSector.map((item, index) => ({ ...item, id: index })),
         meta: {
             page: 1,
             perPage: totalPerSector.length,
@@ -39,7 +41,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = useState({
         search: queryParams.get("search"),
-        year : queryParams.get("year"),
+        year: queryParams.get("year"),
         sort: queryParams.get("sort"),
         order: queryParams.get("order") || "asc",
         page: queryParams.get("page") || "1",
@@ -71,7 +73,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
         setFilters({
             ...filters,
             search: queryParams.get("search"),
-            year : queryParams.get("year"),
+            year: queryParams.get("year"),
             sort: sort || null,
             order,
             page: pagination.current?.toString() || "1",
@@ -80,7 +82,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     };
 
     const columns: TableColumnsType<TDataReportSectorBudget> = React.useMemo(
-        () => ([
+        () => [
             {
                 title: "No",
                 key: "no",
@@ -89,11 +91,12 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 ),
             },
             ...BudgetTableColumn(phases),
-        ]), [],
+        ],
+        [],
     );
 
     const recapColumns: TableColumnsType<TDataTotalPerSector> = React.useMemo(
-        () => ([
+        () => [
             {
                 title: "No",
                 key: "no",
@@ -102,17 +105,17 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 ),
             },
             ...BudgetRecapTableColumn,
-        ]), [],
+        ],
+        [],
     );
 
     const handleFilterByYear = (year: string) => {
         return setFilters({
             ...filters,
-            page: "1", 
-            year, 
+            page: "1",
+            year,
         });
     };
-    
 
     return (
         <Main
@@ -135,20 +138,30 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 }}
                 handleTableChange={handleTableChange}
                 extra={
-                    <Select
-                        placeholder="Tahun"
-                        style={{ minWidth: "10rem" }}
-                        allowClear={true}
-                        value={filters.year}
-                        onChange={handleFilterByYear}
-                        options={props.yearList}
-                        onClear={() => {
-                            setFilters((oldFilter) => ({
-                                ...oldFilter,
-                                year: null,
-                            }));
-                        }}
-                    />
+                    <>
+                        <Select
+                            placeholder="Tahun"
+                            style={{ minWidth: "10rem" }}
+                            allowClear={true}
+                            value={filters.year}
+                            onChange={handleFilterByYear}
+                            options={props.yearList}
+                            onClear={() => {
+                                setFilters((oldFilter) => ({
+                                    ...oldFilter,
+                                    year: null,
+                                }));
+                            }}
+                        />
+
+                        <Button
+                            type="primary"
+                            icon={<DownloadOutlined />}
+                            href={`${location.pathname}/download${location.search}`}
+                        >
+                            Download
+                        </Button>
+                    </>
                 }
                 summary={() => {
                     let idx = 0;
@@ -156,19 +169,25 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         return (
                             <Table.Summary.Row>
                                 <Table.Summary.Cell index={idx++} colSpan={2}>
-                                    <Typography.Paragraph>Total</Typography.Paragraph>
+                                    <Typography.Paragraph>
+                                        Total
+                                    </Typography.Paragraph>
                                 </Table.Summary.Cell>
                                 {props.total.total_per_sector.map((item) => (
                                     <>
                                         <Table.Summary.Cell index={idx++}>
                                             <Typography.Paragraph>
-                                                {MoneyFormatter.format(item.commitment)}
+                                                {MoneyFormatter.format(
+                                                    item.commitment,
+                                                )}
                                             </Typography.Paragraph>
                                         </Table.Summary.Cell>
 
                                         <Table.Summary.Cell index={idx++}>
                                             <Typography.Paragraph>
-                                                {MoneyFormatter.format(item.realization)}
+                                                {MoneyFormatter.format(
+                                                    item.realization,
+                                                )}
                                             </Typography.Paragraph>
                                         </Table.Summary.Cell>
                                     </>
@@ -205,25 +224,40 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             <Typography.Paragraph>Total</Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>{MoneyFormatter.format(props.total.commitment_total)}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {MoneyFormatter.format(
+                                    props.total.commitment_total,
+                                )}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={2}>
                             <Typography.Paragraph>
-                                {props.total.commitment_total_percentage % 1 === 0
-                                    ? props.total.commitment_total_percentage 
-                                    : parseFloat(props.total.commitment_total_percentage.toString()).toFixed(2)
-                                }%
+                                {props.total.commitment_total_percentage % 1 ===
+                                0
+                                    ? props.total.commitment_total_percentage
+                                    : parseFloat(
+                                          props.total.commitment_total_percentage.toString(),
+                                      ).toFixed(2)}
+                                %
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>{MoneyFormatter.format(props.total.realization_total)}</Typography.Paragraph>
+                            <Typography.Paragraph>
+                                {MoneyFormatter.format(
+                                    props.total.realization_total,
+                                )}
+                            </Typography.Paragraph>
                         </Table.Summary.Cell>
                         <Table.Summary.Cell index={4}>
                             <Typography.Paragraph>
-                                {props.total.realization_total_percentage % 1 === 0
-                                    ? props.total.realization_total_percentage 
-                                    : parseFloat(props.total.realization_total_percentage.toString()).toFixed(2)
-                                }%
+                                {props.total.realization_total_percentage %
+                                    1 ===
+                                0
+                                    ? props.total.realization_total_percentage
+                                    : parseFloat(
+                                          props.total.realization_total_percentage.toString(),
+                                      ).toFixed(2)}
+                                %
                             </Typography.Paragraph>
                         </Table.Summary.Cell>
                     </Table.Summary.Row>
