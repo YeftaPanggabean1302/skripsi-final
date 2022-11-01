@@ -135,10 +135,11 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
 
     return (
         <Main
-            title="Penerima Bantuan"
+            title="Detail Penerima Bantuan"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
-                    label: "Penerima Bantuan",
+                    label: "Daftar Penerima Bantuan",
                     href: `${Route.Beneficiary}`,
                 },
                 {

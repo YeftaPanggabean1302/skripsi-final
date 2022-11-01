@@ -38,6 +38,7 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
         <Main
             title="Detail Dokumen Pendukung"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
                     label: "Master Data",
                     href: null,

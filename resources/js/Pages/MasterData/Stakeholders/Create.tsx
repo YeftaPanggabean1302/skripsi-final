@@ -163,7 +163,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                 <ContainerForm title="Tambah Stakeholder">
                     <Form
                         form={form}
-                        labelCol={{ span: 4 }}
+                        labelCol={{ span: 6 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}

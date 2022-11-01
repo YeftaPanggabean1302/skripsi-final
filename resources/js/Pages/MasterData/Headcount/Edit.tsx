@@ -56,7 +56,7 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
             <Main
                 title="Edit Headcount"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Master Data", href: null },
                     { label: "Daftar Headcount", href: Route.Headcounts },
                     { label: "Edit Headcount", href: null },
                 ]}

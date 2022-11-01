@@ -81,18 +81,25 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         );
     };
 
+    const title = isUpdate
+        ? "Edit Penerima Bantuan"
+        : "Tambah Penerima Bantuan";
+
+    const headerFormTitle = isUpdate
+        ? "Edit Penerima Bantuan"
+        : "Tambah Penerima Bantuan";
+
     return (
         <Main
-            title="Penerima Bantuan"
+            title={title}
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
-                    label: "Penerima Bantuan",
+                    label: "Daftar Penerima Bantuan",
                     href: `${Route.Beneficiary}`,
                 },
                 {
-                    label: isUpdate
-                        ? "Edit Penerima Bantuan"
-                        : "Tambah Penerima Bantuan",
+                    label: title,
                     href: isUpdate
                         ? `${Route.UpdateBeneficiary}/${data.id}`
                         : `${Route.CreateBeneficiary}`,
@@ -105,15 +112,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 onFinish={onSubmit}
                 layout="vertical"
             >
-                <Row align="middle" justify="space-between">
-                    <HeaderTitle
-                        title={
-                            isUpdate
-                                ? "Edit Penerima Bantuan"
-                                : "Tambah Penerima Bantuan"
-                        }
-                    />
-
+                <Row align="middle" justify="end">
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
@@ -136,7 +135,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 <BoxContainer
                     title={
                         <Typography.Title level={5}>
-                            Detail Penerima Bantuan
+                            {headerFormTitle}
                         </Typography.Title>
                     }
                 >

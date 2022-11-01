@@ -2,9 +2,15 @@
 
 namespace App\Domain\ActivityLog\Services;
 
+use Carbon\Carbon;
+use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
-use App\Domain\Transaction\Applications\PksCrudApplication;
+use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Enums\PksStatusEnum;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
+use App\Domain\Transaction\Applications\PksCrudApplication;
 
 class PksLogService
 {
@@ -25,48 +31,130 @@ class PksLogService
     public function getPksLogs(int $id): array
     {
         $activities = [];
+        $excludedPhaseIds = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)
+            ->pluck('id')
+            ->toArray();
+
         $pks = $this->pksCrudApplication->find($id);
 
         $pksActivity = $pks->activities()
-            ->select('description', 'causer_id', 'causer_type', 'created_at', 'properties')
+            ->select('description', 'causer_id', 'causer_type', 'created_at as date', 'properties')
             ->latest()
-            ->take(10)
-            ->get();
+            ->take(20)
+            ->get()
+            ->toArray();
 
-        foreach ($pksActivity as $item) {
-            $properties = $item->properties->toArray();
+        $pksPhases = $pks->phases()
+            ->select('user_id', 'role_id', 'updated_at as date')
+            ->where('status', PhaseStatus::APPROVED)
+            ->whereNotIn('role_id', $excludedPhaseIds)
+            ->latest()
+            ->get()
+            ->toArray();
+        
+        $legalReviewData = LegalReview::where('pks_id', $id)
+            ->select('legal_review_number', 'status', 'updated_at as date', 'updated_by')
+            ->latest()
+            ->first()
+            ->toArray();
 
-            $user = $item->causer_type::find($item->causer_id);
+        $tjslStaffId = Role::where('name', RoleList::TJSL_STAFF)->first()->id;
+        foreach ($pksPhases as $key => $value) {
+            if ($value['role_id'] == $tjslStaffId) {
+                unset($pksPhases[$key]);
+                break;
+            };
+        }
+        
+        $mergedData = collect($pksActivity)
+            ->merge($pksPhases)
+            ->merge([$legalReviewData])
+            ->sortByDesc('date')
+            ->toArray();
+        
+        foreach ($mergedData as $item) {
+            
+            $item['date'] = Carbon::parse($item['date']);
 
-            if (array_key_exists('status', $properties['attributes'])) {
-                if ($properties['attributes']['status'] == PksStatusEnum::PKS_FEEDBACK) {
-                    $activities[] = insertLogArray(
-                        'Data Pks perlu adanya revisi',
-                        $item->created_at,
-                        $user
-                    );
-                    continue;
-                } elseif ($properties['attributes']['status'] == PksStatusEnum::PKS_APPROVAL) {
-                    $activities[] = insertLogArray(
-                        'Data Pks di approve',
-                        $item->created_at,
-                        $user
-                    );
-                    continue;
-                }
-
+            if (isset($item['legal_review_number']) && $item['status'] == LegalReviewStatus::PROCESS_UPDATE_PKS) {
                 $activities[] = insertLogArray(
-                    'Data Pks berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
-                    $item->created_at,
+                    'Data Pks berubah status menjadi ' . ucwords(strtolower(LegalReviewStatus::PROCESS_UPDATE_PKS)),
+                    $item['date'],
+                    User::where('id', (int)$item['updated_by'])->first(),
+                );
+                continue;
+            }
+
+            if (isset($item['role_id'])) {
+
+                $user = $item['user_id'] !== null ? 
+                User::find($item['user_id']) : 
+                Role::find($item['role_id']);
+                
+                $activities[] = insertLogArray(
+                    'Data Pks disetujui oleh ' . $user->name,
+                    $item['date'],
+                    $user,
+                );
+                continue;
+            }
+
+            $user = $item['causer_type']::find((int)$item['causer_id']);
+
+            $properties = $item['properties'];
+            
+            if ($properties != null && array_key_exists('status', $properties['attributes'])) {
+                switch ($properties['attributes']['status']) {
+                    case PksStatusEnum::PKS_FEEDBACK : 
+                        $activities[] = insertLogArray(
+                            'Data Pks perlu adanya revisi',
+                            $item['date'],
+                            $user
+                        );
+                        break;
+                    case PksStatusEnum::PKS_APPROVED :
+                        $activities[] = insertLogArray(
+                            'Data Pks di approve',
+                            $item['date'],
+                            $user
+                        );
+                        break;
+                    case PksStatusEnum::PKS_UPLOAD_VERBAL :
+                        $activities[] = insertLogArray(
+                            'Data Pks berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
+                            $item['date'],
+                            $user
+                        );
+                        $activities[] = insertLogArray(
+                            'Data Pks disetujui oleh ' . RoleList::TJSL_FUNCTION_HEAD,
+                            $item['date'],
+                            $user
+                        );
+                        break;
+                }
+                
+                if ($properties['attributes']['status'] !== PksStatusEnum::PKS_UPLOAD_VERBAL) {
+                    $activities[] = insertLogArray(
+                        'Data Pks berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
+                        $item['date'],
+                        $user
+                    );
+                }
+            }
+
+            if (isset($properties['attributes']['status']) && in_array($properties['attributes']['status'], [PksStatusEnum::DRAFT, PksStatusEnum::PKS_FEEDBACK]) && str_contains($item['description'], 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item['description'],
+                    $item['date'],
+                    $user
+                );
+            } elseif (!str_contains($item['description'], 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item['description'],
+                    $item['date'],
                     $user
                 );
             }
-
-            $activities[] = insertLogArray(
-                $item->description,
-                $item->created_at,
-                $user
-            );
         }
 
         return collect($activities)->take(10)->toArray();

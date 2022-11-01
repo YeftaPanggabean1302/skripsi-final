@@ -28,6 +28,7 @@ class DevSeeder extends Seeder
             TestBeneficiaryDocumentSeeder::class,
             TestStakeholderSeeder::class,
             TestNotificationSettingSeeder::class,
+            TestNotificationSettingToMailSeeder::class,
 
             TestProposalSeeder::class,
             TestDistributionMemoSeeder::class,
@@ -35,6 +36,7 @@ class DevSeeder extends Seeder
             TestDraftPksSeeder::class,
             TestLegalReviewSubmissionSeeder::class,
             TestLegalReviewSeeder::class,
+            TestPksSeeder::class,
             TestSpmSeeder::class,
         ]);
     }

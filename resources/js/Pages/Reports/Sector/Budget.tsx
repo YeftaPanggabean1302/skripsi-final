@@ -81,19 +81,16 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
         });
     };
 
-    const columns: TableColumnsType<TDataReportSectorBudget> = React.useMemo(
-        () => [
-            {
-                title: "No",
-                key: "no",
-                render: (unusedParam, record, index) => (
-                    <Typography.Text>{index + 1}</Typography.Text>
-                ),
-            },
-            ...BudgetTableColumn(phases),
-        ],
-        [],
-    );
+    const columns: TableColumnsType<TDataReportSectorBudget> = [
+        {
+            title: "No",
+            key: "no",
+            render: (unusedParam, record, index) => (
+                <Typography.Text>{index + 1}</Typography.Text>
+            ),
+        },
+        ...BudgetTableColumn(phases),
+    ];
 
     const recapColumns: TableColumnsType<TDataTotalPerSector> = React.useMemo(
         () => [

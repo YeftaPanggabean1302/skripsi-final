@@ -157,7 +157,7 @@ const EditPage = (props: TPropsStakeholder) => {
                 <ContainerForm title="Edit Stakeholder">
                     <Form
                         form={form}
-                        labelCol={{ span: 4 }}
+                        labelCol={{ span: 6 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}

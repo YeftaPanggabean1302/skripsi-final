@@ -3,7 +3,7 @@ import Container from "@/Components/Container/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import {
     TFormProgramMonitoring,
     TPropsCreateProgramMonitoring,
@@ -199,8 +199,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                             module="program-monitoring"
                                             prefix="programMonitoring"
                                             fileVersion={1}
-                                            accept={docFileType}
-                                            // TODO: please replace placeholder with the correct data
+                                            accept={pdfFileType}
                                             templateUrl={props.template}
                                         />
                                     </Form.Item>

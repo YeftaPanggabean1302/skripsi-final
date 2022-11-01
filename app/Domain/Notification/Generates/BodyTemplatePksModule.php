@@ -57,4 +57,14 @@ class BodyTemplatePksModule extends BaseGenerateBodyNotification
 
         return '<a href="' . url($url) . '">' . url($url) . '</a>';
     }
+
+    /**
+     * Set default value link original
+     *
+     * @return string
+     */
+    protected function linkOriginal(): string
+    {
+        return "/pks/{$this->event->data->id}";
+    }
 }

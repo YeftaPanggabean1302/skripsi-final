@@ -30,6 +30,7 @@ const Detail = (props: TProps): JSX.Element => {
         <Main
             title="Detail Reminder"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Reminder", href: Route.Reminder },
                 { label: "Detail Reminder", href: null },
             ]}

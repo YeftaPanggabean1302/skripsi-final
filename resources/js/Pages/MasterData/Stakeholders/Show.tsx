@@ -1,13 +1,12 @@
-import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { Link } from "@inertiajs/inertia-react";
-import { TDataStakeholder } from "@/Modules/Stakeholders";
-import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
-import React from "react";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
+import { TDataStakeholder } from "@/Modules/Stakeholders";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
+import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import React from "react";
 
 type TPropsStakeholder = {
     data: TDataStakeholder;
