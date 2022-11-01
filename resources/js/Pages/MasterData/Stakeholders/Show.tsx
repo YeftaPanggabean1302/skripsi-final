@@ -40,17 +40,18 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
             breadcrumbs={[
                 { label: "Master Data", href: null },
                 { label: "Daftar Stakeholder", href: Route.Stakeholders },
-                { label: "Detail", href: null },
+                {
+                    label: "Detail Stakeholder",
+                    href: `${Route.Stakeholders}/${data.id}`,
+                },
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Stakeholder" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateStakeholder}/${data?.id}`}>

@@ -28,25 +28,18 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
         <Main
             title="Detail Sektor"
             breadcrumbs={[
-                { label: "Sektor", href: `${Route.Sectors}` },
-                { label: "Detail", href: `${Route.Sectors}/${data.id}` },
+                { label: "Master Data", href: null },
+                { label: "Daftar Sektor", href: Route.Sectors },
+                { label: "Detail Sektor", href: `${Route.Sectors}/${data.id}` },
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                     marginTop: "2rem",
                 }}
             >
-                <Typography.Title
-                    level={2}
-                    style={{
-                        color: "#01048A",
-                    }}
-                >
-                    {/* {data.village} */}
-                </Typography.Title>
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateSector}/${data.id}`}>

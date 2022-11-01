@@ -108,8 +108,12 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
             }`}
             breadcrumbs={[
                 {
+                    label: "Master Data",
+                    href: null,
+                },
+                {
                     label: "Daftar Dokumen Pendukung",
-                    href: `${Route.SupportDocument}`,
+                    href: Route.SupportDocument,
                 },
                 {
                     label: isUpdate
@@ -121,13 +125,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 },
             ]}
         >
-            <HeaderTitle
-                title={
-                    isUpdate
-                        ? "Edit Dokumen Pendukung"
-                        : "Tambah Dokumen Pendukung"
-                }
-            />
             <Form
                 labelCol={{ span: 6 }}
                 labelAlign="right"

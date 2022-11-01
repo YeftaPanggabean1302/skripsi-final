@@ -76,6 +76,10 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             title="Detail Template Form"
             breadcrumbs={[
                 {
+                    label: "Master Data",
+                    href: null,
+                },
+                {
                     label: "Daftar Template Form",
                     href: `${Route.TemplateForm}`,
                 },
@@ -86,13 +90,11 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Template Form" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateTemplateForm}/${data.id}`}>

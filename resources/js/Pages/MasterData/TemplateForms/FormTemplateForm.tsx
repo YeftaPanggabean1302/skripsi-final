@@ -100,6 +100,10 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
             }`}
             breadcrumbs={[
                 {
+                    label: "Master Data",
+                    href: null,
+                },
+                {
                     label: "Daftar Template Form",
                     href: `${Route.TemplateForm}`,
                 },
@@ -111,9 +115,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                 },
             ]}
         >
-            <HeaderTitle
-                title={isUpdate ? "Edit Template" : "Tambah Template"}
-            />
             <Form
                 form={form}
                 labelCol={{ span: 6 }}
