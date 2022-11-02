@@ -365,6 +365,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/proposals-fpkk-approved', 'SelectOptionController@proposalsFpkkApproved');
         Route::post('/select-options/tos-by-module', 'SelectOptionController@tosByModule');
         Route::post('/select-options/triggers-by-module', 'SelectOptionController@triggersByModule');
+        Route::post('/select-options/tos-by-reminder-name', 'SelectOptionController@tosByReminderName');
 
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');
