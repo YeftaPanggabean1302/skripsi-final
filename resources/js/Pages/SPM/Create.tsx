@@ -163,17 +163,18 @@ const Create = (props: TPropsCreateSPM) => {
     return (
         <>
             <Main
-                title="Tambah SPM"
+                title="Tambah Surat Perintah Membayar"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
                     { label: "Tambah SPM", href: null },
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Surat Perintah Membayar (SPM)" />
-
+                    <Row
+                        align="middle"
+                        justify="end"
+                        style={{ marginBottom: "10px" }}
+                    >
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
@@ -195,7 +196,7 @@ const Create = (props: TPropsCreateSPM) => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Detail Surat Perintah Membayar
+                                Tambah Surat Perintah Membayar
                             </Typography.Title>
                         }
                     >
@@ -348,7 +349,7 @@ const Create = (props: TPropsCreateSPM) => {
                                             <ControlledSelectInput
                                                 showSearch
                                                 name="proposal_id"
-                                                label="Nomor Proposal- Judul Proposal"
+                                                label="Nomor Proposal - Judul Proposal"
                                                 placeholder="Pilih Nomor Proposal - Judul Proposal"
                                                 optionFilterProp="children"
                                                 control={control}
@@ -428,8 +429,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
                                                 {selectedProposal?.payment_amount
-                                                    ? `Rp ${formatThousandSeparator(
-                                                          selectedProposal?.payment_amount,
+                                                    ? `Rp${formatThousandSeparator(
+                                                          parseInt(
+                                                              selectedProposal?.payment_amount,
+                                                          ).toString(),
                                                       )}`
                                                     : "-"}
                                             </Typography.Text>
