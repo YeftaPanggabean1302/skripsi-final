@@ -127,13 +127,22 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             <Main
                 title={title}
                 breadcrumbs={[
-                    { label: "Memo penyaluran", href: null },
-                    { label: "Daftar Memo penyaluran", href: Route.DistributionMemo },
-                    { label: "Detail Memo Penyaluran", href: `${Route.DistributionMemo}/${props.memo?.data?.id}` },
+                    {
+                        label: "Daftar Memo penyaluran",
+                        href: Route.DistributionMemo,
+                    },
+                    {
+                        label: "Detail Memo Penyaluran",
+                        href: `${Route.DistributionMemo}/${props.memo?.data?.id}`,
+                    },
                     currentBreadcrumb,
                 ]}
             >
-                <Form colon={false} style={{ width: "100%", marginTop: "2rem" }} layout="vertical">
+                <Form
+                    colon={false}
+                    style={{ width: "100%", marginTop: "2rem" }}
+                    layout="vertical"
+                >
                     <BoxContainer
                         title={
                             <Row align="middle" justify="space-between">
@@ -152,7 +161,8 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     </Button>
                                     <Button
                                         disabled={
-                                            !isValid || selectedRows.items.length === 0
+                                            !isValid ||
+                                            selectedRows.items.length === 0
                                         }
                                         type="primary"
                                         onClick={onSubmit}

@@ -1,6 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TProposalMemo, TProposalRecap } from "@/Modules/DistributionMemo";
-import { formatCurrency } from "@/Utils/utils";
+import { formatCurrency, MoneyFormatter } from "@/Utils/utils";
 import { Table, TableProps, Typography } from "antd";
 import React from "react";
 
@@ -38,7 +38,9 @@ const DistributionMemoProposalRecap: React.FC<
                 dataIndex: "sub_total",
                 render: (_, record: TProposalRecap) => (
                     <Typography.Text>
-                        {formatCurrency(record?.sub_total) || "-"}
+                        {MoneyFormatter.format(record?.sub_total)
+                            ? `Rp${MoneyFormatter.format(record?.sub_total)}`
+                            : "-"}
                     </Typography.Text>
                 ),
                 sorter: false,
@@ -114,9 +116,9 @@ const DistributionMemoProposalRecap: React.FC<
                                             width: "200px",
                                         }}
                                     >
-                                        {formatCurrency(
+                                        {`Rp${MoneyFormatter.format(
                                             parseInt(proposal.total_budget),
-                                        )}
+                                        )}`}
                                     </Typography.Text>
                                     <span></span>
                                 </div>
