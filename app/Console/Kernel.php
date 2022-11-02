@@ -48,7 +48,7 @@ class Kernel extends ConsoleKernel
                         } else {
                             $schedule->call(function () use ($approval_data, $reminder) {
                                 event(new ApprovalEvent($approval_data, ReminderName::getRolesByModule($reminder->name), TriggerModuleName::APPROVAL, $reminder->name, true));
-                            })->at('06:00');
+                            })->at(config('smi.send_reminder_time'));
                         }
                     }
                 }
