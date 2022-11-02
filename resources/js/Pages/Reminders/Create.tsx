@@ -8,6 +8,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TFormReminder } from "@/Modules/Reminder";
+import { templateVariables } from "@/Modules/Reminder/Data/Reminder";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
@@ -17,6 +18,7 @@ import {
     Col,
     Form,
     Input,
+    List,
     Radio,
     Row,
     Select,
@@ -26,13 +28,18 @@ import {
 } from "antd";
 import Axios, { AxiosResponse } from "axios";
 import { debounce } from "lodash";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import ReactQuill from "react-quill";
 import * as yup from "yup";
 
 type TProps = {
     reminder_name_options: SelectOption[];
     reminder_every_options: SelectOption[];
 };
+
+interface IFetchToIds {
+    data: SelectOption[];
+}
 
 const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
@@ -75,19 +82,23 @@ const Create = (props: TProps): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { reminder_name_options, reminder_every_options } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const inputBodyRef = useRef<ReactQuill>(null);
     const [form] = Form.useForm();
 
+    const watchName = Form.useWatch("name", form);
     const watchIsRepeat = Form.useWatch("is_repeat", form);
     const watchSendVia = Form.useWatch("send_via", form);
 
-    const [userSearch, setUserSearch] = useState("");
-
-    const { data, isLoading: isOptionUserLoading } = useFetch<AxiosResponse>(
-        [userSearch],
-        () =>
-            Axios.post(EndpointRoute.SelectOptionsUsers, {
-                keyword: userSearch,
-            }),
+    const { data: TosData } = useFetch<AxiosResponse<IFetchToIds> | undefined>(
+        ["to-users", watchName],
+        () => {
+            if (watchName) {
+                return Axios.post(EndpointRoute.SelectOptionsTosByReminder, {
+                    columns: "name",
+                    module: watchName,
+                });
+            }
+        },
     );
 
     // Handle Server Validation Errors
@@ -99,6 +110,18 @@ const Create = (props: TProps): JSX.Element => {
             onFinish: () => {
                 setIsLoading(false);
             },
+        });
+    };
+
+    const handleBodyTemplate = (value) => {
+        const editor = inputBodyRef.current.getEditor();
+        const range = editor.getSelection(true);
+
+        editor.insertText(range.index, value, "user");
+
+        editor.setSelection({
+            index: range.index + value.length + 1,
+            length: range.length,
         });
     };
 
@@ -233,15 +256,11 @@ const Create = (props: TProps): JSX.Element => {
                                     >
                                         <Select
                                             placeholder="Kepada"
+                                            options={TosData?.data.data}
+                                            optionFilterProp="label"
                                             showSearch
-                                            options={data?.data?.data}
-                                            filterOption={false}
-                                            onSearch={debounce(
-                                                (value) => setUserSearch(value),
-                                                200,
-                                            )}
                                             virtual
-                                            loading={isOptionUserLoading}
+                                            allowClear
                                         />
                                     </Form.Item>
 
@@ -286,7 +305,6 @@ const Create = (props: TProps): JSX.Element => {
                                             </Form.Item>
                                         </>
                                     )}
-
                                     {watchSendVia === "whatsapp" && (
                                         <>
                                             <Form.Item
@@ -306,13 +324,66 @@ const Create = (props: TProps): JSX.Element => {
                                             </Form.Item>
                                         </>
                                     )}
+                                </Col>
+                            </Row>
 
+                            <Row gutter={30}>
+                                <Col span={12}>
                                     <Form.Item
                                         name="body"
                                         label="Body"
                                         rules={[yupSync]}
                                     >
-                                        <RichTextInput placeholder="Body" />
+                                        <RichTextInput
+                                            ref={inputBodyRef}
+                                            placeholder="Body"
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col span={12}>
+                                    <Form.Item label=" ">
+                                        <div
+                                            style={{
+                                                height: 350,
+                                                overflow: "auto",
+                                            }}
+                                        >
+                                            <List
+                                                dataSource={templateVariables}
+                                                renderItem={(item) => (
+                                                    <List.Item key={item.name}>
+                                                        <Row
+                                                            gutter={12}
+                                                            align="middle"
+                                                            style={{
+                                                                width: "100%",
+                                                            }}
+                                                        >
+                                                            <Col span={12}>
+                                                                <Button
+                                                                    type="dashed"
+                                                                    block
+                                                                    onClick={() =>
+                                                                        handleBodyTemplate(
+                                                                            item.name,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {item.name}
+                                                                </Button>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Typography.Text type="secondary">
+                                                                    {
+                                                                        item.description
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    </List.Item>
+                                                )}
+                                            />
+                                        </div>
                                     </Form.Item>
                                 </Col>
                             </Row>

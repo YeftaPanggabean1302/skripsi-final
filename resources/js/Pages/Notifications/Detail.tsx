@@ -7,32 +7,9 @@ import { Link } from "@inertiajs/inertia-react";
 import { Button, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 import { sanitize } from "dompurify";
+import { TPropsNotificationSetting } from "@/Modules/Notifications";
 
-type TProps = {
-    data: TDataNotificationSetting;
-};
-
-type TDataNotificationSetting = {
-    id: number;
-    module: string;
-    trigger: string;
-    to: string;
-    cc: string | null;
-    bcc: string | null;
-    subject: string | null;
-    body: string;
-    is_whatsapp: boolean;
-    is_email: boolean;
-    is_active: boolean;
-    template_namespace: string | null;
-    template_name: string | null;
-    created_at: string;
-    created_by: string;
-    updated_at: string;
-    updated_by: string;
-};
-
-const Detail = (props: TProps): JSX.Element => {
+const Detail = (props: TPropsNotificationSetting): JSX.Element => {
     const { data } = props;
     const spanCount = 3;
 
