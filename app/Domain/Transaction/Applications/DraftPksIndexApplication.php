@@ -74,7 +74,7 @@ class DraftPksIndexApplication
                         ->where('pks.pks_number', 'like', "%{$search}%")
                         ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                         ->orWhere('proposals.title', 'like', "%{$search}%")
-                        // ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
+                        ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
                         ->orWhere('pks.status', 'like', "%{$search}%");
                 });
             })
