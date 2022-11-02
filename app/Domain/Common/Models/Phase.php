@@ -26,6 +26,7 @@ class Phase extends Model
         'role_id',
         'status',
         'description',
+        'approved_by'
     ];
 
     /**
