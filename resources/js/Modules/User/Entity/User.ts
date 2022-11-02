@@ -14,7 +14,10 @@ export type TDataUser = {
     unreadNotifications: TUnreadNotification[];
 };
 
-export type TFormUser = Omit<TDataUser, "id" | "role"> & {
+export type TFormUser = Omit<
+    TDataUser,
+    "id" | "role" | "totalUnreadNofications" | "unreadNotifications"
+> & {
     roleId: number;
     isActive: boolean;
 };
