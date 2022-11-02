@@ -342,7 +342,7 @@ const Create = (props: TProps): JSX.Element => {
                                     </Form.Item>
                                 </Col>
                                 <Col md={{ span: 10 }}>
-                                    <Form.Item label=" ">
+                                    <Form.Item label="Variable templates">
                                         <div
                                             style={{
                                                 height: 350,
@@ -352,18 +352,35 @@ const Create = (props: TProps): JSX.Element => {
                                             <List
                                                 dataSource={templateVariables}
                                                 renderItem={(item) => (
-                                                    <List.Item key={item}>
-                                                        <Button
-                                                            type="dashed"
-                                                            block
-                                                            onClick={() =>
-                                                                handleBodyTemplate(
-                                                                    item,
-                                                                )
-                                                            }
+                                                    <List.Item key={item.name}>
+                                                        <Row
+                                                            gutter={12}
+                                                            align="middle"
+                                                            style={{
+                                                                width: "100%",
+                                                            }}
                                                         >
-                                                            {item}
-                                                        </Button>
+                                                            <Col span={12}>
+                                                                <Button
+                                                                    type="dashed"
+                                                                    block
+                                                                    onClick={() =>
+                                                                        handleBodyTemplate(
+                                                                            item.name,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {item.name}
+                                                                </Button>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Typography.Text type="secondary">
+                                                                    {
+                                                                        item.description
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
                                                     </List.Item>
                                                 )}
                                             />

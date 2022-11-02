@@ -266,6 +266,7 @@ export const EndpointRoute = {
 
   CreateNotification: "/notification-settings/create",
   SelectOptionsTosByModule: "/components/select-options/tos-by-module",
+  SelectOptionsTosByReminder: "/components/select-options/tos-by-reminder-name",
   SelectOptionsTriggersByModule:
     "/components/select-options/triggers-by-module",
   UpdateNotification: "/notification-settings/update",

@@ -11,6 +11,11 @@ import {
     TDataNotificationSetting,
     TFormNotificationSetting,
 } from "@/Modules/Notifications";
+import {
+    templateVariablesApproval,
+    templateVariablesApprovalResult,
+    templateVariablesFeedback,
+} from "@/Modules/Notifications/Data/Notification";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
@@ -22,6 +27,7 @@ import {
     Col,
     Form,
     Input,
+    List,
     Radio,
     Row,
     Select,
@@ -30,7 +36,8 @@ import {
 } from "antd";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
 import Axios, { AxiosResponse } from "axios";
-import React from "react";
+import React, { useMemo, useRef } from "react";
+import ReactQuill from "react-quill";
 import * as yup from "yup";
 
 type TProps = {
@@ -66,6 +73,7 @@ const Edit = (props: TProps): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { module_options, data } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const inputBodyRef = useRef<ReactQuill>(null);
     const [form] = Form.useForm();
     const [isActiveLabel, setIsActiveLabel] = React.useState(
         data.is_active ? "Aktif" : "Tidak Aktif",
@@ -75,6 +83,7 @@ const Edit = (props: TProps): JSX.Element => {
     // watch
     const watchSendVia = Form.useWatch("send_via", form);
     const watchModule = Form.useWatch("module", form);
+    const watchTrigger = Form.useWatch("trigger", form);
 
     // Handle Server Validation Errors
     useServerFormError(form);
@@ -90,6 +99,31 @@ const Edit = (props: TProps): JSX.Element => {
                 },
             },
         );
+    };
+
+    const templateVariables = useMemo(() => {
+        switch (watchTrigger) {
+            case "Persetujuan":
+                return templateVariablesApproval;
+            case "Disetujui/Ditolak":
+                return templateVariablesApprovalResult;
+            case "Masukan/Direvisi":
+                return templateVariablesFeedback;
+            default:
+                return [];
+        }
+    }, [watchTrigger, watchModule]);
+
+    const handleBodyTemplate = (value) => {
+        const editor = inputBodyRef.current.getEditor();
+        const range = editor.getSelection(true);
+
+        editor.insertText(range.index, value, "user");
+
+        editor.setSelection({
+            index: range.index + value.length + 1,
+            length: range.length,
+        });
     };
 
     const { data: TriggerData } = useFetch<
@@ -319,15 +353,66 @@ const Edit = (props: TProps): JSX.Element => {
                                             </Form.Item>
                                         </>
                                     )}
+                                </Col>
+                            </Row>
 
+                            <Row gutter={30}>
+                                <Col md={{ span: 14 }}>
                                     <Form.Item
                                         name="body"
                                         label="Deskripsi"
                                         rules={[yupSync]}
                                     >
-                                        <RichTextInput />
+                                        <RichTextInput ref={inputBodyRef} />
                                     </Form.Item>
-
+                                </Col>
+                                <Col md={{ span: 10 }}>
+                                    <Form.Item label="Variable templates">
+                                        <div
+                                            style={{
+                                                height: 350,
+                                                overflow: "auto",
+                                            }}
+                                        >
+                                            <List
+                                                dataSource={templateVariables}
+                                                renderItem={(item) => (
+                                                    <List.Item key={item.name}>
+                                                        <Row
+                                                            gutter={12}
+                                                            align="middle"
+                                                            style={{
+                                                                width: "100%",
+                                                            }}
+                                                        >
+                                                            <Col span={12}>
+                                                                <Button
+                                                                    type="dashed"
+                                                                    block
+                                                                    onClick={() =>
+                                                                        handleBodyTemplate(
+                                                                            item.name,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {item.name}
+                                                                </Button>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Typography.Text type="secondary">
+                                                                    {
+                                                                        item.description
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    </List.Item>
+                                                )}
+                                            />
+                                        </div>
+                                    </Form.Item>
+                                </Col>
+                                <Col md={{ span: 14 }}>
                                     <Form.Item
                                         name="is_active"
                                         label="Status"

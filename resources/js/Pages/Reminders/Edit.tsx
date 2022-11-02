@@ -39,6 +39,10 @@ type TProps = {
     data: TDataReminder;
 };
 
+interface IFetchToIds {
+    data: SelectOption[];
+}
+
 const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
     duration_day: yup.number().nullable().required("Field durasi wajib diisi"),
@@ -75,17 +79,21 @@ const Edit = (props: TProps): JSX.Element => {
     const inputBodyRef = useRef<ReactQuill>(null);
     const [form] = Form.useForm();
 
+    const watchName = Form.useWatch("name", form);
     const watchIsRepeat = Form.useWatch("is_repeat", form);
     const watchSendVia = Form.useWatch("send_via", form);
 
-    const [userSearch, setUserSearch] = useState("");
-
-    const { data: dataUserOption, isLoading: isOptionUserLoading } =
-        useFetch<AxiosResponse>([userSearch], () =>
-            Axios.post(EndpointRoute.SelectOptionsUsers, {
-                keyword: userSearch,
-            }),
-        );
+    const { data: TosData } = useFetch<AxiosResponse<IFetchToIds> | undefined>(
+        ["to-users", watchName],
+        () => {
+            if (watchName) {
+                return Axios.post(EndpointRoute.SelectOptionsTosByReminder, {
+                    columns: "name",
+                    module: watchName,
+                });
+            }
+        },
+    );
 
     // Handle Server Validation Errors
     useServerFormError(form);
@@ -266,15 +274,11 @@ const Edit = (props: TProps): JSX.Element => {
                                     >
                                         <Select
                                             placeholder="Kepada"
+                                            options={TosData?.data.data}
+                                            optionFilterProp="label"
                                             showSearch
-                                            options={dataUserOption?.data?.data}
-                                            filterOption={false}
-                                            onSearch={debounce(
-                                                (value) => setUserSearch(value),
-                                                200,
-                                            )}
                                             virtual
-                                            loading={isOptionUserLoading}
+                                            allowClear
                                         />
                                     </Form.Item>
 
@@ -346,18 +350,35 @@ const Edit = (props: TProps): JSX.Element => {
                                             <List
                                                 dataSource={templateVariables}
                                                 renderItem={(item) => (
-                                                    <List.Item key={item}>
-                                                        <Button
-                                                            type="dashed"
-                                                            block
-                                                            onClick={() =>
-                                                                handleBodyTemplate(
-                                                                    item,
-                                                                )
-                                                            }
+                                                    <List.Item key={item.name}>
+                                                        <Row
+                                                            gutter={12}
+                                                            align="middle"
+                                                            style={{
+                                                                width: "100%",
+                                                            }}
                                                         >
-                                                            {item}
-                                                        </Button>
+                                                            <Col span={12}>
+                                                                <Button
+                                                                    type="dashed"
+                                                                    block
+                                                                    onClick={() =>
+                                                                        handleBodyTemplate(
+                                                                            item.name,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {item.name}
+                                                                </Button>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Typography.Text type="secondary">
+                                                                    {
+                                                                        item.description
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
                                                     </List.Item>
                                                 )}
                                             />
