@@ -28,6 +28,7 @@ import moment from "moment";
 import { checkPermission } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
+import { Role } from "@/Enums/Role";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewDetail;
@@ -100,7 +101,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         },
     ];
 
-    const reviewColumns: TableColumnsType<TLegalReviewApproval> = [
+    const reviewColumns: TableColumnsType<TLegalReviewAttachment> = [
         {
             title: "Tanggal",
             dataIndex: "created_at",
@@ -111,25 +112,25 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{data.approvals.length - i - 1}</div>
+                <div key={i}>{data.pks.attachment_sheets.length - i - 1}</div>
             ),
         },
         {
             title: "Lampiran",
-            dataIndex: "attachment",
-            key: "attachment",
+            dataIndex: "upload_file",
+            key: "upload_file",
             render: (record, row, i) => (
-                <Typography.Text
+                <Typography.Link
                     key={i}
                     style={{
                         color: "#01048A",
                         cursor: "pointer",
                     }}
-                    onClick={() => null}
+                    href={row.upload_file_url}
                     italic
                 >
                     {record}
-                </Typography.Text>
+                </Typography.Link>
             ),
         },
     ];
@@ -212,9 +213,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         {data.status ===
                                             ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
                                             props.user.info.role.id ===
-                                                Number(
-                                                    data.phases?.role_id,
-                                                ) && (
+                                                Number(data.phases?.role_id) &&
+                                            props.user.info.role.name ===
+                                                Role.DH_DIVISION_HEAD && (
                                                 <Button
                                                     type="primary"
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
@@ -223,11 +224,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Button>
                                             )}
                                         {data.status ===
-                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_KADIV_DH &&
+                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
                                             props.user.info.role.id ===
-                                                Number(
-                                                    data.phases?.role_id,
-                                                ) && (
+                                                Number(data.phases?.role_id) &&
+                                            props.user.info.role.name ===
+                                                Role.TJSL_STAFF && (
                                                 <Button
                                                     type="ghost"
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
@@ -236,7 +237,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Button>
                                             )}
                                         {data.status ===
-                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_RECEIVER &&
+                                            ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL &&
                                             checkPermission(
                                                 permissions,
                                                 Permission.uploadLegalReviewFinal,
@@ -356,10 +357,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     target="_blank"
                                                     href={
                                                         data
-                                                            .attachment_sheet_submissions
+                                                            .attachment_final_submissions
                                                             ?.length > 0 &&
                                                         data
-                                                            .attachment_sheet_submissions[0]
+                                                            .attachment_final_submissions[0]
                                                             .upload_file_url
                                                     }
                                                     style={{
@@ -369,10 +370,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     italic
                                                 >
                                                     {data
-                                                        .attachment_sheet_submissions
+                                                        .attachment_final_submissions
                                                         ?.length > 0 &&
                                                         data
-                                                            .attachment_sheet_submissions[0]
+                                                            .attachment_final_submissions[0]
                                                             .upload_file}
                                                 </Typography.Link>
                                             </Col>
@@ -394,19 +395,25 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     }}
                                                     target="_blank"
                                                     href={
-                                                        data.attachment_sheets
-                                                            ?.length > 0 &&
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file_url
+                                                        data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file_url
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file_url
                                                     }
                                                     italic
                                                 >
-                                                    {data.attachment_sheets
-                                                        ?.length > 0 &&
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file}
+                                                    {data.attachment_finals
+                                                        ?.length
+                                                        ? data
+                                                              .attachment_finals[0]
+                                                              .upload_file
+                                                        : data
+                                                              .attachment_sheets[0]
+                                                              .upload_file}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
@@ -468,7 +475,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={reviewColumns}
-                                    dataSource={data.approvals}
+                                    dataSource={data.pks.attachment_sheets}
                                     pagination={false}
                                 />
                             </BoxContainer>

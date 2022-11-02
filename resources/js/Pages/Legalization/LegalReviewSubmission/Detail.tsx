@@ -33,8 +33,6 @@ import { checkPermission, createYupSync } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
-import { Role } from "@/Enums/Role";
-import { EProposalStatus } from "@/Modules/Proposals";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewSubmissionDetail;
@@ -119,8 +117,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         data,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         list_draft_pks,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        download_template_legal_review_submission,
         // eslint-disable-next-line @typescript-eslint/naming-convention
         user_pic_options,
     } = props;
@@ -411,19 +407,25 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     }}
                                                     target="_blank"
                                                     href={
-                                                        data.attachment_sheets
-                                                            ?.length > 0 &&
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file_url
+                                                        data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file_url
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file_url
                                                     }
                                                     italic
                                                 >
-                                                    {data.attachment_sheets
-                                                        ?.length > 0 &&
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file}
+                                                    {data.attachment_finals
+                                                        ?.length
+                                                        ? data
+                                                              .attachment_finals[0]
+                                                              .upload_file
+                                                        : data
+                                                              .attachment_sheets[0]
+                                                              .upload_file}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>

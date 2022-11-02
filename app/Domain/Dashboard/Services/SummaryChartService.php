@@ -18,7 +18,6 @@ use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Enums\PksStatusEnum;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Transaction\Enums\LegalReviewStatus;
-use App\Domain\Transaction\Models\LegalReviewSubmission;
 
 class SummaryChartService
 {
@@ -112,7 +111,7 @@ class SummaryChartService
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
 
-        $totalLegalReview = LegalReviewSubmission::where('status', LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER)
+        $totalLegalReview = LegalReview::where('status', LegalReviewStatus::PROCESS_UPDATE_PKS)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->sum('count');
 

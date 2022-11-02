@@ -19,8 +19,7 @@ class DraftPksIndexApplication
     public function __construct(
         private readonly Pks      $pks,
         private readonly Proposal $proposal,
-    )
-    {
+    ) {
     }
 
     /**
@@ -44,6 +43,7 @@ class DraftPksIndexApplication
         ], 'id');
 
         $queryData = $this->pks
+            ->distinct()
             ->select([
                 'pks.*',
                 'proposals.title as proposal_title',
@@ -51,7 +51,8 @@ class DraftPksIndexApplication
                 'beneficiaries.company_name as beneficiary_company_name',
                 'sectors.name as proposal_sector_name',
                 'locations.city as proposal_location_city',
-                'attachment_sheets.upload_file as attachment_sheets_upload_file',
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_sheets.module_id AND at.module_type = attachment_sheets.module_type ORDER BY at.id DESC) AS attachment_sheets_upload_file'),
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_finals.module_id AND at.module_type = attachment_finals.module_type ORDER BY at.id DESC) AS attachment_finals_upload_file'),
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
@@ -62,19 +63,25 @@ class DraftPksIndexApplication
                     ->where('attachment_sheets.module_type', '=', Pks::class . '.sheet')
                     ->orderByDesc('attachment_sheets.id');
             })
+            ->leftJoin('attachments as attachment_finals', function (JoinClause $join) {
+                $join->on('attachment_finals.module_id', '=', 'pks.id')
+                    ->where('attachment_finals.module_type', '=', Pks::class . '.final')
+                    ->orderByDesc('attachment_finals.id');
+            })
             ->when($request->search, function (Builder $query, $search) {
                 return $query->where(function ($query) use ($search) {
                     $query
                         ->where('pks.pks_number', 'like', "%{$search}%")
                         ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
                         ->orWhere('proposals.title', 'like', "%{$search}%")
-                        ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
+                        // ->orWhere('attachment_sheets.upload_file', 'like', "%{$search}%")
                         ->orWhere('pks.status', 'like', "%{$search}%");
                 });
             })
             ->when(
-                $request->status, fn($query) => $query->where('pks.status', $request->status),
-                fn($query) => $query->whereIn('pks.status', DraftPksStatusEnum::getValues())
+                $request->status,
+                fn ($query) => $query->where('pks.status', $request->status),
+                fn ($query) => $query->whereIn('pks.status', DraftPksStatusEnum::getValues())
             )
             ->orderBy($sort, $order);
 
