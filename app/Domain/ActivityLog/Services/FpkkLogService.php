@@ -41,7 +41,7 @@ class FpkkLogService
         $fpkkPhaseData = $fpkk->phases()
             ->whereNotIn('role_id', $excludedRoleIds)
             ->where('status', PhaseStatus::APPROVED)
-            ->select('user_id', 'role_id', 'updated_at as date')
+            ->select('role_id', 'approved_by', 'updated_at as date')
             ->latest()
             ->get();
 
@@ -52,17 +52,17 @@ class FpkkLogService
             ->get();
         
         $mergedData = collect($fpkkPhaseData)->merge($fpkkActivity)->sortByDesc('date');
-        
+
         foreach ($mergedData as $item) {
 
             $item->date = Carbon::parse($item->date);
 
-            if ($item->role_id) {
-                $role = Role::where('id', $item->role_id)->first();
+            if ($item->approved_by) {
+                $user = User::where('id', $item->approved_by)->first();
                 $activities[] = insertLogArray(
-                    'Fpkk telah disetujui oleh ' . $role->name,
+                    'Fpkk telah disetujui oleh ' . Role::where('id', (int)$item->role_id)->first()->name,
                     $item->date,
-                    $item->user_id ? User::where('id', $item->user_id)->with('role')->first() : $role
+                    $user,
                 );
                 continue;
             }
@@ -70,6 +70,7 @@ class FpkkLogService
             $properties = $item->properties->toArray();
             $user = $item->causer_type::with('role')->find($item->causer_id);
             $isStatusPropertyExist = isset($item->properties['attributes']['status']);
+            $isOldStatusPropertyExist = isset($item->properties['old']['status']);
 
             if ($isStatusPropertyExist) {
                 if ($properties['attributes']['status'] == ProposalStatus::DONE) {
@@ -80,7 +81,6 @@ class FpkkLogService
                     );
                     continue;
                 } elseif ($properties['attributes']['status'] == ProposalStatus::FEEDBACK) {
-                    $role = $user->role->name;
                     $activities[] = insertLogArray(
                         'Data FPKK perlu adanya revisi',
                         $item->date,
@@ -94,34 +94,34 @@ class FpkkLogService
                     $item->date,
                     $user
                 );
+            }
 
-                if (array_key_exists('headcount_status', $properties['attributes'])) {
-                    if (array_key_exists('old', $properties) && $properties['old']['headcount_status'] == null) {
-                        $activities[] = insertLogArray(
-                            'Data Headcount FPKK ditambahkan',
-                            $item->date,
-                            $user
-                        );
-                        continue;
-                    } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::DONE) {
-                        $activities[] = insertLogArray(
-                            'Data Headcount FPKK disetujui',
-                            $item->date,
-                            $user
-                        );
-                        continue;
-                    } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::FEEDBACK) {
-                        $activities[] = insertLogArray(
-                            'Data Headcount FPKK perlu adanya revisi',
-                            $item->date,
-                            $user
-                        );
-                        continue;
-                    }
+            if (array_key_exists('headcount_status', $properties['attributes']) || array_key_exists('headcount_status', $properties['old'])) {         
+                if (array_key_exists('old', $properties) && $properties['old']['headcount_status'] == null) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK ditambahkan',
+                        $item->date,
+                        $user
+                    );
+                    continue;
+                } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::DONE) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK disetujui',
+                        $item->date,
+                        $user
+                    );
+                    continue;
+                } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::FEEDBACK) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK perlu adanya revisi',
+                        $item->date,
+                        $user
+                    );
+                    continue;
                 }
             }
 
-            if ($isStatusPropertyExist && in_array($properties['attributes']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && str_contains($item->description, 'Perbaharui')) {
+            if ($isOldStatusPropertyExist && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
                 $activities[] = insertLogArray(
                     $item->description,
                     $item->date,

@@ -187,6 +187,7 @@ class FpkkService extends BaseService
                 ])
                 ->update([
                     'status' => PhaseStatus::APPROVED,
+                    'approved_by' => Auth::id(),
                 ]);
 
             $needApproval = $fpkk->phases()->where('status', PhaseStatus::PENDING)->first();
