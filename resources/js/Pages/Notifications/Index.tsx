@@ -1,43 +1,30 @@
 import DataTable from "@/Components/DataTable/DataTable";
-import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    TDataNotificationSetting,
+    TPropsNotificationSettings,
+} from "@/Modules/Notifications";
 import { useTableFilter } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
 
-type TIndexNotificationSetting = {
-    id: number;
-    module: string;
-    trigger: string;
-    subject: string;
-    is_whatsapp: boolean;
-    is_email: boolean;
-    is_active: boolean;
-};
-
-type IProps = {
-    data: IPaginateResponse<TIndexNotificationSetting>;
-    filter_options: SelectOption[];
-};
-
-const Index = (props: IProps): JSX.Element => {
+const Index = (props: TPropsNotificationSettings): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, filter_options } = props;
     const { setQueryParams, implementFilterTable } =
-        useTableFilter<TIndexNotificationSetting>();
+        useTableFilter<TDataNotificationSetting>();
 
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
     };
 
-    const handleOnSelectRow = (record: TIndexNotificationSetting) => {
+    const handleOnSelectRow = (record: TDataNotificationSetting) => {
         Inertia.visit(`${Route.Notification}/${record.id}`);
     };
 
-    const columns: TableColumnsType<TIndexNotificationSetting> = React.useMemo(
+    const columns: TableColumnsType<TDataNotificationSetting> = React.useMemo(
         () => [
             {
                 title: "Modul",

@@ -7,7 +7,11 @@ import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { setServerError, useServerError } from "@/Utils/error";
+import {
+    TDataNotificationSetting,
+    TFormNotificationSetting,
+} from "@/Modules/Notifications";
+import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -34,39 +38,6 @@ type TProps = {
     data: TDataNotificationSetting;
 };
 
-type TDataNotificationSetting = {
-    id: number;
-    module: string;
-    trigger: string;
-    to_value: number;
-    to_label: string;
-    to: string;
-    cc: string | null;
-    bcc: string | null;
-    subject: string;
-    body: string;
-    reminder_id: number;
-    is_whatsapp: boolean;
-    is_email: boolean;
-    is_active: boolean;
-    template_namespace: string | null;
-    template_name: string | null;
-};
-
-type TEditNotificationSetting = {
-    module: string;
-    trigger: string;
-    send_via: string;
-    to_id: string;
-    cc: string | null;
-    bcc: string | null;
-    subject: string | null;
-    body: string;
-    is_active: boolean;
-    template_namespace: string | null;
-    template_name: string | null;
-};
-
 interface IFetchToIds {
     data: SelectOption[];
 }
@@ -75,7 +46,7 @@ interface IFetchTrigger {
     data: SelectOption[];
 }
 
-const schema: yup.SchemaOf<TEditNotificationSetting> = yup.object().shape({
+const schema: yup.SchemaOf<TFormNotificationSetting> = yup.object().shape({
     module: yup.string().required("Input modul wajib diisi"),
     trigger: yup.string().required("Input trigger wajib diisi"),
     send_via: yup.string().required("Input kirim wajib diisi"),
@@ -106,16 +77,7 @@ const Edit = (props: TProps): JSX.Element => {
     const watchModule = Form.useWatch("module", form);
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, (key, obj) =>
-            form.setFields([
-                {
-                    name: key,
-                    errors: [obj.message],
-                },
-            ]),
-        );
-    });
+    useServerFormError(form);
 
     const handleSubmit = (formData) => {
         setIsLoading(true);

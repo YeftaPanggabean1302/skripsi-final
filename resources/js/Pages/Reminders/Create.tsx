@@ -8,6 +8,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TFormReminder } from "@/Modules/Reminder";
+import { templateVariables } from "@/Modules/Reminder/Data/Reminder";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
@@ -17,6 +18,7 @@ import {
     Col,
     Form,
     Input,
+    List,
     Radio,
     Row,
     Select,
@@ -26,7 +28,8 @@ import {
 } from "antd";
 import Axios, { AxiosResponse } from "axios";
 import { debounce } from "lodash";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import ReactQuill from "react-quill";
 import * as yup from "yup";
 
 type TProps = {
@@ -67,6 +70,7 @@ const Create = (props: TProps): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { reminder_name_options, reminder_every_options } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const inputBodyRef = useRef<ReactQuill>(null);
     const [form] = Form.useForm();
 
     const watchIsRepeat = Form.useWatch("is_repeat", form);
@@ -91,6 +95,18 @@ const Create = (props: TProps): JSX.Element => {
             onFinish: () => {
                 setIsLoading(false);
             },
+        });
+    };
+
+    const handleBodyTemplate = (value) => {
+        const editor = inputBodyRef.current.getEditor();
+        const range = editor.getSelection(true);
+
+        editor.insertText(range.index, value, "user");
+
+        editor.setSelection({
+            index: range.index + value.length + 1,
+            length: range.length,
         });
     };
 
@@ -277,13 +293,49 @@ const Create = (props: TProps): JSX.Element => {
                                             </Form.Item>
                                         </>
                                     )}
+                                </Col>
+                            </Row>
 
+                            <Row gutter={30}>
+                                <Col span={12}>
                                     <Form.Item
                                         name="body"
                                         label="Body"
                                         rules={[yupSync]}
                                     >
-                                        <RichTextInput placeholder="Body" />
+                                        <RichTextInput
+                                            ref={inputBodyRef}
+                                            placeholder="Body"
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col span={12}>
+                                    <Form.Item label=" ">
+                                        <div
+                                            style={{
+                                                height: 350,
+                                                overflow: "auto",
+                                            }}
+                                        >
+                                            <List
+                                                dataSource={templateVariables}
+                                                renderItem={(item) => (
+                                                    <List.Item key={item}>
+                                                        <Button
+                                                            type="dashed"
+                                                            block
+                                                            onClick={() =>
+                                                                handleBodyTemplate(
+                                                                    item,
+                                                                )
+                                                            }
+                                                        >
+                                                            {item}
+                                                        </Button>
+                                                    </List.Item>
+                                                )}
+                                            />
+                                        </div>
                                     </Form.Item>
                                 </Col>
                             </Row>

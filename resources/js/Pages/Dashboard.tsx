@@ -873,31 +873,6 @@ const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
     </Card>
 );
 
-const MenuCard = ({ children, ...rest }) => (
-    <Card
-        {...rest}
-        extra={
-            <Dropdown
-                overlay={
-                    <Menu
-                        items={[
-                            {
-                                label: <div>1st menu item</div>,
-                                key: "0",
-                            },
-                        ]}
-                    />
-                }
-                trigger={["click"]}
-            >
-                <Typography.Text type="secondary" style={{ cursor: "pointer" }}>
-                    <EllipsisOutlined />
-                </Typography.Text>
-            </Dropdown>
-        }
-    >
-        {children}
-    </Card>
-);
+const MenuCard = ({ children, ...rest }) => <Card {...rest}>{children}</Card>;
 
 export default Dashboard;
