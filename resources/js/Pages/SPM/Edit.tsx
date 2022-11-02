@@ -14,7 +14,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
-import { formatCurrency } from "@/Utils/utils";
+import { formatCurrency, formatThousandSeparator } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -168,10 +168,12 @@ const Edit = (props: TPropsEditSPM) => {
     return (
         <>
             <Main
-                title={isRevision ? "Revisi SPM" : "Edit SPM"}
+                title={`${
+                    isRevision ? "Revisi" : "Edit"
+                } Surat Perintah Membayar`}
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
+                    { label: "Detail SPM", href: `${Route.SPM}/${id}` },
                     {
                         label: isRevision ? "Revisi SPM" : "Edit SPM",
                         href: null,
@@ -179,13 +181,11 @@ const Edit = (props: TPropsEditSPM) => {
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle
-                            title={`${
-                                isRevision ? "Revisi" : "Edit"
-                            } Surat Perintah Membayar (SPM)`}
-                        />
-
+                    <Row
+                        align="middle"
+                        justify="end"
+                        style={{ marginBottom: "10px" }}
+                    >
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
@@ -209,7 +209,8 @@ const Edit = (props: TPropsEditSPM) => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Detail Surat Perintah Membayar
+                                {isRevision ? "Revisi" : "Edit"} Surat Perintah
+                                Membayar
                             </Typography.Title>
                         }
                     >
@@ -373,7 +374,7 @@ const Edit = (props: TPropsEditSPM) => {
                                             <ControlledSelectInput
                                                 showSearch
                                                 name="proposal_id"
-                                                label="Nomor Proposal- Judul Proposal"
+                                                label="Nomor Proposal - Judul Proposal"
                                                 placeholder="Pilih Nomor Proposal - Judul Proposal"
                                                 optionFilterProp="children"
                                                 control={control}
@@ -448,11 +449,12 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {formatCurrency(
+                                                Rp
+                                                {formatThousandSeparator(
                                                     parseInt(
                                                         data?.spm_data
                                                             ?.payment_amount,
-                                                    ),
+                                                    ).toString(),
                                                 )}
                                             </Typography.Text>
                                         </Col>
