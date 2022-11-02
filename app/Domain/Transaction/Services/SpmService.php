@@ -287,6 +287,7 @@ class SpmService extends BaseService
     public function feedback(Spm $spm, array $attributes, int $roleId, int $userId = null): void
     {
         DB::transaction(function () use ($spm, $attributes, $roleId, $userId) {
+
             $spm->approvals()->update([
                 'state' => ApprovalState::FEEDBACK,
                 'notes' => $attributes['notes'],
@@ -294,10 +295,14 @@ class SpmService extends BaseService
             ]);
             $spm->update(['status' => ProposalStatus::FEEDBACK]);
             $spm->phases()
-                ->where([['role_id', $roleId], ['user_id', $userId]])
+                ->where([
+                    ['role_id', $roleId],
+                    ['user_id', $userId == null ? null : $userId]
+                ])
                 ->update([
                     'status' => PhaseStatus::FEEDBACK,
                 ]);
+
             $spm->phases()
                 ->where('role_id', Role::where('name', RoleList::TJSL_STAFF)->value('id'))
                 ->update([
