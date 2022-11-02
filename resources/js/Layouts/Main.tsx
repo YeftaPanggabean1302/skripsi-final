@@ -60,7 +60,6 @@ type MainProps = {
     children: React.ReactNode;
     title: string;
     breadcrumbs: BreadcrumbItem[];
-    user: TUserInfo;
 };
 
 const MenuIcon = ({ src, width = 24 }: { src: string; width?: number }) => (
