@@ -120,13 +120,15 @@ const Detail = (props: TProps): JSX.Element => {
                                         label="Dikirim via"
                                         span={spanCount}
                                     >
-                                        {data.created_at}
+                                        {data.is_whatsapp
+                                            ? "Whatsapp"
+                                            : "Email"}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Kepada"
                                         span={spanCount}
                                     >
-                                        {data.to_id}
+                                        {data.to}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Cc"
@@ -145,6 +147,18 @@ const Detail = (props: TProps): JSX.Element => {
                                         span={spanCount}
                                     >
                                         {data.subject}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Namespace"
+                                        span={spanCount}
+                                    >
+                                        {data.template_namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Name"
+                                        span={spanCount}
+                                    >
+                                        {data.template_name}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Body"

@@ -27,8 +27,9 @@ class DevSeeder extends Seeder
             TestBeneficiarySeeder::class,
             TestBeneficiaryDocumentSeeder::class,
             TestStakeholderSeeder::class,
-            TestNotificationSettingSeeder::class,
+            TestNotificationSettingToWhatsappSeeder::class,
             TestNotificationSettingToMailSeeder::class,
+            TestReminderSeeder::class,
 
             TestProposalSeeder::class,
             TestDistributionMemoSeeder::class,

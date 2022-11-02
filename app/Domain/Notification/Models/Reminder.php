@@ -37,6 +37,8 @@ class Reminder extends Model
         'bcc',
         'subject',
         'body',
+        'template_namespace',
+        'template_name',
     ];
 
     /**

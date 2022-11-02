@@ -8,20 +8,23 @@ use Illuminate\Queue\SerializesModels;
 
 class ApprovalEvent
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels;
+    use Dispatchable;
+    use InteractsWithSockets;
+    use SerializesModels;
 
     /**
      * Create a new event instance.
      *
      * @param mixed $data
-     * @param string $role
+     * @param string|array $role
      * @param string $trigger
      */
     public function __construct(
         public mixed $data,
-        public string $role,
-        public string $trigger
-    )
-    {
+        public string|array $role,
+        public string $trigger,
+        public string|null $reminder_name = null,
+        public bool $is_reminder = false,
+    ) {
     }
 }
