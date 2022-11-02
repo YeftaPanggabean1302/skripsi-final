@@ -370,7 +370,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         >
                                             Tipe Penyerahan
                                         </Typography.Text>
-                                        <div>{assessment.handover_type}</div>
+                                        <div>
+                                            {assessment.handover_type ===
+                                            "Lumpsum"
+                                                ? "Pembayaran Penuh"
+                                                : assessment.handover_type}
+                                        </div>
                                     </Col>
                                     {/* <Col span={12}>
                                         <Typography.Text
