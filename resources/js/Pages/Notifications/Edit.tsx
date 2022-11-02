@@ -157,6 +157,7 @@ const Edit = (props: TProps): JSX.Element => {
         <Main
             title="Edit Notifikasi"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Notifikasi", href: Route.Notification },
                 { label: "Edit Notifikasi", href: null },
             ]}
@@ -208,7 +209,7 @@ const Edit = (props: TProps): JSX.Element => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Form Edit Notifikasi
+                                Edit Notifikasi
                             </Typography.Title>
                         }
                     >

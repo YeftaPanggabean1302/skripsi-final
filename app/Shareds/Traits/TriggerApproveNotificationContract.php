@@ -4,6 +4,7 @@ namespace App\Shareds\Traits;
 
 use App\Domain\IAM\Models\User;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Notifications\ViaEmailNotification;
 use App\Notifications\ViaWhatsappNotification;
 use Illuminate\Support\Collection;
@@ -14,13 +15,13 @@ trait TriggerApproveNotificationContract
     /**
      * Send many users notification.
      *
-     * @param NotificationSetting $notification
+     * @param NotificationSetting|Reminder $notification
      * @param array $data
      * @param Collection|array $users
      * @param string $class_mailable
      * @return void
      */
-    public function sendManyUsersNotification(NotificationSetting $notification, array $data, Collection|array $users, string $class_mailable): void
+    public function sendManyUsersNotification(NotificationSetting|Reminder $notification, array $data, Collection|array $users, string $class_mailable): void
     {
         $users = $notification->to ? collect([$notification->to]) : $users;
         if ($notification->is_whatsapp) {
@@ -40,13 +41,13 @@ trait TriggerApproveNotificationContract
     /**
      * Send single user notification.
      *
-     * @param NotificationSetting $notification
+     * @param NotificationSetting|Reminder $notification
      * @param array $data
      * @param User $user
      * @param string $class_mailable
      * @return void
      */
-    public function sendSingleUserNotification(NotificationSetting $notification, array $data, User $user, string $class_mailable): void
+    public function sendSingleUserNotification(NotificationSetting|Reminder $notification, array $data, User $user, string $class_mailable): void
     {
         if ($notification->is_whatsapp) {
             $user->notify(

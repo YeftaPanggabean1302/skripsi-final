@@ -21,4 +21,6 @@ return [
     'jatis_wa_username' => env('JATIS_WA_USERNAME', ''),
     'jatis_wa_password' => env('JATIS_WA_PASSWORD', ''),
 
+    'send_reminder_time' => env('SEND_REMINDER_TIME', '08:00'),
+
 ];

@@ -12,6 +12,7 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Shareds\Traits\TriggerApproveNotificationContract;
 
 class DistributionMemoApprovalListener implements ShouldQueue
@@ -39,14 +40,24 @@ class DistributionMemoApprovalListener implements ShouldQueue
         $data = (new BodyTemplateDistributionMemoModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
-        NotificationSetting::with('to')
-            ->whereModule(ModuleName::DISTRIBUTION_MEMO)
-            ->whereTrigger($event->trigger)
-            ->whereIsActive(true)
-            ->get()
-            ->each(function (NotificationSetting $notification) use ($data, $users) {
-                $this->sendManyUsersNotification($notification, $data, $users, DistributionMemoApprovalMail::class);
-            });
+        if ($event->is_reminder) {
+            Reminder::with('to')
+                ->whereName($event->reminder_name)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (Reminder $reminder) use ($data, $users) {
+                    $this->sendManyUsersNotification($reminder, $data, $users, DistributionMemoApprovalMail::class);
+                });
+        } else {
+            NotificationSetting::with('to')
+                ->whereModule(ModuleName::DISTRIBUTION_MEMO)
+                ->whereTrigger($event->trigger)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (NotificationSetting $notification) use ($data, $users) {
+                    $this->sendManyUsersNotification($notification, $data, $users, DistributionMemoApprovalMail::class);
+                });
+        }
     }
 
     /**

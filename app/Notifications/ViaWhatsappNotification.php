@@ -45,10 +45,10 @@ class ViaWhatsappNotification extends Notification implements ShouldQueue
      */
     public function toWhatsapp($notifiable)
     {
-        $data = [
+        $data = collect([
             'user_name' => $notifiable->name,
             ...$this->data,
-        ];
+        ])->forget('link')->toArray();
 
         return (new WhatsappTemplate())
             ->setReceivers([$notifiable->whatsapp_number])
@@ -66,10 +66,8 @@ class ViaWhatsappNotification extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            'data' => [
-                'user_name' => $notifiable->name,
-                ...$this->data,
-            ],
+            'user_name' => $notifiable->name,
+            ...$this->data,
         ];
     }
 

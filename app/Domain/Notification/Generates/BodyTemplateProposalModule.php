@@ -62,4 +62,20 @@ class BodyTemplateProposalModule extends BaseGenerateBodyNotification
 
         return '<a href="' . url($url) . '">' . url($url) . '</a>';
     }
+
+    /**
+     * Set default value link original
+     *
+     * @return string
+     */
+    protected function linkOriginal(): string
+    {
+        $phase = Str::lower($this->event->data->proposal->phase);
+        $url = "/proposals/{$this->event->data->proposal->id}";
+        if (!$this->event->data->proposal->is_rejected) {
+            $url = "/proposals/{$this->event->data->proposal->id}/$phase-detail/{$this->event->data->id}";
+        }
+
+        return $url;
+    }
 }

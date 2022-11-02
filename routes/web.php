@@ -338,6 +338,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'NotificationSettingController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'NotificationSettingController@update');
     });
+
+    Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::post('/{id}/read', 'NotificationController@markAsRead');
+    });
 });
 
 Route::middleware('auth')->group(function () {
@@ -361,6 +365,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/proposals-fpkk-approved', 'SelectOptionController@proposalsFpkkApproved');
         Route::post('/select-options/tos-by-module', 'SelectOptionController@tosByModule');
         Route::post('/select-options/triggers-by-module', 'SelectOptionController@triggersByModule');
+        Route::post('/select-options/tos-by-reminder-name', 'SelectOptionController@tosByReminderName');
 
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');

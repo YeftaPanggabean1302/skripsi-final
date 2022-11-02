@@ -31,13 +31,9 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                     key: "proposal_status",
                     dataIndex: "proposal_status",
                     render: (text, record) => (
-                        <>
-                            <Tag color="blue">{text}</Tag>
-
-                            <Tag color={record.is_rejected ? "red" : "green"}>
-                                {record.is_rejected ? "Ditolak" : "Diterima"}
-                            </Tag>
-                        </>
+                        <Tag color={record.is_rejected ? "red" : "blue"}>
+                            {record.is_rejected && "Ditolak"} {text}
+                        </Tag>
                     ),
                 },
             ],
@@ -113,14 +109,6 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                                 });
                             }}
                         />
-
-                        <Button
-                            type="primary"
-                            icon={<DownloadOutlined />}
-                            href={`${location.pathname}/download${location.search}`}
-                        >
-                            Download
-                        </Button>
                     </>
                 }
             />

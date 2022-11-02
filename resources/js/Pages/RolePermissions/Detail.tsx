@@ -16,8 +16,15 @@ const DetailPage = (props: TPropsRolePermission): JSX.Element => {
         <Main
             title="Detail Peran & Akses"
             breadcrumbs={[
-                { label: "Peran & Akses", href: `${Route.RolePermission}` },
-                { label: "Detail", href: `${Route.RolePermission}/${id}` },
+                { label: "Data Pengguna", href: null },
+                {
+                    label: "Daftar Peran & Akses",
+                    href: `${Route.RolePermission}`,
+                },
+                {
+                    label: "Detail Peran & Akses",
+                    href: `${Route.RolePermission}/${id}`,
+                },
             ]}
         >
             <Row className="detail-card">
@@ -36,11 +43,11 @@ const DetailPage = (props: TPropsRolePermission): JSX.Element => {
                             <Row gutter={[16, 16]}>
                                 {data.permissions.map((permission, index) => (
                                     <Col span={12} key={index}>
-                                        <Badge color={'black'} text={permission} />
+                                        <Badge
+                                            color={"black"}
+                                            text={permission}
+                                        />
                                     </Col>
-                                    // <div key={index}>
-                                    //     <Badge color={'black'} text={permission} />
-                                    // </div>
                                 ))}
                             </Row>
                         </Descriptions.Item>

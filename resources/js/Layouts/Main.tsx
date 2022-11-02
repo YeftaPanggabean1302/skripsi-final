@@ -4,7 +4,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { SuccessType } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
-import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
+import { checkActiveUrl, formatDate, notifySuccess } from "@/Utils/utils";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
 import UserOutlined from "@ant-design/icons/UserOutlined";
 import { Inertia } from "@inertiajs/inertia";
@@ -15,6 +15,7 @@ import {
 } from "@inertiajs/inertia-react";
 import {
     Avatar,
+    Badge,
     Breadcrumb,
     Dropdown,
     Layout,
@@ -24,6 +25,7 @@ import {
     Typography,
 } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { TUnreadNotification } from "@/Modules/Notification";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -102,9 +104,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarRole.toString(),
                       ) && getItem("Peran & Akses", Route.RolePermission),
-                      permissionKeys.includes(
-                          Permission.daftarPenerimaBantuan.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
               getItem(
@@ -121,6 +120,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarTemplateForm.toString(),
                       ) && getItem("Template Form", Route.TemplateForm),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),
@@ -284,6 +286,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         if (isOk) Inertia.post(EndpointRoute.Logout);
     };
 
+    const handleReadNotification = (id: string, linkOriginal: string) => {
+        Inertia.post(`/notifications/${id}/read`, {
+            link_original: linkOriginal,
+        });
+    };
+
     return (
         <Layout>
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
@@ -381,18 +389,59 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         >
                             <img src="/images/setting-icon.svg" alt="" />
                         </Space>
-                        <Space
-                            direction="horizontal"
-                            size={0}
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
+                        <Dropdown
+                            trigger={["click"]}
+                            overlayStyle={{
+                                maxHeight: "400px",
+                                overflow: "auto",
                             }}
+                            overlayClassName="card-scroll"
+                            overlay={
+                                <Menu
+                                    items={userInfo.unreadNotifications?.map(
+                                        (notification) => {
+                                            return {
+                                                label: (
+                                                    <div
+                                                        style={{
+                                                            width: "400px",
+                                                        }}
+                                                    >
+                                                        {notification.message}
+                                                    </div>
+                                                ),
+                                                key: notification.id,
+                                                onClick: () =>
+                                                    handleReadNotification(
+                                                        notification.id,
+                                                        notification.link_original,
+                                                    ),
+                                            };
+                                        },
+                                    )}
+                                />
+                            }
                         >
-                            <img src="/images/notification-icon.svg" alt="" />
-                        </Space>
+                            <Space
+                                direction="horizontal"
+                                size={0}
+                                style={{
+                                    borderLeft: "1px solid #E7E8F2",
+                                    height: "100%",
+                                    padding: "0 1rem",
+                                    cursor: "pointer",
+                                    position: "relative",
+                                }}
+                            >
+                                <Badge count={userInfo.totalUnreadNofications}>
+                                    <img
+                                        src="/images/notification-icon.svg"
+                                        alt=""
+                                    />
+                                </Badge>
+                            </Space>
+                        </Dropdown>
+
                         <Dropdown
                             trigger={["click"]}
                             overlay={

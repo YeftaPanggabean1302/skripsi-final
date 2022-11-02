@@ -7,6 +7,7 @@ use App\Domain\Notification\Generates\BodyTemplateProposalModule;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Models\NotificationSetting;
+use App\Domain\Notification\Models\Reminder;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
@@ -41,14 +42,24 @@ class ProposalApprovalListener implements ShouldQueue
         $data = (new BodyTemplateProposalModule($event))->get();
         $users = User::hasRoleName($event->role)->get();
 
-        NotificationSetting::with('to')
-            ->whereModule(ModuleName::PROPOSAL)
-            ->whereTrigger($event->trigger)
-            ->whereIsActive(true)
-            ->get()
-            ->each(function (NotificationSetting $notification) use ($data, $users) {
-                $this->sendManyUsersNotification($notification, $data, $users, ProposalApprovalMail::class);
-            });
+        if ($event->is_reminder) {
+            Reminder::with('to')
+                ->whereName($event->reminder_name)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (Reminder $reminder) use ($data, $users) {
+                    $this->sendManyUsersNotification($reminder, $data, $users, ProposalApprovalMail::class);
+                });
+        } else {
+            NotificationSetting::with('to')
+                ->whereModule(ModuleName::PROPOSAL)
+                ->whereTrigger($event->trigger)
+                ->whereIsActive(true)
+                ->get()
+                ->each(function (NotificationSetting $notification) use ($data, $users) {
+                    $this->sendManyUsersNotification($notification, $data, $users, ProposalApprovalMail::class);
+                });
+        }
     }
 
     /**

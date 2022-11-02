@@ -146,8 +146,9 @@ const Create = (props: TProps): JSX.Element => {
         <Main
             title="Tambah Notifikasi"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Notifikasi", href: Route.Notification },
-                { label: "Tambah Notifikasi", href: null },
+                { label: "Tambah Notifikasi", href: Route.CreateNotification },
             ]}
         >
             <Form
@@ -183,7 +184,7 @@ const Create = (props: TProps): JSX.Element => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Form Tambah Notifikasi
+                                Tambah Notifikasi
                             </Typography.Title>
                         }
                     >

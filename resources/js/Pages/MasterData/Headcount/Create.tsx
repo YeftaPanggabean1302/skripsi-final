@@ -52,9 +52,9 @@ const CreatePage = () => {
             <Main
                 title="Tambah Headcount"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Master Data", href: null },
                     { label: "Daftar Headcount", href: Route.Headcounts },
-                    { label: "Tambah Headcount", href: null },
+                    { label: "Tambah Headcount", href: Route.CreateHeadcount },
                 ]}
             >
                 <ContainerForm title="Tambah Headcount">

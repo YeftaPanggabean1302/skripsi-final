@@ -38,9 +38,14 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
         <Main
             title="Detail Dokumen Pendukung"
             breadcrumbs={[
+                { label: "Master Data", href: null },
+                {
+                    label: "Master Data",
+                    href: null,
+                },
                 {
                     label: "Daftar Dokumen Pendukung",
-                    href: `${Route.SupportDocument}`,
+                    href: Route.SupportDocument,
                 },
                 {
                     label: "Detail Dokumen Pendukung",
@@ -49,13 +54,11 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Dokumen Pendukung" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link

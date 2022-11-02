@@ -16,7 +16,7 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { data } = props;
 
     const { setQueryParams, implementFilterTable } =
-    useTableFilter<TDataHeadcountDisplay>();
+        useTableFilter<TDataHeadcountDisplay>();
 
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
@@ -58,8 +58,8 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
         <Main
             title="Headcount"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Daftar Headcount", href: null },
+                { label: "Master Data", href: null },
+                { label: "Daftar Headcount", href: Route.Headcounts },
             ]}
         >
             <DataTable
