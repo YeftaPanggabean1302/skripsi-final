@@ -159,7 +159,7 @@ class PksLogService
                 }
             }
 
-            if (isset($properties['attributes']['status']) && in_array($properties['attributes']['status'], [PksStatusEnum::DRAFT, PksStatusEnum::PKS_FEEDBACK])) {
+            if (isset($properties['old']['status']) && in_array($properties['old']['status'], [PksStatusEnum::DRAFT, PksStatusEnum::PKS_FEEDBACK])) {
                 $activities[] = insertLogArray(
                     $item['description'],
                     $item['date'],
