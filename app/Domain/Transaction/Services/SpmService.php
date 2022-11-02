@@ -256,6 +256,7 @@ class SpmService extends BaseService
                 ])
                 ->update([
                     'status' => PhaseStatus::APPROVED,
+                    'approved_by' => Auth::id(),
                 ]);
 
             $needApproval = $spm->phases()->where('status', PhaseStatus::PENDING)->first();

@@ -152,7 +152,10 @@ class LegalReviewService extends BaseService
                 ]);
 
                 if ($phase = $instance->phases()->notApproved()->first()) {
-                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    $phase->update([
+                        'status' => PhaseStatus::APPROVED,
+                        'approved_by' => Auth::id(),
+                    ]);
                     event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
                 }
             });
