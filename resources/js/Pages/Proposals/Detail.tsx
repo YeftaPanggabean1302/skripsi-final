@@ -430,7 +430,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder Pengusul
+                                                    Nama Pengusul
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -445,7 +445,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder Institusi
+                                                    Stakeholder
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>

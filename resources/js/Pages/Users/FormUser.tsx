@@ -56,7 +56,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         defaultValues: {
             ...data,
             roleId: data?.role?.id,
-            isActive: false,
+            isActive: data?.is_active,
         },
     });
 
