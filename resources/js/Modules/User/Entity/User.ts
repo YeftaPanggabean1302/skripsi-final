@@ -9,6 +9,7 @@ export type TDataUser = {
     division: string;
     phone_numbers: string;
     whatsapp_number: string;
+    is_active: boolean;
     role: TDataRole;
     totalUnreadNofications: number;
     unreadNotifications: TUnreadNotification[];
@@ -16,7 +17,7 @@ export type TDataUser = {
 
 export type TFormUser = Omit<
     TDataUser,
-    "id" | "role" | "totalUnreadNofications" | "unreadNotifications"
+    "id" | "role" | "totalUnreadNofications" | "unreadNotifications" | "is_active"
 > & {
     roleId: number;
     isActive: boolean;
