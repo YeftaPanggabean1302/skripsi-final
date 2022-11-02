@@ -41,7 +41,7 @@ class SpmLogService
         $spmPhaseData = $spm->phases()
             ->whereNotIn('role_id', $excludedRoleIds)
             ->where('status', PhaseStatus::APPROVED)
-            ->select('user_id', 'role_id', 'updated_at as date')
+            ->select('approved_by', 'role_id', 'updated_at as date')
             ->latest()
             ->get();
 
@@ -57,11 +57,11 @@ class SpmLogService
 
             $item->date = Carbon::parse($item->date);
             
-            if ($item->role_id) {
-                $roleName = Role::where('id', $item->role_id)->first();
-                $activities[] = insertLogArray('SPM telah disetujui oleh ' . $roleName->name,
+            if ($item->approved_by) {
+                $user = User::where('id', $item->approved_by)->first();
+                $activities[] = insertLogArray('SPM telah disetujui oleh ' . Role::where('id', $item->role_id)->first()->name,
                     $item->date,
-                    $item->user_id ? User::where('id', $item->user_id)->with('role')->first() : $roleName
+                    $user
                 );  
                 continue;
             }
@@ -93,11 +93,19 @@ class SpmLogService
                 );
             }
 
-            $activities[] = insertLogArray(
-                $item->description,
-                $item->date,
-                $user
-            );
+            if (array_key_exists('old', $properties) && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->date,
+                    $user
+                );
+            } elseif (!str_contains($item->description, 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->date,
+                    $user
+                );
+            }
         }
 
         return collect($activities)->take(10)->toArray();
