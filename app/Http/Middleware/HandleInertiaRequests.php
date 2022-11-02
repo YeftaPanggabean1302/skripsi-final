@@ -62,7 +62,7 @@ class HandleInertiaRequests extends Middleware
                         'message' => "",
                         'errors' => $errorsData
                     ];
-                } else if (Session::has('error')) {
+                } elseif (Session::has('error')) {
                     return Session::get('error');
                 } else {
                     return null;
