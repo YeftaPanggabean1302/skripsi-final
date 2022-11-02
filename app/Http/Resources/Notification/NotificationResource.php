@@ -43,9 +43,9 @@ class NotificationResource extends JsonResource
      * Generate notification message.
      *
      * @param  \Illuminate\Notifications\DatabaseNotification  $notification
-     * @return string
+     * @return string|null
      */
-    private function generateMessage($notification): string
+    private function generateMessage($notification): ?string
     {
         $data = $notification->data;
         if (count($data) > 0) {
