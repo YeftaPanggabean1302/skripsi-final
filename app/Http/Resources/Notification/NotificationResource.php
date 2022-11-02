@@ -31,9 +31,9 @@ class NotificationResource extends JsonResource
                 'created_at' => $notification->created_at,
                 'updated_at' => $notification->updated_at,
                 'read_at' => $notification->read_at,
-                'link' => $notification->data['link'],
-                'link_original' => $notification->data['link_original'],
-                'request_number' => $notification->data['request_number'],
+                'link' => isset($notification->data['link']) ? $notification->data['link'] : null,
+                'link_original' => isset($notification->data['link_original']) ? $notification->data['link_original'] : null,
+                'request_number' => isset($notification->data['request_number']) ? $notification->data['request_number'] : null,
                 'message' => $this->generateMessage($notification),
             ];
         });
@@ -48,6 +48,10 @@ class NotificationResource extends JsonResource
     private function generateMessage($notification): string
     {
         $data = $notification->data;
+        if (count($data) > 0) {
+            return null;
+        }
+
         $message = ucfirst($data['request_type']) . ' nomor ' . $data['request_number'];
 
         if ($data['request_status'] === NotificationMessageStatus::APPROVAL) {
