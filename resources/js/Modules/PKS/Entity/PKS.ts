@@ -7,6 +7,7 @@ export type TDataPKS = {
     proposal_title: string;
     beneficiary_company_name: string;
     attachment_sheet: TAttachment;
+    attachment_final: TAttachment;
     attachment_verbals: TAttachment[];
     attachment_finals: TAttachment[];
     description: string;

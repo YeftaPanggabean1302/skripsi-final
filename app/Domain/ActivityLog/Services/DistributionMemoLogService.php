@@ -53,6 +53,7 @@ class DistributionMemoLogService
                         $item->created_at,
                         $user
                     );
+                    continue;
                 }
 
                 if (array_key_exists('old', $properties) && $properties['old']['status'] == ProposalStatus::APPROVAL) {

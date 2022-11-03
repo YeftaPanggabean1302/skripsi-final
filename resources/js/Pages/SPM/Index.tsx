@@ -7,7 +7,7 @@ import { useTableFilter } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission, formatCurrency } from "@/Utils/utils";
+import { checkPermission, MoneyFormatter } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
@@ -63,7 +63,9 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 render: (_, record) => (
                     <Typography.Text>
                         {record?.payment_amount
-                            ? formatCurrency(+record?.payment_amount)
+                            ? `Rp${MoneyFormatter.format(
+                                  parseInt(record?.payment_amount),
+                              )}`
                             : "-"}
                     </Typography.Text>
                 ),
@@ -123,10 +125,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     return (
         <Main
             title="Surat Perintah Membayar"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "SPM", href: null },
-            ]}
+            breadcrumbs={[{ label: "Daftar SPM", href: Route.SPM }]}
         >
             <DataTable
                 loading={false}

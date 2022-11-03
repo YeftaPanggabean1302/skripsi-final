@@ -36,8 +36,7 @@ class LegalReviewService extends BaseService
     public function __construct(
         private readonly LegalReview $legalReview,
         private readonly RoleService $roleService,
-    )
-    {
+    ) {
         parent::__construct($this->legalReview);
     }
 
@@ -152,7 +151,10 @@ class LegalReviewService extends BaseService
                 ]);
 
                 if ($phase = $instance->phases()->notApproved()->first()) {
-                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    $phase->update([
+                        'status' => PhaseStatus::APPROVED,
+                        'approved_by' => Auth::id(),
+                    ]);
                     event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
                 }
             });
@@ -199,12 +201,14 @@ class LegalReviewService extends BaseService
     public function getStatusByPhases(LegalReview $legalReview): string|null
     {
         $phase = $legalReview->phases()->notApproved()->first();
-        if (!$phase) return $legalReview->status;
+        if (!$phase) {
+            return $legalReview->status;
+        }
 
         if ($phase->role->name === LegalReviewRolePhase::DH_DIVISION_HEAD) {
-            return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_KADIV_DH;
+            return LegalReviewStatus::APPROVAL_LEGAL_REVIEW;
         } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
-            return LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER;
+            return LegalReviewStatus::LEGAL_REVIEW_UPLOAD_FINAL;
         }
 
         return $legalReview->status;

@@ -94,7 +94,6 @@ class PksController extends Controller
     {
         $pks = $this->pksCrudApplication->find($id);
         abort_if(!in_array($pks->status, [
-            LegalReviewStatus::LEGAL_REVIEW_APPROVED_FROM_RECEIVER,
             LegalReviewStatus::PROCESS_UPDATE_PKS,
             PksStatusEnum::DRAFT,
             PksStatusEnum::PKS_FEEDBACK,

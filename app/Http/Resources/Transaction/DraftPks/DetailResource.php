@@ -32,8 +32,8 @@ class DetailResource extends JsonResource
             'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),
-            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
-            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'attachment_sheets' => new AttachmentCollection($this->attachmentSheets()->latest()->get()),
+            'attachment_finals' => new AttachmentCollection($this->attachmentFinals()->latest()->get()),
             'status' => $this->status,
         ];
     }

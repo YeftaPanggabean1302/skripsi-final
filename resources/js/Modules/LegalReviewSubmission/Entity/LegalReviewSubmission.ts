@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 import { TDataUser } from '@/Modules/User';
@@ -61,6 +62,7 @@ export type TDataLegalReviewSubmissionDetail = {
     activities: TLegalReviewSubmissionActivity[];
     approvals: TLegalReviewSubmissionApproval[];
     attachment_sheets: TLegalReviewSubmissionAttachment[];
+    attachment_finals: TLegalReviewSubmissionAttachment[];
     description: string;
     legalReviewSubmissionPksUser: TLegalReviewSubmissionPksUser[];
     phases: {

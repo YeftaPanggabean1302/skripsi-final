@@ -102,13 +102,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     const isHasPermissionAddHeadCount =
         checkPermission(
             user.info.role.permissions,
-            Permission.tambahHeadcount,
+            Permission.menambahBebanHeadcount,
         ) &&
         data.data.status === EFPKKStatus.Process &&
         !data.data?.headcount_status;
 
     const isHasPermissionReviseHeadCount =
-        checkPermission(user.info.role.permissions, Permission.editHeadcount) &&
+        checkPermission(
+            user.info.role.permissions,
+            Permission.editBebanHeadcount,
+        ) &&
         data.data.status === EFPKKStatus.Process &&
         data.data?.headcount_status === EFPKKStatus.Feedback;
 
@@ -133,18 +136,15 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        data.data.status === EFPKKStatus.Draft &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.status === EFPKKStatus.Draft;
 
     const isHasPermissionReviseFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        data.data.status === EFPKKStatus.Feedback &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.status === EFPKKStatus.Feedback;
 
     const isHasPermissionDeleteFPKK =
         checkPermission(user.info.role.permissions, Permission.hapusFpkk) &&
-        data.data.status === EFPKKStatus.Draft &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.status === EFPKKStatus.Draft;
 
     return (
         <>

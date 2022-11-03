@@ -5,6 +5,7 @@ namespace App\Domain\Transaction\Applications;
 use App\Domain\Transaction\Models\LegalReview;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
 
 class LegalReviewIndexApplication
 {
@@ -32,10 +33,11 @@ class LegalReviewIndexApplication
         ], 'id');
 
         $queryData = $this->legalReview
+            ->distinct()
             ->select([
                 'legal_reviews.*',
                 'proposals.proposal_number',
-                'attachments_sheet.upload_file as attachments_sheet_upload_file',
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_sheet.module_id AND at.module_type = attachments_sheet.module_type ORDER BY at.id DESC) AS attachments_sheet_upload_file'),
             ])
             ->leftJoin('pks', 'legal_reviews.pks_id', '=', 'pks.id')
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')

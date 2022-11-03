@@ -15,6 +15,10 @@ export type TDataDraftPKS = {
         upload_file: string;
         upload_file_url: string;
     };
+    attachment_final: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     status: string;
 };
 

@@ -27,6 +27,7 @@ class LegalReviewSubmissionService extends BaseService
      */
     protected $with = [
         'attachmentSheets',
+        'attachmentFinals',
         'legalReviewSubmissionPksUser',
         'approvals',
         'activities',
@@ -156,7 +157,10 @@ class LegalReviewSubmissionService extends BaseService
                 ]);
 
                 if ($phase = $legalReviewSubmission->phases()->notApproved()->first()) {
-                    $phase->update(['status' => PhaseStatus::APPROVED]);
+                    $phase->update([
+                        'status' => PhaseStatus::APPROVED,
+                        'approved_by' => Auth::id(),
+                    ]);
                     event(new ApprovalEvent($legalReviewSubmission, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
                 }
             });
