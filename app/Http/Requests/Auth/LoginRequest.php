@@ -157,7 +157,7 @@ class LoginRequest extends FormRequest
 
         if ($isLogged) {
             throw ValidationException::withMessages([
-                'username' => $message ?? trans('auth.user-has-logged'),
+                'username' => trans('auth.user-has-logged'),
             ]);
         }
     }
