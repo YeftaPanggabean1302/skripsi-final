@@ -2,6 +2,7 @@
 
 namespace App\Domain\Report\Applications;
 
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
@@ -60,6 +61,7 @@ class ReportStakeholderIndexBudgetApplication
             ->leftJoin('pks', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('basts', 'basts.proposal_id', '=', 'proposals.id')
             ->leftJoin('spms', 'spms.proposal_id', '=', 'proposals.id')
+            ->where('type', ProposalType::TJSL)
             ->when($request->batch, function($query, $batch) {
                 return $query->where('batch', '=', $batch);
             })
