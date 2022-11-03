@@ -27,6 +27,7 @@ class LegalReviewSubmissionService extends BaseService
      */
     protected $with = [
         'attachmentSheets',
+        'attachmentFinals',
         'legalReviewSubmissionPksUser',
         'approvals',
         'activities',

@@ -14,7 +14,6 @@ use App\Domain\Transaction\Applications\PksCrudApplication;
 
 class PksLogService
 {
-
     public function __construct(
         private readonly PksCrudApplication $pksCrudApplication,
     ) {
@@ -23,7 +22,7 @@ class PksLogService
     /**
      * Get selected pks logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -71,18 +70,11 @@ class PksLogService
 
         $mergedData = collect($pksActivity)
             ->merge($pksPhases)
+            ->merge($legalReviewData ? [$legalReviewData->toArray()] : [])
             ->sortByDesc('date')
             ->toArray();
 
-        if ($legalReviewData !== null) {
-            $mergedData = collect($mergedData)
-                ->merge([$legalReviewData])
-                ->sortByDesc('date')
-                ->toArray();
-        }
-
         foreach ($mergedData as $item) {
-
             $item['date'] = Carbon::parse($item['date']);
 
             if (isset($item['legal_review_number']) && $item['status'] == LegalReviewStatus::PROCESS_UPDATE_PKS) {
@@ -101,6 +93,10 @@ class PksLogService
                     $item['date'],
                     $user,
                 );
+                continue;
+            }
+
+            if (!isset($item['causer_type'])) {
                 continue;
             }
 
@@ -179,7 +175,7 @@ class PksLogService
 
     /**
      * Get selected Pks attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -200,7 +196,6 @@ class PksLogService
         $mergedData = collect($pksAttachmentSheets)->merge($pksAttachmentFinal)->sortByDesc('created_at');
 
         foreach ($mergedData as $item) {
-
             $user = User::with('role')->where('id', $item->created_by)->first();
 
             $data[] = [

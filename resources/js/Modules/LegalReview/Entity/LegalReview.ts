@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
@@ -62,6 +63,7 @@ export type TDataLegalReviewDetail = {
     activities: TLegalReviewActivity[];
     approvals: TLegalReviewApproval[];
     attachment_sheet_submissions: TLegalReviewAttachment[];
+    attachment_final_submissions: TLegalReviewAttachment[];
     attachment_sheets: TLegalReviewAttachment[];
     attachment_finals: TLegalReviewAttachment[];
     description: string;
@@ -80,7 +82,7 @@ export type TDataLegalReviewDetail = {
     };
     phases?: {
         description: string;
-        role_id: number|string;
+        role_id: number | string;
         status: string;
     };
     pks: {
@@ -95,6 +97,7 @@ export type TDataLegalReviewDetail = {
             upload_file: string;
             upload_file_url: string;
         };
+        attachment_sheets: TLegalReviewAttachment[];
     };
     legal_review_number: string;
 };
@@ -113,6 +116,7 @@ export enum ELegalReviewStatus {
     FEEDBACK_LEGAL_REVIEW = "Masukan Legal Review",
     LEGAL_REVIEW_APPROVED_FROM_KADIV_DH = "Legal Review Disetujui Kadiv DH",
     LEGAL_REVIEW_APPROVED_FROM_RECEIVER = "Legal Review Disetujui Penerima",
+    LEGAL_REVIEW_UPLOAD_FINAL = "Upload Final Legal Review",
 }
 
 export enum EDecision {

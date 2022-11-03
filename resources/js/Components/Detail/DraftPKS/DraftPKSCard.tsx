@@ -10,7 +10,7 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
     const pksAttachment =
         pks?.attachment_sheets[
             pks?.attachment_sheets?.length
-                ? pks?.attachment_sheets?.length - 1
+                ? pks?.attachment_sheets?.length - 2
                 : 0
         ];
     return (
