@@ -111,10 +111,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataProposal) => {
-        Inertia.visit(`${Route.Proposals}/${record.id}`);
-    };
-
     return (
         <Main
             title="Proposal"
@@ -139,7 +135,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                     hideFilter: true,
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
                 extra={
                     <>
                         <Select

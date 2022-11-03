@@ -1,7 +1,6 @@
 import DataTable from "@/Components/DataTable/DataTable";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Typography } from "antd";
 import React from "react";
 
@@ -81,10 +80,6 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataProgramMonitoring) => {
-        Inertia.visit(`${Route.ProgramMonitoring}/${record.id}`);
-    };
-
     const isHasPermissionCreateProgramMonitoring = checkPermission(
         props.user.info.role.permissions,
         Permission.tambahPemantauanProgram,
@@ -114,7 +109,6 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
                     hideFilter: true,
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
@@ -66,10 +65,6 @@ const SupportDocumentsPage = ({
         [],
     );
 
-    const handleOnSelectRow = (record: TDataSupportDocument) => {
-        Inertia.visit(`${Route.SupportDocument}/${record.id}`);
-    };
-
     const moduleFilterOptions = React.useMemo<SelectOption[]>(() => {
         return moduleOptions.map((module) => {
             return {
@@ -106,7 +101,6 @@ const SupportDocumentsPage = ({
                 filters={{
                     handleSearch,
                 }}
-                onSelectRow={handleOnSelectRow}
                 actions={{
                     filterText: "Filter By",
                     optionsFilter: moduleFilterOptions,

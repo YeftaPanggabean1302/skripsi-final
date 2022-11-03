@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
@@ -75,10 +74,6 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataFPKK) => {
-        Inertia.visit(`${Route.FPKK}/${record.id}`);
-    };
-
     const fpkkStatusesFilterOptions = React.useMemo<SelectOption[]>(() => {
         return fpkkStatuses?.map((module) => {
             return {
@@ -111,7 +106,6 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
                 filters={{
                     handleSearch,
                 }}
-                onSelectRow={handleOnSelectRow}
                 actions={{
                     filterText: "Filter By",
                     optionsFilter: fpkkStatusesFilterOptions,

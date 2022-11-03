@@ -3,7 +3,6 @@ import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
 import { useTableFilter } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 
 import React from "react";
@@ -13,10 +12,6 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     const { data, pks_status_options } = props;
 
     const { setQueryParams, implementFilterTable } = useTableFilter<TDataPKS>();
-
-    const handleOnSelectRow = (record: TDataPKS) => {
-        Inertia.visit(`${Route.PKS}/${record.id}`);
-    };
 
     const getStatusPKSColor = (status: string) => {
         switch (status) {
@@ -121,7 +116,6 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                     optionsFilter: pks_status_options,
                     onChangeFilter: handleFilterByStatus,
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={implementFilterTable}
             />
         </Main>

@@ -1,13 +1,7 @@
 import React, { useState } from "react";
-import { message, TableColumnsType, Tag, Typography } from "antd";
-import { Inertia } from "@inertiajs/inertia";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
+import { TableColumnsType, Tag, Typography } from "antd";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect, useTableFilter } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 
 import {
@@ -65,10 +59,6 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataLegalReviewSubmission) => {
-        Inertia.visit(`${Route.LegalReviewSubmission}/${record.id}`);
-    };
-
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
     };
@@ -103,7 +93,6 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                         isAuthorized && "Tambah Pengajuan Legal Review",
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

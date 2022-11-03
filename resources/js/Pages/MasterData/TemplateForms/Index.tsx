@@ -3,10 +3,9 @@ import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     TDataTemplateForm,
-    TPropsTemplateForms
+    TPropsTemplateForms,
 } from "@/Modules/TemplateForms";
 import { useTableFilter } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
@@ -50,22 +49,18 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                 },
             },
         ],
-        []
+        [],
     );
-
-    const handleOnSelectRow = (record: TDataTemplateForm) => {
-        Inertia.visit(`${Route.TemplateForm}/${record.id}`);
-    };
 
     const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: 'Aktif',
-                value: 'true',
+                label: "Aktif",
+                value: "true",
             },
             {
-                label: 'Tidak Aktif',
-                value: 'false',
+                label: "Tidak Aktif",
+                value: "false",
             },
         ];
     }, []);
@@ -105,7 +100,6 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                     createDataText: "Tambah Template Form",
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

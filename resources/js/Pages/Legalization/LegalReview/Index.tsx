@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { TableColumnsType, Tag } from "antd";
-import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -41,10 +40,6 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataLegalReview) => {
-        Inertia.visit(`${Route.LegalReview}/${record.id}`);
-    };
-
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
     };
@@ -80,7 +75,6 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                     createDataText: isAuthorized && "Tambah Legal Review",
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

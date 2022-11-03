@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -99,10 +98,6 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataSPM) => {
-        Inertia.visit(`${Route.SPM}/${record.id}`);
-    };
-
     const isHasPermissionCreateSpm = checkPermission(
         props.user.info.role.permissions,
         Permission.tambahSpmpum,
@@ -151,7 +146,6 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                     }),
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

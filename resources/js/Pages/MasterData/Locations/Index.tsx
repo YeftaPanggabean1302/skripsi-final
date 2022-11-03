@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { Select, TableColumnsType, Typography } from "antd";
 import React from "react";
 
@@ -25,10 +24,6 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
 
     const handleProvinsiSearch = (text: string) => {
         return setQueryParams({ page: "1", provinsi: text });
-    };
-
-    const handleOnSelectRow = (record: TDataLocation) => {
-        Inertia.visit(`${Route.Locations}/${record.id}`);
     };
 
     const columns: TableColumnsType<TDataLocation> = React.useMemo(
@@ -59,7 +54,6 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}

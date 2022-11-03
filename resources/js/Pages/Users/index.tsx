@@ -117,10 +117,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataUser) => {
-        Inertia.visit(`${Route.User}/${record.id}`);
-    };
-
     return (
         <Main
             title="Daftar Pengguna"
@@ -134,7 +130,6 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}

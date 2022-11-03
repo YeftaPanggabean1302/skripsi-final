@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Typography } from "antd";
 import React from "react";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -67,10 +66,6 @@ const BeneficieriesPage = ({
         [],
     );
 
-    const handleOnSelectRow = (record: TDataBeneficiary) => {
-        Inertia.visit(`${Route.Beneficiary}/${record.id}`);
-    };
-
     return (
         <Main
             title="Penerima Bantuan"
@@ -84,7 +79,6 @@ const BeneficieriesPage = ({
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
