@@ -16,4 +16,5 @@ return [
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Terlalu banyak upaya masuk. Silahkan coba lagi dalam :seconds detik.',
     'user-not-active' => 'Identitas tersebut tidak aktif.',
+    'user-has-logged' => 'Akun ini sedang digunakan, silahkan login dengan akun lain',
 ];
