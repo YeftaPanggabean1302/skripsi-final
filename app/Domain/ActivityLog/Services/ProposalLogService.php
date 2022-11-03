@@ -87,22 +87,24 @@ class ProposalLogService
                                         $item->created_at,
                                         $user
                                     );
-                                    if (strtoupper($phase) == ProposalPhaseType::ASSESSMENT) {
+                                    break;
+                                default:
+                                    if (strtoupper($phase) == ProposalPhaseType::ASSESSMENT && $currentPhaseDataProperties['attributes']['status'] == ProposalStatus::APPROVAL) {
                                         $assessmentPhases = $currentPhaseData
                                             ->phases()
                                             ->latest()
                                             ->get();
-                                        foreach ($assessmentPhases as $data) {
-                                            $phaseUser = User::find($data->approved_by);
-                                            $activities[] = insertLogArray(
-                                                $phase . ' disetujui ' . Role::find($data->role_id)->name,
-                                                $data->created_at,
-                                                $phaseUser
-                                            );
+                                        if ($assessmentPhases !== null) {
+                                            foreach ($assessmentPhases as $data) {
+                                                $phaseUser = User::find($data->approved_by);
+                                                $activities[] = insertLogArray(
+                                                    $phase . ' disetujui ' . Role::find($data->role_id)->name,
+                                                    $data->created_at,
+                                                    $phaseUser
+                                                );
+                                            }
                                         }
                                     }
-                                    break;
-                                default:
                                     $activities[] = insertLogArray(
                                         $phase . " masuk tahap " . $currentPhaseDataProperties['attributes']['status'],
                                         $item->created_at,
