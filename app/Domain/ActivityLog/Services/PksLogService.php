@@ -96,7 +96,7 @@ class PksLogService
                 continue;
             }
 
-            if (!isset($item['causer_type'])) {
+            if (!array_key_exists('causer_type', $item)) {
                 continue;
             }
 
@@ -193,7 +193,14 @@ class PksLogService
             ->select('upload_file', 'created_by', 'created_at')
             ->get();
 
-        $mergedData = collect($pksAttachmentSheets)->merge($pksAttachmentFinal)->sortByDesc('created_at');
+        $pksAttachmentVerbal = $pks->attachmentVerbals()
+            ->select('upload_file', 'created_by', 'created_at')
+            ->get();
+
+        $mergedData = collect($pksAttachmentSheets)
+            ->merge($pksAttachmentFinal)
+            ->merge($pksAttachmentVerbal)
+            ->sortByDesc('created_at');
 
         foreach ($mergedData as $item) {
             $user = User::with('role')->where('id', $item->created_by)->first();
