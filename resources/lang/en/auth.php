@@ -16,5 +16,6 @@ return [
     'failed' => 'These credentials do not match our records.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     'user-not-active' => 'These credentials is not active.',
+    'user-has-logged' => 'Account is logged in, please login with another account',
 
 ];
