@@ -147,9 +147,9 @@ class LoginRequest extends FormRequest
     /**
      * Check session database if user id is logged in
      *
-     * @return mixed
+     * @return void
      */
-    private function checkSessionUserHasLogged(): mixed
+    private function checkSessionUserHasLogged(): void
     {
         $isLogged = DB::table('sessions')
             ->where('user_id', $this->user_login->id)
