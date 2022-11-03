@@ -308,7 +308,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             %
                                                         </Typography.Title>
                                                         <Typography.Text type="secondary">
-                                                            Komitment
+                                                            Komitmen
                                                         </Typography.Text>
                                                     </Space>
                                                 </Space>
