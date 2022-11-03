@@ -146,9 +146,11 @@ const DetailPage = (props: TPropsSPMDetail) => {
             <Main
                 title="Detail Surat Perintah Membayar"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Detail SPM", href: null },
+                    {
+                        label: "Detail SPM",
+                        href: `${Route.SPM}/${data.spm_data.spm_id}`,
+                    },
                 ]}
             >
                 <Container>
@@ -406,12 +408,13 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp
-                                                    {MoneyFormatter.format(
-                                                        parseInt(
-                                                            data?.payment_amount,
-                                                        ),
-                                                    ) || 0}
+                                                    {`Rp${
+                                                        MoneyFormatter.format(
+                                                            parseInt(
+                                                                data?.payment_amount,
+                                                            ),
+                                                        ) || 0
+                                                    }`}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -481,22 +484,22 @@ const DetailPage = (props: TPropsSPMDetail) => {
 
                                         {data?.status ===
                                             SPMStatus.Feedback && (
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{ marginBottom: "1rem" }}
-                                                >
-                                                    <Col span={9}>
-                                                        <Typography.Text type="secondary">
-                                                            Masukkan
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Text italic>
-                                                            {data?.feedback_note}
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-                                            )}
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Masukan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text italic>
+                                                        {data?.feedback_note}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
                             </Card>
