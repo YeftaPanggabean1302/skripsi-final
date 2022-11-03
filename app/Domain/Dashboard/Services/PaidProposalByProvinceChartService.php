@@ -36,7 +36,7 @@ class PaidProposalByProvinceChartService
             $proposal = Proposal::with('location')->find($key);
 
             if (array_key_exists($proposal->location->province, $data)) {
-                $data[$proposal->location->provinces] += $value;
+                $data[$proposal->location->province] += $value;
             }
              
             $data[$proposal->location->province] = $value;
