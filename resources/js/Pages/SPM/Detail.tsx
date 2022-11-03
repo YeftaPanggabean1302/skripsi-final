@@ -494,7 +494,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
-                                                    <Typography.Text italic>
+                                                    <Typography.Text>
                                                         {data?.feedback_note}
                                                     </Typography.Text>
                                                 </Col>
