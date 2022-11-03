@@ -151,14 +151,16 @@ class LoginRequest extends FormRequest
      */
     private function checkSessionUserHasLogged(): void
     {
-        $isLogged = DB::table('sessions')
-            ->where('user_id', $this->user_login->id)
-            ->exists();
+        if (config('smi.mode_single_login')) {
+            $isLogged = DB::table('sessions')
+                ->where('user_id', $this->user_login->id)
+                ->exists();
 
-        if ($isLogged) {
-            throw ValidationException::withMessages([
-                'username' => $message ?? trans('auth.user-has-logged'),
-            ]);
+            if ($isLogged) {
+                throw ValidationException::withMessages([
+                    'username' => trans('auth.user-has-logged'),
+                ]);
+            }
         }
     }
 }
