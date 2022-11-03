@@ -9,6 +9,7 @@ import {
     TDataReportSector,
     TPropsReportSector,
 } from "@/Modules/Reports/Sector";
+import { Route } from "@/Enums/Route";
 
 const IndexPage = (props: TPropsReportSector): JSX.Element => {
     const { data } = props;
@@ -59,8 +60,10 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
         <Main
             title="Laporan Tahapan Berdasarkan Sektor"
             breadcrumbs={[
-                { label: "Dashboard", href: null },
-                { label: "Laporan Tahapan Berdasarkan Sektor", href: null },
+                {
+                    label: "Laporan Tahapan Berdasarkan Sektor",
+                    href: Route.ReportSector,
+                },
             ]}
         >
             <DataTable
@@ -131,7 +134,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                         <Button
                             type="primary"
                             icon={<DownloadOutlined />}
-                            href={`${location.pathname}/download${location.search}`}
+                            href={`${Route.ReportDownload}${location.search}`}
                         >
                             Download
                         </Button>

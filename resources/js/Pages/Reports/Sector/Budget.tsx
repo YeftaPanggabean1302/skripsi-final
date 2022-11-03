@@ -19,6 +19,7 @@ import {
 } from "@/Modules/Reports/Sector";
 import { IPaginateResponse } from "@/Modules/Common";
 import { MoneyFormatter } from "@/Utils/utils";
+import { Route } from "@/Enums/Route";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
@@ -118,8 +119,10 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
         <Main
             title="Laporan Anggaran Berdasarkan Sektor"
             breadcrumbs={[
-                { label: "Dashboard", href: null },
-                { label: "Laporan Anggaran Berdasarkan Sektor", href: null },
+                {
+                    label: "Laporan Anggaran Berdasarkan Sektor",
+                    href: Route.ReportSectorBudget,
+                },
             ]}
         >
             <DataTable
@@ -154,7 +157,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                         <Button
                             type="primary"
                             icon={<DownloadOutlined />}
-                            href={`${location.pathname}/download${location.search}`}
+                            href={`${Route.ReportDownload}${location.search}`}
                         >
                             Download
                         </Button>

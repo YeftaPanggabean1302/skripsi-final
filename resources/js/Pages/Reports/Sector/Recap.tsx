@@ -15,6 +15,7 @@ import {
     TDataReportSectorRecap,
     TPropsReportSectorRecap,
 } from "@/Modules/Reports/Sector";
+import { Route } from "@/Enums/Route";
 
 const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     const { data } = props;
@@ -87,10 +88,9 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
         <Main
             title="Alokasi - Komitmen - Realisasi Berdasarkan Sektor"
             breadcrumbs={[
-                { label: "Dashboard", href: null },
                 {
                     label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor",
-                    href: null,
+                    href: Route.ReportSectorRecap,
                 },
             ]}
         >
@@ -126,7 +126,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                         <Button
                             type="primary"
                             icon={<DownloadOutlined />}
-                            href={`${location.pathname}/download${location.search}`}
+                            href={`${Route.ReportDownload}${location.search}`}
                         >
                             Download
                         </Button>

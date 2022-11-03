@@ -71,7 +71,7 @@ export const RecapTableColumn = [
         dataIndex: "name",
     },
     {
-        title: "Alokasi",
+        title: "Alokasi (Rp)",
         key: "allocation",
         dataIndex: "allocation",
         render: (value) => MoneyFormatter.format(value),
@@ -83,7 +83,7 @@ export const RecapTableColumn = [
         render: (value) => `${value % 1 === 0 ? value : parseFloat(value).toFixed(2)}%`,
     },
     {
-        title: "Komitmen",
+        title: "Komitmen (Rp)",
         key: "commitment",
         dataIndex: "commitment",
         render: (value) => MoneyFormatter.format(value),
@@ -96,7 +96,7 @@ export const RecapTableColumn = [
 
     },
     {
-        title: "Realisasi",
+        title: "Realisasi (Rp)",
         key: "realization",
         dataIndex: "realization",
         render: (value) => MoneyFormatter.format(value),
@@ -115,7 +115,7 @@ export const BudgetTableColumn = (phases = []) => {
             title: phase,
             children: [
                 {
-                    title: "Komitmen",
+                    title: "Komitment (Rp)",
                     key: `${phase}_commitment`,
                     render: (_, record) => {
                         const recordSectorBudget = record.sectorBudget.find((item) => item.phase === phase);
@@ -127,7 +127,7 @@ export const BudgetTableColumn = (phases = []) => {
                     },
                 },
                 {
-                    title: "Realisasi",
+                    title: "Realisasi (Rp)",
                     key: `${phase}_realization`,
                     render: (_, record) => {
                         const recordSectorBudget = record.sectorBudget.find((item) => item.phase === phase);
@@ -158,7 +158,7 @@ export const BudgetRecapTableColumn = [
         dataIndex: "phase",
     },
     {
-        title: "Komitmen",
+        title: "Komitment (Rp)",
         key: "commitment",
         dataIndex: "commitment",
         render: (value) => MoneyFormatter.format(value),
@@ -170,7 +170,7 @@ export const BudgetRecapTableColumn = [
         render: (value) => `${value % 1 === 0 ? value : parseFloat(value).toFixed(2)}%`,
     },
     {
-        title: "Realisasi",
+        title: "Realisasi (Rp)",
         key: "realization",
         dataIndex: "realization",
         render: (value) => MoneyFormatter.format(value),

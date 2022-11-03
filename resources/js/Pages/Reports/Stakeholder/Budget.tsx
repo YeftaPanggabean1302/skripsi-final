@@ -9,6 +9,7 @@ import {
     TDataReportStakeholderBudget,
     TPropsReportStakeholderBudget,
 } from "@/Modules/Reports/Stakeholder";
+import { Route } from "@/Enums/Route";
 
 const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     const { data } = props;
@@ -62,10 +63,9 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
         <Main
             title="Laporan Anggaran Berdasarkan Stakeholder"
             breadcrumbs={[
-                { label: "Dashboard", href: null },
                 {
                     label: "Laporan Anggaran Berdasarkan Stakeholder",
-                    href: null,
+                    href: Route.ReportStakeholderBudget,
                 },
             ]}
         >
