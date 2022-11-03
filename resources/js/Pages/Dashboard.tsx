@@ -243,6 +243,20 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ["used", "unused"],
                                                         )
                                                     }
+                                                    meta={{
+                                                        type: {
+                                                            formatter: (
+                                                                value,
+                                                            ) =>
+                                                                (value ===
+                                                                    "used" &&
+                                                                    "Terpakai") ||
+                                                                (value ===
+                                                                    "unused" &&
+                                                                    "Tidak Terpakai") ||
+                                                                value,
+                                                        },
+                                                    }}
                                                     angleField="value"
                                                     colorField="type"
                                                     label={{
@@ -257,7 +271,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     tooltip={{
                                                         formatter: (datum) => {
                                                             return {
-                                                                name: datum.type,
+                                                                name:
+                                                                    (datum.type ===
+                                                                        "used" &&
+                                                                        "Terpakai") ||
+                                                                    (datum.type ===
+                                                                        "unused" &&
+                                                                        "Tidak Terpakai") ||
+                                                                    datum.type,
                                                                 value:
                                                                     datum.value +
                                                                     "%",
@@ -268,50 +289,61 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 />
                                             </Col>
                                             <Col span={24}>
-                                                <Space size="large">
-                                                    <Space
-                                                        direction="vertical"
-                                                        align="center"
-                                                    >
-                                                        <Typography.Title
-                                                            level={3}
+                                                <Row
+                                                    gutter={24}
+                                                    justify="center"
+                                                >
+                                                    <Col>
+                                                        <Space
+                                                            direction="vertical"
+                                                            align="center"
                                                         >
-                                                            {Number(
-                                                                props
-                                                                    .commitment_budget
-                                                                    .pie_chart_1
-                                                                    .unused,
-                                                            )}
-                                                            %
-                                                        </Typography.Title>
-                                                        <Typography.Text type="secondary">
-                                                            Alokasi
-                                                        </Typography.Text>
-                                                    </Space>
-                                                    <Divider
-                                                        type="vertical"
-                                                        style={{ height: 50 }}
-                                                    />
-                                                    <Space
-                                                        direction="vertical"
-                                                        align="center"
-                                                    >
-                                                        <Typography.Title
-                                                            level={3}
+                                                            <Typography.Title
+                                                                level={3}
+                                                            >
+                                                                {Number(
+                                                                    props
+                                                                        .commitment_budget
+                                                                        .pie_chart_1
+                                                                        .unused,
+                                                                )}
+                                                                %
+                                                            </Typography.Title>
+                                                            <Typography.Text type="secondary">
+                                                                Alokasi
+                                                            </Typography.Text>
+                                                        </Space>
+                                                    </Col>
+                                                    <Col>
+                                                        <Divider
+                                                            type="vertical"
+                                                            style={{
+                                                                height: 50,
+                                                            }}
+                                                        />
+                                                    </Col>
+                                                    <Col>
+                                                        <Space
+                                                            direction="vertical"
+                                                            align="center"
                                                         >
-                                                            {Number(
-                                                                props
-                                                                    .commitment_budget
-                                                                    .pie_chart_1
-                                                                    .used,
-                                                            )}
-                                                            %
-                                                        </Typography.Title>
-                                                        <Typography.Text type="secondary">
-                                                            Komitmen
-                                                        </Typography.Text>
-                                                    </Space>
-                                                </Space>
+                                                            <Typography.Title
+                                                                level={3}
+                                                            >
+                                                                {Number(
+                                                                    props
+                                                                        .commitment_budget
+                                                                        .pie_chart_1
+                                                                        .used,
+                                                                )}
+                                                                %
+                                                            </Typography.Title>
+                                                            <Typography.Text type="secondary">
+                                                                Komitmen
+                                                            </Typography.Text>
+                                                        </Space>
+                                                    </Col>
+                                                </Row>
                                             </Col>
                                         </Row>
                                     </Col>
@@ -346,7 +378,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             tooltip={{
                                                 formatter: (datum) => {
                                                     return {
-                                                        name: datum.type,
+                                                        name:
+                                                            (datum.type ===
+                                                                "used" &&
+                                                                "Terpakai") ||
+                                                            (datum.type ===
+                                                                "unused" &&
+                                                                "Tidak Terpakai") ||
+                                                            datum.type,
                                                         value:
                                                             datum.value + "%",
                                                     };
@@ -391,6 +430,20 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ["used", "unused"],
                                                         )
                                                     }
+                                                    meta={{
+                                                        type: {
+                                                            formatter: (
+                                                                value,
+                                                            ) =>
+                                                                (value ===
+                                                                    "used" &&
+                                                                    "Terpakai") ||
+                                                                (value ===
+                                                                    "unused" &&
+                                                                    "Tidak Terpakai") ||
+                                                                value,
+                                                        },
+                                                    }}
                                                     angleField="value"
                                                     colorField="type"
                                                     label={{
@@ -413,7 +466,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     tooltip={{
                                                         formatter: (datum) => {
                                                             return {
-                                                                name: datum.type,
+                                                                name:
+                                                                    (datum.type ===
+                                                                        "used" &&
+                                                                        "Terpakai") ||
+                                                                    (datum.type ===
+                                                                        "unused" &&
+                                                                        "Tidak Terpakai") ||
+                                                                    datum.type,
                                                                 value:
                                                                     datum.value +
                                                                     "%",
@@ -425,50 +485,61 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
 
                                             <Col span={24}>
-                                                <Space size="large">
-                                                    <Space
-                                                        direction="vertical"
-                                                        align="center"
-                                                    >
-                                                        <Typography.Title
-                                                            level={3}
+                                                <Row
+                                                    gutter={24}
+                                                    justify="center"
+                                                >
+                                                    <Col>
+                                                        <Space
+                                                            direction="vertical"
+                                                            align="center"
                                                         >
-                                                            {Number(
-                                                                props
-                                                                    .commitment_budget
-                                                                    .pie_chart_2
-                                                                    .unused,
-                                                            )}
-                                                            %
-                                                        </Typography.Title>
-                                                        <Typography.Text type="secondary">
-                                                            Komitmen
-                                                        </Typography.Text>
-                                                    </Space>
-                                                    <Divider
-                                                        type="vertical"
-                                                        style={{ height: 50 }}
-                                                    />
-                                                    <Space
-                                                        direction="vertical"
-                                                        align="center"
-                                                    >
-                                                        <Typography.Title
-                                                            level={3}
+                                                            <Typography.Title
+                                                                level={3}
+                                                            >
+                                                                {Number(
+                                                                    props
+                                                                        .commitment_budget
+                                                                        .pie_chart_2
+                                                                        .unused,
+                                                                )}
+                                                                %
+                                                            </Typography.Title>
+                                                            <Typography.Text type="secondary">
+                                                                Komitmen
+                                                            </Typography.Text>
+                                                        </Space>
+                                                    </Col>
+                                                    <Col>
+                                                        <Divider
+                                                            type="vertical"
+                                                            style={{
+                                                                height: 50,
+                                                            }}
+                                                        />
+                                                    </Col>
+                                                    <Col>
+                                                        <Space
+                                                            direction="vertical"
+                                                            align="center"
                                                         >
-                                                            {Number(
-                                                                props
-                                                                    .commitment_budget
-                                                                    .pie_chart_2
-                                                                    .used,
-                                                            )}
-                                                            %
-                                                        </Typography.Title>
-                                                        <Typography.Text type="secondary">
-                                                            Realisasi
-                                                        </Typography.Text>
-                                                    </Space>
-                                                </Space>
+                                                            <Typography.Title
+                                                                level={3}
+                                                            >
+                                                                {Number(
+                                                                    props
+                                                                        .commitment_budget
+                                                                        .pie_chart_2
+                                                                        .used,
+                                                                )}
+                                                                %
+                                                            </Typography.Title>
+                                                            <Typography.Text type="secondary">
+                                                                Realisasi
+                                                            </Typography.Text>
+                                                        </Space>
+                                                    </Col>
+                                                </Row>
                                             </Col>
                                         </Row>
                                     </Col>
@@ -504,7 +575,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             tooltip={{
                                                 formatter: (datum) => {
                                                     return {
-                                                        name: datum.type,
+                                                        name:
+                                                            (datum.type ===
+                                                                "used" &&
+                                                                "Terpakai") ||
+                                                            (datum.type ===
+                                                                "unused" &&
+                                                                "Tidak Terpakai") ||
+                                                            datum.type,
                                                         value:
                                                             datum.value + "%",
                                                     };
@@ -668,7 +746,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 </Col>
                                             </Row>
                                             <ProgressChart
-                                                percent={item.percentage}
+                                                percent={item.percentage / 100}
                                                 color={[
                                                     generateHsl(
                                                         item.title,
