@@ -3,6 +3,7 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -33,7 +34,15 @@ class ReportSectorIndexBudgetApplication
 
         $queryData = $this->sector
             ->has('proposals.proposalMemo')
-            ->with('proposals.proposalMemo.distributionMemo', 'proposals.spm')
+            ->with(
+                [
+                    'proposals' => function ($query) {
+                        $query->where('type', ProposalType::TJSL);
+                    }
+                ],
+                'proposals.proposalMemo.distributionMemo', 
+                'proposals.spm'
+            )
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");

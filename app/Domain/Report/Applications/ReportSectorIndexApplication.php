@@ -4,6 +4,7 @@ namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -46,6 +47,7 @@ class ReportSectorIndexApplication
                         'fpkk',
                         'programMonitoring'
                     ]);
+                    $query->where('type', ProposalType::TJSL);
                 },
                 'proposals.programMonitoring' => function ($query) {
                     $query->select('*');
