@@ -115,7 +115,7 @@ export const BudgetTableColumn = (phases = []) => {
             title: phase,
             children: [
                 {
-                    title: "Komitment",
+                    title: "Komitmen",
                     key: `${phase}_commitment`,
                     render: (_, record) => {
                         const recordSectorBudget = record.sectorBudget.find((item) => item.phase === phase);
@@ -158,13 +158,13 @@ export const BudgetRecapTableColumn = [
         dataIndex: "phase",
     },
     {
-        title: "Komitment",
+        title: "Komitmen",
         key: "commitment",
         dataIndex: "commitment",
         render: (value) => MoneyFormatter.format(value),
     },
     {
-        title: "% Komitment",
+        title: "% Komitmen",
         key: "commitment_percentage",
         dataIndex: "commitment_percentage",
         render: (value) => `${value % 1 === 0 ? value : parseFloat(value).toFixed(2)}%`,
