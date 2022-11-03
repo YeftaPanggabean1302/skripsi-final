@@ -23,4 +23,6 @@ return [
 
     'send_reminder_time' => env('SEND_REMINDER_TIME', '08:00'),
 
+    'mode_single_login' => env('MODE_SINGLE_LOGIN', false),
+
 ];
