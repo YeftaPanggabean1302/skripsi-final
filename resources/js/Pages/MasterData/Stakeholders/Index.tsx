@@ -26,10 +26,6 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataStakeholder) => {
-        Inertia.visit(`${Route.Stakeholders}/${record.id}`);
-    };
-
     const handleSyncToSherma = async () => {
         Inertia.post(`${EndpointRoute.SyncStakeholder}`);
     };
@@ -68,7 +64,6 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}

@@ -3,7 +3,6 @@ import { Main } from "@/Layouts/Main";
 import { Route } from "@/Enums/Route";
 import DataTable from "@/Components/DataTable/DataTable";
 import { TableColumnsType, Tag } from "antd";
-import { Inertia } from "@inertiajs/inertia";
 import { useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse } from "@/Modules/Common";
 
@@ -29,10 +28,6 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
 
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
-    };
-
-    const handleOnSelectRow = (record: TIndexDataReminder) => {
-        Inertia.visit(`${Route.Reminder}/${record.id}`);
     };
 
     const columns: TableColumnsType<TIndexDataReminder> = React.useMemo(
@@ -117,7 +112,6 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
                     createDataLink: Route.CreateReminder,
                     createDataText: "Tambah Reminder",
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={implementFilterTable}
             />
         </Main>

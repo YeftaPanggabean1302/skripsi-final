@@ -9,7 +9,6 @@ import {
 } from "@/Modules/DraftPKS";
 import { useTableFilter } from "@/Utils/hooks";
 import { checkPermission } from "@/Utils/utils";
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
@@ -19,10 +18,6 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataDraftPKS>();
-
-    const handleOnSelectRow = (record: TDataDraftPKS) => {
-        Inertia.visit(`${Route.DraftPKS}/${record.id}`);
-    };
 
     const getStatusPKSColor = (status: string) => {
         switch (status) {
@@ -132,7 +127,6 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                         createDataLink: Route.CreateDraftPKS,
                     }),
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={implementFilterTable}
             />
         </Main>

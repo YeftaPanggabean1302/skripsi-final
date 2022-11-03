@@ -1,6 +1,5 @@
 import React from "react";
 import { TableColumnsType, Tag } from "antd";
-import { Inertia } from "@inertiajs/inertia";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -50,10 +49,6 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
         return setQueryParams({ page: "1", per_page: "10", search: text });
     };
 
-    const handleOnSelectRow = (record: TDataSector) => {
-        Inertia.visit(`${Route.Sectors}/${record.id}`);
-    };
-
     return (
         <Main
             title="Sektor"
@@ -67,7 +62,6 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}

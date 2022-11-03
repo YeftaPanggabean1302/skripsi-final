@@ -1,6 +1,5 @@
 import React from "react";
 import { TableColumnsType } from "antd";
-import { Inertia } from "@inertiajs/inertia";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -50,10 +49,6 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataHeadcountDisplay) => {
-        Inertia.visit(`${Route.Headcounts}/${record.id}`);
-    };
-
     return (
         <Main
             title="Headcount"
@@ -67,7 +62,6 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}

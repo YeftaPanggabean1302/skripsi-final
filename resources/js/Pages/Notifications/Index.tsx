@@ -6,7 +6,6 @@ import {
     TPropsNotificationSettings,
 } from "@/Modules/Notifications";
 import { useTableFilter } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
 
@@ -18,10 +17,6 @@ const Index = (props: TPropsNotificationSettings): JSX.Element => {
 
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
-    };
-
-    const handleOnSelectRow = (record: TDataNotificationSetting) => {
-        Inertia.visit(`${Route.Notification}/${record.id}`);
     };
 
     const columns: TableColumnsType<TDataNotificationSetting> = React.useMemo(
@@ -117,7 +112,6 @@ const Index = (props: TPropsNotificationSettings): JSX.Element => {
                     createDataLink: Route.CreateNotification,
                     createDataText: "Tambah Notifikasi",
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={implementFilterTable}
             />
         </Main>

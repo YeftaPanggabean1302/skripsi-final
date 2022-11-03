@@ -1,4 +1,3 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
 import React from "react";
 
@@ -81,10 +80,6 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataBAST) => {
-        Inertia.visit(`${Route.BAST}/${record.id}`);
-    };
-
     const isHasPermissionCreateBast = checkPermission(
         props.user.info.role.permissions,
         Permission.tambahBast,
@@ -133,7 +128,6 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                     }),
                 }}
                 handleTableChange={implementFilterTable}
-                onSelectRow={handleOnSelectRow}
             />
         </Main>
     );

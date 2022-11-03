@@ -33,10 +33,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const handleOnSelectRow = (record: TDataMemo) => {
-        Inertia.visit(`${Route.DistributionMemo}/${record.id}`);
-    };
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -217,7 +213,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                         createDataLink: Route.CreateDistributionMemo,
                     }),
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
                 extra={
                     <>
