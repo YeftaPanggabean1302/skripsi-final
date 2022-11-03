@@ -192,7 +192,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Pemantauan Program",
                       Route.ProgramMonitoring,
-                      <img src="/images/program-monitoring-icon.svg" alt="" />,
+                      <MenuIcon src="/images/program-monitoring-icon.svg" />,
                   ),
               getItem(
                   "Laporan",
@@ -361,7 +361,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             style={{
                                 fontWeight: "600",
                                 lineHeight: "64px",
-                                fontSize: "24px",
+                                fontSize: "20px",
                                 color: "#25233A",
                             }}
                         >
