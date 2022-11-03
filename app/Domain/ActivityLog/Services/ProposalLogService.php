@@ -2,6 +2,7 @@
 
 namespace App\Domain\ActivityLog\Services;
 
+use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
@@ -33,7 +34,7 @@ class ProposalLogService
             ->latest()
             ->take(20)
             ->get();
-        
+
         foreach ($proposalActivity as $item) {
             $properties = $item->properties->toArray();
             $phase = null;
@@ -52,7 +53,7 @@ class ProposalLogService
                         ->latest()
                         ->take(10)
                         ->get();
-                    
+
                     foreach ($currentPhaseDataActivities as $activity) {
 
                         $user = $activity->causer_type::with('role')->find($activity->causer_id);
@@ -86,6 +87,20 @@ class ProposalLogService
                                         $item->created_at,
                                         $user
                                     );
+                                    if (strtoupper($phase) == ProposalPhaseType::ASSESSMENT) {
+                                        $assessmentPhases = $currentPhaseData
+                                            ->phases()
+                                            ->latest()
+                                            ->get();
+                                        foreach ($assessmentPhases as $data) {
+                                            $phaseUser = User::find($data->approved_by);
+                                            $activities[] = insertLogArray(
+                                                $phase . ' disetujui ' . Role::find($data->role_id)->name,
+                                                $data->created_at,
+                                                $phaseUser
+                                            );
+                                        }
+                                    }
                                     break;
                                 default:
                                     $activities[] = insertLogArray(
@@ -93,6 +108,7 @@ class ProposalLogService
                                         $item->created_at,
                                         $user
                                     );
+                                    break;
                             }
                         }
                     }
@@ -116,7 +132,7 @@ class ProposalLogService
                 );
             }
 
-            if (array_key_exists('status', $properties['attributes']) && in_array($properties['attributes']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && str_contains($item->description, 'Perbaharui')) {
+            if (isset($properties['old']) && isset($properties['old']['status']) && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
                 $activities[] = insertLogArray(
                     $item->description,
                     $item->created_at,
