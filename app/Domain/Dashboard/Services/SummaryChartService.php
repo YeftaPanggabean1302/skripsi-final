@@ -113,7 +113,7 @@ class SummaryChartService
 
         $totalLegalReview = LegalReview::where('status', LegalReviewStatus::PROCESS_UPDATE_PKS)
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->sum('count');
+            ->count();
 
         $totalPks = Pks::where('status', PksStatusEnum::PKS_APPROVED)
             ->whereBetween('created_at', [$startDate, $endDate])
