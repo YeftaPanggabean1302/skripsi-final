@@ -125,8 +125,8 @@ class ReportController extends Controller
         ];
         
         $pdf = App::make('dompdf.wrapper');
-        $pdf->getDomPDF()->set_option("enable_php", true);
-        $pdf->loadView('report', ['data' => $data]);
+        $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
+        
         return $pdf->stream("report.pdf");
     }
 }
