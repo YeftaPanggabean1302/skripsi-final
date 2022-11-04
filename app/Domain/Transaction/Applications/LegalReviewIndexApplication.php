@@ -38,19 +38,25 @@ class LegalReviewIndexApplication
                 'legal_reviews.*',
                 'proposals.proposal_number',
                 DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_sheet.module_id AND at.module_type = attachments_sheet.module_type ORDER BY at.id DESC) AS attachments_sheet_upload_file'),
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_final.module_id AND at.module_type = attachments_final.module_type ORDER BY at.id DESC) AS attachments_final_upload_file'),
             ])
             ->leftJoin('pks', 'legal_reviews.pks_id', '=', 'pks.id')
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('attachments as attachments_sheet', function ($join) {
                 $join->on('attachments_sheet.module_id', '=', 'legal_reviews.id')
-                    ->where('attachments_sheet.module_type', '=', LegalReview::class . '.sheet');
+                    ->where('attachments_sheet.module_type', '=', LegalReview::class . '.sheet')
+                    ->orderBy('attachments_sheet.id', 'desc');
+            })
+            ->leftJoin('attachments as attachments_final', function ($join) {
+                $join->on('attachments_final.module_id', '=', 'legal_reviews.id')
+                    ->where('attachments_final.module_type', '=', LegalReview::class . '.final')
+                    ->orderBy('attachments_final.id', 'desc');
             })
             ->when($request->search, function ($query, $search) {
                 return $query->where(function ($query) use ($search) {
                     $query
                         ->where('legal_reviews.legal_review_number', 'like', "%{$search}%")
-                        ->orWhere('proposals.proposal_number', 'like', "%{$search}%")
-                        ->orWhere('attachments_sheet.upload_file', 'like', "%{$search}%");
+                        ->orWhere('proposals.proposal_number', 'like', "%{$search}%");
                 });
             })
             ->when($request->status, function ($query, $status) {

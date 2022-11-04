@@ -12,7 +12,11 @@ export type TDataLegalReviewSubmission = {
     attachment_sheet: {
         upload_file: string;
         upload_file_url: string;
-    };
+    } | null;
+    attachment_final: {
+        upload_file: string;
+        upload_file_url: string;
+    } | null;
 };
 
 export type TLegalReviewSubmissionActivity = {

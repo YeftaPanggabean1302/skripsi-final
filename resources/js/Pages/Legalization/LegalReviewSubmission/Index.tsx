@@ -47,7 +47,9 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                                             color: "#01058A",
                                         }}
                                     >
-                                        {record.attachment_sheet.upload_file}
+                                        {record.attachment_final?.upload_file ??
+                                            record.attachment_sheet
+                                                ?.upload_file}
                                     </Typography.Text>
                                 );
                             },
