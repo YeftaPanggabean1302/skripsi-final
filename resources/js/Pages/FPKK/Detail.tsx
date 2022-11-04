@@ -510,7 +510,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         <Typography.Text>
                                                             Rp
                                                             {formatThousandSeparator(
-                                                                headcountData?.data.budget?.toString(),
+                                                                parseInt(
+                                                                    headcountData
+                                                                        ?.data
+                                                                        .budget as string,
+                                                                ).toString(),
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -531,7 +535,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         <Typography.Text>
                                                             Rp
                                                             {formatThousandSeparator(
-                                                                data.data.allocated_budget?.toString(),
+                                                                parseInt(
+                                                                    data.data
+                                                                        .allocated_budget as string,
+                                                                ).toString(),
                                                             )}
                                                         </Typography.Text>
                                                     </Col>

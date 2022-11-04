@@ -12,7 +12,7 @@ export type TDataHeadcount = {
 export type TDataHeadcountDisplay = {
     id: number;
     name: string;
-    budget: number;
+    budget: number | string;
     year: number;
     created_at: string;
 };
