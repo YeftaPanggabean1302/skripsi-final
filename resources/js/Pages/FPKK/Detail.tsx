@@ -110,7 +110,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     const isHasPermissionReviseHeadCount =
         checkPermission(
             user.info.role.permissions,
-            Permission.editBebanHeadcount,
+            Permission.menambahBebanHeadcount,
         ) &&
         data.data.status === EFPKKStatus.Process &&
         data.data?.headcount_status === EFPKKStatus.Feedback;
@@ -151,7 +151,6 @@ const DetailPage = (props: IPropsDetailFPKK) => {
             <Main
                 title="Detail Formulir Persetujan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",

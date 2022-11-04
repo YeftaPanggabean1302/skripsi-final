@@ -108,7 +108,6 @@ const CreatePage = (props: IFPKKCreateProps) => {
             <Main
                 title="Tambah FPKK"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     { label: "Tambah FPKK", href: Route.CreateFPKK },
                 ]}
