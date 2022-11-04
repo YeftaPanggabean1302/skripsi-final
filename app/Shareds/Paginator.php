@@ -77,7 +77,8 @@ class Paginator
             foreach ($sector->proposals as $proposal) {
 
                 foreach ($proposal->proposalMemo as $propMemo) {
-                    $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
+                    if (strtolower($propMemo->distributionMemo?->status) == strtolower(ProposalStatus::DONE))
+                        $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
                 }
 
                 foreach ($proposal->spm as $spm) {
