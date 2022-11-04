@@ -349,8 +349,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Lampiran Hasil Review Draft
-                                                    PKS
+                                                    Lampiran Draft PKS
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>

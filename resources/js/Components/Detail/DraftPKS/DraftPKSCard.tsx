@@ -7,12 +7,7 @@ interface IDraftPKSCardProps {
 }
 
 const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
-    const pksAttachment =
-        pks?.attachment_sheets[
-            pks?.attachment_sheets?.length
-                ? pks?.attachment_sheets?.length - 2
-                : 0
-        ];
+    const pksAttachment = pks?.attachment_sheets[0];
     return (
         <Card
             style={{
