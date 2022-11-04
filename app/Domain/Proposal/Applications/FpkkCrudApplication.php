@@ -236,7 +236,7 @@ class FpkkCrudApplication
         ]);
         $fpkk->approvals()->update([
             'state' => ApprovalState::FEEDBACK,
-            'notes' => 'Headcount: ' . $request->notes,
+            'notes' => $request->notes,
         ]);
         $fpkk->phases()
             ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
