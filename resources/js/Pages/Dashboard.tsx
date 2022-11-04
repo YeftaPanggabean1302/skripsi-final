@@ -2,8 +2,8 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import { toHSL } from "@/Utils/utils";
-import { EllipsisOutlined, FilterOutlined } from "@ant-design/icons";
+import { FilterOutlined } from "@ant-design/icons";
+import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
@@ -16,7 +16,6 @@ import {
     Dropdown,
     Form,
     List,
-    Menu,
     Row,
     Select,
     Space,
@@ -25,6 +24,7 @@ import {
 import moment from "moment";
 import React from "react";
 import { Main } from "../Layouts/Main";
+import { PaletteCategory10 } from "@/Utils/utils";
 
 interface IDashboardProps {
     budget_realization_percentage: number;
@@ -57,16 +57,14 @@ interface IDashboardProps {
     };
 }
 
-const generateHsl = (str: string, strArr: string[]) => {
-    const index = strArr.findIndex((key) => str === key);
-    const hue = (((index + 60) * index) % 356) + 5;
-    const sat = (((index + 20) * index) % 56) + 35;
-    const lit = (((index + 20) * index) % 21) + 50;
-    return toHSL(str, {
-        hue: [hue - 5, hue],
-        sat: [sat - 5, sat],
-        lit: [lit - 5, lit],
-    });
+const generatePalete = (arr: string[]): string[] => {
+    if (arr.length <= PaletteCategory10.length) {
+        return arr.map((e, i) => PaletteCategory10[i]);
+    } else if (schemePaired[arr.length]) {
+        return arr.map((e, i) => schemePaired[arr.length][i]);
+    } else {
+        return arr.map((e, i) => interpolateRainbow(i / arr.length));
+    }
 };
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
@@ -127,14 +125,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         ],
                                                     ),
                                                 }))}
-                                                color={(colorField) =>
-                                                    generateHsl(
-                                                        colorField.type,
-                                                        Object.keys(
-                                                            props.proposal_progress_percentages,
-                                                        ),
-                                                    )
-                                                }
+                                                color={generatePalete(
+                                                    Object.keys(
+                                                        props.proposal_progress_percentages,
+                                                    ),
+                                                )}
                                                 angleField="value"
                                                 colorField="type"
                                                 autoFit
@@ -175,14 +170,18 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ],
                                             ),
                                         }))}
-                                        color={(xField) =>
-                                            generateHsl(
-                                                xField.type,
+                                        color={(xField) => {
+                                            const index = Object.keys(
+                                                props.proposal_progress_percentages,
+                                            ).findIndex(
+                                                (val) => xField.type === val,
+                                            );
+                                            return generatePalete(
                                                 Object.keys(
                                                     props.proposal_progress_percentages,
                                                 ),
-                                            )
-                                        }
+                                            )[index];
+                                        }}
                                         xField="value"
                                         yField="type"
                                         xAxis={{
@@ -237,12 +236,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={(colorField) =>
-                                                        generateHsl(
-                                                            colorField.type,
-                                                            ["used", "unused"],
-                                                        )
-                                                    }
+                                                    color={generatePalete([
+                                                        "used",
+                                                        "unused",
+                                                    ])}
                                                     meta={{
                                                         type: {
                                                             formatter: (
@@ -359,11 +356,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_1[key],
                                                 ),
                                             }))}
-                                            color={() =>
-                                                generateHsl("used", [
+                                            color={
+                                                generatePalete([
                                                     "used",
                                                     "unused",
-                                                ])
+                                                ])[0]
                                             }
                                             xField="value"
                                             yField="type"
@@ -424,12 +421,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={(colorField) =>
-                                                        generateHsl(
-                                                            colorField.type,
-                                                            ["used", "unused"],
-                                                        )
-                                                    }
+                                                    color={generatePalete([
+                                                        "used",
+                                                        "unused",
+                                                    ])}
                                                     meta={{
                                                         type: {
                                                             formatter: (
@@ -556,11 +551,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_2[key],
                                                 ),
                                             }))}
-                                            color={() =>
-                                                generateHsl("used", [
+                                            color={
+                                                generatePalete([
                                                     "used",
                                                     "unused",
-                                                ])
+                                                ])[0]
                                             }
                                             xField="value"
                                             yField="type"
@@ -614,14 +609,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         ],
                                                     ),
                                                 }))}
-                                                color={(colorField) =>
-                                                    generateHsl(
-                                                        colorField.type,
-                                                        Object.keys(
-                                                            props.paid_proposal_by_stakeholder,
-                                                        ),
-                                                    )
-                                                }
+                                                color={generatePalete(
+                                                    Object.keys(
+                                                        props.paid_proposal_by_stakeholder,
+                                                    ),
+                                                )}
                                                 tooltip={{
                                                     formatter: (datum) => {
                                                         return {
@@ -663,14 +655,18 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ],
                                             ),
                                         }))}
-                                        color={(yField) =>
-                                            generateHsl(
-                                                yField.type,
+                                        color={(xField) => {
+                                            const index = Object.keys(
+                                                props.paid_proposal_by_stakeholder,
+                                            ).findIndex(
+                                                (val) => xField.type === val,
+                                            );
+                                            return generatePalete(
                                                 Object.keys(
                                                     props.paid_proposal_by_stakeholder,
                                                 ),
-                                            )
-                                        }
+                                            )[index];
+                                        }}
                                         xField="value"
                                         yField="type"
                                         xAxis={{
@@ -714,7 +710,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         props.paid_proposal_by_province[key],
                                     ),
                                 }))}
-                                renderItem={(item) => (
+                                renderItem={(item, i) => (
                                     <List.Item>
                                         <Space
                                             direction="vertical"
@@ -748,12 +744,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             <ProgressChart
                                                 percent={item.percentage / 100}
                                                 color={[
-                                                    generateHsl(
-                                                        item.title,
+                                                    generatePalete(
                                                         Object.keys(
                                                             props.paid_proposal_by_province,
                                                         ),
-                                                    ),
+                                                    )[i],
                                                     "#E8EDF3",
                                                 ]}
                                                 autoFit

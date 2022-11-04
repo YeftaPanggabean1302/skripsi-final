@@ -161,10 +161,8 @@ const Edit = (props: TProps): JSX.Element => {
                     bcc: data.bcc,
                     subject: data.subject,
                     body: data.body,
-                    // TODO: need to adjust
-                    template_namespace: null,
-                    // TODO: need to adjust
-                    template_name: null,
+                    template_namespace: data.template_namespace,
+                    template_name: data.template_name,
                 }}
             >
                 <Space
