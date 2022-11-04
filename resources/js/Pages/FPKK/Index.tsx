@@ -89,7 +89,7 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
     );
     return (
         <Main
-            title="Daftar Formulir Persetujan Kegiatan Kesekretariatan"
+            title="Daftar Formulir Persetujuan Kegiatan Kesekretariatan"
             breadcrumbs={[
                 {
                     label: "Daftar FPKK",

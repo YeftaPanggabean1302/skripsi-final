@@ -47,7 +47,7 @@ const EditHeadcountPage = (props) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {

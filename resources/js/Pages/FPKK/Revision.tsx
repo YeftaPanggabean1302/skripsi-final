@@ -111,7 +111,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
     return (
         <>
             <Main
-                title="Revisi FPKK"
+                title="Revisi Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {

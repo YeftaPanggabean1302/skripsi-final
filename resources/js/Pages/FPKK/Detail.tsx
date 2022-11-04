@@ -149,7 +149,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     return (
         <>
             <Main
-                title="Detail Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Detail Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
