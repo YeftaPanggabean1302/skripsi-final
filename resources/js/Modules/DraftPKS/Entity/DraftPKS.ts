@@ -34,6 +34,18 @@ export type TDataDetailDraftPKS = {
         upload_file: string;
         upload_file_url: string;
     }[];
+    attachment_finals: {
+        upload_file: string;
+        upload_file_url: string;
+    }[];
+    attachment_final: {
+        upload_file: string;
+        upload_file_url: string;
+    };
+    attachment_sheet: {
+        upload_file: string;
+        upload_file_url: string;
+    };
     status: string;
 };
 
