@@ -115,7 +115,7 @@ const EditPage = (props: IFPKKEditProps) => {
     return (
         <>
             <Main
-                title="Update FPKK"
+                title="Update Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {

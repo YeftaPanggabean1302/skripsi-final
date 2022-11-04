@@ -106,7 +106,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
     return (
         <>
             <Main
-                title="Tambah FPKK"
+                title="Tambah Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
                     { label: "Daftar FPKK", href: Route.FPKK },
                     { label: "Tambah FPKK", href: Route.CreateFPKK },
