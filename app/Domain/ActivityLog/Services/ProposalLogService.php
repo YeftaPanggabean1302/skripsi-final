@@ -2,6 +2,7 @@
 
 namespace App\Domain\ActivityLog\Services;
 
+use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -92,6 +93,7 @@ class ProposalLogService
                                     if (strtoupper($phase) == ProposalPhaseType::ASSESSMENT && $currentPhaseDataProperties['attributes']['status'] == ProposalStatus::APPROVAL) {
                                         $assessmentPhases = $currentPhaseData
                                             ->phases()
+                                            ->where('status', PhaseStatus::APPROVED)
                                             ->latest()
                                             ->get();
                                         if ($assessmentPhases !== null) {
