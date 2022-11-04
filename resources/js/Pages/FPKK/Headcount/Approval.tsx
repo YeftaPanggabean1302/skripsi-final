@@ -87,10 +87,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         <Main
             title="Formulir Persetujan Kegiatan Kesekretariatan"
             breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: `${Route.Dashboard}`,
-                },
                 { label: "Daftar FPKK", href: Route.FPKK },
                 { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
                 {

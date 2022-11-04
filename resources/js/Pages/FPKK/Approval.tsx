@@ -121,10 +121,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         <Main
             title="Formulir Persetujan Kegiatan Kesekretariatan"
             breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: `${Route.Dashboard}`,
-                },
                 { label: "Daftar FPKK", href: Route.FPKK },
                 { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
                 {
@@ -179,7 +175,8 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                     ) : (
                         <>
-                            {props.currentPhase?.data?.role_name == Role.TJSL_FUNCTION_HEAD &&
+                            {props.currentPhase?.data?.role_name ==
+                                Role.TJSL_FUNCTION_HEAD &&
                                 props.fpkkData.data.director_count > 0 && (
                                     <Form.Item
                                         name="user_ids"

@@ -117,7 +117,6 @@ const EditPage = (props: IFPKKEditProps) => {
             <Main
                 title="Update FPKK"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",

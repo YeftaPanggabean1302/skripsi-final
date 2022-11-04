@@ -113,7 +113,6 @@ const RevisionPage = (props: IPropsEditFPKK) => {
             <Main
                 title="Revisi FPKK"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
