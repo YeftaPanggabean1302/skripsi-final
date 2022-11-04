@@ -173,17 +173,18 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 dataIndex: "upload_file",
                 key: "upload_file",
                 render: (record, row, i) => (
-                    <Typography.Text
+                    <Typography.Link
                         key={i}
                         style={{
                             color: "#01048A",
                             cursor: "pointer",
                         }}
-                        onClick={() => null}
+                        target="_blank"
+                        href={row.upload_file_url}
                         italic
                     >
                         {record}
-                    </Typography.Text>
+                    </Typography.Link>
                 ),
             },
         ];

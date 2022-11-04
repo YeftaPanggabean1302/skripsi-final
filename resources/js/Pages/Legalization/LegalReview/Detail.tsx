@@ -126,6 +126,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         color: "#01048A",
                         cursor: "pointer",
                     }}
+                    target="_blank"
                     href={row.upload_file_url}
                     italic
                 >
