@@ -125,7 +125,10 @@ const Create = (props: ICreateLegalReviewProps) => {
                 breadcrumbs={[
                     { label: "Legal Review", href: null },
                     { label: "Daftar Legal Review", href: Route.LegalReview },
-                    { label: "Tambah Legal Review", href: Route.LegalReviewCreate },
+                    {
+                        label: "Tambah Legal Review",
+                        href: Route.LegalReviewCreate,
+                    },
                 ]}
             >
                 <Container title="Tambah Legal Review">
@@ -174,22 +177,25 @@ const Create = (props: ICreateLegalReviewProps) => {
                         >
                             <Input.TextArea rows={4} />
                         </Form.Item>
-                        <Form.Item label="Lampiran Draft PKS">
-                            <Anchor>
-                                <Anchor.Link
-                                    title={
-                                        detailPksData?.data.data
-                                            .attachment_sheets[0]?.upload_file
-                                    }
-                                    href={
-                                        detailPksData?.data.data
-                                            .attachment_sheets[0]
-                                            ?.upload_file_url
-                                    }
-                                    target="blank"
-                                />
-                            </Anchor>
-                        </Form.Item>
+                        {detailPksData && (
+                            <Form.Item label="Lampiran Draft PKS">
+                                <Anchor>
+                                    <Anchor.Link
+                                        title={
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file || "-"
+                                        }
+                                        href={
+                                            detailPksData?.data.data
+                                                .attachment_sheets[0]
+                                                ?.upload_file_url
+                                        }
+                                        target="blank"
+                                    />
+                                </Anchor>
+                            </Form.Item>
+                        )}
                         <Form.Item
                             name="upload_file"
                             label="Lampiran Legal Review"
