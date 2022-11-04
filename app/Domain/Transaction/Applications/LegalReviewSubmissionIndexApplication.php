@@ -5,6 +5,7 @@ namespace App\Domain\Transaction\Applications;
 use App\Domain\Transaction\Models\LegalReviewSubmission;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
 
 class LegalReviewSubmissionIndexApplication
 {
@@ -35,18 +36,24 @@ class LegalReviewSubmissionIndexApplication
         $queryData = $this->legalReviewSubmission
             ->select([
                 'legal_review_submissions.*',
-                'attachments_sheet.upload_file as attachments_sheet_upload_file',
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_sheet.module_id AND at.module_type = attachments_sheet.module_type ORDER BY at.id DESC) AS attachments_sheet_upload_file'),
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachments_final.module_id AND at.module_type = attachments_final.module_type ORDER BY at.id DESC) AS attachments_final_upload_file'),
             ])
             ->leftJoin('attachments as attachments_sheet', function ($join) {
                 $join->on('attachments_sheet.module_id', '=', 'legal_review_submissions.id')
-                    ->where('attachments_sheet.module_type', '=', LegalReviewSubmission::class . '.sheet');
+                    ->where('attachments_sheet.module_type', '=', LegalReviewSubmission::class . '.sheet')
+                    ->orderByDesc('attachments_sheet.id');
+            })
+            ->leftJoin('attachments as attachments_final', function ($join) {
+                $join->on('attachments_final.module_id', '=', 'legal_review_submissions.id')
+                    ->where('attachments_final.module_type', '=', LegalReviewSubmission::class . '.final')
+                    ->orderByDesc('attachments_final.id');
             })
             ->when($request->search, function ($query, $search) {
                 return $query->where(function ($query) use ($search) {
                     $query
                         ->where('legal_review_submissions.submission_number', 'like', "%{$search}%")
-                        ->orWhere('legal_review_submissions.description', 'like', "%{$search}%")
-                        ->orWhere('attachments_sheet.upload_file', 'like', "%{$search}%");
+                        ->orWhere('legal_review_submissions.description', 'like', "%{$search}%");
                 });
             })
             ->when($request->status, function ($query, $status) {

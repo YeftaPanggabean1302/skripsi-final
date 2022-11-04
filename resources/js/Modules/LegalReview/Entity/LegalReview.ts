@@ -7,7 +7,14 @@ export type TDataLegalReview = {
     id: number;
     legal_review_number: string;
     proposal_number: string;
-    attachments_sheet_upload_file: string;
+    attachments_sheet_upload_file: {
+        upload_file: string;
+        upload_file_url: string;
+    } | null;
+    attachments_final_upload_file: {
+        upload_file: string;
+        upload_file_url: string;
+    } | null;
     status: string;
 };
 

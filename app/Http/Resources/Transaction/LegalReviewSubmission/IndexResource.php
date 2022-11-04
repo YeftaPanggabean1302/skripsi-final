@@ -23,6 +23,7 @@ class IndexResource extends JsonResource
             'count' => $this->count,
             'status' => $this->status,
             'attachment_sheet' => attachmentResource($this->attachments_sheet_upload_file),
+            'attachment_final' => attachmentResource($this->attachments_final_upload_file),
         ];
     }
 }

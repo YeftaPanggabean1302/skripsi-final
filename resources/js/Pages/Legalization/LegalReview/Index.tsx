@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TableColumnsType, Tag } from "antd";
+import { TableColumnsType, Tag, Typography } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -27,16 +27,38 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
 
     const columns: TableColumnsType<TDataLegalReview> = React.useMemo(
         () =>
-            TableColumn.map((el) =>
-                el.key !== "status"
-                    ? el
-                    : {
-                          ...el,
-                          render: (p, record) => {
-                              return <Tag>{record.status}</Tag>;
-                          },
-                      },
-            ),
+            TableColumn.map((el) => {
+                switch (el.key) {
+                    case "status":
+                        return {
+                            ...el,
+                            render: (p, record) => {
+                                return <Tag>{record.status}</Tag>;
+                            },
+                        };
+                    case "attachments_sheet_upload_file":
+                        return {
+                            ...el,
+                            render: (p, record) => {
+                                return (
+                                    <Typography.Text
+                                        italic
+                                        style={{
+                                            color: "#01058A",
+                                        }}
+                                    >
+                                        {record.attachments_final_upload_file
+                                            ?.upload_file ??
+                                            record.attachments_sheet_upload_file
+                                                ?.upload_file}
+                                    </Typography.Text>
+                                );
+                            },
+                        };
+                    default:
+                        return el;
+                }
+            }),
         [],
     );
 
