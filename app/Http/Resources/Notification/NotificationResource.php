@@ -99,8 +99,9 @@ class NotificationResource extends JsonResource
     private function generateMessage($notification): ?string
     {
         $data = $notification->data;
+        $requestData = ['request_number', 'request_type', 'request_status', 'request_name'];
 
-        if (empty($data) && !in_array($data, ['request_number', 'request_type', 'request_status', 'request_name'])) {
+        if (empty($data) || !empty(array_diff($requestData, array_keys($data)))) {
             return null;
         }
 
