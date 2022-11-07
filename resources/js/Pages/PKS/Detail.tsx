@@ -26,6 +26,8 @@ import {
 import { TDataUser } from "@/Modules/User";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -101,7 +103,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <PKSHeader
                             pks={data}
@@ -150,39 +152,23 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         </BoxContainer>
                     </Col>
                     <Col span={6}>
-                        <Card
-                            style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
-                            }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        <LogActivityCard
                             title="Workflow / Log Feedback PKS"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <LogActivityList logs={props.logs} />
-                        </Card>
-
-                        <Card
+                            height="22rem"
+                            logs={props.logs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        />
+                        <LogFileCard
                             title="Log History File PKS"
-                        >
-                            <LoghistoryFile logs={props.attachmentLogs} />
-                        </Card>
+                            height="22rem"
+                            logs={props.attachmentLogs}
+                            style={{
+                                borderRadius: "0 0 2px 2px",
+                            }}
+                        />
                     </Col>
                 </Row>
             </Container>

@@ -14,7 +14,7 @@ const Container = ({ title, children, size = "md" }: Props) => {
         <Row
             className="container-form"
             justify="center"
-            style={{ flexDirection: "column", marginTop: "1rem" }}
+            style={{ flexDirection: "column" }}
         >
             <Row className="container-form-title">
                 <Typography.Title level={5}>{title}</Typography.Title>

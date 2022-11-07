@@ -262,7 +262,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={24}>
                             <Row>
                                 <Col span={12}>

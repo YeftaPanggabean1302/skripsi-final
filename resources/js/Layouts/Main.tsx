@@ -499,6 +499,8 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                 <Content
                     style={{
                         margin: "0 24px",
+                        display: "flex",
+                        flexDirection: "column",
                     }}
                 >
                     <Breadcrumb
@@ -521,7 +523,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     </Breadcrumb>
                     <div
                         style={{
-                            paddingBottom: "24px",
+                            paddingBottom: "2rem",
+                            paddingTop: "2rem",
+                            flexGrow: 1,
                         }}
                     >
                         {children}

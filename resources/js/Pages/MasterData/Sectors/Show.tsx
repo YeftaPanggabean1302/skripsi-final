@@ -37,7 +37,6 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 justify="end"
                 style={{
                     width: "100%",
-                    marginTop: "2rem",
                 }}
             >
                 <Space direction="horizontal" size={10}>
