@@ -90,12 +90,12 @@ class FpkkCrudApplication
         DB::transaction(function () use ($request, $fpkkId) {
             $fpkk = $this->find($fpkkId);
 
-            if ($fpkk->approvals()->first()->notes) {
+            if ($fpkk->approvals()->first()) {
                 $fpkk->approvals()->first()->update([
                     'notes' => null
                 ]);
             }
-    
+
             $fpkk->update([
                 'headcount_id' => $request->headcount_id,
                 'headcount_status' => ProposalStatus::APPROVAL

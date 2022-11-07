@@ -5,6 +5,7 @@ use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
+use Illuminate\Database\Eloquent\Model;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -122,7 +123,9 @@ if (!function_exists('attachmentResource')) {
      */
     function attachmentResource(?string $upload_file = null): ?array
     {
-        if (empty($upload_file)) return null;
+        if (empty($upload_file)) {
+            return null;
+        }
 
         $split = explode('/', $upload_file);
 
@@ -223,5 +226,26 @@ if (!function_exists('renderDoubleCurlyBrackets')) {
         }
 
         return $rendered;
+    }
+}
+
+if (!function_exists('activityLogCustom')) {
+    /**
+     * Custom activity method with conditional
+     *
+     * @param boolean $condition
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function activityLogCustom(bool $condition, Model $model, string $description = '', string $event = 'created'): void
+    {
+        if ($condition) {
+            activity()
+                ->causedBy(auth()->user())
+                ->performedOn($model)
+                ->event($event)
+                ->log($description);
+        }
     }
 }

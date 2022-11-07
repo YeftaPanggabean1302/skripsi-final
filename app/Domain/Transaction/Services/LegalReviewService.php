@@ -52,7 +52,13 @@ class LegalReviewService extends BaseService
     {
         return DB::transaction(function () use ($attrLegalReviews, $attrAttachment) {
             return tap($this->legalReview->newModelInstance($attrLegalReviews), function ($instance) use ($attrAttachment) {
+                activity()->disableLogging();
                 $instance->save();
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah dibuat dengan status draft');
+                activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah dibuat dengan status pengajuan persetujuan');
+
                 $instance->attachmentSheets()->create($attrAttachment);
 
                 if ($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW) {
@@ -80,7 +86,13 @@ class LegalReviewService extends BaseService
     {
         DB::transaction(function () use ($id, $attrLegalReviews, $attrAttachment) {
             return tap($this->legalReview->findOrFail($id), function ($instance) use ($attrLegalReviews, $attrAttachment) {
+                activity()->disableLogging();
                 $instance->update($attrLegalReviews);
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === LegalReviewStatus::DRAFT, $instance, 'Data legal review telah diperbaharui dengan status draft', 'updated');
+                activityLogCustom($instance->status === LegalReviewStatus::APPROVAL_LEGAL_REVIEW, $instance, 'Data legal review telah diperbaharui dengan status pengajuan persetujuan', 'updated');
+
                 if (!empty($attrAttachment['upload_file'])) {
                     $instance->attachmentSheets()->create($attrAttachment);
                 }
@@ -143,19 +155,25 @@ class LegalReviewService extends BaseService
     public function approved(LegalReview $legalReview): void
     {
         DB::transaction(function () use ($legalReview) {
-            return tap($legalReview, function ($instance) {
-                $instance->update(['status' => $this->getStatusByPhases($instance)]);
-                $instance->approvals()->update([
+            activity()->disableLogging();
+
+            return tap($legalReview->update([
+                'status' => $this->getStatusByPhases($legalReview)
+            ]), function () use ($legalReview) {
+                $legalReview->approvals()->update([
                     'state' => ApprovalState::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
 
-                if ($phase = $instance->phases()->notApproved()->first()) {
+                if ($phase = $legalReview->phases()->notApproved()->first()) {
                     $phase->update([
                         'status' => PhaseStatus::APPROVED,
                         'approved_by' => Auth::id(),
                     ]);
-                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                    event(new ApprovalEvent($legalReview, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+
+                    activity()->enableLogging();
+                    activityLogCustom(true, $legalReview, 'Data legal review telah disetujui oleh ' . $phase->role->name, 'agreement');
                 }
             });
         });
@@ -172,22 +190,28 @@ class LegalReviewService extends BaseService
     public function feedback(LegalReview $legalReview, string $notes): void
     {
         DB::transaction(function () use ($legalReview, $notes) {
-            return tap($legalReview, function ($instance) use ($notes) {
-                $instance->update(['status' => LegalReviewStatus::FEEDBACK_LEGAL_REVIEW]);
-                $instance->approvals()->update([
+            activity()->disableLogging();
+
+            return tap($legalReview->update([
+                'status' => LegalReviewStatus::FEEDBACK_LEGAL_REVIEW
+            ]), function () use ($legalReview, $notes) {
+                $legalReview->approvals()->update([
                     'state' => ApprovalState::FEEDBACK,
                     'approved_by' => Auth::id(),
                     'notes' => $notes,
                 ]);
 
-                if ($phase = $instance->phases()->notApproved()->first()) {
+                if ($phase = $legalReview->phases()->notApproved()->first()) {
                     $phase->update([
                         'status' => PhaseStatus::FEEDBACK,
                         'description' => $notes,
                     ]);
+
+                    activity()->enableLogging();
+                    activityLogCustom(true, $legalReview, 'Data legal review diberi masukan oleh ' . $phase->role->name, 'feedback');
                 }
 
-                event(new ApprovalEvent($instance, RoleList::DH_PIC, TriggerModuleName::FEEDBACK_REVISION));
+                event(new ApprovalEvent($legalReview, RoleList::DH_PIC, TriggerModuleName::FEEDBACK_REVISION));
             });
         });
     }
@@ -225,9 +249,14 @@ class LegalReviewService extends BaseService
     public function uploadFinal(Model|LegalReview $legalReview, array $attributes): void
     {
         DB::transaction(function () use ($legalReview, $attributes) {
+            activity()->disableLogging();
+
             return tap($legalReview->update([
                 'status' => LegalReviewStatus::PROCESS_UPDATE_PKS
             ]), function () use ($legalReview, $attributes) {
+                activity()->enableLogging();
+                activityLogCustom(true, $legalReview, 'Data pengajuan legal review telah malakukan final upload', 'uploaded');
+
                 $legalReview->attachmentFinals()->create($attributes);
                 $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
             });

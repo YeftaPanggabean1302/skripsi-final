@@ -89,7 +89,7 @@
 "FPKK",Hapus FPKK,,Staff TJSL,,,,,,,,,,,
 "FPKK",Menambah Beban Headcount,,,,,Staff DAA,,,,,,,,
 "FPKK",Menyetujui Beban Headcount,,,,,,Kepala Divisi DAA,,,,,,,
-"FPKK",Keputusan FPKK,,,Koordinator TJSL,,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
+"FPKK",Keputusan FPKK,,,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
 "FPKK",Download FPKK Final,,Staff TJSL,,,,,,,,,,,
 "FPKK",Upload FPKK Final,,Staff TJSL,,,,,,,,,,,
 "PKS",Daftar PKS,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
@@ -108,7 +108,7 @@
 "Pengajuan Legal Review",Detail Pengajuan Legal Review,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,
 "Pengajuan Legal Review",Edit Pengajuan Legal Review,,Staff TJSL,,,,,,,,,,,
 "Pengajuan Legal Review",Hapus Pengajuan Legal Review,,Staff TJSL,,,,,,,,,,,
-"Pengajuan Legal Review",Keputusan Pengajuan Legal Review,,,,,Staff DAA,,Team Leader DH,,,,,,
+"Pengajuan Legal Review",Keputusan Pengajuan Legal Review,,,,Kepala Fungsi TJSL,Staff DAA,,Team Leader DH,,,,,,
 "Pengajuan Legal Review",Penunjukkan PIC Legal Review,,,,,,,Team Leader DH,,,,,,
 "Pengajuan Legal Review",Download Pengajuan Legal Review Final,,Staff TJSL,,,,,,,,,,,
 "Pengajuan Legal Review",Upload Pengajuan Legal Review Final,,Staff TJSL,,,,,,,,,,,
