@@ -65,6 +65,6 @@ class BodyTemplateSpmModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/spm/{$this->event->data->id}";
+        return url("/spm/{$this->event->data->id}");
     }
 }

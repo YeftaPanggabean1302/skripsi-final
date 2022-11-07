@@ -76,6 +76,6 @@ class BodyTemplateProposalModule extends BaseGenerateBodyNotification
             $url = "/proposals/{$this->event->data->proposal->id}/$phase-detail/{$this->event->data->id}";
         }
 
-        return $url;
+        return url($url);
     }
 }

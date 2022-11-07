@@ -65,6 +65,6 @@ class BodyTemplateFpkkModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/fpkks/{$this->event->data->id}";
+        return url("/fpkks/{$this->event->data->id}");
     }
 }

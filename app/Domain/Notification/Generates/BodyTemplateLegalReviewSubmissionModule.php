@@ -65,6 +65,6 @@ class BodyTemplateLegalReviewSubmissionModule extends BaseGenerateBodyNotificati
      */
     protected function linkOriginal(): string
     {
-        return "/legal-review-submissions/{$this->event->data->id}";
+        return url("/legal-review-submissions/{$this->event->data->id}");
     }
 }
