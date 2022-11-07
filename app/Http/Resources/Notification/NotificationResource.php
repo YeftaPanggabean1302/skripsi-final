@@ -100,12 +100,8 @@ class NotificationResource extends JsonResource
     {
         $data = $notification->data;
 
-        if (empty($data)) {
-            foreach (['request_number', 'request_type', 'request_status', 'request_name'] as $key) {
-                if (!isset($data[$key])) {
-                    return null;
-                }
-            }
+        if (empty($data) || !in_array($data, ['request_number', 'request_type', 'request_status', 'request_name'])) {
+            return null;
         }
 
         $message = ucfirst($data['request_type']) . ' nomor ' . $data['request_number'];
