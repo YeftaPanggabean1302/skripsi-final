@@ -4,7 +4,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { SuccessType } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
-import { checkActiveUrl, formatDate, notifySuccess } from "@/Utils/utils";
+import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
 import UserOutlined from "@ant-design/icons/UserOutlined";
 import { Inertia } from "@inertiajs/inertia";
@@ -25,7 +25,6 @@ import {
     Typography,
 } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
-import { TUnreadNotification } from "@/Modules/Notification";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -278,7 +277,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     };
 
     const profileHandler = () => {
-        // TODO
+        Inertia.visit(`${Route.User}/${userInfo.id}`);
     };
 
     const logoutHandler = () => {
@@ -377,18 +376,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             padding: "0 1rem",
                         }}
                     >
-                        <Space
-                            direction="horizontal"
-                            size={0}
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
-                            }}
-                        >
-                            <img src="/images/setting-icon.svg" alt="" />
-                        </Space>
                         <Dropdown
                             trigger={["click"]}
                             overlayStyle={{
