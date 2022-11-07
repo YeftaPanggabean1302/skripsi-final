@@ -46,13 +46,12 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <Row
                             justify="space-between"
                             style={{
                                 width: "100%",
-                                marginTop: "2rem",
                             }}
                         >
                             <Typography.Title

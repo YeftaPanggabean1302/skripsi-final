@@ -101,7 +101,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <PKSHeader
                             pks={data}

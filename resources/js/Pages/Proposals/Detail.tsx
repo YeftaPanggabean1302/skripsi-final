@@ -216,8 +216,19 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     { label: "Detail Proposal", href: null },
                 ]}
             >
-                <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                <Container
+                    style={{
+                        minHeight: "100%",
+                        display: "flex",
+                    }}
+                >
+                    <Row
+                        gutter={[16, 24]}
+                        style={{
+                            minHeight: "100%",
+                            flex: 1,
+                        }}
+                    >
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -669,13 +680,19 @@ const DetailPage = (props: TPropsProposalDetail) => {
                             <Card
                                 style={{
                                     border: "1px solid #dadada",
-                                    minHeight: "42rem",
-                                    // height: "48rem",
+                                    height: "100%",
+                                    display: "flex",
+                                    flexDirection: "column",
                                 }}
                                 headStyle={{
                                     borderBottom: "1.5px solid #dadada",
                                 }}
                                 title="Workflow / Riwayat Proposal"
+                                bodyStyle={{
+                                    flexGrow: 1,
+                                    display: "flex",
+                                    flexDirection: "column",
+                                }}
                             >
                                 <SelectInput
                                     placeholder="Filter"

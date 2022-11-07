@@ -117,7 +117,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <DraftPKSHeader pks={data} permissions={[]} />
 

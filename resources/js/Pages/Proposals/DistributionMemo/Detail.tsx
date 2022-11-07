@@ -56,7 +56,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <DistributionMemoHeader
                             memo={memo?.data}

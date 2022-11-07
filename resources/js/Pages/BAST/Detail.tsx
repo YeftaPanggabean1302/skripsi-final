@@ -94,7 +94,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>

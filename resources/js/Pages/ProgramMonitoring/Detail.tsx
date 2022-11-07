@@ -64,7 +64,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -262,7 +262,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                     headStyle={{
                                         borderBottom: "1.5px solid #dadada",
                                     }}
-                                    title="Log History File Progress 
+                                    title="Log History File Progress
                                     Realisasi"
                                 >
                                     <LoghistoryFile
