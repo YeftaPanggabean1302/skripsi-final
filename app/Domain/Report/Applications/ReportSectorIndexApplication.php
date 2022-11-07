@@ -39,13 +39,14 @@ class ReportSectorIndexApplication
             ->has('proposals')
             ->with([
                 'proposals' => function ($query) {
+                    $query->where('is_rejected', false);
                     $query->withCount([
                         'proposalMemo',
                         'pks',
                         'bast',
                         'spm',
                         'fpkk',
-                        'programMonitoring'
+                        'programMonitoring',
                     ]);
                     $query->where('type', ProposalType::TJSL);
                 },
@@ -55,13 +56,13 @@ class ReportSectorIndexApplication
             ])
             ->withCount([
                 'proposals as assessment_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::ASSESSMENT);
+                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
                 },
                 'proposals as fsa_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::FSA);
+                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
                 },
                 'proposals as survey_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::SURVEY);
+                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
                 }
             ])
             ->when($request->search, function($query, $search) {

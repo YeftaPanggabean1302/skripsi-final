@@ -3,8 +3,10 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Http\Requests\DataTableRequest;
-use App\Shareds\Paginator;
 
 class ReportSectorApplication
 {
@@ -13,6 +15,10 @@ class ReportSectorApplication
     )
     {
     }
+
+    const ALLOW_TO_SORT_AND_SEARCH = [
+        'name'
+    ];
 
     const STATUS_SECTOR = [
         'FSA' => 0, 
@@ -82,55 +88,51 @@ class ReportSectorApplication
             $sector['index'] = array_merge($sector['index'], self::STATUS_SECTOR);
             $sector['recap'] = array_merge($sector['recap'], self::STATUS_SECTOR_RECAP);
 
-            $totalRecap['allocation'] += $sector->budget_amount ?? 0;
+            $totalRecap['allocation'] += $sector['budget_amount'] ?? 0;
             
             $counter = 0;
-
-            $sectorPhase = [];
-            foreach ($sector['proposals'] as $proposal) {
-                // Index Count Proposals on Sectors
-                $counter++;
-
-                if ($proposal['phase'] != 'DONE')
-                    $sector['index'][$proposal['phase']]++;
-
-                $sector['index']['MEMO'] += count($proposal['proposal_memo']);
-
-                $sector['index']['FPKK'] += $proposal['fpkk'] ? 1 : 0;
-
-                $sector['index']['PKS'] += count($proposal['pks']);
-
-                $sector['index']['BAST'] += $proposal['bast'] ? count($proposal['bast']) : 0;
             
-                $sector['index']['SPM'] += $proposal['spm'] ? 1 : 0;
+            $sector['index']['FSA'] = $sector['fsa_count'];
+            $sector['index']['ASSESSMENT'] = $sector['assessment_count'];
+            $sector['index']['SURVEY'] = $sector['survey_count'];
 
+            $sector['recap']['allocation'] += $sector['budget_amount'] ?? 0;
+            $sectorPhase = [];
+
+            foreach ($sector['proposals'] as $proposal) {
+                $counter++;
+                $total_spm = 0;
+
+                $sector['index']['MEMO'] += $proposal['proposal_memo_count'];
+                $sector['index']['FPKK'] += $proposal['fpkk_count'];
+                $sector['index']['PKS'] += $proposal['pks_count'];
+                $sector['index']['BAST'] += $proposal['bast_count'];
+                $sector['index']['SPM'] += $proposal['spm_count'];
                 $sector['index']['pemantauan'] += (int)$proposal['program_monitoring_count'];
-                
-                $sector['index']['pemantauan_percentage'] += $proposal['program_monitoring'] ? $proposal['program_monitoring']['progress'] : 0;
+                $sector['index']['pemantauan_percentage'] += isset($proposal['program_monitoring']) ? $proposal['program_monitoring']['progress'] : 0;
 
-                // Recap Report
-                $sector['recap']['allocation'] += $proposal['proposed_budget'] ?? 0;
+                foreach ($proposal['spm'] as $spm) {
+                    if (strtolower($spm['status']) == strtolower(ProposalStatus::DONE)) {
+                        $sector['recap']['realization'] += $spm['payment_amount'] ?? 0;
+                        $totalRecap['realization'] += $spm['payment_amount'] ?? 0;
+                        $total_spm += $spm['payment_amount'];
+                    }
+                }
 
-                foreach ($proposal['proposal_memo'] as $propMemo) {
-                    // Recap Report
-                    $sector['recap']['realization'] += $propMemo['budget_realization'] ?? 0;
-                    
+                foreach ($proposal['proposal_memo'] as $propMemo) {          
                     $sector['recap']['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
-
-                    // Budget Report
+                    if (strtolower($propMemo['distribution_memo']['status']) == strtolower(ProposalStatus::DONE)) {
+                        $totalRecap['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
+                    }
                     array_push($sectorPhase, 
-                        (object) [
-                            'phase' => $propMemo['distribution_memo']['batch'] ?? "-", 
-                            'commitment' => $propMemo['distribution_memo']['commitment'] ?? 0,
-                            'realization' => $propMemo['budget_realization'] ?? 0,
-                        ]);
-
-                    $totalRecap['realization'] += $sector['budget']['realization'] ?? 0;
-                    $totalRecap['commitment'] += $sector['budget']['commitment'] ?? 0;
+                    (object) [
+                        'phase' => $propMemo['distribution_memo']['batch'],
+                        'commitment' => $propMemo['distribution_memo']['commitment'],
+                        'realization' => $total_spm,
+                    ]);
                 }
             }
 
-            // Index Count Proposals on Sectors
             $sector['index']['pemantauan_percentage'] = $sector['index']['pemantauan_percentage'] / ($counter == 0 ? 1 : $counter);
 
             unset($sector['proposals'], $sector['description'], $sector['budget_amount'], $sector['year']);
@@ -138,7 +140,12 @@ class ReportSectorApplication
             array_push($sectorData['sectors'], $sector);
         }
         
-        foreach ($sectorData['sectors'] as $sector) {
+        foreach ($sectorData['sectors'] as &$sector) {
+
+            $sector['recap']['allocation_percentage'] = $sector['recap']['allocation'] * 100 / ($totalRecap['allocation'] != 0 ? $totalRecap['allocation'] : 1);
+            $sector['recap']['commitment_percentage'] = $sector['recap']['commitment'] * 100 / ($totalRecap['commitment'] != 0 ? $totalRecap['commitment'] : 1);
+            $sector['recap']['realization_percentage'] = $sector['recap']['realization'] * 100 / ($totalRecap['realization'] != 0 ? $totalRecap['realization'] : 1);
+
             foreach ($sector['budget']['sectorBudget'] as $phase) {
                 $phaseData = array_merge($TOTAL_BUDGET, (array) $phase);
 
@@ -157,6 +164,7 @@ class ReportSectorApplication
                 $totalPhase['commitment_total'] += (int)$phaseData['commitment'] ?? 0;
             }
         }
+
         foreach ($totalPhase['total_per_sector'] as &$phase) {
             $phase['commitment_percentage'] = $phase['commitment'] * 100 / ($totalPhase['commitment_total'] == 0 ? 1 : $totalPhase['commitment_total']);
             $phase['realization_percentage'] = $phase['realization'] * 100 / ($totalPhase['realization_total'] == 0 ? 1 : $totalPhase['realization_total']);
@@ -183,19 +191,44 @@ class ReportSectorApplication
     {
         $batch = getValueOrDefault($request->batch, [], 0);
         $subBatch = getValueOrDefault($request->sub_batch, [], 0);
-        
+        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.fpkk', 'proposals.pks', 'proposals.bast', 'proposals.spm', 'proposals.proposalMemo.distributionMemo')
             ->with([
-                'proposals.programMonitoring' => function ($query) {
-                    $query->select('*');
+                    'proposals' => function ($query) {
+                        $query->where('is_rejected', false);
+                        $query->withCount([
+                            'proposalMemo',
+                            'pks',
+                            'bast',
+                            'spm',
+                            'fpkk',
+                            'programMonitoring',
+                        ]);
+                        $query->where('type', ProposalType::TJSL);
+                    },
+                    'proposals.programMonitoring' => function ($query) {
+                        $query->select('*');
+                    },
+                    'proposals.fpkk', 
+                    'proposals.pks', 
+                    'proposals.bast', 
+                    'proposals.spm', 
+                    'proposals.proposalMemo.distributionMemo'
+                ],
+            )
+            ->withCount([
+                'proposals as assessment_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
                 },
-                'proposals' => function ($query) {
-                    $query->withCount([
-                        'programMonitoring'
-                    ]);
+                'proposals as fsa_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
                 },
+                'proposals as survey_count' => function ($query) {
+                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
+                }
             ])
             ->when($request->search, function($query, $search) {
                 return $query->where('sectors.name', 'like', "%{$search}%");
@@ -223,6 +256,7 @@ class ReportSectorApplication
                         return $query->whereMonth('created_at', '=', '13');
                 }
             })
+            ->orderBy($sort, $order)
             ->get()
             ->toArray();
 
