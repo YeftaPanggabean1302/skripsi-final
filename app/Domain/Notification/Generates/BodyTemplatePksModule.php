@@ -65,6 +65,6 @@ class BodyTemplatePksModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/pks/{$this->event->data->id}";
+        return url("/pks/{$this->event->data->id}");
     }
 }

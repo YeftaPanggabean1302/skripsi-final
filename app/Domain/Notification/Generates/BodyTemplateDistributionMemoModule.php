@@ -65,6 +65,6 @@ class BodyTemplateDistributionMemoModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/distribution-memos/{$this->event->data->id}";
+        return url("/distribution-memos/{$this->event->data->id}");
     }
 }

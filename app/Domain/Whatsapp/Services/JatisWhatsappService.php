@@ -49,13 +49,15 @@ class JatisWhatsappService
         $response->throw();
 
         if ($response->successful()) {
-            $users = $response->json('users');
-            $this->token = $users[0]['token'];
+            if (!$response->json('errors')) {
+                $users = $response->json('users');
+                $this->token = $users[0]['token'];
 
-            WhatsappAuth::create([
-                'token' => $this->token,
-                'expired_at' => $users[0]['expires_after'],
-            ]);
+                WhatsappAuth::create([
+                    'token' => $this->token,
+                    'expired_at' => $users[0]['expires_after'],
+                ]);
+            }
         }
 
         return $this;
@@ -78,24 +80,26 @@ class JatisWhatsappService
         $response->throw();
 
         if ($response->successful()) {
-            $contacts = $response->json('contacts');
-            foreach ($contacts as $contact) {
-                $this->is_valid = $contact['status'] === 'valid';
-                if ($contact['status'] === 'processing') {
-                    $this->contacts([$contact['input']]);
-                    continue;
-                }
+            if (!$response->json('errors')) {
+                $contacts = $response->json('contacts');
+                foreach ($contacts as $contact) {
+                    $this->is_valid = $contact['status'] === 'valid';
+                    if ($contact['status'] === 'processing') {
+                        $this->contacts([$contact['input']]);
+                        continue;
+                    }
 
-                if ($contact['status'] === 'valid') {
-                    $this->receivers[] = $contact['wa_id'];
-                }
+                    if ($contact['status'] === 'valid') {
+                        $this->receivers[] = $contact['wa_id'];
+                    }
 
-                WhatsappContact::updateOrCreate([
-                    'whatsapp_number_valid' => $contact['wa_id'],
-                ], [
-                    'whatsapp_number_input' => $contact['input'],
-                    'whatsapp_status' => $contact['status'],
-                ]);
+                    WhatsappContact::updateOrCreate([
+                        'whatsapp_number_valid' => $contact['wa_id'],
+                    ], [
+                        'whatsapp_number_input' => $contact['input'],
+                        'whatsapp_status' => $contact['status'],
+                    ]);
+                }
             }
         }
 
@@ -133,7 +137,7 @@ class JatisWhatsappService
                     $whatsapp_contact = WhatsappContact::where('whatsapp_number_valid', $receiver)->first();
                     $whatsapp_auth = WhatsappAuth::where('token', $this->token)->first();
                     WhatsappMessage::create([
-                        'whatsapp_message_id' => $messages[0]['id'],
+                        'whatsapp_message_id' => !$response->json('errors') ? $messages[0]['id'] : null,
                         'whatsapp_contact_id' => $whatsapp_contact->id,
                         'whatsapp_auth_id' => $whatsapp_auth->id,
                     ]);

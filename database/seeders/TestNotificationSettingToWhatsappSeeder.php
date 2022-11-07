@@ -36,7 +36,7 @@ class TestNotificationSettingToWhatsappSeeder extends Seeder
 
                         // Note: this template from client example for testing
                         'template_namespace' => '8da88d6b_2918_4602_b705_b898031df66f',
-                        'template_name' => 'pbm_approval',
+                        'template_name' => 'smi_tjsl',
 
                         'created_at' => now(),
                         'created_by' => 1,

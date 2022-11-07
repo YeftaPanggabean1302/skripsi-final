@@ -65,6 +65,6 @@ class BodyTemplateBastModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/basts/{$this->event->data->id}";
+        return url("/basts/{$this->event->data->id}");
     }
 }
