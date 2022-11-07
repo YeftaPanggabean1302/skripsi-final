@@ -194,51 +194,44 @@
     
     <div class="page-break"></div>
 
+    {{-- @dd($data) --}}
+
     <h1 style="text-align: center">Report Anggaran Sector</h1>
     <table>
         <thead>
             <tr>
-                <th rowspan="2">No</th>
-                <th rowspan="2">Sector</th>
-                @foreach ($data['data']['total']['total_per_sector'] as $item)
-                    <th colspan="2" style="text-align: center">{{ $item['phase'] }}</th>
-                @endforeach
-            </tr>
-
-            <tr>
-                @foreach ($data['data']['total']['total_per_sector'] as $item)
-                    <th>Komitment (Rp)</th>
-                    <th>Realisasi (Rp)</th>
+                <th>No</th>
+                <th colspan="2">Sector</th>
+                @foreach ($data['data']['sectors'] as $item)
+                    <th style="text-align: center">{{ $item['name'] }}</th>
                 @endforeach
             </tr>
         </thead>
 
         <tbody>
-            @foreach ($data['data']['sectors'] as $item)
+            @foreach ($data['data']['total']['total_per_sector'] as $phase)
                 <tr>
-                    <td>{{ $item['id'] }}</td>
-                    <td>{{ $item['name'] }}</td>
-                    @foreach ($data['data']['total']['total_per_sector'] as $phase)
-                        @if (count($item['budget']['sectorBudget']) <= $loop->index)
-                            <td>0</td>
-                            <td>0</td>
+                    <td rowspan="2">{{ $loop->index + 1 }}</td>
+                    <td rowspan="2">{{ $phase['phase'] }}</td>
+                    <td>Komitment (Rp)</td>
+
+                    @php
+                        $phaseIdx = $loop->index;
+                    @endphp
+                    @foreach ($data['data']['sectors'] as $item)
+                    <td>
+                        @if (count($item['budget']['sectorBudget']) <= $phaseIdx)
+                                0
                         @else
                             @php
                                 $idx = 0;
                             @endphp
                             @while ($idx < count($item['budget']['sectorBudget']))
                                 @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
-                                    <td>
-                                        {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}
-                                    </td>
-
-                                    <td>
-                                        {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}
-                                    </td>
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}    
                                     @break
                                 @elseif ($idx == count($item['budget']['sectorBudget']))
-                                    <td>0</td>
-                                    <td>0</td>
+                                    0     
                                 @endif
 
                                 @php
@@ -246,6 +239,34 @@
                                 @endphp
                             @endwhile
                         @endif
+                    </td>
+                    @endforeach
+                </tr>
+
+                <tr>
+                    <td>Realisasi (Rp)</td>
+                    @foreach ($data['data']['sectors'] as $item)
+                    <td>
+                        @if (count($item['budget']['sectorBudget']) <= $loop->index)
+                                0
+                        @else
+                            @php
+                                $idx = 0;
+                            @endphp
+                            @while ($idx < count($item['budget']['sectorBudget']))
+                                @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}    
+                                    @break
+                                @elseif ($idx == count($item['budget']['sectorBudget']))
+                                    0     
+                                @endif
+
+                                @php
+                                    $idx++;
+                                @endphp
+                            @endwhile
+                        @endif
+                    </td>
                     @endforeach
                 </tr>
             @endforeach
