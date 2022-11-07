@@ -65,6 +65,10 @@ class SpmLogService
                 );  
                 continue;
             }
+
+            if (!$item->properties) {
+                continue;
+            }
             
             $properties = $item->properties->toArray();
 

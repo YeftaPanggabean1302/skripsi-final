@@ -67,6 +67,10 @@ class FpkkLogService
                 continue;
             }
 
+            if (!$item->properties) {
+                continue;
+            }
+
             $properties = $item->properties->toArray();
             $user = $item->causer_type::with('role')->find($item->causer_id);
             $isStatusPropertyExist = isset($item->properties['attributes']['status']);
