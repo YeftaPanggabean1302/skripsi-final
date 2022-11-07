@@ -100,7 +100,7 @@ class NotificationResource extends JsonResource
     {
         $data = $notification->data;
 
-        if (empty($data) || !in_array($data, ['request_number', 'request_type', 'request_status', 'request_name'])) {
+        if (empty($data) && !in_array($data, ['request_number', 'request_type', 'request_status', 'request_name'])) {
             return null;
         }
 
