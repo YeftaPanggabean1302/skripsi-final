@@ -1,3 +1,5 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -228,48 +230,23 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                         </Col>
 
                         <Col span={6}>
-                            <div
+                            <LogActivityCard
+                                title="Workflow/Log Pemantauan Program TJSL"
+                                height="22rem"
+                                logs={props.logs}
                                 style={{
-                                    border: "1px solid #dadada",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                            >
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        borderBottom: "1px solid #dadada",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow/Log Pemantauan Program TJSL"
-                                >
-                                    <SelectInput
-                                        placeholder="Filter"
-                                        label=""
-                                        error=""
-                                        labelCol={{ xs: 24 }}
-                                        options={dummyFilter}
-                                    />
-
-                                    <LogActivityList logs={props.logs} />
-                                </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Log History File Progress
-                                    Realisasi"
-                                >
-                                    <LoghistoryFile
-                                        logs={props.attachmentLogs}
-                                    />
-                                </Card>
-                            </div>
+                            />
+                            <LogFileCard
+                                title="Log History File Progress Realisasi"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

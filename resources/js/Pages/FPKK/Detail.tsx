@@ -1,3 +1,5 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -606,39 +608,23 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                             )}
                         </Col>
                         <Col span={6}>
-                            <Card
-                                style={{
-                                    border: "1px solid #dadada",
-                                    height: "30rem",
-                                }}
-                                headStyle={{
-                                    borderBottom: "1.5px solid #dadada",
-                                }}
+                            <LogActivityCard
                                 title="Workflow / Log Feedback FPKK"
-                            >
-                                <SelectInput
-                                    placeholder="Filter"
-                                    label=""
-                                    error=""
-                                    labelCol={{ xs: 24 }}
-                                    options={dummyFilter}
-                                />
-
-                                <LogActivityList logs={props.logs} />
-                            </Card>
-
-                            <Card
+                                height="22rem"
+                                logs={props.logs}
                                 style={{
-                                    border: "1px solid #dadada",
-                                    height: "30rem",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                                headStyle={{
-                                    borderBottom: "1.5px solid #dadada",
-                                }}
+                            />
+                            <LogFileCard
                                 title="Log History File FPKK"
-                            >
-                                <LoghistoryFile logs={props.attachmentLogs} />
-                            </Card>
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

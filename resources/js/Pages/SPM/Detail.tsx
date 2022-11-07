@@ -1,3 +1,5 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
@@ -526,49 +528,24 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                 />
                             </BoxContainer>
                         </Col>
-
                         <Col span={6}>
-                            <div
+                            <LogActivityCard
+                                title="Workflow/Log Feedback SPM"
+                                height="22rem"
+                                logs={logs}
                                 style={{
-                                    border: "1px solid #dadada",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                            >
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        borderBottom: "1px solid #dadada",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow/Log Feedback SPM"
-                                >
-                                    <SelectInput
-                                        placeholder="Filter"
-                                        label=""
-                                        error=""
-                                        labelCol={{ xs: 24 }}
-                                        options={dummyFilter}
-                                    />
-
-                                    <LogActivityList logs={logs} />
-                                </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Log History File SPM"
-                                >
-                                    <LoghistoryFile
-                                        logs={props.attachmentLogs}
-                                    />
-                                </Card>
-                            </div>
+                            />
+                            <LogFileCard
+                                title="Log History File SPM"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

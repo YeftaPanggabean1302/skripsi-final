@@ -1,3 +1,5 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
@@ -79,38 +81,23 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                         />
                     </Col>
                     <Col span={6}>
-                        <Card
-                            style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
-                            }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        <LogActivityCard
                             title="Workflow / Log Feedback Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <LogActivityList logs={logs} />
-                        </Card>
-                        <Card
+                            height="22rem"
+                            logs={props.logs}
                             style={{
-                                border: "0px",
-                                minHeight: "21rem",
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        />
+                        <LogFileCard
                             title="Log History File Memo"
-                        >
-                            <LoghistoryFile logs={props.attachmentLogs} />
-                        </Card>
+                            height="22rem"
+                            logs={props.attachmentLogs}
+                            style={{
+                                borderRadius: "0 0 2px 2px",
+                            }}
+                        />
                     </Col>
                 </Row>
             </Container>
