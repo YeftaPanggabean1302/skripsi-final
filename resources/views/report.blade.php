@@ -93,15 +93,16 @@
         </h2>
     </div>
 
-    <h1 style="text-align: center">Report Sector Proposal</h1>
+    <h1 style="text-align: center">Laporan Tahapan Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
                 <th>No</th>
-                <th>Sector</th>
+                <th>Sektor</th>
                 <th>FSA</th>
                 <th>Survey</th>
                 <th>Assessment</th>
+                <th>Tolak</th>
                 <th>Memo Penyaluran</th>
                 <th>FPKK</th>
                 <th>PKS & Legal Review</th>
@@ -118,6 +119,8 @@
                 <td>{{ $item['name'] }}</td>
                 <td>{{ $item['index']['FSA'] }}</td>
                 <td>{{ $item['index']['SURVEY'] }}</td>
+                <!-- TODO adjust reject field name -->
+                <td>{{ $item['index']['REJECT'] }}</td>
                 <td>{{ $item['index']['ASSESSMENT'] }}</td>
                 <td>{{ $item['index']['MEMO'] }}</td>
                 <td>{{ $item['index']['FPKK'] }}</td>
@@ -140,12 +143,12 @@
 
     <div class="page-break"></div>
 
-    <h1 style="text-align: center">Report Sector Alokasi - Realisasi</h1>
+    <h1 style="text-align: center">Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
                 <th>No</th>
-                <th>Sector</th>
+                <th>Sektor</th>
                 <th>Alokasi (Rp)</th>
                 <th>% Alokasi</th>
                 <th>Komitmen (Rp)</th>
@@ -194,14 +197,16 @@
     
     <div class="page-break"></div>
 
-    {{-- @dd($data) --}}
-
-    <h1 style="text-align: center">Report Anggaran Sector</h1>
+    <h1 style="text-align: center">Laporan Anggaran Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
+                <th colspan="3"></th>
+                <th colspan="34" style="text-align: center">Sektor</th>
+            </tr>
+            <tr>
                 <th>No</th>
-                <th colspan="2">Sector</th>
+                <th colspan="2">Tahapan</th>
                 @foreach ($data['data']['sectors'] as $item)
                     <th style="text-align: center">{{ $item['name'] }}</th>
                 @endforeach
@@ -337,6 +342,6 @@
             </tr>
         </tfoot>
     </table>
-    
+    {{dd($data)}}
 </body>
 </html>

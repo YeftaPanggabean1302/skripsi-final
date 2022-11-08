@@ -77,6 +77,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                 actions={{
                     hideFilter: true,
                 }}
+                hideAction
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
