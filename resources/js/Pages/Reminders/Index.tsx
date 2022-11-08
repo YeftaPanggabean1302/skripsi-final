@@ -5,6 +5,7 @@ import DataTable from "@/Components/DataTable/DataTable";
 import { TableColumnsType, Tag } from "antd";
 import { useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse } from "@/Modules/Common";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 type TIndexDataReminder = {
     id: number;
@@ -29,6 +30,26 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
     };
+
+    const handleFilterByStatus = (id: string) => {
+        return setQueryParams({
+            page: "1",
+            is_active: id,
+        });
+    };
+
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: "Aktif",
+                value: "true",
+            },
+            {
+                label: "Tidak Aktif",
+                value: "false",
+            },
+        ];
+    }, []);
 
     const columns: TableColumnsType<TIndexDataReminder> = React.useMemo(
         () => [
@@ -108,7 +129,9 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
                     handleSearch,
                 }}
                 actions={{
-                    filterText: "Filter By",
+                    filterText: "Status",
+                    optionsFilter: statusFilterOptions,
+                    onChangeFilter: handleFilterByStatus,
                     createDataLink: Route.CreateReminder,
                     createDataText: "Tambah Reminder",
                 }}
