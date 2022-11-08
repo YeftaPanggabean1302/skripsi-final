@@ -80,6 +80,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                 actions={{
                     hideFilter: true,
                 }}
+                hideAction
                 handleTableChange={implementFilterTable}
                 extra={
                     <>

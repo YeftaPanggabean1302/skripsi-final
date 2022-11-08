@@ -93,15 +93,16 @@
         </h2>
     </div>
 
-    <h1 style="text-align: center">Report Sector Proposal</h1>
+    <h1 style="text-align: center">Laporan Tahapan Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
                 <th>No</th>
-                <th>Sector</th>
+                <th>Sektor</th>
                 <th>FSA</th>
                 <th>Survey</th>
                 <th>Assessment</th>
+                <th>Tolak</th>
                 <th>Memo Penyaluran</th>
                 <th>FPKK</th>
                 <th>PKS & Legal Review</th>
@@ -119,6 +120,7 @@
                 <td>{{ $item['index']['FSA'] }}</td>
                 <td>{{ $item['index']['SURVEY'] }}</td>
                 <td>{{ $item['index']['ASSESSMENT'] }}</td>
+                <td>{{ $item['rejected'] }}</td>
                 <td>{{ $item['index']['MEMO'] }}</td>
                 <td>{{ $item['index']['FPKK'] }}</td>
                 <td>{{ $item['index']['PKS'] }}</td>
@@ -140,12 +142,12 @@
 
     <div class="page-break"></div>
 
-    <h1 style="text-align: center">Report Sector Alokasi - Realisasi</h1>
+    <h1 style="text-align: center">Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
                 <th>No</th>
-                <th>Sector</th>
+                <th>Sektor</th>
                 <th>Alokasi (Rp)</th>
                 <th>% Alokasi</th>
                 <th>Komitmen (Rp)</th>
@@ -194,51 +196,46 @@
     
     <div class="page-break"></div>
 
-    <h1 style="text-align: center">Report Anggaran Sector</h1>
+    <h1 style="text-align: center">Laporan Anggaran Berdasarkan Sektor</h1>
     <table>
         <thead>
             <tr>
-                <th rowspan="2">No</th>
-                <th rowspan="2">Sector</th>
-                @foreach ($data['data']['total']['total_per_sector'] as $item)
-                    <th colspan="2" style="text-align: center">{{ $item['phase'] }}</th>
-                @endforeach
+                <th colspan="3"></th>
+                <th colspan="34" style="text-align: center">Sektor</th>
             </tr>
-
             <tr>
-                @foreach ($data['data']['total']['total_per_sector'] as $item)
-                    <th>Komitment (Rp)</th>
-                    <th>Realisasi (Rp)</th>
+                <th>No</th>
+                <th colspan="2">Tahapan</th>
+                @foreach ($data['data']['sectors'] as $item)
+                    <th style="text-align: center">{{ $item['name'] }}</th>
                 @endforeach
             </tr>
         </thead>
 
         <tbody>
-            @foreach ($data['data']['sectors'] as $item)
+            @foreach ($data['data']['total']['total_per_sector'] as $phase)
                 <tr>
-                    <td>{{ $item['id'] }}</td>
-                    <td>{{ $item['name'] }}</td>
-                    @foreach ($data['data']['total']['total_per_sector'] as $phase)
-                        @if (count($item['budget']['sectorBudget']) <= $loop->index)
-                            <td>0</td>
-                            <td>0</td>
+                    <td rowspan="2">{{ $loop->index + 1 }}</td>
+                    <td rowspan="2">{{ $phase['phase'] }}</td>
+                    <td>Komitment (Rp)</td>
+
+                    @php
+                        $phaseIdx = $loop->index;
+                    @endphp
+                    @foreach ($data['data']['sectors'] as $item)
+                    <td>
+                        @if (count($item['budget']['sectorBudget']) <= $phaseIdx)
+                                0
                         @else
                             @php
                                 $idx = 0;
                             @endphp
                             @while ($idx < count($item['budget']['sectorBudget']))
                                 @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
-                                    <td>
-                                        {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}
-                                    </td>
-
-                                    <td>
-                                        {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}
-                                    </td>
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}    
                                     @break
                                 @elseif ($idx == count($item['budget']['sectorBudget']))
-                                    <td>0</td>
-                                    <td>0</td>
+                                    0     
                                 @endif
 
                                 @php
@@ -246,6 +243,34 @@
                                 @endphp
                             @endwhile
                         @endif
+                    </td>
+                    @endforeach
+                </tr>
+
+                <tr>
+                    <td>Realisasi (Rp)</td>
+                    @foreach ($data['data']['sectors'] as $item)
+                    <td>
+                        @if (count($item['budget']['sectorBudget']) <= $loop->index)
+                                0
+                        @else
+                            @php
+                                $idx = 0;
+                            @endphp
+                            @while ($idx < count($item['budget']['sectorBudget']))
+                                @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}    
+                                    @break
+                                @elseif ($idx == count($item['budget']['sectorBudget']))
+                                    0     
+                                @endif
+
+                                @php
+                                    $idx++;
+                                @endphp
+                            @endwhile
+                        @endif
+                    </td>
                     @endforeach
                 </tr>
             @endforeach
@@ -316,6 +341,5 @@
             </tr>
         </tfoot>
     </table>
-    
 </body>
 </html>
