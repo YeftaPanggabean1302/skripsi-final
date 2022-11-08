@@ -31,7 +31,7 @@ import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import { checkPermission, createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync, each3Digits } from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
@@ -90,7 +90,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                 proposal.proposed_budget,
                 `Field anggaran disetujui tidak boleh lebih dari ${String(
                     proposal.proposed_budget,
-                ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`,
+                ).replace(each3Digits, ".")}`,
             )
             .required("Field anggaran disetujui wajib diisi"),
         upload_file: yup.string().nullable(),
@@ -262,10 +262,10 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp{" "}
+                                        Rp
                                         {String(
                                             proposal.proposed_budget,
-                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        ).replace(each3Digits, ".")}
                                     </Typography.Text>
                                 </Col>
                             </Row>

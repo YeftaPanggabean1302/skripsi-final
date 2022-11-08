@@ -385,7 +385,7 @@ const Edit = (props: TPropsCreatePage) => {
                                 style={{ width: "100%" }}
                                 placeholder="Anggaran Usulan"
                                 formatter={(value) =>
-                                    `${value}`?.replace(each3Digits, ",")
+                                    `${value}`?.replace(each3Digits, ".")
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                             />

@@ -30,7 +30,12 @@ import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import { checkPermission, createYupSync } from "@/Utils/utils";
+import {
+    anyComma,
+    checkPermission,
+    createYupSync,
+    each3Digits,
+} from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
@@ -86,7 +91,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 proposal.proposed_budget,
                 `Field anggaran disetujui tidak boleh lebih dari ${String(
                     proposal.proposed_budget,
-                ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`,
+                ).replace(each3Digits, ".")}`,
             )
             .required("Field anggaran disetujui wajib diisi"),
         upload_file: yup.string().required("Field file assessment wajib diisi"),
@@ -291,10 +296,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp{" "}
+                                        Rp
                                         {String(
                                             proposal.proposed_budget,
-                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        ).replace(each3Digits, ".")}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -351,15 +356,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                 placeholder="Anggaran Disetujui"
                                                 formatter={(value) =>
                                                     `${value}`?.replace(
-                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                        ",",
+                                                        each3Digits,
+                                                        ".",
                                                     )
                                                 }
                                                 parser={(value) =>
-                                                    value?.replace(
-                                                        /\$\s?|(,*)/g,
-                                                        "",
-                                                    )
+                                                    value?.replace(anyComma, "")
                                                 }
                                                 style={{ width: "100%" }}
                                             />
