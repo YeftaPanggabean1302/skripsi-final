@@ -378,13 +378,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     >
                         <Dropdown
                             trigger={["click"]}
-                            overlayStyle={{
-                                maxHeight: "400px",
-                                overflow: "auto",
-                            }}
-                            overlayClassName="card-scroll"
                             overlay={
                                 <Menu
+                                    className="card-scroll"
+                                    style={{
+                                        maxHeight: "400px",
+                                    }}
                                     items={userInfo.unreadNotifications?.map(
                                         (notification) => {
                                             return {
