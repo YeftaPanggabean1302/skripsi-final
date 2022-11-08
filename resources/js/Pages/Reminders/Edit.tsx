@@ -8,7 +8,10 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TDataReminder, TFormReminder } from "@/Modules/Reminder";
-import { templateVariables } from "@/Modules/Reminder/Data/Reminder";
+import {
+    templateVariables,
+    excludeWhatsappVariables,
+} from "@/Modules/Reminder/Data/Reminder";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
 import { createYupSync } from "@/Utils/utils";
@@ -379,7 +382,7 @@ const Edit = (props: TProps): JSX.Element => {
                                     </Form.Item>
                                 </Col>
                                 <Col span={12}>
-                                    <Form.Item label=" ">
+                                    <Form.Item label="Variable Templates">
                                         <div
                                             style={{
                                                 height: 350,
@@ -387,7 +390,19 @@ const Edit = (props: TProps): JSX.Element => {
                                             }}
                                         >
                                             <List
-                                                dataSource={templateVariables}
+                                                dataSource={
+                                                    (watchSendVia ===
+                                                        "whatsapp" &&
+                                                        templateVariables.filter(
+                                                            (variable) =>
+                                                                !excludeWhatsappVariables.includes(
+                                                                    variable.name,
+                                                                ),
+                                                        )) ||
+                                                    (watchSendVia === "email" &&
+                                                        templateVariables) ||
+                                                    []
+                                                }
                                                 renderItem={(item) => (
                                                     <List.Item key={item.name}>
                                                         <Row
