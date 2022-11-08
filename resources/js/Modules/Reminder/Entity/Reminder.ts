@@ -10,8 +10,9 @@ export type TDataReminder = {
   every: string;
   is_whatsapp: boolean;
   is_email: boolean;
+  to_value: number;
+  to_label: string;
   to_id: number;
-  to: string;
   cc: string;
   bcc: string;
   subject: string;
@@ -32,7 +33,7 @@ export type TFormReminder = {
   is_active: boolean;
   every: string;
   send_via: "email" | "whatsapp";
-  to_id: number;
+  to_id: string | null;
   cc: string;
   bcc: string;
   subject: string;

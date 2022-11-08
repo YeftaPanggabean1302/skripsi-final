@@ -51,7 +51,7 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
         is: true,
         then: yup.string().required("Field every wajib diisi"),
     }),
-    to_id: yup.number().nullable(),
+    to_id: yup.string().nullable(),
     send_via: yup
         .string()
         .equals(["email", "whatsapp"])
