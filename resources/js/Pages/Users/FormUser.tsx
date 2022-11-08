@@ -134,12 +134,12 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     // khusus create
     const onLdapSearch = (value: string) => {
-        if (value.length < 3) {
+        if (value.length < 1) {
             return;
         }
 
         setIsLoading(true);
-        fetch(`${Route.LdapFindUser}/${value}`, {
+        fetch(`${Route.LdapFindUser}/${value}?limit=10`, {
             method: "GET",
         })
             .then((response) => response.json())
