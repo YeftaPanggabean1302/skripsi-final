@@ -45,13 +45,6 @@ abstract class BaseGenerateBodyNotification
     abstract protected function requestName(): string;
 
     /**
-     * Set default value link
-     *
-     * @return string
-     */
-    abstract protected function link(): string;
-
-    /**
      * Set default value link original
      *
      * @return string
@@ -70,7 +63,7 @@ abstract class BaseGenerateBodyNotification
             'request_type' => $this->requestType(),
             'request_status' => $this->requestStatus(),
             'request_name' => $this->requestName(),
-            'link' => $this->link(),
+            'link' => '<a href="' . $this->linkOriginal() . '">' . $this->linkOriginal() . '</a>',
             'link_original' => $this->linkOriginal(),
         ];
     }

@@ -130,24 +130,28 @@ const Detail = (props: TProps): JSX.Element => {
                                     >
                                         {data.to_label}
                                     </Descriptions.Item>
-                                    <Descriptions.Item
-                                        label="Cc"
-                                        span={spanCount}
-                                    >
-                                        {data.cc}
-                                    </Descriptions.Item>
-                                    <Descriptions.Item
-                                        label="Bcc"
-                                        span={spanCount}
-                                    >
-                                        {data.bcc}
-                                    </Descriptions.Item>
-                                    <Descriptions.Item
-                                        label="Judul"
-                                        span={spanCount}
-                                    >
-                                        {data.subject}
-                                    </Descriptions.Item>
+                                    {!data.is_whatsapp && (
+                                        <>
+                                            <Descriptions.Item
+                                                label="Cc"
+                                                span={spanCount}
+                                            >
+                                                {data.cc}
+                                            </Descriptions.Item>
+                                            <Descriptions.Item
+                                                label="Bcc"
+                                                span={spanCount}
+                                            >
+                                                {data.bcc}
+                                            </Descriptions.Item>
+                                            <Descriptions.Item
+                                                label="Judul"
+                                                span={spanCount}
+                                            >
+                                                {data.subject}
+                                            </Descriptions.Item>
+                                        </>
+                                    )}
                                     <Descriptions.Item
                                         label="Template Namespace"
                                         span={spanCount}
