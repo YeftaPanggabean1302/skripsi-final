@@ -2,12 +2,15 @@
 
 namespace App\Http\Resources\Monitoring\ProgramMonitoring;
 
+use App\Domain\ActivityLog\Traits\HasActivities;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class DetailResource extends JsonResource
 {
+    use HasActivities;
+
     /**
      * The "data" wrapper that should be applied.
      *
@@ -28,7 +31,9 @@ class DetailResource extends JsonResource
                 'id' => $this->id,
                 'progress' => $this->progress,
                 'user_name' => $this->whenLoaded('createdBy', $this->createdBy->name),
+                'attachment' => $this->whenLoaded('attachments', attachmentResource($this->attachments()->latest()->first()->upload_file)),
                 'attachments' => $this->whenLoaded('attachments', attachmentResource($this->attachments()->latest()->first()->upload_file)),
+                'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             ],
             $this->whenLoaded('proposal', [
                 'title' =>  $this->proposal->title,

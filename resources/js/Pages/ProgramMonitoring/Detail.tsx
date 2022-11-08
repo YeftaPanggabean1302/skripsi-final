@@ -1,9 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -211,7 +208,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                 <Typography.Link
                                                     target="_blank"
                                                     href={
-                                                        data?.attachments
+                                                        data?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     italic
@@ -219,7 +216,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                         color: "#01058A",
                                                     }}
                                                 >
-                                                    {data?.attachments
+                                                    {data?.attachment
                                                         ?.upload_file || "-"}
                                                 </Typography.Link>
                                             </Col>

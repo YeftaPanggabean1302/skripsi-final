@@ -25,7 +25,8 @@ export type TPropsProgramMonitoring = {
 export type TPropsProgramMonitoringDetail = {
     user: TUserInfo;
     data: {
-        attachments: TAttachment;
+        attachment: TAttachment;
+        attachments: TAttachment[];
         beneficiary_company_name: string;
         id: number;
         locations: Pick<

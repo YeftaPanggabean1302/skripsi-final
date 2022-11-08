@@ -16,12 +16,12 @@ class ProgramMonitoringService extends BaseService
     protected $with = [
         'proposal',
         'attachments',
+        'activities',
     ];
 
     public function __construct(
         private readonly ProgramMonitoring $programMonitoring
-    )
-    {
+    ) {
         parent::__construct($programMonitoring);
     }
 
