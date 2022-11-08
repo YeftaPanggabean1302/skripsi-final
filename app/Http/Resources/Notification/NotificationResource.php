@@ -31,12 +31,63 @@ class NotificationResource extends JsonResource
                 'created_at' => $notification->created_at,
                 'updated_at' => $notification->updated_at,
                 'read_at' => $notification->read_at,
-                'link' => isset($notification->data['link']) ? $notification->data['link'] : null,
-                'link_original' => isset($notification->data['link_original']) ? $notification->data['link_original'] : null,
-                'request_number' => isset($notification->data['request_number']) ? $notification->data['request_number'] : null,
+                'link' => $this->getLink($notification),
+                'link_original' => $this->getLinkOriginal($notification),
+                'request_number' => $this->getRequestNumber($notification),
                 'message' => $this->generateMessage($notification),
             ];
         });
+    }
+
+    /**
+     * Get and validate notification link.
+     *
+     * @param  \Illuminate\Notifications\DatabaseNotification  $notification
+     * @return string|null
+     */
+    private function getLink($notification): ?string
+    {
+        $data = $notification->data;
+
+        if (empty($data) || !isset($data['link'])) {
+            return null;
+        }
+
+        return $data['link'];
+    }
+
+    /**
+     * Get and validate notification link original.
+     *
+     * @param  \Illuminate\Notifications\DatabaseNotification  $notification
+     * @return string|null
+     */
+    private function getLinkOriginal($notification): ?string
+    {
+        $data = $notification->data;
+
+        if (empty($data) || !isset($data['link_original'])) {
+            return null;
+        }
+
+        return $data['link_original'];
+    }
+
+    /**
+     * Get and validate notification request number.
+     *
+     * @param  \Illuminate\Notifications\DatabaseNotification  $notification
+     * @return string|null
+     */
+    private function getRequestNumber($notification): ?string
+    {
+        $data = $notification->data;
+
+        if (empty($data) || !isset($data['request_number'])) {
+            return null;
+        }
+
+        return $data['request_number'];
     }
 
     /**
@@ -48,8 +99,9 @@ class NotificationResource extends JsonResource
     private function generateMessage($notification): ?string
     {
         $data = $notification->data;
+        $requestData = ['request_number', 'request_type', 'request_status', 'request_name'];
 
-        if (empty($data)) {
+        if (empty($data) || !empty(array_diff($requestData, array_keys($data)))) {
             return null;
         }
 

@@ -67,7 +67,6 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                 justify="space-between"
                 style={{
                     width: "100%",
-                    marginTop: "2rem",
                 }}
             >
                 <Typography.Title

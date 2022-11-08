@@ -48,6 +48,7 @@ class ReportIndexDetailResource extends JsonResource
             'BAST' => $this->bast,
             'FPKK' => $this->fpkk,
             'FSA' => $this->fsa_count,
+            'reject' => $this->rejected,
             'MEMO' => $this->proposalMemo,
             'PKS' => $this->pks,
             'SPM' => $this->spm,

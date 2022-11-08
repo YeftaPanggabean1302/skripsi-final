@@ -105,6 +105,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                 actions={{
                     hideFilter: true,
                 }}
+                hideAction
                 handleTableChange={handleTableChange}
                 extra={
                     <>

@@ -20,19 +20,13 @@ import {
     Tag,
     Typography,
 } from "antd";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { LogActivity } from "@/Modules/Common";
-import LogActivityList from "@/Components/List/LogActivity";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
-
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
+import LogActivityCard from "@/Components/Card/LogActivityCard";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -217,7 +211,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -666,27 +660,11 @@ const DetailPage = (props: TPropsProposalDetail) => {
                             </Card>
                         </Col>
                         <Col span={6}>
-                            <Card
-                                style={{
-                                    border: "1px solid #dadada",
-                                    minHeight: "42rem",
-                                    // height: "48rem",
-                                }}
-                                headStyle={{
-                                    borderBottom: "1.5px solid #dadada",
-                                }}
+                            <LogActivityCard
                                 title="Workflow / Riwayat Proposal"
-                            >
-                                <SelectInput
-                                    placeholder="Filter"
-                                    label=""
-                                    error=""
-                                    labelCol={{ xs: 24 }}
-                                    options={dummyFilter}
-                                />
-
-                                <LogActivityList logs={props.logs} />
-                            </Card>
+                                logs={props.logs}
+                                height="calc(100vh - 70px - 22px - 6rem)"
+                            />
                         </Col>
                     </Row>
                 </Container>

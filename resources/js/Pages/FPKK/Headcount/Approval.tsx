@@ -99,7 +99,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 form={form}
                 labelCol={{ offset: 6, span: 12 }}
                 wrapperCol={{ offset: 6, span: 12 }}
-                style={{ marginTop: "2rem" }}
                 colon={false}
                 onFinish={onSubmit}
                 disabled={isLoading}

@@ -46,18 +46,6 @@ class BodyTemplateLegalReviewModule extends BaseGenerateBodyNotification
         return $this->event->data->createdBy->name;
     }
 
-    /**
-     * Set default value link
-     *
-     * @return string
-     */
-    protected function link(): string
-    {
-        $url = "/legal-reviews/{$this->event->data->id}";
-
-        return '<a href="' . url($url) . '">' . url($url) . '</a>';
-    }
-
 
     /**
      * Set default value link original
@@ -66,6 +54,6 @@ class BodyTemplateLegalReviewModule extends BaseGenerateBodyNotification
      */
     protected function linkOriginal(): string
     {
-        return "/legal-reviews/{$this->event->data->id}";
+        return url("/legal-reviews/{$this->event->data->id}");
     }
 }

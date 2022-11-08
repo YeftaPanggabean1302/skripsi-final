@@ -98,7 +98,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                 labelCol={{ span: 6 }}
                 labelAlign="right"
                 colon={false}
-                style={{ width: "100%", marginTop: "2rem" }}
+                style={{ width: "100%" }}
                 onFinish={onSubmit}
                 layout="vertical"
             >

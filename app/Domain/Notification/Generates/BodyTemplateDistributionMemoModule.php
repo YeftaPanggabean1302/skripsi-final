@@ -47,24 +47,12 @@ class BodyTemplateDistributionMemoModule extends BaseGenerateBodyNotification
     }
 
     /**
-     * Set default value link
-     *
-     * @return string
-     */
-    protected function link(): string
-    {
-        $url = "/distribution-memos/{$this->event->data->id}";
-
-        return '<a href="' . url($url) . '">' . url($url) . '</a>';
-    }
-
-    /**
      * Set default value link original
      *
      * @return string
      */
     protected function linkOriginal(): string
     {
-        return "/distribution-memos/{$this->event->data->id}";
+        return url("/distribution-memos/{$this->event->data->id}");
     }
 }

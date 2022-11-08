@@ -45,7 +45,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
             <Row
                 justify="space-between"
                 align="middle"
-                className={classNames("data-table-menu__top-container", {
+                className={classNames({
                     "data-table-menu__no-filter": !showFilter,
                 })}
             >

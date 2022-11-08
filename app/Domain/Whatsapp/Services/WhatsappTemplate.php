@@ -95,7 +95,7 @@ class WhatsappTemplate
      */
     public function setBody(array $body): self
     {
-        $this->body = collect($body)->values()->map(fn($value) => [
+        $this->body = collect($body)->values()->map(fn ($value) => [
             'type' => 'text',
             'text' => $value,
         ])->toArray();

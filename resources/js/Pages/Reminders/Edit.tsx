@@ -56,7 +56,7 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
         is: true,
         then: yup.string().required("Field every wajib diisi"),
     }),
-    to_id: yup.number().nullable(),
+    to_id: yup.string().nullable(),
     send_via: yup
         .string()
         .equals(["email", "whatsapp"])
@@ -159,7 +159,7 @@ const Edit = (props: TProps): JSX.Element => {
                     send_via:
                         (data.is_email && "email") ||
                         (data.is_whatsapp && "whatsapp"),
-                    to_id: data.to_id,
+                    to_id: data.to_value,
                     cc: data.cc,
                     bcc: data.bcc,
                     subject: data.subject,
@@ -210,6 +210,14 @@ const Edit = (props: TProps): JSX.Element => {
                                         <Select
                                             placeholder="Pilih Reminder"
                                             options={reminder_name_options}
+                                            onChange={() => {
+                                                form.setFields([
+                                                    {
+                                                        name: "to_id",
+                                                        value: undefined,
+                                                    },
+                                                ]);
+                                            }}
                                         />
                                     </Form.Item>
 
@@ -285,9 +293,10 @@ const Edit = (props: TProps): JSX.Element => {
                                         name="to_id"
                                         label="To"
                                         rules={[yupSync]}
+                                        extra="Jika di kosongkan maka reminder ini akan di kirim berdasarkan pengguna yang terkait dengan nama reminder"
                                     >
                                         <Select
-                                            placeholder="Kepada"
+                                            placeholder="Pilih Dikirim ke pengguna"
                                             options={TosData?.data.data}
                                             optionFilterProp="label"
                                             showSearch

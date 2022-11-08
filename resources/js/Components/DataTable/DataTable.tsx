@@ -28,6 +28,7 @@ interface IDataTableProps<T> extends TableProps<T> {
     extra?: React.ReactNode;
     hideMenu?: boolean;
     hidePagination?: boolean;
+    hideAction?: boolean;
 }
 
 const DataTable = <T extends { id: number }>({
@@ -45,6 +46,7 @@ const DataTable = <T extends { id: number }>({
     summary,
     hideMenu = false,
     hidePagination = false,
+    hideAction = false,
 }: IDataTableProps<T>): JSX.Element => {
     const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
         onSelectedRowKeysChange(newSelectedRowKeys);
@@ -72,6 +74,7 @@ const DataTable = <T extends { id: number }>({
     };
 
     const columnAction =
+        !hideAction &&
         featureFlagConfigs["ffTableNavigateToDetail"] === EFFNavigationType.Link
             ? [
                   {
