@@ -28,8 +28,7 @@ class AssessmentController extends Controller
     public function __construct(
         private readonly AssessmentApplication   $assessmentApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -189,9 +188,9 @@ class AssessmentController extends Controller
     public function processFeedback(AssessmentFeedbackRequest $request, int $proposal_id, int $id)
     {
         $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->update($id, $request->validated());
+        $this->assessmentApplication->processRevision($id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment feedback berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses revisi assessment berhasil diperbaharui');
     }
 
     /**

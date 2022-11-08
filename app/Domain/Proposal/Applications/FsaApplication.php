@@ -13,8 +13,7 @@ class FsaApplication
     public function __construct(
         private readonly TemplateFormService $templateFormService,
         private readonly FsaService $fsaService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -28,9 +27,7 @@ class FsaApplication
         $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
-        return count($split) > 1
-            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
-            : null;
+        return count($split) > 1 ? url("/commons/attachment/show/{$split[0]}/{$split[1]}") : null;
     }
 
     /**

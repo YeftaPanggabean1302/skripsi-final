@@ -288,7 +288,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         level={5}
                                         style={{ marginBottom: 0 }}
                                     >
-                                        Workflow/Log Feedback Pemantauan Program
+                                        Workflow/Log Pemantauan Program
                                     </Typography.Title>
                                 }
                                 style={{ marginTop: "20px" }}

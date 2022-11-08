@@ -45,8 +45,12 @@ class SurveyService extends BaseService
     public function createWithAttachment(array $attrSurveys, array $attrAttchment): Survey
     {
         return DB::transaction(function () use ($attrSurveys, $attrAttchment) {
-            return tap($this->survey->newModelInstance($attrSurveys), function ($instance) use ($attrAttchment) {
+            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttchment) {
                 $instance->save();
+
+                activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses survey berhasil dibuat dengan status draft');
+                activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses survey berhasil dibuat dengan status persetujuan');
+
                 $instance->attachments()->create($attrAttchment);
 
                 if ($instance->status == ProposalStatus::APPROVAL) {
@@ -85,6 +89,9 @@ class SurveyService extends BaseService
     {
         DB::transaction(function () use ($survey, $attrSurveys, $attrAttchment) {
             return tap($survey->update($attrSurveys), function () use ($survey, $attrSurveys, $attrAttchment) {
+                activityLogCustom($survey->status === ProposalStatus::DRAFT, $survey->proposal, 'Proses survey berhasil diperbaharui dengan status draft', 'updated');
+                activityLogCustom($survey->status === ProposalStatus::APPROVAL, $survey->proposal, 'Proses survey berhasil diperbaharui dengan status persetujuan', 'updated');
+
                 if (!empty($attributes['upload_file'])) {
                     $survey->attachments()->create($attrAttchment);
                 }
@@ -118,12 +125,14 @@ class SurveyService extends BaseService
     public function approved(Survey $survey): void
     {
         DB::transaction(function () use ($survey) {
-            $survey->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-            $survey->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-            event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            return tap($survey->update(['status' => ProposalStatus::UPLOAD_FINAL]), function () use ($survey) {
+                activityLogCustom($survey->status === ProposalStatus::UPLOAD_FINAL, $survey->proposal, 'Proses survey berhasil disetujui', 'approved');
+                $survey->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+                event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            });
         });
     }
 
@@ -138,14 +147,20 @@ class SurveyService extends BaseService
     public function rejected(Survey $survey, array $attributes): void
     {
         DB::transaction(function () use ($survey, $attributes) {
-            $survey->update(['status' => ApprovalState::REJECTED]);
-            $survey->proposal->update(['is_rejected' => true]);
-            $survey->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-            $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
-            event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            return tap($survey->update(['status' => ApprovalState::REJECTED]), function () use ($survey, $attributes) {
+                activity()->disableLogging();
+                $survey->proposal->update(['is_rejected' => true]);
+
+                activity()->enableLogging();
+                activityLogCustom($survey->status === ProposalStatus::REJECTED, $survey->proposal, 'Proses survey yang diajukan ditolak', 'rejected');
+
+                $survey->approvals()->update([
+                    'state' => ApprovalState::REJECTED,
+                    'approved_by' => Auth::id(),
+                ]);
+                $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+                event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            });
         });
     }
 
@@ -160,12 +175,17 @@ class SurveyService extends BaseService
     public function finalUpload(Survey $survey, array $attributes): void
     {
         DB::transaction(function () use ($survey, $attributes) {
-            $survey->update(['status' => ProposalStatus::DONE]);
-            $survey->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
+            return tap($survey->update(['status' => ProposalStatus::DONE]), function () use ($survey, $attributes) {
+                activity()->disableLogging();
+                $survey->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
 
-            if (!empty($attributes['upload_file'])) {
-                $survey->attachments()->create($attributes);
-            }
+                activity()->enableLogging();
+                activityLogCustom($survey->status === ProposalStatus::DONE, $survey->proposal, 'Proses survey final upload telah selesai', 'final upload');
+
+                if (!empty($attributes['upload_file'])) {
+                    $survey->attachments()->create($attributes);
+                }
+            });
         });
     }
 }

@@ -9,22 +9,19 @@ class ProposalCrudApplication
 {
     public function __construct(
         private readonly ProposalService $proposalService,
-    ) 
-    {
+    ) {
     }
 
     /**
      * Create new data from attributes
      *
      * @param array $attributeValues
-     * @return void
+     * @return Proposal
      * @throws \Throwable
      */
-    public function create(array $attributeValues): void
+    public function create(array $attributeValues): Proposal
     {
-        $proposal = new Proposal();
-        $proposal->fill($attributeValues);
-        $this->proposalService->create($proposal);
+        return $this->proposalService->createWithLog($attributeValues);
     }
 
     /**
@@ -49,8 +46,7 @@ class ProposalCrudApplication
     public function update(int $id, array $attributeValues): void
     {
         $proposal = $this->find($id);
-        $proposal->fill($attributeValues);
-        $this->proposalService->update($proposal);
+        $this->proposalService->updateWithLog($proposal, $attributeValues);
     }
 
     /**

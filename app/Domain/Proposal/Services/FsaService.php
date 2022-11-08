@@ -45,11 +45,15 @@ class FsaService extends BaseService
     public function createWithAttachment(array $attrFsa, array $attrAttchment): Fsa
     {
         return DB::transaction(function () use ($attrFsa, $attrAttchment) {
-            return tap($this->fsa->newModelInstance($attrFsa), function ($instance) use ($attrAttchment) {
+            return tap($this->fsa->newModelInstance($attrFsa), function (Fsa $instance) use ($attrAttchment) {
                 $instance->save();
+
+                activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses FSA berhasil dibuat dengan status draft');
+                activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses FSA berhasil dibuat dengan status persetujuan');
+
                 $instance->attachments()->create($attrAttchment);
 
-                if ($instance->status == ProposalStatus::APPROVAL) {
+                if ($instance->status === ProposalStatus::APPROVAL) {
                     $this->createNewApproval($instance->proposal_id);
                     event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
                 }
@@ -85,6 +89,9 @@ class FsaService extends BaseService
     {
         DB::transaction(function () use ($fsa, $attrFsa, $attrAttchment) {
             return tap($fsa->update($attrFsa), function () use ($fsa, $attrAttchment) {
+                activityLogCustom($fsa->status === ProposalStatus::DRAFT, $fsa->proposal, 'Proses FSA berhasil diperbaharui dengan status draft', 'updated');
+                activityLogCustom($fsa->status === ProposalStatus::APPROVAL, $fsa->proposal, 'Proses FSA berhasil diperbaharui dengan status persetujuan', 'updated');
+
                 if (!empty($attributes['upload_file'])) {
                     $fsa->attachments()->create($attrAttchment);
                 }
@@ -118,12 +125,14 @@ class FsaService extends BaseService
     public function approved(Fsa $fsa): void
     {
         DB::transaction(function () use ($fsa) {
-            $fsa->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-            $fsa->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-            event(new ApprovalEvent($fsa, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            return tap($fsa->update(['status' => ProposalStatus::UPLOAD_FINAL]), function () use ($fsa) {
+                activityLogCustom($fsa->status === ProposalStatus::UPLOAD_FINAL, $fsa->proposal, 'Proses FSA berhasil disetujui', 'approved');
+                $fsa->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
+                event(new ApprovalEvent($fsa, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            });
         });
     }
 
@@ -138,14 +147,20 @@ class FsaService extends BaseService
     public function rejected(Fsa $fsa, array $attrAttachment): void
     {
         DB::transaction(function () use ($fsa, $attrAttachment) {
-            $fsa->update(['status' => ApprovalState::REJECTED]);
-            $fsa->proposal->update(['is_rejected' => true]);
-            $fsa->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-            $fsa->approvals()->first()->attachment()->create($attrAttachment);
-            event(new ApprovalEvent($fsa, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            return tap($fsa->update(['status' => ApprovalState::REJECTED]), function () use ($fsa, $attrAttachment) {
+                activity()->disableLogging();
+                $fsa->proposal->update(['is_rejected' => true]);
+
+                activity()->enableLogging();
+                activityLogCustom($fsa->status === ProposalStatus::REJECTED, $fsa->proposal, 'Proses FSA yang diajukan ditolak', 'rejected');
+
+                $fsa->approvals()->update([
+                    'state' => ApprovalState::REJECTED,
+                    'approved_by' => Auth::id(),
+                ]);
+                $fsa->approvals()->first()->attachment()->create($attrAttachment);
+                event(new ApprovalEvent($fsa, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
+            });
         });
     }
 
@@ -160,16 +175,21 @@ class FsaService extends BaseService
     public function finalUpload(Fsa $fsa, array $attrAttachment): void
     {
         DB::transaction(function () use ($fsa, $attrAttachment) {
-            $fsa->update(['status' => ProposalStatus::DONE]);
-            $fsa->proposal->update([
-                'phase' => $fsa->proposal->need_a_survey
+            return tap($fsa->update(['status' => ProposalStatus::DONE]), function () use ($fsa, $attrAttachment) {
+                activity()->disableLogging();
+                $fsa->proposal->update([
+                    'phase' => $fsa->proposal->need_a_survey
                     ? ProposalPhaseType::SURVEY
                     : ProposalPhaseType::ASSESSMENT
-            ]);
+                ]);
 
-            if (!empty($attributes['upload_file'])) {
-                $fsa->attachments()->create($attrAttachment);
-            }
+                activity()->enableLogging();
+                activityLogCustom($fsa->status === ProposalStatus::DONE, $fsa->proposal, 'Proses FSA final upload telah selesai', 'final upload');
+
+                if (!empty($attributes['upload_file'])) {
+                    $fsa->attachments()->create($attrAttachment);
+                }
+            });
         });
     }
 }

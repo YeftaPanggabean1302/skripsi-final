@@ -51,9 +51,16 @@ class AssessmentService extends BaseService
     public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
     {
         return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
-            return tap($this->assessment->newModelInstance($attributes), function ($instance) use ($attrProposals, $attrAttchment) {
+            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttchment) {
                 $instance->save();
+
+                activity()->disableLogging();
                 $instance->proposal->update($attrProposals);
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses assessment berhasil dibuat dengan status draft');
+                activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses assessment berhasil dibuat dengan status persetujuan');
+
                 $instance->attachments()->create($attrAttchment);
 
                 if ($instance->status  === ProposalStatus::APPROVAL) {
@@ -116,7 +123,13 @@ class AssessmentService extends BaseService
     {
         DB::transaction(function () use ($assessment, $attributes, $attrProposals, $attrAttchment) {
             return tap($assessment->update($attributes), function () use ($assessment, $attrProposals, $attrAttchment) {
+                activity()->disableLogging();
                 $assessment->proposal->update($attrProposals);
+
+                activity()->enableLogging();
+                activityLogCustom($assessment->status === ProposalStatus::DRAFT, $assessment->proposal, 'Proses assessment berhasil diperbaharui dengan status draft', 'updated');
+                activityLogCustom($assessment->status === ProposalStatus::APPROVAL, $assessment->proposal, 'Proses assessment berhasil diperbaharui dengan status persetujuan', 'updated');
+
                 if (!empty($attrAttchment['upload_file'])) {
                     $assessment->attachments()->create($attrAttchment);
                 }
@@ -159,6 +172,7 @@ class AssessmentService extends BaseService
                 $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
             }
 
+            activityLogCustom(true, $assessment->proposal, 'Proses assessment berhasil disetujui', 'approved');
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
@@ -185,17 +199,27 @@ class AssessmentService extends BaseService
     public function rejected(Assessment $assessment, array $attributes): void
     {
         DB::transaction(function () use ($assessment, $attributes) {
-            $assessment->update(['status' => ApprovalState::REJECTED]);
-            $assessment->proposal->update(['is_rejected' => true]);
-            $assessment->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-            $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+            return tap($assessment->update(['status' => ApprovalState::REJECTED]), function () use ($assessment, $attributes) {
+                activity()->disableLogging();
+                $assessment->proposal->update(['is_rejected' => true]);
 
-            if ($phase = $assessment->phases()->notApproved()->first()) {
-                event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
-            }
+                activity()->enableLogging();
+                activityLogCustom($assessment->status === ProposalStatus::REJECTED, $assessment->proposal, 'Proses assessment yang diajukan ditolak', 'rejected');
+
+                $assessment->approvals()->update([
+                    'state' => ApprovalState::REJECTED,
+                    'approved_by' => Auth::id(),
+                ]);
+                $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+
+                if ($phase = $assessment->phases()->notApproved()->first()) {
+                    event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                }
+                $assessment->phases()->notApproved()->update([
+                    'status' => PhaseStatus::REJECTED,
+                    'approved_by' => Auth::id(),
+                ]);
+            });
         });
     }
 
@@ -210,17 +234,55 @@ class AssessmentService extends BaseService
     public function feedback(Assessment $assessment, array $attributes): void
     {
         DB::transaction(function () use ($assessment, $attributes) {
-            $assessment->update(['status' => ApprovalState::FEEDBACK]);
-            $assessment->approvals()->update([
-                'state' => ApprovalState::FEEDBACK,
-                'approved_by' => Auth::id(),
-                'notes' => $attributes['notes'],
-            ]);
-            $assessment->phases()->notApproved()->first()->update([
-                'status' => PhaseStatus::FEEDBACK,
-                'description' => $attributes['notes'],
-            ]);
-            event(new ApprovalEvent($assessment, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
+            return tap($assessment->update(['status' => ApprovalState::FEEDBACK]), function () use ($assessment, $attributes) {
+                activityLogCustom($assessment->status === ProposalStatus::FEEDBACK, $assessment->proposal, 'Proses assessment mendapatkan hasil revisi', 'feedback');
+                $assessment->approvals()->update([
+                    'state' => ApprovalState::FEEDBACK,
+                    'approved_by' => Auth::id(),
+                    'notes' => $attributes['notes'],
+                ]);
+                $assessment->phases()->notApproved()->first()->update([
+                    'status' => PhaseStatus::FEEDBACK,
+                    'description' => $attributes['notes'],
+                ]);
+                event(new ApprovalEvent($assessment, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
+            });
+        });
+    }
+
+    /**
+     * Update revision data with attachment
+     *
+     * @param Assessment $assessment
+     * @param array $attributes
+     * @param array $attrProposals
+     * @param array $attrAttchment
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateRevisionWithAttachment(Assessment $assessment, array $attributes, array $attrProposals, array $attrAttchment): void
+    {
+        DB::transaction(function () use ($assessment, $attributes, $attrProposals, $attrAttchment) {
+            return tap($assessment->update($attributes), function () use ($assessment, $attrProposals, $attrAttchment) {
+                activity()->disableLogging();
+                $assessment->proposal->update($attrProposals);
+
+                activity()->enableLogging();
+                activityLogCustom($assessment->status === ProposalStatus::APPROVAL, $assessment->proposal, 'Proses revisi assessment berhasil diperbaharui dengan status persetujuan', 'updated');
+
+                if (!empty($attrAttchment['upload_file'])) {
+                    $assessment->attachments()->create($attrAttchment);
+                }
+
+                if ($assessment->status === ProposalStatus::APPROVAL) {
+                    $this->updateOrCreateApproval($assessment->proposal_id);
+
+                    if ($phase = $assessment->phases()->notApproved()->first()) {
+                        $phase->update(['status' => PhaseStatus::PENDING]);
+                        event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVAL));
+                    }
+                }
+            });
         });
     }
 
@@ -235,11 +297,18 @@ class AssessmentService extends BaseService
     public function finalUpload(Assessment $assessment, array $attributes): void
     {
         DB::transaction(function () use ($assessment, $attributes) {
-            $assessment->update(['status' => ProposalStatus::DONE]);
-            $assessment->proposal->update(['phase' => ProposalPhaseType::DONE]);
-            if (!empty($attributes['upload_file'])) {
-                $assessment->attachments()->create($attributes);
-            }
+            return tap($assessment->update(['status' => ProposalStatus::DONE]), function () use ($assessment, $attributes) {
+                activity()->disableLogging();
+                $assessment->proposal->update(['phase' => ProposalPhaseType::DONE]);
+
+                activity()->enableLogging();
+                activityLogCustom($assessment->status === ProposalStatus::DONE, $assessment->proposal, 'Proses assessment final upload telah selesai', 'final upload');
+                activityLogCustom($assessment->status === ProposalStatus::DONE, $assessment->proposal, 'Fase data proposal telah selesai', 'approved');
+
+                if (!empty($attributes['upload_file'])) {
+                    $assessment->attachments()->create($attributes);
+                }
+            });
         });
     }
 }
