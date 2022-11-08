@@ -21,6 +21,24 @@ class EditResource extends JsonResource
      */
     public function toArray($request)
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'duration_day' => $this->duration_day,
+            'remind_day' => $this->remind_day,
+            'is_repeat' => $this->is_repeat,
+            'every' => $this->every,
+            'to_id' => $this->to?->id,
+            'to_value' => $this->to ? $this->to->name . ' - ' . $this->to->role->name : null,
+            'is_whatsapp' => $this->is_whatsapp,
+            'is_email' => $this->is_email,
+            'subject' => $this->subject,
+            'body' => $this->body,
+            'cc' => $this->cc,
+            'bcc' => $this->bcc,
+            'template_namespace' => $this->template_namespace,
+            'template_name' => $this->template_name,
+            'is_active' => $this->is_active,
+        ];
     }
 }

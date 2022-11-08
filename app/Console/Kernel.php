@@ -44,7 +44,7 @@ class Kernel extends ConsoleKernel
                         if ($reminder->is_repeat) {
                             $schedule->call(function () use ($approval_data, $reminder) {
                                 event(new ApprovalEvent($approval_data, ReminderName::getRolesByModule($reminder->name), TriggerModuleName::APPROVAL, $reminder->name, true));
-                            })->cron(ReminderEvery::getCronJob($reminder->every));
+                            })->cron(ReminderEvery::getCronJob($reminder->every))->at(config('smi.send_reminder_time'));
                         } else {
                             $schedule->call(function () use ($approval_data, $reminder) {
                                 event(new ApprovalEvent($approval_data, ReminderName::getRolesByModule($reminder->name), TriggerModuleName::APPROVAL, $reminder->name, true));
