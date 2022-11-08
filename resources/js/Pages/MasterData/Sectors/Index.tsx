@@ -18,7 +18,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            return MoneyFormatter.format(record.budget_amount);
+                            return `Rp${MoneyFormatter.format(record.budget_amount)}`;
                         },
                     };
                 }

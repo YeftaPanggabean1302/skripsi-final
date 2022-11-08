@@ -24,7 +24,7 @@ const BeneficieriesPage = ({
     const columns: TableColumnsType<TDataBeneficiary> = React.useMemo(
         () => [
             {
-                title: "Nama Perusahaan",
+                title: "Nama Penerima Bantuan",
                 dataIndex: "company_name",
                 key: "company_name",
                 sorter: true,

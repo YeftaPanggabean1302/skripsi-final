@@ -10,7 +10,7 @@ export const TableColumn = [
         dataIndex: "year",
     },
     {
-        title: "Budget",
+        title: "Anggaran (RP)",
         key: "budget",
         dataIndex: "budget",
     },
