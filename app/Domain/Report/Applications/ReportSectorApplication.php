@@ -228,6 +228,9 @@ class ReportSectorApplication
                 },
                 'proposals as survey_count' => function ($query) {
                     $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
+                },
+                'proposals as rejected' => function ($query) {
+                    $query->where('is_rejected', true);
                 }
             ])
             ->when($request->search, function($query, $search) {
