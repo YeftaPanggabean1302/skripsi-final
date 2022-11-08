@@ -18,8 +18,16 @@ import {
     Typography,
 } from "antd";
 import React from "react";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 
 const dummyFilter = [
     { value: 1, label: "Satu" },
@@ -31,13 +39,19 @@ type TPropsPKS = {
     list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
     user: {
         info: TDataUser;
-    }
+    };
+    attachmentLogs: TLogAttachment[];
+    logs: LogActivity[];
+    download_template_verbal: string;
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, list_beneficiary_documents } = props;
     const { permissions } = props.user.info.role;
+    const roleId = props.user.info.role.id;
+    const roleName = props.user.info.role.name;
+    const rolePhaseId = data.phases?.role_id;
 
     const columns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
@@ -89,9 +103,16 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
-                        <PKSHeader pks={data} permissions={permissions} />
+                        <PKSHeader
+                            pks={data}
+                            permissions={permissions}
+                            roleId={roleId}
+                            rolePhaseId={rolePhaseId}
+                            roleName={roleName}
+                            templateVerbalLink={props.download_template_verbal}
+                        />
 
                         <PKSCard pks={data} />
 
@@ -131,83 +152,23 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         </BoxContainer>
                     </Col>
                     <Col span={6}>
-                        <Card
+                        <LogActivityCard
+                            title="Workflow / Log Feedback PKS"
+                            height="22rem"
+                            logs={props.logs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Workflow / Log Feedback Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
-
-                        <Card
+                        />
+                        <LogFileCard
+                            title="Log History File PKS"
+                            height="22rem"
+                            logs={props.attachmentLogs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderRadius: "0 0 2px 2px",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Log History File Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
+                        />
                     </Col>
                 </Row>
             </Container>

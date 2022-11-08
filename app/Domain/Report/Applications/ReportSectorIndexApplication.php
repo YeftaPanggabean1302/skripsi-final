@@ -4,6 +4,7 @@ namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -38,14 +39,16 @@ class ReportSectorIndexApplication
             ->has('proposals')
             ->with([
                 'proposals' => function ($query) {
+                    $query->where('is_rejected', false);
                     $query->withCount([
                         'proposalMemo',
                         'pks',
                         'bast',
                         'spm',
                         'fpkk',
-                        'programMonitoring'
+                        'programMonitoring',
                     ]);
+                    $query->where('type', ProposalType::TJSL);
                 },
                 'proposals.programMonitoring' => function ($query) {
                     $query->select('*');
@@ -53,13 +56,13 @@ class ReportSectorIndexApplication
             ])
             ->withCount([
                 'proposals as assessment_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::ASSESSMENT);
+                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
                 },
                 'proposals as fsa_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::FSA);
+                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
                 },
                 'proposals as survey_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::SURVEY);
+                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
                 }
             ])
             ->when($request->search, function($query, $search) {
@@ -67,28 +70,27 @@ class ReportSectorIndexApplication
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->where('year', $year);
             })
-            ->when($request->year && $request->batch, function ($query) use ($batch) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($batch) {
-                    if ($batch == 1) 
+            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
+                if (strtolower($batch) == 'semester') {
+                    if ($subBatch == 1) {
+                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
+                    } else if ($subBatch == 2) {
+                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
+                    }
+                } else if (strtolower($batch) == 'triwulan') {
+                    if ($subBatch == 1) 
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($batch == 2)
+                    else if ($subBatch == 2)
                         return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($batch == 3)
+                    else if ($subBatch == 3)
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($batch == 4)
+                    else if ($subBatch == 4)
                         return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
                     else 
                         return $query->whereMonth('created_at', '=', '13');
-                });
-            })
-            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($subBatch) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($subBatch) {
-                    return $query->whereMonth('created_at', '=', $subBatch * 3 + 1);
-                });
+                }
             })
             ->orderBy($sort, $order);
 
@@ -104,9 +106,8 @@ class ReportSectorIndexApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->has('proposalMemo')
-                ->with('proposalMemo')
+            $this->sector
+                ->has('proposals')
                 ->distinct()
                 ->select('year')
                 ->get()
@@ -118,7 +119,7 @@ class ReportSectorIndexApplication
     }
 
     /**
-     * Fungsi ini untuk mengirim data triwulan
+     * Fungsi ini untuk mengirim data triwulan / semester
      * agar dapat di jadikan filter pada halaman index
      *
      * @return array
@@ -126,20 +127,36 @@ class ReportSectorIndexApplication
     public function periodeOptions(): array
     {
         return convertToSelectOptions(
+            [
+                'Triwulan',
+                'Semester',
+            ]
+        );
+    }
+
+    /**
+     * Fungsi ini untuk mengirim data range triwulan
+     * agar dapat di jadikan filter pada halaman index
+     *
+     * @return array
+     */
+    public function subPeriodeTriwulanOptions(): array
+    {
+        return convertToSelectOptions(
             range(1, 4)
         );
     }
 
     /**
-     * Fungsi ini untuk mengirim data triwulan
+     * Fungsi ini untuk mengirim data range triwulan
      * agar dapat di jadikan filter pada halaman index
      *
      * @return array
      */
-    public function subPeriodeOptions(): array
+    public function subPeriodeSemesterOptions(): array
     {
         return convertToSelectOptions(
-            range(1, 3)
+            range(1, 2)
         );
     }
 }

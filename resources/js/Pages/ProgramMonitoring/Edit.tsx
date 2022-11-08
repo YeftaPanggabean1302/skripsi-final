@@ -1,61 +1,57 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { pdfFileType, useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import {
     TFormProgramMonitoring,
     TPropsEditProgramMonitoring,
 } from "@/Modules/ProgramMonitoring";
-import { setServerError, useServerError } from "@/Utils/error";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { useServerFormError } from "@/Utils/error";
+import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Row, Space, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Form,
+    Input,
+    InputNumber,
+    Row,
+    Select,
+    Space,
+    Typography,
+} from "antd";
 import Axios from "axios";
 import React from "react";
-import { useForm } from "react-hook-form";
 import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormProgramMonitoring> = yup.object().shape({
     proposal_id: yup.number().required("Field Proposal wajib dipilih"),
     upload_file: yup.string().required("Field Lampiran wajib diisi"),
-    progress: yup.string().required("Field Lampiran wajib diisi"),
+    progress: yup.number().nullable().required("Field Persentase wajib diisi"),
     company_name: yup.string(),
     location: yup.string(),
     proposal_title: yup.string(),
     user_name: yup.string(),
 });
 
+const yupSync = createYupSync(schema);
+
 const Edit = (props: TPropsEditProgramMonitoring) => {
     const { isLoading, setIsLoading } = useLoading();
     const { data, user } = props;
-    const [proposals, setProposals] = React.useState([]);
+    const [proposals, setProposals] = React.useState([
+        {
+            label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
+            value: props.data.proposal_id,
+        },
+    ]);
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        watch,
-        formState: { isValid },
-    } = useForm<TFormProgramMonitoring>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            company_name: data?.beneficiary_company_name,
-            location: `Desa ${data?.locations?.village} Kecamatan ${data?.locations?.district}, ${data?.locations?.city}, Provinsi ${data?.locations?.province}`,
-            progress: data?.progress,
-            proposal_id: data?.proposal_id,
-            proposal_title: data?.proposal_title,
-            upload_file: data?.attachments?.upload_file,
-            user_name: user?.info?.name,
-        },
-    });
+    const watchProposalId = Form.useWatch("proposal_id", form);
 
-    const handleSave = handleSubmit((programMonitoring) => {
+    const onSubmit = (programMonitoring) => {
         setIsLoading(true);
 
         Inertia.put(
@@ -67,19 +63,27 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                 },
             },
         );
-    });
+    };
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setServerError(error, () => null);
-    });
+    useServerFormError(form);
 
     const handleSearchProposal = (keyword?: string) => {
         Axios.post(`${EndpointRoute.SelectOptionProposalProgramMonitoring}`, {
             keyword: keyword,
             columns: "proposal_number",
         }).then((res) => {
-            setProposals(res.data.data);
+            const listProposal = res.data.data;
+            const indexProposal = res.data.data.findIndex(
+                (proposal) => proposal == props.data.proposal_id,
+            );
+            if (!(indexProposal >= 0)) {
+                listProposal.push({
+                    label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
+                    value: props.data.proposal_id,
+                });
+            }
+            setProposals(listProposal);
         });
     };
 
@@ -88,13 +92,22 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
     };
 
     React.useEffect(() => {
+        form.setFieldsValue({
+            company_name: data?.beneficiary_company_name,
+            location: `Desa ${data?.locations?.village} Kecamatan ${data?.locations?.district}, ${data?.locations?.city}, Provinsi ${data?.locations?.province}`,
+            progress: data?.progress,
+            proposal_id: data?.proposal_id,
+            proposal_title: `${data?.proposal_number} - ${data?.proposal_title}`,
+            upload_file: data?.attachments?.upload_file,
+            user_name: user?.info?.name,
+        });
         handleSearchProposal();
     }, []);
 
     React.useEffect(() => {
-        if (watch("proposal_id")) {
+        if (watchProposalId) {
             Axios.post(EndpointRoute.AutoFieldDetailProposalProgramMonitoring, {
-                proposal_id: watch("proposal_id"),
+                proposal_id: watchProposalId,
             }).then((res) => {
                 const data = res.data?.data;
                 form.setFieldsValue({
@@ -105,7 +118,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                 });
             });
         }
-    }, [watch("proposal_id")]);
+    }, [watchProposalId]);
 
     return (
         <>
@@ -128,6 +141,16 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                     colon={false}
                     style={{ width: "100%", marginTop: "20px" }}
                     layout="vertical"
+                    onFinish={onSubmit}
+                    initialValues={{
+                        company_name: data?.beneficiary_company_name,
+                        location: `Desa ${data?.locations?.village} Kecamatan ${data?.locations?.district}, ${data?.locations?.city}, Provinsi ${data?.locations?.province}`,
+                        progress: data?.progress,
+                        proposal_id: data?.proposal_id,
+                        proposal_title: data?.proposal_title,
+                        upload_file: data?.attachments?.upload_file,
+                        user_name: user?.info?.name,
+                    }}
                     form={form}
                 >
                     <BoxContainer
@@ -144,108 +167,104 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                     >
                         <Container>
                             <Row gutter={30} justify="center">
-                                <Col span={12}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                control={control}
-                                                name="proposal_id"
-                                                label="No Proposal"
-                                                placeholder="Pilih"
-                                                options={proposals}
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="proposal_title"
-                                                label="Judul Proposal"
-                                                placeholder="Masukkan Judul Proposal"
-                                                disabled
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="company_name"
-                                                label="Penerima Bantuan"
-                                                placeholder="Masukkan Penerima Bantuan"
-                                                disabled
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="user_name"
-                                                label="Pembuat Laporan"
-                                                placeholder="Masukkan Pembuat Laporan"
-                                                disabled
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextAreaInput
-                                                control={control}
-                                                name="location"
-                                                label="Lokasi Bantuan"
-                                                placeholder="Masukkan Lokasi Bantuan"
-                                                disabled
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="progress"
-                                                label="Prosentase Progres Program TJSL "
-                                                placeholder="Masukkan Prosentase Progres Program TJSL *"
-                                            />
-                                        </Col>
-                                    </Row>
-
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledFileInput
-                                                placeholder="Tambah File"
-                                                label="Lampiran Laporan Pemantauan"
-                                                control={control}
-                                                name="upload_file"
-                                                labelCol={{ xs: 24 }}
-                                                module="upload_file"
-                                                prefix="programMonitoring"
-                                                fileVersion={1}
-                                                accept={pdfFileType}
-                                                defaultFileList={[
-                                                    {
-                                                        uid: data?.proposal_id.toString(),
-                                                        name: data?.attachments
+                                <Col md={{ span: 12 }}>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="proposal_id"
+                                        label="No Proposal"
+                                    >
+                                        <Select
+                                            placeholder="Pilih"
+                                            onSearch={handleSearchProposal}
+                                            showSearch
+                                            options={proposals}
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="proposal_title"
+                                        label="Judul Proposal"
+                                    >
+                                        <Input
+                                            placeholder="Masukkan Judul Proposal"
+                                            disabled
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="company_name"
+                                        label="Penerima Bantuan"
+                                    >
+                                        <Input
+                                            placeholder="Masukkan Penerima Bantuan"
+                                            disabled
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="user_name"
+                                        label="Pembuat Laporan"
+                                    >
+                                        <Input
+                                            placeholder="Masukkan Pembuat Laporan"
+                                            disabled
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="location"
+                                        label="Lokasi Bantuan"
+                                    >
+                                        <Input.TextArea
+                                            placeholder="Masukkan Lokasi Bantuan"
+                                            disabled
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="progress"
+                                        label="Persentase Progres Program TJSL"
+                                    >
+                                        <InputNumber
+                                            min={0}
+                                            max={100}
+                                            style={{ width: "100%" }}
+                                            placeholder="Masukkan Persentase Progres Program TJSL *"
+                                        />
+                                    </Form.Item>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        label="Lampiran Laporan Pemantauan"
+                                        name="upload_file"
+                                    >
+                                        <UploadTemplateInput
+                                            placeholder="Tambah File"
+                                            module="program-monitoring"
+                                            prefix="programMonitoring"
+                                            fileVersion={1}
+                                            accept={docFileType}
+                                            // TODO: please replace placeholder with the correct data
+                                            templateUrl={"placeholder"}
+                                            defaultFileList={[
+                                                {
+                                                    uid: data?.proposal_id.toString(),
+                                                    name: data?.attachments
+                                                        ?.upload_file,
+                                                    fileName:
+                                                        data?.attachments
                                                             ?.upload_file,
-                                                        fileName:
-                                                            data?.attachments
-                                                                ?.upload_file,
-                                                        status: "done",
-                                                        url: data?.attachments
-                                                            ?.upload_file_url,
-                                                    },
-                                                ]}
-                                            />
-                                        </Col>
-                                    </Row>
+                                                    status: "done",
+                                                    url: data?.attachments
+                                                        ?.upload_file_url,
+                                                },
+                                            ]}
+                                        />
+                                    </Form.Item>
 
-                                    <Space direction="horizontal">
+                                    <Space
+                                        direction="horizontal"
+                                        style={{ marginTop: "12px" }}
+                                    >
                                         <Button
                                             type="ghost"
                                             disabled={isLoading}
@@ -256,9 +275,8 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
 
                                         <Button
                                             loading={isLoading}
-                                            disabled={!isValid}
                                             type="primary"
-                                            onClick={handleSave}
+                                            htmlType="submit"
                                         >
                                             Kirim
                                         </Button>

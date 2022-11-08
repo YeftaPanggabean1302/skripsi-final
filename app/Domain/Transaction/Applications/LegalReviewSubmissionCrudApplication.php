@@ -14,8 +14,7 @@ class LegalReviewSubmissionCrudApplication
 {
     public function __construct(
         private readonly LegalReviewSubmissionService $legalReviewSubmissionService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -85,13 +84,11 @@ class LegalReviewSubmissionCrudApplication
     public function queryDataByUserId(): Builder|LegalReviewSubmission
     {
         return $this->queryDataByStatusDone()
-            ->with([
-                'legalReviews' => function ($query) {
-                    $query->where('status', LegalReviewStatus::DRAFT);
-                },
-            ])
-            ->orDoesntHave('legalReviews')
-            ->whereHas('legalReviewSubmissionPksUser', fn($query) => $query->where('user_id', Auth::id()));
+            ->with(['legalReviews' => function ($query) {
+                $query->where('status', LegalReviewStatus::DRAFT);
+            }])
+            ->doesntHave('legalReviews')
+            ->whereHas('legalReviewSubmissionPksUser', fn ($query) => $query->where('user_id', Auth::id()));
     }
 
     /**

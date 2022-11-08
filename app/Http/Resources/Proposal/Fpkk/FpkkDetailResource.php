@@ -31,8 +31,7 @@ class FpkkDetailResource extends JsonResource
         }
 
         $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
-        $distributionMemo = DistributionMemo::
-        whereHas('proposalMemo', function ($query) {
+        $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
             return $query->where('proposal_id', $this->proposal_id);
         })->first();
 
@@ -62,7 +61,7 @@ class FpkkDetailResource extends JsonResource
             'created_by' => $this->created_by,
             'director_count' => $this->fpkk_type - 1,
             'headcount_status' => $this->headcount_status,
-            'feedback_note' => $this->approvals()->first()->notes ? $this->approvals()->first()->notes : null,
+            'feedback_note' => $this->approvals()->first() ? $this->approvals()->first()->notes : null,
         ];
     }
 }

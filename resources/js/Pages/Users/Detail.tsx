@@ -1,5 +1,14 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
+import {
+    Row,
+    Descriptions,
+    Typography,
+    Space,
+    Button,
+    Col,
+    Modal,
+    message,
+} from "antd";
 import { Main } from "@/Layouts/Main";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { TDataUser } from "@/Modules/User";
@@ -26,7 +35,7 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
             `${EndpointRoute.SyncSingleUser}/${data.id}`,
             {},
             {
-                onError: (err) => console.log(err),
+                onError: (err) => message.error("Sync data failed"),
             },
         );
     };
@@ -47,17 +56,17 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
 
     return (
         <Main
-            title="Detail User"
+            title="Detail Pengguna"
             breadcrumbs={[
-                { label: "Users", href: `${Route.User}` },
-                { label: "Detail", href: `${Route.User}/${data.id}` },
+                { label: "Data Pengguna", href: null },
+                { label: "Daftar Pengguna", href: `${Route.User}` },
+                { label: "Detail Pengguna", href: `${Route.User}/${data.id}` },
             ]}
         >
             <Row
                 justify="space-between"
                 style={{
                     width: "100%",
-                    marginTop: "2rem",
                 }}
             >
                 <Typography.Title
@@ -110,6 +119,12 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
                         </Descriptions.Item>
                         <Descriptions.Item label="Divisi">
                             {data.division}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Nomor Telepon">
+                            {data.phone_numbers}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Nomor Whatsapp">
+                            {data.whatsapp_number}
                         </Descriptions.Item>
                         <Descriptions.Item label="Peran">
                             {data.role?.name}

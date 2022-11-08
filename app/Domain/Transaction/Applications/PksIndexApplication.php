@@ -6,6 +6,8 @@ use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 
 class PksIndexApplication
 {
@@ -29,19 +31,26 @@ class PksIndexApplication
         $sort = getValueOrDefault($request->sort, ['pks_number'], 'id');
 
         $queryData = $this->pks
+            ->distinct()
             ->select([
                 'pks.*',
                 'beneficiaries.company_name as beneficiary_company_name',
                 'proposals.title as proposal_title',
                 'proposals.approved_budget as proposal_approved_budget',
-                'attachment_sheets.upload_file as attachment_sheets_upload_file',
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_sheets.module_id AND at.module_type = attachment_sheets.module_type ORDER BY at.id DESC) AS attachment_sheets_upload_file'),
+                DB::raw('(SELECT TOP 1 at.upload_file FROM attachments AS at WHERE at.module_id = attachment_finals.module_id AND at.module_type = attachment_finals.module_type ORDER BY at.id DESC) AS attachment_finals_upload_file'),
             ])
             ->leftJoin('proposals', 'pks.proposal_id', '=', 'proposals.id')
             ->leftJoin('beneficiaries', 'proposals.beneficiary_id', '=', 'beneficiaries.id')
-            ->leftJoin('attachments as attachment_sheets', function ($join) {
+            ->leftJoin('attachments as attachment_sheets', function (JoinClause $join) {
                 $join->on('attachment_sheets.module_id', '=', 'pks.id')
                     ->where('attachment_sheets.module_type', '=', Pks::class . '.sheet')
                     ->orderByDesc('attachment_sheets.id');
+            })
+            ->leftJoin('attachments as attachment_finals', function (JoinClause $join) {
+                $join->on('attachment_finals.module_id', '=', 'pks.id')
+                    ->where('attachment_finals.module_type', '=', Pks::class . '.final')
+                    ->orderByDesc('attachment_finals.id');
             })
             ->when($request->search, function ($query, $search) {
                 return $query->where(function ($query) use ($search) {
@@ -54,8 +63,9 @@ class PksIndexApplication
                 });
             })
             ->when(
-                $request->status, fn($query) => $query->where('pks.status', $request->status),
-                fn($query) => $query->whereNotIn('pks.status', DraftPksStatusEnum::getValues())
+                $request->status,
+                fn ($query) => $query->where('pks.status', $request->status),
+                fn ($query) => $query->whereNotIn('pks.status', DraftPksStatusEnum::getValues())
             )
             ->orderBy($sort, $order);
 

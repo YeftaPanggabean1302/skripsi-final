@@ -41,7 +41,7 @@ class FpkkLogService
         $fpkkPhaseData = $fpkk->phases()
             ->whereNotIn('role_id', $excludedRoleIds)
             ->where('status', PhaseStatus::APPROVED)
-            ->select('user_id', 'role_id', 'updated_at as date')
+            ->select('role_id', 'approved_by', 'updated_at as date')
             ->latest()
             ->get();
 
@@ -50,27 +50,33 @@ class FpkkLogService
             ->latest()
             ->take(10)
             ->get();
-
+        
         $mergedData = collect($fpkkPhaseData)->merge($fpkkActivity)->sortByDesc('date');
 
         foreach ($mergedData as $item) {
-            
+
             $item->date = Carbon::parse($item->date);
-            
-            if ($item->role_id) {
-                $roleName = Role::where('id', $item->role_id)->first();
-                $activities[] = insertLogArray('Fpkk telah disetujui oleh ' . $roleName->name,
+
+            if ($item->approved_by) {
+                $user = User::where('id', $item->approved_by)->first();
+                $activities[] = insertLogArray(
+                    'Fpkk telah disetujui oleh ' . Role::where('id', (int)$item->role_id)->first()->name,
                     $item->date,
-                    $item->user_id ? User::where('id', $item->user_id)->with('role')->first() : $roleName
-                );  
+                    $user,
+                );
                 continue;
             }
-           
+
+            if (!$item->properties) {
+                continue;
+            }
+
             $properties = $item->properties->toArray();
+            $user = $item->causer_type::with('role')->find($item->causer_id);
+            $isStatusPropertyExist = isset($item->properties['attributes']['status']);
+            $isOldStatusPropertyExist = isset($item->properties['old']['status']);
 
-            $user = $item->causer_type::find($item->causer_id);
-
-            if (array_key_exists('status', $properties['attributes'])) {
+            if ($isStatusPropertyExist) {
                 if ($properties['attributes']['status'] == ProposalStatus::DONE) {
                     $activities[] = insertLogArray(
                         'Data FPKK done',
@@ -84,6 +90,7 @@ class FpkkLogService
                         $item->date,
                         $user
                     );
+                    continue;
                 }
 
                 $activities[] = insertLogArray(
@@ -93,13 +100,46 @@ class FpkkLogService
                 );
             }
 
-            $activities[] = insertLogArray(
-                $item->description,
-                $item->date,
-                $user
-            );
+            if (array_key_exists('headcount_status', $properties['attributes']) || array_key_exists('headcount_status', $properties['old'])) {         
+                if (array_key_exists('old', $properties) && $properties['old']['headcount_status'] == null) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK ditambahkan',
+                        $item->date,
+                        $user
+                    );
+                    continue;
+                } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::DONE) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK disetujui',
+                        $item->date,
+                        $user
+                    );
+                    continue;
+                } elseif ($properties['attributes']['headcount_status'] == ProposalStatus::FEEDBACK) {
+                    $activities[] = insertLogArray(
+                        'Data Headcount FPKK perlu adanya revisi',
+                        $item->date,
+                        $user
+                    );
+                    continue;
+                }
+            }
+
+            if ($isOldStatusPropertyExist && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->date,
+                    $user
+                );
+            } elseif (!str_contains($item->description, 'Perbaharui')) {
+                $activities[] = insertLogArray(
+                    $item->description,
+                    $item->date,
+                    $user
+                );
+            }
         }
-        
+
         return collect($activities)->take(10)->toArray();
     }
 

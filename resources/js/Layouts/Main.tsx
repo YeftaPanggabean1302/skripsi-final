@@ -4,7 +4,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { SuccessType } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
-import { checkActiveUrl, notifySuccess } from "@/Utils/utils";
+import { checkActiveUrl, formatDate, notifySuccess } from "@/Utils/utils";
 import CaretDownOutlined from "@ant-design/icons/CaretDownOutlined";
 import UserOutlined from "@ant-design/icons/UserOutlined";
 import { Inertia } from "@inertiajs/inertia";
@@ -15,6 +15,7 @@ import {
 } from "@inertiajs/inertia-react";
 import {
     Avatar,
+    Badge,
     Breadcrumb,
     Dropdown,
     Layout,
@@ -24,6 +25,7 @@ import {
     Typography,
 } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { TUnreadNotification } from "@/Modules/Notification";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -41,7 +43,11 @@ function getItem(
         key,
         icon,
         children,
-        label,
+        label: !children?.length ? (
+            <InertiaLink href={key.toString()}>{label}</InertiaLink>
+        ) : (
+            label
+        ),
     };
 }
 
@@ -98,15 +104,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarRole.toString(),
                       ) && getItem("Peran & Akses", Route.RolePermission),
-                      permissionKeys.includes(
-                          Permission.daftarPenerimaBantuan.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                   ],
               ),
               getItem(
                   "Master Data",
                   "#MD",
-                  <MenuIcon src="/images/masterdata-icon.svg" width={18} />,
+                  <MenuIcon src="/images/masterdata-icon.svg" />,
                   [
                       permissionKeys.includes(
                           Permission.daftarSektor.toString(),
@@ -117,6 +120,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       permissionKeys.includes(
                           Permission.daftarTemplateForm.toString(),
                       ) && getItem("Template Form", Route.TemplateForm),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
                       ) && getItem("Dokumen Pendukung", Route.SupportDocument),
@@ -136,7 +142,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
                   getItem(
-                      "Proposals",
+                      "Proposal",
                       Route.Proposals,
                       <MenuIcon src="/images/proposals-icon.svg" />,
                   ),
@@ -146,17 +152,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Memo Penyaluran",
                       Route.DistributionMemo,
-                      <MenuIcon src="/images/memo-icon.svg" width={18} />,
+                      <MenuIcon src="/images/memo-icon.svg" />,
                   ),
               getItem(
                   "FPKK",
                   Route.FPKK,
-                  <MenuIcon src="/images/fpkk-icon.svg" width={20} />,
+                  <MenuIcon src="/images/fpkk-icon.svg" />,
               ),
               getItem(
                   "Legal Review",
                   "#LG",
-                  <MenuIcon src="/images/legalization-icon.svg" width={21} />,
+                  <MenuIcon src="/images/legalization-icon.svg" />,
                   [
                       getItem(
                           "Pengajuan Legal Review",
@@ -165,25 +171,20 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       getItem("Legal Review", Route.LegalReview),
                   ],
               ),
-              getItem(
-                  "PKS",
-                  "#PKS",
-                  <MenuIcon src="/images/pks-icon.svg" width={20} />,
-                  [
-                      getItem("Draft PKS", Route.DraftPKS),
-                      getItem("PKS", Route.PKS),
-                  ],
-              ),
+              getItem("PKS", "#PKS", <MenuIcon src="/images/pks-icon.svg" />, [
+                  getItem("Draft PKS", Route.DraftPKS),
+                  getItem("PKS", Route.PKS),
+              ]),
               getItem(
                   "BAST",
                   Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" width={18} />,
+                  <MenuIcon src="/images/bast-icon.svg" />,
               ),
 
               getItem(
                   "SPM/PUM",
                   Route.SPM,
-                  <MenuIcon src="/images/spm-icon.svg" width={18} />,
+                  <MenuIcon src="/images/spm-icon.svg" />,
               ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
@@ -191,28 +192,25 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       "Pemantauan Program",
                       Route.ProgramMonitoring,
-                      <img src="/images/program-monitoring-icon.svg" alt="" />,
+                      <MenuIcon src="/images/program-monitoring-icon.svg" />,
                   ),
               getItem(
                   "Laporan",
                   "#report",
-                  <MenuIcon src="/images/report-icon.svg" width={18} />,
+                  <MenuIcon src="/images/report-icon.svg" />,
                   [
+                      getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
                       getItem(
-                        "Tahapan Berdasarkan Sektor",
-                        Route.ReportSector
+                          "Realisasi Anggaran Berdasarkan Sektor",
+                          Route.ReportSectorBudget,
                       ),
                       getItem(
-                        "Realisasi Anggaran Berdasarkan Sektor",
-                        Route.ReportSectorBudget,
+                          "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
+                          Route.ReportSectorRecap,
                       ),
                       getItem(
-                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
-                        Route.ReportSectorRecap,
-                      ),
-                      getItem(
-                        "Anggaran Berdasarkan Stakeholder",
-                        Route.ReportStakeholderBudget,
+                          "Anggaran Berdasarkan Stakeholder",
+                          Route.ReportStakeholderBudget,
                       ),
                   ],
               ),
@@ -288,6 +286,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         if (isOk) Inertia.post(EndpointRoute.Logout);
     };
 
+    const handleReadNotification = (id: string, linkOriginal: string) => {
+        Inertia.post(`/notifications/${id}/read`, {
+            link_original: linkOriginal,
+        });
+    };
+
     return (
         <Layout>
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
@@ -322,9 +326,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     openKeys={openKeys}
                     mode="inline"
                     items={items}
-                    onClick={(info) => {
-                        Inertia.visit(info.key);
-                    }}
                     onOpenChange={onOpenChange}
                 />
             </Sider>
@@ -360,7 +361,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             style={{
                                 fontWeight: "600",
                                 lineHeight: "64px",
-                                fontSize: "24px",
+                                fontSize: "20px",
                                 color: "#25233A",
                             }}
                         >
@@ -388,18 +389,59 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         >
                             <img src="/images/setting-icon.svg" alt="" />
                         </Space>
-                        <Space
-                            direction="horizontal"
-                            size={0}
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
+                        <Dropdown
+                            trigger={["click"]}
+                            overlayStyle={{
+                                maxHeight: "400px",
+                                overflow: "auto",
                             }}
+                            overlayClassName="card-scroll"
+                            overlay={
+                                <Menu
+                                    items={userInfo.unreadNotifications?.map(
+                                        (notification) => {
+                                            return {
+                                                label: (
+                                                    <div
+                                                        style={{
+                                                            width: "400px",
+                                                        }}
+                                                    >
+                                                        {notification.message}
+                                                    </div>
+                                                ),
+                                                key: notification.id,
+                                                onClick: () =>
+                                                    handleReadNotification(
+                                                        notification.id,
+                                                        notification.link_original,
+                                                    ),
+                                            };
+                                        },
+                                    )}
+                                />
+                            }
                         >
-                            <img src="/images/notification-icon.svg" alt="" />
-                        </Space>
+                            <Space
+                                direction="horizontal"
+                                size={0}
+                                style={{
+                                    borderLeft: "1px solid #E7E8F2",
+                                    height: "100%",
+                                    padding: "0 1rem",
+                                    cursor: "pointer",
+                                    position: "relative",
+                                }}
+                            >
+                                <Badge count={userInfo.totalUnreadNofications}>
+                                    <img
+                                        src="/images/notification-icon.svg"
+                                        alt=""
+                                    />
+                                </Badge>
+                            </Space>
+                        </Dropdown>
+
                         <Dropdown
                             trigger={["click"]}
                             overlay={
@@ -457,6 +499,8 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                 <Content
                     style={{
                         margin: "0 24px",
+                        display: "flex",
+                        flexDirection: "column",
                     }}
                 >
                     <Breadcrumb
@@ -479,7 +523,9 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     </Breadcrumb>
                     <div
                         style={{
-                            paddingBottom: "24px",
+                            paddingBottom: "2rem",
+                            paddingTop: "2rem",
+                            flexGrow: 1,
                         }}
                     >
                         {children}

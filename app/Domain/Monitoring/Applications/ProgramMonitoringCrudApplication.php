@@ -2,6 +2,8 @@
 
 namespace App\Domain\Monitoring\Applications;
 
+use App\Domain\MasterData\Enums\TemplateFormNameType;
+use App\Domain\MasterData\Services\TemplateFormService;
 use App\Domain\Monitoring\Models\ProgramMonitoring;
 use App\Domain\Monitoring\Services\ProgramMonitoringService;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,7 @@ class ProgramMonitoringCrudApplication
 {
     public function __construct(
         private readonly ProgramMonitoringService $programMonitoringService,
+        private readonly TemplateFormService $templateFormService,
     )
     {
     }
@@ -59,6 +62,22 @@ class ProgramMonitoringCrudApplication
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray()
         );
+    }
+
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan Monitoring
+     *
+     * @return string|null
+     */
+    public function getFileLinkTemplateForm(): ?string
+    {
+        $templateForm = $this->templateFormService->findByName(TemplateFormNameType::PROGRAM_MONITORING_EVALUATION);
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
     }
 
     /**

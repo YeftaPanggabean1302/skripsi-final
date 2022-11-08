@@ -1,11 +1,14 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
-import { LogActivity } from "@/Modules/Common";
+import { LogActivity, TLogAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -24,6 +27,7 @@ type TPropsBASTDetail = {
     };
     user: TUserInfo;
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
@@ -92,7 +96,13 @@ const DetailPage = (props: TPropsBASTDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row
+                        gutter={[16, 24]}
+                        style={{
+                            minHeight: "100%",
+                            flex: 1,
+                        }}
+                    >
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -249,14 +259,22 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <a href={bast?.attachment?.upload_file_url}>
+                                                <a
+                                                    href={
+                                                        bast?.attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
                                                     <Typography.Text
                                                         italic
                                                         style={{
                                                             color: "#01058A",
                                                         }}
                                                     >
-                                                        {bast?.attachment?.upload_file}
+                                                        {
+                                                            bast?.attachment
+                                                                ?.upload_file
+                                                        }
                                                     </Typography.Text>
                                                 </a>
                                             </Col>
@@ -286,43 +304,23 @@ const DetailPage = (props: TPropsBASTDetail) => {
                             </Card>
                         </Col>
                         <Col span={6}>
-                            <div
+                            <LogActivityCard
+                                title="Workflow / Log Feedback BAST"
+                                height="22rem"
+                                logs={logs}
                                 style={{
-                                    border: "1px solid #dadada",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                            >
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        borderBottom: "1px solid #dadada",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow / Log Feedback BAST"
-                                >
-                                    <SelectInput
-                                        placeholder="Filter"
-                                        label=""
-                                        error=""
-                                        labelCol={{ xs: 24 }}
-                                        options={dummyFilter}
-                                    />
-
-                                    <LogActivityList logs={logs} />
-                                </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Log History File BAST"
-                                ></Card>
-                            </div>
+                            />
+                            <LogFileCard
+                                title="Log History File BAST"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

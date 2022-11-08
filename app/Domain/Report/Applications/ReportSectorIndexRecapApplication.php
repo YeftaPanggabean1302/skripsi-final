@@ -3,10 +3,10 @@
 namespace App\Domain\Report\Applications;
 
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
-use Illuminate\Support\Facades\DB;
 
 class ReportSectorIndexRecapApplication
 {
@@ -34,15 +34,19 @@ class ReportSectorIndexRecapApplication
 
         $queryData = $this->sector
             ->has('proposals')
-            ->with('proposals.proposalMemo.distributionMemo')
+            ->with(
+                [
+                    'proposals.spm' => function ($query) { $query->where('status', 'Done'); },
+                    'proposals.proposalMemo.distributionMemo',
+                    'proposals' => function ($query) { $query->where('type', ProposalType::TJSL); },
+                ],
+            )
             ->when($request->search, function($query, $search) {
                 return $query
                     ->where('sectors.name', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
-                return $query->whereHas('proposals.proposalMemo.distributionMemo', function ($query) use ($year) {
-                    return $query->where('year', $year);
-                });
+                return $query->where('year', $year);
             })
             ->orderBy($sort, $order);
         
@@ -58,9 +62,8 @@ class ReportSectorIndexRecapApplication
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->distributionMemo
-                ->has('proposalMemo')
-                ->with('proposalMemo')
+            $this->sector
+                ->has('proposals')
                 ->distinct()
                 ->select('year')
                 ->get()

@@ -14,7 +14,7 @@ use App\Http\Resources\Report\ReportBudgetTotalResource;
 use App\Http\Resources\Report\ReportIndexDetailCollection;
 use App\Http\Resources\Report\ReportRecapDetailCollection;
 use App\Http\Resources\Report\ReportStakeholderDetailCollection;
-use PDF;
+use Illuminate\Support\Facades\App;
 use Inertia\Response;
 use Inertia\Inertia;
 
@@ -43,7 +43,8 @@ class ReportController extends Controller
         $response = [
             'data' => (new ReportIndexDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
-            'subBatchList' => $this->reportSectorIndexApplication->subPeriodeOptions(),
+            'subBatchSemesterList' => $this->reportSectorIndexApplication->subPeriodeSemesterOptions(),
+            'subBatchTriwulanList' => $this->reportSectorIndexApplication->subPeriodeTriwulanOptions(),
             'yearList' => $this->reportSectorIndexApplication->yearOptions(),
         ];
 
@@ -123,7 +124,9 @@ class ReportController extends Controller
             'data' => $sector,
         ];
         
-        $pdf = PDF::loadView('report', ['data' => $data]);
-        return $pdf->download("report.pdf");
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
+        
+        return $pdf->stream("report.pdf");
     }
 }

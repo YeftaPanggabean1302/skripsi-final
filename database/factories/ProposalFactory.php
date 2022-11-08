@@ -41,9 +41,7 @@ class ProposalFactory extends Factory
             'proposed_budget' => (float) $this->faker->randomNumber(8, true),
             'approved_budget' => (float) $this->faker->randomNumber(8, true),
             'description' => $this->faker->paragraph(rand(2, 4)),
-            'phase' => $type === ProposalType::TJSL
-                ? $this->faker->randomElement([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT])
-                : $this->faker->randomElement([ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT]),
+            'phase' => $this->phase($type),
             'is_rejected' => rand(0, 1),
             'need_a_survey' => $type === ProposalType::TJSL ? rand(0, 1) : 0,
             'created_at' => now(),
@@ -51,5 +49,12 @@ class ProposalFactory extends Factory
             'updated_at' => now(),
             'updated_by' => 1,
         ];
+    }
+
+    private function phase(string $type)
+    {
+        return $type === ProposalType::TJSL
+            ? $this->faker->randomElement([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT])
+            : $this->faker->randomElement([ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT]);
     }
 }

@@ -56,27 +56,29 @@ class SpmEditResource extends JsonResource
 
             'spm_attachment' => attachmentResource($spmData->attachments()->first()->upload_file),
 
-            'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->selectedBeneficiaryDocumentResource()),
-            
+            'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->getBeneficiaryDocumentResource()),
+
             'status' => $spmData->status
         ];
     }
 
-    /** 
-     * Method ini digunakan untuk mendapatkan data dari beneficiary document yang dipilih
-     * 
+    /**
+     * Get the beneficiary document resource.
      * @return array
      * @throws \Throwable
      */
-    private function selectedBeneficiaryDocumentResource(): array
+    private function getBeneficiaryDocumentResource(): array
     {
-        $spm = Spm::find($this->current_spm_id);
-        return collect($spm->beneficiaryDocuments()->get())->map(function ($item) {
+        return collect($this->beneficiary->beneficiaryDocument()->get())->map(function ($item) {
+            $spm = Spm::find($this->current_spm_id);
+            $selectedBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
+
             return [
                 'document_id' => $item->id,
                 'beneficiary_id' => $item->beneficiary->id,
                 'document_name' => $item->supportDocument->name,
-                'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
+                'document_attachment' => attachmentResource($item->attachments()->first()->upload_file),
+                'is_selected' => in_array($item->id, $selectedBeneficiaryDocumentIds),
             ];
         })->toArray();
     }

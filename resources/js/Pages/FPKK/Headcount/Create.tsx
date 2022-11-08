@@ -76,9 +76,8 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",

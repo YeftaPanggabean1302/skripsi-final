@@ -1,5 +1,9 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -62,7 +66,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -226,81 +230,23 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                         </Col>
 
                         <Col span={6}>
-                            <div
+                            <LogActivityCard
+                                title="Workflow/Log Pemantauan Program TJSL"
+                                height="22rem"
+                                logs={props.logs}
                                 style={{
-                                    border: "1px solid #dadada",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                            >
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        borderBottom: "1px solid #dadada",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow/Log Pemantauan Program TJSL"
-                                >
-                                    <SelectInput
-                                        placeholder="Filter"
-                                        label=""
-                                        error=""
-                                        labelCol={{ xs: 24 }}
-                                        options={dummyFilter}
-                                    />
-
-                                    <Space direction="vertical" size="middle">
-                                        {[
-                                            {
-                                                id: 1,
-                                                actor: "Anda",
-                                                action: "Menambahkan Proposal",
-                                                date: "13 April 2022",
-                                            },
-                                            {
-                                                id: 2,
-                                                actor: "Anda",
-                                                action: "Mengupdate Proposal",
-                                                date: "14 April 2022",
-                                            },
-                                        ].map((log) => (
-                                            <Row key={log.id}>
-                                                <Col span={7}>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#01048A",
-                                                        }}
-                                                    >
-                                                        {log.actor}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={10}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.action}
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        {log.date}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        ))}
-                                    </Space>
-                                </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Log History File Progress 
-                                    Realisasi"
-                                ></Card>
-                            </div>
+                            />
+                            <LogFileCard
+                                title="Log History File Progress Realisasi"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

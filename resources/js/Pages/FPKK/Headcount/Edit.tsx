@@ -47,19 +47,17 @@ const EditHeadcountPage = (props) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
                         href: `${Route.FPKK}/${props?.id}`,
                     },
-                    // TODO change routing
-                    { label: "Tambah Headcount", href: Route.CreateFPKK },
+                    { label: "Edit Headcount", href: null },
                 ]}
             >
-                <ContainerForm title="Tambah Headcount">
+                <ContainerForm title="Edit Headcount">
                     <Form
                         form={form}
                         labelAlign="left"

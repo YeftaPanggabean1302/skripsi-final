@@ -7,6 +7,7 @@ use App\Domain\IAM\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -57,6 +58,8 @@ class LoginRequest extends FormRequest
         } else {
             $this->validateInDb();
         }
+
+        $this->checkSessionUserHasLogged();
 
         Auth::guard()->loginUsingId($this->user_login->id ?? null, $this->filled('remember'));
 
@@ -139,5 +142,25 @@ class LoginRequest extends FormRequest
         throw ValidationException::withMessages([
             'username' => $message ?? trans('auth.failed'),
         ]);
+    }
+
+    /**
+     * Check session database if user id is logged in
+     *
+     * @return void
+     */
+    private function checkSessionUserHasLogged(): void
+    {
+        if (config('smi.mode_single_login')) {
+            $isLogged = DB::table('sessions')
+                ->where('user_id', $this->user_login->id)
+                ->exists();
+
+            if ($isLogged) {
+                throw ValidationException::withMessages([
+                    'username' => trans('auth.user-has-logged'),
+                ]);
+            }
+        }
     }
 }

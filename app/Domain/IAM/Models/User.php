@@ -11,9 +11,9 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory,
-        Notifiable,
-        SoftDeletes;
+    use HasFactory;
+    use Notifiable;
+    use SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -27,7 +27,9 @@ class User extends Authenticatable
         'role_id',
         'username',
         'division',
-        'is_active'
+        'is_active',
+        'phone_numbers',
+        'whatsapp_number',
     ];
 
     /**
@@ -109,9 +111,10 @@ class User extends Authenticatable
     public function scopeHasRoleName(Builder $query, string|array $role_name): Builder
     {
         return $query->with('role')
-            ->when(
-                is_array($role_name), fn($query) => $query->whereIn('name', $role_name),
-                fn($query) => $query->whereName($role_name)
-            );
+            ->when(is_array($role_name), function (Builder $query) use ($role_name) {
+                return $query->whereHas('role', fn (Builder $query) => $query->whereIn('name', $role_name));
+            }, function (Builder $query) use ($role_name) {
+                return $query->whereHas('role', fn (Builder $query) => $query->whereName($role_name));
+            });
     }
 }

@@ -33,10 +33,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         per_page: queryParams.get("per_page") || "10",
     });
 
-    const handleOnSelectRow = (record: TDataMemo) => {
-        Inertia.visit(`${Route.DistributionMemo}/${record.id}`);
-    };
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -164,6 +160,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 label: MemoStatus.Feedback,
                 value: MemoStatus.Feedback,
             },
+            {
+                label: MemoStatus.Done,
+                value: MemoStatus.Done,
+            },
         ];
     }, []);
 
@@ -192,7 +192,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         <Main
             title="Memo Penyaluran"
             breadcrumbs={[
-                { label: "Memo Penyaluran", href: Route.DistributionMemo },
+                {
+                    label: "Daftar Memo penyaluran",
+                    href: Route.DistributionMemo,
+                },
             ]}
         >
             <DataTable
@@ -210,7 +213,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                         createDataLink: Route.CreateDistributionMemo,
                     }),
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
                 extra={
                     <>

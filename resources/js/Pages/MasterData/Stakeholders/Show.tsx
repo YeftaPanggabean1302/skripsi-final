@@ -1,13 +1,12 @@
-import HeaderTitle from "@/Components/Text/HeaderTitle";
-import { Link } from "@inertiajs/inertia-react";
-import { TDataStakeholder } from "@/Modules/Stakeholders";
-import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
-import React from "react";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
+import { TDataStakeholder } from "@/Modules/Stakeholders";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
+import { Link } from "@inertiajs/inertia-react";
+import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import React from "react";
 
 type TPropsStakeholder = {
     data: TDataStakeholder;
@@ -40,17 +39,18 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
             breadcrumbs={[
                 { label: "Master Data", href: null },
                 { label: "Daftar Stakeholder", href: Route.Stakeholders },
-                { label: "Detail", href: null },
+                {
+                    label: "Detail Stakeholder",
+                    href: `${Route.Stakeholders}/${data.id}`,
+                },
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Stakeholder" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateStakeholder}/${data?.id}`}>

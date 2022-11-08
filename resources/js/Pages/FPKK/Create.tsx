@@ -106,9 +106,8 @@ const CreatePage = (props: IFPKKCreateProps) => {
     return (
         <>
             <Main
-                title="Tambah FPKK"
+                title="Tambah Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     { label: "Tambah FPKK", href: Route.CreateFPKK },
                 ]}
@@ -230,7 +229,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                             <UploadTemplateInput
                                 accept={docFileType}
                                 placeholder="Tambah File"
-                                module="upload_file"
+                                module="fpkk"
                                 prefix="fpkk"
                                 templateUrl={props.fpkkAttachmentTemplate}
                             />

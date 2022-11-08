@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { SelectOption } from '@/Components/Form/Inputs/SelectInput';
 import { IPaginateResponse } from "@/Modules/Common";
 import { TDataUser } from '@/Modules/User';
@@ -11,7 +12,11 @@ export type TDataLegalReviewSubmission = {
     attachment_sheet: {
         upload_file: string;
         upload_file_url: string;
-    };
+    } | null;
+    attachment_final: {
+        upload_file: string;
+        upload_file_url: string;
+    } | null;
 };
 
 export type TLegalReviewSubmissionActivity = {
@@ -49,9 +54,10 @@ export type TLegalReviewSubmissionAttachment = {
     updated_at: string;
 };
 
-type TLegalReviewSubmissionPksUser = {
+export type TLegalReviewSubmissionPksUser = {
     pks_id: number;
-    user_id?: number;
+    user_id?: number|null;
+    user_name?: string|null;
 };
 
 export type TDataLegalReviewSubmissionDetail = {
@@ -60,6 +66,7 @@ export type TDataLegalReviewSubmissionDetail = {
     activities: TLegalReviewSubmissionActivity[];
     approvals: TLegalReviewSubmissionApproval[];
     attachment_sheets: TLegalReviewSubmissionAttachment[];
+    attachment_finals: TLegalReviewSubmissionAttachment[];
     description: string;
     legalReviewSubmissionPksUser: TLegalReviewSubmissionPksUser[];
     phases: {

@@ -85,12 +85,8 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
 
     return (
         <Main
-            title="Formulir Persetujan Kegiatan Kesekretariatan"
+            title="Formulir Persetujuan Kegiatan Kesekretariatan"
             breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: `${Route.Dashboard}`,
-                },
                 { label: "Daftar FPKK", href: Route.FPKK },
                 { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
                 {
@@ -103,7 +99,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 form={form}
                 labelCol={{ offset: 6, span: 12 }}
                 wrapperCol={{ offset: 6, span: 12 }}
-                style={{ marginTop: "2rem" }}
                 colon={false}
                 onFinish={onSubmit}
                 disabled={isLoading}

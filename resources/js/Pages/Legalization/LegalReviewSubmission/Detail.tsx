@@ -41,7 +41,7 @@ type TPropsLegalReviewDetail = {
     user_pic_options: SelectOption[];
     user: {
         info: TDataUser;
-    }
+    };
 };
 
 const proposalColumns: TableColumnsType<TDataDraftPKS> = [
@@ -118,8 +118,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         // eslint-disable-next-line @typescript-eslint/naming-convention
         list_draft_pks,
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        download_template_legal_review_submission,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         user_pic_options,
     } = props;
     const { permissions } = props.user.info.role;
@@ -175,20 +173,39 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 dataIndex: "upload_file",
                 key: "upload_file",
                 render: (record, row, i) => (
-                    <Typography.Text
+                    <Typography.Link
                         key={i}
                         style={{
                             color: "#01048A",
                             cursor: "pointer",
                         }}
-                        onClick={() => null}
+                        target="_blank"
+                        href={row.upload_file_url}
                         italic
                     >
                         {record}
-                    </Typography.Text>
+                    </Typography.Link>
                 ),
             },
         ];
+
+    const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
+        {
+            title: "PIC DH",
+            key: "pic_dh",
+            dataIndex: "pic_dh",
+            sorter: true,
+            render: (record, row, i) => {
+                const pksUser = data.legalReviewSubmissionPksUser.find(
+                    (selectedPks) =>
+                        Number(selectedPks.pks_id) === Number(row.id),
+                );
+                if (pksUser) {
+                    return <>{pksUser.user_name}</>;
+                }
+            },
+        },
+    ];
 
     const handleSubmitPicDh = (form) => {
         setIsLoading(true);
@@ -212,7 +229,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.delete(`${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`);
+                Inertia.delete(
+                    `${EndpointRoute.LegalReviewSubmissionDelete}/${data?.id}`,
+                );
             },
         });
     };
@@ -243,7 +262,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={24}>
                             <Row>
                                 <Col span={12}>
@@ -331,27 +350,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Final Upload
                                                 </Button>
                                             )}
-                                        <Button
-                                            target="_blank"
-                                            icon={
-                                                <img
-                                                    src="/images/download.svg"
-                                                    style={{
-                                                        marginRight: "10px",
-                                                    }}
-                                                    alt="icon"
-                                                />
-                                            }
-                                            style={{
-                                                color: "#01048A",
-                                                borderColor: "#01048A",
-                                            }}
-                                            href={
-                                                download_template_legal_review_submission
-                                            }
-                                        >
-                                            Unduh Template
-                                        </Button>
                                     </Space>
                                 </Col>
                             </Row>
@@ -403,20 +401,33 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
+                                                    target="_blank"
+                                                    href={
+                                                        data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file_url
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file_url
+                                                    }
                                                     italic
                                                 >
-                                                    {
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file
-                                                    }
-                                                </Typography.Text>
+                                                    {data.attachment_finals
+                                                        ?.length
+                                                        ? data
+                                                              .attachment_finals[0]
+                                                              .upload_file
+                                                        : data
+                                                              .attachment_sheets[0]
+                                                              .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         {data.status ===
@@ -460,7 +471,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     }
                                     extra={
                                         data.status ===
-                                            ELegalReviewSubmissionStatus.ADD_PIC_DH && (
+                                            ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                        checkPermission(
+                                            permissions,
+                                            Permission.penunjukkanPicLegalReview,
+                                        ) && (
                                             <Button
                                                 type="primary"
                                                 htmlType="submit"
@@ -474,7 +489,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     className="support-document-list"
                                 >
                                     {data.status ===
-                                    ELegalReviewSubmissionStatus.ADD_PIC_DH ? (
+                                        ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.penunjukkanPicLegalReview,
+                                    ) ? (
                                         <Form.Item
                                             normalize={(value) =>
                                                 value.map((e) => ({
@@ -502,7 +521,15 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Form.Item>
                                     ) : (
                                         <Table
-                                            columns={proposalColumns}
+                                            columns={[
+                                                ...proposalColumns,
+                                                ...(data.status ===
+                                                    ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST ||
+                                                data.status ===
+                                                    ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
+                                                    ? proposalColumnsPicDh
+                                                    : []),
+                                            ]}
                                             dataSource={list_draft_pks.items.filter(
                                                 (pks) =>
                                                     data.legalReviewSubmissionPksUser?.some(

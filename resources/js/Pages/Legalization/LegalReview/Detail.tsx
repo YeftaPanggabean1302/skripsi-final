@@ -28,6 +28,7 @@ import moment from "moment";
 import { checkPermission } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
+import { Role } from "@/Enums/Role";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewDetail;
@@ -81,23 +82,26 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             title: "Lampiran",
             dataIndex: "upload_file",
             key: "upload_file",
-            render: (record, row, i) => (
-                <Typography.Text
-                    key={i}
-                    style={{
-                        color: "#01048A",
-                        cursor: "pointer",
-                    }}
-                    onClick={() => null}
-                    italic
-                >
-                    {record}
-                </Typography.Text>
-            ),
+            render: (record, row, i) => {
+                return (
+                    <Typography.Link
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        target="_blank"
+                        href={row.upload_file_url}
+                        italic
+                    >
+                        {record}
+                    </Typography.Link>
+                );
+            },
         },
     ];
 
-    const reviewColumns: TableColumnsType<TLegalReviewApproval> = [
+    const reviewColumns: TableColumnsType<TLegalReviewAttachment> = [
         {
             title: "Tanggal",
             dataIndex: "created_at",
@@ -108,25 +112,26 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{data.approvals.length - i - 1}</div>
+                <div key={i}>{data.pks.attachment_sheets.length - i - 1}</div>
             ),
         },
         {
             title: "Lampiran",
-            dataIndex: "attachment",
-            key: "attachment",
+            dataIndex: "upload_file",
+            key: "upload_file",
             render: (record, row, i) => (
-                <Typography.Text
+                <Typography.Link
                     key={i}
                     style={{
                         color: "#01048A",
                         cursor: "pointer",
                     }}
-                    onClick={() => null}
+                    target="_blank"
+                    href={row.upload_file_url}
                     italic
                 >
                     {record}
-                </Typography.Text>
+                </Typography.Link>
             ),
         },
     ];
@@ -156,7 +161,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={24}>
                             <Row>
                                 <Col span={12}>
@@ -209,9 +214,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         {data.status ===
                                             ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
                                             props.user.info.role.id ===
-                                                Number(
-                                                    data.phases?.role_id,
-                                                ) && (
+                                                Number(data.phases?.role_id) &&
+                                            props.user.info.role.name ===
+                                                Role.DH_DIVISION_HEAD && (
                                                 <Button
                                                     type="primary"
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
@@ -220,11 +225,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Button>
                                             )}
                                         {data.status ===
-                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_KADIV_DH &&
+                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
                                             props.user.info.role.id ===
-                                                Number(
-                                                    data.phases?.role_id,
-                                                ) && (
+                                                Number(data.phases?.role_id) &&
+                                            props.user.info.role.name ===
+                                                Role.TJSL_STAFF && (
                                                 <Button
                                                     type="ghost"
                                                     href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
@@ -233,7 +238,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Button>
                                             )}
                                         {data.status ===
-                                            ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_RECEIVER &&
+                                            ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL &&
                                             checkPermission(
                                                 permissions,
                                                 Permission.uploadLegalReviewFinal,
@@ -344,25 +349,33 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Lampiran Hasil Review Draft
-                                                    PKS
+                                                    Lampiran Draft PKS
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            .attachment_final_submissions
+                                                            ?.length > 0 &&
+                                                        data
+                                                            .attachment_final_submissions[0]
+                                                            .upload_file_url
+                                                    }
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
                                                     italic
                                                 >
-                                                    {
+                                                    {data
+                                                        .attachment_final_submissions
+                                                        ?.length > 0 &&
                                                         data
-                                                            .attachment_sheet_submissions[0]
-                                                            .upload_file
-                                                    }
-                                                </Typography.Text>
+                                                            .attachment_final_submissions[0]
+                                                            .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         <Row
@@ -375,20 +388,33 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
-                                                <Typography.Text
+                                                <Typography.Link
                                                     style={{
                                                         color: "#01048A",
                                                         cursor: "pointer",
                                                     }}
-                                                    onClick={() => null}
+                                                    target="_blank"
+                                                    href={
+                                                        data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file_url
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file_url
+                                                    }
                                                     italic
                                                 >
-                                                    {
-                                                        data
-                                                            .attachment_sheets[0]
-                                                            .upload_file
-                                                    }
-                                                </Typography.Text>
+                                                    {data.attachment_finals
+                                                        ?.length
+                                                        ? data
+                                                              .attachment_finals[0]
+                                                              .upload_file
+                                                        : data
+                                                              .attachment_sheets[0]
+                                                              .upload_file}
+                                                </Typography.Link>
                                             </Col>
                                         </Row>
                                         {data.status ===
@@ -449,7 +475,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={reviewColumns}
-                                    dataSource={data.approvals}
+                                    dataSource={data.pks.attachment_sheets}
                                     pagination={false}
                                 />
                             </BoxContainer>

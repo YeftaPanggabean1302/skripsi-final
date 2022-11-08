@@ -159,13 +159,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
     };
 
     const handleSearchProposal = (keyword?: string) => {
-        Axios.post(
-            `${EndpointRoute.SelectOptionsProposalsFpkkApproved}`,
-            {
-                keyword: keyword,
-                columns: "proposal_number",
-            },
-        ).then((res) => {
+        Axios.post(`${EndpointRoute.SelectOptionsProposalsFpkkApproved}`, {
+            keyword: keyword,
+            columns: "proposal_number",
+        }).then((res) => {
             setProposals(res.data.data);
         });
     };
@@ -183,15 +180,19 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            title="Tambah Draft Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
+                    label: "PKS",
+                    href: null,
+                },
+                {
+                    label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                    href: Route.DraftPKS,
                 },
                 {
                     label: "Tambah Draft PKS",
-                    href: null,
+                    href: Route.CreateDraftPKS,
                 },
             ]}
         >
@@ -224,13 +225,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                         </Button>
                     </Space>
                 </Row>
-                <BoxContainer
-                    title={
-                        <Typography.Title level={5}>
-                            Detail Surat Perintah Membayar
-                        </Typography.Title>
-                    }
-                >
+                <BoxContainer title={<></>}>
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>

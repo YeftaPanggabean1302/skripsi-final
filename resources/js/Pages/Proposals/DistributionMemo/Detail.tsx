@@ -1,3 +1,5 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
@@ -5,16 +7,21 @@ import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/D
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { IPaginateResponse, LogActivity } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import {
     TDataMemo,
     TProposalMemo,
     TStateMemo,
 } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
-import { Card, Col, Row, Typography } from "antd";
+import { Card, Col, Row } from "antd";
 import React from "react";
 
 type TDataMemosProps = {
@@ -25,6 +32,7 @@ type TDataMemosProps = {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     stateMemo?: TStateMemo;
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const dummyFilter = [
@@ -37,11 +45,11 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
 
     return (
         <Main
-            title="Memo Penyaluran"
+            title="Detail Memo Penyaluran"
             breadcrumbs={[
                 {
-                    label: "Memo Penyaluran",
-                    href: `${Route.DistributionMemo}`,
+                    label: "Daftar Memo penyaluran",
+                    href: Route.DistributionMemo,
                 },
                 {
                     label: "Detail Memo Penyaluran",
@@ -50,7 +58,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <DistributionMemoHeader
                             memo={memo?.data}
@@ -73,64 +81,23 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                         />
                     </Col>
                     <Col span={6}>
-                        <Card
-                            style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
-                            }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        <LogActivityCard
                             title="Workflow / Log Feedback Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <LogActivityList logs={logs} />
-                        </Card>
-                        <Card
+                            height="22rem"
+                            logs={props.logs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
+                        />
+                        <LogFileCard
                             title="Log History File Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
+                            height="22rem"
+                            logs={props.attachmentLogs}
+                            style={{
+                                borderRadius: "0 0 2px 2px",
+                            }}
+                        />
                     </Col>
                 </Row>
             </Container>

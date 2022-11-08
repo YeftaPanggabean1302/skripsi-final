@@ -79,9 +79,9 @@ class TestProposalSeeder extends Seeder
                     }
                 } else if ($proposal->phase === ProposalPhaseType::FSA) {
                     $proposal->update([
-                        'phase' => $proposal->is_rejected || !$proposal->need_a_survey
-                            ? $proposal->phase
-                            : ProposalPhaseType::SURVEY
+                        'phase' => $proposal->is_rejected ? $proposal->phase : (!$proposal->need_a_survey
+                            ? ProposalPhaseType::ASSESSMENT
+                            : ProposalPhaseType::SURVEY)
                     ]);
 
                     Fsa::factory()

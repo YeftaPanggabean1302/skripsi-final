@@ -7,29 +7,9 @@ import { Link } from "@inertiajs/inertia-react";
 import { Button, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
 import React from "react";
 import { sanitize } from "dompurify";
+import { TPropsNotificationSetting } from "@/Modules/Notifications";
 
-type TProps = {
-    data: TDataNotificationSetting;
-};
-
-type TDataNotificationSetting = {
-    id: number;
-    module: string;
-    to: string;
-    cc: string | null;
-    bcc: string | null;
-    subject: string | null;
-    body: string;
-    is_whatsapp: boolean;
-    is_email: boolean;
-    is_active: boolean;
-    created_at: string;
-    created_by: string;
-    updated_at: string;
-    updated_by: string;
-};
-
-const Detail = (props: TProps): JSX.Element => {
+const Detail = (props: TPropsNotificationSetting): JSX.Element => {
     const { data } = props;
     const spanCount = 3;
 
@@ -46,6 +26,7 @@ const Detail = (props: TProps): JSX.Element => {
         <Main
             title="Detail Notifikasi"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Notifikasi", href: Route.Notification },
                 { label: "Detail Notifikasi", href: null },
             ]}
@@ -88,6 +69,12 @@ const Detail = (props: TProps): JSX.Element => {
                                         {data.module}
                                     </Descriptions.Item>
                                     <Descriptions.Item
+                                        label="Trigger"
+                                        span={spanCount}
+                                    >
+                                        {data.trigger}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
                                         label="To"
                                         span={spanCount}
                                     >
@@ -121,6 +108,18 @@ const Detail = (props: TProps): JSX.Element => {
                                                 __html: sanitize(data.body),
                                             }}
                                         />
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Namespace"
+                                        span={spanCount}
+                                    >
+                                        {data.template_namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Name"
+                                        span={spanCount}
+                                    >
+                                        {data.template_name}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Notif WhatsApp"

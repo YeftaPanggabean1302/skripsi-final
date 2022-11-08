@@ -115,9 +115,8 @@ const EditPage = (props: IFPKKEditProps) => {
     return (
         <>
             <Main
-                title="Update FPKK"
+                title="Update Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
@@ -259,7 +258,7 @@ const EditPage = (props: IFPKKEditProps) => {
                             <UploadTemplateInput
                                 placeholder="Tambah File"
                                 accept={docFileType}
-                                module="upload_file"
+                                module="fpkk"
                                 prefix="fpkk"
                                 defaultFileList={[
                                     {

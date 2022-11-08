@@ -111,9 +111,8 @@ const RevisionPage = (props: IPropsEditFPKK) => {
     return (
         <>
             <Main
-                title="Revisi FPKK"
+                title="Revisi Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
@@ -254,7 +253,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         >
                             <UploadTemplateInput
                                 placeholder="Tambah File"
-                                module="upload_file"
+                                module="fpkk"
                                 prefix="fpkk"
                                 accept=".docx,.doc"
                                 defaultFileList={[

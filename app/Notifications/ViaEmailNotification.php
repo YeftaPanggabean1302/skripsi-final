@@ -4,7 +4,7 @@ namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
 
 class ViaEmailNotification extends Notification implements ShouldQueue
@@ -17,10 +17,10 @@ class ViaEmailNotification extends Notification implements ShouldQueue
      * @return void
      */
     public function __construct(
+        public $class,
         public $data,
         public $notificationSetting
-    )
-    {
+    ) {
     }
 
     /**
@@ -29,24 +29,25 @@ class ViaEmailNotification extends Notification implements ShouldQueue
      * @param  mixed  $notifiable
      * @return array
      */
-    public function via($notifiable)
+    public function via(mixed $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
     }
 
     /**
      * Get the mail representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return Mailable
      */
-    public function toMail($notifiable)
+    public function toMail(mixed $notifiable): Mailable
     {
-        return (new MailMessage)
-                    ->subject("[{$this->data['title']}] {$this->notificationSetting->subject}")
-                    ->line($this->notificationSetting->body)
-                    ->action('Butuh Persetujuan', url($this->data['url']))
-                    ->line('Thank you for using our application!');
+        $data = [
+            'user_name' => $notifiable->name,
+            ...$this->data,
+        ];
+
+        return (new $this->class($data, $this->notificationSetting))->to($notifiable->email);
     }
 
     /**
@@ -58,7 +59,20 @@ class ViaEmailNotification extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            //
+            'user_name' => $notifiable->name,
+            ...$this->data,
         ];
+    }
+
+    /**
+     * Determine if the notification should be sent.
+     *
+     * @param  mixed  $notifiable
+     * @param  string  $channel
+     * @return bool
+     */
+    public function shouldSend($notifiable, $channel)
+    {
+        return config('smi.send_notification_email');
     }
 }

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
     Button,
     Row,
@@ -126,45 +126,37 @@ const Create = (props: TPropsCreatePage) => {
     };
 
     const handleSectorOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
-                keyword: keyword,
-            }).then((res) => {
-                setSectorOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
+            keyword: keyword,
+        }).then((res) => {
+            setSectorOptions(res.data.data);
+        });
     };
 
     const handleLocationOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
-                keyword: keyword,
-                columns: "province,village,district,city,postal_code",
-            }).then((res) => {
-                setLocationOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
+            keyword: keyword,
+            columns: "province,village,district,city,postal_code",
+        }).then((res) => {
+            setLocationOptions(res.data.data);
+        });
     };
 
     const handleBeneficiaryOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
-                keyword: keyword,
-            }).then((res) => {
-                setBeneficiaryOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsBeneficiary}`, {
+            keyword: keyword,
+        }).then((res) => {
+            setBeneficiaryOptions(res.data.data);
+        });
     };
 
     const handleStakeholderInstitutionOptions = (keyword: string) => {
-        if (keyword.length > 2) {
-            Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
-                keyword: keyword,
-                columns: "institution",
-            }).then((res) => {
-                setDepartmentOptions(res.data.data);
-            });
-        }
+        Axios.post(`${EndpointRoute.SelectOptionsStakeholders}`, {
+            keyword: keyword,
+            columns: "institution",
+        }).then((res) => {
+            setDepartmentOptions(res.data.data);
+        });
     };
 
     const handleStakeholderProposerOptions = (keyword: string) => {
@@ -177,13 +169,21 @@ const Create = (props: TPropsCreatePage) => {
         });
     };
 
+    useEffect(() => {
+        handleSectorOptions("");
+        handleLocationOptions("");
+        handleBeneficiaryOptions("");
+        handleStakeholderInstitutionOptions("");
+        handleStakeholderProposerOptions("");
+    }, []);
+
     return (
         <>
             <Main
                 title="Tambah Proposal"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Tambah", href: null },
+                    { label: "Tambah Proposal", href: null },
                 ]}
             >
                 <Container title="Tambah Proposal">
@@ -246,13 +246,22 @@ const Create = (props: TPropsCreatePage) => {
                                 <Form.Item
                                     rules={[yupSync]}
                                     name="stakeholder_department"
-                                    label="Stakeholder Institusi"
+                                    label="Stakeholder"
                                 >
                                     <Select
-                                        placeholder="Pilih Stakeholder Institusi"
+                                        placeholder="Pilih Stakeholder"
                                         onSearch={
                                             handleStakeholderInstitutionOptions
                                         }
+                                        onSelect={() => {
+                                            form.setFieldsValue({
+                                                stakeholder_id: undefined,
+                                            });
+                                            setProposerOptions([]);
+                                            handleStakeholderProposerOptions(
+                                                "",
+                                            );
+                                        }}
                                         options={departmentOptions}
                                         showSearch
                                         notFoundContent={null}
@@ -265,10 +274,10 @@ const Create = (props: TPropsCreatePage) => {
                                 <Form.Item
                                     rules={[yupSync]}
                                     name="stakeholder_id"
-                                    label="Stakeholder Pengusul"
+                                    label="Nama Pengusul"
                                 >
                                     <Select
-                                        placeholder="Pilih Stakeholder Pengusul"
+                                        placeholder="Pilih Nama Pengusul"
                                         onSearch={
                                             handleStakeholderProposerOptions
                                         }

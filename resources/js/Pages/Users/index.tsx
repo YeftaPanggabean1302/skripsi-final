@@ -1,18 +1,13 @@
 import React, { useState } from "react";
-import { TableColumnsType, Typography, Space } from "antd";
+import { TableColumnsType, Typography, Space, message } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { TDataUser } from "@/Modules/User";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Link } from "@inertiajs/inertia-react";
-import DataTable from "../../Components/DataTable/DataTable";
+import DataTable from "@/Components/DataTable/DataTable";
 
 type TDataUserTable = TDataUser & {
     role_id: number;
@@ -27,55 +22,20 @@ type TPropsUser = {
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, role_options } = propsUser;
+
+    const { setQueryParams, implementFilterTable } =
+        useTableFilter<TDataUser>();
+
     const [loading, setLoading] = useState(false);
 
-    const queryParams = new URLSearchParams(window.location.search);
-
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        role_id: queryParams.get("role_id"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-    });
-
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataUser>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current.toString() || "1",
-            per_page: pagination.pageSize.toString() || "10",
-        });
+        return setQueryParams({ page: "1", search: text });
     };
 
     const handleFilterByRole = (id: string) => {
-        return setFilters({ ...filters, page: "1", role_id: id });
+        return setQueryParams({ page: "1", role_id: id });
     };
 
     const syncDataHandler = () => {
@@ -84,7 +44,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
             EndpointRoute.SyncUsers,
             {},
             {
-                onError: (err) => console.log(err),
+                onError: (err) => message.error("Sync data failed"),
                 onFinish: () => setLoading(false),
             },
         );
@@ -108,15 +68,21 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 ),
             },
             {
-                title: "Divisi",
-                dataIndex: "division",
-                key: "division",
-                sorter: true,
-            },
-            {
                 title: "Email",
                 dataIndex: "email",
                 key: "email",
+                sorter: true,
+            },
+            {
+                title: "Nomor Whatsapp",
+                dataIndex: "whatsapp_number",
+                key: "whatsapp_number",
+                sorter: true,
+            },
+            {
+                title: "Divisi",
+                dataIndex: "division",
+                key: "division",
                 sorter: true,
             },
             {
@@ -151,16 +117,12 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataUser) => {
-        Inertia.visit(`${Route.User}/${record.id}`);
-    };
-
     return (
         <Main
-            title="Pengguna"
+            title="Daftar Pengguna"
             breadcrumbs={[
                 { label: "Data Pengguna", href: null },
-                { label: "Pengguna", href: Route.User },
+                { label: "Daftar Pengguna", href: Route.User },
             ]}
         >
             <DataTable
@@ -168,11 +130,10 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 columns={columns}
                 data={data}
                 enableRowSelection={false}
-                onSelectRow={handleOnSelectRow}
                 filters={{
                     handleSearch,
                 }}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
                 actions={{
                     filterText: "Peran",
                     optionsFilter: role_options,

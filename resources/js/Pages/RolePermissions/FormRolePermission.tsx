@@ -13,7 +13,9 @@ import {
 import React from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
 import {
     TDataGroupRolePermissionsWithTitle,
     TDataRolePermission,
@@ -23,8 +25,6 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { Inertia } from "@inertiajs/inertia";
 import { ColumnsType } from "antd/lib/table";
 import * as yup from "yup";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import { useLoading } from "@/Modules/Common";
 
 const schema: yup.SchemaOf<TFormRolePermissions> = yup.object().shape({
     roleName: yup.string().required("Field Nama wajib diisi"),
@@ -165,19 +165,21 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"
             }`}
             breadcrumbs={[
-                { label: "Peran & Akses", href: `${Route.RolePermission}` },
+                { label: "Data Pengguna", href: null },
                 {
-                    label: isUpdate ? "Edit" : "Tambah",
-                    href: `${Route.CreateRolePermission}`,
+                    label: "Daftar Peran & Akses",
+                    href: `${Route.RolePermission}`,
+                },
+                {
+                    label: `${isUpdate ? "Edit" : "Tambah"} Peran & Akses`,
+                    href: `${
+                        isUpdate
+                            ? `${Route.UpdateRolePermission}/${data.id}`
+                            : Route.CreateRolePermission
+                    }`,
                 },
             ]}
         >
-            <Typography.Title
-                level={2}
-                style={{ color: "#01058A", whiteSpace: "nowrap" }}
-            >
-                {isUpdate ? "Edit Peran & Akses" : "Tambah Peran & Akses"}
-            </Typography.Title>
             <Form
                 labelCol={{ span: 3 }}
                 labelAlign="left"

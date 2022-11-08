@@ -1,4 +1,9 @@
-import { Table } from "antd";
+import { featureFlagConfigs } from "@/Modules/FeatureFlags";
+import { EFFNavigationType } from "@/Modules/FeatureFlags/Entity/Flags";
+import { RightOutlined } from "@ant-design/icons";
+import { Inertia } from "@inertiajs/inertia";
+import { InertiaLink } from "@inertiajs/inertia-react";
+import { Table, Typography } from "antd";
 import { ColumnsType, TablePaginationConfig, TableProps } from "antd/lib/table";
 import { FilterValue, SorterResult } from "antd/lib/table/interface";
 import React from "react";
@@ -48,6 +53,45 @@ const DataTable = <T extends { id: number }>({
     const showTotal = (total: number, range: [number, number]) =>
         `${range[0]}-${range[1]} of ${total} items`;
 
+    const tableClassName =
+        (featureFlagConfigs["ffTableNavigateToDetail"] ===
+            EFFNavigationType.Button &&
+            "table-nav-button") ||
+        (featureFlagConfigs["ffTableNavigateToDetail"] ===
+            EFFNavigationType.Link &&
+            "table-nav-link") ||
+        "";
+
+    const handleOnSelectRow = (record) => {
+        if (
+            featureFlagConfigs["ffTableNavigateToDetail"] ===
+            EFFNavigationType.Button
+        ) {
+            Inertia.visit(`${window.location.pathname}/${record.id}`);
+        }
+    };
+
+    const columnAction =
+        featureFlagConfigs["ffTableNavigateToDetail"] === EFFNavigationType.Link
+            ? [
+                  {
+                      title: "Aksi",
+                      render: (record) => (
+                          <InertiaLink
+                              href={`${window.location.pathname}/${record.id}`}
+                          >
+                              <Typography.Text
+                                  style={{ padding: "3px", fontSize: "18px" }}
+                                  type="secondary"
+                              >
+                                  <RightOutlined />
+                              </Typography.Text>
+                          </InertiaLink>
+                      ),
+                  },
+              ]
+            : [];
+
     return (
         <div>
             {!hideMenu && (
@@ -56,13 +100,14 @@ const DataTable = <T extends { id: number }>({
                     {...actions}
                     {...(enableRowSelection
                         ? {
-                            totalSelectedItems: selectedRowKeys.length,
-                        }
+                              totalSelectedItems: selectedRowKeys.length,
+                          }
                         : {})}
                     extra={extra}
                 />
             )}
             <Table
+                className={tableClassName}
                 loading={loading}
                 scroll={{ x: 400 }}
                 {...(enableRowSelection
@@ -73,21 +118,24 @@ const DataTable = <T extends { id: number }>({
                           },
                       }
                     : {})}
-                columns={columns}
+                columns={[...columns, ...columnAction]}
                 onRow={(record) => {
                     return {
-                        onClick: () => onSelectRow && onSelectRow(record), // click row
+                        onClick: () =>
+                            onSelectRow
+                                ? onSelectRow(record)
+                                : handleOnSelectRow(record), // click row
                     };
                 }}
-                {...(summary) && {
+                {...(summary && {
                     summary,
-                }}
+                })}
                 rowKey={(record) => record.id.toString()}
                 dataSource={data?.items || []}
                 size="large"
                 style={{ marginTop: 24 }}
                 onChange={handleTableChange}
-                {...(!hidePagination) && {
+                {...(!hidePagination && {
                     pagination: {
                         current: data?.meta?.page,
                         pageSize: data?.meta?.perPage,
@@ -95,11 +143,11 @@ const DataTable = <T extends { id: number }>({
                         pageSizeOptions: [10, 20, 50],
                         showSizeChanger: true,
                         showTotal,
-                    }
-                }}
-                {...(hidePagination) && {
+                    },
+                })}
+                {...(hidePagination && {
                     pagination: false,
-                }}
+                })}
             />
         </div>
     );

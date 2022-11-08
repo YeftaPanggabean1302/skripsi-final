@@ -1,19 +1,24 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { IPaginateResponse } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import { PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Link } from "@inertiajs/inertia-react";
 import {
-    Button,
     Card,
     Col,
     Row,
@@ -34,6 +39,8 @@ type TPropsDraftPKS = {
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     beneficiary_id?: string;
+    logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 };
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
@@ -112,7 +119,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "1rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <DraftPKSHeader pks={data} permissions={[]} />
 
@@ -140,8 +147,16 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                     (doc) => ({
                                         name: doc.support_documents_name,
                                         attachment: doc.attachment.upload_file,
+                                        attachmentUrl:
+                                            doc.attachment.upload_file_url,
                                     }),
                                 )}
+                                onRow={(record) => {
+                                    return {
+                                        onClick: () =>
+                                            window.open(record.attachmentUrl),
+                                    };
+                                }}
                                 onChange={handleTableChange}
                                 pagination={{
                                     current:
@@ -161,84 +176,25 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                             />
                         </BoxContainer>
                     </Col>
+
                     <Col span={6}>
-                        <Card
+                        <LogActivityCard
+                            title="Workflow / Log Feedback Draft PKS"
+                            height="22rem"
+                            logs={props.logs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Workflow / Log Feedback Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
-
-                        <Card
+                        />
+                        <LogFileCard
+                            title="Log History File Draft PKS"
+                            height="22rem"
+                            logs={props.attachmentLogs}
                             style={{
-                                border: "1px solid #dadada",
-                                height: "30rem",
+                                borderRadius: "0 0 2px 2px",
                             }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Log History File Memo"
-                        >
-                            <SelectInput
-                                placeholder="Filter"
-                                label=""
-                                error=""
-                                labelCol={{ xs: 24 }}
-                                options={dummyFilter}
-                            />
-
-                            <Row gutter={5}>
-                                <Col span={7}>
-                                    <Typography.Text
-                                        style={{ color: "#01048A" }}
-                                    >
-                                        Anda
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={10}>
-                                    <Typography.Text type="secondary">
-                                        Menambahkan Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={7}>
-                                    <Typography.Text type="secondary">
-                                        13 April 2022
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                        </Card>
+                        />
                     </Col>
                 </Row>
             </Container>

@@ -111,50 +111,70 @@ const Create = (props: TDistributionMemoCreateProps) => {
     return (
         <>
             <Main
-                title="Memo Penyaluran"
+                title="Tambah Memo Penyaluran"
                 breadcrumbs={[
-                    { label: "Memo Penyaluran", href: Route.DistributionMemo },
-                    { label: "Tambah Memo Penyaluran", href: null },
+                    {
+                        label: "Daftar Memo penyaluran",
+                        href: Route.DistributionMemo,
+                    },
+                    {
+                        label: "Tambah Memo Penyaluran",
+                        href: Route.CreateDistributionMemo,
+                    },
                 ]}
             >
-                <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Memo Penyaluran" />
-
-                        <Space direction="horizontal">
-                            {props?.templateForm && (
-                                <Button
-                                    loading={isLoading}
-                                    type="link"
-                                    href={props?.templateForm}
-                                    style={{ border: "1px solid #01048A" }}
-                                >
-                                    Download Template
-                                </Button>
-                            )}
-                            <Button
-                                loading={isLoading}
-                                type="default"
-                                onClick={onSave}
-                                style={{ border: "1px solid #01048A" }}
-                            >
-                                Simpan
-                            </Button>
-                            <Button
-                                disabled={!isValid || selectedRows?.items?.length === 0}
-                                type="primary"
-                                onClick={onSubmit}
-                                style={{ ...((isValid && selectedRows?.items?.length !== 0) && { backgroundColor: "#01048A" }) }}
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Row>
+                <Form
+                    colon={false}
+                    style={{ width: "100%", marginTop: "2rem" }}
+                    layout="vertical"
+                >
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
-                                Detail Memo Penyaluran
-                            </Typography.Title>
+                            <Row align="middle" justify="space-between">
+                                <Typography.Title level={5}>
+                                    Tambah Memo Penyaluran
+                                </Typography.Title>
+
+                                <Space direction="horizontal">
+                                    {props?.templateForm && (
+                                        <Button
+                                            loading={isLoading}
+                                            type="link"
+                                            href={props?.templateForm}
+                                            style={{
+                                                border: "1px solid #01048A",
+                                            }}
+                                        >
+                                            Download Template
+                                        </Button>
+                                    )}
+                                    <Button
+                                        loading={isLoading}
+                                        type="default"
+                                        onClick={onSave}
+                                        style={{ border: "1px solid #01048A" }}
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        disabled={
+                                            !isValid ||
+                                            selectedRows?.items?.length < 1
+                                        }
+                                        type="primary"
+                                        onClick={onSubmit}
+                                        style={{
+                                            ...(isValid &&
+                                                selectedRows?.items?.length >
+                                                    0 && {
+                                                    backgroundColor: "#01048A",
+                                                }),
+                                        }}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
                         }
                     >
                         <Container>
@@ -167,7 +187,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="memo_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
-                                                errorMessage={error?.errors?.memo_number}
+                                                errorMessage={
+                                                    error?.errors?.memo_number
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -180,7 +202,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="batch"
                                                 label="Tahapan"
                                                 placeholder="Tahapan"
-                                                errorMessage={error?.errors?.batch}
+                                                errorMessage={
+                                                    error?.errors?.batch
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -194,7 +218,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="year"
                                                 label="Tahun"
                                                 placeholder="Tahun"
-                                                errorMessage={error?.errors?.year}
+                                                errorMessage={
+                                                    error?.errors?.year
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -209,7 +235,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 name="description"
                                                 label="Perihal"
                                                 placeholder="Perihal"
-                                                errorMessage={error?.errors?.description}
+                                                errorMessage={
+                                                    error?.errors?.description
+                                                }
                                             />
                                         </Col>
                                     </Row>
@@ -230,11 +258,13 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         control={control}
                                         name="upload_file"
                                         labelCol={{ xs: 24 }}
-                                        module="upload_file"
+                                        module="distribution-memos"
                                         prefix={watch("batch")}
                                         fileVersion={1}
                                         accept=".doc, .docx"
-                                        errorMessage={error?.errors?.upload_file}
+                                        errorMessage={
+                                            error?.errors?.upload_file
+                                        }
                                     />
                                 </Col>
                             </Row>

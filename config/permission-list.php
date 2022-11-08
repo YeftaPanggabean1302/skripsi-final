@@ -144,6 +144,7 @@ return [
         PermissionConstant::KEPUTUSAN_PKS,
         PermissionConstant::DOWNLOAD_PKS_FINAL,
         PermissionConstant::UPLOAD_PKS_FINAL,
+        PermissionConstant::UPLOAD_PKS_VERBAL,
     ],
     'TRANSAKSI - PENGAJUAN LEGAL REVIEW' => [
         PermissionConstant::DAFTAR_PENGAJUAN_LEGAL_REVIEW,

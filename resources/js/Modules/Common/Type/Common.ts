@@ -84,3 +84,17 @@ export type LogActivity = {
     created_at: string;
     description: string;
 };
+
+export type TLogAttachment = {
+    causer_name: string;
+    causer_role: string;
+    created_at: string;
+    attachment: TAttachment;
+};
+
+export enum EApprovalState {
+    PENDING = "Ditunda",
+    APPROVED = "Disetujui",
+    REJECTED = "Ditolak",
+    FEEDBACK = "Masukan",
+}

@@ -206,15 +206,8 @@ class SpmCrudApplication
      * @return Model|null
      * @throws \Throwable
      */
-    public function getCurrentPhase(Spm $spm, string $status): Model|null
+    public function getCurrentPhase(Spm $spm): Model|null
     {
-        $statuses = [ProposalStatus::PROCESS, ProposalStatus::APPROVAL, ProposalStatus::DRAFT, ProposalStatus::UPLOAD_FINAL];
-        if (!in_array($status, $statuses)) {
-            return $spm->phases()->where('status', PhaseStatus::FEEDBACK)->first();
-        } else if($status == ProposalStatus::DONE) {
-            return null;
-        }
-
         return $spm->phases()->where('status', PhaseStatus::PENDING)->first();
     }
 }

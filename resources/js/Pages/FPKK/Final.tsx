@@ -64,9 +64,8 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
@@ -106,7 +105,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                                     <UploadFileInput
                                         placeholder="Tambah File"
                                         label=""
-                                        module="upload_file"
+                                        module="fpkk"
                                         prefix="fpkk"
                                         error=""
                                         accept=".pdf"

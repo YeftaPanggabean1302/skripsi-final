@@ -27,7 +27,7 @@ class AssessmentProcessRequest extends FormRequest
     {
         return [
             'handover_type' => ['required'],
-            'handover_method' => ['required'],
+            'handover_method' => ['nullable'],
             'stage_percentage' => ['required_if:handover_type,=,' . HandoverType::TERMIN],
             'upload_file' => ['required'],
             'approved_budget' => ['required'],

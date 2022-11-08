@@ -20,6 +20,13 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
 
             TestUserSeeder::class,
+            TestUserSeeder::class,
+            TestSectorSeeder::class,
+            TestTemplateFormSeeder::class,
+            TestSupportDocumentSeeder::class,
+            TestBeneficiarySeeder::class,
+            TestBeneficiaryDocumentSeeder::class,
+            TestStakeholderSeeder::class,
         ]);
     }
 }

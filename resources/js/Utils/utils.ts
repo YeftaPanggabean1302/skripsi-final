@@ -104,8 +104,9 @@ export const confirmDelete = (): boolean => {
   return confirm("Apakah anda yakin akan menghapus data ini?");
 };
 
-export const transformArrayToCommaSeparated = (data: string): string => {
-  return data.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
+// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
+export const transformArrayToCommaSeparated = (data: any): string => {
+  return data?.replaceAll('"', "")?.replaceAll("[", "")?.replaceAll("]", "");
 };
 
 export const checkActiveUrl = (url: string, include = ""): boolean => {
@@ -122,19 +123,11 @@ export const checkActiveUrl = (url: string, include = ""): boolean => {
   return false;
 };
 
-type FilterDataKeys = "page" | "order" | "sort" | "search" | "per_page";
-
 export const checkFilterActive = (
-  filterData: Record<FilterDataKeys, string | number>,
-  excludedKeys: FilterDataKeys[] = [
-    "page",
-    "order",
-    "sort",
-    "search",
-    "per_page",
-  ],
+  filterData: Record<string, any>,
+  excludedKeys: string[] = ["page", "order", "sort", "search", "per_page"],
 ): boolean => {
-  const find = Object.keys(filterData).find((key: FilterDataKeys) => {
+  const find = Object.keys(filterData).find((key) => {
     return !excludedKeys.includes(key) && !!filterData[key];
   });
 
@@ -179,11 +172,75 @@ export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 export const createYupSync = (schema) => {
   const rule = ({ getFieldsValue }) => ({
     async validator({ field }) {
-      await schema.validateSyncAt(field, getFieldsValue());
+      await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
     },
   });
 
   return rule as unknown as Rule;
+};
+
+export const toHex = (str: string): string => {
+  let hash = 0;
+  if (str.length === 0) return "#000000";
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    hash = hash & hash;
+  }
+  let color = "#";
+  for (let i = 0; i < 3; i++) {
+    const value = (hash >> (i * 8)) & 255;
+    color += ("00" + value.toString(16)).slice(-2);
+  }
+  return color;
+};
+
+interface IOptsProps {
+  hue?: number[];
+  sat?: number[];
+  lit?: number[];
+}
+
+export const PaletteCategory10 = [
+  "#5B8FF9",
+  "#5AD8A6",
+  "#5D7092",
+  "#F6BD16",
+  "#6F5EF9",
+  "#6DC8EC",
+  "#945FB9",
+  "#FF9845",
+  "#1E9493",
+  "#FF99C3",
+];
+
+export const toHSL = (str: string, optsProps?: IOptsProps): string => {
+  const opts = optsProps || {
+    hue: [0, 310],
+    sat: [50, 95],
+    lit: [55, 60],
+  };
+  opts.hue = opts.hue || [0, 360];
+  opts.sat = opts.sat || [75, 100];
+  opts.lit = opts.lit || [40, 60];
+
+  const range = (hash, min, max) => {
+    const diff = max - min;
+    const x = ((hash % diff) + diff) % diff;
+    return x + min;
+  };
+
+  let hash = 0;
+  if (str.length === 0) return `hsl(${0}, ${0}%, ${0}%)`;
+  for (let i = 0; i < str.length; i++) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    hash = hash & hash;
+  }
+
+  const h = range(hash, opts.hue[0], opts.hue[1]);
+  const s = range(hash, opts.sat[0], opts.sat[1]);
+  const l = range(hash, opts.lit[0], opts.lit[1]);
+
+  return `hsl(${h}, ${s}%, ${l}%)`;
 };
 
 export const phoneRegExp =

@@ -1,71 +1,23 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
-import React, { useState } from "react";
+import React from "react";
 
-import DataTable from "../../../Components/DataTable/DataTable";
-import { Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { useDidUpdateEffect } from "../../../Utils/hooks";
+import DataTable from "@/Components/DataTable/DataTable";
+import { Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { useTableFilter } from "@/Utils/hooks";
 
-import HeaderTitle from "../../../Components/Text/HeaderTitle";
 import {
     TDataSupportDocument,
     TPropsSupportDocuments,
-} from "../../../Modules/SupportDocument/index";
+} from "@/Modules/SupportDocument/index";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 const SupportDocumentsPage = ({
     data,
     moduleOptions,
 }: TPropsSupportDocuments): JSX.Element => {
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        module: queryParams.get("module"),
-    });
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataSupportDocument>,
-    ) => {
-        const sort = sorter.field?.toString();
-
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            search: queryParams.get("search"),
-            module: queryParams.get("module"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
-    };
+    const { setQueryParams, implementFilterTable } =
+        useTableFilter<TDataSupportDocument>();
 
     const columns: TableColumnsType<TDataSupportDocument> = React.useMemo(
         () => [
@@ -104,17 +56,14 @@ const SupportDocumentsPage = ({
                 dataIndex: "status",
                 key: "is_active",
                 render: (_, record) => (
-                    <Typography.Text>{record.document_types.split(',').join(', ')}</Typography.Text>
-
+                    <Typography.Text>
+                        {record.document_types.split(",").join(", ")}
+                    </Typography.Text>
                 ),
             },
         ],
         [],
     );
-
-    const handleOnSelectRow = (record: TDataSupportDocument) => {
-        Inertia.visit(`${Route.SupportDocument}/${record.id}`);
-    };
 
     const moduleFilterOptions = React.useMemo<SelectOption[]>(() => {
         return moduleOptions.map((module) => {
@@ -125,8 +74,12 @@ const SupportDocumentsPage = ({
         });
     }, []);
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByModule = (id: string) => {
-        return setFilters({ ...filters, page: "1", module: id });
+        return setQueryParams({ page: "1", module: id });
     };
 
     return (
@@ -148,7 +101,6 @@ const SupportDocumentsPage = ({
                 filters={{
                     handleSearch,
                 }}
-                onSelectRow={handleOnSelectRow}
                 actions={{
                     filterText: "Filter By",
                     optionsFilter: moduleFilterOptions,
@@ -156,7 +108,7 @@ const SupportDocumentsPage = ({
                     createDataLink: Route.CreateSupportDocument,
                     createDataText: "Tambah Dokumen Pendukung",
                 }}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );

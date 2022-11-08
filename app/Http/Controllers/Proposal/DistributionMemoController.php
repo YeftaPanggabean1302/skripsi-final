@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Proposal;
 
 use App\Domain\ActivityLog\Services\DistributionMemoLogService;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\MasterData\Applications\TemplateFormCrudApplication;
+use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Events\ApprovalEvent;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -116,7 +120,7 @@ class DistributionMemoController extends Controller
         $distributionMemoProposalIds = $distributionMemo->proposalMemo()->pluck('proposal_id')->toArray();
         $proposalDistributionMemo = $this->proposalMemoEditApplication->fetch($request, $distributionMemoProposalIds);
         $choosenProposal = $this->proposalMemoDetailApplication->fetch($request, $id);
-        
+
         $allowedStatuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
 
         abort_if(!in_array($distributionMemo->status, $allowedStatuses), 404);
@@ -167,15 +171,13 @@ class DistributionMemoController extends Controller
      */
     public function store(DistributionMemoCreateRequest $requestDistributionMemo, ProposalDistributionMemoCreateRequest $requestProposalDistributionMemo): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->distributionMemoCrudApplication->create($requestDistributionMemo);
-
-        $latestMemoId = DistributionMemo::latest()->value('id');
-
-        $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
-
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
-
-        $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
+        DB::transaction(function () use ($requestDistributionMemo, $requestProposalDistributionMemo) {
+            $this->distributionMemoCrudApplication->create($requestDistributionMemo);
+            $latestMemoId = DistributionMemo::latest()->value('id');
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
+            $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
+            $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
+        });
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
     }
@@ -189,12 +191,12 @@ class DistributionMemoController extends Controller
      */
     public function update(DistributionMemoUpdateRequest $requestDistributionMemo, ProposalDistributionMemoUpdateRequest $proposalMemoRequest, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
-
-        $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
-
-        $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
-
+        DB::transaction(function () use ($requestDistributionMemo, $proposalMemoRequest, $id) {
+            $this->distributionMemoCrudApplication->update($id, $requestDistributionMemo);
+            $this->proposalMemoCrudApplication->update($proposalMemoRequest->proposalArray, $id);
+            $this->distributionMemoCrudApplication->updateTotalAndCommitment($id);
+        });
+       
         return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", 'Data memo penyaluran berhasil di perbaharui');
     }
 
@@ -222,8 +224,6 @@ class DistributionMemoController extends Controller
      */
     public function approval(int $id, DistributionMemoApprovalRequest $request): RedirectResponse|Redirector
     {
-        $this->distributionMemoCrudApplication->find($id);
-
         if ($request->input('is_approve')) {
             $this->distributionMemoCrudApplication->approved($id);
         } else {
