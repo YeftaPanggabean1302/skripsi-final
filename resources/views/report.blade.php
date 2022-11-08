@@ -102,7 +102,6 @@
                 <th>FSA</th>
                 <th>Survey</th>
                 <th>Assessment</th>
-                <th>Tolak</th>
                 <th>Memo Penyaluran</th>
                 <th>FPKK</th>
                 <th>PKS & Legal Review</th>
@@ -119,8 +118,7 @@
                 <td>{{ $item['name'] }}</td>
                 <td>{{ $item['index']['FSA'] }}</td>
                 <td>{{ $item['index']['SURVEY'] }}</td>
-                <!-- TODO adjust reject field name -->
-                <td>{{ $item['index']['REJECT'] }}</td>
+               
                 <td>{{ $item['index']['ASSESSMENT'] }}</td>
                 <td>{{ $item['index']['MEMO'] }}</td>
                 <td>{{ $item['index']['FPKK'] }}</td>
@@ -342,6 +340,5 @@
             </tr>
         </tfoot>
     </table>
-    {{dd($data)}}
 </body>
 </html>
