@@ -37,7 +37,7 @@ import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/Controll
 import { Link } from "@inertiajs/inertia-react";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, each3Digits } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import FileInfo from "@/Components/Text/FileInfo";
 
@@ -319,10 +319,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp{" "}
+                                        Rp
                                         {String(
                                             proposal.proposed_budget,
-                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        ).replace(each3Digits, ".")}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -334,10 +334,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp{" "}
+                                        Rp
                                         {String(
                                             proposal.approved_budget,
-                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        ).replace(each3Digits, ".")}
                                     </Typography.Text>
                                 </Col>
                             </Row>
