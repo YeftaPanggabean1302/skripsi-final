@@ -123,8 +123,8 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                         }
                     >
                         <Container>
-                            <Row gutter={30} justify="center">
-                                <Col md={{ span: 12 }}>
+                            <Row gutter={30} justify="start">
+                                <Col md={{ span: 20 }}>
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="proposal_id"

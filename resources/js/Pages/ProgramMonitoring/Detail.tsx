@@ -1,22 +1,37 @@
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
+import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { TPropsProgramMonitoringDetail } from "@/Modules/ProgramMonitoring";
+import { TProgramMonitoringActivity, TProgramMonitoringAttachment, TPropsProgramMonitoringDetail } from "@/Modules/ProgramMonitoring";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import { Button, Card, Col, Modal, Row, Space, Table, TableColumnsType, Tag, Typography } from "antd";
+import moment from "moment";
 import React from "react";
 
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
+const workflowLogColumns: TableColumnsType<TProgramMonitoringActivity> = [
+    {
+        title: "Tanggal",
+        dataIndex: "created_at",
+        key: "created_at",
+    },
+    {
+        title: "User",
+        dataIndex: "causer_name",
+        key: "causer_name",
+    },
+    {
+        title: "Role",
+        dataIndex: "causer_role_name",
+        key: "causer_role_name",
+    },
+    {
+        title: "Keterangan",
+        dataIndex: "description",
+        key: "description",
+    },
 ];
 
 const DetailPage = (props: TPropsProgramMonitoringDetail) => {
@@ -37,6 +52,43 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
     const onDelete = () => {
         Inertia.delete(`${EndpointRoute.ProgramMonitoring}/${data.id}`);
     };
+
+    const workflowAttachmentColumns: TableColumnsType<TProgramMonitoringAttachment> = [
+        {
+            title: "Tanggal",
+            dataIndex: "created_at",
+            key: "created_at",
+            render: (record) =>
+                moment(record, "DD-MM-YYYY hh:mm:ss").format("DD MMMM YYYY"),
+        },
+        {
+            title: "Revisi",
+            render: (record, row, i) => (
+                <div key={i}>{data.attachments.length - i - 1}</div>
+            ),
+        },
+        {
+            title: "Lampiran",
+            dataIndex: "upload_file",
+            key: "upload_file",
+            render: (record, row, i) => {
+                return (
+                    <Typography.Link
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        target="_blank"
+                        href={row.upload_file_url}
+                        italic
+                    >
+                        {record}
+                    </Typography.Link>
+                );
+            },
+        },
+    ];
 
     const handleDelete = () => {
         Modal.confirm({
@@ -67,7 +119,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
             >
                 <Container>
                     <Row gutter={[16, 24]}>
-                        <Col span={18}>
+                        <Col span={24}>
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
@@ -211,7 +263,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                 <Typography.Link
                                                     target="_blank"
                                                     href={
-                                                        data?.attachments
+                                                        data?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     italic
@@ -219,7 +271,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                         color: "#01058A",
                                                     }}
                                                 >
-                                                    {data?.attachments
+                                                    {data?.attachment
                                                         ?.upload_file || "-"}
                                                 </Typography.Link>
                                             </Col>
@@ -229,24 +281,44 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                             </Card>
                         </Col>
 
-                        <Col span={6}>
-                            <LogActivityCard
-                                title="Workflow/Log Pemantauan Program TJSL"
-                                height="22rem"
-                                logs={props.logs}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
-                            />
-                            <LogFileCard
-                                title="Log History File Progress Realisasi"
-                                height="22rem"
-                                logs={props.attachmentLogs}
-                                style={{
-                                    borderRadius: "0 0 2px 2px",
-                                }}
-                            />
+                        <Col span={24}>
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Workflow/Log Feedback Pemantauan Program
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={workflowLogColumns}
+                                    dataSource={data.activities}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
+
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Log History File Pemantauan Program
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={workflowAttachmentColumns}
+                                    dataSource={data.attachments}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
                         </Col>
                     </Row>
                 </Container>
