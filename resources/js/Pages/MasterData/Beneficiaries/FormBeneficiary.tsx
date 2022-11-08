@@ -221,7 +221,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
 
                         <Row>
                             <Typography.Paragraph>
-                                Rekening Penerima Bantu
+                                Rekening Penerima Bantuan
                             </Typography.Paragraph>
                         </Row>
 

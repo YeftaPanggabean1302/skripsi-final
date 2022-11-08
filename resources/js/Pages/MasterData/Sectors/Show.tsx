@@ -66,7 +66,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {data.year}
                         </Descriptions.Item>
                         <Descriptions.Item label="Anggaran">
-                            {MoneyFormatter.format(data.budget_amount)}
+                            Rp{MoneyFormatter.format(data.budget_amount)}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
                             {data.is_active ? "Aktif" : "Tidak Aktif"}

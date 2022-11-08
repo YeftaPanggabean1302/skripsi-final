@@ -22,13 +22,6 @@ const SupportDocumentsPage = ({
     const columns: TableColumnsType<TDataSupportDocument> = React.useMemo(
         () => [
             {
-                title: "No",
-                key: "no",
-                render: (_, record, index) => (
-                    <Typography.Text>{index + 1}</Typography.Text>
-                ),
-            },
-            {
                 title: "Nama Dokumen Pendukung",
                 dataIndex: "name",
                 key: "name",
@@ -46,9 +39,9 @@ const SupportDocumentsPage = ({
                 key: "document_types",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={record.is_active ? "green" : "red"}>
-                        {record.is_active ? "Active" : "Not Active"}
-                    </Tag>
+                    <Typography.Text>
+                        {record.document_types.split(",").join(", ")}
+                    </Typography.Text>
                 ),
             },
             {
@@ -56,9 +49,9 @@ const SupportDocumentsPage = ({
                 dataIndex: "status",
                 key: "is_active",
                 render: (_, record) => (
-                    <Typography.Text>
-                        {record.document_types.split(",").join(", ")}
-                    </Typography.Text>
+                    <Tag color={record.is_active ? "green" : "red"}>
+                        {record.is_active ? "Active" : "Not Active"}
+                    </Tag>
                 ),
             },
         ],

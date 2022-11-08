@@ -72,7 +72,7 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                         >
                             <Row justify="start">
                                 <Col xl={6}>
-                                    <p className="label">Nama Lengkap</p>
+                                    <p className="label">Nama Pengusul</p>
                                 </Col>
                                 <Col xl={18}>
                                     <Typography.Text type="secondary">

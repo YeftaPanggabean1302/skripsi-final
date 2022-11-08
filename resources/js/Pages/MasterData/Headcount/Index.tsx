@@ -28,9 +28,9 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            return MoneyFormatter.format(
+                            return `Rp${MoneyFormatter.format(
                                 record.budget as number,
-                            );
+                            )}`;
                         },
                     };
                 }

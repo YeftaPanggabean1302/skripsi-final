@@ -103,7 +103,7 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
                                         {data.data.year}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Anggaran">
-                                        {MoneyFormatter.format(
+                                        Rp{MoneyFormatter.format(
                                             data.data.budget as number,
                                         )}
                                     </Descriptions.Item>

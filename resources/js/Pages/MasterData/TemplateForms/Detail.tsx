@@ -50,8 +50,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             },
             {
                 title: "Lampiran",
-                dataIndex: "upload_file",
-                key: "upload_file",
+                render: (row) => <Typography.Link href={row.upload_file_url} target="_blank">{row.upload_file}</Typography.Link>
             },
         ],
         [],

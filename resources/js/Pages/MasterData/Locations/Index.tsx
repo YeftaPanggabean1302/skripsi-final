@@ -27,17 +27,7 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
     };
 
     const columns: TableColumnsType<TDataLocation> = React.useMemo(
-        () => [
-            {
-                title: "No",
-                key: "no",
-                sorter: false,
-                render: (text, record, index) => (
-                    <Typography.Text>{index + 1}</Typography.Text>
-                ),
-            },
-            ...TableColumn,
-        ],
+        () => TableColumn,
         [],
     );
 
