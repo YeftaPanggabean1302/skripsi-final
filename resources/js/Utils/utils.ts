@@ -4,6 +4,11 @@ import { Rule } from "antd/lib/form";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
+export const phoneRegExp =
+    /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
+export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
+export const anyComma = /\$\s?|(\.*)/g;
+
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);
     const params = new URLSearchParams(currentUrl.search);
@@ -33,7 +38,7 @@ export const getBooleanValue = (value: 1 | 0): string => {
 };
 
 export const formatThousandSeparator = (number: string) => {
-    return number.replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return number.replace(".", ",").replace(each3Digits, ".");
 };
 
 export const formatCurrency = (number: number): string => {
@@ -242,8 +247,3 @@ export const toHSL = (str: string, optsProps?: IOptsProps): string => {
 
     return `hsl(${h}, ${s}%, ${l}%)`;
 };
-
-export const phoneRegExp =
-    /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
-export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
-export const anyComma = /\$\s?|(\.*)/g;
