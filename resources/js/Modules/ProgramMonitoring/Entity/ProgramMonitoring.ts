@@ -1,8 +1,6 @@
 import {
     IPaginateResponse,
-    LogActivity,
     TAttachment,
-    TLogAttachment,
 } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { TDataLocation } from "@/Modules/Locations";
@@ -37,9 +35,8 @@ export type TPropsProgramMonitoringDetail = {
         proposal_number: string;
         title: string;
         user_name: string;
+        activities: TProgramMonitoringActivity[];
     };
-    attachmentLogs: TLogAttachment[];
-    logs: LogActivity[];
 };
 
 export type TFormProgramMonitoring = {
@@ -73,4 +70,28 @@ export type TPropsEditProgramMonitoring = {
         proposal_title: string;
         user_name: string;
     };
+    download_template_program_monioring: string;
+};
+
+export type TProgramMonitoringActivity = {
+    id: number;
+    log_name: string;
+    description: string;
+    subject_type: string;
+    subject_id: number;
+    causer_type: string;
+    causer_id: number;
+    properties: string;
+    created_at: string;
+    updated_at: string;
+    event: string;
+    batch_uuid?: string;
+};
+
+export type TProgramMonitoringAttachment = {
+    version?: number;
+    upload_file: string;
+    upload_file_url: string;
+    created_at: string;
+    updated_at: string;
 };

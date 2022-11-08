@@ -2,7 +2,6 @@
 
 namespace App\Domain\Monitoring\Models;
 
-use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
@@ -12,13 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class ProgramMonitoring extends Model
 {
     use HasFactory;
     use SoftDeletes;
     use HasByUser;
-    use HasActivities;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.

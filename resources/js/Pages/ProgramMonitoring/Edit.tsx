@@ -28,7 +28,7 @@ import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormProgramMonitoring> = yup.object().shape({
     proposal_id: yup.number().required("Field Proposal wajib dipilih"),
-    upload_file: yup.string().required("Field Lampiran wajib diisi"),
+    upload_file: yup.string().nullable(),
     progress: yup.number().nullable().required("Field Persentase wajib diisi"),
     company_name: yup.string(),
     location: yup.string(),
@@ -40,7 +40,7 @@ const yupSync = createYupSync(schema);
 
 const Edit = (props: TPropsEditProgramMonitoring) => {
     const { isLoading, setIsLoading } = useLoading();
-    const { data, user } = props;
+    const { data, user, download_template_program_monioring } = props;
     const [proposals, setProposals] = React.useState([
         {
             label: `${props.data.proposal_number} - ${props.data.proposal_title}`,
@@ -98,7 +98,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
             progress: data?.progress,
             proposal_id: data?.proposal_id,
             proposal_title: `${data?.proposal_number} - ${data?.proposal_title}`,
-            upload_file: data?.attachments?.upload_file,
+            upload_file: null,
             user_name: user?.info?.name,
         });
         handleSearchProposal();
@@ -148,7 +148,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                         progress: data?.progress,
                         proposal_id: data?.proposal_id,
                         proposal_title: data?.proposal_title,
-                        upload_file: data?.attachments?.upload_file,
+                        upload_file: null,
                         user_name: user?.info?.name,
                     }}
                     form={form}
@@ -166,8 +166,8 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                         }
                     >
                         <Container>
-                            <Row gutter={30} justify="center">
-                                <Col md={{ span: 12 }}>
+                            <Row gutter={30} justify="start">
+                                <Col md={{ span: 20 }}>
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="proposal_id"
@@ -243,8 +243,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                                             prefix="programMonitoring"
                                             fileVersion={1}
                                             accept={docFileType}
-                                            // TODO: please replace placeholder with the correct data
-                                            templateUrl={"placeholder"}
+                                            templateUrl={download_template_program_monioring}
                                             defaultFileList={[
                                                 {
                                                     uid: data?.proposal_id.toString(),

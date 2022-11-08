@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Monitoring;
 
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Monitoring\Applications\ProgramMonitoringCrudApplication;
 use App\Domain\Monitoring\Applications\ProgramMonitoringIndexApplication;
 use App\Http\Controllers\Controller;
@@ -22,8 +23,7 @@ class ProgramMonitoringController extends Controller
     public function __construct(
         private readonly ProgramMonitoringIndexApplication $programMonitoringIndexApplication,
         private readonly ProgramMonitoringCrudApplication  $programMonitoringCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -80,6 +80,7 @@ class ProgramMonitoringController extends Controller
 
         return Inertia::render('ProgramMonitoring/Edit', [
             'data' => new EditResource($data),
+            'download_template_program_monioring' => getFileLinkTemplateForm(TemplateFormNameType::PROGRAM_MONITORING_EVALUATION),
         ]);
     }
 
