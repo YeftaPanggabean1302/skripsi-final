@@ -138,11 +138,13 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        data.data.status === EFPKKStatus.Draft;
+        data.data.status === EFPKKStatus.Draft &&
+        data.data.proposer_role_name === user.info.role.name;
 
     const isHasPermissionReviseFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
-        data.data.status === EFPKKStatus.Feedback;
+        data.data.status === EFPKKStatus.Feedback &&
+        data.data.proposer_role_name === user.info.role.name;
 
     const isHasPermissionDeleteFPKK =
         checkPermission(user.info.role.permissions, Permission.hapusFpkk) &&
@@ -437,7 +439,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             EFPKKStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
+                                                style={{
+                                                    marginBottom: "1rem",
+                                                }}
                                             >
                                                 <Col span={7}>
                                                     <Typography.Text type="secondary">

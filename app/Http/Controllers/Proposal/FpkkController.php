@@ -122,15 +122,13 @@ class FpkkController extends Controller
      */
     public function edit(int $id): Response
     {
-        $fpkkData = $this->fpkkCrudApplication->find($id);
-
-        if (!$fpkkData->status == ProposalStatus::DRAFT || !$fpkkData->status == ProposalStatus::FEEDBACK) {
-            abort(404);
-        }
+        $data = new FpkkEditResource($this->fpkkCrudApplication->find($id));
+        
+        abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) || Auth::user()->role->name !== $data->proposer_role_name, 403);
 
         $props = [
-            'data' => new FpkkEditResource($fpkkData),
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($fpkkData->proposal_id),
+            'data' => $data,
+            'proposals' => $this->fpkkCrudApplication->getProcessedProposals($data->proposal_id),
             'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ];
 
