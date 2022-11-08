@@ -15,6 +15,7 @@ import {
     templateVariablesApproval,
     templateVariablesApprovalResult,
     templateVariablesFeedback,
+    excludeWhatsappVariables,
 } from "@/Modules/Notifications/Data/Notification";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
@@ -368,7 +369,7 @@ const Edit = (props: TProps): JSX.Element => {
                                     </Form.Item>
                                 </Col>
                                 <Col md={{ span: 10 }}>
-                                    <Form.Item label="Variable templates">
+                                    <Form.Item label="Variable Templates">
                                         <div
                                             style={{
                                                 height: 350,
@@ -376,7 +377,19 @@ const Edit = (props: TProps): JSX.Element => {
                                             }}
                                         >
                                             <List
-                                                dataSource={templateVariables}
+                                                dataSource={
+                                                    (watchSendVia ===
+                                                        "whatsapp" &&
+                                                        templateVariables.filter(
+                                                            (variable) =>
+                                                                !excludeWhatsappVariables.includes(
+                                                                    variable.name,
+                                                                ),
+                                                        )) ||
+                                                    (watchSendVia === "email" &&
+                                                        templateVariables) ||
+                                                    []
+                                                }
                                                 renderItem={(item) => (
                                                     <List.Item key={item.name}>
                                                         <Row
