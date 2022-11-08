@@ -128,7 +128,7 @@ const Detail = (props: TProps): JSX.Element => {
                                         label="Kepada"
                                         span={spanCount}
                                     >
-                                        {data.to_value}
+                                        {data.to_label}
                                     </Descriptions.Item>
                                     <Descriptions.Item
                                         label="Cc"
