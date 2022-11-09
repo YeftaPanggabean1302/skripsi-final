@@ -30,6 +30,9 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
+        $attachmentSheets = $this->attachmentSheets()->latest()->get();
+        $attachmentFinals = $this->attachmentFinals()->latest()->get();
+
         return [
             'id' => $this->id,
             'legal_review_number' => $this->legal_review_number,
@@ -41,6 +44,7 @@ class DetailResource extends JsonResource
             'attachment_final_submissions' => $this->whenLoaded('legalReviewSubmission', new AttachmentCollection($this->legalReviewSubmission->attachmentFinals()->latest()->get())),
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
             'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'attachments' => new AttachmentCollection($attachmentSheets->merge($attachmentFinals)),
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
             'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),

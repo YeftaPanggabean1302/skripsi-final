@@ -2,7 +2,6 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
@@ -10,7 +9,6 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import {
     Button,
-    Card,
     Col,
     Row,
     Table,
@@ -24,8 +22,6 @@ import {
     TLogAttachment,
 } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 
@@ -46,7 +42,6 @@ type TPropsPKS = {
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, list_beneficiary_documents } = props;
     const { permissions } = props.user.info.role;
     const roleId = props.user.info.role.id;
@@ -59,8 +54,8 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                 title: "Dokumen Pendukung",
                 dataIndex: "support_documents_name",
                 key: "support_documents_name",
-                render: (value, record) => (
-                    <Typography.Text type="secondary" underline>
+                render: (value, record, i) => (
+                    <Typography.Text type="secondary" underline key={i}>
                         {record.support_documents_name}
                     </Typography.Text>
                 ),
@@ -69,15 +64,20 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                 title: "Lampiran Dokumen",
                 dataIndex: "attachment",
                 key: "attachment",
-                render: (value, record) => (
-                    <Typography.Text
+                render: (value, record, i) => (
+                    <Typography.Link
+                        key={i}
                         italic
                         style={{
                             color: "#01058A",
                         }}
+                        target="_blank"
+                        {...(record.attachment?.upload_file_url && {
+                            href: record.attachment?.upload_file_url
+                        })}
                     >
                         {record.attachment?.upload_file}
-                    </Typography.Text>
+                    </Typography.Link>
                 ),
             },
         ],
@@ -86,7 +86,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Detail Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
                     label: "Dashboard",
