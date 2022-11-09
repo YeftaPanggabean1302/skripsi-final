@@ -39,7 +39,7 @@ const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
 });
 
 const schemaUploadFinal: yup.SchemaOf<TUploadFinalFSA> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("Field upload final wajib diisi"),
 });
 
 type TPropsFsa = {
