@@ -327,7 +327,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
                     {!collapsed && (
                         <Text strong className="sider__company__title">
-                            {process.env.MIX_APP_NAME}
+                            {process.env.MIX_APP_NAME || "SMI TJSL"}
                         </Text>
                     )}
                 </Space>
