@@ -14,6 +14,7 @@ use App\Http\Resources\Report\ReportBudgetTotalResource;
 use App\Http\Resources\Report\ReportIndexDetailCollection;
 use App\Http\Resources\Report\ReportRecapDetailCollection;
 use App\Http\Resources\Report\ReportStakeholderDetailCollection;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\App;
 use Inertia\Response;
 use Inertia\Inertia;
@@ -126,6 +127,7 @@ class ReportController extends Controller
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
 
-        return $pdf->stream("report.pdf");
+        $now = Carbon::now()->format("d-m-Y_U");
+        return $pdf->stream("laporan_{$now}.pdf");
     }
 }

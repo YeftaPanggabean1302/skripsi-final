@@ -44,9 +44,7 @@ class PaidProposalByStakeholderChartService
             
             $proposal = Proposal::with('stakeholder')->find($item);
             if (!array_key_exists($proposal->stakeholder->proposer, $data)) {
-                $data = [
-                    $proposal->stakeholder->proposer => 0  
-                ];
+                $data[$proposal->stakeholder->proposer] = 0;
             }
         
             $data[$proposal->stakeholder->proposer] += 1;
