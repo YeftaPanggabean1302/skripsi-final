@@ -56,23 +56,27 @@ class SummaryChartService
      */
     public function budgetRealizationPercentage(Carbon $startDate, Carbon $endDate): float
     {
-        $sumDistributionMemos = DistributionMemo::where('status', ProposalStatus::DONE)
+        $totalProposal = $this->totalProposal($startDate, $endDate);
+        $totalRealization = Spm::where('status', ProposalStatus::DONE)
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->sum('commitment');
+            ->select('proposal_id')
+            ->distinct()
+            ->get();
 
-        $sumSpmPayment = Spm::where('status', ProposalStatus::DONE)
-            ->whereHas('proposal', function ($query) {
-                return $query->where('type', ProposalType::TJSL);
-            })
-            ->whereBetween('created_at', [$startDate, $endDate])
-            ->sum('payment_amount');
-
-        if ($sumDistributionMemos === 0) {
+        if ($totalProposal == null || $totalRealization == null) {
             return 0;
         }
 
+        $totalFullRealization = 0;
+        foreach ($totalRealization as $item) {
+            $proposal = Proposal::where('id', $item->proposal_id)->first();
+            if ($proposal->is_usable == false) {
+                $totalFullRealization++;
+            }
+        }
+
         try {
-            return round($sumSpmPayment / $sumDistributionMemos * 100, 2);
+            return round($totalFullRealization /  $totalProposal * 100, 2);
         } catch (DivisionByZeroError $e) {
             return 0;
         }
@@ -87,8 +91,7 @@ class SummaryChartService
      */
     public function proposalProgressPercentages(Carbon $startDate, Carbon $endDate): array
     {
-        $totalProposal = Proposal::where('is_usable', true)
-            ->whereBetween('created_at', [$startDate, $endDate])
+        $totalProposal = Proposal::whereBetween('created_at', [$startDate, $endDate])
             ->count();
 
         $totalSurvey = Survey::where('status', ProposalStatus::DONE)
@@ -119,12 +122,11 @@ class SummaryChartService
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
 
-        $totalBast = Bast::where('is_proposal_selectable', true)
+        $totalBast = Bast::where('status', ProposalStatus::DONE)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
 
-        $totalSpm = Spm::where('is_proposal_selectable', true)
-            ->where('status', ProposalStatus::DONE)
+        $totalSpm = Spm::where('status', ProposalStatus::DONE)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->count();
 
