@@ -115,7 +115,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                     <DetailText title="Nama Template" value={data.name} />
                     <DetailText
                         title="Lampiran"
-                        value={data.last_revision_file}
+                        value={<a href={`/commons/attachment/show/${data.last_revision_file}`}>{data.last_revision_file}</a>}
                         isItalic
                     />
                     <DetailText
