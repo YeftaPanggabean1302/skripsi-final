@@ -128,8 +128,7 @@ class ReportController extends Controller
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
         
-        $now = Carbon::now()->format("d-m-Y");
-        $timenow = time();
-        return $pdf->stream("laporan_{$now}_{$timenow}.pdf");
+        $now = Carbon::now()->format("d-m-Y_U");
+        return $pdf->stream("laporan_{$now}.pdf");
     }
 }
