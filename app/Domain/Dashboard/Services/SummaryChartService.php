@@ -57,26 +57,27 @@ class SummaryChartService
     public function budgetRealizationPercentage(Carbon $startDate, Carbon $endDate): float
     {
         $totalProposal = $this->totalProposal($startDate, $endDate);
-        $totalRealization = Spm::where('status', ProposalStatus::DONE)
+        
+        $paidProposalIds = Spm::where('status', ProposalStatus::DONE)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->select('proposal_id')
             ->distinct()
             ->get();
 
-        if ($totalProposal == null || $totalRealization == null) {
+        if ($totalProposal == null || $paidProposalIds == null) {
             return 0;
         }
 
-        $totalFullRealization = 0;
-        foreach ($totalRealization as $item) {
+        $fullyPaidProposalCount = 0;
+        foreach ($paidProposalIds as $item) {
             $proposal = Proposal::where('id', $item->proposal_id)->first();
             if ($proposal->is_usable == false) {
-                $totalFullRealization++;
+                $fullyPaidProposalCount++;
             }
         }
 
         try {
-            return round($totalFullRealization /  $totalProposal * 100, 2);
+            return round($fullyPaidProposalCount /  $totalProposal * 100, 2);
         } catch (DivisionByZeroError $e) {
             return 0;
         }
