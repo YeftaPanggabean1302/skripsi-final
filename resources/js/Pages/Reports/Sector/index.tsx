@@ -10,6 +10,7 @@ import {
     TPropsReportSector,
 } from "@/Modules/Reports/Sector";
 import { Route } from "@/Enums/Route";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const IndexPage = (props: TPropsReportSector): JSX.Element => {
     const { data } = props;
@@ -81,9 +82,8 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
@@ -97,9 +97,8 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             }}
                         />
 
-                        <Select
-                            placeholder="Periode"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Periode"
                             allowClear={true}
                             value={filters.batch}
                             onChange={handleFilterByBatch}
@@ -113,9 +112,8 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             disabled={!filters.year}
                         />
 
-                        <Select
-                            placeholder="Sub Periode"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Sub Periode"
                             allowClear={true}
                             value={filters.sub_batch}
                             onChange={handleFilterBySubBatch}
@@ -136,6 +134,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             type="primary"
                             icon={<DownloadOutlined />}
                             href={`${Route.ReportDownload}${location.search}`}
+                            style={{ height: "40px", lineHeight: "40px" }}
                         >
                             Download
                         </Button>

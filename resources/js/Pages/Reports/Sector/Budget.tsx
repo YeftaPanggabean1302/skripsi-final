@@ -20,6 +20,7 @@ import {
 import { IPaginateResponse } from "@/Modules/Common";
 import { MoneyFormatter } from "@/Utils/utils";
 import { Route } from "@/Enums/Route";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
     const { data } = props;
@@ -140,8 +141,8 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 handleTableChange={handleTableChange}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
+                        <SelectFilter
+                            filterText="Tahun"
                             style={{ minWidth: "10rem" }}
                             allowClear={true}
                             value={filters.year}
@@ -159,6 +160,7 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             type="primary"
                             icon={<DownloadOutlined />}
                             href={`${Route.ReportDownload}${location.search}`}
+                            style={{ height: "40px", lineHeight: "40px" }}
                         >
                             Download
                         </Button>

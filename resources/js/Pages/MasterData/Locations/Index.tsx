@@ -11,6 +11,7 @@ import {
     TDataLocation,
     TPropsLocations,
 } from "@/Modules/Locations/index";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
     const { data } = props;
@@ -55,9 +56,8 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Provinsi"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Provinsi"
                             allowClear={true}
                             value={filters.province}
                             onChange={handleProvinsiSearch}

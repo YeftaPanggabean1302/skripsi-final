@@ -16,6 +16,7 @@ import {
     TPropsReportSectorRecap,
 } from "@/Modules/Reports/Sector";
 import { Route } from "@/Enums/Route";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     const { data } = props;
@@ -109,9 +110,8 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                 handleTableChange={handleTableChange}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
@@ -128,6 +128,7 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                             type="primary"
                             icon={<DownloadOutlined />}
                             href={`${Route.ReportDownload}${location.search}`}
+                            style={{ height: "40px", lineHeight: "40px" }}
                         >
                             Download
                         </Button>

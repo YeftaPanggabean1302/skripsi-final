@@ -18,6 +18,7 @@ import {
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
@@ -216,9 +217,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 handleTableChange={handleTableChange}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
@@ -231,9 +231,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             }}
                         />
 
-                        <Select
-                            placeholder="Status"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Status"
                             allowClear={true}
                             value={filters.status}
                             onChange={handleFilterByStatus}
