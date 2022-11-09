@@ -31,7 +31,7 @@ class SupportDocumentIndexApplication
         
         $queryData = $this->supportDocument
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->module, fn($query, $module) => $query->whereRaw("module like '%{$module}%'"))
+            ->when($request->module, fn($query, $module) => $query->where("module", 'like', "%{$module}%"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
