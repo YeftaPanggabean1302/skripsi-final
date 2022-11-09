@@ -63,9 +63,9 @@ class PksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(DataTableRequest $request, int $id): Response
+    public function show(DataTableRequest $request, $id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
         abort_if(in_array($pks->status, DraftPksStatusEnum::getValues()), 404);
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
             $request,
@@ -90,9 +90,9 @@ class PksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(DataTableRequest $request, int $id): Response
+    public function edit(DataTableRequest $request, $id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
         abort_if(!in_array($pks->status, [
             LegalReviewStatus::PROCESS_UPDATE_PKS,
             PksStatusEnum::DRAFT,
@@ -114,9 +114,9 @@ class PksController extends Controller
      * @param integer $id
      * @return Response
      */
-    public function approvalPage(int $id): Response
+    public function approvalPage($id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
         abort_if(!in_array($pks->status, [PksStatusEnum::PKS_APPROVAL]), 404);
 
         return Inertia::render('PKS/Approval', [
@@ -132,9 +132,9 @@ class PksController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(FormUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(FormUpdateRequest $request, $id): Redirector|RedirectResponse
     {
-        $this->pksCrudApplication->update($id, $request->validated());
+        $this->pksCrudApplication->update((int)$id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'PKS berhasil diperbaharui');
     }
@@ -147,9 +147,9 @@ class PksController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(FormApprovalRequest $request, int $id): RedirectResponse|Redirector
+    public function approval(FormApprovalRequest $request, $id): RedirectResponse|Redirector
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->pksService->approved($pks);
@@ -166,9 +166,9 @@ class PksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function uploadFinal(int $id): Response
+    public function uploadFinal($id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
         abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_FINAL, 404);
 
         return Inertia::render('PKS/FinalUpload', [
@@ -185,11 +185,11 @@ class PksController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function uploadFinalSubmit(Request $request, int $id): RedirectResponse|Redirector
+    public function uploadFinalSubmit(Request $request, $id): RedirectResponse|Redirector
     {
         $request->validate(['upload_file' => ['required']]);
 
-        $this->pksService->uploadFinal($id, $request->only('upload_file'));
+        $this->pksService->uploadFinal((int)$id, $request->only('upload_file'));
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Final PKS berhasil ditambahkan');
     }
@@ -200,9 +200,9 @@ class PksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function uploadVerbal(int $id): Response
+    public function uploadVerbal($id): Response
     {
-        $pks = $this->pksCrudApplication->find($id);
+        $pks = $this->pksCrudApplication->find((int)$id);
         abort_if($pks->status !== PksStatusEnum::PKS_UPLOAD_VERBAL, 404);
 
         return Inertia::render('PKS/UploadVerbalSheet', [
@@ -220,11 +220,11 @@ class PksController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function uploadVerbalSubmit(Request $request, int $id): RedirectResponse|Redirector
+    public function uploadVerbalSubmit(Request $request, $id): RedirectResponse|Redirector
     {
         $request->validate(['upload_file' => ['required']]);
 
-        $this->pksService->uploadVerbal($id, $request->only('upload_file'));
+        $this->pksService->uploadVerbal((int)$id, $request->only('upload_file'));
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Verbal PKS berhasil ditambahkan');
     }

@@ -67,6 +67,7 @@ export type TDataLegalReviewSubmissionDetail = {
     approvals: TLegalReviewSubmissionApproval[];
     attachment_sheets: TLegalReviewSubmissionAttachment[];
     attachment_finals: TLegalReviewSubmissionAttachment[];
+    attachments: TLegalReviewSubmissionAttachment[];
     description: string;
     legalReviewSubmissionPksUser: TLegalReviewSubmissionPksUser[];
     phases: {

@@ -17,11 +17,16 @@ class TestLegalReviewSeeder extends Seeder
     public function run()
     {
         LegalReview::withoutEvents(function () {
-            LegalReview::factory(10)->hasAttachmentSheets([
-                'upload_file' => 'legal-reviews/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
-            ])->create()->each(function ($legalReview) {
-                $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
-            });
+            LegalReview::factory(10)
+                ->hasAttachmentSheets([
+                    'upload_file' => 'legal-reviews/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
+                ])
+                ->hasAttachmentFinals([
+                    'upload_file' => 'legal-reviews/' . Str::random(5) . '_final' . '_' . time() . '.docx',
+                ])
+                ->create()->each(function ($legalReview) {
+                    $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
+                });
         });
     }
 }
