@@ -89,7 +89,7 @@
             @endif
         </h2>
         <h2>
-            Sub Periode: {{ $data['periode'] }}
+            Sub Periode: {{ $data['subperiode'] }}
         </h2>
     </div>
 
