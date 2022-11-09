@@ -77,7 +77,7 @@ const MenuLabel = ({ label }: { label: string }) => (
 );
 
 const SubMenuLabel = ({ label }: { label: string }) => (
-    <Typography.Text style={{ fontSize: '12px' }}>{label}</Typography.Text>
+    <Typography.Text style={{ fontSize: '12px', color: '#999999' }}>{label}</Typography.Text>
 );
 
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
