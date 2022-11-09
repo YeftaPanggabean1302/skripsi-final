@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Proposal;
 
-use App\Domain\ActivityLog\Services\ProposalLogService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -26,9 +25,7 @@ class ProposalController extends Controller
     public function __construct(
         private readonly ProposalIndexApplication $proposalIndexApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
-        private readonly ProposalLogService       $proposalLogService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -40,16 +37,13 @@ class ProposalController extends Controller
     public function index(DataTableRequest $request): Response
     {
         $data = $this->proposalIndexApplication->fetch($request);
+        $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
+        $proposal_phases = [ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE];
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
-            'proposal_status_options' => convertToSelectOptions(
-                array_merge(
-                    ProposalStatus::getValues(),
-                    ['Ditolak']
-                )
-            ),
-            'proposal_phase_options' => convertToSelectOptions([ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE]),
+            'proposal_status_options' => convertToSelectOptions($proposal_status),
+            'proposal_phase_options' => convertToSelectOptions($proposal_phases),
         ]);
     }
 
@@ -73,12 +67,10 @@ class ProposalController extends Controller
      */
     public function show(int $id): Response
     {
+        $proposal = $this->proposalCrudApplication->find($id);
+
         return Inertia::render('Proposals/Detail', [
-            'data' => new DetailResource(
-                $this->proposalCrudApplication->find($id)
-            ),
-            'logs' => $this->proposalLogService->getProposalLogs($id),
-            'attachmentLogs' => $this->proposalLogService->getProposalAttachmentsHistory($id),
+            'data' => new DetailResource($proposal),
         ]);
     }
 
@@ -94,16 +86,12 @@ class ProposalController extends Controller
         if (! $proposal->is_draft) {
             abort(404);
         }
+        $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
 
         return Inertia::render('Proposals/Edit', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'data' => new EditResource($proposal),
-            'proposal_status_options' => convertToSelectOptions(
-                array_merge(
-                    ProposalStatus::getValues(),
-                    ['Ditolak']
-                )
-            ),
+            'proposal_status_options' => convertToSelectOptions($proposal_status),
             'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
         ]);
     }
@@ -117,9 +105,9 @@ class ProposalController extends Controller
      */
     public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->create($request->validated());
+        $proposal = $this->proposalCrudApplication->create($request->validated());
 
-        return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Data proposal berhasil di tambahkan');
     }
 
     /**

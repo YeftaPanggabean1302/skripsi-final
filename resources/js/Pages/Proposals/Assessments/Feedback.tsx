@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -6,7 +5,6 @@ import {
     Button,
     Card,
     Col,
-    DatePicker,
     Form,
     InputNumber,
     Row,
@@ -17,7 +15,6 @@ import {
 } from "antd";
 import Title from "antd/lib/typography/Title";
 import * as yup from "yup";
-import moment from "moment";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
@@ -53,8 +50,6 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     const {
         download_template_assessment,
         proposal,
-        handover_types,
-        handover_methods,
         assessment,
     } = props;
 
@@ -62,7 +57,6 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
         handover_type: yup
             .string()
             .required("Field tipe penyerahan wajib diisi"),
-        // handover_method: yup.string().nullable(),
         stage_percentage: yup.array().when("handover_type", {
             is: EAssessmentType.Termin,
             then: yup
@@ -97,13 +91,9 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     });
 
     const yupSync = createYupSync(schema);
-
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-
     const watchHandoverType = Form.useWatch("handover_type", form);
-
     const isHasPermissionFeedback = checkPermission(
         permissions,
         Permission.editAssessment,
@@ -187,7 +177,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
+                    <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
@@ -209,12 +199,11 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${
-                                                  proposal.status_assessment ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
+                                            : `${proposal.status_assessment ||
+                                            "Proses"
+                                            } ${toCapitalCase(
+                                                proposal.phase,
+                                            )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -309,18 +298,6 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             />
                                         </Form.Item>
                                     </Col>
-                                    {/* <Col span={12} className="gutter-row">
-                                        <Form.Item
-                                            rules={[yupSync]}
-                                            name="handover_method"
-                                            label="Metode Serah Terima"
-                                        >
-                                            <Select
-                                                placeholder="PIlih metode serah terima"
-                                                options={handover_methods}
-                                            />
-                                        </Form.Item>
-                                    </Col> */}
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
                                             rules={[yupSync]}
@@ -348,22 +325,22 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                                 {watchHandoverType ===
                                     EAssessmentType.Termin && (
-                                    <Row>
-                                        <Col span={24}>
-                                            <Title level={5}>
-                                                Prosentase Tahapan
-                                            </Title>
-                                            <Form.Item
-                                                rules={[yupSync]}
-                                                name="stage_percentage"
-                                            >
-                                                <PercentageCheckbox
-                                                    onlyChecked
-                                                />
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                )}
+                                        <Row>
+                                            <Col span={24}>
+                                                <Title level={5}>
+                                                    Prosentase Tahapan
+                                                </Title>
+                                                <Form.Item
+                                                    rules={[yupSync]}
+                                                    name="stage_percentage"
+                                                >
+                                                    <PercentageCheckbox
+                                                        onlyChecked
+                                                    />
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    )}
 
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={24}>
@@ -398,32 +375,6 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                             </Form>
                         </Col>
-                        {/* TODO: potentially removed */}
-                        {/* <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Assessment
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
-                        </Col> */}
                     </Row>
                 </Card>
             </Main>

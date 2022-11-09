@@ -5,7 +5,6 @@ import {
     Button,
     Card,
     Col,
-    DatePicker,
     Form,
     Row,
     Space,
@@ -24,7 +23,6 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
@@ -58,7 +56,6 @@ type TPropsSurvey = {
 const ApprovalSurveyDetail = (props: TPropsSurvey) => {
     const { permissions } = props.user.info.role;
     const { proposal, survey, approval_state_options } = props;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isApprove, setIsApprove] = React.useState(true);
@@ -73,7 +70,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            survey.data.status === EProposalStatus.UploadFinal
+                survey.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -175,39 +172,39 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     </Space>
                                 </Row>
                             )) ||
-                            (!proposal.is_rejected &&
-                                survey.data.status ===
-                                    EProposalStatus.UploadFinal &&
-                                checkPermission(
-                                    permissions,
-                                    Permission.uploadSurveyLapanganFinal,
-                                ) && (
-                                    <Row
-                                        justify="end"
-                                        style={{ padding: "0.5rem 1.5rem" }}
-                                    >
-                                        <Space>
-                                            <Button
-                                                type="ghost"
-                                                onClick={handleCancel}
-                                            >
-                                                Simpan
-                                            </Button>
-                                            <Button
-                                                type="primary"
-                                                htmlType="button"
-                                                disabled={!isValid}
-                                                loading={isLoading}
-                                                onClick={onSubmitFinalUpload}
-                                            >
-                                                Kirim
-                                            </Button>
-                                        </Space>
-                                    </Row>
-                                )),
+                        (!proposal.is_rejected &&
+                            survey.data.status ===
+                            EProposalStatus.UploadFinal &&
+                            checkPermission(
+                                permissions,
+                                Permission.uploadSurveyLapanganFinal,
+                            ) && (
+                                <Row
+                                    justify="end"
+                                    style={{ padding: "0.5rem 1.5rem" }}
+                                >
+                                    <Space>
+                                        <Button
+                                            type="ghost"
+                                            onClick={handleCancel}
+                                        >
+                                            Simpan
+                                        </Button>
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            disabled={!isValid}
+                                            loading={isLoading}
+                                            onClick={onSubmitFinalUpload}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    </Space>
+                                </Row>
+                            )),
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
+                    <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
@@ -220,7 +217,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     <Tag
                                         color={
                                             survey.data.status ===
-                                            EProposalStatus.Rejected
+                                                EProposalStatus.Rejected
                                                 ? `red`
                                                 : `blue`
                                         }
@@ -228,12 +225,11 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     >
                                         {proposal.is_rejected
                                             ? EProposalStatus.Rejected
-                                            : `${
-                                                  proposal.status_survey ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
+                                            : `${proposal.status_survey ||
+                                            "Proses"
+                                            } ${toCapitalCase(
+                                                proposal.phase,
+                                            )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -269,7 +265,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EProposalStatus.Approval &&
+                                    EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanSurveyLapangan,
@@ -402,7 +398,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                        EProposalStatus.UploadFinal &&
+                                    EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadSurveyLapanganFinal,
@@ -449,62 +445,36 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {survey.data.status ===
                                     EProposalStatus.Approval && (
-                                    <Row style={{ marginTop: "3rem" }}>
-                                        <Col span={24}>
-                                            <FileInfo
-                                                label="Link File Survey"
-                                                title={
-                                                    survey.data.attachments[0]
-                                                        .upload_file
-                                                }
-                                                link={
-                                                    survey.data.attachments[0]
-                                                        .upload_file_url
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
-                                )}
+                                        <Row style={{ marginTop: "3rem" }}>
+                                            <Col span={24}>
+                                                <FileInfo
+                                                    label="Link File Survey"
+                                                    title={
+                                                        survey.data.attachments[0]
+                                                            .upload_file
+                                                    }
+                                                    link={
+                                                        survey.data.attachments[0]
+                                                            .upload_file_url
+                                                    }
+                                                />
+                                            </Col>
+                                        </Row>
+                                    )}
 
                                 {survey.data.status ===
                                     EProposalStatus.Rejected && (
-                                    <div style={{ marginTop: "3rem" }}>
-                                        <FileInfo
-                                            title={
-                                                survey.data.approvals[0]
-                                                    .attachment.upload_file
-                                            }
-                                        />
-                                    </div>
-                                )}
+                                        <div style={{ marginTop: "3rem" }}>
+                                            <FileInfo
+                                                title={
+                                                    survey.data.approvals[0]
+                                                        .attachment.upload_file
+                                                }
+                                            />
+                                        </div>
+                                    )}
                             </Form>
                         </Col>
-                        {/* TODO: potentially removed */}
-                        {/* <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Pre Screening
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
-                        </Col> */}
                     </Row>
                 </Card>
             </Main>

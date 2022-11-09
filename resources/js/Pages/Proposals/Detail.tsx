@@ -3,6 +3,7 @@ import {
     EProposalStatus,
     EProposalType,
     TDataProposalDetail,
+    TProposalActivity,
 } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -17,24 +18,47 @@ import {
     Modal,
     Row,
     Space,
+    Table,
+    TableColumnsType,
     Tag,
     Typography,
 } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
-import { LogActivity } from "@/Modules/Common";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
-import LogActivityCard from "@/Components/Card/LogActivityCard";
+import BoxContainer from "@/Components/Container/BoxContainer";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
-    logs: LogActivity[];
     user: {
         info: TDataUser;
     };
 };
+
+const workflowLogColumns: TableColumnsType<TProposalActivity> = [
+    {
+        title: "Tanggal",
+        dataIndex: "created_at",
+        key: "created_at",
+    },
+    {
+        title: "User",
+        dataIndex: "causer_name",
+        key: "causer_name",
+    },
+    {
+        title: "Role",
+        dataIndex: "causer_role_name",
+        key: "causer_role_name",
+    },
+    {
+        title: "Keterangan",
+        dataIndex: "description",
+        key: "description",
+    },
+];
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
@@ -141,7 +165,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                         Permission.keputusanAssessment,
                     ) &&
                     Number(data.assessment_phases?.role_id) ===
-                        props.user.info.role.id &&
+                    props.user.info.role.id &&
                     "Persetujuan " + props.user.info.role.name;
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
@@ -212,7 +236,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
             >
                 <Container>
                     <Row gutter={[16, 24]}>
-                        <Col span={18}>
+                        <Col span={24}>
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
@@ -238,7 +262,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         <Space>
                                             {!data.is_draft &&
                                                 data.phase !==
-                                                    EProposalPhaseType.DONE && (
+                                                EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
@@ -598,24 +622,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                         {data.status_assessment ===
                                             EProposalStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Keterangan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.assessment_feedback
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Keterangan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.assessment_feedback
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
@@ -659,12 +683,26 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 </Row>
                             </Card>
                         </Col>
-                        <Col span={6}>
-                            <LogActivityCard
-                                title="Workflow / Riwayat Proposal"
-                                logs={props.logs}
-                                height="calc(100vh - 70px - 22px - 6rem)"
-                            />
+
+                        <Col span={24}>
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Workflow/Log Proposal - FSA - Survey - Assessment
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={workflowLogColumns}
+                                    dataSource={data.activities}
+                                    pagination={false}
+                                />
+                            </BoxContainer>
                         </Col>
                     </Row>
                 </Container>

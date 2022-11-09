@@ -94,6 +94,7 @@ export type TDataProposalDetail = {
         description: string;
         role_id: string|number;
     };
+    activities: TProposalActivity[];
 };
 
 export type TPropsProposals = {
@@ -132,3 +133,18 @@ export enum EProposalStatus {
     UploadFinal = "Upload Final",
     Done = "Done",
 }
+
+export type TProposalActivity = {
+    id: number;
+    log_name: string;
+    description: string;
+    subject_type: string;
+    subject_id: number;
+    causer_type: string;
+    causer_id: number;
+    properties: string;
+    created_at: string;
+    updated_at: string;
+    event: string;
+    batch_uuid?: string;
+};

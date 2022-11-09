@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal;
 
+use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -22,6 +23,8 @@ use Spatie\Activitylog\Models\Activity;
  */
 class DetailResource extends JsonResource
 {
+    use HasActivities;
+
     /**
      * The "data" wrapper that should be applied.
      *
@@ -62,7 +65,7 @@ class DetailResource extends JsonResource
             'updated_at' => $this->updated_at->format('d-m-Y'),
             'url_type_tjsl' => $this->type === ProposalType::TJSL ? $this->urlTypeTjsl() : null,
             'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
-            'activities' => $this->activities()->get(),
+            'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'url_file_fsa' => $this->urlFileFsa(),
             'url_file_survey' => $this->urlFileSurvey(),
             'url_file_assessment' => $this->urlFileAssessment(),
@@ -183,10 +186,10 @@ class DetailResource extends JsonResource
     public function getAssessmentFeedback(): ?string
     {
         $assessment = $this->assessment()
-        ->with('approvals')
-        ->has('approvals')
-        ->whereHas('approvals', fn($query) => $query->where('state', ApprovalState::FEEDBACK))
-        ->first();
+            ->with('approvals')
+            ->has('approvals')
+            ->whereHas('approvals', fn ($query) => $query->where('state', ApprovalState::FEEDBACK))
+            ->first();
 
         return $assessment?->approvals->first()->notes;
     }

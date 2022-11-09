@@ -13,8 +13,7 @@ class AssessmentApplication
     public function __construct(
         private readonly TemplateFormService $templateFormService,
         private readonly AssessmentService   $assessmentService
-    )
-    {
+    ) {
     }
 
     /**
@@ -118,6 +117,26 @@ class AssessmentApplication
     public function feedback(int $id, array $attributes): void
     {
         $this->assessmentService->feedback($this->find($id), $attributes);
+    }
+
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di proses ulang dalam bentuk revisi
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function processRevision(int $id, array $attributes): void
+    {
+        $attributes = collect($attributes);
+
+        $this->assessmentService->updateRevisionWithAttachment(
+            $this->find($id),
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
+            $attributes->only('upload_file')->toArray(),
+        );
     }
 
     /**
