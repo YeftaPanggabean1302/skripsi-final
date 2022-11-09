@@ -137,7 +137,7 @@ class JatisWhatsappService
                     $whatsapp_contact = WhatsappContact::where('whatsapp_number_valid', $receiver)->first();
                     $whatsapp_auth = WhatsappAuth::where('token', $this->token)->first();
                     WhatsappMessage::create([
-                        'whatsapp_message_id' => !$response->json('errors') ? $messages[0]['id'] : null,
+                        'whatsapp_message_id' => !$response->json('errors') ? $messages[0]['id'] : $response->json('errors')[0]['details'],
                         'whatsapp_contact_id' => $whatsapp_contact->id,
                         'whatsapp_auth_id' => $whatsapp_auth->id,
                     ]);
