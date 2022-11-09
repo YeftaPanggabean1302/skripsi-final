@@ -89,6 +89,10 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
             title="Alokasi - Komitmen - Realisasi Berdasarkan Sektor"
             breadcrumbs={[
                 {
+                    label: "Laporan",
+                    href: null,
+                },
+                {
                     label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor",
                     href: Route.ReportSectorRecap,
                 },

@@ -61,6 +61,10 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
             title="Laporan Tahapan Berdasarkan Sektor"
             breadcrumbs={[
                 {
+                    label: "Laporan",
+                    href: null,
+                },
+                {
                     label: "Laporan Tahapan Berdasarkan Sektor",
                     href: Route.ReportSector,
                 },

@@ -120,6 +120,10 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
             title="Laporan Anggaran Berdasarkan Sektor"
             breadcrumbs={[
                 {
+                    label: "Laporan",
+                    href: null,
+                },
+                {
                     label: "Laporan Anggaran Berdasarkan Sektor",
                     href: Route.ReportSectorBudget,
                 },
