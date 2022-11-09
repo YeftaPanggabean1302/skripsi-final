@@ -47,6 +47,8 @@ class Proposal extends Model
         'is_rejected',
         'need_a_survey',
         'is_draft',
+        'is_assigned_to_memo',
+        'is_usable'
     ];
 
     /**
