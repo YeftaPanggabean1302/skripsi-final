@@ -23,8 +23,7 @@ class TemplateFormController extends Controller
     public function __construct(
         private readonly TemplateFormIndexApplication $templateFormIndexApplication,
         private readonly TemplateFormCrudApplication  $templateFormCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -61,8 +60,9 @@ class TemplateFormController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
+        $id = (int) $id;
         return Inertia::render('MasterData/TemplateForms/Detail', [
             'id' => $id,
             'data' => new DetailResource($this->templateFormCrudApplication->find($id)),
@@ -75,9 +75,9 @@ class TemplateFormController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $template_form = $this->templateFormCrudApplication->find($id);
+        $template_form = $this->templateFormCrudApplication->find((int) $id);
 
         return Inertia::render('MasterData/TemplateForms/FormTemplateForm', [
             'isUpdate' => true,
@@ -106,9 +106,9 @@ class TemplateFormController extends Controller
      * @param integer $id
      * @return Redirector|RedirectResponse
      */
-    public function update(TemplateFormUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(TemplateFormUpdateRequest $request, $id): Redirector|RedirectResponse
     {
-        $this->templateFormCrudApplication->update($request, $id);
+        $this->templateFormCrudApplication->update($request, (int) $id);
 
         return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di ubah');
     }
@@ -119,9 +119,9 @@ class TemplateFormController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->templateFormCrudApplication->delete($id);
+        $this->templateFormCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/template-forms', 'Data template form berhasil di hapus');
     }

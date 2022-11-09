@@ -26,13 +26,12 @@ class ReportController extends Controller
         private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
         private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
         private ReportSectorApplication $reportSectorApplication,
-    )
-    {
+    ) {
     }
 
     /**
      * Show Sector report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -53,14 +52,14 @@ class ReportController extends Controller
 
     /**
      * Show Sector Recap report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
     public function sectorRecapIndex(DataTableRequest $request): Response
     {
         $data = $this->reportSectorIndexRecapApplication->fetch($request);
-        
+
         $response = [
             'data' => (new ReportRecapDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'yearList' => $this->reportSectorIndexRecapApplication->yearOptions(),
@@ -71,7 +70,7 @@ class ReportController extends Controller
 
     /**
      * Show Sector Budget report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -90,7 +89,7 @@ class ReportController extends Controller
 
     /**
      * Show Sector report stakeholder page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -109,9 +108,9 @@ class ReportController extends Controller
 
     /**
      * Download Report As PDF
-     * 
+     *
      * @param DataTableRequest $request
-     * @return 
+     * @return
      */
     public function downloadReport(DataTableRequest $request)
     {
@@ -123,10 +122,10 @@ class ReportController extends Controller
             'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
             'data' => $sector,
         ];
-        
+
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
-        
+
         return $pdf->stream("report.pdf");
     }
 }

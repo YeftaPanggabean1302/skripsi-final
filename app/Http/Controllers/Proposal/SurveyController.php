@@ -26,8 +26,7 @@ class SurveyController extends Controller
     public function __construct(
         private readonly SurveyApplication $surveyApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -36,9 +35,9 @@ class SurveyController extends Controller
      * @param int $proposal_id
      * @return Response
      */
-    public function process(int $proposal_id): Response
+    public function process($proposal_id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
 
         return Inertia::render('Proposals/Surveys/Process', [
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
@@ -55,8 +54,10 @@ class SurveyController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processSubmited(SurveyProcessRequest $request, int $proposal_id): Redirector|RedirectResponse
+    public function processSubmited(SurveyProcessRequest $request, $proposal_id): Redirector|RedirectResponse
     {
+        $proposal_id = (int) $proposal_id;
+
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->create($request->validated());
 
@@ -70,10 +71,10 @@ class SurveyController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $proposal_id, int $id): Response
+    public function edit($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $survey = $this->surveyApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $survey = $this->surveyApplication->find((int) $id);
 
         if ($survey->status !== ProposalStatus::DRAFT) {
             abort(403);
@@ -96,10 +97,10 @@ class SurveyController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(SurveyUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
+    public function update(SurveyUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->surveyApplication->update($id, $request->validated());
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $this->surveyApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
     }
@@ -111,10 +112,10 @@ class SurveyController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $proposal_id, int $id): Response
+    public function show($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $survey = $this->surveyApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $survey = $this->surveyApplication->find((int) $id);
 
         return Inertia::render('Proposals/Surveys/Show', [
             'download_template_survey' => $this->surveyApplication->getFileLinkTemplateForm(),
@@ -134,8 +135,11 @@ class SurveyController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(SurveyApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function approval(SurveyApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
+        $proposal_id = (int) $proposal_id;
+        $id = (int) $id;
+
         $this->proposalCrudApplication->find($proposal_id);
         $this->surveyApplication->find($id);
 
@@ -157,10 +161,10 @@ class SurveyController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function finalUpload(SurveyFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function finalUpload(SurveyFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
-        $this->surveyApplication->finalUpload($id, $request->validated());
+        $this->surveyApplication->finalUpload((int) $id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload survey berhasil");
+        return ApplicationLayer::responseSuccess("/proposals/{(int) $proposal_id}", "Final upload survey berhasil");
     }
 }
