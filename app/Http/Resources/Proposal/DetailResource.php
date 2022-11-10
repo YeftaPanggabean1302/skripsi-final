@@ -12,6 +12,7 @@ use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
 use App\Http\Resources\Common\Attachment\AttachmentResource;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Spatie\Activitylog\Models\Activity;
 
@@ -40,6 +41,11 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
+        $attachments = collect($this->attachmentsFsa())
+            ->merge($this->attachmentsSurvey())
+            ->merge($this->attachmentsAssessment())
+            ->sortByDesc('id');
+
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
@@ -74,6 +80,7 @@ class DetailResource extends JsonResource
             'status_assessment' => optional($this->assessment)->status,
             'assessment_feedback' => $this->getAssessmentFeedback(),
             'assessment_phases' => $this->assessmentPhases(),
+            'attachments' => AttachmentResource::collection($attachments),
         ];
     }
 
@@ -192,5 +199,35 @@ class DetailResource extends JsonResource
             ->first();
 
         return $assessment?->approvals->first()->notes;
+    }
+
+    /**
+     * Get all attachments in fsa
+     *
+     * @return Collection|null
+     */
+    private function attachmentsFsa(): ?Collection
+    {
+        return $this->fsa()->first()?->attachments()->get();
+    }
+
+    /**
+     * Get all attachments in survey
+     *
+     * @return Collection|null
+     */
+    private function attachmentsSurvey(): ?Collection
+    {
+        return $this->survey()->first()?->attachments()->get();
+    }
+
+    /**
+     * Get all attachments in assessment
+     *
+     * @return Collection|null
+     */
+    private function attachmentsAssessment(): ?Collection
+    {
+        return $this->assessment()->first()?->attachments()->get();
     }
 }

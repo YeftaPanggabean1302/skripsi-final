@@ -25,6 +25,7 @@ class AttachmentResource extends JsonResource
         $split = explode('/', $this->upload_file);
 
         return [
+            'id' => $this->id,
             'version' => $this->version ?? null,
             'upload_file' => $this->upload_file,
             'upload_file_url' => count($split) > 1 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]]) : null,
