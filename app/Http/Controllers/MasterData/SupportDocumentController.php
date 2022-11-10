@@ -20,8 +20,7 @@ class SupportDocumentController extends Controller
         public SupportDocumentIndexApplication $supportDocumentIndexApplication,
         public SupportDocumentCrudApplication $supportDocumentCrudApplication,
         public SupportDocumentService $supportDocumentService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -61,9 +60,9 @@ class SupportDocumentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $data = $this->supportDocumentCrudApplication->find($id);
+        $data = $this->supportDocumentCrudApplication->find((int) $id);
         $props = [
             'data' => $data,
             'moduleOptions' => SupportDocumentModuleEnum::getValues(),
@@ -79,9 +78,9 @@ class SupportDocumentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $data = $this->supportDocumentCrudApplication->find($id);
+        $data = $this->supportDocumentCrudApplication->find((int) $id);
         $props = [
             'data' => [
                 ...$data->toArray(),
@@ -116,9 +115,9 @@ class SupportDocumentController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(SupportDocumentUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(SupportDocumentUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->supportDocumentCrudApplication->update($id, $request);
+        $this->supportDocumentCrudApplication->update((int) $id, $request);
         return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di perbaharui');
     }
 
@@ -128,9 +127,9 @@ class SupportDocumentController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete($id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->supportDocumentCrudApplication->delete($id);
+        $this->supportDocumentCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/support-documents', 'Data dokumen pendukung berhasil di hapus');
     }

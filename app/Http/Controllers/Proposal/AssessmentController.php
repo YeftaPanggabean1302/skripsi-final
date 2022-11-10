@@ -37,9 +37,9 @@ class AssessmentController extends Controller
      * @param int $proposal_id
      * @return Response
      */
-    public function process(int $proposal_id): Response
+    public function process($proposal_id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
 
         return Inertia::render('Proposals/Assessments/Process', [
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
@@ -57,8 +57,9 @@ class AssessmentController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processSubmited(AssessmentProcessRequest $request, int $proposal_id)
+    public function processSubmited(AssessmentProcessRequest $request, $proposal_id)
     {
+        $proposal_id = (int) $proposal_id;
         $this->proposalCrudApplication->find($proposal_id);
         $this->assessmentApplication->create($request->validated());
 
@@ -72,10 +73,10 @@ class AssessmentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $proposal_id, int $id): Response
+    public function edit($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $assessment = $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $assessment = $this->assessmentApplication->find((int) $id);
 
         if (!in_array($assessment->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
             abort(404);
@@ -99,10 +100,10 @@ class AssessmentController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(AssessmentUpdateRequest $request, int $proposal_id, int $id): Redirector|RedirectResponse
+    public function update(AssessmentUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->update($id, $request->validated());
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $this->assessmentApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
     }
@@ -114,10 +115,10 @@ class AssessmentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $proposal_id, int $id): Response
+    public function show($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $assessment = $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $assessment = $this->assessmentApplication->find((int) $id);
 
         return Inertia::render('Proposals/Assessments/Show', [
             'download_template_assessment' => $this->assessmentApplication->getFileLinkTemplateForm(),
@@ -136,8 +137,11 @@ class AssessmentController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(AssessmentApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function approval(AssessmentApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
+        $proposal_id = (int) $proposal_id;
+
         $this->proposalCrudApplication->find($proposal_id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
@@ -158,10 +162,10 @@ class AssessmentController extends Controller
      * @param int $id
      * @return Response
      */
-    public function feedback(int $proposal_id, int $id): Response
+    public function feedback($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $assessment = $this->assessmentApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $assessment = $this->assessmentApplication->find((int) $id);
 
         if ($assessment->status !== ApprovalState::FEEDBACK) {
             abort(404);
@@ -185,10 +189,10 @@ class AssessmentController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processFeedback(AssessmentFeedbackRequest $request, int $proposal_id, int $id)
+    public function processFeedback(AssessmentFeedbackRequest $request, $proposal_id, $id)
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->assessmentApplication->processRevision($id, $request->validated());
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $this->assessmentApplication->processRevision((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses revisi assessment berhasil diperbaharui');
     }
@@ -202,10 +206,10 @@ class AssessmentController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function finalUpload(AssessmentFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function finalUpload(AssessmentFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
-        $this->assessmentApplication->finalUpload($id, $request->validated());
+        $this->assessmentApplication->finalUpload((int) $id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload assessment berhasil");
+        return ApplicationLayer::responseSuccess("/proposals/{(int) $proposal_id}", "Final upload assessment berhasil");
     }
 }
