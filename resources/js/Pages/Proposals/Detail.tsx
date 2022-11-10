@@ -4,6 +4,7 @@ import {
     EProposalType,
     TDataProposalDetail,
     TProposalActivity,
+    TProposalAttachment,
 } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -60,10 +61,46 @@ const workflowLogColumns: TableColumnsType<TProposalActivity> = [
     },
 ];
 
+
+
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
     const { permissions } = props.user.info.role;
+
+    const attachmentColumns: TableColumnsType<TProposalAttachment> =
+        [
+            {
+                title: "Tanggal",
+                dataIndex: "created_at",
+                key: "created_at",
+            },
+            {
+                title: "Revisi",
+                render: (record, row, i) => (
+                    <div key={i}>{data.attachments.length - i - 1}</div>
+                ),
+            },
+            {
+                title: "Lampiran",
+                dataIndex: "upload_file",
+                key: "upload_file",
+                render: (record, row, i) => (
+                    <Typography.Link
+                        key={i}
+                        style={{
+                            color: "#01048A",
+                            cursor: "pointer",
+                        }}
+                        target="_blank"
+                        href={row.upload_file_url}
+                        italic
+                    >
+                        {record}
+                    </Typography.Link>
+                ),
+            },
+        ];
 
     const checkActionLabel = () => {
         let authorized = undefined;
@@ -691,7 +728,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         level={5}
                                         style={{ marginBottom: 0 }}
                                     >
-                                        Workflow/Log Proposal - FSA - Survey - Assessment
+                                        Workflow / Log Feedback Proposal
                                     </Typography.Title>
                                 }
                                 style={{ marginTop: "20px" }}
@@ -700,6 +737,29 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 <Table
                                     columns={workflowLogColumns}
                                     dataSource={data.activities}
+                                    pagination={false}
+                                    rowKey="id"
+                                />
+                            </BoxContainer>
+                        </Col>
+
+                        <Col span={24}>
+                            <BoxContainer
+                                title={
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Log History File Proposal
+                                    </Typography.Title>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={attachmentColumns}
+                                    dataSource={data.attachments}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>

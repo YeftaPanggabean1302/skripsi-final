@@ -253,7 +253,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                 style={{ marginTop: "20px" }}
                 className="support-document-list"
             >
-                <Table columns={columns} dataSource={dataSource} />
+                <Table columns={columns} dataSource={dataSource} rowKey="id" />
             </BoxContainer>
         </Main>
     );

@@ -148,6 +148,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             <Table
                                 columns={columns}
                                 dataSource={list_beneficiary_documents.items}
+                                rowKey="id"
                             />
                         </BoxContainer>
                     </Col>

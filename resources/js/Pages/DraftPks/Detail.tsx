@@ -157,6 +157,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                             window.open(record.attachmentUrl),
                                     };
                                 }}
+                                rowKey="id"
                                 onChange={handleTableChange}
                                 pagination={{
                                     current:

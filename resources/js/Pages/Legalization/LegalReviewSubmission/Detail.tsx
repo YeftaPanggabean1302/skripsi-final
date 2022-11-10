@@ -165,7 +165,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             {
                 title: "Revisi",
                 render: (record, row, i) => (
-                    <div key={i}>{(data.attachment_sheets.length - i) + 1}</div>
+                    <div key={i}>{(data.attachments.length - i) + 1}</div>
                 ),
             },
             {
@@ -539,6 +539,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                             ) === pks.id,
                                                     ),
                                             )}
+                                            rowKey="id"
                                             pagination={false}
                                         />
                                     )}
@@ -560,12 +561,8 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={workflowColumns}
-                                    dataSource={data.activities.map(
-                                        (activity) => ({
-                                            ...activity,
-                                            key: activity.id,
-                                        }),
-                                    )}
+                                    dataSource={data.activities}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
@@ -584,12 +581,8 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={attachmentColumns}
-                                    dataSource={data.attachments.map(
-                                        (attachment, i) => ({
-                                            ...attachment,
-                                            key: i,
-                                        }),
-                                    )}
+                                    dataSource={data.attachments}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>

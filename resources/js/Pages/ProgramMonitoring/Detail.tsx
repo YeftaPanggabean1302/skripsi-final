@@ -297,6 +297,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                 <Table
                                     columns={workflowLogColumns}
                                     dataSource={data.activities}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
@@ -316,6 +317,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                 <Table
                                     columns={workflowAttachmentColumns}
                                     dataSource={data.attachments}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>

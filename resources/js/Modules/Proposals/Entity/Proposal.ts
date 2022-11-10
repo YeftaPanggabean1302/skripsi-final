@@ -92,9 +92,10 @@ export type TDataProposalDetail = {
     assessment_phases?: {
         status: string;
         description: string;
-        role_id: string|number;
+        role_id: string | number;
     };
     activities: TProposalActivity[];
+    attachments: TProposalAttachment[];
 };
 
 export type TPropsProposals = {
@@ -147,4 +148,13 @@ export type TProposalActivity = {
     updated_at: string;
     event: string;
     batch_uuid?: string;
+};
+
+export type TProposalAttachment = {
+    id: number;
+    version?: number;
+    upload_file: string;
+    upload_file_url: string;
+    created_at: string;
+    updated_at: string;
 };
