@@ -5,8 +5,10 @@ namespace App\Domain\Dashboard\Services;
 use Carbon\Carbon;
 use App\Domain\Transaction\Models\Spm;
 use App\Domain\MasterData\Models\Sector;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
 use DivisionByZeroError;
@@ -25,10 +27,18 @@ class CommitmentBudgetChartService
     {
         $data = [];
 
-        $commitmentSum = DistributionMemo::where('status', ProposalStatus::DONE)
+        $commitmentTjslSum = DistributionMemo::where('status', ProposalStatus::DONE)
             ->whereBetween('updated_at', [$startDate, $endDate])
             ->sum('commitment');
-
+        
+        $commitmentSmiShareSum = Proposal::whereBetween('updated_at', [$startDate, $endDate])
+            ->where([
+                ['phase', ProposalPhaseType::DONE],
+                ['type', ProposalType::SMI_SHARE]])
+            ->sum('approved_budget');
+        
+        $commitmentSum = $commitmentTjslSum + $commitmentSmiShareSum;
+        
         $allocatedSectorBudgetSum = Sector::where('year', $startDate->year)
             ->sum('budget_amount');
 
@@ -78,19 +88,12 @@ class CommitmentBudgetChartService
 
     public function getPieChartTwo(float $commitmentSum, Carbon $startDate, Carbon $endDate): array
     {
-        $selectedYearProposalId = ProposalDistributionMemo::where('is_assigned_to_fpkk', true)
-            ->whereBetween('updated_at', [$startDate, $endDate])
-            ->pluck('proposal_id')
-            ->unique('proposal_id')
-            ->toArray();
-
-        $proposalAllocatedBudgetSum = Spm::whereIn('proposal_id', $selectedYearProposalId)
-            ->whereBetween('updated_at', [$startDate, $endDate])
+        $realizationBudget = Spm::whereBetween('created_at', [$startDate, $endDate])
             ->where('status', ProposalStatus::DONE)
             ->sum('payment_amount');
 
         try {
-            $used = (round($proposalAllocatedBudgetSum) / round($commitmentSum)) * 100;
+            $used = (round($realizationBudget) / round($commitmentSum)) * 100;
             $unused = 100 - $used;
         } catch (DivisionByZeroError $e) {
             $used = 0;
@@ -120,37 +123,45 @@ class CommitmentBudgetChartService
             ->pluck('id', 'name')
             ->toArray();
 
-        $approvedProposal = ProposalDistributionMemo::whereBetween('updated_at', [$startDate, $endDate])
+        $approvedTjslProposal = ProposalDistributionMemo::whereBetween('updated_at', [$startDate, $endDate])
             ->whereHas('distributionMemo', function ($query) use ($startDate, $endDate) {
                 $query->where('status', ProposalStatus::DONE)
                     ->whereBetween('updated_at', [$startDate, $endDate]);
             })
-            ->select('proposal_id', 'budget_realization')
+            ->select('proposal_id as id', 'budget_realization as budget')
             ->get();
 
-        if ($approvedProposal == null) {
+        $approvedSmiShareProposal = Proposal::whereBetween('updated_at', [$startDate, $endDate])
+            ->where([
+                ['phase', ProposalPhaseType::DONE],
+                ['type', ProposalType::SMI_SHARE]])
+            ->select('id', 'approved_budget as budget')
+            ->get();
+        
+        if ($approvedTjslProposal == null && $approvedSmiShareProposal == null) {
             foreach ($selectedYearSectorNames as $key => $value) {
                 $data[$key] = 0;
             }
             return $data;
         }
 
-        foreach ($approvedProposal as $item) {
+        $mergedProposals = collect($approvedTjslProposal)->merge($approvedSmiShareProposal);
 
-            $proposal = Proposal::where('id', $item->proposal_id)
+        foreach ($mergedProposals as $item) {
+            
+            $proposal = Proposal::where('id', $item->id)
                 ->with('sector')
-                ->has('sector')
                 ->first();
 
-            if (!$proposal) {
-                break;
+            if ($proposal->sector == null) {
+                continue;
             }
 
             if (!array_key_exists($proposal->sector->name, $data)) {
-                $data[$proposal->sector->name] = round($item->budget_realization);
+                $data[$proposal->sector->name] = round($item->budget);
                 continue;
             }
-            $data[$proposal->sector->name] += round($item->budget_realization);
+            $data[$proposal->sector->name] += round($item->budget);
         }
 
         $data = array_merge($selectedYearSectorNames, $data);
@@ -190,21 +201,14 @@ class CommitmentBudgetChartService
             ->pluck('id', 'name')
             ->toArray();
 
-        $selectedYearProposalId = ProposalDistributionMemo::where('is_assigned_to_fpkk', true)
-            ->whereBetween('updated_at', [$startDate, $endDate])
-            ->pluck('proposal_id')
-            ->unique('proposal_id')
-            ->toArray();
-
-        if ($selectedYearProposalId == null) {
+        if ($selectedYearSectorNames == null) {
             foreach ($selectedYearSectorNames as $key => $value) {
                 $data[$key] = 0;
             }
             return $data;
         }
 
-        $approvedProposal = Spm::whereIn('proposal_id', $selectedYearProposalId)
-            ->whereBetween('updated_at', [$startDate, $endDate])
+        $approvedProposal = Spm::whereBetween('updated_at', [$startDate, $endDate])
             ->where('status', ProposalStatus::DONE)
             ->select('proposal_id', 'payment_amount')
             ->get();
@@ -217,11 +221,10 @@ class CommitmentBudgetChartService
 
             $proposal = Proposal::where('id', $item->proposal_id)
                 ->with('sector')
-                ->has('sector')
                 ->first();
 
-            if (!$proposal) {
-                break;
+            if ($proposal->sector == null) {
+                continue;
             }
 
             $paymentAmount = round($item->payment_amount);

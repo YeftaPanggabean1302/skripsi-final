@@ -73,6 +73,7 @@ export type TDataLegalReviewDetail = {
     attachment_final_submissions: TLegalReviewAttachment[];
     attachment_sheets: TLegalReviewAttachment[];
     attachment_finals: TLegalReviewAttachment[];
+    attachments: TLegalReviewAttachment[];
     description: string;
     pks_id: number;
     legal_review_submission_id?: number;
@@ -105,6 +106,7 @@ export type TDataLegalReviewDetail = {
             upload_file_url: string;
         };
         attachment_sheets: TLegalReviewAttachment[];
+        attachments: TLegalReviewAttachment[];
     };
     legal_review_number: string;
 };

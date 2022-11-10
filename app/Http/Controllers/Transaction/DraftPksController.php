@@ -74,8 +74,9 @@ class DraftPksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(DataTableRequest $request, int $id): Response
+    public function show(DataTableRequest $request, $id): Response
     {
+        $id = (int) $id;
         $draftPks = $this->draftPksCrudApplication->find($id);
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId(
             $request,
@@ -100,9 +101,9 @@ class DraftPksController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(DataTableRequest $request, int $id): Response
+    public function edit(DataTableRequest $request, $id): Response
     {
-        $draftPks = $this->draftPksCrudApplication->find($id);
+        $draftPks = $this->draftPksCrudApplication->find((int) $id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
 
         $proposal = $request->query('proposal_id') ? $this->proposalCrudApplication->find($request->query('proposal_id')) : $draftPks->proposal;
@@ -140,8 +141,10 @@ class DraftPksController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(FormUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(FormUpdateRequest $request, $id): Redirector|RedirectResponse
     {
+        $id = (int) $id;
+
         $this->draftPksCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/draft-pks/{$id}", 'Draft PKS berhasil diperbaharui');
@@ -153,8 +156,9 @@ class DraftPksController extends Controller
      * @param integer $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
+        $id = (int) $id;
         $draftPks = $this->draftPksCrudApplication->find($id);
         abort_if($draftPks->status !== DraftPksStatusEnum::DRAFT, 404);
         $this->draftPksCrudApplication->delete($id);

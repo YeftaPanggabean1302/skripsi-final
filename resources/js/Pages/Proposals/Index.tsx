@@ -15,6 +15,7 @@ import { Route } from "@/Enums/Route";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { checkPermission } from "@/Utils/utils";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
@@ -137,20 +138,18 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahap"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahap"
                             allowClear={true}
                             value={filters.phase}
                             onChange={handlePhaseFilter}
                             options={proposal_phase_options}
                         />
 
-                        <Select
-                            placeholder="Status"
+                        <SelectFilter
+                            filterText="Status"
                             disabled={!filters.phase}
                             value={filters.status}
-                            style={{ minWidth: "10rem" }}
                             allowClear={true}
                             onChange={handleStatusFilter}
                             options={proposalStatusOptions}

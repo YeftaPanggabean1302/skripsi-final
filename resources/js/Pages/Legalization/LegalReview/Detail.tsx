@@ -20,11 +20,9 @@ import {
     ELegalReviewStatus,
     TDataLegalReviewDetail,
     TLegalReviewActivity,
-    TLegalReviewApproval,
     TLegalReviewAttachment,
 } from "@/Modules/LegalReview";
 import BoxContainer from "@/Components/Container/BoxContainer";
-import moment from "moment";
 import { checkPermission } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
@@ -69,13 +67,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             title: "Tanggal",
             dataIndex: "created_at",
             key: "created_at",
-            render: (record) =>
-                moment(record, "DD-MM-YYYY hh:mm:ss").format("DD MMMM YYYY"),
         },
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{data.attachment_sheets.length - i - 1}</div>
+                <div key={i}>{(data.attachments.length - i) + 1}</div>
             ),
         },
         {
@@ -106,13 +102,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
             title: "Tanggal",
             dataIndex: "created_at",
             key: "created_at",
-            render: (record) =>
-                moment(record, "DD-MM-YYYY hh:mm:ss").format("DD MMMM YYYY"),
         },
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{data.pks.attachment_sheets.length - i - 1}</div>
+                <div key={i}>{(data.pks.attachments.length - i) + 1}</div>
             ),
         },
         {
@@ -476,7 +470,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={reviewColumns}
-                                    dataSource={data.pks.attachment_sheets}
+                                    dataSource={data.pks.attachments}
                                     rowKey="id"
                                     pagination={false}
                                 />
@@ -496,7 +490,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={attachmentColumns}
-                                    dataSource={data.attachment_sheets}
+                                    dataSource={data.attachments}
                                     rowKey="id"
                                     pagination={false}
                                 />

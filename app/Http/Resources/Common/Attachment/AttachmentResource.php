@@ -28,8 +28,8 @@ class AttachmentResource extends JsonResource
             'version' => $this->version ?? null,
             'upload_file' => $this->upload_file,
             'upload_file_url' => count($split) > 1 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]]) : null,
-            'created_at' => $this->created_at->format('d-m-Y H:i:s'),
-            'updated_at' => $this->updated_at->format('d-m-Y H:i:s'),
+            'created_at' => $this->created_at->translatedFormat('d F Y'),
+            'updated_at' => $this->updated_at->translatedFormat('d F Y'),
         ];
     }
 }

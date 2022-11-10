@@ -21,8 +21,7 @@ class LocationController extends Controller
         private readonly LocationIndexApplication $locationIndexApplication,
         private readonly LocationCrudApplication $locationCrudApplication,
         private readonly LocationService $locationService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -55,10 +54,10 @@ class LocationController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
         return Inertia::render('MasterData/Locations/Edit', [
-            'data' => $this->locationCrudApplication->find($id),
+            'data' => $this->locationCrudApplication->find((int) $id),
         ]);
     }
 
@@ -68,9 +67,9 @@ class LocationController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $data = $this->locationCrudApplication->find($id);
+        $data = $this->locationCrudApplication->find((int) $id);
 
         return Inertia::render('MasterData/Locations/Show', [
             'data' => [
@@ -104,9 +103,9 @@ class LocationController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function update(LocationUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(LocationUpdateRequest $request, $id): Redirector|RedirectResponse
     {
-        $this->locationCrudApplication->update($id, $request);
+        $this->locationCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/locations', 'Data lokasi berhasil di perbaharui');
     }
@@ -117,9 +116,9 @@ class LocationController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->locationCrudApplication->delete($id);
+        $this->locationCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/locations', 'Data lokasi berhasil di hapus');
     }

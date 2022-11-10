@@ -10,6 +10,7 @@ import {
     TPropsReportStakeholderBudget,
 } from "@/Modules/Reports/Stakeholder";
 import { Route } from "@/Enums/Route";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     const { data } = props;
@@ -64,6 +65,10 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
             title="Laporan Anggaran Berdasarkan Stakeholder"
             breadcrumbs={[
                 {
+                    label: "Laporan",
+                    href: null,
+                },
+                {
                     label: "Laporan Anggaran Berdasarkan Stakeholder",
                     href: Route.ReportStakeholderBudget,
                 },
@@ -84,9 +89,8 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahap"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahap"
                             allowClear={true}
                             value={filters.batch}
                             onChange={handleFilterByBatch}
@@ -97,9 +101,8 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                                 });
                             }}
                         />
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}

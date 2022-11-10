@@ -25,6 +25,9 @@ class TestLegalReviewSubmissionSeeder extends Seeder
                 ->hasAttachmentSheets([
                     'upload_file' => 'legal-review-submissions/' . Str::random(5) . '_Ref1' . '_' . time() . '.docx',
                 ])
+                ->hasAttachmentFinals([
+                    'upload_file' => 'legal-review-submissions/' . Str::random(5) . '_final' . '_' . time() . '.docx',
+                ])
                 ->create()
                 ->each(function ($legalReviewSubmission) {
                     $pks = Pks::where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)->inRandomOrder()->limit(rand(1, 3))->get()->pluck('id');

@@ -24,8 +24,7 @@ class ReminderController extends Controller
     public function __construct(
         private readonly ReminderIndexApplication $reminderIndexApplication,
         private readonly ReminderCrudApplication $reminderCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -62,9 +61,9 @@ class ReminderController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id)
+    public function show($id)
     {
-        $data = $this->reminderCrudApplication->findById($id);
+        $data = $this->reminderCrudApplication->findById((int) $id);
 
         return Inertia::render('Reminders/Detail', [
             'data' => new DetailResource($data),
@@ -77,9 +76,9 @@ class ReminderController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id)
+    public function edit($id)
     {
-        $data = $this->reminderCrudApplication->findById($id);
+        $data = $this->reminderCrudApplication->findById((int) $id);
 
         return Inertia::render('Reminders/Edit', [
             'reminder_name_options' => convertToSelectOptions(ReminderName::getValues()),
@@ -109,8 +108,9 @@ class ReminderController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function update(FormUpdateRequest $request, int $id)
+    public function update(FormUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->reminderCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/reminders/{$id}", 'Data reminder berhasil perbaharui');

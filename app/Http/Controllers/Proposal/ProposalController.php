@@ -65,9 +65,9 @@ class ProposalController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $id);
 
         return Inertia::render('Proposals/Detail', [
             'data' => new DetailResource($proposal),
@@ -80,12 +80,14 @@ class ProposalController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($id);
-        if (! $proposal->is_draft) {
+        $proposal = $this->proposalCrudApplication->find((int) $id);
+
+        if (!$proposal->is_draft) {
             abort(404);
         }
+
         $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
 
         return Inertia::render('Proposals/Edit', [
@@ -118,8 +120,9 @@ class ProposalController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(ProposalUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(ProposalUpdateRequest $request, $id): Redirector|RedirectResponse
     {
+        $id = (int) $id;
         $this->proposalCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$id}", 'Data proposal berhasil di perbaharui');
@@ -132,9 +135,9 @@ class ProposalController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->proposalCrudApplication->delete($id);
+        $this->proposalCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di hapus');
     }

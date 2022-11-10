@@ -11,25 +11,31 @@ class ReminderEvery extends Enum
     public const DAY_1 = '1 Hari';
     public const DAYS_2 = '2 Hari';
 
-    public static function getCronJob(string $every): string
+    /**
+     * Get intervals for reminder
+     *
+     * @param string $every
+     * @return array
+     */
+    public static function getIntervals(string $every): array
     {
-        $conJob = null;
+        $results = [];
 
         switch ($every) {
             case self::HOURS_6:
-                $conJob = '0 */6 * * *';
+                $results = [6, 'hours'];
                 break;
             case self::HOURS_12:
-                $conJob = '0 */12 * * *';
+                $results = [12, 'hours'];
                 break;
             case self::DAY_1:
-                $conJob = '0 0 */1 * *';
+                $results = [1, 'day'];
                 break;
             case self::DAYS_2:
-                $conJob = '0 0 */2 * *';
+                $results = [2, 'days'];
                 break;
         }
 
-        return $conJob;
+        return $results;
     }
 }

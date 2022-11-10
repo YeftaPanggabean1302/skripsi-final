@@ -23,8 +23,7 @@ class RolePermissionController extends Controller
         public RolePermissionCrudApplication $rolePermissionCrudApplication,
         public PermissionService $permissionService,
         public RoleService $roleService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -58,8 +57,10 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
+        $id = (int) $id;
+
         return Inertia::render('RolePermissions/Detail', [
             'id' => $id,
             'data' => $this->rolePermissionCrudApplication->showRolePermissionsById($id)
@@ -72,11 +73,11 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
         return Inertia::render('RolePermissions/FormRolePermission', [
             'isUpdate' => true,
-            'data' => $this->rolePermissionCrudApplication->editRolePermissionsById($id),
+            'data' => $this->rolePermissionCrudApplication->editRolePermissionsById((int) $id),
             'permissions' => $this->rolePermissionCrudApplication->withGroupingTitle()
         ]);
     }
@@ -101,9 +102,9 @@ class RolePermissionController extends Controller
      * @param RolePermissionUpdateRequest $request
      * @return Redirector|RedirectResponse
      */
-    public function update(int $id, RolePermissionUpdateRequest $request): Redirector|RedirectResponse
+    public function update($id, RolePermissionUpdateRequest $request): Redirector|RedirectResponse
     {
-        $this->rolePermissionCrudApplication->update($id, $request);
+        $this->rolePermissionCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/role-permissions', 'Berhasil menyimpan perubahan data role');
     }
@@ -114,9 +115,9 @@ class RolePermissionController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->rolePermissionCrudApplication->delete($id);
+        $this->rolePermissionCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/role-permissions', 'Berhasil menghapus data role');
     }

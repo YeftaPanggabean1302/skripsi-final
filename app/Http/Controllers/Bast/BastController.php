@@ -57,7 +57,7 @@ class BastController extends Controller
     {
         return Inertia::render('BAST/Create', [
             'proposals' => $this->bastCrudApplication->getProcessedProposals(),
-            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm() 
+            'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
 
@@ -68,14 +68,14 @@ class BastController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $data = $this->bastCrudApplication->find($id);
+        $bast = $this->bastCrudApplication->find((int) $id);
 
         return Inertia::render('BAST/Detail', [
-            'data' => new BastDetailResource($data),
-            'logs' => $this->bastLogService->getBastLogs($id),
-            'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($id),
+            'data' => new BastDetailResource($bast),
+            'logs' => $this->bastLogService->getBastLogs($bast->id),
+            'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($bast->id),
         ]);
     }
 
@@ -85,14 +85,14 @@ class BastController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $data = $this->bastCrudApplication->find($id);
+        $bast = $this->bastCrudApplication->find((int) $id);
 
         return Inertia::render('BAST/Edit', [
-            'data' => new BastEditResource($data),
-            'id' => $id,
-            'proposals' => $this->bastCrudApplication->getProcessedProposals($data->proposal_id),
+            'data' => new BastEditResource($bast),
+            'id' => $bast->id,
+            'proposals' => $this->bastCrudApplication->getProcessedProposals($bast->proposal_id),
             'download_bast_template' => $this->bastCrudApplication->getFileLinkTemplateForm()
         ]);
     }
@@ -103,11 +103,11 @@ class BastController extends Controller
      * @param int $id
      * @return Response
      */
-    public function decision(int $id): Response
+    public function decision($id): Response
     {
         $props = [
             'options' => ['Approve', 'Feedback'],
-            'id' => $id
+            'id' => (int) $id,
         ];
 
         return Inertia::render('BAST/Decision', $props);
@@ -119,14 +119,14 @@ class BastController extends Controller
      * @return Response
      * @param int $id
      */
-    public function final(int $id): Response
+    public function final($id): Response
     {
         return Inertia::render('BAST/Final', [
-            'id' => $id
+            'id' => (int) $id
         ]);
     }
 
-     /**
+    /**
      * Action create new data
      *
      * @param BastCreateRequest $request
@@ -149,9 +149,9 @@ class BastController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(BastUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(BastUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->bastCrudApplication->update($id, $request);
+        $this->bastCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/basts', 'Data bast berhasil di perbaharui');
     }
@@ -164,8 +164,9 @@ class BastController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(BastApprovalRequest $request, int $id): RedirectResponse|Redirector
+    public function approval(BastApprovalRequest $request, $id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
         $this->bastCrudApplication->find($id);
 
         if ($request->input('is_approve')) {
@@ -187,8 +188,9 @@ class BastController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function finalUpload(BastFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    public function finalUpload(BastFinalUploadRequest $request, $id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
         $this->bastCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/basts/{$id}", "Final upload Bast berhasil");
@@ -201,8 +203,9 @@ class BastController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function delete(int $id): RedirectResponse|Redirector
+    public function delete($id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
         $selectedProposalId = $this->bastCrudApplication->find($id)->proposal_id;
         $this->bastCrudApplication->delete($id, $selectedProposalId);
 

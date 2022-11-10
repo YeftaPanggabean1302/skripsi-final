@@ -148,7 +148,8 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionDeleteFPKK =
         checkPermission(user.info.role.permissions, Permission.hapusFpkk) &&
-        data.data.status === EFPKKStatus.Draft;
+        data.data.status === EFPKKStatus.Draft &&
+        data.data.proposer_role_name === user.info.role.name;
 
     return (
         <>

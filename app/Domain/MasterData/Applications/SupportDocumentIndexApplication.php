@@ -28,10 +28,10 @@ class SupportDocumentIndexApplication
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
-
+        
         $queryData = $this->supportDocument
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->module, fn($query, $module) => $query->where('module', "%{$module}%"))
+            ->when($request->module, fn($query, $module) => $query->where("module", 'like', "%{$module}%"))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
