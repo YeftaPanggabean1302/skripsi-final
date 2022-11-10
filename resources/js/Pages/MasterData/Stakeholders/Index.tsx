@@ -10,6 +10,7 @@ import {
     TDataStakeholder,
     TPropsStakeholders,
 } from "@/Modules/Stakeholders";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const IndexPage = (props: TPropsStakeholders): JSX.Element => {
     const { data } = props;
@@ -78,9 +79,8 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Jabatan"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Jabatan"
                             allowClear={true}
                             value={filters.department}
                             onChange={handleFilterByDepartment}
@@ -90,9 +90,8 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             }}
                         />
 
-                        <Select
-                            placeholder="Direktorat"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Direktorat"
                             allowClear={true}
                             value={filters.directorate}
                             onChange={handleFilterByDirectorate}
@@ -102,9 +101,8 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                             }}
                         />
 
-                        <Select
-                            placeholder="Divisi SCR"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Divisi SCR"
                             allowClear={true}
                             value={filters.scr_division}
                             onChange={handleFilterBySCRDivision}

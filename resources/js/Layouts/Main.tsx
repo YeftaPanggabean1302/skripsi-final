@@ -419,7 +419,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                     position: "relative",
                                 }}
                             >
-                                <Badge count={userInfo.totalUnreadNofications}>
+                                <Badge
+                                    style={{
+                                        backgroundColor: "#01058A",
+                                        fontSize: "9px",
+                                        fontWeight: "bold",
+                                    }}
+                                    count={userInfo.totalUnreadNofications}
+                                >
                                     <img
                                         src="/images/notification-icon.svg"
                                         alt=""
@@ -492,7 +499,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     <Breadcrumb
                         separator="&#8226;"
                         style={{
-                            marginTop: "2rem",
+                            marginTop: "16px",
                         }}
                     >
                         {breadcrumbs.map(({ label, href }, index) => (
@@ -509,8 +516,8 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     </Breadcrumb>
                     <div
                         style={{
-                            paddingBottom: "2rem",
-                            paddingTop: "2rem",
+                            paddingBottom: "16px",
+                            paddingTop: "16px",
                             flexGrow: 1,
                         }}
                     >
