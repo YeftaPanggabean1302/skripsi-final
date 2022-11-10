@@ -162,8 +162,9 @@ class FsaController extends Controller
      */
     public function finalUpload(FsaFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
+        $proposal_id = (int) $proposal_id;
         $this->fsaApplication->finalUpload((int) $id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/proposals/{(int) $proposal_id}", "Final upload FSA berhasil");
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload FSA berhasil");
     }
 }

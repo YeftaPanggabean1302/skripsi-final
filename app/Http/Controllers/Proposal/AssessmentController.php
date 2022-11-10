@@ -208,8 +208,9 @@ class AssessmentController extends Controller
      */
     public function finalUpload(AssessmentFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
+        $proposal_id = (int) $proposal_id;
         $this->assessmentApplication->finalUpload((int) $id, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/proposals/{(int) $proposal_id}", "Final upload assessment berhasil");
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload assessment berhasil");
     }
 }
