@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Proposal;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Domain\IAM\Models\Role;
+use App\Domain\IAM\Models\User;
 use App\Shareds\ApplicationLayer;
 use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Routing\Redirector;
@@ -122,12 +123,12 @@ class FpkkController extends Controller
      */
     public function edit(int $id): Response
     {
-        $data = new FpkkEditResource($this->fpkkCrudApplication->find($id));
+        $data = $this->fpkkCrudApplication->find($id);
         
-        abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) || Auth::user()->role->name !== $data->proposer_role_name, 403);
+        abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && Auth::user()->role->name !== User::find($data->created_by)->role->name, 403);
 
         $props = [
-            'data' => $data,
+            'data' => new FpkkEditResource($data),
             'proposals' => $this->fpkkCrudApplication->getProcessedProposals($data->proposal_id),
             'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ];
