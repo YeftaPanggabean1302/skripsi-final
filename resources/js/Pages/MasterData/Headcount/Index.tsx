@@ -1,5 +1,5 @@
 import React from "react";
-import { TableColumnsType } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -39,9 +39,15 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            return +record.year === new Date().getFullYear()
+                            const isActive = +record.year === new Date().getFullYear()
                                 ? "Active"
                                 : "Expired";
+
+                            return (
+                                <Tag color={isActive ? "green" : "red"}>
+                                    {isActive ? "Active" : "Expired"}
+                                </Tag>
+                            );
                         },
                     };
                 }
