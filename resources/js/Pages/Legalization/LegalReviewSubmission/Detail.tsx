@@ -283,7 +283,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 Permission.keputusanPengajuanLegalReview,
                                             ) &&
                                             Number(data.phases.role_id) ===
-                                                props.user.info.role.id && (
+                                            props.user.info.role.id && (
                                                 <Button
                                                     type="primary"
                                                     onClick={() =>
@@ -411,46 +411,46 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         data.attachment_finals
                                                             ?.length
                                                             ? data
-                                                                  .attachment_finals[0]
-                                                                  .upload_file_url
+                                                                .attachment_finals[0]
+                                                                .upload_file_url
                                                             : data
-                                                                  .attachment_sheets[0]
-                                                                  .upload_file_url
+                                                                .attachment_sheets[0]
+                                                                .upload_file_url
                                                     }
                                                     italic
                                                 >
                                                     {data.attachment_finals
                                                         ?.length
                                                         ? data
-                                                              .attachment_finals[0]
-                                                              .upload_file
+                                                            .attachment_finals[0]
+                                                            .upload_file
                                                         : data
-                                                              .attachment_sheets[0]
-                                                              .upload_file}
+                                                            .attachment_sheets[0]
+                                                            .upload_file}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
                                         {data.status ===
                                             ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Feedback
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.approvals?.[0]
-                                                                .notes
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Feedback
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.approvals?.[0]
+                                                                    .notes
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
@@ -471,7 +471,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     }
                                     extra={
                                         data.status ===
-                                            ELegalReviewSubmissionStatus.ADD_PIC_DH &&
+                                        ELegalReviewSubmissionStatus.ADD_PIC_DH &&
                                         checkPermission(
                                             permissions,
                                             Permission.penunjukkanPicLegalReview,
@@ -490,10 +490,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                 >
                                     {data.status ===
                                         ELegalReviewSubmissionStatus.ADD_PIC_DH &&
-                                    checkPermission(
-                                        permissions,
-                                        Permission.penunjukkanPicLegalReview,
-                                    ) ? (
+                                        checkPermission(
+                                            permissions,
+                                            Permission.penunjukkanPicLegalReview,
+                                        ) ? (
                                         <Form.Item
                                             normalize={(value) =>
                                                 value.map((e) => ({
@@ -525,7 +525,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 ...proposalColumns,
                                                 ...(data.status ===
                                                     ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST ||
-                                                data.status ===
+                                                    data.status ===
                                                     ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW
                                                     ? proposalColumnsPicDh
                                                     : []),
@@ -539,6 +539,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                             ) === pks.id,
                                                     ),
                                             )}
+                                            rowKey="id"
                                             pagination={false}
                                         />
                                     )}
@@ -560,12 +561,8 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={workflowColumns}
-                                    dataSource={data.activities.map(
-                                        (activity) => ({
-                                            ...activity,
-                                            key: activity.id,
-                                        }),
-                                    )}
+                                    dataSource={data.activities}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
@@ -584,12 +581,8 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             >
                                 <Table
                                     columns={attachmentColumns}
-                                    dataSource={data.attachment_sheets.map(
-                                        (attachment, i) => ({
-                                            ...attachment,
-                                            key: i,
-                                        }),
-                                    )}
+                                    dataSource={data.attachment_sheets}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
