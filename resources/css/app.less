@@ -219,7 +219,8 @@
 .container-form-title {
     border-bottom: 1px solid #dadada;
     padding-left: 1rem;
-    padding-top: 5px;
+    padding-top: 11.5px;
+    padding-bottom: 6.5px;
 }
 
 .roles-grid {
@@ -356,10 +357,43 @@
     }
 }
 
+.ant-input,
+.ant-input-password,
+.ant-picker {
+    padding: 8px 11px;
+    background-color: #fafbfc;
+    border-color: #dfe1e6;
+}
 
-.ant-input-search  {
+.ant-input-number-input {
+    height: 40px;
+    background-color: #fafbfc;
+    border-color: #dfe1e6;
+}
+
+.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+    height: 40px;
+    background-color: #fafbfc;
+    border-color: #dfe1e6;
+}
+.ant-select-single .ant-select-selector .ant-select-selection-item,
+.ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+    line-height: 38px;
+}
+.ant-select-single:not(.ant-select-customize-input)
+    .ant-select-selector
+    .ant-select-selection-search-input {
+    height: 38px;
+}
+.ant-input-group .ant-input-affix-wrapper,
+.ant-input-group .ant-btn {
+    background-color: #fafbfc;
+    border-color: #dfe1e6;
+}
+
+.ant-input-search {
     & .ant-input-affix-wrapper {
-        border: 1px solid #E7E8F2;
+        border: 1px solid #e7e8f2;
     }
 
     & .ant-input {
@@ -367,12 +401,12 @@
         font-weight: 400;
 
         &::placeholder {
-            color:#7A869A ;
+            color: #7a869a;
         }
     }
 
     & .ant-input-search-button {
-        border: 1px solid #E7E8F2;
+        border: 1px solid #e7e8f2;
         border-left: 0;
 
         & .anticon-search {
@@ -387,12 +421,13 @@
         height: 40px;
     }
 
-    .ant-select-single .ant-select-selector .ant-select-selection-placeholder, .ant-select-single .ant-select-selector .ant-select-selection-item {
+    .ant-select-single .ant-select-selector .ant-select-selection-placeholder,
+    .ant-select-single .ant-select-selector .ant-select-selection-item {
         line-height: 40px;
-        color: #33343D;
+        color: #33343d;
     }
 
     .ant-select-arrow {
-        color: #33343D;
+        color: #33343d;
     }
 }

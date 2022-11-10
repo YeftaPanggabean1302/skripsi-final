@@ -17,7 +17,7 @@ const Container = ({ title, children, size = "md" }: Props) => {
             style={{ flexDirection: "column" }}
         >
             <Row className="container-form-title">
-                <Typography.Title level={5}>{title}</Typography.Title>
+                <Typography.Title level={5} style={{ color: '#01058A' }}>{title}</Typography.Title>
             </Row>
             <Col
                 xl={{ offset: 6, span: spanSize }}
