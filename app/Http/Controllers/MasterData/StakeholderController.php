@@ -22,8 +22,7 @@ class StakeholderController extends Controller
     public function __construct(
         private readonly StakeholderIndexApplication $stakeholderIndexApplication,
         private readonly StakeholderCrudApplication $stakeholderCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -76,11 +75,11 @@ class StakeholderController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
         return Inertia::render('MasterData/Stakeholders/Show', [
             'data' => new DetailResource(
-                $this->stakeholderCrudApplication->find($id)
+                $this->stakeholderCrudApplication->find((int) $id)
             ),
         ]);
     }
@@ -91,11 +90,11 @@ class StakeholderController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
         return Inertia::render('MasterData/Stakeholders/Edit', [
             'data' => new EditResource(
-                $this->stakeholderCrudApplication->find($id)
+                $this->stakeholderCrudApplication->find((int) $id)
             ),
         ]);
     }
@@ -108,8 +107,9 @@ class StakeholderController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function update(StakeholderUpdateRequest $request, int $id)
+    public function update(StakeholderUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->stakeholderCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/stakeholders/{$id}", 'Data stakeholder berhasil diperbaharui.');
@@ -122,9 +122,9 @@ class StakeholderController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function delete(int $id)
+    public function delete($id)
     {
-        $this->stakeholderCrudApplication->delete($id);
+        $this->stakeholderCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil dihapus.');
     }

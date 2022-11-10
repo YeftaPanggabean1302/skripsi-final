@@ -24,8 +24,7 @@ class UserController extends Controller
         private readonly UserIndexApplication $userIndexApplication,
         private readonly UserLdapApplication  $userLdapApplication,
         private readonly RoleService          $roleService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -61,10 +60,10 @@ class UserController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
         return Inertia::render('Users/Detail', [
-            'data' => $this->userCrudApplication->find($id)
+            'data' => $this->userCrudApplication->find((int) $id)
         ]);
     }
 
@@ -74,8 +73,10 @@ class UserController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
+        $id = (int) $id;
+
         return Inertia::render('Users/FormUser', [
             'isUpdate' => true,
             'id' => $id,
@@ -108,9 +109,9 @@ class UserController extends Controller
      * @param UserUpdateRequest $request
      * @return Redirector|RedirectResponse
      */
-    public function update(int $id, UserUpdateRequest $request): Redirector|RedirectResponse
+    public function update($id, UserUpdateRequest $request): Redirector|RedirectResponse
     {
-        $this->userCrudApplication->update($id, $request);
+        $this->userCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/users', 'Berhasil memperbaharui data pengguna');
     }
@@ -121,9 +122,9 @@ class UserController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->userCrudApplication->delete($id);
+        $this->userCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/users', 'Berhasil menghapus data pengguna');
     }
@@ -146,8 +147,10 @@ class UserController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function syncSingle(int $id): Redirector|RedirectResponse
+    public function syncSingle($id): Redirector|RedirectResponse
     {
+        $id = (int) $id;
+
         $this->userLdapApplication->ldapSync($id);
 
         return ApplicationLayer::responseSuccess("/users/{$id}", 'Berhasil melakukan sync 1 pengguna dari LDAP');

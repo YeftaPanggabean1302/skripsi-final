@@ -64,9 +64,9 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id)
+    public function show($id)
     {
-        $data = $this->notificationSettingCrudApplication->findById($id);
+        $data = $this->notificationSettingCrudApplication->findById((int) $id);
 
         return Inertia::render('Notifications/Detail', [
             'data' => new DetailResource($data),
@@ -79,9 +79,9 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id)
+    public function edit($id)
     {
-        $data = $this->notificationSettingCrudApplication->findById($id);
+        $data = $this->notificationSettingCrudApplication->findById((int) $id);
 
         return Inertia::render('Notifications/Edit', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
@@ -109,8 +109,9 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return RedirectResponse
      */
-    public function update(FormUpdateRequest $request, int $id)
+    public function update(FormUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->notificationSettingCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/notification-settings/{$id}", "Data notifikasi berhasil diperbaharui");
