@@ -112,23 +112,23 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 onFinish={onSubmit}
                 layout="vertical"
             >
-                <Row align="middle" justify="end">
+                <Row
+                    align="middle"
+                    justify="end"
+                    style={{ marginBottom: "10px" }}
+                >
                     <Space direction="horizontal">
+                        <Button className="btn-outline" onClick={cancelHandler}>
+                            Batal
+                        </Button>
+
                         <Button
                             loading={isLoading}
                             disabled={!isValid}
                             type="primary"
-                            className="btn-success"
                             htmlType="submit"
                         >
                             Kirim
-                        </Button>
-                        <Button
-                            type="primary"
-                            className="btn-danger"
-                            onClick={cancelHandler}
-                        >
-                            Kembali
                         </Button>
                     </Space>
                 </Row>
