@@ -8,6 +8,7 @@ import {
     TDataLegalReview,
     TPropsLegalReview,
     TableColumn,
+    ELegalReviewStatus,
 } from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
 import { checkPermission } from "@/Utils/utils";
@@ -25,6 +26,22 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
         checkPermission(permissions, Permission.tambahLegalReview),
     );
 
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case ELegalReviewStatus.DRAFT:
+                return "red";
+            case ELegalReviewStatus.APPROVAL_LEGAL_REVIEW:
+            case ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_KADIV_DH:
+            case ELegalReviewStatus.LEGAL_REVIEW_APPROVED_FROM_RECEIVER:
+            case ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL:
+                return "green";
+            case ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW:
+                return "yellow";
+            default:
+                return "blue";
+        }
+    };
+
     const columns: TableColumnsType<TDataLegalReview> = React.useMemo(
         () =>
             TableColumn.map((el) => {
@@ -33,7 +50,7 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
                         return {
                             ...el,
                             render: (p, record) => {
-                                return <Tag>{record.status}</Tag>;
+                                return <Tag color={getStatusColor(record.status)}>{record.status}</Tag>;
                             },
                         };
                     case "attachments_sheet_upload_file":

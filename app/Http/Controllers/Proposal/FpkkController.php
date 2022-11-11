@@ -126,8 +126,8 @@ class FpkkController extends Controller
      */
     public function edit($id): Response
     {
-        $data = $this->fpkkCrudApplication->find($id);
-        
+        $data = $this->fpkkCrudApplication->find((int) $id);
+
         abort_if(!in_array($data->status, [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK]) && Auth::user()->role->name !== User::find($data->created_by)->role->name, 403);
 
         $props = [

@@ -10,6 +10,8 @@ export const getStatusProposal = (status: string) => {
         case EProposalStatus.UploadFinal:
         case EProposalStatus.Done:
             return "green";
+        case EProposalStatus.Feedback:
+            return "yellow";
         default:
             return undefined;
     }

@@ -77,7 +77,7 @@ const MenuLabel = ({ label }: { label: string }) => (
 );
 
 const SubMenuLabel = ({ label }: { label: string }) => (
-    <Typography.Text style={{ fontSize: '12px', color: '#999999' }}>{label}</Typography.Text>
+    <Typography.Text style={{ fontSize: '12px' }}>{label}</Typography.Text>
 );
 
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
@@ -210,7 +210,10 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                 "#report",
                 <MenuIcon src="/images/report-icon.svg" />,
                 [
-                    getItem("Tahapan Berdasarkan Sektor", Route.ReportSector),
+                    getItem(
+                        <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
+                        Route.ReportSector,
+                    ),
                     getItem(
                         <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
                         Route.ReportSectorBudget,

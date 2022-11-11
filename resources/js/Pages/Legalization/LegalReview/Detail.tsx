@@ -71,7 +71,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         {
             title: "Revisi",
             render: (record, row, i) => (
-                <div key={i}>{(data.attachment_sheets.length - i) + 1}</div>
+                <div key={i}>{(data.attachments.length - i) + 1}</div>
             ),
         },
         {
@@ -451,6 +451,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                 <Table
                                     columns={workflowColumns}
                                     dataSource={data.activities}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
@@ -470,6 +471,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                 <Table
                                     columns={reviewColumns}
                                     dataSource={data.pks.attachments}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
@@ -489,6 +491,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                 <Table
                                     columns={attachmentColumns}
                                     dataSource={data.attachments}
+                                    rowKey="id"
                                     pagination={false}
                                 />
                             </BoxContainer>
