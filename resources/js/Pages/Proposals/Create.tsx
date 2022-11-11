@@ -200,6 +200,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="proposal_number"
                             label="No Proposal"
+                            required
                         >
                             <Input placeholder="Nomor Proposal" />
                         </Form.Item>
@@ -210,6 +211,7 @@ const Create = (props: TPropsCreatePage) => {
                                     rules={[yupSync]}
                                     name="sector_id"
                                     label="Pilih Sektor"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Sektor"
@@ -227,6 +229,7 @@ const Create = (props: TPropsCreatePage) => {
                                     rules={[yupSync]}
                                     name="beneficiary_id"
                                     label="Penerima Bantuan"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Penerima Bantuan"
@@ -295,6 +298,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="title"
                             label="Judul Proposal"
+                            required
                         >
                             <Input placeholder="Judul Proposal" />
                         </Form.Item>
@@ -303,6 +307,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="type"
                             label="Tipe Proposal"
+                            required
                         >
                             <Select
                                 placeholder="Tipe Proposal"
@@ -315,6 +320,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="description"
                             label="Rincian Kegiatan"
+                            required
                         >
                             <Input.TextArea placeholder="Rincian Kegiatan" />
                         </Form.Item>
@@ -323,6 +329,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="number_of_beneficiary"
                             label="Jumlah Penerima Manfaat"
+                            required
                         >
                             <InputNumber
                                 placeholder="Jumlah Penerima Manfaat"
@@ -334,6 +341,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="location_id"
                             label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
+                            required
                         >
                             <Select
                                 placeholder="Wilayah"
@@ -350,6 +358,7 @@ const Create = (props: TPropsCreatePage) => {
                             rules={[yupSync]}
                             name="proposed_budget"
                             label="Anggaran Usulan"
+                            required
                         >
                             <InputNumber
                                 style={{ width: "100%" }}
