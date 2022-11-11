@@ -136,8 +136,11 @@ class StakeholderController extends Controller
      */
     public function syncToSherma(): RedirectResponse|Redirector
     {
-        $this->stakeholderCrudApplication->syncToSherma();
+        if (!config('smi.sherma_sync_on')) {
+            return ApplicationLayer::responseSuccess('/stakeholders', 'Maaf, sync ke db sherma masih belum di aktifkan.');
+        }
 
+        $this->stakeholderCrudApplication->syncToSherma();
         return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil sync ke sherma.');
     }
 }
