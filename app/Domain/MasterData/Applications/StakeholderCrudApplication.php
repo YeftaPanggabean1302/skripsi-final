@@ -2,10 +2,11 @@
 
 namespace App\Domain\MasterData\Applications;
 
-use App\Domain\MasterData\Models\ShermaStakeholder;
+use App\Domain\MasterData\Models\ShermaGroupStakeholder;
 use App\Domain\MasterData\Models\Stakeholder;
 use App\Domain\MasterData\Services\ShermaStakeholderService;
 use App\Domain\MasterData\Services\StakeholderService;
+use App\Shareds\GenerateAdditionalField;
 use Illuminate\Support\Facades\DB;
 
 class StakeholderCrudApplication
@@ -13,8 +14,7 @@ class StakeholderCrudApplication
     public function __construct(
         private readonly StakeholderService $stakeholderService,
         private readonly ShermaStakeholderService $shermaStakeholderService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -32,14 +32,12 @@ class StakeholderCrudApplication
      * Fungsi ini untuk membuat data baru stakeholder
      *
      * @param array $attributes
-     * @return void
+     * @return Stakeholder
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Stakeholder
     {
-        $stakeholder = new Stakeholder();
-        $stakeholder->fill($attributes);
-        $this->stakeholderService->create($stakeholder);
+        return $this->stakeholderService->stakeholder->create($attributes);
     }
 
     /**
@@ -53,8 +51,7 @@ class StakeholderCrudApplication
     public function update(int $id, array $attributes): void
     {
         $stakeholder = $this->find($id);
-        $stakeholder->fill($attributes);
-        $this->stakeholderService->update($stakeholder);
+        $stakeholder->update($attributes);
     }
 
     /**
@@ -65,8 +62,9 @@ class StakeholderCrudApplication
      * @throws \Throwable
      */
     public function delete(int $id): void
-    {        
-        $this->stakeholderService->delete($id);
+    {
+        $stakeholder = $this->find($id);
+        $stakeholder->delete();
     }
 
     /**
@@ -77,23 +75,36 @@ class StakeholderCrudApplication
      */
     public function syncToSherma(): void
     {
-        $stakeholders = $this->stakeholderService->findAll();
-        foreach ($stakeholders->chunk(30) as $items) {
-            foreach ($items as $item) {
-                if (!$item->shermaStakeholder) {
-                    $shermaStakeholder = new ShermaStakeholder();
-                    $shermaStakeholder->fill([
-                        'id' => $item->sherma_stakeholder_id,
-                        'position' => $item->department,
-                        'phone_number' => $item->phone1,
-                        'email' => $item->email1,
-                        'additional' => json_encode([]),
-                        'name' => $item->proposer,
-                        'scr_division' => $item->scr_division,
-                    ]);
-                    $this->shermaStakeholderService->create($shermaStakeholder);
+        DB::transaction(function () {
+            $stakeholders = $this->stakeholderService->findAll();
+            $shermaGroupStakeholder = ShermaGroupStakeholder::onyTjsl()->first();
+            foreach ($stakeholders->chunk(30) as $items) {
+                foreach ($items as $item) {
+                    $this->shermaStakeholderService->shermaStakeholder->firstOrCreate(
+                        [
+                            'id' => $item->sherma_stakeholder_id,
+                        ],
+                        [
+                            'position' => $item->department,
+                            'phone_number' => $item->mobile,
+                            'email' => $item->email1,
+                            'additional' => json_encode(
+                                [
+                                    (new GenerateAdditionalField())
+                                        ->setId('1633578911-850u-9ans-rq18syqur')
+                                        ->setLabel('PIC/CP')
+                                        ->setTooltip('Silakan input nama Person In Charge atau Contact Person Stakeholder')
+                                        ->setValue($item->name)
+                                ]
+                            ),
+                            'name' => $item->proposer,
+                            'scr_division' => $item->scr_division,
+                        ]
+                    )
+                        ->shermaGroupStakeholders()
+                        ->sync($shermaGroupStakeholder->id);
                 }
             }
-        }
+        });
     }
 }

@@ -62,9 +62,9 @@ class StakeholderController extends Controller
      */
     public function store(StakeholderCreateRequest $request): RedirectResponse|Redirector
     {
-        $this->stakeholderCrudApplication->create($request->validated());
+        $stakeholder = $this->stakeholderCrudApplication->create($request->validated());
 
-        $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : '/stakeholders';
+        $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : "/stakeholders/{$stakeholder->id}";
 
         return ApplicationLayer::responseSuccess($path, 'Data stakeholder berhasil disimpan.');
     }
@@ -109,8 +109,7 @@ class StakeholderController extends Controller
      */
     public function update(StakeholderUpdateRequest $request, $id)
     {
-        $id = (int) $id;
-        $this->stakeholderCrudApplication->update($id, $request->validated());
+        $this->stakeholderCrudApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/stakeholders/{$id}", 'Data stakeholder berhasil diperbaharui.');
     }
