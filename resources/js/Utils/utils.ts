@@ -172,6 +172,7 @@ export const getRememberedUser = (): RememberUserParams | null => {
     return null;
 };
 
+// How to use MoneyFormatter : MoneyFormatter.format(val);
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
 export const createYupSync = (schema) => {
