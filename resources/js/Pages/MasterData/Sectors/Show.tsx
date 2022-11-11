@@ -71,6 +71,9 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                         <Descriptions.Item label="Status">
                             {data.is_active ? "Aktif" : "Tidak Aktif"}
                         </Descriptions.Item>
+                        <Descriptions.Item label="Keterangan">
+                            {data.description}
+                        </Descriptions.Item>
                     </Descriptions>
                 </Col>
             </Row>

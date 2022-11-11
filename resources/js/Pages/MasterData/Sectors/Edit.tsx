@@ -9,7 +9,7 @@ import { useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormSectors, TPropsSector } from "@/Modules/Sectors";
-import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
+import { anyComma, createYupSync, each3Digits, MoneyFormatter } from "@/Utils/utils";
 
 const DummyYears = [
     {
@@ -124,9 +124,9 @@ const CreatePage = ({ data }: TPropsSector) => {
                                 placeholder="Jumlah Anggaran"
                                 style={{ width: '100%' }}
                                 formatter={(value) =>
-                                    `${value}`?.replace(each3Digits, ",")
+                                    MoneyFormatter.format(parseInt(`${value}`))
                                 }
-                                parser={(value) => value?.replace(anyComma, "")}
+                                parser={(value) => value?.replaceAll(".", "")}
                             />
                         </Form.Item>
 
