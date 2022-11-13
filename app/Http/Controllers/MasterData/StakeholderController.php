@@ -63,7 +63,6 @@ class StakeholderController extends Controller
     public function store(StakeholderCreateRequest $request): RedirectResponse|Redirector
     {
         $stakeholder = $this->stakeholderCrudApplication->create($request->validated());
-
         $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : "/stakeholders/{$stakeholder->id}";
 
         return ApplicationLayer::responseSuccess($path, 'Data stakeholder berhasil disimpan.');
@@ -140,7 +139,7 @@ class StakeholderController extends Controller
             return ApplicationLayer::responseSuccess('/stakeholders', 'Maaf, sync ke db sherma masih belum di aktifkan.');
         }
 
-        $this->stakeholderCrudApplication->syncToSherma();
+        $this->stakeholderCrudApplication->syncAll();
         return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil sync ke sherma.');
     }
 }
