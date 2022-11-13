@@ -58,7 +58,7 @@ type BreadcrumbItem = {
 type MainProps = {
     children: React.ReactNode;
     title: string;
-    breadcrumbs: BreadcrumbItem[];
+    breadcrumbs?: BreadcrumbItem[];
 };
 
 const MenuIcon = ({ src, width = 24, height = width }: { src: string; width?: number, height?: number }) => (
@@ -511,24 +511,26 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         flexDirection: "column",
                     }}
                 >
-                    <Breadcrumb
-                        separator="&#8226;"
-                        style={{
-                            marginTop: "16px",
-                        }}
-                    >
-                        {breadcrumbs.map(({ label, href }, index) => (
-                            <Breadcrumb.Item key={index}>
-                                {href ? (
-                                    <InertiaLink href={href}>
-                                        {label}
-                                    </InertiaLink>
-                                ) : (
-                                    label
-                                )}
-                            </Breadcrumb.Item>
-                        ))}
-                    </Breadcrumb>
+                    {!!breadcrumbs?.length && (
+                        <Breadcrumb
+                            separator="&#8226;"
+                            style={{
+                                marginTop: "16px",
+                            }}
+                        >
+                            {breadcrumbs.map(({ label, href }, index) => (
+                                <Breadcrumb.Item key={index}>
+                                    {href ? (
+                                        <InertiaLink href={href}>
+                                            {label}
+                                        </InertiaLink>
+                                    ) : (
+                                        label
+                                    )}
+                                </Breadcrumb.Item>
+                            ))}
+                        </Breadcrumb>
+                    )}
                     <div
                         style={{
                             paddingBottom: "16px",
