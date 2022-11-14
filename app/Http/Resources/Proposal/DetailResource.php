@@ -49,7 +49,7 @@ class DetailResource extends JsonResource
         }
 
         if ($finalAssessmentAttachment = $this->getFinalAttachmentAssessment()) {
-            $attachments->push($finalAssessmentAttachment)->sortByDesc('id');
+            $attachments->push($finalAssessmentAttachment);
         }
 
         $attachments = $attachments->sortByDesc('id');
