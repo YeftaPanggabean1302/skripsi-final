@@ -1,7 +1,9 @@
 ---
 - name: Deployment to DOT Sandbox
   hosts: develop
-  remote_user: project
+  remote_user: ajeng
+  become: yes
+  become_user: project
   gather_facts: no
   vars:
     deploy_path: /var/www/project/smi-tjsl-dev.dot.co.id
