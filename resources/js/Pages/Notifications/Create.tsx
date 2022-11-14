@@ -337,70 +337,81 @@ const Create = (props: TProps): JSX.Element => {
                                 <Col md={{ span: 14 }}>
                                     <Form.Item
                                         name="body"
-                                        label="Deskripsi"
+                                        label={
+                                            watchSendVia === "email"
+                                                ? "Deskripsi"
+                                                : "Keterangan"
+                                        }
                                         rules={[yupSync]}
                                     >
                                         <RichTextInput ref={inputBodyRef} />
                                     </Form.Item>
                                 </Col>
-                                <Col md={{ span: 10 }}>
-                                    <Form.Item label="Variable Templates">
-                                        <div
-                                            style={{
-                                                height: 350,
-                                                overflow: "auto",
-                                            }}
-                                        >
-                                            <List
-                                                dataSource={
-                                                    (watchSendVia ===
-                                                        "whatsapp" &&
-                                                        templateVariables.filter(
-                                                            (variable) =>
-                                                                !excludeWhatsappVariables.includes(
-                                                                    variable.name,
-                                                                ),
-                                                        )) ||
-                                                    (watchSendVia === "email" &&
-                                                        templateVariables) ||
-                                                    []
-                                                }
-                                                renderItem={(item) => (
-                                                    <List.Item key={item.name}>
-                                                        <Row
-                                                            gutter={12}
-                                                            align="middle"
-                                                            style={{
-                                                                width: "100%",
-                                                            }}
+                                {watchSendVia === "email" && (
+                                    <Col md={{ span: 10 }}>
+                                        <Form.Item label="Variable Templates">
+                                            <div
+                                                style={{
+                                                    height: 350,
+                                                    overflow: "auto",
+                                                }}
+                                            >
+                                                <List
+                                                    dataSource={
+                                                        (watchSendVia ===
+                                                            "whatsapp" &&
+                                                            templateVariables.filter(
+                                                                (variable) =>
+                                                                    !excludeWhatsappVariables.includes(
+                                                                        variable.name,
+                                                                    ),
+                                                            )) ||
+                                                        (watchSendVia ===
+                                                            "email" &&
+                                                            templateVariables) ||
+                                                        []
+                                                    }
+                                                    renderItem={(item) => (
+                                                        <List.Item
+                                                            key={item.name}
                                                         >
-                                                            <Col span={12}>
-                                                                <Button
-                                                                    type="dashed"
-                                                                    block
-                                                                    onClick={() =>
-                                                                        handleBodyTemplate(
-                                                                            item.name,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {item.name}
-                                                                </Button>
-                                                            </Col>
-                                                            <Col span={12}>
-                                                                <Typography.Text type="secondary">
-                                                                    {
-                                                                        item.description
-                                                                    }
-                                                                </Typography.Text>
-                                                            </Col>
-                                                        </Row>
-                                                    </List.Item>
-                                                )}
-                                            />
-                                        </div>
-                                    </Form.Item>
-                                </Col>
+                                                            <Row
+                                                                gutter={12}
+                                                                align="middle"
+                                                                style={{
+                                                                    width: "100%",
+                                                                }}
+                                                            >
+                                                                <Col span={12}>
+                                                                    <Button
+                                                                        type="dashed"
+                                                                        block
+                                                                        onClick={() =>
+                                                                            handleBodyTemplate(
+                                                                                item.name,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            item.name
+                                                                        }
+                                                                    </Button>
+                                                                </Col>
+                                                                <Col span={12}>
+                                                                    <Typography.Text type="secondary">
+                                                                        {
+                                                                            item.description
+                                                                        }
+                                                                    </Typography.Text>
+                                                                </Col>
+                                                            </Row>
+                                                        </List.Item>
+                                                    )}
+                                                />
+                                            </div>
+                                        </Form.Item>
+                                    </Col>
+                                )}
                                 <Col md={{ span: 14 }}>
                                     <Form.Item
                                         name="is_active"
