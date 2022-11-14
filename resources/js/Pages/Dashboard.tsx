@@ -69,10 +69,7 @@ const generatePalete = (arr: string[]): string[] => {
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
-        <Main
-            title="Dashboard"
-            breadcrumbs={[{ label: "Dashboard", href: "/" }]}
-        >
+        <Main title="Dashboard">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <FilterForm />
@@ -109,7 +106,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                 {props?.proposal_progress_percentages !== null && (
                     <Col span={24}>
                         <MenuCard title="Rekap Progres Program">
-                            <Row gutter={24}>
+                            <Row gutter={24} style={{ height: "216px" }}>
                                 <Col span={8}>
                                     <Row>
                                         <Col span={24}>
@@ -132,7 +129,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 )}
                                                 angleField="value"
                                                 colorField="type"
-                                                autoFit
+                                                height={172}
                                                 tooltip={{
                                                     formatter: (datum) => {
                                                         return {
@@ -192,6 +189,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 },
                                             },
                                         }}
+                                        height={216}
                                         tooltip={{
                                             formatter: (datum) => {
                                                 return {
@@ -212,7 +210,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <Col span={12}>
                             <MenuCard title="Presentase Anggaran Alokasi : Komitmen">
                                 <Row>
-                                    <Col span={12}>
+                                    <Col span={12} style={{ height: "216px" }}>
                                         <Row>
                                             <Col span={24}>
                                                 <PieChart
@@ -262,7 +260,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         content: "{value}%",
                                                         style: {
                                                             textAlign: "center",
-                                                            fontSize: 14,
+                                                            fontSize: 10,
                                                         },
                                                     }}
                                                     tooltip={{
@@ -282,7 +280,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             };
                                                         },
                                                     }}
-                                                    autoFit
+                                                    height={140}
+                                                    appendPadding={0}
                                                 />
                                             </Col>
                                             <Col span={24}>
@@ -388,6 +387,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     };
                                                 },
                                             }}
+                                            height={216}
                                         />
                                     </Col>
                                 </Row>
@@ -397,7 +397,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <Col span={12}>
                             <MenuCard title="Presentase Anggaran Komitmen : Realisasi">
                                 <Row>
-                                    <Col span={12}>
+                                    <Col span={12} style={{ width: "216px" }}>
                                         <Row>
                                             <Col span={24}>
                                                 <PieChart
@@ -447,7 +447,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         content: "{value}%",
                                                         style: {
                                                             textAlign: "center",
-                                                            fontSize: 14,
+                                                            fontSize: 10,
                                                         },
                                                     }}
                                                     xAxis={{
@@ -475,7 +475,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             };
                                                         },
                                                     }}
-                                                    autoFit
+                                                    height={140}
+                                                    appendPadding={0}
                                                 />
                                             </Col>
 
@@ -583,6 +584,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     };
                                                 },
                                             }}
+                                            height={216}
                                         />
                                     </Col>
                                 </Row>
@@ -594,7 +596,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     <Col span={16}>
                         <MenuCard title="Program Berdasarkan Stakeholder">
                             <Row gutter={24}>
-                                <Col span={8}>
+                                <Col span={8} style={{ height: "216px" }}>
                                     <Row>
                                         <Col span={24}>
                                             <DonutChart
@@ -626,7 +628,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 }}
                                                 angleField="value"
                                                 colorField="type"
-                                                autoFit
+                                                height={172}
                                                 label={false}
                                             />
                                         </Col>
@@ -685,6 +687,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 };
                                             },
                                         }}
+                                        height={216}
                                     />
                                 </Col>
                             </Row>
@@ -693,70 +696,83 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                 )}
                 {props?.paid_proposal_by_province !== null && (
                     <Col span={8} style={{ height: "auto" }}>
-                        <MenuCard
-                            title="Anggaran Per Wilayah"
-                            style={{ height: "100%" }}
-                        >
-                            <List
-                                grid={{
-                                    gutter: 16,
-                                    column: 1,
+                        <MenuCard title="Anggaran Per Wilayah">
+                            <div
+                                style={{
+                                    height: "216px",
+                                    overflowY: "auto",
+                                    margin: "0 -8px",
+                                    padding: "0 8px",
                                 }}
-                                dataSource={Object.keys(
-                                    props.paid_proposal_by_province,
-                                ).map((key) => ({
-                                    title: key,
-                                    percentage: Number(
-                                        props.paid_proposal_by_province[key],
-                                    ),
-                                }))}
-                                renderItem={(item, i) => (
-                                    <List.Item>
-                                        <Space
-                                            direction="vertical"
-                                            style={{ width: "100%" }}
-                                        >
-                                            <Row justify="space-between">
-                                                <Col>
-                                                    <Typography.Title
-                                                        level={5}
-                                                        style={{
-                                                            marginBottom: "0px",
-                                                        }}
-                                                    >
-                                                        {item.title}
-                                                    </Typography.Title>
-                                                </Col>
-                                                <Col>
-                                                    <Typography.Text
-                                                        type="secondary"
-                                                        style={{
-                                                            marginBottom: "0px",
-                                                        }}
-                                                    >
-                                                        {Number(
-                                                            item.percentage,
-                                                        ).toFixed(1)}
-                                                        %
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <ProgressChart
-                                                percent={item.percentage / 100}
-                                                color={[
-                                                    generatePalete(
-                                                        Object.keys(
-                                                            props.paid_proposal_by_province,
-                                                        ),
-                                                    )[i],
-                                                    "#E8EDF3",
-                                                ]}
-                                                autoFit
-                                            />
-                                        </Space>
-                                    </List.Item>
-                                )}
-                            />
+                            >
+                                <List
+                                    grid={{
+                                        gutter: 16,
+                                        column: 1,
+                                    }}
+                                    dataSource={Object.keys(
+                                        props.paid_proposal_by_province,
+                                    ).map((key) => ({
+                                        title: key,
+                                        percentage: Number(
+                                            props.paid_proposal_by_province[
+                                                key
+                                            ],
+                                        ),
+                                    }))}
+                                    renderItem={(item, i) => (
+                                        <List.Item>
+                                            <Space
+                                                direction="vertical"
+                                                style={{ width: "100%" }}
+                                            >
+                                                <Row justify="space-between">
+                                                    <Col>
+                                                        <Typography.Title
+                                                            level={5}
+                                                            style={{
+                                                                marginBottom:
+                                                                    "0px",
+                                                            }}
+                                                        >
+                                                            {item.title}
+                                                        </Typography.Title>
+                                                    </Col>
+                                                    <Col>
+                                                        <Typography.Text
+                                                            type="secondary"
+                                                            style={{
+                                                                marginBottom:
+                                                                    "0px",
+                                                            }}
+                                                        >
+                                                            {Number(
+                                                                item.percentage,
+                                                            ).toFixed(1)}
+                                                            %
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                <ProgressChart
+                                                    percent={
+                                                        item.percentage / 100
+                                                    }
+                                                    color={[
+                                                        generatePalete(
+                                                            Object.keys(
+                                                                props.paid_proposal_by_province,
+                                                            ),
+                                                        )[i],
+                                                        "#E8EDF3",
+                                                    ]}
+                                                    autoFit
+                                                />
+                                            </Space>
+                                        </List.Item>
+                                    )}
+                                    style={{ height: "216px" }}
+                                />
+                            </div>
                         </MenuCard>
                     </Col>
                 )}
@@ -784,7 +800,6 @@ const FilterForm = () => {
         <Form
             form={form}
             layout="vertical"
-            style={{ marginTop: "10px" }}
             initialValues={{
                 year: moment(queryParams.get("year") || new Date()),
                 subPeriod: queryParams.get("sub_period"),
@@ -796,7 +811,16 @@ const FilterForm = () => {
                     <Space>
                         <Form.Item
                             name="year"
-                            label="Tahun"
+                            label={
+                                <Typography.Text
+                                    style={{
+                                        color: "#01058A",
+                                        fontWeight: 500,
+                                    }}
+                                >
+                                    Tahun
+                                </Typography.Text>
+                            }
                             style={{
                                 width: "232px",
                             }}
@@ -812,7 +836,16 @@ const FilterForm = () => {
                         </Form.Item>
                         <Form.Item
                             name="subPeriod"
-                            label="Sub Periode"
+                            label={
+                                <Typography.Text
+                                    style={{
+                                        color: "#01058A",
+                                        fontWeight: 500,
+                                    }}
+                                >
+                                    Sub Periode
+                                </Typography.Text>
+                            }
                             style={{
                                 width: "232px",
                             }}
@@ -901,7 +934,23 @@ const FilterForm = () => {
                                 </Card>
                             }
                         >
-                            <Button icon={<FilterOutlined />}>Filter</Button>
+                            <Button
+                                size="large"
+                                icon={
+                                    <React.Fragment>
+                                        <img
+                                            src="/images/filter-icon.svg"
+                                            style={{
+                                                height: "24px",
+                                                width: "24px",
+                                                margin: "-1px 4px -1px 0",
+                                            }}
+                                        />
+                                    </React.Fragment>
+                                }
+                            >
+                                <span style={{ width: "67px" }}>Filter</span>
+                            </Button>
                         </Dropdown>
                     </Form.Item>
                 </Col>
