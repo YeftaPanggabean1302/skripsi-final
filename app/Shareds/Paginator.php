@@ -136,7 +136,6 @@ class Paginator
                             'realization' => $total_spm,
                         ]);
                     }
-                    // dd($sectorPhase);
                 }
             }
 
