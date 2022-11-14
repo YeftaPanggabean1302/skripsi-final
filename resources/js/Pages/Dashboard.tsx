@@ -121,7 +121,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -166,7 +166,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                    key
+                                                key
                                                 ],
                                             ),
                                         }))}
@@ -605,7 +605,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -651,7 +651,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .paid_proposal_by_stakeholder[
-                                                    key
+                                                key
                                                 ],
                                             ),
                                         }))}
