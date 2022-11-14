@@ -244,6 +244,13 @@ const EditPage = (props: TPropsStakeholder) => {
                         >
                             <Input />
                         </Form.Item>
+                        <Form.Item
+                            label="Mobile"
+                            name="mobile"
+                            rules={[yupSync]}
+                        >
+                            <Input />
+                        </Form.Item>
                         <Form.List name="phone" initialValue={[undefined]}>
                             {(fields, { add, remove }) => {
                                 return (
@@ -320,13 +327,6 @@ const EditPage = (props: TPropsStakeholder) => {
                                 );
                             }}
                         </Form.List>
-                        <Form.Item
-                            label="Mobile"
-                            name="mobile"
-                            rules={[yupSync]}
-                        >
-                            <Input />
-                        </Form.Item>
                         <Form.List name="fax" initialValue={[undefined]}>
                             {(fields, { add, remove }) => (
                                 <>

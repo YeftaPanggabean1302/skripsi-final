@@ -2,19 +2,14 @@
 
 namespace App\Domain\MasterData\Applications;
 
-use App\Domain\MasterData\Models\ShermaStakeholder;
 use App\Domain\MasterData\Models\Stakeholder;
-use App\Domain\MasterData\Services\ShermaStakeholderService;
 use App\Domain\MasterData\Services\StakeholderService;
-use Illuminate\Support\Facades\DB;
 
 class StakeholderCrudApplication
 {
     public function __construct(
         private readonly StakeholderService $stakeholderService,
-        private readonly ShermaStakeholderService $shermaStakeholderService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -32,14 +27,12 @@ class StakeholderCrudApplication
      * Fungsi ini untuk membuat data baru stakeholder
      *
      * @param array $attributes
-     * @return void
+     * @return Stakeholder
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Stakeholder
     {
-        $stakeholder = new Stakeholder();
-        $stakeholder->fill($attributes);
-        $this->stakeholderService->create($stakeholder);
+        return $this->stakeholderService->createWithSync($attributes);
     }
 
     /**
@@ -53,8 +46,7 @@ class StakeholderCrudApplication
     public function update(int $id, array $attributes): void
     {
         $stakeholder = $this->find($id);
-        $stakeholder->fill($attributes);
-        $this->stakeholderService->update($stakeholder);
+        $this->stakeholderService->updateWithSync($stakeholder, $attributes);
     }
 
     /**
@@ -65,8 +57,9 @@ class StakeholderCrudApplication
      * @throws \Throwable
      */
     public function delete(int $id): void
-    {        
-        $this->stakeholderService->delete($id);
+    {
+        //TODO: untuk sementara aksi hapus hanya untuk lokal stakeholder, butuh konfirmasi/persetujuan dengan client untuk sync aksi hapus ke sherma
+        $this->find($id)->delete();
     }
 
     /**
@@ -75,25 +68,8 @@ class StakeholderCrudApplication
      * @return void
      * @throws \Throwable
      */
-    public function syncToSherma(): void
+    public function syncAll(): void
     {
-        $stakeholders = $this->stakeholderService->findAll();
-        foreach ($stakeholders->chunk(30) as $items) {
-            foreach ($items as $item) {
-                if (!$item->shermaStakeholder) {
-                    $shermaStakeholder = new ShermaStakeholder();
-                    $shermaStakeholder->fill([
-                        'id' => $item->sherma_stakeholder_id,
-                        'position' => $item->department,
-                        'phone_number' => $item->phone1,
-                        'email' => $item->email1,
-                        'additional' => json_encode([]),
-                        'name' => $item->proposer,
-                        'scr_division' => $item->scr_division,
-                    ]);
-                    $this->shermaStakeholderService->create($shermaStakeholder);
-                }
-            }
-        }
+        $this->stakeholderService->syncToSherma();
     }
 }
