@@ -68,16 +68,20 @@ class SummaryChartService
             return 0;
         }
 
-        $fullyPaidProposalCount = 0;
         foreach ($paidProposalIds as $item) {
-            $proposal = Proposal::where('id', $item->proposal_id)->first();
-            if ($proposal->is_usable == false) {
-                $fullyPaidProposalCount++;
+            $proposal = Proposal::where('id', $item->proposal_id)->with('assessment')->first();
+            if ($proposal->assessment->stage_percentage !== null) {
+                $stagePercentage = explode(',', $proposal->assessment->stage_percentage);
+                $totalProposal += count($stagePercentage) - 1;
             }
         }
+        
+        $paidProposalCount = Spm::where('status', ProposalStatus::DONE)
+            ->whereBetween('updated_at', [$startDate, $endDate])
+            ->count();
 
         try {
-            return round($fullyPaidProposalCount /  $totalProposal * 100, 2);
+            return round($paidProposalCount /  $totalProposal * 100, 2);
         } catch (DivisionByZeroError $e) {
             return 0;
         }
