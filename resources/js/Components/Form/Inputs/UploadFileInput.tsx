@@ -116,7 +116,7 @@ const UploadFileInput = forwardRef(
                     fileList={fileList}
                     showUploadList={showUploadList}
                 >
-                    <Button>
+                    <Button style={{ color: "#42526E" }}>
                         {placeholder} <DownOutlined />
                     </Button>
                 </Upload>

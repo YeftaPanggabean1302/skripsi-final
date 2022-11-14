@@ -121,14 +121,18 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                     <Row justify="start">
                         <Space>
                             <Button
+                                type="ghost"
+                                className="btn-outline"
+                                onClick={handleCancel}
+                            >
+                                Kembali
+                            </Button>
+                            <Button
                                 type="primary"
                                 htmlType="submit"
                                 disabled={!isValid || isLoading}
                             >
                                 Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
                             </Button>
                         </Space>
                     </Row>

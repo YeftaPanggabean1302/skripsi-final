@@ -13,6 +13,7 @@ const HeaderTitle: React.FC<HeaderTitleProps> = ({ title }) => {
                 color: "#01058A",
                 whiteSpace: "nowrap",
                 marginTop: "18px",
+                fontSize: "20px",
             }}
         >
             {title}
