@@ -61,7 +61,9 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                         <Link href={`${Route.User}/${record.id}`}>
                             {record.name}
                         </Link>
-                        <Typography.Text style={{ color: "gray" }}>
+                        <Typography.Text
+                            style={{ color: "gray", fontSize: "12px" }}
+                        >
                             {record.username}
                         </Typography.Text>
                     </Space>
