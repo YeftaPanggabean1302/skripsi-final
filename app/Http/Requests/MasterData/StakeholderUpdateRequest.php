@@ -57,7 +57,7 @@ class StakeholderUpdateRequest extends FormRequest
     {
         return [
             'title' => 'Gelar',
-            'name' => 'Nama',
+            'name' => 'CP Stakeholder',
             'department' => 'Jabatan',
             'scr' => 'SCR',
             'institution' => 'Institusi',
@@ -65,7 +65,7 @@ class StakeholderUpdateRequest extends FormRequest
             'address' => 'Alamat',
             'scr_division' => 'SCR Divisi',
             'stakeholder_group' => 'Grup Stakeholder',
-            'proposer' => 'CP Stakeholder',
+            'proposer' => 'Nama Pengusul',
             'phone1' => 'Nomor Telepon',
             'phone2' => 'Nomor Telepon',
             'phone3' => 'Nomor Telepon',

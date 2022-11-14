@@ -213,8 +213,12 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                     <HeaderTitle title="Tambah Draft Perjanjian Kerjasama (PKS)" />
 
                     <Space direction="horizontal">
-                        <Button loading={isLoading} onClick={handleDraft}>
-                            Draft
+                        <Button
+                            loading={isLoading}
+                            className="btn-outline"
+                            onClick={handleDraft}
+                        >
+                            Simpan
                         </Button>
                         <Button
                             loading={isLoading}
@@ -293,7 +297,10 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                             <Col>
                                 <Typography.Title
                                     level={5}
-                                    style={{ marginBottom: 0 }}
+                                    style={{
+                                        marginBottom: 0,
+                                        fontSize: "18px",
+                                    }}
                                 >
                                     Daftar Dokumen Pendukung
                                 </Typography.Title>

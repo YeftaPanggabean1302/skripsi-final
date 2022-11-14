@@ -3,6 +3,7 @@
 namespace App\Domain\MasterData\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class ShermaStakeholder extends Model
@@ -58,5 +59,15 @@ class ShermaStakeholder extends Model
     public function stakeholder(): HasOne
     {
         return $this->hasOne(Stakeholder::class, 'sherma_stakeholder_id');
+    }
+
+    /**
+     * Method ini untuk relasi pivot ke tabel sherma group stakeholders
+     *
+     * @return BelongsToMany
+     */
+    public function shermaGroupStakeholders(): BelongsToMany
+    {
+        return $this->belongsToMany(ShermaGroupStakeholder::class, 'pivot_group_stakeholders', 'stakeholder_id', 'group_stakeholder_id');
     }
 }

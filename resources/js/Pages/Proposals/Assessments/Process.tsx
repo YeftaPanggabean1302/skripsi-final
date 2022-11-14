@@ -26,7 +26,6 @@ import {
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
-import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import {
     anyComma,
     checkPermission,
@@ -37,6 +36,8 @@ import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
 import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -315,9 +316,18 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="handover_type"
-                                            label="Tipe Penyerahan"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: "12px",
+                                                    }}
+                                                >
+                                                    Tipe Penyerahan
+                                                </Typography.Text>
+                                            }
                                         >
                                             <Select
+
                                                 placeholder="PIlih tipe penyerahan"
                                                 options={assessmentTypeOption}
                                             />
@@ -327,7 +337,15 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="approved_budget"
-                                            label="Anggaran Disetujui"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: "12px",
+                                                    }}
+                                                >
+                                                    Anggaran Disetujui
+                                                </Typography.Text>
+                                            }
                                         >
                                             <InputNumber
                                                 placeholder="Anggaran Disetujui"
@@ -368,15 +386,26 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="upload_file"
-                                            label="File Assessment"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: '16px',
+                                                        marginTop: '2px',
+                                                        marginRight: '1rem',
+                                                    }}
+                                                >
+                                                    File Assessment
+                                                </Typography.Text>
+                                            }
+                                            style={{
+                                                flexDirection: 'row',
+                                            }}
                                         >
                                             <UploadTemplateInput
                                                 accept={docFileType}
                                                 module="assessments"
                                                 placeholder="Upload File Assessment"
-                                                templateUrl={
-                                                    download_template_assessment
-                                                }
+                                                templateUrl={download_template_assessment}
                                             />
                                         </Form.Item>
                                     </Col>

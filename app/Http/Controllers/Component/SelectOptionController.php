@@ -300,7 +300,7 @@ class SelectOptionController extends Controller
         return ApplicationLayer::responseJsonSuccess($data);
     }
 
-     /**
+    /**
      * Component select options get data proposal proposal_number by keyword
      *
      * @param SelectOptionRequest $request
@@ -348,7 +348,7 @@ class SelectOptionController extends Controller
             })
             ->when($request->module, function ($query, $module) {
                 $roles = ModuleName::getRolesByModule($module);
-                return $query->hasRoleName($roles);
+                return $query->hasRoleName($roles)->hasPriviledgeApproved();
             })
             ->orderBy('role_id')
             ->get()
@@ -394,7 +394,7 @@ class SelectOptionController extends Controller
             })
             ->when($request->module, function ($query, $module) {
                 $roles = ReminderName::getRolesByModule($module);
-                return $query->hasRoleName($roles);
+                return $query->hasRoleName($roles)->hasPriviledgeApproved();
             })
             ->orderBy('role_id')
             ->get()

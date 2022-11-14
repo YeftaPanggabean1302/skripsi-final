@@ -4,7 +4,6 @@ namespace App\Observers\MasterData;
 
 use App\Domain\MasterData\Models\Stakeholder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 
 class StakeholderObserver
 {
@@ -16,7 +15,6 @@ class StakeholderObserver
      */
     public function creating(Stakeholder $stakeholder): void
     {
-        $stakeholder->sherma_stakeholder_id = Str::uuid()->toString();
         $stakeholder->created_by = Auth::id();
         $stakeholder->updated_by = Auth::id();
     }
