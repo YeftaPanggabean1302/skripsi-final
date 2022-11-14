@@ -698,27 +698,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
               </Card>
             </Col>
 
-            <Col span={24}>
-              <BoxContainer
-                title={
-                  <Typography.Title
-                    level={5}
-                    style={{ marginBottom: 0 }}
-                  >
-                    Log History File Proposal
-                  </Typography.Title>
-                }
-                style={{ marginTop: "20px" }}
-                className="support-document-list"
-              >
-                <Table
-                  columns={attachmentColumns}
-                  dataSource={data.attachments}
-                  rowKey="id"
-                  pagination={false}
-                />
-              </BoxContainer>
-            </Col>
             <Col span={6}>
               <LogActivityCard
                 title="Workflow / Log Feedback Proposal"
@@ -741,6 +720,28 @@ const DetailPage = (props: TPropsProposalDetail) => {
                   borderRadius: "0 0 2px 2px",
                 }}
               />
+            </Col>
+
+            <Col span={24}>
+              <BoxContainer
+                title={
+                  <Typography.Title
+                    level={5}
+                    style={{ marginBottom: 0 }}
+                  >
+                    Log History File Proposal
+                  </Typography.Title>
+                }
+                style={{ marginTop: "20px" }}
+                className="support-document-list"
+              >
+                <Table
+                  columns={attachmentColumns}
+                  dataSource={data.attachments}
+                  rowKey="id"
+                  pagination={false}
+                />
+              </BoxContainer>
             </Col>
           </Row>
         </Container>
