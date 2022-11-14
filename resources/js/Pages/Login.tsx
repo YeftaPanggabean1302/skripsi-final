@@ -15,7 +15,7 @@ import {
     rememberUser,
 } from "@/Utils/utils";
 import { EndpointRoute } from "@/Enums/Route";
-import Input from "antd/lib/input/Input";
+import { Input } from 'antd';
 
 type TFormLogin = {
     username: string;
@@ -139,13 +139,13 @@ const Login = (): JSX.Element => {
                                         remember: rememberedUser?.remember || false,
                                     }}
                                     onFinish={onSubmit}
+                                    disabled={isLoading}
                                 >
                                     <Form.Item rules={[yupSync]} name="username" label="Username">
-                                        <Input placeholder="Username" disabled={isLoading}
-                                        />
+                                        <Input placeholder="Username" />
                                     </Form.Item>
                                     <Form.Item rules={[yupSync]} name="password" label="Password">
-                                        <Input type="password" placeholder="Password" disabled={isLoading} />
+                                        <Input.Password placeholder="Password" />
                                     </Form.Item>
                                     <Form.Item rules={[yupSync]} name="remember" valuePropName="checked">
                                         <Checkbox disabled={isLoading} >

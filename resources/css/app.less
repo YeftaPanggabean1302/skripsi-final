@@ -46,10 +46,39 @@
 
 .ant-table {
     border: 1px solid #e7e8f2;
+    font-size: 12px;
+}
+.ant-table-thead > tr > th {
+    font-weight: 600;
+}
+.ant-table-tbody > tr.ant-table-row:hover > td,
+.ant-table-tbody > tr > td.ant-table-cell-row-hover {
+    background: #e9e9ff;
 }
 
 .ant-table-thead > tr > th::before {
     display: none;
+}
+
+.ant-pagination-item-active {
+    border: unset;
+    background: #01048a;
+}
+.ant-pagination-item-active:hover {
+    border: unset;
+}
+.ant-pagination-item-active a {
+    color: white;
+}
+.ant-pagination-prev .ant-pagination-item-link,
+.ant-pagination-next .ant-pagination-item-link {
+    border: unset;
+}
+.ant-pagination-item-active:hover a {
+    color: white;
+}
+.ant-pagination-item {
+    border: unset;
 }
 
 .ant-descriptions-title {
@@ -260,6 +289,15 @@
     border-color: #0051cc;
 }
 
+.ant-card-head {
+    color: #01058a;
+    font-size: 14px;
+}
+.ant-card-head-title {
+    padding: 14px 0;
+    line-height: 17px;
+}
+
 .label {
     text-align: right;
     margin-right: 10px;
@@ -365,12 +403,29 @@
 .ant-input-password,
 .ant-picker {
     padding: 8px 11px;
+}
+
+.ant-input,
+.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled),
+.ant-picker {
     background-color: #fafbfc;
+    border-color: #dfe1e6;
+}
+
+.ant-input:focus,
+.ant-input-focused,
+.ant-picker.ant-picker-focused,
+.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled).ant-input-affix-wrapper-focused,
+.ant-select.ant-select-focused:not(.ant-select-disabled).ant-select:not(.ant-select-customize-input)
+    .ant-select-selector,
+.ant-input-number:not(.ant-input-number-disabled).ant-input-number-focused {
     border-color: #dfe1e6;
 }
 
 .ant-input-number-input {
     height: 40px;
+}
+.ant-input-number:not(.ant-input-number-disabled) .ant-input-number-input {
     background-color: #fafbfc;
     border-color: #dfe1e6;
 }
@@ -389,7 +444,8 @@
     .ant-select-selection-search-input {
     height: 38px;
 }
-.ant-input-group .ant-input-affix-wrapper,
+
+.ant-input-affix-wrapper,
 .ant-input-group .ant-btn {
     background-color: #fafbfc;
     border-color: #dfe1e6;
@@ -438,4 +494,12 @@
 
 .ant-table-cell {
     font-size: 12px;
+}
+
+.ant-select-selector {
+    height: 40px;
+}
+
+.ant-select-selection-placeholder {
+    line-height: 40px;
 }

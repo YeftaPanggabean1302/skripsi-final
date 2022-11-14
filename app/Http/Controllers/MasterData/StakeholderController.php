@@ -62,9 +62,8 @@ class StakeholderController extends Controller
      */
     public function store(StakeholderCreateRequest $request): RedirectResponse|Redirector
     {
-        $this->stakeholderCrudApplication->create($request->validated());
-
-        $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : '/stakeholders';
+        $stakeholder = $this->stakeholderCrudApplication->create($request->validated());
+        $path = $request->get('createmore') == 'true' ? '/stakeholders/create' : "/stakeholders/{$stakeholder->id}";
 
         return ApplicationLayer::responseSuccess($path, 'Data stakeholder berhasil disimpan.');
     }
@@ -109,8 +108,7 @@ class StakeholderController extends Controller
      */
     public function update(StakeholderUpdateRequest $request, $id)
     {
-        $id = (int) $id;
-        $this->stakeholderCrudApplication->update($id, $request->validated());
+        $this->stakeholderCrudApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/stakeholders/{$id}", 'Data stakeholder berhasil diperbaharui.');
     }
@@ -137,8 +135,11 @@ class StakeholderController extends Controller
      */
     public function syncToSherma(): RedirectResponse|Redirector
     {
-        $this->stakeholderCrudApplication->syncToSherma();
+        if (!config('smi.sherma_sync_on')) {
+            return ApplicationLayer::responseSuccess('/stakeholders', 'Maaf, sync ke db sherma masih belum di aktifkan.');
+        }
 
+        $this->stakeholderCrudApplication->syncAll();
         return ApplicationLayer::responseSuccess('/stakeholders', 'Data stakeholder berhasil sync ke sherma.');
     }
 }

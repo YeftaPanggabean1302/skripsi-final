@@ -179,14 +179,14 @@ class FsaService extends BaseService
                 activity()->disableLogging();
                 $fsa->proposal->update([
                     'phase' => $fsa->proposal->need_a_survey
-                    ? ProposalPhaseType::SURVEY
-                    : ProposalPhaseType::ASSESSMENT
+                        ? ProposalPhaseType::SURVEY
+                        : ProposalPhaseType::ASSESSMENT
                 ]);
 
                 activity()->enableLogging();
                 activityLogCustom($fsa->status === ProposalStatus::DONE, $fsa->proposal, 'Proses FSA final upload telah selesai', 'final upload');
 
-                if (!empty($attributes['upload_file'])) {
+                if (!empty($attrAttachment['upload_file'])) {
                     $fsa->attachments()->create($attrAttachment);
                 }
             });

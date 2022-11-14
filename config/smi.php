@@ -24,4 +24,6 @@ return [
 
     'mode_single_login' => env('MODE_SINGLE_LOGIN', false),
 
+    'sherma_sync_on' => env('SHERMA_SYNC_ON', false),
+
 ];
