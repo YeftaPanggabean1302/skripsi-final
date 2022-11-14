@@ -77,9 +77,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
             },
             {
                 title: "Revisi",
-                render: (record, row, i) => (
-                    <div key={i}>{data.attachments.length - i - 1}</div>
-                ),
+                dataIndex: "version",
+                key: "version",
             },
             {
                 title: "Lampiran",

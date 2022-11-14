@@ -42,9 +42,17 @@ class DetailResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         $attachments = collect($this->attachmentsFsa())
-            ->merge($this->attachmentsSurvey())
-            ->merge($this->attachmentsAssessment())
-            ->sortByDesc('id');
+            ->merge($this->attachmentsSurvey());
+
+        if ($newestAssessmentAttachment = $this->getNewestAttachmentAssessment()) {
+            $attachments->push($newestAssessmentAttachment);
+        }
+
+        if ($finalAssessmentAttachment = $this->getFinalAttachmentAssessment()) {
+            $attachments->push($finalAssessmentAttachment);
+        }
+
+        $attachments = $attachments->sortByDesc('id');
 
         return [
             'id' => $this->id,
@@ -222,12 +230,47 @@ class DetailResource extends JsonResource
     }
 
     /**
-     * Get all attachments in assessment
+     * Get newest assessment attachment
      *
-     * @return Collection|null
+     * @return \App\Domain\Common\Models\Attachment|null
      */
-    private function attachmentsAssessment(): ?Collection
+    private function getNewestAttachmentAssessment(): ?\App\Domain\Common\Models\Attachment
     {
-        return $this->assessment()->first()?->attachments()->get();
+        $assessment = $this->assessment()->first();
+
+        if (empty($assessment)) {
+            return null;
+        }
+
+        $attachments = $assessment->attachments()->get();
+        $newestAttachment = $assessment->status === ProposalStatus::DONE
+            ? $attachments->get(1)
+            : $attachments->get(0);
+
+        if (empty($newestAttachment)) {
+            return null;
+        }
+
+        $newestAttachment->version = $assessment->status === ProposalStatus::DONE
+            ? $attachments->count() - 2
+            : $attachments->count() - 1 ?? 0;
+
+        return $newestAttachment;
+    }
+
+    /**
+     * Get final assessment attachment
+     *
+     * @return \App\Domain\Common\Models\Attachment|null
+     */
+    private function getFinalAttachmentAssessment(): ?\App\Domain\Common\Models\Attachment
+    {
+        $assessment = $this->assessment()->first();
+
+        if (isset($assessment) && $assessment->status === ProposalStatus::DONE) {
+            return $assessment->attachments()->latest()->first();
+        }
+
+        return null;
     }
 }
