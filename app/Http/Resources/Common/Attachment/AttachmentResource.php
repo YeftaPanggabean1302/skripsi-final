@@ -31,6 +31,8 @@ class AttachmentResource extends JsonResource
             'upload_file_url' => count($split) > 1 ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]]) : null,
             'created_at' => $this->created_at->translatedFormat('d F Y'),
             'updated_at' => $this->updated_at->translatedFormat('d F Y'),
+            'causer_name' => $this->createdBy?->name,
+            'causer_role' => $this->createdBy?->role?->name,
         ];
     }
 }
