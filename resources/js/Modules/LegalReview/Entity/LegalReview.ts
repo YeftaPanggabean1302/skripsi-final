@@ -52,9 +52,12 @@ export type TLegalReviewApproval = {
 };
 
 export type TLegalReviewAttachment = {
-  version?: number;
+  id: number;
+  causer_name: string;
+  causer_role: string;
   upload_file: string;
   upload_file_url: string;
+  version?: number;
   created_at: string;
   updated_at: string;
 };

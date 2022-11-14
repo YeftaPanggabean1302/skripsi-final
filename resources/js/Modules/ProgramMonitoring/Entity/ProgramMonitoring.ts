@@ -24,7 +24,7 @@ export type TPropsProgramMonitoringDetail = {
   user: TUserInfo;
   data: {
     attachment: TAttachment;
-    attachments: TAttachment[];
+    attachments: TProgramMonitoringAttachment[];
     beneficiary_company_name: string;
     id: number;
     locations: Pick<
@@ -84,9 +84,12 @@ export type TProgramMonitoringActivity = {
 };
 
 export type TProgramMonitoringAttachment = {
-  version?: number;
+  id: number;
+  causer_name: string;
+  causer_role: string;
   upload_file: string;
   upload_file_url: string;
+  version?: number;
   created_at: string;
   updated_at: string;
 };

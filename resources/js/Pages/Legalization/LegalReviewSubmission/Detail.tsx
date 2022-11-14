@@ -22,7 +22,6 @@ import {
   TDataLegalReviewSubmissionDetail,
   TFormAddPicDh,
   TLegalReviewSubmissionActivity,
-  TLegalReviewSubmissionAttachment,
 } from "@/Modules/LegalReviewSubmission";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
@@ -156,40 +155,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
   });
 
   const yupSync = createYupSync(schema);
-
-  const attachmentColumns: TableColumnsType<TLegalReviewSubmissionAttachment> =
-    [
-      {
-        title: "Tanggal",
-        dataIndex: "created_at",
-        key: "created_at",
-      },
-      {
-        title: "Revisi",
-        render: (record, row, i) => (
-          <div key={i}>{(data.attachments.length - i) + 1}</div>
-        ),
-      },
-      {
-        title: "Lampiran",
-        dataIndex: "upload_file",
-        key: "upload_file",
-        render: (record, row, i) => (
-          <Typography.Link
-            key={i}
-            style={{
-              color: "#01048A",
-              cursor: "pointer",
-            }}
-            target="_blank"
-            href={row.upload_file_url}
-            italic
-          >
-            {record}
-          </Typography.Link>
-        ),
-      },
-    ];
 
   const proposalColumnsPicDh: TableColumnsType<TDataDraftPKS> = [
     {
@@ -547,26 +512,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                   )}
                 </BoxContainer>
               </Form>
-
-              <BoxContainer
-                title={
-                  <Typography.Title
-                    level={5}
-                    style={{ marginBottom: 0 }}
-                  >
-                    Log History File Pengajuan Legal Review
-                  </Typography.Title>
-                }
-                style={{ marginTop: "20px" }}
-                className="support-document-list"
-              >
-                <Table
-                  columns={attachmentColumns}
-                  dataSource={data.attachments}
-                  rowKey="id"
-                  pagination={false}
-                />
-              </BoxContainer>
             </Col>
             <Col span={6}>
               <LogActivityCard
@@ -585,7 +530,14 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
               <LogFileCard
                 title="Log History File Pengajuan Legal Review"
                 height="22rem"
-                logs={[]}
+                logs={data.attachments.map(attachment => ({
+                  causer_name: attachment.causer_name,
+                  attachment: {
+                    upload_file: attachment.upload_file,
+                    upload_file_url: attachment.upload_file_url
+                  },
+                  created_at: attachment.created_at
+                }))}
                 style={{
                   borderRadius: "0 0 2px 2px",
                 }}

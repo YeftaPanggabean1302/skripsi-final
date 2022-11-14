@@ -147,9 +147,11 @@ export type TProposalActivity = {
 
 export type TProposalAttachment = {
   id: number;
-  version?: number;
+  causer_name: string;
+  causer_role: string;
   upload_file: string;
   upload_file_url: string;
+  version?: number;
   created_at: string;
   updated_at: string;
 };
