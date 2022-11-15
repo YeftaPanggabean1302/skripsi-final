@@ -13,6 +13,13 @@ use Illuminate\Support\Str;
 
 class StakeholderService
 {
+    /**
+     * Initiate new instance
+     *
+     * @var Stakeholder
+     */
+    public $model;
+
     private $with = [
         'shermaStakeholder',
     ];
@@ -22,6 +29,7 @@ class StakeholderService
         public readonly ShermaStakeholder $shermaStakeholder,
         public readonly ShermaGroupStakeholder $shermaGroupStakeholder,
     ) {
+        $this->model = $stakeholder;
     }
 
     /**
