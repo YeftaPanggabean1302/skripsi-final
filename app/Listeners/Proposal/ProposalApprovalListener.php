@@ -52,7 +52,7 @@ class ProposalApprovalListener implements ShouldQueue
                 });
         } else {
             NotificationSetting::with('to')
-                ->whereModule(ModuleName::PROPOSAL)
+                ->whereModule(ModuleName::getModuleByClassModel($event->data))
                 ->whereTrigger($event->trigger)
                 ->whereIsActive(true)
                 ->get()

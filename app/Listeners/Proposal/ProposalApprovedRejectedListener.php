@@ -40,7 +40,7 @@ class ProposalApprovedRejectedListener implements ShouldQueue
         $data = (new BodyTemplateProposalModule($event))->approvedRejected()->get();
 
         NotificationSetting::with('to')
-            ->whereModule(ModuleName::PROPOSAL)
+            ->whereModule(ModuleName::getModuleByClassModel($event->data))
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()

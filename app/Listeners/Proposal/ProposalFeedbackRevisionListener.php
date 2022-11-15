@@ -38,7 +38,7 @@ class ProposalFeedbackRevisionListener implements ShouldQueue
         $data = (new BodyTemplateProposalModule($event))->feedbackRevision()->get();
 
         NotificationSetting::with('to')
-            ->whereModule(ModuleName::PROPOSAL)
+            ->whereModule(ModuleName::ASSESSMENT)
             ->whereTrigger($event->trigger)
             ->whereIsActive(true)
             ->get()

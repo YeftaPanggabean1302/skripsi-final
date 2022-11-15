@@ -28,7 +28,7 @@ class FormCreateRequest extends FormRequest
             'trigger' => ['required'],
             'send_via' => ['required', 'in:email,whatsapp'],
             'to_id' => ['nullable'],
-            'cc' => ['required_if:send_via,email'],
+            'cc' => ['nullable'],
             'bcc' => ['nullable'],
             'subject' => ['required_if:send_via,email'],
             'template_namespace' => ['required_if:send_via,whatsapp'],

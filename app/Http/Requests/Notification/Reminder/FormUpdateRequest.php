@@ -32,7 +32,7 @@ class FormUpdateRequest extends FormRequest
             'is_active' => ['boolean'],
             'send_via' => ['required', 'in:email,whatsapp'],
             'to_id' => ['nullable'],
-            'cc' => ['required_if:send_via,email'],
+            'cc' => ['nullable'],
             'bcc' => ['nullable'],
             'subject' => ['required_if:send_via,email'],
             'body' => ['required'],
