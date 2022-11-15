@@ -25,6 +25,7 @@ import moment from "moment";
 import React from "react";
 import { Main } from "../Layouts/Main";
 import { PaletteCategory10 } from "@/Utils/utils";
+import { CalendarOutlined, DownOutlined } from "@ant-design/icons";
 
 interface IDashboardProps {
     budget_realization_percentage: number;
@@ -846,7 +847,7 @@ const FilterForm = () => {
         >
             <Row justify="space-between">
                 <Col>
-                    <Space>
+                    <Space size={27}>
                         <Form.Item
                             name="year"
                             label={
@@ -863,14 +864,42 @@ const FilterForm = () => {
                                 width: "232px",
                             }}
                         >
-                            <DatePicker
-                                style={{ width: "100%" }}
-                                picker="year"
-                                allowClear={false}
-                                onChange={(value) =>
-                                    handleFilter({ year: value.year() })
-                                }
-                            />
+                            <label>
+                                <div style={{ position: "relative" }}>
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            width: "46px",
+                                            zIndex: 1,
+                                        }}
+                                    >
+                                        <CalendarOutlined
+                                            style={{
+                                                fontSize: "20px",
+                                                color: "#01058A",
+                                                padding: "10px 12px 10px 14px",
+                                            }}
+                                        />
+                                    </div>
+
+                                    <DatePicker
+                                        suffixIcon={
+                                            <DownOutlined
+                                                style={{ fontSize: "12px" }}
+                                            />
+                                        }
+                                        style={{
+                                            width: "100%",
+                                        }}
+                                        className="prefix-padding input-ghost"
+                                        picker="year"
+                                        allowClear={false}
+                                        onChange={(value) =>
+                                            handleFilter({ year: value.year() })
+                                        }
+                                    />
+                                </div>
+                            </label>
                         </Form.Item>
                         <Form.Item
                             name="subPeriod"
@@ -888,17 +917,43 @@ const FilterForm = () => {
                                 width: "232px",
                             }}
                         >
-                            <Select
-                                options={triwulanSubPeriods.map((period) => ({
-                                    label: period,
-                                    value: period,
-                                }))}
-                                onChange={(value) =>
-                                    handleFilter({ sub_period: value })
-                                }
-                                placeholder="Pilih sub periode"
-                                allowClear={true}
-                            />
+                            <label>
+                                <div style={{ position: "relative" }}>
+                                    <div
+                                        style={{
+                                            position: "absolute",
+                                            width: "46px",
+                                            zIndex: 1,
+                                        }}
+                                    >
+                                        <CalendarOutlined
+                                            style={{
+                                                fontSize: "20px",
+                                                color: "#01058A",
+                                                padding: "10px 12px 10px 14px",
+                                            }}
+                                        />
+                                    </div>
+
+                                    <Select
+                                        options={triwulanSubPeriods.map(
+                                            (period) => ({
+                                                label: period,
+                                                value: period,
+                                            }),
+                                        )}
+                                        onChange={(value) =>
+                                            handleFilter({ sub_period: value })
+                                        }
+                                        style={{
+                                            width: "100%",
+                                        }}
+                                        className="prefix-padding input-ghost"
+                                        placeholder="Pilih sub periode"
+                                        allowClear={true}
+                                    />
+                                </div>
+                            </label>
                         </Form.Item>
                     </Space>
                 </Col>
