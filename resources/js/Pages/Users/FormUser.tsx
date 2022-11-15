@@ -277,7 +277,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 {!isUpdate && (
                                     <Button
                                         onClick={createMoreHandler}
-                                        type="primary"
+                                        className="btn-outline"
                                         htmlType="button"
                                         disabled={!isValid || isLoading}
                                     >

@@ -98,6 +98,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 style={{
                                     backgroundColor: "#1890FF",
                                     height: "40px",
+                                    border: 0,
                                 }}
                             >
                                 <img
