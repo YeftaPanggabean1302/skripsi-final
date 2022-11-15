@@ -19,8 +19,6 @@ import {
     Modal,
     Row,
     Space,
-    Table,
-    TableColumnsType,
     Tag,
     Typography,
 } from "antd";
@@ -29,7 +27,8 @@ import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
-import BoxContainer from "@/Components/Container/BoxContainer";
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -38,68 +37,10 @@ type TPropsProposalDetail = {
     };
 };
 
-const workflowLogColumns: TableColumnsType<TProposalActivity> = [
-    {
-        title: "Tanggal",
-        dataIndex: "created_at",
-        key: "created_at",
-    },
-    {
-        title: "User",
-        dataIndex: "causer_name",
-        key: "causer_name",
-    },
-    {
-        title: "Role",
-        dataIndex: "causer_role_name",
-        key: "causer_role_name",
-    },
-    {
-        title: "Keterangan",
-        dataIndex: "description",
-        key: "description",
-    },
-];
-
-
-
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
     const idnCurrency = new Intl.NumberFormat("id-ID");
     const { permissions } = props.user.info.role;
-
-    const attachmentColumns: TableColumnsType<TProposalAttachment> =
-        [
-            {
-                title: "Tanggal",
-                dataIndex: "created_at",
-                key: "created_at",
-            },
-            {
-                title: "Revisi",
-                dataIndex: "version",
-                key: "version",
-            },
-            {
-                title: "Lampiran",
-                dataIndex: "upload_file",
-                key: "upload_file",
-                render: (record, row, i) => (
-                    <Typography.Link
-                        key={i}
-                        style={{
-                            color: "#01048A",
-                            cursor: "pointer",
-                        }}
-                        target="_blank"
-                        href={row.upload_file_url}
-                        italic
-                    >
-                        {record}
-                    </Typography.Link>
-                ),
-            },
-        ];
 
     const checkActionLabel = () => {
         let authorized = undefined;
@@ -201,7 +142,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                         Permission.keputusanAssessment,
                     ) &&
                     Number(data.assessment_phases?.role_id) ===
-                    props.user.info.role.id &&
+                        props.user.info.role.id &&
                     "Persetujuan " + props.user.info.role.name;
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
@@ -272,7 +213,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
             >
                 <Container>
                     <Row gutter={[16, 24]}>
-                        <Col span={24}>
+                        <Col span={18}>
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
@@ -298,7 +239,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         <Space>
                                             {!data.is_draft &&
                                                 data.phase !==
-                                                EProposalPhaseType.DONE && (
+                                                    EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
@@ -658,24 +599,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                         {data.status_assessment ===
                                             EProposalStatus.Feedback && (
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{ marginBottom: "1rem" }}
-                                                >
-                                                    <Col span={9}>
-                                                        <Typography.Text type="secondary">
-                                                            Keterangan
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Text>
-                                                            {
-                                                                data.assessment_feedback
-                                                            }
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-                                            )}
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Keterangan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.assessment_feedback
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
@@ -720,48 +661,36 @@ const DetailPage = (props: TPropsProposalDetail) => {
                             </Card>
                         </Col>
 
-                        <Col span={24}>
-                            <BoxContainer
-                                title={
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        Workflow / Log Feedback Proposal
-                                    </Typography.Title>
-                                }
-                                style={{ marginTop: "20px" }}
-                                className="support-document-list"
-                            >
-                                <Table
-                                    columns={workflowLogColumns}
-                                    dataSource={data.activities}
-                                    pagination={false}
-                                    rowKey="id"
-                                />
-                            </BoxContainer>
-                        </Col>
-
-                        <Col span={24}>
-                            <BoxContainer
-                                title={
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        Log History File Proposal
-                                    </Typography.Title>
-                                }
-                                style={{ marginTop: "20px" }}
-                                className="support-document-list"
-                            >
-                                <Table
-                                    columns={attachmentColumns}
-                                    dataSource={data.attachments}
-                                    rowKey="id"
-                                    pagination={false}
-                                />
-                            </BoxContainer>
+                        <Col span={6}>
+                            <LogActivityCard
+                                title="Workflow / Log Feedback Proposal"
+                                height="22rem"
+                                logs={data.activities.map((activity) => ({
+                                    causer_name: activity.causer_name,
+                                    description: activity.description,
+                                    created_at: activity.created_at,
+                                }))}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogFileCard
+                                title="Log History File Proposal"
+                                height="22rem"
+                                logs={data.attachments.map((attachment) => ({
+                                    causer_name: attachment.causer_name,
+                                    attachment: {
+                                        upload_file: attachment.upload_file,
+                                        upload_file_url:
+                                            attachment.upload_file_url,
+                                    },
+                                    created_at: attachment.created_at,
+                                }))}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>
