@@ -365,6 +365,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
         });
     };
 
+    // filter notifications that have message
+    const filteredNotifications = userInfo.unreadNotifications?.filter(
+        (unreadNotification) => unreadNotification.message,
+    );
+
     return (
         <Layout>
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
@@ -458,7 +463,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                     style={{
                                         maxHeight: "400px",
                                     }}
-                                    items={userInfo.unreadNotifications?.map(
+                                    items={filteredNotifications?.map(
                                         (notification) => {
                                             return {
                                                 label: (
@@ -499,7 +504,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                         fontSize: "9px",
                                         fontWeight: "bold",
                                     }}
-                                    count={userInfo.totalUnreadNofications}
+                                    count={filteredNotifications?.length || 0}
                                 >
                                     <img
                                         src="/images/notification-icon.svg"
