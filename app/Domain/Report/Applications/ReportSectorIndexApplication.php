@@ -77,19 +77,20 @@ class ReportSectorIndexApplication
             })
             ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
                 if (strtolower($batch) == 'semester') {
-                    if ($subBatch == 1) {
+                    if ($subBatch == "Q1")
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
-                    } else if ($subBatch == 2) {
+                    else if ($subBatch == "Q2")
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
-                    }
+                    else 
+                        return $query->whereMonth('created_at', '=', '13');
                 } else if (strtolower($batch) == 'triwulan') {
-                    if ($subBatch == 1) 
+                    if ($subBatch == "Q1") 
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($subBatch == 2)
+                    else if ($subBatch == "Q2")
                         return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == 3)
+                    else if ($subBatch == "Q3")
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($subBatch == 4)
+                    else if ($subBatch == "Q4")
                         return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
                     else 
                         return $query->whereMonth('created_at', '=', '13');
@@ -146,7 +147,12 @@ class ReportSectorIndexApplication
     public function subPeriodeTriwulanOptions(): array
     {
         return convertToSelectOptions(
-            range(1, 4)
+            [
+                'Q1',
+                'Q2',
+                'Q3',
+                'Q4',
+            ]
         );
     }
 
@@ -159,7 +165,10 @@ class ReportSectorIndexApplication
     public function subPeriodeSemesterOptions(): array
     {
         return convertToSelectOptions(
-            range(1, 2)
+            [
+                'Q1',
+                'Q2',
+            ]
         );
     }
 }

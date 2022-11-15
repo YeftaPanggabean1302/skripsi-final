@@ -1,5 +1,5 @@
 import React from "react";
-import { DownloadOutlined } from "@ant-design/icons";
+import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
 import { TableColumnsType, Select, Typography, Button, Tag } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -106,6 +106,11 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.yearList}
                             onClear={() => {
                                 setQueryParams({
