@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Table, TableColumnsType, Select, Typography, Button } from "antd";
-import { DownloadOutlined } from "@ant-design/icons";
+import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -151,6 +151,11 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.yearList}
                             onClear={() => {
                                 setFilters((oldFilter) => ({
