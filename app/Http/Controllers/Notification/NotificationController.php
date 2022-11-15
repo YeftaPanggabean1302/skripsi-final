@@ -16,11 +16,16 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, $id)
     {
+        $isFound = false;
+
         foreach (auth()->user()->unreadNotifications as $notification) {
             if ($notification->id == $id) {
                 $notification->markAsRead();
+                $isFound = true;
             }
         }
+
+        abort_if(!$isFound || empty($request->link_original), 404);
 
         return redirect()->to($request->link_original);
     }
