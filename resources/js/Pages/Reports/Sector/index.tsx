@@ -1,5 +1,5 @@
 import React from "react";
-import { DownloadOutlined } from "@ant-design/icons";
+import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
 import { TableColumnsType, Select, Typography, Button } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
@@ -91,6 +91,11 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.yearList}
                             onClear={() => {
                                 setQueryParams({
@@ -106,6 +111,11 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             allowClear={true}
                             value={filters.batch}
                             onChange={handleFilterByBatch}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.batchList}
                             onClear={() => {
                                 setQueryParams({
@@ -121,6 +131,11 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                             allowClear={true}
                             value={filters.sub_batch}
                             onChange={handleFilterBySubBatch}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={
                                 filters.batch === "Semester"
                                     ? props.subBatchSemesterList

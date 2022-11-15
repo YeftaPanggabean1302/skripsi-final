@@ -11,8 +11,6 @@ import {
     InputNumber,
 } from "antd";
 import * as yup from "yup";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import { TDataFormProposal } from "@/Modules/Proposals";
 import { useLoading } from "@/Modules/Common";
@@ -69,13 +67,7 @@ const Create = (props: TPropsCreatePage) => {
     const { permissions } = props.user.info.role;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const {
-        handleSubmit,
-        formState: { isValid },
-    } = useForm({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
@@ -89,7 +81,7 @@ const Create = (props: TPropsCreatePage) => {
         Permission.tambahProposal,
     );
 
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = (data) => {
         setIsLoading(true);
         Inertia.post(
             EndpointRoute.CreateProposal,
@@ -104,7 +96,7 @@ const Create = (props: TPropsCreatePage) => {
                 },
             },
         );
-    });
+    };
 
     const handleDraft = async () => {
         await form.validateFields();
@@ -410,7 +402,6 @@ const Create = (props: TPropsCreatePage) => {
                                             type="primary"
                                             htmlType="submit"
                                             loading={isLoading}
-                                            disabled={!isValid}
                                         >
                                             Kirim
                                         </Button>

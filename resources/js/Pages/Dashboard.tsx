@@ -2,7 +2,6 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import { FilterOutlined } from "@ant-design/icons";
 import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -19,6 +18,7 @@ import {
     Row,
     Select,
     Space,
+    Tooltip,
     Typography,
 } from "antd";
 import moment from "moment";
@@ -58,13 +58,16 @@ interface IDashboardProps {
 }
 
 const generatePalete = (arr: string[]): string[] => {
+    let colors = [];
     if (arr.length <= PaletteCategory10.length) {
-        return arr.map((e, i) => PaletteCategory10[i]);
+        colors = arr.map((e, i) => PaletteCategory10[i]);
     } else if (schemePaired[arr.length]) {
-        return arr.map((e, i) => schemePaired[arr.length][i]);
+        colors = arr.map((e, i) => schemePaired[arr.length][i]);
     } else {
-        return arr.map((e, i) => interpolateRainbow(i / arr.length));
+        colors = arr.map((e, i) => interpolateRainbow(i / arr.length));
     }
+    colors.length = arr.length;
+    return colors;
 };
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
@@ -118,7 +121,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                        key
+                                                            key
                                                         ],
                                                     ),
                                                 }))}
@@ -163,7 +166,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                key
+                                                    key
                                                 ],
                                             ),
                                         }))}
@@ -607,7 +610,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                        key
+                                                            key
                                                         ],
                                                     ),
                                                 }))}
@@ -645,50 +648,85 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     </Row>
                                 </Col>
                                 <Col span={16}>
-                                    <BarHorizontalChart
-                                        data={Object.keys(
-                                            props.paid_proposal_by_stakeholder,
-                                        ).map((key) => ({
-                                            type: key,
-                                            value: Number(
-                                                props
-                                                    .paid_proposal_by_stakeholder[
-                                                key
-                                                ],
-                                            ),
-                                        }))}
-                                        color={(xField) => {
-                                            const index = Object.keys(
+                                    <div style={{ height: "216px" }}>
+                                        <BarHorizontalChart
+                                            data={Object.keys(
                                                 props.paid_proposal_by_stakeholder,
-                                            ).findIndex(
-                                                (val) => xField.type === val,
-                                            );
-                                            return generatePalete(
-                                                Object.keys(
-                                                    props.paid_proposal_by_stakeholder,
+                                            ).map((key) => ({
+                                                type: key,
+                                                value: Number(
+                                                    props
+                                                        .paid_proposal_by_stakeholder[
+                                                        key
+                                                    ],
                                                 ),
-                                            )[index];
-                                        }}
-                                        xField="value"
-                                        yField="type"
-                                        xAxis={{
-                                            max: 100,
-                                            label: {
-                                                formatter(text) {
-                                                    return `${text}%`;
-                                                },
-                                            },
-                                        }}
-                                        tooltip={{
-                                            formatter: (datum) => {
+                                            }))}
+                                            pattern={(row) => {
+                                                const index = Object.keys(
+                                                    props.paid_proposal_by_stakeholder,
+                                                ).findIndex(
+                                                    (val) => row.type === val,
+                                                );
+
                                                 return {
-                                                    name: datum.type,
-                                                    value: datum.value + "%",
+                                                    type: "square",
+                                                    cfg: {
+                                                        backgroundColor:
+                                                            generatePalete(
+                                                                Object.keys(
+                                                                    props.paid_proposal_by_stakeholder,
+                                                                ),
+                                                            )[index],
+                                                        size: 0,
+                                                    },
                                                 };
-                                            },
-                                        }}
-                                        height={216}
-                                    />
+                                            }}
+                                            legend={false}
+                                            xField="value"
+                                            yField="type"
+                                            xAxis={{
+                                                max: 100,
+                                                label: {
+                                                    formatter(text) {
+                                                        return `${text}%`;
+                                                    },
+                                                },
+                                            }}
+                                            tooltip={{
+                                                formatter: (datum) => {
+                                                    return {
+                                                        name: datum.type,
+                                                        value:
+                                                            datum.value + "%",
+                                                    };
+                                                },
+                                                customItems: (
+                                                    originalItems,
+                                                ) => {
+                                                    const index = Object.keys(
+                                                        props.paid_proposal_by_stakeholder,
+                                                    ).findIndex(
+                                                        (val) =>
+                                                            originalItems[0]
+                                                                ?.data?.type ===
+                                                            val,
+                                                    );
+
+                                                    return [
+                                                        {
+                                                            ...originalItems[0],
+                                                            color: generatePalete(
+                                                                Object.keys(
+                                                                    props.paid_proposal_by_stakeholder,
+                                                                ),
+                                                            )[index],
+                                                        },
+                                                    ];
+                                                },
+                                            }}
+                                            scrollbar={{ type: "vertical" }}
+                                        />
+                                    </div>
                                 </Col>
                             </Row>
                         </MenuCard>
