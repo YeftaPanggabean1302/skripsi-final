@@ -29,4 +29,25 @@ class Attachment extends Model
     {
         return $this->morphTo();
     }
+
+    /**
+     * Set the version attribute.
+     *
+     * @param int $value
+     * @return void
+     */
+    public function setVersionAttribute(int $value): void
+    {
+        $this->attributes['version'] = $value;
+    }
+
+    /**
+     * Get the version attribute.
+     *
+     * @return int
+     */
+    public function getVersionAttribute(): int
+    {
+        return $this->attributes['version'] ?? 0;
+    }
 }

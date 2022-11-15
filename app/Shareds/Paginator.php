@@ -120,12 +120,22 @@ class Paginator
                 }
                 
                 foreach ($proposal->proposalMemo as $propMemo) {
-                    array_push($sectorPhase, 
-                    (object) [
-                        'phase' => $propMemo->distributionMemo?->batch, 
-                        'commitment' => $propMemo->distributionMemo?->commitment,
-                        'realization' => $total_spm,
-                    ]);
+                    $found = false;
+                    foreach ($sectorPhase as $s) {
+                        if ($s->phase == $propMemo->distributionMemo?->batch) {
+                            $found = true;
+                            $s->commitment += $propMemo->budget_realization;
+                            $s->realization += $total_spm;
+                        }
+                    }
+                    if (!$found) {
+                        array_push($sectorPhase, 
+                        (object) [
+                            'phase' => $propMemo->distributionMemo?->batch, 
+                            'commitment' => $propMemo->budget_realization,
+                            'realization' => $total_spm,
+                        ]);
+                    }
                 }
             }
 
