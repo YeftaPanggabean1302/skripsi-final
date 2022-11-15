@@ -1,6 +1,6 @@
 import React from "react";
-import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
-import { TableColumnsType, Select, Typography, Button, Tag } from "antd";
+import { CalendarOutlined } from "@ant-design/icons";
+import { TableColumnsType, Typography, Tag } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -11,20 +11,28 @@ import {
 } from "@/Modules/Reports/Stakeholder";
 import { Route } from "@/Enums/Route";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import { usePage } from "@inertiajs/inertia-react";
 
 const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     const { data } = props;
     const { setQueryParams, implementFilterTable, filters } =
         useTableFilter<TDataReportStakeholderBudget>();
 
+    const page = usePage();
+
     const columns: TableColumnsType<TDataReportStakeholderBudget> =
         React.useMemo(
             () => [
                 {
                     title: "No",
-                    key: "no",
+                    key: "id",
                     render: (unusedParam, record, index) => (
-                        <Typography.Text>{index + 1}</Typography.Text>
+                        <Typography.Text>
+                            {(Number(filters.page || 1) - 1) *
+                                Number(filters.per_page || 0) +
+                                index +
+                                1}
+                        </Typography.Text>
                     ),
                 },
                 ...BudgetTableColumn,
@@ -39,7 +47,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                     ),
                 },
             ],
-            [],
+            [page.url],
         );
 
     const handleSearch = (text: string) => {
