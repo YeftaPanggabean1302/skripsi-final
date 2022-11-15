@@ -31,9 +31,10 @@ class ReportStakeholderIndexBudgetApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'asc');
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'stakeholder_name');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
+            ->distinct()
             ->select([
                 'proposals.id as id',
                 'proposals.title',
@@ -47,9 +48,9 @@ class ReportStakeholderIndexBudgetApplication
                 'proposal_distribution_memos.proposal_id',
                 'proposal_distribution_memos.distribution_memo_id',
                 'distribution_memos.batch as batch',
+                'distribution_memos.status as memo_status',
                 'fpkks.status as fpkk_status',
                 'fpkks.allocated_budget',
-                'distribution_memos.status as memo_status',
                 'pks.status as pks_status',
                 'basts.status as bast_status',
                 'spms.status as spm_status',
@@ -67,7 +68,11 @@ class ReportStakeholderIndexBudgetApplication
             })
             ->when($request->search, function($query, $search) {
                 return $query
-                    ->where('proposals.title', 'like', "%{$search}%");
+                    ->where('proposals.title', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.name', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.proposer', 'like', "%{$search}%")
+                    ->orWhere('stakeholders.department', 'like', "%{$search}%")
+                    ->orWhere('distribution_memos.batch', 'like', "%{$search}%");
             })
             ->when($request->year, function ($query, $year) {
                 return $query->whereYear('proposals.created_at', '=', $year);
