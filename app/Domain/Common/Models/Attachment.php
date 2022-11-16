@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Attachment extends Model
 {
-    use HasFactory,
-        HasByUser;
+    use HasFactory;
+    use HasByUser;
 
     /**
      * The attributes that are mass assignable.
@@ -33,12 +33,12 @@ class Attachment extends Model
     /**
      * Set the version attribute.
      *
-     * @param int $value
+     * @param $value
      * @return void
      */
-    public function setVersionAttribute(int $value): void
+    public function setVersionAttribute($value): void
     {
-        $this->attributes['version'] = $value;
+        $this->attributes['version'] = (int) $value;
     }
 
     /**
