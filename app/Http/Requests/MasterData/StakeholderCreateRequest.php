@@ -28,7 +28,7 @@ class StakeholderCreateRequest extends FormRequest
             'name' => ['required'],
             'department' => ['required'],
             'scr' => ['required'],
-            'institution' => ['nullable'],
+            'institution' => ['required'],
             'directorate' => ['nullable'],
             'address' => ['required'],
             'scr_division' => ['required'],
