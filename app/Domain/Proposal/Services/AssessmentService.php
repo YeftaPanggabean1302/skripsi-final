@@ -184,6 +184,10 @@ class AssessmentService extends BaseService
                     'approved_by' => Auth::id(),
                 ]);
                 event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+
+                if ($newPhases = $assessment->phases()->notApproved()->first()) {
+                    event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
+                }
             }
         });
     }
