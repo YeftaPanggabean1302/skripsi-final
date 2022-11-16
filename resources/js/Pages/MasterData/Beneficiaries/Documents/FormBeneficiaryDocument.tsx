@@ -46,7 +46,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         control,
         watch,
         setValue,
-        formState: { isValid },
         setError,
     } = useForm<TFormBeneficiaryDocument>({
         mode: "onChange",
@@ -57,9 +56,15 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const [showUpload, setShowUpload] = useState(true);
 
     const onSubmit = handleSubmit((beneficieryDocument) => {
+        setIsLoading(true);
         return Inertia.post(
             `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiary_id}/add_document`,
             beneficieryDocument,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
         );
     });
 
@@ -152,6 +157,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                             setShowUpload(true);
                         }
                     }}
+                    disabled={isLoading}
                 >
                     <Container>
                         <Row gutter={30} justify="center">
@@ -243,7 +249,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                     </Button>
                                     <Button
                                         loading={isLoading}
-                                        disabled={!isValid}
                                         type="primary"
                                         className="btn-success"
                                         htmlType="submit"

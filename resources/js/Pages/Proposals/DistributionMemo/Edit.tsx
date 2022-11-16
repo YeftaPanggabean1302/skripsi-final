@@ -1,37 +1,48 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
-import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/DistributionMemoProposalList";
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
-import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
-import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
-import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, useLoading } from "@/Modules/Common";
 import {
     MemoStatus,
     TDataFormMemo,
-    TProposalMemo,
     TDistributionMemoUpdateProps,
 } from "@/Modules/DistributionMemo";
-import { TDataProposal } from "@/Modules/Proposals";
 import { useDidUpdateEffect } from "@/Utils/hooks";
+import { createYupSync } from "@/Utils/utils";
+import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Row, Space, Typography } from "antd";
+import { Button, Col, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import React from "react";
-import { useForm } from "react-hook-form";
+import { useServerFormError } from "@/Utils/error";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Component/DistributionMemoProposalListInput";
+
+const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
+    memo_number: yup.string().required("Field nomor wajib diisi"),
+    batch: yup.string().required("Field tahapan wajib diisi"),
+    year: yup.string().required("Field tahun Wajib diisi"),
+    description: yup.string().required("Field perihal wajib diisi"),
+    proposalArray: yup.array().test({
+        message: "Proposal wajib dipilih",
+        test: (arr) => {
+            return !!arr?.length;
+        },
+    }),
+    attachment: yup.string(),
+    upload_file: yup.string(),
+});
+
+const yupSync = createYupSync(schema);
 
 const Edit = (props: TDistributionMemoUpdateProps) => {
-    const { isLoading, setIsLoading } = useLoading();
-    const [selectedRows, setSelectedRows] = React.useState({
-        items:
-            props.proposalMemo.items.filter((proposal) => {
-                return props?.choosenProposal.includes(proposal.id.toString());
-            }) || [],
-    });
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } = useLoading();
+    const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } = useLoading();
 
-    const { error } = props;
+    const [form] = Form.useForm();
+    const watchProposalArray = Form.useWatch('proposalArray', form);
+    const watchBatch = Form.useWatch('batch', form);
 
     const isRevision = props.memo.data.status !== MemoStatus.DraftMemo;
 
@@ -53,26 +64,19 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
         });
     }, [filters]);
 
-    const {
-        handleSubmit,
-        control,
-        getValues,
-        watch,
-        formState: { isValid },
-    } = useForm<TDataFormMemo>({
-        mode: "onChange",
-        defaultValues: {
-            ...props?.memo?.data,
-            description: props?.memo?.data.description,
-            upload_file: props?.memo?.data?.attachment,
-        },
-    });
+    useServerFormError(form);
 
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = async () => {
+        await form.validateFields();
+
+        setIsAddLoading(true);
+
+        const data = form.getFieldsValue();
+
         const updatedData: any = {
             ...data,
             attachment: data.upload_file,
-            proposalArray: selectedRows?.items?.map((row) => ({
+            proposalArray: data.proposalArray?.map((row) => ({
                 id_proposal: row.id,
                 total: row.total_budget,
             })),
@@ -84,17 +88,23 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             updatedData,
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddLoading(false);
                 },
             },
         );
-    });
+    };
 
-    const onSave = handleSubmit((data) => {
+    const onDraft = async () => {
+        await form.validateFields();
+
+        setIsDraftLoading(true);
+
+        const data = form.getFieldsValue();
+
         const updatedData: any = {
             ...data,
             attachment: data.upload_file,
-            proposalArray: selectedRows?.items?.map((row) => ({
+            proposalArray: data.proposalArray?.map((row) => ({
                 id_proposal: row.id,
                 total: row.total_budget,
             })),
@@ -106,14 +116,18 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
             updatedData,
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsDraftLoading(false);
                 },
             },
         );
-    });
+    };
 
     const onCancel = () => {
         Inertia.replace(`${Route.DistributionMemo}/${props.memo.data.id}`);
+    };
+
+    const onSearch = (text: string) => {
+        return setFilters({ ...filters, page: "1", search: text });
     };
 
     const title = `${isRevision ? "Revisi" : "Edit"} Memo Penyaluran`;
@@ -139,9 +153,16 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                 ]}
             >
                 <Form
+                    form={form}
                     colon={false}
                     style={{ width: "100%", marginTop: "2rem" }}
                     layout="vertical"
+                    initialValues={{
+                        ...props?.memo?.data,
+                        description: props?.memo?.data.description,
+                        upload_file: props?.memo?.data?.attachment,
+                    }}
+                    disabled={isAddLoading || isDraftLoading}
                 >
                     <BoxContainer
                         title={
@@ -149,30 +170,20 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 <Typography.Title level={5}>
                                     {title}
                                 </Typography.Title>
+
                                 <Space direction="horizontal">
                                     <Button
-                                        loading={isLoading}
-                                        disabled={!isValid}
+                                        loading={isDraftLoading}
                                         type="default"
-                                        onClick={isRevision ? onCancel : onSave}
+                                        onClick={isRevision ? onCancel : onDraft}
                                         style={{ border: "1px solid #01048A" }}
                                     >
                                         {isRevision ? "Kembali" : "Simpan"}
                                     </Button>
                                     <Button
-                                        disabled={
-                                            !isValid ||
-                                            selectedRows.items.length === 0
-                                        }
+                                        loading={isAddLoading}
                                         type="primary"
                                         onClick={onSubmit}
-                                        style={{
-                                            backgroundColor:
-                                                !isValid ||
-                                                selectedRows.items.length === 0
-                                                    ? "inherit"
-                                                    : "#01048A",
-                                        }}
                                     >
                                         Kirim
                                     </Button>
@@ -183,136 +194,103 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                         <Container>
                             <Row gutter={30}>
                                 <Col span={8}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="memo_number"
-                                                label="Nomor"
-                                                placeholder="Nomor"
-                                                errorMessage={
-                                                    error?.errors?.memo_number
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="memo_number"
+                                        label="Nomor">
+                                        <Input placeholder="Nomor" />
+                                    </Form.Item>
                                 </Col>
                                 <Col span={8}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="batch"
-                                                label="Tahapan"
-                                                placeholder="Tahapan"
-                                                errorMessage={
-                                                    error?.errors?.batch
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="batch"
+                                        label="Tahapan">
+                                        <Input placeholder="Tahapan" />
+                                    </Form.Item>
                                 </Col>
                                 <Col span={8}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                type="number"
-                                                name="year"
-                                                label="Tahun"
-                                                placeholder="Tahun"
-                                                errorMessage={
-                                                    error?.errors?.year
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="year"
+                                        label="Tahun">
+                                        <InputNumber placeholder="Tahun" style={{ width: '100%' }} />
+                                    </Form.Item>
                                 </Col>
                             </Row>
                             <Row gutter={30}>
                                 <Col span={24}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextAreaInput
-                                                control={control}
-                                                name="description"
-                                                label="Perihal"
-                                                placeholder="Perihal"
-                                                initialValue={getValues(
-                                                    "description",
-                                                )}
-                                                errorMessage={
-                                                    error?.errors?.description
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="description"
+                                        label="Perihal">
+                                        <Input.TextArea rows={3} placeholder="Perihal" />
+                                    </Form.Item>
                                 </Col>
                             </Row>
                             <Row gutter={30}>
-                                <Col span={24} style={{ display: "flex" }}>
-                                    <Typography.Text
-                                        style={{
-                                            margin: "5px 1rem 5px 0",
-                                        }}
-                                    >
-                                        Lampiran Memo
-                                    </Typography.Text>
-
-                                    <ControlledFileInput
-                                        placeholder="Tambah File"
-                                        label=""
-                                        defaultFileList={[
-                                            {
-                                                uid: props?.memo?.data?.id.toString(),
-                                                name: props?.memo?.data
-                                                    ?.attachment,
-                                                fileName:
-                                                    props?.memo?.data
-                                                        ?.attachment,
-                                                status: "done",
-                                                url: `/attachment/show/${props?.memo?.data?.attachment}`,
-                                            },
-                                        ]}
-                                        control={control}
-                                        name="upload_file"
-                                        labelCol={{ xs: 24 }}
-                                        module="distribution-memos"
-                                        prefix={watch("batch")}
-                                        fileVersion={1}
-                                        accept=".doc, .docx"
-                                        errorMessage={
-                                            error?.errors?.upload_file
-                                        }
-                                    />
+                                <Col span={24}>
+                                    <div style={{ display: "flex" }}>
+                                        <Typography.Text
+                                            style={{
+                                                margin: "5px 1rem 5px 0",
+                                                whiteSpace: 'nowrap'
+                                            }}
+                                        >
+                                            Lampiran Memo
+                                        </Typography.Text>
+                                        <Form.Item
+                                            rules={[yupSync]} name="upload_file">
+                                            <UploadTemplateInput
+                                                module="distribution-memos"
+                                                prefix={watchBatch}
+                                                fileVersion={1}
+                                                placeholder="Tambah File"
+                                                accept={docFileType} />
+                                        </Form.Item>
+                                    </div>
                                 </Col>
                             </Row>
                         </Container>
                     </BoxContainer>
 
-                    <DistributionMemoProposalList
-                        proposalMemo={props?.proposalMemo}
-                        showTitle={false}
-                        rowSelection={{
-                            type: "checkbox",
-                            defaultSelectedRowKeys:
-                                props?.choosenProposal || [],
-                            onChange: (
-                                selectedRowKeys: React.Key[],
-                                selectedRows: TProposalMemo[],
-                            ) => {
-                                setSelectedRows({
-                                    items: selectedRows,
-                                });
-                            },
-                            getCheckboxProps: (record: TDataProposal) => ({
-                                name: record.title,
-                            }),
-                        }}
-                    />
+                    <BoxContainer
+                        title={
+                            <Row justify="space-between" align="middle">
+                                <Col>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginBottom: 0 }}
+                                    >
+                                        Daftar Proposal (Status Approve
+                                        Proposal)
+                                    </Typography.Title>
+                                </Col>
+                                <Col>
+                                    <Input.Search
+                                        placeholder="Cari"
+                                        onChange={(e) => {
+                                            onSearch(e.target.value);
+                                        }}
+                                        style={{ width: 200 }}
+                                        size="large"
+                                    />
+                                </Col>
+                            </Row>
+                        }
+                    >
+                        <Form.Item
+                            rules={[yupSync]} name="proposalArray">
+                            <DistributionMemoProposalListInput
+                                proposalMemo={props?.proposalMemo}
+                            />
+                        </Form.Item>
+                    </BoxContainer>
 
                     <DistributionMemoProposalRecap
-                        proposalMemo={selectedRows}
+                        proposalMemo={{
+                            items: watchProposalArray || []
+                        }}
                     />
                 </Form>
             </Main>

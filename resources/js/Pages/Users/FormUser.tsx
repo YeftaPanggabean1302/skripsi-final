@@ -46,7 +46,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
         clearErrors,
         setValue,
         getValues,
@@ -72,10 +71,9 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         }
 
         return Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -163,11 +161,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     { label: "Daftar Pengguna", href: `${Route.User}` },
                     {
                         label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
-                        href: `${
-                            isUpdate
+                        href: `${isUpdate
                                 ? `${Route.UpdateUser}/${id}`
                                 : Route.CreateUser
-                        }`,
+                            }`,
                     },
                 ]}
             >
@@ -182,6 +179,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         {isUpdate ? (
                             <ControlledTextInput
@@ -190,7 +188,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 name="username"
                                 label="Username"
                                 placeholder=""
-                                disabled={isLoading}
                             />
                         ) : (
                             <ControlledSelectInput
@@ -212,7 +209,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="name"
                             label="Name"
                             placeholder="Nama otomatis terisi"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -221,7 +217,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="email"
                             label="Email"
                             placeholder="Email otomatis terisi"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -230,7 +225,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="division"
                             label="Divisi"
                             placeholder="Divisi otomatis terisi"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -239,7 +233,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="phone_numbers"
                             label="Nomor Telepon"
                             placeholder="Nomor telepon otomatis terisi"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -247,7 +240,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="whatsapp_number"
                             label="Nomor Whatsapp"
                             placeholder="Nomor whatsapp yang aktif"
-                            disabled={isLoading}
                         />
 
                         <ControlledSelectInput
@@ -256,12 +248,11 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             control={control}
                             placeholder="Pilih Role"
                             options={roleOptions}
-                            disabled={isLoading}
                             {...(isUpdate && data?.role
                                 ? {
-                                      value: data.role.id,
-                                      defaultValue: data.role.id,
-                                  }
+                                    value: data.role.id,
+                                    defaultValue: data.role.id,
+                                }
                                 : {})}
                         />
 
@@ -269,7 +260,6 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             name="isActive"
                             label="Is Active"
                             control={control}
-                            disabled={isLoading}
                         />
 
                         <Row justify="start">
@@ -279,7 +269,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                         onClick={createMoreHandler}
                                         className="btn-outline"
                                         htmlType="button"
-                                        disabled={!isValid || isLoading}
+                                        loading={createMore && isLoading}
                                     >
                                         Tambahkan Data Lain
                                     </Button>
@@ -287,7 +277,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    loading={!createMore && isLoading}
                                 >
                                     {isUpdate ? "Ubah" : "Simpan"}
                                 </Button>

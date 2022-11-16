@@ -24,7 +24,7 @@ class ProposalDistributionMemoCrudApplication
      * @return void
      */
     public function create(array $proposalArray, int $id): void
-    {         
+    {
         $chunk = collect($proposalArray)->chunk(30);
         foreach($chunk as $chunks) {
             $chunks->each(function ($item) use ($id) {
@@ -65,7 +65,7 @@ class ProposalDistributionMemoCrudApplication
                 $this->proposalMemoService->removeFromTable($id, $item);
             }
         };
-       
+
         foreach ($selectedProposalMemoIds as $item) {
             if(!in_array($item, $selectedProposalMemoIds)) {
                 $this->proposalMemoService->createMultiProposal([
@@ -91,6 +91,6 @@ class ProposalDistributionMemoCrudApplication
 
         foreach ($proposalMemoIds as $item) {
             $this->proposalMemoService->removeFromTable($id, $item);
-        } 
+        }
     }
 }

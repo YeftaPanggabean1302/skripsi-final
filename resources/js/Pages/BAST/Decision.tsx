@@ -40,7 +40,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         watch,
     } = useForm<TDataDecisionBastForm>({
@@ -146,7 +145,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
                                 htmlType="submit"
                             >

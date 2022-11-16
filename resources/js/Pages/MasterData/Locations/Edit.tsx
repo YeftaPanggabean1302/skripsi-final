@@ -29,7 +29,6 @@ const EditPage = ({ data }: TPropsLocation) => {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
         clearErrors,
     } = useForm<TFormLocation>({
         mode: "onChange",
@@ -84,6 +83,7 @@ const EditPage = ({ data }: TPropsLocation) => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
                         <ControlledTextInput
                             control={control}
@@ -91,7 +91,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                             label="Desa"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan desa"
-                            disabled={isLoading}
                             initialValue={data.village}
                         />
 
@@ -101,7 +100,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                             label="Kecamatan"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kecamatan"
-                            disabled={isLoading}
                             initialValue={data.district}
                         />
 
@@ -111,7 +109,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                             label="Kota"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kota"
-                            disabled={isLoading}
                             initialValue={data.city}
                         />
 
@@ -121,7 +118,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                             label="Provinsi"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Provinsi"
-                            disabled={isLoading}
                             initialValue={data.province}
                         />
 
@@ -131,7 +127,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                             label="Kode Pos"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kode Pos"
-                            disabled={isLoading}
                             type="number"
                             initialValue={data.postal_code}
                         />
@@ -141,7 +136,7 @@ const EditPage = ({ data }: TPropsLocation) => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    loading={isLoading}
                                 >
                                     Ubah
                                 </Button>

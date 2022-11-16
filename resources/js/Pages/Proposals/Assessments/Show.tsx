@@ -77,7 +77,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
     } = useForm<TFormApprovalAssessment>({
         mode: "onChange",
         resolver:
@@ -213,7 +212,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Button
                                             type="primary"
                                             htmlType="button"
-                                            disabled={!isValid}
                                             loading={isLoading}
                                             onClick={onSubmit}
                                         >
@@ -230,7 +228,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Button
                                             type="primary"
                                             htmlType="button"
-                                            disabled={!isValid}
                                             loading={isLoading}
                                             onClick={onSubmitFinalUpload}
                                         >
@@ -346,6 +343,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 style={{ width: "100%" }}
                                 onFinish={onSubmit}
                                 layout="vertical"
+                                disabled={isLoading}
                             >
                                 <Row style={{ marginTop: "1.5rem" }}>
                                     <Col span={16}>
@@ -450,7 +448,6 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         options={
                                                             approval_state_options
                                                         }
-                                                        disabled={isLoading}
                                                         defaultActiveFirstOption={
                                                             false
                                                         }

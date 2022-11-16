@@ -32,7 +32,6 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
     } = useForm<TDataFinalUploadPKSForm>({
         mode: "onChange",
@@ -88,6 +87,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                     style={{ width: "100%" }}
                     onFinish={handleUploadVerbalSheet}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -125,7 +125,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                loading={isLoading}
                             >
                                 Simpan
                             </Button>

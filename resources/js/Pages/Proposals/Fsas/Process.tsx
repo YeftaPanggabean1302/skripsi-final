@@ -55,7 +55,6 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
     } = useForm<TFormFsa>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -121,7 +120,6 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     <Button
                                         type="primary"
                                         htmlType="button"
-                                        disabled={!isValid}
                                         loading={isLoading}
                                         onClick={onSubmit}
                                     >
@@ -174,7 +172,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 labelAlign="left"
                                 colon={false}
                                 style={{ width: "100%" }}
-                                disabled={!isHasPermissionProcess}
+                                disabled={!isHasPermissionProcess || isLoading}
                                 onFinish={onSubmit}
                                 layout="vertical"
                             >

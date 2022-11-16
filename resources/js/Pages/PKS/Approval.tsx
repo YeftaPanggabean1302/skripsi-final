@@ -7,8 +7,7 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { TDataTemplateForm } from "@/Modules/TemplateForms";
+import { Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
@@ -37,7 +36,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         watch,
     } = useForm<TDataApprovalPKSForm>({
@@ -107,6 +105,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
                 layout="vertical"
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="center">
@@ -118,7 +117,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                 control={control}
                                 options={isApproveOption}
                                 labelCol={{ xs: 24 }}
-                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -132,7 +130,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                     label="Feedback"
                                     labelCol={{ xs: 24 }}
                                     placeholder="Feedback"
-                                    disabled={isLoading}
                                 />
                             </Col>
                         </Row>
@@ -156,7 +153,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
                                 className="btn-success"
                                 htmlType="submit"

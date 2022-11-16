@@ -43,7 +43,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         getValues,
         watch,
@@ -52,17 +51,18 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                  document_types: data.document_types.split(","),
-                  is_active: data.is_active,
-                  module: data.module,
-                  name: data.name,
-              }
+                document_types: data.document_types.split(","),
+                is_active: data.is_active,
+                module: data.module,
+                name: data.name,
+            }
             : {
-                  is_active: false,
-              },
+                is_active: false,
+            },
     });
 
     const onSubmit = handleSubmit((supportDocument) => {
+        setIsLoading(true);
         const supportDocumentRequest = {
             ...supportDocument,
             document_types: supportDocument?.document_types.join(","),
@@ -76,6 +76,11 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
         return Inertia.post(
             EndpointRoute.CreateSupportDocument,
             supportDocumentRequest,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
         );
     });
 
@@ -102,9 +107,8 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
 
     return (
         <Main
-            title={`${
-                isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
-            }`}
+            title={`${isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
+                }`}
             breadcrumbs={[
                 { label: "Master Data", href: null },
                 {
@@ -131,6 +135,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="start">
@@ -268,7 +273,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             className="btn-success"
                             htmlType="submit"

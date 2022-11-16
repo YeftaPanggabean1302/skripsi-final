@@ -30,7 +30,6 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
     } = useForm<TDataFinalUploadPKSForm>({
         mode: "onChange",
@@ -86,6 +85,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                     style={{ width: "100%" }}
                     onFinish={handleUploadFormPKSFinal}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -130,7 +130,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                loading={isLoading}
                             >
                                 Simpan
                             </Button>
