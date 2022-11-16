@@ -15,7 +15,7 @@ import {
     rememberUser,
 } from "@/Utils/utils";
 import { EndpointRoute } from "@/Enums/Route";
-import { Input } from 'antd';
+import { Input } from "antd";
 
 type TFormLogin = {
     username: string;
@@ -29,7 +29,7 @@ const schema: yup.SchemaOf<TFormLogin> = yup.object().shape({
     remember: yup.bool(),
 });
 
-const yupSync = createYupSync(schema)
+const yupSync = createYupSync(schema);
 
 const Login = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
@@ -46,14 +46,17 @@ const Login = (): JSX.Element => {
         }
 
         return Inertia.post(EndpointRoute.Login, data, {
+            onSuccess: (data) => {
+                if (data.props.error) setIsLoading(false);
+            },
             onError: (data) => {
                 setIsLoading(false);
             },
         });
-    }
+    };
 
     // Handle Server Validation Errors
-    useServerFormError(form)
+    useServerFormError(form);
 
     return (
         <>
@@ -71,8 +74,15 @@ const Login = (): JSX.Element => {
                         style={{ height: "100%", flexDirection: "column" }}
                     >
                         <Space align="center" direction="vertical" size={24}>
-                            <Row justify="center" align="middle" style={{ width: '157px', height: '50px' }}>
-                                <img src="/images/smi-logo.svg" style={{ height: '100%' }} />
+                            <Row
+                                justify="center"
+                                align="middle"
+                                style={{ width: "157px", height: "50px" }}
+                            >
+                                <img
+                                    src="/images/smi-logo.svg"
+                                    style={{ height: "100%" }}
+                                />
                                 <Typography.Title
                                     level={4}
                                     style={{
@@ -92,7 +102,7 @@ const Login = (): JSX.Element => {
                                         style={{
                                             color: "#ffffff",
                                             textAlign: "center",
-                                            maxWidth: "22rem"
+                                            maxWidth: "22rem",
                                         }}
                                     >
                                         Sistem Manajemen Program Tanggung Jawab
@@ -120,7 +130,11 @@ const Login = (): JSX.Element => {
                         <Row justify="center">
                             <Typography.Title
                                 level={3}
-                                style={{ fontWeight: "bold", fontSize: '22px', marginBottom: '48px' }}
+                                style={{
+                                    fontWeight: "bold",
+                                    fontSize: "22px",
+                                    marginBottom: "48px",
+                                }}
                             >
                                 Login Ke Sistem
                             </Typography.Title>
@@ -134,21 +148,36 @@ const Login = (): JSX.Element => {
                                     layout="vertical"
                                     style={{ width: "100%" }}
                                     initialValues={{
-                                        username: rememberedUser?.username || "",
-                                        password: rememberedUser?.password || "",
-                                        remember: rememberedUser?.remember || false,
+                                        username:
+                                            rememberedUser?.username || "",
+                                        password:
+                                            rememberedUser?.password || "",
+                                        remember:
+                                            rememberedUser?.remember || false,
                                     }}
                                     onFinish={onSubmit}
                                     disabled={isLoading}
                                 >
-                                    <Form.Item rules={[yupSync]} name="username" label="Username">
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="username"
+                                        label="Username"
+                                    >
                                         <Input placeholder="Username" />
                                     </Form.Item>
-                                    <Form.Item rules={[yupSync]} name="password" label="Password">
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="password"
+                                        label="Password"
+                                    >
                                         <Input.Password placeholder="Password" />
                                     </Form.Item>
-                                    <Form.Item rules={[yupSync]} name="remember" valuePropName="checked">
-                                        <Checkbox disabled={isLoading} >
+                                    <Form.Item
+                                        rules={[yupSync]}
+                                        name="remember"
+                                        valuePropName="checked"
+                                    >
+                                        <Checkbox disabled={isLoading}>
                                             Ingat Saya
                                         </Checkbox>
                                     </Form.Item>
@@ -175,7 +204,7 @@ const Login = (): JSX.Element => {
                         </Row>
                     </Row>
                 </Col>
-            </Row >
+            </Row>
         </>
     );
 };
