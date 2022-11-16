@@ -3,6 +3,9 @@
 namespace App\Domain\Notification\Enums;
 
 use App\Domain\IAM\Enums\RoleList;
+use App\Domain\Proposal\Models\Assessment;
+use App\Domain\Proposal\Models\Fsa;
+use App\Domain\Proposal\Models\Survey;
 use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\PksRolePhase;
@@ -10,14 +13,16 @@ use BenSampo\Enum\Enum;
 
 class ModuleName extends Enum
 {
-    const PROPOSAL = 'Proposal';
-    const DISTRIBUTION_MEMO = 'Memo Penyaluran';
-    const FPKK = 'FPKK';
-    const LEGAL_REVIEW_SUBMISSION = 'Pengajuan Legal Review';
-    const LEGAL_REVIEW = 'Legal Review';
-    const PKS = 'PKS';
-    const BAST = 'BAST';
-    const SPM_PUM = 'SPM/PUM';
+    public const FSA = 'FSA';
+    public const SURVEY = 'Survey';
+    public const ASSESSMENT = 'Assessment';
+    public const DISTRIBUTION_MEMO = 'Memo Penyaluran';
+    public const FPKK = 'FPKK';
+    public const LEGAL_REVIEW_SUBMISSION = 'Pengajuan Legal Review';
+    public const LEGAL_REVIEW = 'Legal Review';
+    public const PKS = 'PKS';
+    public const BAST = 'BAST';
+    public const SPM_PUM = 'SPM/PUM';
 
     /**
      * Get the list of module name that can be accessed by the given role.
@@ -30,12 +35,14 @@ class ModuleName extends Enum
         $roles = [];
 
         switch ($module) {
-            case self::PROPOSAL:
+            case self::ASSESSMENT:
                 $roles = [
                     RoleList::TJSL_COORDINATOR,
                     RoleList::TJSL_FUNCTION_HEAD,
                 ];
                 break;
+            case self::FSA:
+            case self::SURVEY:
             case self::DISTRIBUTION_MEMO:
                 $roles[] = RoleList::TJSL_COORDINATOR;
                 break;
@@ -89,15 +96,42 @@ class ModuleName extends Enum
         ];
 
         switch ($module) {
+            case self::FSA:
+            case self::SURVEY:
+                $triggers = [
+                    TriggerModuleName::APPROVAL,
+                    TriggerModuleName::APPROVED_REJECTED,
+                ];
+                break;
             case self::LEGAL_REVIEW_SUBMISSION:
                 $triggers = [
                     ...$triggers,
                     TriggerModuleName::SEND_TO_PIC_DH,
                 ];
                 break;
-            default:
         }
 
         return $triggers;
+    }
+
+    /**
+     * Get module name from data model.
+     *
+     * @param mixed $data
+     * @return void
+     */
+    public static function getModuleByClassModel(mixed $data)
+    {
+        $module = null;
+
+        if ($data instanceof Fsa) {
+            $module = self::FSA;
+        } elseif ($data instanceof Survey) {
+            $module = self::SURVEY;
+        } elseif ($data instanceof Assessment) {
+            $module = self::ASSESSMENT;
+        }
+
+        return $module;
     }
 }
