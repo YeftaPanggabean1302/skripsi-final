@@ -1,5 +1,11 @@
 export const TableColumn = [
     {
+        title: "Stakeholder",
+        key: "institution",
+        dataIndex: "institution",
+        sorter: true,
+    },
+    {
         title: "Nama Pengusul",
         key: "proposer",
         dataIndex: "proposer",

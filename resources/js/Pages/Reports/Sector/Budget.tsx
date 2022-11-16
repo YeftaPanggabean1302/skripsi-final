@@ -130,152 +130,178 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 },
             ]}
         >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    hideFilter: true,
-                }}
-                hideAction
-                handleTableChange={handleTableChange}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Tahun"
-                            style={{ minWidth: "10rem" }}
-                            allowClear={true}
-                            value={filters.year}
-                            onChange={handleFilterByYear}
-                            icon={
-                                <CalendarOutlined
-                                    style={{ color: "#01048A" }}
-                                />
-                            }
-                            options={props.yearList}
-                            onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
-                                    year: null,
-                                }));
-                            }}
-                        />
+            <div className="report">
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        hideFilter: true,
+                    }}
+                    hideAction
+                    handleTableChange={handleTableChange}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Tahun"
+                                style={{ minWidth: "10rem" }}
+                                allowClear={true}
+                                value={filters.year}
+                                onChange={handleFilterByYear}
+                                icon={
+                                    <CalendarOutlined
+                                        style={{ color: "#01048A" }}
+                                    />
+                                }
+                                options={props.yearList}
+                                onClear={() => {
+                                    setFilters((oldFilter) => ({
+                                        ...oldFilter,
+                                        year: null,
+                                    }));
+                                }}
+                            />
 
-                        <Button
-                            type="primary"
-                            icon={<DownloadOutlined />}
-                            href={`${Route.ReportDownload}${location.search}`}
-                            style={{ height: "40px", lineHeight: "40px" }}
-                        >
-                            Download
-                        </Button>
-                    </>
-                }
-                summary={() => {
-                    let idx = 0;
-                    if (data.items.length > 0) {
-                        return (
-                            <Table.Summary.Row>
-                                <Table.Summary.Cell index={idx++} colSpan={2}>
-                                    <Typography.Paragraph>
-                                        Total
-                                    </Typography.Paragraph>
-                                </Table.Summary.Cell>
-                                {props.total.total_per_sector.map((item) => (
-                                    <>
-                                        <Table.Summary.Cell index={idx++}>
-                                            <Typography.Paragraph>
-                                                {MoneyFormatter.format(
-                                                    item.commitment,
-                                                )}
-                                            </Typography.Paragraph>
-                                        </Table.Summary.Cell>
-
-                                        <Table.Summary.Cell index={idx++}>
-                                            <Typography.Paragraph>
-                                                {MoneyFormatter.format(
-                                                    item.realization,
-                                                )}
-                                            </Typography.Paragraph>
-                                        </Table.Summary.Cell>
-                                    </>
-                                ))}
-                            </Table.Summary.Row>
-                        );
+                            <Button
+                                type="primary"
+                                icon={<DownloadOutlined />}
+                                href={`${Route.ReportDownload}${location.search}`}
+                                style={{ height: "40px", lineHeight: "40px" }}
+                            >
+                                Download
+                            </Button>
+                        </>
                     }
-                }}
-            />
+                    summary={() => {
+                        let idx = 0;
+                        if (data.items.length > 0) {
+                            return (
+                                <Table.Summary.Row>
+                                    <Table.Summary.Cell
+                                        index={idx++}
+                                        colSpan={2}
+                                    >
+                                        <Typography.Paragraph
+                                            className="report-highlight"
+                                            style={{
+                                                textAlign: "right",
+                                            }}
+                                        >
+                                            Total
+                                        </Typography.Paragraph>
+                                    </Table.Summary.Cell>
+                                    {props.total.total_per_sector.map(
+                                        (item) => (
+                                            <>
+                                                <Table.Summary.Cell
+                                                    index={idx++}
+                                                >
+                                                    <Typography.Paragraph className="report-highlight">
+                                                        {MoneyFormatter.format(
+                                                            item.commitment,
+                                                        )}
+                                                    </Typography.Paragraph>
+                                                </Table.Summary.Cell>
 
-            <Typography.Text
-                style={{
-                    fontWeight: "600",
-                    fontSize: "24px",
-                    color: "#25233A",
-                }}
-            >
-                Rekapitulasi tiap Tahapan
-            </Typography.Text>
+                                                <Table.Summary.Cell
+                                                    index={idx++}
+                                                >
+                                                    <Typography.Paragraph className="report-highlight">
+                                                        {MoneyFormatter.format(
+                                                            item.realization,
+                                                        )}
+                                                    </Typography.Paragraph>
+                                                </Table.Summary.Cell>
+                                            </>
+                                        ),
+                                    )}
+                                </Table.Summary.Row>
+                            );
+                        }
+                    }}
+                />
 
-            <DataTable
-                loading={false}
-                columns={recapColumns}
-                data={recapData}
-                enableRowSelection={false}
-                hideMenu={true}
-                hidePagination={true}
-                actions={{
-                    hideFilter: true,
-                }}
-                hideAction
-                summary={() => (
-                    <Table.Summary.Row>
-                        <Table.Summary.Cell index={0} colSpan={2}>
-                            <Typography.Paragraph>Total</Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={1}>
-                            <Typography.Paragraph>
-                                {MoneyFormatter.format(
-                                    props.total.commitment_total,
-                                )}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={2}>
-                            <Typography.Paragraph>
-                                {props.total.commitment_total_percentage % 1 ===
-                                0
-                                    ? props.total.commitment_total_percentage
-                                    : parseFloat(
-                                          props.total.commitment_total_percentage.toString(),
-                                      ).toFixed(2)}
-                                %
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={3}>
-                            <Typography.Paragraph>
-                                {MoneyFormatter.format(
-                                    props.total.realization_total,
-                                )}
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                        <Table.Summary.Cell index={4}>
-                            <Typography.Paragraph>
-                                {props.total.realization_total_percentage %
-                                    1 ===
-                                0
-                                    ? props.total.realization_total_percentage
-                                    : parseFloat(
-                                          props.total.realization_total_percentage.toString(),
-                                      ).toFixed(2)}
-                                %
-                            </Typography.Paragraph>
-                        </Table.Summary.Cell>
-                    </Table.Summary.Row>
-                )}
-            />
+                <Typography.Text
+                    style={{
+                        fontWeight: "600",
+                        fontSize: "24px",
+                        color: "#25233A",
+                    }}
+                >
+                    Rekapitulasi tiap Tahapan
+                </Typography.Text>
+
+                <DataTable
+                    loading={false}
+                    columns={recapColumns}
+                    data={recapData}
+                    enableRowSelection={false}
+                    hideMenu={true}
+                    hidePagination={true}
+                    actions={{
+                        hideFilter: true,
+                    }}
+                    hideAction
+                    summary={() => (
+                        <Table.Summary.Row>
+                            <Table.Summary.Cell index={0} colSpan={2}>
+                                <Typography.Paragraph
+                                    className="report-highlight"
+                                    style={{
+                                        textAlign: "right",
+                                    }}
+                                >
+                                    Total
+                                </Typography.Paragraph>
+                            </Table.Summary.Cell>
+                            <Table.Summary.Cell index={1}>
+                                <Typography.Paragraph className="report-highlight">
+                                    {MoneyFormatter.format(
+                                        props.total.commitment_total,
+                                    )}
+                                </Typography.Paragraph>
+                            </Table.Summary.Cell>
+                            <Table.Summary.Cell index={2}>
+                                <Typography.Paragraph className="report-highlight">
+                                    {props.total.commitment_total_percentage %
+                                        1 ===
+                                    0
+                                        ? props.total
+                                              .commitment_total_percentage
+                                        : parseFloat(
+                                              props.total.commitment_total_percentage.toString(),
+                                          ).toFixed(2)}
+                                    %
+                                </Typography.Paragraph>
+                            </Table.Summary.Cell>
+                            <Table.Summary.Cell index={3}>
+                                <Typography.Paragraph className="report-highlight">
+                                    {MoneyFormatter.format(
+                                        props.total.realization_total,
+                                    )}
+                                </Typography.Paragraph>
+                            </Table.Summary.Cell>
+                            <Table.Summary.Cell index={4}>
+                                <Typography.Paragraph className="report-highlight">
+                                    {props.total.realization_total_percentage %
+                                        1 ===
+                                    0
+                                        ? props.total
+                                              .realization_total_percentage
+                                        : parseFloat(
+                                              props.total.realization_total_percentage.toString(),
+                                          ).toFixed(2)}
+                                    %
+                                </Typography.Paragraph>
+                            </Table.Summary.Cell>
+                        </Table.Summary.Row>
+                    )}
+                />
+            </div>
         </Main>
     );
 };
