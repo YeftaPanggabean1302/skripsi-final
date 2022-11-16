@@ -105,28 +105,31 @@ class NotificationResource extends JsonResource
             return null;
         }
 
-        $message = ucfirst($data['request_type']) . ' nomor ' . $data['request_number'];
+        $message = ucfirst($data['request_type']) . ' [' . $data['request_number'] . ']';
 
-        if ($data['request_status'] === NotificationMessageStatus::APPROVAL) {
-            $message = $data['request_name'] . ' meminta persetujuan Anda untuk ' . $message;
+        switch ($data['request_status']) {
+            case NotificationMessageStatus::APPROVAL:
+                $message = $data['request_name'] . ' meminta persetujuan ' . $message;
+                break;
+            case NotificationMessageStatus::APPROVED:
+                $message = $message . ' telah disetujui';
+                break;
+            case NotificationMessageStatus::REJECTED:
+                $message = $message . ' telah ditolak';
+                break;
+            case NotificationMessageStatus::FEEDBACK:
+                $message = $message . ' memerlukan perbaikan';
+                break;
+            case NotificationMessageStatus::SEND_TO_PIC_DH:
+                $message = $message . ' telah dikirim ke PIC DH';
+                break;
         }
 
-        if ($data['request_status'] === NotificationMessageStatus::APPROVED) {
-            $message = $message . ' telah disetujui';
+        // Add approver or rejecter name if exists.
+        if (isset($data['approval_name'])) {
+            $message .= ' oleh ' . $data['approval_name'];
         }
 
-        if ($data['request_status'] === NotificationMessageStatus::REJECTED) {
-            $message = $message . ' telah ditolak';
-        }
-
-        if ($data['request_status'] === NotificationMessageStatus::FEEDBACK) {
-            $message = $message . ' memerlukan perbaikan';
-        }
-
-        if ($data['request_status'] === NotificationMessageStatus::SEND_TO_PIC_DH) {
-            $message = $message . ' telah dikirim ke PIC DH';
-        }
-
-        return $message . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y');
+        return $message . ' ' . $notification->created_at->diffForHumans();
     }
 }
