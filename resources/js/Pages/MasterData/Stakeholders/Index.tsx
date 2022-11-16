@@ -1,5 +1,5 @@
 import React from "react";
-import { TableColumnsType, Select } from "antd";
+import { TableColumnsType } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
