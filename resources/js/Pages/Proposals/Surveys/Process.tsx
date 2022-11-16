@@ -5,7 +5,6 @@ import {
     Button,
     Card,
     Col,
-    DatePicker,
     Form,
     Row,
     Space,
@@ -18,7 +17,6 @@ import { TDataProposalDetail, TFormSurvey } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, useLoading } from "@/Modules/Common";
@@ -47,7 +45,6 @@ type TPropsSurvey = {
 const ProcessSurveyDetail = (props: TPropsSurvey) => {
     const { permissions } = props.user.info.role;
     const { download_template_survey, proposal, conditions } = props;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -136,8 +133,8 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
@@ -154,12 +151,11 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${
-                                                  proposal.status_survey ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
+                                            : `${proposal.status_survey ||
+                                            "Proses"
+                                            } ${toCapitalCase(
+                                                proposal.phase,
+                                            )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -233,31 +229,6 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                     </Col>
                                 </Row>
                             </Form>
-                        </Col>
-                        <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Pre Screening
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
                         </Col>
                     </Row>
                 </Card>

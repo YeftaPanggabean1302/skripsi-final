@@ -1,3 +1,5 @@
+import { MoneyFormatter } from "@/Utils/utils";
+
 export const BudgetTableColumn = [
   {
       title: "Nama Proposal",
@@ -28,10 +30,6 @@ export const BudgetTableColumn = [
     title: "Anggaran (Rp.)",
     key: "proposed_budget",
     dataIndex: "proposed_budget",
-  },
-  {
-    title: "Status",
-    key: "proposal_status",
-    dataIndex: "proposal_status",
+    render: (value) => MoneyFormatter.format(value),
   },
 ];

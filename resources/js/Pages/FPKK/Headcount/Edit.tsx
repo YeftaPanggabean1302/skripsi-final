@@ -1,5 +1,5 @@
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Input, InputNumber, Row, Space } from "antd";
+import { Button, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -8,6 +8,7 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
+import { anyComma, each3Digits } from "@/Utils/utils";
 
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
@@ -47,19 +48,17 @@ const EditHeadcountPage = (props) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
                         href: `${Route.FPKK}/${props?.id}`,
                     },
-                    // TODO change routing
-                    { label: "Tambah Headcount", href: Route.CreateFPKK },
+                    { label: "Edit Headcount", href: null },
                 ]}
             >
-                <ContainerForm title="Tambah Headcount">
+                <ContainerForm title="Edit Headcount">
                     <Form
                         form={form}
                         labelAlign="left"
@@ -81,44 +80,56 @@ const EditHeadcountPage = (props) => {
                             <InputNumber
                                 max={String(allocatedBudget)}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 placeholder="8,950,081,192.00"
                             />
                         </Form.Item>
 
                         <Form.Item label="Terpakai">
                             <InputNumber
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 value={String(allocatedBudget)}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
                                 disabled
                             />
                         </Form.Item>
                         <Form.Item label="Sisa">
                             <InputNumber
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 value={String(
                                     allocatedBudget -
                                         (Number(watchAvailableBudget) || 0),
                                 )}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
                                 disabled
                             />

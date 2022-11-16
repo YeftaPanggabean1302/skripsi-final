@@ -9,7 +9,7 @@ class ReportBudgetTotalResource extends ResourceCollection
     public function toArray($request)
     {
         $TOTAL_BUDGET = [
-            'name' => '',
+            'phase' => '',
             'commitment' => 0,
             'commitment_percentage' => 0,
             'realization' => 0,
@@ -17,25 +17,33 @@ class ReportBudgetTotalResource extends ResourceCollection
         ];
     
         $totalPhase = [
-            $TOTAL_BUDGET,
-            $TOTAL_BUDGET,
-            $TOTAL_BUDGET,
+            'total_per_sector' => [],
             'commitment_total' => 0,
             'realization_total' => 0
         ];
-        
-        $totalPhase[0]['name'] = 'Tahap 1';
-        $totalPhase[1]['name'] = 'Tahap 2';
-        $totalPhase[2]['name'] = 'Tahap 3';
     
         foreach ($this as $sector) {
-            for ($i = 1; $i <= 3; $i++) {
-                $totalPhase[$i-1]['realization'] += (int)$sector->sectorBudget["batch_{$i}"]['realization'] ?? 0;
-                $totalPhase[$i-1]['commitment'] += (int)$sector->sectorBudget["batch_{$i}"]['commitment'] ?? 0;
-    
-                $totalPhase['realization_total'] += (int)$sector->sectorBudget["batch_{$i}"]['realization'] ?? 0;
-                $totalPhase['commitment_total'] += (int)$sector->sectorBudget["batch_{$i}"]['commitment'] ?? 0;
+            foreach ($sector->sectorBudget as $phase) {
+                $phaseData = array_merge($TOTAL_BUDGET, (array) $phase);
+
+                $found = false;
+                foreach ($totalPhase['total_per_sector'] as &$item) {
+                    if ($item['phase'] == $phaseData['phase']) {
+                        $item['commitment'] += $phaseData['commitment'];
+                        $item['realization'] += $phaseData['realization'];
+                        
+                        $found = true;
+                    }
+                }
+                if (!$found) array_push($totalPhase['total_per_sector'], $phaseData);
+   
+                $totalPhase['realization_total'] += (int)$phaseData['realization'] ?? 0;
+                $totalPhase['commitment_total'] += (int)$phaseData['commitment'] ?? 0;
             }
+        }
+        foreach ($totalPhase['total_per_sector'] as &$phase) {
+            $phase['commitment_percentage'] = $phase['commitment'] * 100 / ($totalPhase['commitment_total'] == 0 ? 1 : $totalPhase['commitment_total']);
+            $phase['realization_percentage'] = $phase['realization'] * 100 / ($totalPhase['realization_total'] == 0 ? 1 : $totalPhase['realization_total']);
         }
 
         $commitmentTotal = $totalPhase['commitment_total'];
@@ -43,7 +51,7 @@ class ReportBudgetTotalResource extends ResourceCollection
         unset($totalPhase['commitment_total'], $totalPhase['realization_total']);
 
         return [
-            'total_per_sector' => $totalPhase,
+            'total_per_sector' => $totalPhase['total_per_sector'],
             'commitment_total' => $commitmentTotal,
             'realization_total' => $realizationTotal,
             'commitment_total_percentage' => $commitmentTotal > 0 ? 100 : 0,

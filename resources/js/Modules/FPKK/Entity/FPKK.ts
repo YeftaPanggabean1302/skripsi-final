@@ -25,9 +25,10 @@ export type TDataFPKK = CommonType & {
     };
     proposal_name: string;
     proposal_id: string;
-    allocated_budget?: number;
+    allocated_budget?: number | string;
     headcount_status?: string;
     director_count: number;
+    proposer_role_name: string;
 };
 
 export type TDataFPKKProposal = {

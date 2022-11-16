@@ -15,6 +15,7 @@ import {
 } from "@inertiajs/inertia-react";
 import {
     Avatar,
+    Badge,
     Breadcrumb,
     Dropdown,
     Layout,
@@ -41,7 +42,11 @@ function getItem(
         key,
         icon,
         children,
-        label,
+        label: !children?.length ? (
+            <InertiaLink href={key.toString()}>{label}</InertiaLink>
+        ) : (
+            label
+        ),
     };
 }
 
@@ -53,18 +58,34 @@ type BreadcrumbItem = {
 type MainProps = {
     children: React.ReactNode;
     title: string;
-    breadcrumbs: BreadcrumbItem[];
+    breadcrumbs?: BreadcrumbItem[];
 };
 
-const MenuIcon = ({ src, width = 24 }: { src: string; width?: number }) => (
+const MenuIcon = ({
+    src,
+    width = 24,
+    height = width,
+}: {
+    src: string;
+    width?: number;
+    height?: number;
+}) => (
     <Space
-        style={{ width: 24 }}
+        style={{ width, height }}
         direction="vertical"
         align="center"
         className="ant-menu-item-icon"
     >
-        <img src={src} width={width} alt="" />
+        <img src={src} width={width} alt="" {...(height && { height })} />
     </Space>
+);
+
+const MenuLabel = ({ label }: { label: string }) => (
+    <Typography.Text style={{ fontSize: "13px" }}>{label}</Typography.Text>
+);
+
+const SubMenuLabel = ({ label }: { label: string }) => (
+    <Typography.Text style={{ fontSize: "12px" }}>{label}</Typography.Text>
 );
 
 export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
@@ -83,60 +104,104 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     const items = userInfo
         ? [
               getItem(
-                  "Dashboard",
+                  <MenuLabel label="Dashboard" />,
                   Route.Dashboard,
                   <MenuIcon src="/images/dashboard-icon.svg" />,
               ),
               getItem(
-                  "Data Pengguna",
+                  <MenuLabel label="Data Pengguna" />,
                   "#IAM",
                   <MenuIcon src="/images/user-icon.svg" />,
                   [
                       permissionKeys.includes(
                           Permission.daftarUser.toString(),
-                      ) && getItem("Pengguna", Route.User),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Pengguna" />,
+                              Route.User,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarRole.toString(),
-                      ) && getItem("Peran & Akses", Route.RolePermission),
-                      permissionKeys.includes(
-                          Permission.daftarPenerimaBantuan.toString(),
-                      ) && getItem("Penerima Bantuan", Route.Beneficiary),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Peran & Akses" />,
+                              Route.RolePermission,
+                          ),
                   ],
               ),
               getItem(
-                  "Master Data",
+                  <MenuLabel label="Master Data" />,
                   "#MD",
-                  <MenuIcon src="/images/masterdata-icon.svg" width={18} />,
+                  <MenuIcon src="/images/masterdata-icon.svg" />,
                   [
                       permissionKeys.includes(
                           Permission.daftarSektor.toString(),
-                      ) && getItem("Sektor", Route.Sectors),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Sektor" />,
+                              Route.Sectors,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarWilayah.toString(),
-                      ) && getItem("Wilayah", Route.Locations),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Wilayah" />,
+                              Route.Locations,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarTemplateForm.toString(),
-                      ) && getItem("Template Form", Route.TemplateForm),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Template Form" />,
+                              Route.TemplateForm,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Penerima Bantuan" />,
+                              Route.Beneficiary,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarDokumenPendukung.toString(),
-                      ) && getItem("Dokumen Pendukung", Route.SupportDocument),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Dokumen Pendukung" />,
+                              Route.SupportDocument,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarStakeholder.toString(),
-                      ) && getItem("Stakeholder", Route.Stakeholders),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Stakeholder" />,
+                              Route.Stakeholders,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarHeadcount.toString(),
-                      ) && getItem("Headcount", Route.Headcounts),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Headcount" />,
+                              Route.Headcounts,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarReminder.toString(),
-                      ) && getItem("Reminder", Route.Reminder),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Reminder" />,
+                              Route.Reminder,
+                          ),
                       permissionKeys.includes(
                           Permission.daftarTemplateNotifikasi.toString(),
-                      ) && getItem("Notifikasi", Route.Notification),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Notifikasi" />,
+                              Route.Notification,
+                          ),
                   ],
               ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
                   getItem(
-                      "Proposals",
+                      <MenuLabel label="Proposal" />,
                       Route.Proposals,
                       <MenuIcon src="/images/proposals-icon.svg" />,
                   ),
@@ -144,75 +209,81 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   Permission.daftarMemoPenyaluran.toString(),
               ) &&
                   getItem(
-                      "Memo Penyaluran",
+                      <MenuLabel label="Memo Penyaluran" />,
                       Route.DistributionMemo,
-                      <MenuIcon src="/images/memo-icon.svg" width={18} />,
+                      <MenuIcon src="/images/memo-icon.svg" />,
                   ),
               getItem(
-                  "FPKK",
+                  <MenuLabel label="FPKK" />,
                   Route.FPKK,
-                  <MenuIcon src="/images/fpkk-icon.svg" width={20} />,
+                  <MenuIcon src="/images/fpkk-icon.svg" />,
               ),
               getItem(
-                  "Legal Review",
+                  <MenuLabel label="Legal Review" />,
                   "#LG",
-                  <MenuIcon src="/images/legalization-icon.svg" width={21} />,
+                  <MenuIcon src="/images/legalization-icon.svg" />,
                   [
                       getItem(
-                          "Pengajuan Legal Review",
+                          <SubMenuLabel label="Pengajuan Legal Review" />,
                           Route.LegalReviewSubmission,
                       ),
-                      getItem("Legal Review", Route.LegalReview),
+                      getItem(
+                          <SubMenuLabel label="Legal Review" />,
+                          Route.LegalReview,
+                      ),
                   ],
               ),
               getItem(
-                  "PKS",
+                  <MenuLabel label="PKS" />,
                   "#PKS",
-                  <MenuIcon src="/images/pks-icon.svg" width={20} />,
+                  <MenuIcon src="/images/pks-icon.svg" />,
                   [
-                      getItem("Draft PKS", Route.DraftPKS),
-                      getItem("PKS", Route.PKS),
+                      getItem(
+                          <SubMenuLabel label="Draft PKS" />,
+                          Route.DraftPKS,
+                      ),
+                      getItem(<SubMenuLabel label="PKS" />, Route.PKS),
                   ],
               ),
               getItem(
-                  "BAST",
+                  <MenuLabel label="BAST" />,
                   Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" width={18} />,
+                  <MenuIcon src="/images/bast-icon.svg" />,
               ),
 
               getItem(
-                  "SPM/PUM",
+                  <MenuLabel label="SPM/PUM" />,
                   Route.SPM,
-                  <MenuIcon src="/images/spm-icon.svg" width={18} />,
+                  <MenuIcon src="/images/spm-icon.svg" />,
               ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
               ) &&
                   getItem(
-                      "Pemantauan Program",
+                      <MenuLabel label="Pemantauan Program" />,
                       Route.ProgramMonitoring,
-                      <img src="/images/program-monitoring-icon.svg" alt="" />,
+                      <MenuIcon src="/images/program-monitoring-icon.svg" />,
                   ),
               getItem(
-                  "Laporan",
+                  <MenuLabel label="Laporan" />,
                   "#report",
-                  <MenuIcon src="/images/report-icon.svg" width={18} />,
+                  <MenuIcon src="/images/report-icon.svg" />,
                   [
                       getItem(
-                        "Tahapan Berdasarkan Sektor",
-                        Route.ReportSector
+                          <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
+                          Route.ReportSector,
                       ),
                       getItem(
-                        "Realisasi Anggaran Berdasarkan Sektor",
-                        Route.ReportSectorBudget,
+                          <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
+                          Route.ReportSectorBudget,
                       ),
                       getItem(
-                        "Alokasi-Komitmen-Realisasi Berdasarkan Sektor",
-                        Route.ReportSectorRecap,
+                          <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
+                          Route.ReportSectorRecap,
                       ),
                       getItem(
-                        "Anggaran Berdasarkan Stakeholder",
-                        Route.ReportStakeholderBudget,
+                          <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
+                          Route.ReportStakeholderBudget,
                       ),
                   ],
               ),
@@ -280,13 +351,24 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
     };
 
     const profileHandler = () => {
-        // TODO
+        Inertia.visit(`${Route.User}/${userInfo.id}`);
     };
 
     const logoutHandler = () => {
         const isOk = confirm("Are you sure to logout?");
         if (isOk) Inertia.post(EndpointRoute.Logout);
     };
+
+    const handleReadNotification = (id: string, linkOriginal: string) => {
+        Inertia.post(`/notifications/${id}/read`, {
+            link_original: linkOriginal,
+        });
+    };
+
+    // filter notifications that have message
+    const filteredNotifications = userInfo.unreadNotifications?.filter(
+        (unreadNotification) => unreadNotification.message,
+    );
 
     return (
         <Layout>
@@ -312,7 +394,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
                     {!collapsed && (
                         <Text strong className="sider__company__title">
-                            {process.env.MIX_APP_NAME}
+                            {process.env.MIX_APP_NAME || "SMI TJSL"}
                         </Text>
                     )}
                 </Space>
@@ -322,9 +404,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     openKeys={openKeys}
                     mode="inline"
                     items={items}
-                    onClick={(info) => {
-                        Inertia.visit(info.key);
-                    }}
                     onOpenChange={onOpenChange}
                 />
             </Sider>
@@ -360,8 +439,8 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             style={{
                                 fontWeight: "600",
                                 lineHeight: "64px",
-                                fontSize: "24px",
-                                color: "#25233A",
+                                fontSize: "20px",
+                                color: "#33343D",
                             }}
                         >
                             {title}
@@ -376,30 +455,65 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                             padding: "0 1rem",
                         }}
                     >
-                        <Space
-                            direction="horizontal"
-                            size={0}
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
-                            }}
+                        <Dropdown
+                            trigger={["click"]}
+                            overlay={
+                                <Menu
+                                    className="card-scroll"
+                                    style={{
+                                        maxHeight: "400px",
+                                    }}
+                                    items={filteredNotifications?.map(
+                                        (notification) => {
+                                            return {
+                                                label: (
+                                                    <div
+                                                        style={{
+                                                            width: "400px",
+                                                        }}
+                                                    >
+                                                        {notification.message}
+                                                    </div>
+                                                ),
+                                                key: notification.id,
+                                                onClick: () =>
+                                                    handleReadNotification(
+                                                        notification.id,
+                                                        notification.link_original,
+                                                    ),
+                                            };
+                                        },
+                                    )}
+                                />
+                            }
                         >
-                            <img src="/images/setting-icon.svg" alt="" />
-                        </Space>
-                        <Space
-                            direction="horizontal"
-                            size={0}
-                            style={{
-                                borderLeft: "1px solid #E7E8F2",
-                                height: "100%",
-                                padding: "0 1rem",
-                                cursor: "pointer",
-                            }}
-                        >
-                            <img src="/images/notification-icon.svg" alt="" />
-                        </Space>
+                            <Space
+                                direction="horizontal"
+                                size={0}
+                                style={{
+                                    borderLeft: "1px solid #E7E8F2",
+                                    height: "100%",
+                                    padding: "0 1rem",
+                                    cursor: "pointer",
+                                    position: "relative",
+                                }}
+                            >
+                                <Badge
+                                    style={{
+                                        backgroundColor: "#01058A",
+                                        fontSize: "9px",
+                                        fontWeight: "bold",
+                                    }}
+                                    count={filteredNotifications?.length || 0}
+                                >
+                                    <img
+                                        src="/images/notification-icon.svg"
+                                        alt=""
+                                    />
+                                </Badge>
+                            </Space>
+                        </Dropdown>
+
                         <Dropdown
                             trigger={["click"]}
                             overlay={
@@ -457,29 +571,35 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                 <Content
                     style={{
                         margin: "0 24px",
+                        display: "flex",
+                        flexDirection: "column",
                     }}
                 >
-                    <Breadcrumb
-                        separator="&#8226;"
-                        style={{
-                            marginTop: "2rem",
-                        }}
-                    >
-                        {breadcrumbs.map(({ label, href }, index) => (
-                            <Breadcrumb.Item key={index}>
-                                {href ? (
-                                    <InertiaLink href={href}>
-                                        {label}
-                                    </InertiaLink>
-                                ) : (
-                                    label
-                                )}
-                            </Breadcrumb.Item>
-                        ))}
-                    </Breadcrumb>
+                    {!!breadcrumbs?.length && (
+                        <Breadcrumb
+                            separator="&#8226;"
+                            style={{
+                                marginTop: "16px",
+                            }}
+                        >
+                            {breadcrumbs.map(({ label, href }, index) => (
+                                <Breadcrumb.Item key={index}>
+                                    {href ? (
+                                        <InertiaLink href={href}>
+                                            {label}
+                                        </InertiaLink>
+                                    ) : (
+                                        label
+                                    )}
+                                </Breadcrumb.Item>
+                            ))}
+                        </Breadcrumb>
+                    )}
                     <div
                         style={{
-                            paddingBottom: "24px",
+                            paddingBottom: "16px",
+                            paddingTop: "16px",
+                            flexGrow: 1,
                         }}
                     >
                         {children}

@@ -55,7 +55,7 @@ class FormUpdateRequest extends FormRequest
     protected function passedValidation(): void
     {
         $this->merge([
-            'status' => PksStatusEnum::PKS_APPROVAL,
+            'status' => $this->is_draft ? PksStatusEnum::DRAFT : PksStatusEnum::PKS_APPROVAL,
         ]);
     }
 

@@ -26,8 +26,7 @@ class BeneficiaryController extends Controller
         public BeneficiaryDocumentCrudApplication $beneficiaryDocumentCrudApplication,
         public BeneficiaryDocumentService $beneficiaryDocumentService,
         public BeneficiaryService $beneficiaryService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -60,8 +59,9 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return Response
      */
-    public function createDocument(int $id): Response
+    public function createDocument($id): Response
     {
+        $id = (int) $id;
         $props = [
             'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
             'beneficiary_id' => $id
@@ -76,12 +76,12 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $data = $this->beneficiaryCrudApplication->find($id);
+        $beneficiary = $this->beneficiaryCrudApplication->find((int) $id);
         $props = [
-            'data' => $data,
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
+            'data' => $beneficiary,
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($beneficiary->id)),
             'isUpdate' => true
         ];
 
@@ -94,15 +94,15 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $data = $this->beneficiaryCrudApplication->find($id);
+        $beneficiary = $this->beneficiaryCrudApplication->find((int) $id);
         $props = [
             'data' => [
-                ...$data->toArray(),
-                ...$this->beneficiaryService->formatUsers($data)
+                ...$beneficiary->toArray(),
+                ...$this->beneficiaryService->formatUsers($beneficiary)
             ],
-            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($id)),
+            'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($beneficiary->id)),
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Detail', $props);
@@ -128,8 +128,9 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function storeDocument(BeneficiaryDocumentCreateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function storeDocument(BeneficiaryDocumentCreateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
+        $id = (int) $id;
         $this->beneficiaryDocumentCrudApplication->create($request, $id);
 
         return ApplicationLayer::responseSuccess("/beneficiaries/{$id}", 'Data dokumen penerima bantuan berhasil di tambahkan');
@@ -142,9 +143,9 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(BeneficiaryUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(BeneficiaryUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->beneficiaryCrudApplication->update($id, $request);
+        $this->beneficiaryCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di perbaharui');
     }
@@ -155,9 +156,9 @@ class BeneficiaryController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete($id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->beneficiaryCrudApplication->delete($id);
+        $this->beneficiaryCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/beneficiaries', 'Data penerima bantuan berhasil di hapus');
     }
@@ -169,10 +170,10 @@ class BeneficiaryController extends Controller
      * @param int $id_document
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function deleteDocument(int $id, int $id_document): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function deleteDocument($id, $id_document): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->beneficiaryDocumentCrudApplication->delete($id_document);
+        $this->beneficiaryDocumentCrudApplication->delete((int) $id_document);
 
-        return ApplicationLayer::responseSuccess("beneficiaries/{$id}" , 'Data dokumen penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess("beneficiaries/{(int) $id}", 'Data dokumen penerima bantuan berhasil di hapus');
     }
 }

@@ -1,7 +1,10 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -108,9 +111,21 @@ const DetailPage = (props: TPropsSPMDetail) => {
         });
     };
 
+    const getCurrentPhasePermission = () => {
+        const currentPhaseUserId = props.currentPhase?.data?.user_id;
+        if (!currentPhaseUserId) {
+            return +props.currentPhase?.data?.role_id === user?.info?.role?.id;
+        } else {
+            return +props.currentPhase?.data?.user_id === user?.info?.id;
+        }
+    };
+
+    const currentPhasePermission = getCurrentPhasePermission();
+
     const isShowDecision =
         checkPermission(permissions, Permission.keputusanSpmpum) &&
-        data.status === SPMStatus.Approval;
+        data.status === SPMStatus.Approval &&
+        currentPhasePermission;
 
     const isShowEdit =
         checkPermission(permissions, Permission.editSpmpum) &&
@@ -133,13 +148,15 @@ const DetailPage = (props: TPropsSPMDetail) => {
             <Main
                 title="Detail Surat Perintah Membayar"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Detail SPM", href: null },
+                    {
+                        label: "Detail SPM",
+                        href: `${Route.SPM}/${data.spm_data.spm_id}`,
+                    },
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -393,7 +410,12 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp.{MoneyFormatter.format(parseInt(data?.payment_amount)) || 0}
+                                                    {`Rp${MoneyFormatter.format(
+                                                        parseInt(
+                                                            data?.payment_amount,
+                                                        ),
+                                                    ) || 0
+                                                        }`}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -461,22 +483,24 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                         </Row>
 
-                                        {data?.status === SPMStatus.Feedback && (
-                                            <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Masukkan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text
-                                                        italic
-                                                    >
-                                                        {data?.feedback_note}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                        {data?.status ===
+                                            SPMStatus.Feedback && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Masukan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {data?.feedback_note}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
@@ -500,48 +524,28 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                 <Table
                                     columns={columns}
                                     dataSource={dataSource}
+                                    rowKey="id"
                                 />
                             </BoxContainer>
                         </Col>
-
                         <Col span={6}>
-                            <div
+                            <LogActivityCard
+                                title="Workflow/Log Feedback SPM"
+                                height="22rem"
+                                logs={logs}
                                 style={{
-                                    border: "1px solid #dadada",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                            >
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        borderBottom: "1px solid #dadada",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Workflow/Log Feedback SPM"
-                                >
-                                    <SelectInput
-                                        placeholder="Filter"
-                                        label=""
-                                        error=""
-                                        labelCol={{ xs: 24 }}
-                                        options={dummyFilter}
-                                    />
-
-                                    <LogActivityList logs={logs} />
-                                </Card>
-                                <Card
-                                    style={{
-                                        border: "0px",
-                                        minHeight: "21rem",
-                                    }}
-                                    headStyle={{
-                                        borderBottom: "1.5px solid #dadada",
-                                    }}
-                                    title="Log History File SPM"
-                                ></Card>
-                            </div>
+                            />
+                            <LogFileCard
+                                title="Log History File SPM"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

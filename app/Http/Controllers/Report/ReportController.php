@@ -14,7 +14,8 @@ use App\Http\Resources\Report\ReportBudgetTotalResource;
 use App\Http\Resources\Report\ReportIndexDetailCollection;
 use App\Http\Resources\Report\ReportRecapDetailCollection;
 use App\Http\Resources\Report\ReportStakeholderDetailCollection;
-use PDF;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\App;
 use Inertia\Response;
 use Inertia\Inertia;
 
@@ -26,13 +27,12 @@ class ReportController extends Controller
         private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
         private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
         private ReportSectorApplication $reportSectorApplication,
-    )
-    {
+    ) {
     }
 
     /**
      * Show Sector report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -43,7 +43,8 @@ class ReportController extends Controller
         $response = [
             'data' => (new ReportIndexDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
-            'subBatchList' => $this->reportSectorIndexApplication->subPeriodeOptions(),
+            'subBatchSemesterList' => $this->reportSectorIndexApplication->subPeriodeSemesterOptions(),
+            'subBatchTriwulanList' => $this->reportSectorIndexApplication->subPeriodeTriwulanOptions(),
             'yearList' => $this->reportSectorIndexApplication->yearOptions(),
         ];
 
@@ -52,14 +53,14 @@ class ReportController extends Controller
 
     /**
      * Show Sector Recap report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
     public function sectorRecapIndex(DataTableRequest $request): Response
     {
         $data = $this->reportSectorIndexRecapApplication->fetch($request);
-        
+
         $response = [
             'data' => (new ReportRecapDetailCollection($data->items))->additional(['meta' => $data->meta]),
             'yearList' => $this->reportSectorIndexRecapApplication->yearOptions(),
@@ -70,7 +71,7 @@ class ReportController extends Controller
 
     /**
      * Show Sector Budget report page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -89,7 +90,7 @@ class ReportController extends Controller
 
     /**
      * Show Sector report stakeholder page
-     * 
+     *
      * @param DataTableRequest $request
      * @return Response
      */
@@ -108,9 +109,9 @@ class ReportController extends Controller
 
     /**
      * Download Report As PDF
-     * 
+     *
      * @param DataTableRequest $request
-     * @return 
+     * @return
      */
     public function downloadReport(DataTableRequest $request)
     {
@@ -122,8 +123,11 @@ class ReportController extends Controller
             'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
             'data' => $sector,
         ];
-        
-        $pdf = PDF::loadView('report', ['data' => $data]);
-        return $pdf->download("report.pdf");
+
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
+
+        $now = Carbon::now()->format("d-m-Y_U");
+        return $pdf->stream("laporan_{$now}.pdf");
     }
 }

@@ -36,8 +36,7 @@ class LegalReviewSubmissionController extends Controller
         private readonly LegalReviewSubmissionService          $legalReviewSubmissionService,
         private readonly DraftPksIndexApplication              $draftPksIndexApplication,
         private readonly UserService                           $userService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -93,9 +92,9 @@ class LegalReviewSubmissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(DataTableRequest $request, int $id)
+    public function edit(DataTableRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]), 404);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
@@ -112,9 +111,9 @@ class LegalReviewSubmissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function decision(int $id)
+    public function decision($id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Decision', [
             'id' => $legalReviewSubmission->id,
@@ -128,9 +127,9 @@ class LegalReviewSubmissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function revision(DataTableRequest $request, int $id)
+    public function revision(DataTableRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         abort_if(!in_array($legalReviewSubmission->status, [LegalReviewSubmissionStatus::DRAFT, LegalReviewSubmissionStatus::FEEDBACK_LEGAL_REVIEW_REQUEST]), 404);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
 
@@ -146,9 +145,9 @@ class LegalReviewSubmissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function final(int $id)
+    public function final($id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
 
         return Inertia::render('Legalization/LegalReviewSubmission/Final', [
             'id' => $legalReviewSubmission->id,
@@ -163,12 +162,12 @@ class LegalReviewSubmissionController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function uploadFinal(FormUploadFinalRequest $request, int $id)
+    public function uploadFinal(FormUploadFinalRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         $this->legalReviewSubmissionService->uploadFinal($legalReviewSubmission, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Upload final pengajuan legal review berhasil ditambahkan');
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$legalReviewSubmission->id}", 'Upload final pengajuan legal review berhasil ditambahkan');
     }
 
     /**
@@ -179,8 +178,9 @@ class LegalReviewSubmissionController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function update(FormUpdateRequest $request, int $id)
+    public function update(FormUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->legalReviewSubmissionCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diperbaharui');
@@ -193,9 +193,9 @@ class LegalReviewSubmissionController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(DataTableRequest $request, int $id)
+    public function show(DataTableRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         $listDraftPks = $this->draftPksIndexApplication->fetch($request);
         $users = $this->userService->getUsersByRoleName(RoleList::DH_PIC)->get(['id', 'name']);
 
@@ -216,9 +216,9 @@ class LegalReviewSubmissionController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function approval(FormApprovalRequest $request, int $id)
+    public function approval(FormApprovalRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->legalReviewSubmissionService->approved($legalReviewSubmission);
@@ -226,7 +226,7 @@ class LegalReviewSubmissionController extends Controller
             $this->legalReviewSubmissionService->feedback($legalReviewSubmission, $request->input('notes'));
         }
 
-        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diubah dengan status ' . $request->input('approve'));
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$legalReviewSubmission->id}", 'Pengajuan legal review berhasil diubah dengan status ' . $request->input('approve'));
     }
 
     /**
@@ -237,12 +237,12 @@ class LegalReviewSubmissionController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function addPicDh(FormAddPicDhRequest $request, int $id)
+    public function addPicDh(FormAddPicDhRequest $request, $id)
     {
-        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find($id);
+        $legalReviewSubmission = $this->legalReviewSubmissionCrudApplication->find((int) $id);
         $this->legalReviewSubmissionService->submitPicDh($legalReviewSubmission, $request->validated());
 
-        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$id}", 'Pengajuan legal review berhasil diubah dengan status ' . $legalReviewSubmission->status);
+        return ApplicationLayer::responseSuccess("/legal-review-submissions/{$legalReviewSubmission->id}", 'Pengajuan legal review berhasil diubah dengan status ' . $legalReviewSubmission->status);
     }
 
     /**
@@ -252,9 +252,9 @@ class LegalReviewSubmissionController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function delete(int $id)
+    public function delete($id)
     {
-        $this->legalReviewSubmissionCrudApplication->delete($id);
+        $this->legalReviewSubmissionCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess("/legal-review-submissions", 'Pengajuan legal review berhasil dihapus');
     }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -6,7 +5,6 @@ import {
     Button,
     Card,
     Col,
-    DatePicker,
     Form,
     InputNumber,
     Row,
@@ -17,7 +15,6 @@ import {
 } from "antd";
 import Title from "antd/lib/typography/Title";
 import * as yup from "yup";
-import moment from "moment";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
@@ -29,11 +26,18 @@ import {
 import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
-import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
-import { checkPermission, createYupSync } from "@/Utils/utils";
+import {
+    anyComma,
+    checkPermission,
+    createYupSync,
+    each3Digits,
+} from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
+import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
+import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
+import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -49,17 +53,12 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
     const {
         download_template_assessment,
         proposal,
-        handover_types,
-        handover_methods,
     } = props;
 
     const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
         handover_type: yup
             .string()
             .required("Field tipe penyerahan wajib diisi"),
-        handover_method: yup
-            .string()
-            .required("Field metode serah terima wajib diisi"),
         stage_percentage: yup.array().when("handover_type", {
             is: EAssessmentType.Termin,
             then: yup
@@ -87,22 +86,18 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 proposal.proposed_budget,
                 `Field anggaran disetujui tidak boleh lebih dari ${String(
                     proposal.proposed_budget,
-                ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`,
+                ).replace(each3Digits, ".")}`,
             )
             .required("Field anggaran disetujui wajib diisi"),
         upload_file: yup.string().required("Field file assessment wajib diisi"),
     });
 
     const yupSync = createYupSync(schema);
-
     const { permissions } = props.user.info.role;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isDraftLoading, setIsDraftLoading] = React.useState(false);
-
     const watchHandoverType = Form.useWatch("handover_type", form);
-
     const isHasPermissionProcess = checkPermission(
         permissions,
         Permission.prosesAssessment,
@@ -218,8 +213,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col flex="auto">
                                     <Title level={4}>
@@ -239,12 +234,11 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${
-                                                  proposal.status_assessment ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
+                                            : `${proposal.status_assessment ||
+                                            "Proses"
+                                            } ${toCapitalCase(
+                                                proposal.phase,
+                                            )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -292,10 +286,10 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp{" "}
+                                        Rp
                                         {String(
                                             proposal.proposed_budget,
-                                        ).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                                        ).replace(each3Digits, ".")}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -322,23 +316,20 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="handover_type"
-                                            label="Tipe Penyerahan"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: "12px",
+                                                    }}
+                                                >
+                                                    Tipe Penyerahan
+                                                </Typography.Text>
+                                            }
                                         >
                                             <Select
+
                                                 placeholder="PIlih tipe penyerahan"
-                                                options={handover_types}
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                    <Col span={12} className="gutter-row">
-                                        <Form.Item
-                                            rules={[yupSync]}
-                                            name="handover_method"
-                                            label="Metode Serah Terima"
-                                        >
-                                            <Select
-                                                placeholder="PIlih metode serah terima"
-                                                options={handover_methods}
+                                                options={assessmentTypeOption}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -346,21 +337,26 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="approved_budget"
-                                            label="Anggaran Disetujui"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: "12px",
+                                                    }}
+                                                >
+                                                    Anggaran Disetujui
+                                                </Typography.Text>
+                                            }
                                         >
                                             <InputNumber
                                                 placeholder="Anggaran Disetujui"
                                                 formatter={(value) =>
                                                     `${value}`?.replace(
-                                                        /\B(?=(\d{3})+(?!\d))/g,
-                                                        ",",
+                                                        each3Digits,
+                                                        ".",
                                                     )
                                                 }
                                                 parser={(value) =>
-                                                    value?.replace(
-                                                        /\$\s?|(,*)/g,
-                                                        "",
-                                                    )
+                                                    value?.replace(anyComma, "")
                                                 }
                                                 style={{ width: "100%" }}
                                             />
@@ -369,66 +365,52 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                                 {watchHandoverType ===
                                     EAssessmentType.Termin && (
-                                    <Row>
-                                        <Col span={24}>
-                                            <Title level={5}>
-                                                Prosentase Tahapan
-                                            </Title>
-                                            <Form.Item
-                                                rules={[yupSync]}
-                                                name="stage_percentage"
-                                            >
-                                                <PercentageCheckbox
-                                                    onlyChecked
-                                                />
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
-                                )}
+                                        <Row>
+                                            <Col span={24}>
+                                                <Title level={5}>
+                                                    Prosentase Tahapan
+                                                </Title>
+                                                <Form.Item
+                                                    rules={[yupSync]}
+                                                    name="stage_percentage"
+                                                >
+                                                    <PercentageCheckbox
+                                                        onlyChecked
+                                                    />
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    )}
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={24}>
                                         <Form.Item
                                             rules={[yupSync]}
                                             name="upload_file"
-                                            label="File Assessment"
+                                            label={
+                                                <Typography.Text
+                                                    style={{
+                                                        fontSize: '16px',
+                                                        marginTop: '2px',
+                                                        marginRight: '1rem',
+                                                    }}
+                                                >
+                                                    File Assessment
+                                                </Typography.Text>
+                                            }
+                                            style={{
+                                                flexDirection: 'row',
+                                            }}
                                         >
                                             <UploadTemplateInput
                                                 accept={docFileType}
                                                 module="assessments"
                                                 placeholder="Upload File Assessment"
-                                                templateUrl={
-                                                    download_template_assessment
-                                                }
+                                                templateUrl={download_template_assessment}
                                             />
                                         </Form.Item>
                                     </Col>
                                 </Row>
                             </Form>
-                        </Col>
-                        <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Assessment
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
                         </Col>
                     </Row>
                 </Card>

@@ -2,25 +2,18 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Approval\Enums\ApprovalState;
-use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Services\AssessmentService;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class AssessmentApplication
 {
     public function __construct(
         private readonly TemplateFormService $templateFormService,
-        private readonly AssessmentService $assessmentService
-    )
-    {
+        private readonly AssessmentService   $assessmentService
+    ) {
     }
 
     /**
@@ -89,23 +82,6 @@ class AssessmentApplication
     }
 
     /**
-     * Fungsi ini untuk membuat data approval baru
-     *
-     * @param int $proposal_id
-     * @return void
-     */
-    public function updateOrCreateApproval(int $proposal_id): void
-    {
-        $assessment = $this->assessmentService->findByProposalId($proposal_id);
-        $assessment->approvals()->updateOrCreate([
-            'state' => ApprovalState::FEEDBACK,
-        ], [
-            'state' => ApprovalState::PENDING,
-            'created_by' => $assessment->created_by,
-        ]);
-    }
-
-    /**
      * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
      *
      * @param int $id
@@ -114,19 +90,7 @@ class AssessmentApplication
      */
     public function approved(int $id): void
     {
-        DB::transaction(function () use ($id) {
-            $assessment = $this->find($id);
-            if ($assessment->phases()->notApproved()->count() <= 1) {
-                $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-            }
-            $assessment->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-            $assessment->phases()->notApproved()->first()?->update(['status' => PhaseStatus::APPROVED]);
-
-            return $assessment;
-        });
+        $this->assessmentService->approved($this->find($id));
     }
 
     /**
@@ -139,18 +103,7 @@ class AssessmentApplication
      */
     public function rejected(int $id, array $attributes): void
     {
-        DB::transaction(function () use ($id, $attributes) {
-            $assessment = $this->find($id);
-            $assessment->update(['status' => ApprovalState::REJECTED]);
-            $assessment->proposal->update(['is_rejected' => true]);
-            $assessment->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-            $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
-
-            return $assessment;
-        });
+        $this->assessmentService->rejected($this->find($id), $attributes);
     }
 
     /**
@@ -163,21 +116,27 @@ class AssessmentApplication
      */
     public function feedback(int $id, array $attributes): void
     {
-        DB::transaction(function () use ($id, $attributes) {
-            $assessment = $this->find($id);
-            $assessment->update(['status' => ApprovalState::FEEDBACK]);
-            $assessment->approvals()->update([
-                'state' => ApprovalState::FEEDBACK,
-                'approved_by' => Auth::id(),
-                'notes' => $attributes['notes'],
-            ]);
-            $assessment->phases()->notApproved()->first()->update([
-                'status' => PhaseStatus::FEEDBACK,
-                'description' => $attributes['notes'],
-            ]);
+        $this->assessmentService->feedback($this->find($id), $attributes);
+    }
 
-            return $assessment;
-        });
+    /**
+     * Fungsi ini untuk menjalankan perintah bahwa data ini di proses ulang dalam bentuk revisi
+     *
+     * @param int $id
+     * @param array $attributes
+     * @return void
+     * @throws \Throwable
+     */
+    public function processRevision(int $id, array $attributes): void
+    {
+        $attributes = collect($attributes);
+
+        $this->assessmentService->updateRevisionWithAttachment(
+            $this->find($id),
+            $attributes->except('upload_file', 'approved_budget')->toArray(),
+            $attributes->only('approved_budget')->toArray(),
+            $attributes->only('upload_file')->toArray(),
+        );
     }
 
     /**
@@ -190,15 +149,6 @@ class AssessmentApplication
      */
     public function finalUpload(int $id, array $attributes): void
     {
-        DB::transaction(function () use ($id, $attributes) {
-            $assessment = $this->find($id);
-            $assessment->update(['status' => ProposalStatus::DONE]);
-            $assessment->proposal->update(['phase' => ProposalPhaseType::DONE]);
-            if (!empty($attributes['upload_file'])) {
-                $assessment->attachments()->create($attributes);
-            }
-
-            return $assessment;
-        });
+        $this->assessmentService->finalUpload($this->find($id), $attributes);
     }
 }

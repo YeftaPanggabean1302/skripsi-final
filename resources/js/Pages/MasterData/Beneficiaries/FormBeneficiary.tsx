@@ -81,18 +81,25 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         );
     };
 
+    const title = isUpdate
+        ? "Edit Penerima Bantuan"
+        : "Tambah Penerima Bantuan";
+
+    const headerFormTitle = isUpdate
+        ? "Edit Penerima Bantuan"
+        : "Tambah Penerima Bantuan";
+
     return (
         <Main
-            title="Penerima Bantuan"
+            title={title}
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
-                    label: "Penerima Bantuan",
+                    label: "Daftar Penerima Bantuan",
                     href: `${Route.Beneficiary}`,
                 },
                 {
-                    label: isUpdate
-                        ? "Edit Penerima Bantuan"
-                        : "Tambah Penerima Bantuan",
+                    label: title,
                     href: isUpdate
                         ? `${Route.UpdateBeneficiary}/${data.id}`
                         : `${Route.CreateBeneficiary}`,
@@ -105,38 +112,30 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 onFinish={onSubmit}
                 layout="vertical"
             >
-                <Row align="middle" justify="space-between">
-                    <HeaderTitle
-                        title={
-                            isUpdate
-                                ? "Edit Penerima Bantuan"
-                                : "Tambah Penerima Bantuan"
-                        }
-                    />
-
+                <Row
+                    align="middle"
+                    justify="end"
+                    style={{ marginBottom: "10px" }}
+                >
                     <Space direction="horizontal">
+                        <Button className="btn-outline" onClick={cancelHandler}>
+                            Batal
+                        </Button>
+
                         <Button
                             loading={isLoading}
                             disabled={!isValid}
                             type="primary"
-                            className="btn-success"
                             htmlType="submit"
                         >
                             Kirim
-                        </Button>
-                        <Button
-                            type="primary"
-                            className="btn-danger"
-                            onClick={cancelHandler}
-                        >
-                            Kembali
                         </Button>
                     </Space>
                 </Row>
                 <BoxContainer
                     title={
                         <Typography.Title level={5}>
-                            Detail Penerima Bantuan
+                            {headerFormTitle}
                         </Typography.Title>
                     }
                 >
@@ -222,7 +221,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
 
                         <Row>
                             <Typography.Paragraph>
-                                Rekening Penerima Bantu
+                                Rekening Penerima Bantuan
                             </Typography.Paragraph>
                         </Row>
 

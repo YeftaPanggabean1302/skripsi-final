@@ -1,17 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    Button,
-    Card,
-    Col,
-    DatePicker,
-    Form,
-    Row,
-    Space,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import {
@@ -24,17 +14,15 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
-import { DownloadOutlined } from "@ant-design/icons";
 import FileInfo from "@/Components/Text/FileInfo";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 
 const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
     upload_file: yup.string(),
@@ -42,7 +30,7 @@ const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
 });
 
 const schemaUploadFinal: yup.SchemaOf<TUploadFinalFSA> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("Field upload final wajib diisi"),
 });
 
 type TPropsFsa = {
@@ -60,7 +48,6 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     const { permissions } = props.user.info.role;
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { proposal, fsa, approval_state_options } = props;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isApprove, setIsApprove] = React.useState(true);
@@ -152,7 +139,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        !proposal.is_rejected &&
+                        (!proposal.is_rejected &&
                             fsa.data.status === EProposalStatus.Approval &&
                             checkPermission(
                                 permissions,
@@ -167,7 +154,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             type="ghost"
                                             onClick={handleCancel}
                                         >
-                                            Simpan
+                                            Kembali
                                         </Button>
                                         <Button
                                             type="primary"
@@ -180,40 +167,41 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         </Button>
                                     </Space>
                                 </Row>
-                            ),
-                        !proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.UploadFinal &&
-                            checkPermission(
-                                permissions,
-                                Permission.uploadFsaFinal,
-                            ) && (
-                                <Row
-                                    justify="end"
-                                    style={{ padding: "0.5rem 1.5rem" }}
-                                >
-                                    <Space>
-                                        <Button
-                                            type="ghost"
-                                            onClick={handleCancel}
-                                        >
-                                            Simpan
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            disabled={!isValid}
-                                            loading={isLoading}
-                                            onClick={onSubmitFinalUpload}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </Space>
-                                </Row>
-                            ),
+                            )) ||
+                            (!proposal.is_rejected &&
+                                fsa.data.status ===
+                                    EProposalStatus.UploadFinal &&
+                                checkPermission(
+                                    permissions,
+                                    Permission.uploadFsaFinal,
+                                ) && (
+                                    <Row
+                                        justify="end"
+                                        style={{ padding: "0.5rem 1.5rem" }}
+                                    >
+                                        <Space>
+                                            <Button
+                                                type="ghost"
+                                                onClick={handleCancel}
+                                            >
+                                                Kembali
+                                            </Button>
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                disabled={!isValid}
+                                                loading={isLoading}
+                                                onClick={onSubmitFinalUpload}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        </Space>
+                                    </Row>
+                                )),
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
@@ -383,7 +371,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    docFileType
+                                                                    pdfFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""
@@ -479,31 +467,6 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     </div>
                                 )}
                             </Form>
-                        </Col>
-                        <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Pre Screening
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
                         </Col>
                     </Row>
                 </Card>

@@ -48,6 +48,9 @@ class ReminderIndexApplication
                 'is_active',
             ])
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->is_active, function ($query) use ($request) {
+                return $query->where('is_active', $request->is_active);
+            })
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

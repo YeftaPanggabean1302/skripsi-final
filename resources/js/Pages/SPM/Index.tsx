@@ -1,60 +1,18 @@
-import { Inertia } from "@inertiajs/inertia";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import React, { useState } from "react";
+import React from "react";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 
 import { Route } from "@/Enums/Route";
 
 import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission, formatCurrency } from "@/Utils/utils";
+import { checkPermission, MoneyFormatter } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
     const { data } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status"),
-    });
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataSPM>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            search: queryParams.get("search"),
-            status: queryParams.get("status"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
-    };
+    const { setQueryParams, implementFilterTable } = useTableFilter<TDataSPM>();
 
     const getStatusSPMColor = (status: string) => {
         switch (status) {
@@ -105,7 +63,9 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 render: (_, record) => (
                     <Typography.Text>
                         {record?.payment_amount
-                            ? formatCurrency(+record?.payment_amount)
+                            ? `Rp${MoneyFormatter.format(
+                                  parseInt(record?.payment_amount),
+                              )}`
                             : "-"}
                     </Typography.Text>
                 ),
@@ -140,10 +100,6 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataSPM) => {
-        Inertia.visit(`${Route.SPM}/${record.id}`);
-    };
-
     const isHasPermissionCreateSpm = checkPermission(
         props.user.info.role.permissions,
         Permission.tambahSpmpum,
@@ -158,17 +114,18 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
         });
     }, []);
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilter = (name: string) => {
-        return setFilters({ ...filters, page: "1", status: name });
+        return setQueryParams({ page: "1", status: name });
     };
 
     return (
         <Main
             title="Surat Perintah Membayar"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "SPM", href: null },
-            ]}
+            breadcrumbs={[{ label: "Daftar SPM", href: Route.SPM }]}
         >
             <DataTable
                 loading={false}
@@ -187,8 +144,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                         createDataLink: Route.CreateSPM,
                     }),
                 }}
-                handleTableChange={handleTableChange}
-                onSelectRow={handleOnSelectRow}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );

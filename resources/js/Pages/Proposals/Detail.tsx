@@ -3,6 +3,8 @@ import {
     EProposalStatus,
     EProposalType,
     TDataProposalDetail,
+    TProposalActivity,
+    TProposalAttachment,
 } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -20,23 +22,16 @@ import {
     Tag,
     Typography,
 } from "antd";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import { ExclamationCircleFilled } from "@ant-design/icons";
-import { LogActivity } from "@/Modules/Common";
-import LogActivityList from "@/Components/List/LogActivity";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
-
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
-    logs: LogActivity[];
     user: {
         info: TDataUser;
     };
@@ -217,7 +212,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={12}>
@@ -430,7 +425,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder Pengusul
+                                                    Nama Pengusul
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -445,7 +440,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Stakeholder Institusi
+                                                    Stakeholder
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -665,28 +660,37 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                 </Row>
                             </Card>
                         </Col>
-                        <Col span={6}>
-                            <Card
-                                style={{
-                                    border: "1px solid #dadada",
-                                    minHeight: "42rem",
-                                    // height: "48rem",
-                                }}
-                                headStyle={{
-                                    borderBottom: "1.5px solid #dadada",
-                                }}
-                                title="Workflow / Riwayat Proposal"
-                            >
-                                <SelectInput
-                                    placeholder="Filter"
-                                    label=""
-                                    error=""
-                                    labelCol={{ xs: 24 }}
-                                    options={dummyFilter}
-                                />
 
-                                <LogActivityList logs={props.logs} />
-                            </Card>
+                        <Col span={6}>
+                            <LogActivityCard
+                                title="Workflow / Log Feedback Proposal"
+                                height="22rem"
+                                logs={data.activities.map((activity) => ({
+                                    causer_name: activity.causer_name,
+                                    description: activity.description,
+                                    created_at: activity.created_at,
+                                }))}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogFileCard
+                                title="Log History File Proposal"
+                                height="22rem"
+                                logs={data.attachments.map((attachment) => ({
+                                    causer_name: attachment.causer_name,
+                                    attachment: {
+                                        upload_file: attachment.upload_file,
+                                        upload_file_url:
+                                            attachment.upload_file_url,
+                                    },
+                                    created_at: attachment.created_at,
+                                }))}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
+                                }}
+                            />
                         </Col>
                     </Row>
                 </Container>

@@ -1,10 +1,8 @@
 import DataTable from "@/Components/DataTable/DataTable";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
+import { useTableFilter } from "@/Utils/hooks";
 import { TableColumnsType, Typography } from "antd";
-import { SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import React, { useState } from "react";
+import React from "react";
 
 import { Route } from "@/Enums/Route";
 
@@ -17,44 +15,11 @@ import { checkPermission } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
     const { data } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-    });
-
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
+    const { setQueryParams, implementFilterTable } =
+        useTableFilter<TDataProgramMonitoring>();
 
     const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        sorter: SorterResult<TDataProgramMonitoring>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
+        return setQueryParams({ page: "1", search: text });
     };
 
     const columns: TableColumnsType<TDataProgramMonitoring> = React.useMemo(
@@ -115,10 +80,6 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
         [],
     );
 
-    const handleOnSelectRow = (record: TDataProgramMonitoring) => {
-        Inertia.visit(`${Route.ProgramMonitoring}/${record.id}`);
-    };
-
     const isHasPermissionCreateProgramMonitoring = checkPermission(
         props.user.info.role.permissions,
         Permission.tambahPemantauanProgram,
@@ -147,8 +108,7 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
                     }),
                     hideFilter: true,
                 }}
-                handleTableChange={handleTableChange}
-                onSelectRow={handleOnSelectRow}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );

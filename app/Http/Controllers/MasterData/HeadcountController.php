@@ -23,8 +23,7 @@ class HeadcountController extends Controller
         public HeadcountIndexApplication $headcountIndexApplication,
         public HeadcountCrudApplication $headcountCrudApplication,
         public HeadcountLogService $headcountLogService
-    )
-    {
+    ) {
     }
 
     /**
@@ -59,9 +58,9 @@ class HeadcountController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
-        $data = $this->headcountCrudApplication->find($id);
+        $data = $this->headcountCrudApplication->find((int) $id);
         $props = [
             'data' => new HeadcountEditResource($data),
         ];
@@ -75,12 +74,12 @@ class HeadcountController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
-        $data = $this->headcountCrudApplication->find($id);
+        $headcount = $this->headcountCrudApplication->find((int) $id);
         $props = [
-            'data' => new HeadcountDetailResource($data),
-            'logs' => $this->headcountLogService->getHeadcountLogs($id)
+            'data' => new HeadcountDetailResource($headcount),
+            'logs' => $this->headcountLogService->getHeadcountLogs($headcount->id)
         ];
 
         return Inertia::render('MasterData/Headcount/Show', $props);
@@ -106,8 +105,10 @@ class HeadcountController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(HeadcountUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(HeadcountUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
+        $id = (int) $id;
+
         $this->headcountCrudApplication->update($id, $request);
         return ApplicationLayer::responseSuccess("/headcounts/{$id}", 'Data Headcount berhasil di perbaharui');
     }
@@ -118,9 +119,9 @@ class HeadcountController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function delete(int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete($id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        $this->headcountCrudApplication->delete($id);
+        $this->headcountCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/headcounts', 'Data Headcount berhasil di hapus');
     }

@@ -145,6 +145,7 @@ class PermissionConstant
     const KEPUTUSAN_PKS = 'keputusan-pks';
     const DOWNLOAD_PKS_FINAL = 'download-pks-final';
     const UPLOAD_PKS_FINAL = 'upload-pks-final';
+    const UPLOAD_PKS_VERBAL = 'upload-pks-verbal';
 
     // TRANSAKSI - PENGAJUAN LEGAL REVIEW
     const DAFTAR_PENGAJUAN_LEGAL_REVIEW = 'daftar-pengajuan-legal-review';

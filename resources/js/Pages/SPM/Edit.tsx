@@ -14,6 +14,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
+import { formatCurrency, formatThousandSeparator } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -49,7 +50,11 @@ const Edit = (props: TPropsEditSPM) => {
     const { proposals, paymentTypes, data, isRevision } = props;
     const id = data?.spm_data?.spm_id;
 
-    const [selectedRows, setSelectedRows] = React.useState([]);
+    const [selectedRows, setSelectedRows] = React.useState(
+        props.data?.listBeneficiaryDocuments?.filter(
+            (document) => document.is_selected,
+        ),
+    );
 
     const {
         handleSubmit,
@@ -65,9 +70,9 @@ const Edit = (props: TPropsEditSPM) => {
             upload_file: data?.spm_attachment?.upload_file,
             payment_amount: data?.spm_data?.payment_amount,
             beneficiary_name: data?.spm_data?.beneficiary_name,
-            beneficiary_document_ids: data?.listBeneficiaryDocuments.map(
-                (document) => document.document_id,
-            ),
+            beneficiary_document_ids: data?.listBeneficiaryDocuments
+                ?.filter((document) => document.is_selected)
+                ?.map((docs) => docs.document_id),
         },
         resolver: yupResolver(schema),
     });
@@ -163,10 +168,12 @@ const Edit = (props: TPropsEditSPM) => {
     return (
         <>
             <Main
-                title={isRevision ? "Revisi SPM" : "Edit SPM"}
+                title={`${
+                    isRevision ? "Revisi" : "Edit"
+                } Surat Perintah Membayar`}
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar SPM", href: Route.SPM },
+                    { label: "Detail SPM", href: `${Route.SPM}/${id}` },
                     {
                         label: isRevision ? "Revisi SPM" : "Edit SPM",
                         href: null,
@@ -174,13 +181,11 @@ const Edit = (props: TPropsEditSPM) => {
                 ]}
             >
                 <Form colon={false} style={{ width: "100%" }} layout="vertical">
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle
-                            title={`${
-                                isRevision ? "Revisi" : "Edit"
-                            } Surat Perintah Membayar (SPM)`}
-                        />
-
+                    <Row
+                        align="middle"
+                        justify="end"
+                        style={{ marginBottom: "10px" }}
+                    >
                         <Space direction="horizontal">
                             <Button
                                 loading={isLoading}
@@ -189,14 +194,13 @@ const Edit = (props: TPropsEditSPM) => {
                                 onClick={
                                     isRevision ? handleCancel : handleDraft
                                 }
-                                style={{ border: "1px solid #01048A" }}
                             >
                                 {isRevision ? "Batal" : "Simpan"}
                             </Button>
                             <Button
+                                disabled={!isValid}
                                 type="primary"
                                 onClick={handleSave}
-                                style={{ backgroundColor: "#01048A" }}
                             >
                                 Kirim
                             </Button>
@@ -205,7 +209,8 @@ const Edit = (props: TPropsEditSPM) => {
                     <BoxContainer
                         title={
                             <Typography.Title level={5}>
-                                Detail Surat Perintah Membayar
+                                {isRevision ? "Revisi" : "Edit"} Surat Perintah
+                                Membayar
                             </Typography.Title>
                         }
                     >
@@ -369,7 +374,7 @@ const Edit = (props: TPropsEditSPM) => {
                                             <ControlledSelectInput
                                                 showSearch
                                                 name="proposal_id"
-                                                label="Nomor Proposal- Judul Proposal"
+                                                label="Nomor Proposal - Judul Proposal"
                                                 placeholder="Pilih Nomor Proposal - Judul Proposal"
                                                 optionFilterProp="children"
                                                 control={control}
@@ -444,7 +449,13 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                {data?.spm_data?.payment_amount}
+                                                Rp
+                                                {formatThousandSeparator(
+                                                    parseInt(
+                                                        data?.spm_data
+                                                            ?.payment_amount,
+                                                    ).toString(),
+                                                )}
                                             </Typography.Text>
                                         </Col>
                                     </Row>
@@ -505,8 +516,9 @@ const Edit = (props: TPropsEditSPM) => {
                                 ) => ({
                                     name: record.document_name,
                                 }),
-                                // TODO add default value
-                                selectedRowKeys: ["11"],
+                                selectedRowKeys: selectedRows?.map((row) =>
+                                    row.document_id.toString(),
+                                ),
                             }}
                             columns={columns}
                             dataSource={data?.listBeneficiaryDocuments}

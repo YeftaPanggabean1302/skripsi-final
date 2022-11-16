@@ -18,6 +18,7 @@ import {
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
@@ -32,10 +33,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         page: queryParams.get("page") || "1",
         per_page: queryParams.get("per_page") || "10",
     });
-
-    const handleOnSelectRow = (record: TDataMemo) => {
-        Inertia.visit(`${Route.DistributionMemo}/${record.id}`);
-    };
 
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
@@ -164,6 +161,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 label: MemoStatus.Feedback,
                 value: MemoStatus.Feedback,
             },
+            {
+                label: MemoStatus.Done,
+                value: MemoStatus.Done,
+            },
         ];
     }, []);
 
@@ -192,7 +193,10 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         <Main
             title="Memo Penyaluran"
             breadcrumbs={[
-                { label: "Memo Penyaluran", href: Route.DistributionMemo },
+                {
+                    label: "Daftar Memo penyaluran",
+                    href: Route.DistributionMemo,
+                },
             ]}
         >
             <DataTable
@@ -210,13 +214,11 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                         createDataLink: Route.CreateDistributionMemo,
                     }),
                 }}
-                onSelectRow={handleOnSelectRow}
                 handleTableChange={handleTableChange}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
@@ -229,9 +231,8 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                             }}
                         />
 
-                        <Select
-                            placeholder="Status"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Status"
                             allowClear={true}
                             value={filters.status}
                             onChange={handleFilterByStatus}

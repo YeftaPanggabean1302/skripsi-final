@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space, Checkbox } from "antd";
+import { Button, Row, Form, Space } from "antd";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -22,7 +22,9 @@ const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     username: yup.string().required("Field Username wajib diisi"),
     name: yup.string().required("Field Nama wajib diisi"),
     roleId: yup.number().required("Field Role wajib diisi"),
-    division: yup.string(),
+    division: yup.string().nullable(),
+    phone_numbers: yup.string().nullable(),
+    whatsapp_number: yup.string().nullable(),
     isActive: yup.boolean(),
 });
 
@@ -54,31 +56,35 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         defaultValues: {
             ...data,
             roleId: data?.role?.id,
-            isActive: false,
+            isActive: data?.is_active,
         },
     });
 
     const onSubmit = handleSubmit((data) => {
         setIsLoading(true);
         if (isUpdate) {
-            return Inertia.put(
-                `${EndpointRoute.UpdateUser}/${id}`,
-                data,
-                {
-                    onFinish: (data) => {
-                        setIsLoading(false);
-                        setCreateMore(false);
-                    },
-                }
-            );
+            return Inertia.put(`${EndpointRoute.UpdateUser}/${id}`, data, {
+                onFinish: (data) => {
+                    setIsLoading(false);
+                    setCreateMore(false);
+                },
+            });
         }
 
-        return Inertia.post(`${EndpointRoute.CreateUser + createMore ? '?createmore=' + createMore : ''}` , data, {
-            onFinish: () => {
-                setIsLoading(false);
-                setCreateMore(false);
+        return Inertia.post(
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
+            }`,
+            data,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                    setCreateMore(false);
+                },
             },
-        });
+        );
     });
 
     const roleOptions = React.useMemo<SelectOption[]>(() => {
@@ -118,6 +124,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     setValue("name", data.name);
                     setValue("email", data.email);
                     setValue("division", data.division);
+                    setValue("phone_numbers", data.phone_numbers);
+                    setValue("whatsapp_number", data.whatsapp_number);
                     form.setFieldsValue(getValues());
                 }
                 setIsLoading(false);
@@ -126,12 +134,12 @@ const FormUser = (props: TPropsUser): JSX.Element => {
 
     // khusus create
     const onLdapSearch = (value: string) => {
-        if (value.length < 3) {
+        if (value.length < 1) {
             return;
         }
 
         setIsLoading(true);
-        fetch(`${Route.LdapFindUser}/${value}`, {
+        fetch(`${Route.LdapFindUser}/${value}?limit=10`, {
             method: "GET",
         })
             .then((response) => response.json())
@@ -144,21 +152,28 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     const createMoreHandler = () => {
         setCreateMore(true);
         onSubmit();
-    }
+    };
 
     return (
         <>
             <Main
-                title={`${isUpdate ? "Perbarui" : "Tambah"} Pengguna`}
+                title={`${isUpdate ? "Edit" : "Tambah"} Pengguna`}
                 breadcrumbs={[
-                    { label: "Data Pengguna", href: `${Route.User}` },
+                    { label: "Data Pengguna", href: null },
+                    { label: "Daftar Pengguna", href: `${Route.User}` },
                     {
-                        label: isUpdate ? "Perbarui" : "Tambah",
-                        href: `${Route.CreateUser}`,
+                        label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
+                        href: `${
+                            isUpdate
+                                ? `${Route.UpdateUser}/${id}`
+                                : Route.CreateUser
+                        }`,
                     },
                 ]}
             >
-                <ContainerForm title={(isUpdate ? `Edit` : `Tambah`) + ` Pengguna`} >
+                <ContainerForm
+                    title={(isUpdate ? `Edit` : `Tambah`) + ` Pengguna`}
+                >
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -218,6 +233,23 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             disabled={isLoading}
                         />
 
+                        <ControlledTextInput
+                            readOnly
+                            control={control}
+                            name="phone_numbers"
+                            label="Nomor Telepon"
+                            placeholder="Nomor telepon otomatis terisi"
+                            disabled={isLoading}
+                        />
+
+                        <ControlledTextInput
+                            control={control}
+                            name="whatsapp_number"
+                            label="Nomor Whatsapp"
+                            placeholder="Nomor whatsapp yang aktif"
+                            disabled={isLoading}
+                        />
+
                         <ControlledSelectInput
                             name="roleId"
                             label="Role"
@@ -225,10 +257,12 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             placeholder="Pilih Role"
                             options={roleOptions}
                             disabled={isLoading}
-                            {...(isUpdate && data?.role ? {
-                                value: data.role.id,
-                                defaultValue: data.role.id
-                            } : {})}
+                            {...(isUpdate && data?.role
+                                ? {
+                                      value: data.role.id,
+                                      defaultValue: data.role.id,
+                                  }
+                                : {})}
                         />
 
                         <ControlledCheckboxInput
@@ -236,24 +270,26 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                             label="Is Active"
                             control={control}
                             disabled={isLoading}
-                         />
+                        />
 
                         <Row justify="start">
                             <Space>
-                                {!isUpdate && <Button
-                                    onClick={createMoreHandler}
-                                    type="primary"
-                                    htmlType="button"
-                                    disabled={!isValid || isLoading}
-                                >
-                                    Tambahkan Data Lain
-                                </Button>}
+                                {!isUpdate && (
+                                    <Button
+                                        onClick={createMoreHandler}
+                                        className="btn-outline"
+                                        htmlType="button"
+                                        disabled={!isValid || isLoading}
+                                    >
+                                        Tambahkan Data Lain
+                                    </Button>
+                                )}
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     disabled={!isValid || isLoading}
                                 >
-                                    {isUpdate ? 'Ubah' : 'Simpan'}
+                                    {isUpdate ? "Ubah" : "Simpan"}
                                 </Button>
                                 <Button type="ghost" onClick={handleCancel}>
                                     Batalkan

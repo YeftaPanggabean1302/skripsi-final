@@ -13,12 +13,12 @@ import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import { useLoading } from "@/Modules/Common";
+import { EApprovalState, useLoading } from "@/Modules/Common";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { TDataApprovalPKSForm } from "@/Modules/PKS";
 
 const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
         then: yup.string().required("Field Feedback wajib diisi"),
@@ -68,11 +68,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
         return [
             {
                 label: "Diterima",
-                value: 1,
+                value: EApprovalState.APPROVED,
             },
             {
                 label: "Feedback",
-                value: 0,
+                value: EApprovalState.FEEDBACK,
             },
         ];
     }, []);
@@ -112,7 +112,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                     <Row justify="center">
                         <Col xl={12}>
                             <ControlledSelectInput
-                                name="is_approve"
+                                name="approve"
                                 label="Keputusan"
                                 placeholder="Pilih Keputusan"
                                 control={control}
@@ -123,7 +123,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                         </Col>
                     </Row>
 
-                    {watch("is_approve") === false && (
+                    {watch("approve") === EApprovalState.FEEDBACK && (
                         <Row justify="center">
                             <Col xl={12}>
                                 <ControlledTextAreaInput

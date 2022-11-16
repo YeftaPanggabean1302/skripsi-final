@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateWhatsappMessagesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('whatsapp_messages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('whatsapp_auth_id')->constrained();
+            $table->foreignId('whatsapp_contact_id')->constrained();
+            $table->string('whatsapp_message_id')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('whatsapp_messages');
+    }
+}

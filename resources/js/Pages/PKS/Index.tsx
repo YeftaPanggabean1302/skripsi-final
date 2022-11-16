@@ -2,70 +2,27 @@ import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
-import { useDidUpdateEffect } from "@/Utils/hooks";
-import { Inertia } from "@inertiajs/inertia";
+import { useTableFilter } from "@/Utils/hooks";
 import { TableColumnsType, Tag, Typography } from "antd";
-import { FilterValue, SorterResult, TablePaginationConfig } from "antd/lib/table/interface";
-import React, { useState } from "react";
+
+import React from "react";
 
 const PKS = (props: TPropsPKS): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
     const { data, pks_status_options } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-        status: queryParams.get("status") || ""
-    });
 
-    const handleOnSelectRow = (record: TDataPKS) => {
-        Inertia.visit(`${Route.PKS}/${record.id}`);
-    };
+    const { setQueryParams, implementFilterTable } = useTableFilter<TDataPKS>();
 
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
-
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataPKS>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
-    };
-
-    const getStatusFPKKColor = (status: string) => {
+    const getStatusPKSColor = (status: string) => {
         switch (status) {
+            case PKSStatus.ProcessUpdatePKS:
             case PKSStatus.DraftPKS:
                 return "red";
-            case PKSStatus.ApprovePKS ||
-                PKSStatus.DraftLRPKS ||
-                PKSStatus.LRApprovePKS:
+            case PKSStatus.DonePKS:
+            case PKSStatus.ApprovalPKS:
+            case PKSStatus.UploadFinalPKS:
+            case PKSStatus.UploadVerbalSheetPKS:
+            case PKSStatus.ApprovedPKS:
                 return "green";
             case PKSStatus.FeedbackPKS:
                 return "yellow";
@@ -111,7 +68,9 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                             color: "#01058A",
                         }}
                     >
-                        {record.attachment_sheet?.upload_file || "-"}
+                        {record?.attachment_final
+                            ? record?.attachment_final?.upload_file
+                            : record?.attachment_sheet?.upload_file}
                     </Typography.Text>
                 ),
             },
@@ -121,7 +80,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 dataIndex: "status",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={getStatusFPKKColor(record.status)}>
+                    <Tag color={getStatusPKSColor(record.status)}>
                         {record.status}
                     </Tag>
                 ),
@@ -130,15 +89,20 @@ const PKS = (props: TPropsPKS): JSX.Element => {
         [],
     );
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByStatus = (status: string) => {
-        return setFilters({ ...filters, page: "1", status });
+        return setQueryParams({ page: "1", status });
     };
 
     return (
         <Main
             title="Daftar Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
-                { label: "Daftar Perjanjian Kerjasama (PKS)", href: Route.PKS },
+                { label: "PKS", href: null },
+                { label: "Daftar Perjanjan Kerjasama (PKS)", href: Route.PKS },
             ]}
         >
             <DataTable
@@ -154,8 +118,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                     optionsFilter: pks_status_options,
                     onChangeFilter: handleFilterByStatus,
                 }}
-                onSelectRow={handleOnSelectRow}
-                handleTableChange={handleTableChange}
+                handleTableChange={implementFilterTable}
             />
         </Main>
     );

@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, InputNumber } from "antd";
+import { Button, Row, Form, Space, Input, InputNumber, Typography } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -9,6 +9,7 @@ import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
+import { anyComma, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field headcount_load wajib diisi"),
@@ -52,9 +53,9 @@ const CreatePage = () => {
             <Main
                 title="Tambah Headcount"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Master Data", href: null },
                     { label: "Daftar Headcount", href: Route.Headcounts },
-                    { label: "Tambah Headcount", href: null },
+                    { label: "Tambah Headcount", href: Route.CreateHeadcount },
                 ]}
             >
                 <ContainerForm title="Tambah Headcount">
@@ -81,15 +82,18 @@ const CreatePage = () => {
                             <InputNumber
                                 style={{ width: "100%" }}
                                 formatter={(value) =>
-                                    `${value}`.replace(
-                                        /\B(?=(\d{3})+(?!\d))/g,
-                                        ",",
-                                    )
+                                    `${value}`.replace(each3Digits, ".")
                                 }
                                 parser={(value) =>
-                                    `${value}`.replace(/\$\s?|(,*)/g, "")
+                                    `${value}`.replace(anyComma, "")
                                 }
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 placeholder="Masukkan Jumlah Anggaran"
                             />
                         </Form.Item>

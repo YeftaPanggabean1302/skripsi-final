@@ -1,72 +1,25 @@
-import React, { useState } from "react";
-import { DownloadOutlined } from '@ant-design/icons';
+import React from "react";
+import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
 import { TableColumnsType, Select, Typography, Button } from "antd";
-import { Inertia } from "@inertiajs/inertia";
-import {
-    FilterValue,
-    SorterResult,
-    TablePaginationConfig,
-} from "antd/lib/table/interface";
 import { Main } from "@/Layouts/Main";
-import { useDidUpdateEffect } from "@/Utils/hooks";
+import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import {
     IndexTableColumn,
     TDataReportSector,
     TPropsReportSector,
 } from "@/Modules/Reports/Sector";
+import { Route } from "@/Enums/Route";
+import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 
 const IndexPage = (props: TPropsReportSector): JSX.Element => {
     const { data } = props;
-    const queryParams = new URLSearchParams(window.location.search);
-    const [filters, setFilters] = useState({
-        search: queryParams.get("search"),
-        year : queryParams.get("year"),
-        batch : queryParams.get("batch"),
-        sub_batch : queryParams.get("sub_batch"),
-        sort: queryParams.get("sort"),
-        order: queryParams.get("order") || "asc",
-        page: queryParams.get("page") || "1",
-        per_page: queryParams.get("per_page") || "10",
-    });
-    useDidUpdateEffect(() => {
-        Inertia.visit(window.location.pathname, {
-            data: filters,
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    }, [filters]);
 
-    const handleSearch = (text: string) => {
-        return setFilters({ ...filters, page: "1", search: text });
-    };
-
-    const handleTableChange = (
-        pagination: TablePaginationConfig,
-        filterTable: Record<string, FilterValue>,
-        sorter: SorterResult<TDataReportSector>,
-    ) => {
-        const sort = sorter.field?.toString();
-        let order = "";
-        if (sorter.order) {
-            order = filters.order == "asc" ? "desc" : "asc";
-        }
-        setFilters({
-            ...filters,
-            search: queryParams.get("search"),
-            year : queryParams.get("year"),
-            batch : queryParams.get("batch"),
-            sub_batch : queryParams.get("sub_batch"),
-            sort: sort || null,
-            order,
-            page: pagination.current?.toString() || "1",
-            per_page: pagination.pageSize?.toString() || "10",
-        });
-    };
+    const { setQueryParams, implementFilterTable, filters } =
+        useTableFilter<TDataReportSector>();
 
     const columns: TableColumnsType<TDataReportSector> = React.useMemo(
-        () => ([
+        () => [
             {
                 title: "No",
                 key: "no",
@@ -74,31 +27,33 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                     <Typography.Text>{index + 1}</Typography.Text>
                 ),
             },
-            ...IndexTableColumn
-        ]), [],
+            ...IndexTableColumn,
+        ],
+        [],
     );
 
+    const handleSearch = (text: string) => {
+        return setQueryParams({ page: "1", search: text });
+    };
+
     const handleFilterByYear = (year: string) => {
-        return setFilters({
-            ...filters,
-            page: "1", 
-            year, 
+        return setQueryParams({
+            page: "1",
+            year,
         });
     };
 
     const handleFilterByBatch = (batch: string) => {
-        return setFilters({
-            ...filters,
-            page: "1", 
-            batch, 
+        return setQueryParams({
+            page: "1",
+            batch,
         });
     };
 
     const handleFilterBySubBatch = (subBatch: string) => {
-        return setFilters({
-            ...filters,
-            page: "1", 
-            sub_batch: subBatch, 
+        return setQueryParams({
+            page: "1",
+            sub_batch: subBatch,
         });
     };
 
@@ -106,8 +61,14 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
         <Main
             title="Laporan Tahapan Berdasarkan Sektor"
             breadcrumbs={[
-                { label: "Dashboard", href: null },
-                { label: "Laporan Tahapan Berdasarkan Sektor", href: null },
+                {
+                    label: "Laporan",
+                    href: null,
+                },
+                {
+                    label: "Laporan Tahapan Berdasarkan Sektor",
+                    href: Route.ReportSector,
+                },
             ]}
         >
             <DataTable
@@ -121,55 +82,79 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                 actions={{
                     hideFilter: true,
                 }}
-                handleTableChange={handleTableChange}
+                hideAction
+                handleTableChange={implementFilterTable}
                 extra={
                     <>
-                        <Select
-                            placeholder="Tahun"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Tahun"
                             allowClear={true}
                             value={filters.year}
                             onChange={handleFilterByYear}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.yearList}
                             onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
+                                setQueryParams({
                                     year: null,
-                                }));
+                                    batch: null,
+                                    sub_batch: null,
+                                });
                             }}
                         />
 
-                        <Select
-                            placeholder="Periode"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Periode"
                             allowClear={true}
                             value={filters.batch}
                             onChange={handleFilterByBatch}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
                             options={props.batchList}
                             onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
+                                setQueryParams({
                                     batch: null,
-                                }));
+                                    sub_batch: null,
+                                });
                             }}
+                            disabled={!filters.year}
                         />
 
-                        <Select
-                            placeholder="Sub Periode"
-                            style={{ minWidth: "10rem" }}
+                        <SelectFilter
+                            filterText="Sub Periode"
                             allowClear={true}
                             value={filters.sub_batch}
                             onChange={handleFilterBySubBatch}
-                            options={props.subBatchList}
+                            icon={
+                                <CalendarOutlined
+                                    style={{ color: "#01048A" }}
+                                />
+                            }
+                            options={
+                                filters.batch === "Semester"
+                                    ? props.subBatchSemesterList
+                                    : props.subBatchTriwulanList
+                            }
                             onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
+                                setQueryParams({
                                     sub_batch: null,
-                                }));
+                                });
                             }}
+                            disabled={!filters.batch}
                         />
 
-                        <Button type="primary" icon={<DownloadOutlined />} href={`${location.href}/download`}>
+                        <Button
+                            type="primary"
+                            icon={<DownloadOutlined />}
+                            href={`${Route.ReportDownload}${location.search}`}
+                            style={{ height: "40px", lineHeight: "40px" }}
+                        >
                             Download
                         </Button>
                     </>

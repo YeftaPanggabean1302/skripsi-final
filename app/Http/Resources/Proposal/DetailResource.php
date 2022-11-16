@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Proposal;
 
+use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
@@ -11,6 +12,7 @@ use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
 use App\Http\Resources\Common\Attachment\AttachmentResource;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Spatie\Activitylog\Models\Activity;
 
@@ -22,6 +24,8 @@ use Spatie\Activitylog\Models\Activity;
  */
 class DetailResource extends JsonResource
 {
+    use HasActivities;
+
     /**
      * The "data" wrapper that should be applied.
      *
@@ -37,6 +41,19 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
+        $attachments = collect($this->attachmentsFsa())
+            ->merge($this->attachmentsSurvey());
+
+        if ($newestAssessmentAttachment = $this->getNewestAttachmentAssessment()) {
+            $attachments->push($newestAssessmentAttachment);
+        }
+
+        if ($finalAssessmentAttachment = $this->getFinalAttachmentAssessment()) {
+            $attachments->push($finalAssessmentAttachment);
+        }
+
+        $attachments = $attachments->sortByDesc('id');
+
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
@@ -46,7 +63,7 @@ class DetailResource extends JsonResource
             'beneficiary_company_name' => $this->beneficiary->company_name,
             'beneficiary_address' => $this->beneficiary->address,
             'number_of_beneficiary' => $this->number_of_beneficiary,
-            'sector_name' => $this->sector->name,
+            'sector_name' => $this->sector?->name,
             'location_province' => $this->location->province,
             'status' => $this->is_draft ? 'Draft' : 'Proses ' . $this->phase,
             'phase' => $this->phase,
@@ -62,7 +79,7 @@ class DetailResource extends JsonResource
             'updated_at' => $this->updated_at->format('d-m-Y'),
             'url_type_tjsl' => $this->type === ProposalType::TJSL ? $this->urlTypeTjsl() : null,
             'url_type_smi_share' => $this->type === ProposalType::SMI_SHARE ? $this->urlTypeSmiShare() : null,
-            'activities' => $this->activities()->get(),
+            'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'url_file_fsa' => $this->urlFileFsa(),
             'url_file_survey' => $this->urlFileSurvey(),
             'url_file_assessment' => $this->urlFileAssessment(),
@@ -71,6 +88,7 @@ class DetailResource extends JsonResource
             'status_assessment' => optional($this->assessment)->status,
             'assessment_feedback' => $this->getAssessmentFeedback(),
             'assessment_phases' => $this->assessmentPhases(),
+            'attachments' => AttachmentResource::collection($attachments),
         ];
     }
 
@@ -183,11 +201,76 @@ class DetailResource extends JsonResource
     public function getAssessmentFeedback(): ?string
     {
         $assessment = $this->assessment()
-        ->with('approvals')
-        ->has('approvals')
-        ->whereHas('approvals', fn($query) => $query->where('state', ApprovalState::FEEDBACK))
-        ->first();
+            ->with('approvals')
+            ->has('approvals')
+            ->whereHas('approvals', fn ($query) => $query->where('state', ApprovalState::FEEDBACK))
+            ->first();
 
         return $assessment?->approvals->first()->notes;
+    }
+
+    /**
+     * Get all attachments in fsa
+     *
+     * @return Collection|null
+     */
+    private function attachmentsFsa(): ?Collection
+    {
+        return $this->fsa()->first()?->attachments()->get();
+    }
+
+    /**
+     * Get all attachments in survey
+     *
+     * @return Collection|null
+     */
+    private function attachmentsSurvey(): ?Collection
+    {
+        return $this->survey()->first()?->attachments()->get();
+    }
+
+    /**
+     * Get newest assessment attachment
+     *
+     * @return \App\Domain\Common\Models\Attachment|null
+     */
+    private function getNewestAttachmentAssessment(): ?\App\Domain\Common\Models\Attachment
+    {
+        $assessment = $this->assessment()->first();
+
+        if (empty($assessment)) {
+            return null;
+        }
+
+        $attachments = $assessment->attachments()->get();
+        $newestAttachment = $assessment->status === ProposalStatus::DONE
+            ? $attachments->get(1)
+            : $attachments->get(0);
+
+        if (empty($newestAttachment)) {
+            return null;
+        }
+
+        $newestAttachment->version = $assessment->status === ProposalStatus::DONE
+            ? $attachments->count() - 2
+            : $attachments->count() - 1 ?? 0;
+
+        return $newestAttachment;
+    }
+
+    /**
+     * Get final assessment attachment
+     *
+     * @return \App\Domain\Common\Models\Attachment|null
+     */
+    private function getFinalAttachmentAssessment(): ?\App\Domain\Common\Models\Attachment
+    {
+        $assessment = $this->assessment()->first();
+
+        if (isset($assessment) && $assessment->status === ProposalStatus::DONE) {
+            return $assessment->attachments()->latest()->first();
+        }
+
+        return null;
     }
 }

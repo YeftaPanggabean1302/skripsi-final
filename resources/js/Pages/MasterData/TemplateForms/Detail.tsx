@@ -50,8 +50,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             },
             {
                 title: "Lampiran",
-                dataIndex: "upload_file",
-                key: "upload_file",
+                render: (row) => <Typography.Link href={row.upload_file_url} target="_blank">{row.upload_file}</Typography.Link>
             },
         ],
         [],
@@ -59,7 +58,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
 
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -76,6 +75,10 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             title="Detail Template Form"
             breadcrumbs={[
                 {
+                    label: "Master Data",
+                    href: null,
+                },
+                {
                     label: "Daftar Template Form",
                     href: `${Route.TemplateForm}`,
                 },
@@ -86,13 +89,11 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Template Form" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link href={`${Route.UpdateTemplateForm}/${data.id}`}>
@@ -113,7 +114,7 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                     <DetailText title="Nama Template" value={data.name} />
                     <DetailText
                         title="Lampiran"
-                        value={data.last_revision_file}
+                        value={<a href={`/commons/attachment/show/${data.last_revision_file}`}>{data.last_revision_file}</a>}
                         isItalic
                     />
                     <DetailText

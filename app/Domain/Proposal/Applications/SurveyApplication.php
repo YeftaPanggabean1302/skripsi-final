@@ -2,24 +2,18 @@
 
 namespace App\Domain\Proposal\Applications;
 
-use App\Domain\Approval\Enums\ApprovalState;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\MasterData\Services\TemplateFormService;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
-use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Survey;
 use App\Domain\Proposal\Services\SurveyService;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class SurveyApplication
 {
     public function __construct(
         private readonly TemplateFormService $templateFormService,
         private readonly SurveyService $surveyService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -33,23 +27,21 @@ class SurveyApplication
         $attachment = $templateForm->attachments()->latest()->firstOrFail();
         $split = explode('/', $attachment->upload_file);
 
-        return count($split) > 1
-            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
-            : null;
+        return count($split) > 1 ? url("/commons/attachment/show/{$split[0]}/{$split[1]}") : null;
     }
 
     /**
      * Create new data from request
      *
      * @param array $attributes
-     * @return void
+     * @return Survey
      * @throws \Throwable
      */
-    public function create(array $attributes): void
+    public function create(array $attributes): Survey
     {
         $attributes = collect($attributes);
 
-        $this->surveyService->createWithAttachment(
+        return $this->surveyService->createWithAttachment(
             $attributes->except('upload_file')->toArray(),
             $attributes->only('upload_file')->toArray(),
         );
@@ -86,21 +78,6 @@ class SurveyApplication
     }
 
     /**
-     * Fungsi ini untuk membuat data approval baru
-     *
-     * @param int $proposal_id
-     * @return void
-     */
-    public function createNewApproval(int $proposal_id): void
-    {
-        $survey = $this->surveyService->findByProposalId($proposal_id);
-        $survey->approvals()->create([
-            'state' => ApprovalState::PENDING,
-            'created_by' => $survey->created_by,
-        ]);
-    }
-
-    /**
      * Fungsi ini untuk menjalankan perintah bahwa data ini di setujui
      *
      * @param int $id
@@ -109,18 +86,7 @@ class SurveyApplication
      */
     public function approved(int $id): void
     {
-        DB::transaction(function () use ($id) {
-            $survey = $this->find($id);
-
-            $survey->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-
-            $survey->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
-
-            return $survey;
-        });
+        $this->surveyService->approved($this->find($id));
     }
 
     /**
@@ -133,22 +99,7 @@ class SurveyApplication
      */
     public function rejected(int $id, array $attributes): void
     {
-        DB::transaction(function () use ($id, $attributes) {
-            $survey = $this->find($id);
-
-            $survey->update(['status' => ApprovalState::REJECTED]);
-
-            $survey->proposal->update(['is_rejected' => true]);
-
-            $survey->approvals()->update([
-                'state' => ApprovalState::REJECTED,
-                'approved_by' => Auth::id(),
-            ]);
-
-            $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
-
-            return $survey;
-        });
+        $this->surveyService->rejected($this->find($id), $attributes);
     }
 
     /**
@@ -161,18 +112,6 @@ class SurveyApplication
      */
     public function finalUpload(int $id, array $attributes): void
     {
-        DB::transaction(function () use ($id, $attributes) {
-            $survey = $this->find($id);
-
-            $survey->update(['status' => ProposalStatus::DONE]);
-
-            $survey->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
-
-            if (!empty($attributes['upload_file'])) {
-                $survey->attachments()->create($attributes);
-            }
-
-            return $survey;
-        });
+        $this->surveyService->finalUpload($this->find($id), $attributes);
     }
 }

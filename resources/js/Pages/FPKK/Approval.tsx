@@ -12,6 +12,7 @@ import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import { Role } from "@/Enums/Role";
 
 type TDataUser = {
     id: number;
@@ -111,19 +112,15 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         ];
     }, []);
 
-    const direkturOptions = props.directorUsers.map((user) => ({
+    const direkturOptions = props.directorUsers?.map((user) => ({
         value: user.id,
         label: `${user.name} - ${user.role}`,
     }));
 
     return (
         <Main
-            title="Formulir Persetujan Kegiatan Kesekretariatan"
+            title="Formulir Persetujuan Kegiatan Kesekretariatan"
             breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: `${Route.Dashboard}`,
-                },
                 { label: "Daftar FPKK", href: Route.FPKK },
                 { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
                 {
@@ -136,7 +133,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                 form={form}
                 labelCol={{ offset: 6, span: 12 }}
                 wrapperCol={{ offset: 6, span: 12 }}
-                style={{ marginTop: "2rem" }}
                 labelAlign="right"
                 colon={false}
                 onFinish={onSubmit}
@@ -178,7 +174,8 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                     ) : (
                         <>
-                            {!props.currentPhase?.data?.user_id &&
+                            {props.currentPhase?.data?.role_name ==
+                                Role.TJSL_FUNCTION_HEAD &&
                                 props.fpkkData.data.director_count > 0 && (
                                     <Form.Item
                                         name="user_ids"

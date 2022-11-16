@@ -2,12 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Domain\Whatsapp\Services\WhatsappTemplate;
+use App\Notifications\Channels\Whatsapp;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ViaWhatsappNotification extends Notification
+class ViaWhatsappNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -16,9 +17,10 @@ class ViaWhatsappNotification extends Notification
      *
      * @return void
      */
-    public function __construct()
-    {
-        //
+    public function __construct(
+        public $data,
+        public $notificationSetting
+    ) {
     }
 
     /**
@@ -29,21 +31,30 @@ class ViaWhatsappNotification extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return [
+            Whatsapp::class,
+            'database',
+        ];
     }
 
     /**
-     * Get the mail representation of the notification.
+     * Get the whatsapp representation of the notification.
      *
      * @param  mixed  $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return mixed
      */
-    public function toMail($notifiable)
+    public function toWhatsapp($notifiable)
     {
-        return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+        $data = collect([
+            'user_name' => $notifiable->name,
+            ...$this->data,
+        ])->forget('link')->toArray();
+
+        return (new WhatsappTemplate())
+            ->setReceivers([$notifiable->whatsapp_number])
+            ->setTemplateName($this->notificationSetting->template_name)
+            ->setTemplateNamespace($this->notificationSetting->template_namespace)
+            ->setBody($data);
     }
 
     /**
@@ -55,7 +66,20 @@ class ViaWhatsappNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'user_name' => $notifiable->name,
+            ...$this->data,
         ];
+    }
+
+    /**
+     * Determine if the notification should be sent.
+     *
+     * @param  mixed  $notifiable
+     * @param  string  $channel
+     * @return bool
+     */
+    public function shouldSend($notifiable, $channel)
+    {
+        return config('smi.send_notification_whatsapp');
     }
 }

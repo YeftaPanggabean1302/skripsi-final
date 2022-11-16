@@ -40,7 +40,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const handleUploadFormPKSFinal = handleSubmit((pks) => {
         setIsLoading(true);
 
-        return Inertia.post(`${Route.PKS}/${props?.id}/final-upload`, pks, {
+        return Inertia.post(`${Route.PKS}/${props?.id}/upload-final`, pks, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -110,9 +110,10 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                 control={control}
                                 name="upload_file"
                                 labelCol={{ xs: 24 }}
-                                module="upload_file"
-                                prefix="memo"
+                                module="pks"
+                                prefix="pks"
                                 fileVersion={1}
+                                accept=".pdf"
                             />
                         </Col>
                     </Row>
@@ -120,14 +121,18 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                     <Row justify="start">
                         <Space>
                             <Button
+                                type="ghost"
+                                className="btn-outline"
+                                onClick={handleCancel}
+                            >
+                                Kembali
+                            </Button>
+                            <Button
                                 type="primary"
                                 htmlType="submit"
                                 disabled={!isValid || isLoading}
                             >
                                 Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
                             </Button>
                         </Space>
                     </Row>

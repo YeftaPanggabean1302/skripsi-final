@@ -22,7 +22,6 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
 });
 
 const EditPage = ({ data }: TPropsLocation) => {
-
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -69,10 +68,14 @@ const EditPage = ({ data }: TPropsLocation) => {
                 title="Edit Wilayah"
                 breadcrumbs={[
                     { label: "Master Data", href: null },
-                    { label: 'Edit', href: Route.UpdateLocation },
+                    { label: "Daftar Wilayah", href: Route.Locations },
+                    {
+                        label: "Edit Wilayah",
+                        href: `${Route.UpdateLocation}/${data.id}`,
+                    },
                 ]}
             >
-                <ContainerForm title="Edit Wilayah" >
+                <ContainerForm title="Edit Wilayah">
                     <Form
                         form={form}
                         labelCol={{ span: 3 }}
@@ -82,7 +85,6 @@ const EditPage = ({ data }: TPropsLocation) => {
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-
                         <ControlledTextInput
                             control={control}
                             name="village"

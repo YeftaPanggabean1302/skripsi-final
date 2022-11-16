@@ -21,8 +21,7 @@ class SectorController extends Controller
         public SectorIndexApplication $sectorIndexApplication,
         public SectorCrudApplication $sectorCrudApplication,
         public SectorService $sectorService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -55,10 +54,10 @@ class SectorController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
         return Inertia::render('MasterData/Sectors/Edit', [
-            'data' => $this->sectorCrudApplication->find($id),
+            'data' => $this->sectorCrudApplication->find((int) $id),
         ]);
     }
 
@@ -68,10 +67,10 @@ class SectorController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
         return Inertia::render('MasterData/Sectors/Show', [
-            'data' => $this->sectorCrudApplication->find($id),
+            'data' => $this->sectorCrudApplication->find((int) $id),
         ]);
     }
 
@@ -95,9 +94,9 @@ class SectorController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function update(SectorUpdateRequest $request, int $id): Redirector|RedirectResponse
+    public function update(SectorUpdateRequest $request, $id): Redirector|RedirectResponse
     {
-        $this->sectorCrudApplication->update($id, $request);
+        $this->sectorCrudApplication->update((int) $id, $request);
 
         return ApplicationLayer::responseSuccess('/sectors', 'Data sektor berhasil di perbaharui');
     }
@@ -108,9 +107,9 @@ class SectorController extends Controller
      * @param int $id
      * @return Redirector|RedirectResponse
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
-        $this->sectorCrudApplication->delete($id);
+        $this->sectorCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/sectors', 'Data sektor berhasil di hapus');
     }

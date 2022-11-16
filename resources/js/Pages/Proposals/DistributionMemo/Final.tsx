@@ -66,18 +66,20 @@ const DistributionMemoFinalUpload = (
 
     return (
         <Main
-            title="Memo Penyaluran"
+            title="Upload Memo Penyaluran Final"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
                 {
-                    label: "Daftar Memo Penyaluran",
+                    label: "Daftar Memo penyaluran",
                     href: Route.DistributionMemo,
                 },
                 {
                     label: "Detail Memo Penyaluran",
                     href: `${Route.DistributionMemo}/${id}`,
                 },
-                { label: "Upload Memo Penyaluran Final", href: null },
+                {
+                    label: "Upload Memo Penyaluran Final",
+                    href: `${Route.DistributionMemo}/${id}/final-upload`,
+                },
             ]}
         >
             <ContainerForm title="Upload Memo Penyaluran Final">
@@ -113,8 +115,8 @@ const DistributionMemoFinalUpload = (
                                 control={control}
                                 name="upload_file"
                                 labelCol={{ xs: 24 }}
-                                module="upload_file"
-                                prefix="spm"
+                                module="distribution-memos"
+                                prefix="distributionMemo"
                                 fileVersion={1}
                                 accept={pdfFileType}
                             />

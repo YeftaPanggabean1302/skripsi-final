@@ -16,7 +16,9 @@ class BastDetailResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'proposal_name' => $this->proposal->proposal_number .' - '. $this->proposal->title,
+            'bast_number' => $this->bast_number,
+            'proposal_id' => (int) $this->proposal_id,
+            'proposal_name' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
             'company_name' => $this->company_name,
             'secondary_party' => $this->secondary_party,
             'status' => $this->status,

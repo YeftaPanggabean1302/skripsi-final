@@ -4,16 +4,15 @@ import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { Main } from "../../../Layouts/Main";
-import { TPropsSector } from "../../../Modules/Sectors";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { Main } from "@/Layouts/Main";
+import { TPropsSector } from "@/Modules/Sectors";
 import { MoneyFormatter } from "@/Utils/utils";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {
-
     const deleteHandler = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -23,36 +22,30 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                 Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
             },
         });
-    }
+    };
 
     return (
         <Main
             title="Detail Sektor"
             breadcrumbs={[
-                { label: "Sektor", href: `${Route.Sectors}` },
-                { label: "Detail", href: `${Route.Sectors}/${data.id}` },
+                { label: "Master Data", href: null },
+                { label: "Daftar Sektor", href: Route.Sectors },
+                { label: "Detail Sektor", href: `${Route.Sectors}/${data.id}` },
             ]}
         >
-            <Row justify="space-between" style={{
-                width: '100%',
-                marginTop: '2rem',
-            }}>
-                <Typography.Title level={2} style={{
-                    color: '#01048A',
-                }}>
-                    {/* {data.village} */}
-                </Typography.Title>
+            <Row
+                justify="end"
+                style={{
+                    width: "100%",
+                }}
+            >
                 <Space direction="horizontal" size={10}>
-                    <Button
-                        type="ghost"
-                    >
-                        <Link href={`${Route.UpdateSector}/${data.id}`}>Edit</Link>
+                    <Button type="ghost">
+                        <Link href={`${Route.UpdateSector}/${data.id}`}>
+                            Edit
+                        </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={deleteHandler}
-                        type="primary"
-                    >
+                    <Button danger onClick={deleteHandler} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -73,10 +66,13 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {data.year}
                         </Descriptions.Item>
                         <Descriptions.Item label="Anggaran">
-                            {MoneyFormatter.format(data.budget_amount)}
+                            Rp{MoneyFormatter.format(data.budget_amount)}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
-                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
+                            {data.is_active ? "Aktif" : "Tidak Aktif"}
+                        </Descriptions.Item>
+                        <Descriptions.Item label="Keterangan">
+                            {data.description}
                         </Descriptions.Item>
                     </Descriptions>
                 </Col>

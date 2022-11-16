@@ -3,30 +3,18 @@ import Container from "@/Components/Container/Container";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
+import { TDataReminder } from "@/Modules/Reminder";
 import { Link } from "@inertiajs/inertia-react";
 import { Button, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
+import { sanitize } from "dompurify";
 import React from "react";
 
 type TProps = {
     data: TDataReminder;
 };
 
-type TDataReminder = {
-    id: number;
-    name: string;
-    duration_day: number;
-    remind_day: number;
-    is_repeat: boolean;
-    is_active: boolean;
-    every: string;
-    created_at: string;
-    created_by: string;
-    updated_at: string;
-    updated_by: string;
-};
-
 const Detail = (props: TProps): JSX.Element => {
-    const {data} = props;
+    const { data } = props;
     const spanCount = 3;
 
     const getStatusColor = (status: boolean) => {
@@ -42,6 +30,7 @@ const Detail = (props: TProps): JSX.Element => {
         <Main
             title="Detail Reminder"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 { label: "Daftar Reminder", href: Route.Reminder },
                 { label: "Detail Reminder", href: null },
             ]}
@@ -56,9 +45,7 @@ const Detail = (props: TProps): JSX.Element => {
 
                     <Space direction="horizontal" size={10}>
                         <Button type="primary">
-                            <Link
-                                href={`${Route.UpdateReminder}/${data.id}`}
-                            >
+                            <Link href={`${Route.UpdateReminder}/${data.id}`}>
                                 Edit
                             </Link>
                         </Button>
@@ -76,24 +63,142 @@ const Detail = (props: TProps): JSX.Element => {
                         <Row gutter={30}>
                             <Col span={24}>
                                 <Descriptions layout="horizontal" bordered>
-                                    <Descriptions.Item label="Nama Reminder" span={spanCount} labelStyle={{ width: '200px' }}>{data.name}</Descriptions.Item>
-                                    <Descriptions.Item label="Durasi" span={spanCount}>{data.duration_day} Hari</Descriptions.Item>
-                                    <Descriptions.Item label="Reminder" span={spanCount}>{data.remind_day} Hari</Descriptions.Item>
-                                    <Descriptions.Item label="Repeat" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_repeat)}>
-                                            {data.is_repeat ? 'Aktif' : 'Tidak Aktif'}
+                                    <Descriptions.Item
+                                        label="Nama Reminder"
+                                        span={spanCount}
+                                        labelStyle={{ width: "200px" }}
+                                    >
+                                        {data.name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Durasi"
+                                        span={spanCount}
+                                    >
+                                        {data.duration_day} Hari
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Reminder"
+                                        span={spanCount}
+                                    >
+                                        {data.remind_day} Hari
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Repeat"
+                                        span={spanCount}
+                                    >
+                                        <Tag
+                                            color={getStatusColor(
+                                                data.is_repeat,
+                                            )}
+                                        >
+                                            {data.is_repeat
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Every" span={spanCount}>{data.every}</Descriptions.Item>
-                                    <Descriptions.Item label="Status" span={spanCount}>
-                                        <Tag color={getStatusColor(data.is_active)}>
-                                            {data.is_active ? 'Aktif' : 'Tidak Aktif'}
+                                    <Descriptions.Item
+                                        label="Every"
+                                        span={spanCount}
+                                    >
+                                        {data.every}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Status"
+                                        span={spanCount}
+                                    >
+                                        <Tag
+                                            color={getStatusColor(
+                                                data.is_active,
+                                            )}
+                                        >
+                                            {data.is_active
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
                                         </Tag>
                                     </Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Buat" span={spanCount}>{data.created_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Dibuat Oleh" span={spanCount}>{data.created_by}</Descriptions.Item>
-                                    <Descriptions.Item label="Tanggal Ubah" span={spanCount}>{data.updated_at}</Descriptions.Item>
-                                    <Descriptions.Item label="Diubah Oleh" span={spanCount}>{data.updated_by}</Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Dikirim via"
+                                        span={spanCount}
+                                    >
+                                        {data.is_whatsapp
+                                            ? "Whatsapp"
+                                            : "Email"}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Kepada"
+                                        span={spanCount}
+                                    >
+                                        {data.to_label}
+                                    </Descriptions.Item>
+                                    {!data.is_whatsapp && (
+                                        <>
+                                            <Descriptions.Item
+                                                label="Cc"
+                                                span={spanCount}
+                                            >
+                                                {data.cc}
+                                            </Descriptions.Item>
+                                            <Descriptions.Item
+                                                label="Bcc"
+                                                span={spanCount}
+                                            >
+                                                {data.bcc}
+                                            </Descriptions.Item>
+                                            <Descriptions.Item
+                                                label="Judul"
+                                                span={spanCount}
+                                            >
+                                                {data.subject}
+                                            </Descriptions.Item>
+                                        </>
+                                    )}
+                                    <Descriptions.Item
+                                        label="Template Namespace"
+                                        span={spanCount}
+                                    >
+                                        {data.template_namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Template Name"
+                                        span={spanCount}
+                                    >
+                                        {data.template_name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Body"
+                                        span={spanCount}
+                                    >
+                                        <div
+                                            dangerouslySetInnerHTML={{
+                                                // eslint-disable-next-line @typescript-eslint/naming-convention
+                                                __html: sanitize(data.body),
+                                            }}
+                                        />
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Tanggal Buat"
+                                        span={spanCount}
+                                    >
+                                        {data.created_at}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Dibuat Oleh"
+                                        span={spanCount}
+                                    >
+                                        {data.created_by}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Tanggal Ubah"
+                                        span={spanCount}
+                                    >
+                                        {data.updated_at}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item
+                                        label="Diubah Oleh"
+                                        span={spanCount}
+                                    >
+                                        {data.updated_by}
+                                    </Descriptions.Item>
                                 </Descriptions>
                             </Col>
                         </Row>

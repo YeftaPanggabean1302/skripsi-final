@@ -13,7 +13,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
-use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
@@ -73,8 +72,9 @@ class SpmController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id): Response
+    public function show($id): Response
     {
+        $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
         $proposalData->current_spm_id = $id;
@@ -96,14 +96,15 @@ class SpmController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id): Response
+    public function edit($id): Response
     {
+        $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
         $proposalData->current_spm_id = $id;
         $statuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
-        
-        abort_if (!in_array($spmData->status, $statuses), 404);
+
+        abort_if(!in_array($spmData->status, $statuses), 404);
 
         $props = [
             'data' => new SpmEditResource($proposalData),
@@ -121,15 +122,22 @@ class SpmController extends Controller
      * @param int $id
      * @return Response
      */
-    public function decision(int $id): Response
+    public function decision($id): Response
     {
+        $id = (int) $id;
         $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
         $spmData = $this->spmCrudApplication->find($id);
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
-        
-        $directorUsers = $this->spmCrudApplication->getDirectorUsers();
-        // TODO: Uncomment this when ready to MR
-        // $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
+
+        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
+
+        abort_if(
+            $spmData->status !== ProposalStatus::APPROVAL
+                && $currentPhase->role_id !== Auth::user()->role->id
+                && $currentPhase->user_id !== Auth::user()->id,
+            403
+        );
+
         $props = [
             'id' => $id,
             'options' => ['Approve', 'Feedback'],
@@ -147,8 +155,9 @@ class SpmController extends Controller
      * @param int $id
      * @return Response
      */
-    public function revision(int $id): Response
+    public function revision($id): Response
     {
+        $id = (int) $id;
         $spmData = $this->spmCrudApplication->find($id);
         $proposalData = $this->proposalCrudApplication->find($spmData->proposal_id);
         $proposalData->current_spm_id = $id;
@@ -168,10 +177,10 @@ class SpmController extends Controller
      * @param int $id
      * @return Response
      */
-    public function final(int $id): Response
+    public function final($id): Response
     {
         $props = [
-            'id' => $id,
+            'id' => (int) $id,
         ];
 
         return Inertia::render('SPM/Final', $props);
@@ -197,8 +206,9 @@ class SpmController extends Controller
      * @param int $id
      * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
      */
-    public function update(SpmUpdateRequest $request, int $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function update(SpmUpdateRequest $request, $id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
+        $id = (int) $id;
         $this->spmCrudApplication->update($id, $request);
 
         return ApplicationLayer::responseSuccess("/spm/{$id}", 'Data Spm berhasil di perbaharui');
@@ -212,8 +222,10 @@ class SpmController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(SpmApprovalRequest $request, int $id): RedirectResponse|Redirector
+    public function approval(SpmApprovalRequest $request, $id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
+
         if ($request->input('is_approve')) {
             $this->spmCrudApplication->approved($request, $id);
         } else {
@@ -231,8 +243,10 @@ class SpmController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function finalUpload(SpmFinalUploadRequest $request, int $id): RedirectResponse|Redirector
+    public function finalUpload(SpmFinalUploadRequest $request, $id): RedirectResponse|Redirector
     {
+        $id = (int) $id;
+
         $this->spmCrudApplication->finalUpload($request, $id);
 
         return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload penyaluran memo berhasil");
@@ -245,8 +259,10 @@ class SpmController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function delete(int $id): Redirector|RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
+        $id = (int) $id;
+
         $selectedProposalId = $this->spmCrudApplication->find($id)->proposal_id;
         $this->spmCrudApplication->delete($id, $selectedProposalId);
 

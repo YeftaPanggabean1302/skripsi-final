@@ -1,4 +1,9 @@
-import { IPaginateResponse, LogActivity, TAttachment } from "@/Modules/Common";
+import {
+    IPaginateResponse,
+    LogActivity,
+    TAttachment,
+    TLogAttachment,
+} from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 
 export type TDataSPMProposal = {
@@ -34,6 +39,13 @@ export type TPropsSPM = {
     spmStatuses: Array<string>;
 };
 
+export type TSPMPhase = {
+    role_id: number;
+    role_name: string;
+    user_id?: number;
+    user_name?: string;
+};
+
 export type TPropsSPMDetail = {
     data: TDataSPMProposal & {
         status: string;
@@ -53,6 +65,10 @@ export type TPropsSPMDetail = {
     };
     user: TUserInfo;
     logs: LogActivity[];
+    currentPhase: {
+        data: TSPMPhase;
+    };
+    attachmentLogs: TLogAttachment[];
 };
 
 export type TPropsCreateSPM = {
@@ -86,10 +102,12 @@ export type TSPMProposalBeneficiaryDocument = {
     document_attachment: TAttachment;
     document_id: number;
     document_name: string;
+    is_selected?: boolean;
 };
 
 export type TDataDecisionSPMForm = {
     is_approve: boolean | number;
+    user_id: number;
     role_id: number;
     notes?: string;
     attachment?: string;
@@ -115,4 +133,10 @@ export enum SPMStatus {
 export enum EDecision {
     Feedback = "Feedback",
     Diterima = "Diterima",
+}
+
+export enum ESpmType {
+    LTE200m = 1, // SPM tipe 1 saat anggaran <= 200 juta
+    MT200mLTE500m = 2, // SPM tipe 2 saat anggaran > 200 juta dan <= 500 juta
+    MT500m = 3, // SPM tipe 3 saat anggaran > 500 juta
 }

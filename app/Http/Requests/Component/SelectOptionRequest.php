@@ -24,7 +24,7 @@ class SelectOptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'keyword' => ['nullable', 'alpha_num'],
+            'keyword' => ['nullable', 'regex:/^[a-zA-Z0-9_\s.,\/]+$/i'],
             'columns' => ['nullable', 'regex:/^[a-z0-9\,\_]+$/i'],
             'condition_column' => ['nullable'],
             'condition_value' => ['nullable', 'required_with:condition_column'],

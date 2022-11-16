@@ -22,6 +22,7 @@ class IndexResource extends JsonResource
             'proposal_title' => $this->proposal_title,
             'beneficiary_company_name' => $this->beneficiary_company_name,
             'attachment_sheet' => attachmentResource($this->attachment_sheets_upload_file),
+            'attachment_final' => attachmentResource($this->attachment_finals_upload_file),
             'status' => $this->status,
             'proposal_sector_name' => $this->proposal_sector_name,
             'proposal_location_city' => $this->proposal_location_city,

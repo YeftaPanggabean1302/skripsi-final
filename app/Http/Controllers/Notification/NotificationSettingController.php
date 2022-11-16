@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Notification;
 
-use App\Domain\IAM\Services\UserService;
 use App\Domain\Notification\Applications\NotificationSettingCrudApplication;
 use App\Domain\Notification\Applications\NotificationSettingIndexApplication;
 use App\Domain\Notification\Enums\ModuleName;
+use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Notification\NotificationSetting\FormCreateRequest;
@@ -22,10 +22,8 @@ class NotificationSettingController extends Controller
 {
     public function __construct(
         private readonly NotificationSettingIndexApplication $notificationSettingIndexApplication,
-        private readonly NotificationSettingCrudApplication $notificationSettingCrudApplication,
-        private readonly UserService $userService,
-    )
-    {
+        private readonly NotificationSettingCrudApplication  $notificationSettingCrudApplication,
+    ) {
     }
 
     /**
@@ -40,6 +38,11 @@ class NotificationSettingController extends Controller
 
         return Inertia::render('Notifications/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'filter_options' => convertToSelectOptions([
+                ...TriggerModuleName::getValues(),
+                'Whatsapp',
+                'Email',
+            ]),
         ]);
     }
 
@@ -52,7 +55,6 @@ class NotificationSettingController extends Controller
     {
         return Inertia::render('Notifications/Create', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
-            'to_options' => convertToSelectOptions($this->userService->getUsersHasPriviledgeApproved(), 'id', 'name'),
         ]);
     }
 
@@ -62,9 +64,9 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id)
+    public function show($id)
     {
-        $data = $this->notificationSettingCrudApplication->findById($id);
+        $data = $this->notificationSettingCrudApplication->findById((int) $id);
 
         return Inertia::render('Notifications/Detail', [
             'data' => new DetailResource($data),
@@ -77,13 +79,12 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id)
+    public function edit($id)
     {
-        $data = $this->notificationSettingCrudApplication->findById($id);
+        $data = $this->notificationSettingCrudApplication->findById((int) $id);
 
         return Inertia::render('Notifications/Edit', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
-            'to_options' => convertToSelectOptions($this->userService->getUsersHasPriviledgeApproved(), 'id', 'name'),
             'data' => new EditResource($data),
         ]);
     }
@@ -108,8 +109,9 @@ class NotificationSettingController extends Controller
      * @param int $id
      * @return RedirectResponse
      */
-    public function update(FormUpdateRequest $request, int $id)
+    public function update(FormUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->notificationSettingCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/notification-settings/{$id}", "Data notifikasi berhasil diperbaharui");

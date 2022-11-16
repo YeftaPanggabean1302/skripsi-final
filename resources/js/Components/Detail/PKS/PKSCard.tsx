@@ -1,4 +1,4 @@
-import { TDataPKS } from "@/Modules/PKS";
+import { PKSStatus, TDataPKS } from "@/Modules/PKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
 
@@ -7,6 +7,10 @@ interface IPKSCardProps {
 }
 
 const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
+    const isApproved = pks.status === PKSStatus.ApprovedPKS;
+
+    const isAttachmentFinalExist = pks?.attachment_finals?.length > 0;
+
     return (
         <Card
             style={{
@@ -35,7 +39,9 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.proposal_title}</Typography.Text>
+                            <Typography.Text>
+                                {pks?.proposal_title}
+                            </Typography.Text>
                         </Col>
                     </Row>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -58,7 +64,9 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text>{pks?.description}</Typography.Text>
+                            <Typography.Text>
+                                {pks?.description}
+                            </Typography.Text>
                         </Col>
                     </Row>
 
@@ -69,16 +77,68 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
-                            <Typography.Text
+                            <Typography.Link
+                                target="_blank"
+                                href={
+                                    !isApproved
+                                        ? pks?.attachment_sheet?.upload_file_url
+                                        : isAttachmentFinalExist &&
+                                          pks?.attachment_finals[0]
+                                              ?.upload_file_url
+                                }
                                 italic
                                 style={{
                                     color: "#01058A",
                                 }}
                             >
-                                {pks?.attachment_sheet?.upload_file}
-                            </Typography.Text>
+                                {!isApproved
+                                    ? pks?.attachment_sheet?.upload_file
+                                    : isAttachmentFinalExist &&
+                                      pks?.attachment_finals[0]?.upload_file}
+                            </Typography.Link>
                         </Col>
                     </Row>
+
+                    {pks?.attachment_verbals?.length > 0 && (
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Lampiran Lembar Verbal
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Link
+                                    target="_blank"
+                                    href={
+                                        pks?.attachment_verbals[0]
+                                            ?.upload_file_url
+                                    }
+                                    italic
+                                    style={{
+                                        color: "#01058A",
+                                    }}
+                                >
+                                    {pks?.attachment_verbals[0]?.upload_file}
+                                </Typography.Link>
+                            </Col>
+                        </Row>
+                    )}
+
+                    {pks.status === PKSStatus.FeedbackPKS && (
+                        <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                            <Col span={9}>
+                                <Typography.Text type="secondary">
+                                    Masukan
+                                </Typography.Text>
+                            </Col>
+                            <Col span={15}>
+                                <Typography.Text>
+                                    {pks?.approvals.length > 0 &&
+                                        pks.approvals[0].notes}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
+                    )}
                 </Col>
             </Row>
         </Card>

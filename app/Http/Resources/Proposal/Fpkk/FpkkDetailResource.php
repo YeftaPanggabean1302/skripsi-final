@@ -4,6 +4,7 @@ namespace App\Http\Resources\Proposal\Fpkk;
 
 use Exception;
 use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\DistributionMemo;
@@ -31,8 +32,7 @@ class FpkkDetailResource extends JsonResource
         }
 
         $assessment = Assessment::where('proposal_id', $this->proposal_id)->first();
-        $distributionMemo = DistributionMemo::
-        whereHas('proposalMemo', function ($query) {
+        $distributionMemo = DistributionMemo::whereHas('proposalMemo', function ($query) {
             return $query->where('proposal_id', $this->proposal_id);
         })->first();
 
@@ -62,7 +62,8 @@ class FpkkDetailResource extends JsonResource
             'created_by' => $this->created_by,
             'director_count' => $this->fpkk_type - 1,
             'headcount_status' => $this->headcount_status,
-            'feedback_note' => $this->approvals()->first()->notes ? $this->approvals()->first()->notes : null,
+            'feedback_note' => $this->approvals()->first() ? $this->approvals()->first()->notes : null,
+            'proposer_role_name' => User::with('role')->where('id', $this->created_by)->first()->role->name,
         ];
     }
 }

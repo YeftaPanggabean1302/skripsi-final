@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Monitoring;
 
+use App\Domain\MasterData\Enums\TemplateFormNameType;
 use App\Domain\Monitoring\Applications\ProgramMonitoringCrudApplication;
 use App\Domain\Monitoring\Applications\ProgramMonitoringIndexApplication;
 use App\Http\Controllers\Controller;
@@ -22,8 +23,7 @@ class ProgramMonitoringController extends Controller
     public function __construct(
         private readonly ProgramMonitoringIndexApplication $programMonitoringIndexApplication,
         private readonly ProgramMonitoringCrudApplication  $programMonitoringCrudApplication,
-    )
-    {
+    ) {
     }
 
     /**
@@ -48,7 +48,9 @@ class ProgramMonitoringController extends Controller
      */
     public function create()
     {
-        return Inertia::render('ProgramMonitoring/Create');
+        $template = $this->programMonitoringCrudApplication->getFileLinkTemplateForm();
+
+        return Inertia::render('ProgramMonitoring/Create', ['template' => $template]);
     }
 
     /**
@@ -57,9 +59,9 @@ class ProgramMonitoringController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $id)
+    public function show($id)
     {
-        $data = $this->programMonitoringCrudApplication->find($id);
+        $data = $this->programMonitoringCrudApplication->find((int) $id);
 
         return Inertia::render('ProgramMonitoring/Detail', [
             'data' => new DetailResource($data),
@@ -72,12 +74,13 @@ class ProgramMonitoringController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $id)
+    public function edit($id)
     {
-        $data = $this->programMonitoringCrudApplication->find($id);
+        $data = $this->programMonitoringCrudApplication->find((int) $id);
 
         return Inertia::render('ProgramMonitoring/Edit', [
             'data' => new EditResource($data),
+            'download_template_program_monioring' => getFileLinkTemplateForm(TemplateFormNameType::PROGRAM_MONITORING_EVALUATION),
         ]);
     }
 
@@ -103,8 +106,9 @@ class ProgramMonitoringController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function update(FormUpdateRequest $request, int $id)
+    public function update(FormUpdateRequest $request, $id)
     {
+        $id = (int) $id;
         $this->programMonitoringCrudApplication->update(
             $this->programMonitoringCrudApplication->find($id),
             $request->validated()
@@ -120,9 +124,9 @@ class ProgramMonitoringController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function delete(int $id)
+    public function delete($id)
     {
-        $this->programMonitoringCrudApplication->delete($id);
+        $this->programMonitoringCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess("/program-monitorings", 'Pemantauan program berhasil dihapus');
     }

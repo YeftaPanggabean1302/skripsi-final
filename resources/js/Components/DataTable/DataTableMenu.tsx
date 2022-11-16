@@ -45,7 +45,7 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
             <Row
                 justify="space-between"
                 align="middle"
-                className={classNames("data-table-menu__top-container", {
+                className={classNames({
                     "data-table-menu__no-filter": !showFilter,
                 })}
             >
@@ -66,32 +66,39 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 onChange={(e) => handleSearch(e.target.value)}
                                 placeholder="Pencarian data"
                                 style={{ width: "15rem" }}
-                                allowClear={true}
+                                allowClear
+                                size="large"
                             />
                         )}
-
-                        {showFilter && (
-                            <Select
-                                placeholder={filterText}
-                                onChange={onChangeFilter}
-                                style={{ minWidth: "10rem" }}
-                                allowClear={true}
-                                options={optionsFilter}
-                            />
-                        )}
-
-                        {extra}
                     </Space>
                 </Row>
 
                 <Col>
-                    <Space direction="horizontal">
+                    <Space direction="horizontal" className="table-header">
+                        {showFilter && (
+                            <Select
+                                onChange={onChangeFilter}
+                                allowClear
+                                options={optionsFilter}
+                                style={{ minWidth: "10rem", height: "40px" }}
+                                placeholder={
+                                    <React.Fragment>
+                                        <img src="/images/filter-icon.svg" />
+                                        &nbsp; {filterText}
+                                    </React.Fragment>
+                                }
+                            />
+                        )}
+
+                        {extra}
                         {sync && (
                             <Button
                                 onClick={() => syncHandler && syncHandler()}
                                 type="primary"
                                 style={{
                                     backgroundColor: "#1890FF",
+                                    height: "40px",
+                                    border: 0,
                                 }}
                             >
                                 <img
@@ -103,7 +110,12 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                             </Button>
                         )}
                         {createDataLink && (
-                            <Button type="primary">
+                            <Button
+                                type="primary"
+                                style={{
+                                    height: "40px",
+                                }}
+                            >
                                 <Link href={createDataLink}>
                                     <PlusOutlined className="data-table-menu__add-button__icon" />
                                     {createDataText || "Add New"}

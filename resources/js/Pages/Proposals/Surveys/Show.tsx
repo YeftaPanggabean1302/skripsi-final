@@ -1,17 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    Button,
-    Card,
-    Col,
-    DatePicker,
-    Form,
-    Row,
-    Space,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import {
@@ -24,14 +14,12 @@ import {
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
-import { DownloadOutlined } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
 import FileInfo from "@/Components/Text/FileInfo";
 import { checkPermission } from "@/Utils/utils";
@@ -43,11 +31,10 @@ const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
 });
 
 const schemaUploadFinal: yup.SchemaOf<TUploadFinalSurvey> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("Field upload final wajib diisi"),
 });
 
 type TPropsSurvey = {
-    download_template_fsa: string;
     proposal: TDataProposalDetail;
     conditions: SelectOption[];
     survey: TDataSurvey;
@@ -60,7 +47,6 @@ type TPropsSurvey = {
 const ApprovalSurveyDetail = (props: TPropsSurvey) => {
     const { permissions } = props.user.info.role;
     const { proposal, survey, approval_state_options } = props;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
     const [isApprove, setIsApprove] = React.useState(true);
@@ -152,7 +138,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        !proposal.is_rejected &&
+                        (!proposal.is_rejected &&
                             survey.data.status === EProposalStatus.Approval && (
                                 <Row
                                     justify="end"
@@ -163,7 +149,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                             type="ghost"
                                             onClick={handleCancel}
                                         >
-                                            Simpan
+                                            Kembali
                                         </Button>
                                         <Button
                                             type="primary"
@@ -176,41 +162,41 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         </Button>
                                     </Space>
                                 </Row>
-                            ),
-                        !proposal.is_rejected &&
-                            survey.data.status ===
-                                EProposalStatus.UploadFinal &&
-                            checkPermission(
-                                permissions,
-                                Permission.uploadSurveyLapanganFinal,
-                            ) && (
-                                <Row
-                                    justify="end"
-                                    style={{ padding: "0.5rem 1.5rem" }}
-                                >
-                                    <Space>
-                                        <Button
-                                            type="ghost"
-                                            onClick={handleCancel}
-                                        >
-                                            Simpan
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            disabled={!isValid}
-                                            loading={isLoading}
-                                            onClick={onSubmitFinalUpload}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </Space>
-                                </Row>
-                            ),
+                            )) ||
+                            (!proposal.is_rejected &&
+                                survey.data.status ===
+                                    EProposalStatus.UploadFinal &&
+                                checkPermission(
+                                    permissions,
+                                    Permission.uploadSurveyLapanganFinal,
+                                ) && (
+                                    <Row
+                                        justify="end"
+                                        style={{ padding: "0.5rem 1.5rem" }}
+                                    >
+                                        <Space>
+                                            <Button
+                                                type="ghost"
+                                                onClick={handleCancel}
+                                            >
+                                                Kembali
+                                            </Button>
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                disabled={!isValid}
+                                                loading={isLoading}
+                                                onClick={onSubmitFinalUpload}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        </Space>
+                                    </Row>
+                                )),
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>{proposal.title}</Title>
@@ -300,7 +286,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             marginBottom: "5px",
                                                         }}
                                                     >
-                                                        Kesimpulan FSA
+                                                        Kesimpulan Survey
                                                     </Typography.Text>
                                                     <ControlledSelectInput
                                                         name="approve"
@@ -336,7 +322,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             </Typography.Text>
                                                             <ControlledFileInput
                                                                 accept={
-                                                                    docFileType
+                                                                    pdfFileType
                                                                 }
                                                                 placeholder="Upload"
                                                                 label=""
@@ -347,7 +333,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                 labelCol={{
                                                                     xs: 24,
                                                                 }}
-                                                                module="fsas"
+                                                                module="surveys"
                                                             />
                                                         </>
                                                     )}
@@ -442,7 +428,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                         control={control}
                                                         name="upload_file"
                                                         labelCol={{ xs: 24 }}
-                                                        module="fsas"
+                                                        module="surveys"
                                                     />
                                                 </Col>
                                             </Col>
@@ -480,31 +466,6 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                     </div>
                                 )}
                             </Form>
-                        </Col>
-                        <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Pre Screening
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
                         </Col>
                     </Row>
                 </Card>

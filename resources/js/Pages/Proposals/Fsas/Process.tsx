@@ -5,7 +5,6 @@ import {
     Button,
     Card,
     Col,
-    DatePicker,
     Form,
     Row,
     Space,
@@ -18,7 +17,6 @@ import { TDataProposalDetail, TFormFsa } from "@/Modules/Proposals";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import moment from "moment";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { docFileType, useLoading } from "@/Modules/Common";
@@ -45,7 +43,6 @@ type TPropsFsa = {
 const ProcessFsaDetail = (props: TPropsFsa) => {
     const { permissions } = props.user.info.role;
     const { download_template_fsa, proposal, conditions } = props;
-    const dateFormatList = ["DD/MM/YYYY", "DD/MM/YY"];
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
@@ -135,8 +132,8 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                         </Row>,
                     ]}
                 >
-                    <Row style={{ minHeight: "38rem" }}>
-                        <Col span={16} style={{ padding: "2rem" }}>
+                    <Row>
+                        <Col span={24} style={{ padding: "2rem" }}>
                             <Row>
                                 <Col span={16}>
                                     <Title level={4}>
@@ -153,25 +150,10 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : `${
-                                                  proposal.status_fsa ||
-                                                  "Proses"
-                                              } ${proposal.phase}`}
+                                            : `${proposal.status_fsa ||
+                                            "Proses"
+                                            } ${proposal.phase}`}
                                     </Tag>
-                                    {/* {proposal.is_rejected !== null && (
-                                        <Tag
-                                            color={
-                                                proposal.is_rejected
-                                                    ? "green"
-                                                    : "red"
-                                            }
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {proposal.is_rejected
-                                                ? "FSA Approve"
-                                                : "Reject Proposal"}
-                                        </Tag>
-                                    )} */}
                                 </Col>
                             </Row>
                             <Row style={{ marginTop: "0.875rem" }}>
@@ -244,31 +226,6 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     </Col>
                                 </Row>
                             </Form>
-                        </Col>
-                        <Col
-                            span={8}
-                            style={{
-                                borderLeft: "1px solid #dadada",
-                                padding: "2rem",
-                            }}
-                        >
-                            <Typography.Text
-                                type="secondary"
-                                style={{
-                                    fontSize: "12px",
-                                }}
-                            >
-                                Tanggal Pre Screening
-                            </Typography.Text>
-                            <br />
-                            <DatePicker
-                                defaultValue={moment(
-                                    "01/01/2015",
-                                    dateFormatList[0],
-                                )}
-                                format={dateFormatList}
-                                style={{ width: "100%", marginTop: "10px" }}
-                            />
                         </Col>
                     </Row>
                 </Card>

@@ -14,15 +14,15 @@ type TPropsSupportDocument = {
 };
 
 const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
-    const {  data } = props;
+    const { data } = props;
 
     const onDelete = () => {
-        Inertia.delete(`${EndpointRoute.DeleteSupportDocument}/${data.id}`)
-    }
+        Inertia.delete(`${EndpointRoute.DeleteSupportDocument}/${data.id}`);
+    };
 
     const handleDelete = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -38,9 +38,14 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
         <Main
             title="Detail Dokumen Pendukung"
             breadcrumbs={[
+                { label: "Master Data", href: null },
+                {
+                    label: "Master Data",
+                    href: null,
+                },
                 {
                     label: "Daftar Dokumen Pendukung",
-                    href: `${Route.SupportDocument}`,
+                    href: Route.SupportDocument,
                 },
                 {
                     label: "Detail Dokumen Pendukung",
@@ -49,13 +54,11 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <HeaderTitle title="Detail Dokumen Pendukung" />
-
                 <Space direction="horizontal" size={10}>
                     <Button type="ghost">
                         <Link
@@ -64,11 +67,7 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
                             Edit
                         </Link>
                     </Button>
-                    <Button
-                        danger
-                        onClick={handleDelete}
-                        type="primary"
-                    >
+                    <Button danger onClick={handleDelete} type="primary">
                         Hapus
                     </Button>
                 </Space>
@@ -104,7 +103,9 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
                             <p className="label">Status</p>
                         </Col>
                         <Col xl={6}>
-                        <Tag color={data?.is_active ? "green": 'red'}>{data?.is_active ? 'Active': 'Not Active'}</Tag>
+                            <Tag color={data?.is_active ? "green" : "red"}>
+                                {data?.is_active ? "Active" : "Not Active"}
+                            </Tag>
                         </Col>
                     </Row>
                     <Row justify="start">

@@ -22,7 +22,7 @@ import Container from "@/Components/Container/Container";
 const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
     const handleDelete = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -40,18 +40,18 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
         <Main
             title="Detail Headcount"
             breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
+                { label: "Master Data", href: null },
+                { label: "Daftar Headcount", href: Route.Headcounts },
                 { label: "Detail Headcount", href: null },
             ]}
         >
             <Container>
-                <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                <Row gutter={[16, 24]}>
                     <Col span={18}>
                         <Row
                             justify="space-between"
                             style={{
                                 width: "100%",
-                                marginTop: "2rem",
                             }}
                         >
                             <Typography.Title
@@ -103,8 +103,8 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
                                         {data.data.year}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Anggaran">
-                                        {MoneyFormatter.format(
-                                            data.data.budget,
+                                        Rp{MoneyFormatter.format(
+                                            data.data.budget as number,
                                         )}
                                     </Descriptions.Item>
                                 </Descriptions>

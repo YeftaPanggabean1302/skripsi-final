@@ -105,8 +105,8 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                 control={control}
                                 name="upload_file"
                                 labelCol={{ xs: 24 }}
-                                module="upload_file"
-                                prefix="bast"
+                                module="basts"
+                                prefix="basts"
                                 fileVersion={1}
                                 accept={pdfFileType}
                             />

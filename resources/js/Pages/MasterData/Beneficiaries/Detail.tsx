@@ -39,7 +39,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
 
     const handleDelete = () => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -53,7 +53,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
 
     const handleDeleteBeneficiaryDocument = (documentId: number) => {
         Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?",
+            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -135,10 +135,11 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
 
     return (
         <Main
-            title="Penerima Bantuan"
+            title="Detail Penerima Bantuan"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
-                    label: "Penerima Bantuan",
+                    label: "Daftar Penerima Bantuan",
                     href: `${Route.Beneficiary}`,
                 },
                 {
@@ -252,7 +253,7 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                 style={{ marginTop: "20px" }}
                 className="support-document-list"
             >
-                <Table columns={columns} dataSource={dataSource} />
+                <Table columns={columns} dataSource={dataSource} rowKey="id" />
             </BoxContainer>
         </Main>
     );

@@ -24,6 +24,9 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
+        $attachmentSheets = $this->attachmentSheets()->latest()->get();
+        $attachmentFinals = $this->attachmentFinals()->latest()->get();
+
         return [
             'id' => $this->id,
             'pks_number' => $this->pks_number,
@@ -32,8 +35,9 @@ class DetailResource extends JsonResource
             'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),
-            'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
-            'attachment_finals' => $this->whenLoaded('attachmentFinals', new AttachmentCollection($this->attachmentFinals()->latest()->get())),
+            'attachment_sheets' => new AttachmentCollection($this->attachmentSheets()->latest()->get()),
+            'attachment_finals' => new AttachmentCollection($this->attachmentFinals()->latest()->get()),
+            'attachments' => new AttachmentCollection($attachmentSheets->merge($attachmentFinals)),
             'status' => $this->status,
         ];
     }

@@ -116,15 +116,16 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
 
     return (
         <Main
-            title="Penerima Bantuan"
+            title="Tambah Dokumen Pendukung"
             breadcrumbs={[
+                { label: "Master Data", href: null },
                 {
-                    label: "Penerima Bantuan",
+                    label: "Daftar Penerima Bantuan",
                     href: `${Route.Beneficiary}`,
                 },
                 {
-                    label: "Tambah Penerima Bantuan",
-                    href: Route.CreateBeneficiary,
+                    label: "Detail Penerima Bantuan",
+                    href: `${Route.Beneficiary}/${data?.id}`,
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
@@ -165,9 +166,10 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                             control={control}
                                             options={beneficieryDocumentsOption}
                                             onSelect={() => {
-                                                form.resetFields(["attachment"]);
+                                                form.resetFields([
+                                                    "attachment",
+                                                ]);
                                                 setShowUpload(false);
-                                                
                                             }}
                                         />
                                     </Col>
@@ -222,8 +224,10 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     labelCol={{ xs: 24 }}
                                                     module="attachment"
                                                     showUploadList={showUpload}
-                                                    accept={choosenDocument?.document_types ||
-                                                            "PDF, Word, Excel, PNG, JPG, ZIP"}
+                                                    accept={
+                                                        choosenDocument?.document_types ||
+                                                        "PDF, Word, Excel, PNG, JPG, ZIP"
+                                                    }
                                                 />
                                             </Col>
                                         </Row>

@@ -1,5 +1,13 @@
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, InputNumber, Row, Select, Space } from "antd";
+import {
+    Button,
+    Form,
+    InputNumber,
+    Row,
+    Select,
+    Space,
+    Typography,
+} from "antd";
 import React, { useMemo } from "react";
 import * as yup from "yup";
 
@@ -10,7 +18,7 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TFormHeadcountFPKK } from "@/Modules/FPKK";
 import { TDataHeadcount } from "@/Modules/Headcount";
-import { createYupSync } from "@/Utils/utils";
+import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 interface IPropsCreateHeadcount {
     headcountsData: TDataHeadcount[];
@@ -76,9 +84,8 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
     return (
         <>
             <Main
-                title="Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
@@ -112,34 +119,48 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                     selectedHeadcount?.available_budget || 0,
                                 )}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 disabled
                             />
                         </Form.Item>
 
                         <Form.Item label="Terpakai">
                             <InputNumber
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 value={String(fpkkBudget || 0)}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
                                 disabled
                             />
                         </Form.Item>
                         <Form.Item label="Sisa">
                             <InputNumber
-                                prefix="Rp"
+                                prefix={
+                                    <Typography.Text
+                                        style={{ marginRight: "-4px" }}
+                                    >
+                                        Rp
+                                    </Typography.Text>
+                                }
                                 value={String(
                                     selectedHeadcount?.available_budget
                                         ? Number(
@@ -148,11 +169,9 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                         : 0,
                                 )}
                                 formatter={(value) =>
-                                    value?.replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+                                    value?.replace(each3Digits, ".")
                                 }
-                                parser={(value) =>
-                                    value?.replace(/\$\s?|(,*)/g, "")
-                                }
+                                parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
                                 disabled
                             />

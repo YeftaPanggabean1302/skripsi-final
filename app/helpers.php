@@ -5,6 +5,7 @@ use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
+use Illuminate\Database\Eloquent\Model;
 
 if (!function_exists('getValueOrDefault')) {
     /**
@@ -122,7 +123,9 @@ if (!function_exists('attachmentResource')) {
      */
     function attachmentResource(?string $upload_file = null): ?array
     {
-        if (empty($upload_file)) return null;
+        if (empty($upload_file)) {
+            return null;
+        }
 
         $split = explode('/', $upload_file);
 
@@ -138,7 +141,7 @@ if (!function_exists('attachmentResource')) {
 if (!function_exists('insertLogArray')) {
     /**
      * This function is used to insert the log data into the selected array
-     * 
+     *
      * @return array
      * @throws \Throwable
      */
@@ -155,7 +158,7 @@ if (!function_exists('insertLogArray')) {
     }
 }
 
-if (!function_exists('getFileLinkTempleteForm')) {
+if (!function_exists('getFileLinkTemplateForm')) {
     /**
      * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
      *
@@ -202,5 +205,47 @@ if (!function_exists('updateProposalSelectability')) {
             ->latest()
             ->first()
             ->update($attribute);
+    }
+}
+
+if (!function_exists('renderDoubleCurlyBrackets')) {
+    /**
+     * Render double curly brackets
+     * https://onecompiler.com/php/3yke955ae
+     *
+     * @param string $string
+     * @param array $data
+     * @return string
+     */
+    function renderDoubleCurlyBrackets(string $string, array $data): string
+    {
+        $rendered = $string;
+
+        foreach ($data as $key => $value) {
+            $rendered = str_replace('{{' . $key . '}}', $value, $rendered);
+        }
+
+        return $rendered;
+    }
+}
+
+if (!function_exists('activityLogCustom')) {
+    /**
+     * Custom activity method with conditional
+     *
+     * @param boolean $condition
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function activityLogCustom(bool $condition, Model $model, string $description = '', string $event = 'created'): void
+    {
+        if ($condition) {
+            activity()
+                ->causedBy(auth()->user())
+                ->performedOn($model)
+                ->event($event)
+                ->log($description);
+        }
     }
 }

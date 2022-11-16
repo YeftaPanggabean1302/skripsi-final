@@ -1,23 +1,21 @@
 import React from "react";
-import { Row, Form, Button, Col, Typography, Checkbox } from "antd";
-import { CheckboxChangeEvent } from "antd/es/checkbox";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { Row, Form, Button, Col, Typography, Checkbox, Space } from "antd";
 import * as yup from "yup";
-import { useForm, Controller } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 import { Head } from "@inertiajs/inertia-react";
 
 import "../../css/login.css";
 
-import { useLoading } from "../Modules/Common";
-import { useServerError, setServerError } from "../Utils/error";
+import { useLoading } from "@/Modules/Common";
+import { useServerFormError } from "@/Utils/error";
 import {
     clearRememberedUser,
+    createYupSync,
     getRememberedUser,
     rememberUser,
-} from "../Utils/utils";
-import { EndpointRoute } from "../Enums/Route";
-import ControlledTextInput from "../Components/Form/ControlledInputs/ControlledTextInput";
+} from "@/Utils/utils";
+import { EndpointRoute } from "@/Enums/Route";
+import { Input } from 'antd';
 
 type TFormLogin = {
     username: string;
@@ -31,28 +29,14 @@ const schema: yup.SchemaOf<TFormLogin> = yup.object().shape({
     remember: yup.bool(),
 });
 
+const yupSync = createYupSync(schema)
+
 const Login = (): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
-
+    const [form] = Form.useForm();
     const rememberedUser = getRememberedUser();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        setValue,
-    } = useForm<TFormLogin>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            username: rememberedUser?.username || "",
-            password: rememberedUser?.password || "",
-            remember: rememberedUser?.remember || false,
-        },
-    });
-
-    const onSubmit = handleSubmit((data) => {
+    const onSubmit = (data: TFormLogin) => {
         setIsLoading(true);
 
         clearRememberedUser();
@@ -66,17 +50,10 @@ const Login = (): JSX.Element => {
                 setIsLoading(false);
             },
         });
-    });
-
-    const onChangeRemberMe = (e: CheckboxChangeEvent) => {
-        setValue("remember", e.target.checked);
-    };
+    }
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        setIsLoading(false);
-        setServerError(error, setError);
-    });
+    useServerFormError(form)
 
     return (
         <>
@@ -93,48 +70,48 @@ const Login = (): JSX.Element => {
                         align="middle"
                         style={{ height: "100%", flexDirection: "column" }}
                     >
-                        <Row justify="center" align="middle">
-                            <img src="/images/smi-logo.svg" />
-                            <Typography.Title
-                                className="wkwk"
-                                level={2}
-                                style={{
-                                    color: "#ffffff",
-                                    margin: 0,
-                                    marginBottom: "0 !important",
-                                    marginLeft: "1rem",
-                                }}
-                            >
-                                SMI TJSL
-                            </Typography.Title>
-                        </Row>
-                        <Row justify="center">
-                            <Col lg={18} md={20} sm={24}>
+                        <Space align="center" direction="vertical" size={24}>
+                            <Row justify="center" align="middle" style={{ width: '157px', height: '50px' }}>
+                                <img src="/images/smi-logo.svg" style={{ height: '100%' }} />
                                 <Typography.Title
                                     level={4}
                                     style={{
                                         color: "#ffffff",
-                                        textAlign: "center",
-                                        marginTop: "2rem",
-                                        padding: "0 3.5rem",
+                                        margin: 0,
+                                        marginBottom: "0 !important",
+                                        marginLeft: "1rem",
                                     }}
                                 >
-                                    Sistem Manajemen Program Tanggung Jawab
-                                    Sosial Lingkungan (SMPTJSL)
+                                    SMI TJSL
                                 </Typography.Title>
-                            </Col>
-                        </Row>
+                            </Row>
+                            <Row justify="center">
+                                <Col span={24}>
+                                    <Typography.Title
+                                        level={4}
+                                        style={{
+                                            color: "#ffffff",
+                                            textAlign: "center",
+                                            maxWidth: "22rem"
+                                        }}
+                                    >
+                                        Sistem Manajemen Program Tanggung Jawab
+                                        Sosial Lingkungan (SMPTJSL)
+                                    </Typography.Title>
+                                </Col>
+                            </Row>
+                        </Space>
                         <Row justify="center">
                             <img
                                 className="login-illustration-image"
                                 src="/images/login-illustration.svg"
-                                style={{ marginTop: "5rem" }}
+                                style={{ marginTop: "140px" }}
                                 alt=""
                             />
                         </Row>
                     </Row>
                 </Col>
-                <Col sm={24} xs={24} lg={14} style={{}}>
+                <Col sm={24} xs={24} lg={14}>
                     <Row
                         justify="center"
                         align="middle"
@@ -143,7 +120,7 @@ const Login = (): JSX.Element => {
                         <Row justify="center">
                             <Typography.Title
                                 level={3}
-                                style={{ fontWeight: "bold" }}
+                                style={{ fontWeight: "bold", fontSize: '22px', marginBottom: '48px' }}
                             >
                                 Login Ke Sistem
                             </Typography.Title>
@@ -151,54 +128,39 @@ const Login = (): JSX.Element => {
                         <Row justify="center" style={{ width: "100%" }}>
                             <Col lg={10} xs={20} sm={15}>
                                 <Form
+                                    form={form}
                                     labelAlign="left"
                                     colon={false}
                                     layout="vertical"
                                     style={{ width: "100%" }}
+                                    initialValues={{
+                                        username: rememberedUser?.username || "",
+                                        password: rememberedUser?.password || "",
+                                        remember: rememberedUser?.remember || false,
+                                    }}
                                     onFinish={onSubmit}
+                                    disabled={isLoading}
                                 >
-                                    <ControlledTextInput
-                                        control={control}
-                                        disabled={isLoading}
-                                        name="username"
-                                        label="Username"
-                                        placeholder="Username"
-                                    />
-                                    <ControlledTextInput
-                                        type="password"
-                                        disabled={isLoading}
-                                        control={control}
-                                        name="password"
-                                        label="Password"
-                                        placeholder="Password"
-                                    />
-                                    <Controller
-                                        name="remember"
-                                        control={control}
-                                        render={({ field }) => {
-                                            return (
-                                                <Checkbox
-                                                    disabled={isLoading}
-                                                    onChange={onChangeRemberMe}
-                                                    name={field.name}
-                                                    checked={field.value}
-                                                    style={{
-                                                        marginBottom: "1rem",
-                                                    }}
-                                                >
-                                                    Ingat Saya
-                                                </Checkbox>
-                                            );
-                                        }}
-                                    />
+                                    <Form.Item rules={[yupSync]} name="username" label="Username">
+                                        <Input placeholder="Username" />
+                                    </Form.Item>
+                                    <Form.Item rules={[yupSync]} name="password" label="Password">
+                                        <Input.Password placeholder="Password" />
+                                    </Form.Item>
+                                    <Form.Item rules={[yupSync]} name="remember" valuePropName="checked">
+                                        <Checkbox disabled={isLoading} >
+                                            Ingat Saya
+                                        </Checkbox>
+                                    </Form.Item>
                                     <Button
+                                        size="large"
                                         type="primary"
                                         htmlType="submit"
                                         loading={isLoading}
-                                        disabled={!isValid || isLoading}
+                                        disabled={isLoading}
                                         style={{
                                             width: "100%",
-                                            background: "#0054C7",
+                                            background: "#01048A",
                                             color: "white",
                                             fontWeight: "bold",
                                         }}
@@ -213,7 +175,7 @@ const Login = (): JSX.Element => {
                         </Row>
                     </Row>
                 </Col>
-            </Row>
+            </Row >
         </>
     );
 };

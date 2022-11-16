@@ -7,7 +7,6 @@ use App\Domain\Proposal\Applications\FsaApplication;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ConditionType;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Events\ApprovalEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\FSA\FsaApprovalRequest;
 use App\Http\Requests\Proposal\FSA\FsaFinalUploadRequest;
@@ -27,8 +26,7 @@ class FsaController extends Controller
     public function __construct(
         private readonly FsaApplication $fsaApplication,
         private readonly ProposalCrudApplication $proposalCrudApplication
-    )
-    {
+    ) {
     }
 
     /**
@@ -37,9 +35,9 @@ class FsaController extends Controller
      * @param int $proposal_id
      * @return Response
      */
-    public function process(int $proposal_id): Response
+    public function process($proposal_id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
 
         return Inertia::render('Proposals/Fsas/Process', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
@@ -56,16 +54,12 @@ class FsaController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function processSubmited(FsaProcessRequest $request, int $proposal_id): RedirectResponse|Redirector
+    public function processSubmited(FsaProcessRequest $request, $proposal_id): RedirectResponse|Redirector
     {
-        $this->proposalCrudApplication->find($proposal_id);
-        $fsa = $this->fsaApplication->create($request->validated());
+        $proposal_id = (int) $proposal_id;
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: akan diaktifkan jika sudah selesai notif untuk wa dan email nya
-            // event(new ApprovalEvent($fsa));
-            $this->fsaApplication->createNewApproval($proposal_id);
-        }
+        $this->proposalCrudApplication->find($proposal_id);
+        $this->fsaApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
     }
@@ -77,10 +71,10 @@ class FsaController extends Controller
      * @param int $id
      * @return Response
      */
-    public function edit(int $proposal_id, int $id): Response
+    public function edit($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $fsa = $this->fsaApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $fsa = $this->fsaApplication->find((int) $id);
 
         if ($fsa->status !== ProposalStatus::DRAFT) {
             abort(403);
@@ -103,18 +97,12 @@ class FsaController extends Controller
      * @return Redirector|RedirectResponse
      * @throws \Throwable
      */
-    public function update(FsaUpdateRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function update(FsaUpdateRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->find($id);
-        $this->fsaApplication->update($id, $request->validated());
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $this->fsaApplication->update((int) $id, $request->validated());
 
-        if ($request->status == ProposalStatus::APPROVAL) {
-            // TODO: event send email to approval user
-            $this->fsaApplication->createNewApproval($proposal_id);
-        }
-
-        return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil diperbaharui');
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses FSA berhasil diperbaharui');
     }
 
     /**
@@ -124,10 +112,10 @@ class FsaController extends Controller
      * @param int $id
      * @return Response
      */
-    public function show(int $proposal_id, int $id): Response
+    public function show($proposal_id, $id): Response
     {
-        $proposal = $this->proposalCrudApplication->find($proposal_id);
-        $fsa = $this->fsaApplication->find($id);
+        $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        $fsa = $this->fsaApplication->find((int) $id);
 
         return Inertia::render('Proposals/Fsas/Show', [
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
@@ -147,10 +135,12 @@ class FsaController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function approval(FsaApprovalRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function approval(FsaApprovalRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
+        $proposal_id = (int) $proposal_id;
+        $id = (int) $id;
+
         $this->proposalCrudApplication->find($proposal_id);
-        $this->fsaApplication->find($id);
 
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->fsaApplication->approved($id);
@@ -170,9 +160,10 @@ class FsaController extends Controller
      * @return RedirectResponse|Redirector
      * @throws \Throwable
      */
-    public function finalUpload(FsaFinalUploadRequest $request, int $proposal_id, int $id): RedirectResponse|Redirector
+    public function finalUpload(FsaFinalUploadRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
-        $this->fsaApplication->finalUpload($id, $request->validated());
+        $proposal_id = (int) $proposal_id;
+        $this->fsaApplication->finalUpload((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Final upload FSA berhasil");
     }

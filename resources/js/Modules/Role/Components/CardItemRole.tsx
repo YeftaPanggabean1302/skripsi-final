@@ -46,13 +46,24 @@ const CardItemRole = ({
                     {data?.name}
                 </Typography.Title>
                 <Dropdown overlay={menu} trigger={["click"]}>
-                    <Button type="text">
+                    <Button
+                        type="text"
+                        style={{
+                            backgroundColor: "rgba(9, 30, 66, 0.04)",
+                            color: "#42526E",
+                            fontWeight: 400,
+                        }}
+                    >
                         Aksi
-                        <DownOutlined />
+                        <DownOutlined
+                            style={{
+                                color: "#42526E",
+                            }}
+                        />
                     </Button>
                 </Dropdown>
             </Row>
-            <ul style={{ marginTop: "1rem", padding: 0, paddingLeft: "1rem" }}>
+            <ul style={{ marginTop: "4px", padding: 0, paddingLeft: "1rem" }}>
                 {data?.permissions?.map((permission, index) => {
                     if (index > 8) return;
                     return index <= 7 ? (

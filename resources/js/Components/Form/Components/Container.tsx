@@ -3,21 +3,24 @@ import { Row, Typography, Col } from "antd";
 
 type Props = {
     title: string;
-    children: any;
+    children: React.ReactNode;
+    size?: "md" | "lg";
 };
 
-const Container = ({ title, children }: Props) => {
+const Container = ({ title, children, size = "md" }: Props) => {
+    const spanSize = size === "md" ? 12 : 24;
+
     return (
         <Row
             className="container-form"
             justify="center"
-            style={{ flexDirection: "column", marginTop: "1rem" }}
+            style={{ flexDirection: "column" }}
         >
             <Row className="container-form-title">
-                <Typography.Title level={5}>{title}</Typography.Title>
+                <Typography.Title level={5} style={{ color: '#01058A' }}>{title}</Typography.Title>
             </Row>
             <Col
-                xl={{ offset: 6, span: 12 }}
+                xl={{ offset: 6, span: spanSize }}
                 md={{ offset: 4, span: 10 }}
                 sm={24}
                 style={{

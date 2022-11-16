@@ -272,12 +272,15 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'PksController@index');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'PksController@show');
+        Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_PKS)->get('/approval/{id}', 'PksController@approvalPage');
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'PksController@edit');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->get('/{id}/upload-final', 'PksController@uploadFinal');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->get('/{id}/upload-verbal', 'PksController@uploadVerbal');
 
         Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'PksController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_PKS . '|' . PermissionConstant::DAFTAR_PKS . '|' . PermissionConstant::KEPUTUSAN_PKS)->post('/{id}/approval', 'PksController@approval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_FINAL)->post('/{id}/upload-final', 'PksController@uploadFinalSubmit');
+        Route::middleware('permission:' . PermissionConstant::UPLOAD_PKS_VERBAL)->post('/{id}/upload-verbal', 'PksController@uploadVerbalSubmit');
     });
 
     Route::group(['prefix' => '/spm', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -335,6 +338,10 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'NotificationSettingController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'NotificationSettingController@update');
     });
+
+    Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::post('/{id}/read', 'NotificationController@markAsRead');
+    });
 });
 
 Route::middleware('auth')->group(function () {
@@ -356,6 +363,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/pks-from-submission', 'SelectOptionController@pksFromSubmission');
         Route::post('/select-options/proposals-spm-approved', 'SelectOptionController@proposalsSpmApproved');
         Route::post('/select-options/proposals-fpkk-approved', 'SelectOptionController@proposalsFpkkApproved');
+        Route::post('/select-options/tos-by-module', 'SelectOptionController@tosByModule');
+        Route::post('/select-options/triggers-by-module', 'SelectOptionController@triggersByModule');
+        Route::post('/select-options/tos-by-reminder-name', 'SelectOptionController@tosByReminderName');
 
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');

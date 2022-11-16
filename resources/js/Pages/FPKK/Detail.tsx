@@ -1,10 +1,13 @@
+import LogActivityCard from "@/Components/Card/LogActivityCard";
+import LogFileCard from "@/Components/Card/LogFileCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { LogActivity } from "@/Modules/Common";
+import { LogActivity, TLogAttachment } from "@/Modules/Common";
 import {
     EFPKKStatus,
     EHeadcountStatus,
@@ -39,6 +42,7 @@ interface IPropsDetailFPKK {
         data: FPKKPhase;
     };
     logs: LogActivity[];
+    attachmentLogs: TLogAttachment[];
 }
 
 const DetailPage = (props: IPropsDetailFPKK) => {
@@ -100,13 +104,16 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     const isHasPermissionAddHeadCount =
         checkPermission(
             user.info.role.permissions,
-            Permission.tambahHeadcount,
+            Permission.menambahBebanHeadcount,
         ) &&
         data.data.status === EFPKKStatus.Process &&
         !data.data?.headcount_status;
 
     const isHasPermissionReviseHeadCount =
-        checkPermission(user.info.role.permissions, Permission.editHeadcount) &&
+        checkPermission(
+            user.info.role.permissions,
+            Permission.menambahBebanHeadcount,
+        ) &&
         data.data.status === EFPKKStatus.Process &&
         data.data?.headcount_status === EFPKKStatus.Feedback;
 
@@ -132,24 +139,23 @@ const DetailPage = (props: IPropsDetailFPKK) => {
     const isHasPermissionEditFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
         data.data.status === EFPKKStatus.Draft &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.proposer_role_name === user.info.role.name;
 
     const isHasPermissionReviseFPKK =
         checkPermission(user.info.role.permissions, Permission.editFpkk) &&
         data.data.status === EFPKKStatus.Feedback &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.proposer_role_name === user.info.role.name;
 
     const isHasPermissionDeleteFPKK =
         checkPermission(user.info.role.permissions, Permission.hapusFpkk) &&
         data.data.status === EFPKKStatus.Draft &&
-        Number(data.data.created_by) === user.info.id;
+        data.data.proposer_role_name === user.info.role.name;
 
     return (
         <>
             <Main
-                title="Detail Formulir Persetujan Kegiatan Kesekretariatan"
+                title="Detail Formulir Persetujuan Kegiatan Kesekretariatan"
                 breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
                     { label: "Daftar FPKK", href: Route.FPKK },
                     {
                         label: "Detail FPKK",
@@ -158,7 +164,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                 ]}
             >
                 <Container>
-                    <Row gutter={[16, 24]} style={{ marginTop: "2rem" }}>
+                    <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
                                 <Col span={8}>
@@ -434,7 +440,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             EFPKKStatus.Feedback && (
                                             <Row
                                                 gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
+                                                style={{
+                                                    marginBottom: "1rem",
+                                                }}
                                             >
                                                 <Col span={7}>
                                                     <Typography.Text type="secondary">
@@ -508,7 +516,11 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         <Typography.Text>
                                                             Rp
                                                             {formatThousandSeparator(
-                                                                headcountData?.data.budget?.toString(),
+                                                                parseInt(
+                                                                    headcountData
+                                                                        ?.data
+                                                                        .budget as string,
+                                                                ).toString(),
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -529,7 +541,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         <Typography.Text>
                                                             Rp
                                                             {formatThousandSeparator(
-                                                                data.data.allocated_budget?.toString(),
+                                                                parseInt(
+                                                                    data.data
+                                                                        .allocated_budget as string,
+                                                                ).toString(),
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -598,27 +613,23 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                             )}
                         </Col>
                         <Col span={6}>
-                            <Card
+                            <LogActivityCard
+                                title="Workflow / Log Feedback FPKK"
+                                height="22rem"
+                                logs={props.logs}
                                 style={{
-                                    border: "1px solid #dadada",
-                                    minHeight: "42rem",
-                                    // height: "48rem",
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
                                 }}
-                                headStyle={{
-                                    borderBottom: "1.5px solid #dadada",
+                            />
+                            <LogFileCard
+                                title="Log History File FPKK"
+                                height="22rem"
+                                logs={props.attachmentLogs}
+                                style={{
+                                    borderRadius: "0 0 2px 2px",
                                 }}
-                                title="Workflow / Riwayat Proposal"
-                            >
-                                <SelectInput
-                                    placeholder="Filter"
-                                    label=""
-                                    error=""
-                                    labelCol={{ xs: 24 }}
-                                    options={dummyFilter}
-                                />
-
-                                <LogActivityList logs={logs} />
-                            </Card>
+                            />
                         </Col>
                     </Row>
                 </Container>
