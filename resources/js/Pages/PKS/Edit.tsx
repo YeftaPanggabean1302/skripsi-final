@@ -187,7 +187,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Edit Perjanjian Kerjasama (PKS)"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -217,11 +217,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
             >
                 <Row align="middle" justify="space-between">
                     <HeaderTitle
-                        title={`${
-                            isFeedback
+                        title={`${isFeedback
                                 ? "Revisi Perjanjian Kerjasama (PKS)"
                                 : "Edit Perjanjian Kerjasama (PKS)"
-                        }`}
+                            }`}
                     />
 
                     <Space direction="horizontal">
