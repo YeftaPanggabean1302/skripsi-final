@@ -8,12 +8,13 @@ use App\Shareds\Paginator;
 
 class StakeholderIndexApplication
 {
-    const ALLOW_TO_SORT_AND_SEARCH = [
+    public const ALLOW_TO_SORT_AND_SEARCH = [
         'name',
         'proposer',
         'department',
         'directorate',
         'scr_division',
+        'institution',
     ];
 
     public function __construct(private readonly Stakeholder $stakeholder)
@@ -33,14 +34,14 @@ class StakeholderIndexApplication
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->stakeholder
-            ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
-            ->when($request->department, function($query, $department) {
+            ->when($request->search, fn ($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->department, function ($query, $department) {
                 return $query->where('department', '=', "$department");
             })
-            ->when($request->directorate, function($query, $directorate) {
+            ->when($request->directorate, function ($query, $directorate) {
                 return $query->where('directorate', '=', "$directorate");
             })
-            ->when($request->scr_division, function($query, $scrDivision) {
+            ->when($request->scr_division, function ($query, $scrDivision) {
                 return $query->where('scr_division', '=', "$scrDivision");
             })
             ->orderBy($sort, $order);
