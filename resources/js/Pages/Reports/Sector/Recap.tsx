@@ -99,51 +99,53 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                 },
             ]}
         >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    hideFilter: true,
-                }}
-                hideAction
-                handleTableChange={handleTableChange}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Tahun"
-                            allowClear={true}
-                            value={filters.year}
-                            onChange={handleFilterByYear}
-                            icon={
-                                <CalendarOutlined
-                                    style={{ color: "#01048A" }}
-                                />
-                            }
-                            options={props.yearList}
-                            onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
-                                    year: null,
-                                }));
-                            }}
-                        />
+            <div className="report">
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        hideFilter: true,
+                    }}
+                    hideAction
+                    handleTableChange={handleTableChange}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Tahun"
+                                allowClear={true}
+                                value={filters.year}
+                                onChange={handleFilterByYear}
+                                icon={
+                                    <CalendarOutlined
+                                        style={{ color: "#01048A" }}
+                                    />
+                                }
+                                options={props.yearList}
+                                onClear={() => {
+                                    setFilters((oldFilter) => ({
+                                        ...oldFilter,
+                                        year: null,
+                                    }));
+                                }}
+                            />
 
-                        <Button
-                            type="primary"
-                            icon={<DownloadOutlined />}
-                            href={`${Route.ReportDownload}${location.search}`}
-                            style={{ height: "40px", lineHeight: "40px" }}
-                        >
-                            Download
-                        </Button>
-                    </>
-                }
-            />
+                            <Button
+                                type="primary"
+                                icon={<DownloadOutlined />}
+                                href={`${Route.ReportDownload}${location.search}`}
+                                style={{ height: "40px", lineHeight: "40px" }}
+                            >
+                                Download
+                            </Button>
+                        </>
+                    }
+                />
+            </div>
         </Main>
     );
 };

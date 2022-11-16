@@ -82,53 +82,55 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                 },
             ]}
         >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    hideFilter: true,
-                }}
-                hideAction
-                handleTableChange={implementFilterTable}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Tahap"
-                            allowClear={true}
-                            value={filters.batch}
-                            onChange={handleFilterByBatch}
-                            options={props.batchList}
-                            onClear={() => {
-                                setQueryParams({
-                                    batch: null,
-                                });
-                            }}
-                        />
-                        <SelectFilter
-                            filterText="Tahun"
-                            allowClear={true}
-                            value={filters.year}
-                            onChange={handleFilterByYear}
-                            icon={
-                                <CalendarOutlined
-                                    style={{ color: "#01048A" }}
-                                />
-                            }
-                            options={props.yearList}
-                            onClear={() => {
-                                setQueryParams({
-                                    year: null,
-                                });
-                            }}
-                        />
-                    </>
-                }
-            />
+            <div className="report">
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        hideFilter: true,
+                    }}
+                    hideAction
+                    handleTableChange={implementFilterTable}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Tahap"
+                                allowClear={true}
+                                value={filters.batch}
+                                onChange={handleFilterByBatch}
+                                options={props.batchList}
+                                onClear={() => {
+                                    setQueryParams({
+                                        batch: null,
+                                    });
+                                }}
+                            />
+                            <SelectFilter
+                                filterText="Tahun"
+                                allowClear={true}
+                                value={filters.year}
+                                onChange={handleFilterByYear}
+                                icon={
+                                    <CalendarOutlined
+                                        style={{ color: "#01048A" }}
+                                    />
+                                }
+                                options={props.yearList}
+                                onClear={() => {
+                                    setQueryParams({
+                                        year: null,
+                                    });
+                                }}
+                            />
+                        </>
+                    }
+                />
+            </div>
         </Main>
     );
 };
