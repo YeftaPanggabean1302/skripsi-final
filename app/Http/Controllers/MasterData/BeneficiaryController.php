@@ -13,7 +13,6 @@ use App\Domain\MasterData\Applications\BeneficiaryCrudApplication;
 use App\Domain\MasterData\Applications\BeneficiaryDocumentCrudApplication;
 use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Domain\MasterData\Applications\BeneficiaryIndexApplication;
-use App\Domain\MasterData\Models\SupportDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
 use App\Http\Resources\MasterData\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Requests\DataTableRequest;
@@ -62,6 +61,7 @@ class BeneficiaryController extends Controller
     public function createDocument($id): Response
     {
         $id = (int) $id;
+        $this->beneficiaryDocumentService->findById($id);
         $props = [
             'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
             'beneficiary_id' => $id
