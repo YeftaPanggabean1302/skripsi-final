@@ -184,8 +184,7 @@ class StakeholderService
                     $shermaStakeholder->update();
                 }
             } else {
-                $this->shermaStakeholder
-                    ->firstOrCreate(['id' => $sherma_stakeholder_id], $arrays)
+                ShermaStakeholder::firstOrCreate(['id' => $sherma_stakeholder_id], $arrays)
                     ->shermaGroupStakeholders()
                     ->sync($shermaGroupStakeholder->id);
             }
