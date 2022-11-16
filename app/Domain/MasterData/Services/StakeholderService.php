@@ -20,14 +20,8 @@ class StakeholderService
      */
     public $model;
 
-    private $with = [
-        'shermaStakeholder',
-    ];
-
     public function __construct(
-        public readonly Stakeholder $stakeholder,
-        public readonly ShermaStakeholder $shermaStakeholder,
-        public readonly ShermaGroupStakeholder $shermaGroupStakeholder,
+        public readonly Stakeholder $stakeholder
     ) {
         $this->model = $stakeholder;
     }
@@ -39,7 +33,7 @@ class StakeholderService
      */
     public function findAll(): Collection
     {
-        return $this->stakeholder->with($this->with)->get();
+        return $this->stakeholder->get();
     }
 
     /**
@@ -51,7 +45,7 @@ class StakeholderService
      */
     public function findById(int $id): Stakeholder
     {
-        return $this->stakeholder->with($this->with)->findOrFail($id);
+        return $this->stakeholder->findOrFail($id);
     }
 
     /**
@@ -132,6 +126,10 @@ class StakeholderService
      */
     public function syncToSherma(): void
     {
+        if (!config('smi.sherma_sync_on')) {
+            return;
+        }
+
         DB::transaction(function () {
             $stakeholders = $this->findAll();
             foreach ($stakeholders->chunk(30) as $items) {
@@ -151,8 +149,12 @@ class StakeholderService
      */
     public function syncSingleToSherma(Stakeholder $stakeholder): void
     {
+        if (!config('smi.sherma_sync_on')) {
+            return;
+        }
+
         DB::transaction(function () use ($stakeholder) {
-            $shermaGroupStakeholder = $this->shermaGroupStakeholder->onyTjsl()->first();
+            $shermaGroupStakeholder = ShermaGroupStakeholder::onyTjsl()->first();
             $sherma_stakeholder_id = $stakeholder->sherma_stakeholder_id;
             $arrays = [
                 'position' => $stakeholder->department,
@@ -171,11 +173,11 @@ class StakeholderService
                 'scr_division' => $stakeholder->scr_division,
             ];
 
-            if ($shermaStakeholder = $this->shermaStakeholder->find($sherma_stakeholder_id)) {
+            if ($shermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id)) {
                 $shermaStakeholder->fill($arrays);
                 if ($shermaStakeholder->isDirty()) {
                     // update to local stakeholder
-                    $newShermaStakeholder = $this->shermaStakeholder->find($sherma_stakeholder_id);
+                    $newShermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id);
                     $stakeholder->update($this->reverceToKeys($newShermaStakeholder, $shermaStakeholder->getDirty()));
                 } else {
                     // update or create to sherma stakeholder
