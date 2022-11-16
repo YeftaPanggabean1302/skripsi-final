@@ -22,6 +22,7 @@ class IndexResource extends JsonResource
             'department' => $this->department,
             'directorate' => $this->directorate,
             'scr_division' => $this->scr_division,
+            'institution' => $this->institution,
         ];
     }
 }
