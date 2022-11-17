@@ -251,6 +251,7 @@ const Create = (props: TPropsCreatePage) => {
                                     rules={[yupSync]}
                                     name="stakeholder_department"
                                     label="Stakeholder"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Stakeholder"
@@ -279,6 +280,7 @@ const Create = (props: TPropsCreatePage) => {
                                     rules={[yupSync]}
                                     name="stakeholder_id"
                                     label="Nama Pengusul"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Nama Pengusul"
