@@ -29,4 +29,18 @@ class TemplateFormCreateRequest extends FormRequest
             'isActive' => ['boolean'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'name' => 'Nama Template',
+            'attachment' => 'Lampiran',
+            'isActive' => 'Status',
+        ];
+    }
 }

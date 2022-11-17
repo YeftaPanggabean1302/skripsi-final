@@ -31,4 +31,20 @@ class LocationUpdateRequest extends FormRequest
             'postal_code' => ['required', 'string', 'max:20'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'village' => 'Desa',
+            'district' => 'Kecamatan',
+            'city' => 'Kota',
+            'province' => 'Provinsi',
+            'postal_code' => 'Kode Pos',
+        ];
+    }
 }
