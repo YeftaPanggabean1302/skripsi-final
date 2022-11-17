@@ -29,4 +29,18 @@ class HeadcountCreateRequest extends FormRequest
             'available_budget' => ['required', 'numeric'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'year' => 'Tahun',
+            'headcount_load' => 'Nama Headcount',
+            'available_budget' => 'Jumlah Anggaran',
+        ];
+    }
 }

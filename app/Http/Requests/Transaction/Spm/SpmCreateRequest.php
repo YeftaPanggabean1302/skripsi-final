@@ -34,4 +34,23 @@ class SpmCreateRequest extends FormRequest
             'beneficiary_document_ids.*' => ['nullable', 'numeric'],
         ];
     }
+
+    /**
+     * Get the custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'spm_number' => 'Nomor SPM',
+            'beneficiary_name' => 'Penerima Bantuan',
+            'payment_amount' => 'Jumlah Bantuan',
+            'payment_type' => 'Metode Pembayaran',
+            'status' => 'Status',
+            'proposal_id' => 'Proposal',
+            'attachment' => 'Lampiran SPM',
+            'beneficiary_document_ids.*' => 'Dokumen Pendukung',
+        ];
+    }
 }

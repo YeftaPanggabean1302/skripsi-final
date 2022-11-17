@@ -39,18 +39,18 @@ class FormUpdateRequest extends FormRequest
     }
 
     /**
-     * Get custom messages for validator errors.
+     * Get custom attributes for validator errors.
      *
      * @return array
      */
-    public function messages(): array
+    public function attributes(): array
     {
         return [
             'module' => 'Modul',
-            'send_via' => 'Kirim Dengan',
+            'send_via' => 'Kirim Via',
             'to_id' => 'To',
-            'cc' => 'CC',
-            'bcc' => 'BCC',
+            'cc' => 'Cc',
+            'bcc' => 'Bcc',
             'subject' => 'Judul',
             'body' => 'Deskripsi',
         ];

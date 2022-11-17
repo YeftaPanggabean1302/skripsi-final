@@ -29,4 +29,18 @@ class HeadcountApprovalRequest extends FormRequest
             'notes' => ['required_if:is_approve,0'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'role_id' => 'Role',
+            'is_approve' => 'Status',
+            'notes' => 'Feedback',
+        ];
+    }
 }

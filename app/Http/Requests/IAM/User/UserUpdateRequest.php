@@ -35,4 +35,22 @@ class UserUpdateRequest extends FormRequest
             'roleId' => ['required'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'username' => 'Username',
+            'email' => 'Email',
+            'name' => 'Nama',
+            'division' => 'Divisi',
+            'phone_numbers' => 'Nomor Telepon',
+            'whatsapp_number' => 'Nomor Whatsapp',
+            'roleId' => 'Peranan',
+        ];
+    }
 }

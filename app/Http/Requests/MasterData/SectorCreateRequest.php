@@ -31,4 +31,20 @@ class SectorCreateRequest extends FormRequest
             'is_active' => ['boolean'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'name' => 'Nama Sektor',
+            'description' => 'Keterangan',
+            'year' => 'Tahun',
+            'budget_amount' => 'Anggaran',
+            'is_active' => 'Aktif',
+        ];
+    }
 }

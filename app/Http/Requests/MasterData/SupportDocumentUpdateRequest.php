@@ -30,4 +30,19 @@ class SupportDocumentUpdateRequest extends FormRequest
             'is_active' => ['required', 'boolean'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'name' => 'Nama Dokumen',
+            'module' => 'Module',
+            'document_types' => 'Tipe Dokumen',
+            'is_active' => 'Status',
+        ];
+    }
 }
