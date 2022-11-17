@@ -4,6 +4,7 @@ namespace App\Http\Resources\Notification;
 
 use App\Domain\Notification\Enums\NotificationMessageStatus;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 class NotificationResource extends JsonResource
 {
@@ -108,16 +109,19 @@ class NotificationResource extends JsonResource
         $message = ucfirst($data['request_type']) . ' [' . $data['request_number'] . ']';
 
         switch ($data['request_status']) {
-            case NotificationMessageStatus::APPROVAL:
+            case Str::contains($data['request_status'], NotificationMessageStatus::PROCESS):
+                $message = $data['request_name'] . ' menunggu tindak lanjut Anda untuk ' . $message;
+                break;
+            case Str::contains($data['request_status'], NotificationMessageStatus::APPROVAL):
                 $message = $data['request_name'] . ' meminta persetujuan ' . $message;
                 break;
-            case NotificationMessageStatus::APPROVED:
+            case Str::contains($data['request_status'], NotificationMessageStatus::APPROVED):
                 $message = $message . ' telah disetujui';
                 break;
-            case NotificationMessageStatus::REJECTED:
+            case Str::contains($data['request_status'], NotificationMessageStatus::REJECTED):
                 $message = $message . ' telah ditolak';
                 break;
-            case NotificationMessageStatus::FEEDBACK:
+            case Str::contains($data['request_status'], NotificationMessageStatus::FEEDBACK):
                 $message = $message . ' memerlukan perbaikan';
                 break;
             case NotificationMessageStatus::SEND_TO_PIC_DH:
