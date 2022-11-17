@@ -121,11 +121,14 @@ class NotificationResource extends JsonResource
             case Str::contains($data['request_status'], NotificationMessageStatus::REJECTED):
                 $message = $message . ' telah ditolak';
                 break;
-            case Str::contains($data['request_status'], NotificationMessageStatus::FEEDBACK):
+            case Str::contains($data['request_status'], [NotificationMessageStatus::FEEDBACK, 'feedback']):
                 $message = $message . ' memerlukan perbaikan';
                 break;
             case NotificationMessageStatus::SEND_TO_PIC_DH:
                 $message = $message . ' telah dikirim ke PIC DH';
+                break;
+            default:
+                $message = $message . ' berubah status menjadi ' . $data['request_status'] . ' oleh ' . $data['request_name'];
                 break;
         }
 
