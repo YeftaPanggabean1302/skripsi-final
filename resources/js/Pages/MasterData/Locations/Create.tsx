@@ -22,7 +22,8 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
 });
 
 const CreatePage = () => {
-    const { isLoading, setIsLoading } = useLoading();
+    const { isLoading: isAddMoreLoading, setIsLoading: setIsAddMoreLoading } = useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } = useLoading();
     const [form] = Form.useForm();
 
     const [numberOfCreatedMore, setNumberOfCreatedMore] = React.useState(0);
@@ -32,8 +33,6 @@ const CreatePage = () => {
         control,
         setError,
         reset,
-        setValue,
-        formState: { isValid },
         clearErrors,
     } = useForm<TFormLocation>({
         mode: "onChange",
@@ -41,13 +40,12 @@ const CreatePage = () => {
     });
     const createMoreHandler = handleSubmit((data) => {
         clearErrors();
-        setIsLoading(true);
-        let createMore = true;
+        setIsAddMoreLoading(true);
+        const createMore = true;
         Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -57,25 +55,24 @@ const CreatePage = () => {
                     reset();
                 },
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddMoreLoading(false);
                 },
             },
         );
     });
     const onSubmit = handleSubmit((data) => {
         clearErrors();
-        setIsLoading(true);
-        let createMore = false;
+        setIsAddLoading(true);
+        const createMore = false;
         Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddLoading(false);
                 },
             },
         );
@@ -115,6 +112,7 @@ const CreatePage = () => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isAddMoreLoading || isAddLoading}
                     >
                         <ControlledTextInput
                             control={control}
@@ -122,7 +120,6 @@ const CreatePage = () => {
                             label="Desa"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Desa"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -131,7 +128,6 @@ const CreatePage = () => {
                             label="Kecamatan"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kecamatan"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -140,7 +136,6 @@ const CreatePage = () => {
                             label="Kota"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kota"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -149,7 +144,6 @@ const CreatePage = () => {
                             label="Provinsi"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Provinsi"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -158,7 +152,6 @@ const CreatePage = () => {
                             label="Kode Pos"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kode Pos"
-                            disabled={isLoading}
                             type="number"
                         />
 
@@ -168,7 +161,7 @@ const CreatePage = () => {
                                     onClick={createMoreHandler}
                                     type="primary"
                                     htmlType="button"
-                                    disabled={!isValid || isLoading}
+                                    loading={isAddMoreLoading}
                                 >
                                     Tambahkan Data Lain
                                 </Button>
@@ -176,7 +169,7 @@ const CreatePage = () => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    loading={isAddLoading}
                                 >
                                     Simpan
                                 </Button>

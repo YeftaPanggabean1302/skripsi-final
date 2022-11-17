@@ -31,7 +31,6 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         watch,
     } = useForm<TDataFinalUploadBastForm>({
@@ -80,6 +79,7 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                     style={{ width: "100%" }}
                     onFinish={handleUploadFormBastFinal}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -118,7 +118,7 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                loading={isLoading}
                             >
                                 Simpan
                             </Button>

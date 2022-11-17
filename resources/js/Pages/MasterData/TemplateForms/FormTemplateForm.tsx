@@ -44,7 +44,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         setValue,
         watch,
@@ -94,9 +93,8 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
 
     return (
         <Main
-            title={`${
-                isUpdate ? "Edit Template Form" : "Tambah Template Form"
-            }`}
+            title={`${isUpdate ? "Edit Template Form" : "Tambah Template Form"
+                }`}
             breadcrumbs={[
                 { label: "Master Data", href: null },
                 { label: "Daftar Template Form", href: Route.TemplateForm },
@@ -115,6 +113,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="start">
@@ -127,7 +126,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                     control={control}
                                     options={template_form_options}
                                     labelCol={{ xs: 6 }}
-                                    disabled={isLoading}
                                 />
                             ) : (
                                 <ControlledTextInput
@@ -153,7 +151,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 labelCol={{ xs: 6 }}
                                 module="template-forms"
                                 maxCount={1}
-                                disabled={isLoading}
                                 prefix={watch("name")}
                                 fileVersion={file_version}
                                 accept=".docx,.doc"
@@ -176,7 +173,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 name="isActive"
                                 label="Status"
                                 onChange={isActiveOnChange}
-                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -186,7 +182,6 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             className="btn-success"
                             htmlType="submit"

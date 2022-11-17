@@ -39,7 +39,6 @@ const DistributionMemoApproval = (
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         watch,
     } = useForm<TDataApprovalMemoForm>({
@@ -109,6 +108,7 @@ const DistributionMemoApproval = (
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
                 layout="vertical"
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="center">
@@ -120,7 +120,6 @@ const DistributionMemoApproval = (
                                 control={control}
                                 options={isApproveOption}
                                 labelCol={{ xs: 24 }}
-                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -134,7 +133,6 @@ const DistributionMemoApproval = (
                                     label="Feedback"
                                     labelCol={{ xs: 24 }}
                                     placeholder="Feedback"
-                                    disabled={isLoading}
                                 />
                             </Col>
                         </Row>
@@ -158,7 +156,6 @@ const DistributionMemoApproval = (
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
                                 className="btn-success"
                                 htmlType="submit"

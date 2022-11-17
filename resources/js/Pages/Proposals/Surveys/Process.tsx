@@ -57,7 +57,6 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
         handleSubmit,
         control,
         setError,
-        formState: { isValid },
     } = useForm<TFormSurvey>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -122,7 +121,6 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                     <Button
                                         type="primary"
                                         htmlType="submit"
-                                        disabled={!isValid}
                                         loading={isLoading}
                                         onClick={onSubmit}
                                     >
@@ -176,7 +174,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                 labelCol={{ span: 3 }}
                                 labelAlign="left"
                                 colon={false}
-                                disabled={!isHasPermissionProcess}
+                                disabled={!isHasPermissionProcess || isLoading}
                                 style={{ width: "100%" }}
                                 onFinish={onSubmit}
                                 layout="vertical"

@@ -44,7 +44,6 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         setValue,
         getValues,
@@ -172,8 +171,8 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 {
                     label: `${isUpdate ? "Edit" : "Tambah"} Peran & Akses`,
                     href: `${isUpdate
-                            ? `${Route.UpdateRolePermission}/${data.id}`
-                            : Route.CreateRolePermission
+                        ? `${Route.UpdateRolePermission}/${data.id}`
+                        : Route.CreateRolePermission
                         }`,
                 },
             ]}
@@ -184,6 +183,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
             >
                 <Row justify="start">
                     <Col xl={10}>
@@ -221,7 +221,6 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                         </Button>
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             htmlType="submit"
                         >
