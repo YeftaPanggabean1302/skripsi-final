@@ -116,13 +116,13 @@ class NotificationResource extends JsonResource
                 $message = $data['request_name'] . ' meminta persetujuan ' . $message;
                 break;
             case Str::contains($data['request_status'], NotificationMessageStatus::APPROVED):
-                $message = $message . ' telah disetujui';
+                $message = $message . ' telah disetujui' . (isset($data['approval_name']) ? ' oleh ' . $data['approval_name'] : '');
                 break;
             case Str::contains($data['request_status'], NotificationMessageStatus::REJECTED):
-                $message = $message . ' telah ditolak';
+                $message = $message . ' telah ditolak' . (isset($data['approval_name']) ? ' oleh ' . $data['approval_name'] : '');
                 break;
             case Str::contains($data['request_status'], [NotificationMessageStatus::FEEDBACK, 'feedback']):
-                $message = $message . ' memerlukan perbaikan';
+                $message = $message . ' memerlukan perbaikan' . (isset($data['approval_name']) ? ' menurut ' . $data['approval_name'] : '');
                 break;
             case NotificationMessageStatus::SEND_TO_PIC_DH:
                 $message = $message . ' telah dikirim ke PIC DH';
@@ -130,11 +130,6 @@ class NotificationResource extends JsonResource
             default:
                 $message = $message . ' berubah status menjadi ' . $data['request_status'] . ' oleh ' . $data['request_name'];
                 break;
-        }
-
-        // Add approver or rejecter name if exists.
-        if (isset($data['approval_name'])) {
-            $message .= ' oleh ' . $data['approval_name'];
         }
 
         return $message . ' ' . $notification->created_at->diffForHumans();
