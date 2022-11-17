@@ -11,7 +11,16 @@ import {
 } from "@/Modules/DistributionMemo";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Form, Input, InputNumber, Row, Space, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Form,
+    Input,
+    InputNumber,
+    Row,
+    Space,
+    Typography,
+} from "antd";
 import React from "react";
 import * as yup from "yup";
 import { useServerFormError } from "@/Utils/error";
@@ -24,25 +33,34 @@ const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     batch: yup.string().required("Field tahapan wajib diisi"),
     year: yup.string().required("Field tahun Wajib diisi"),
     description: yup.string().required("Field perihal wajib diisi"),
-    proposalArray: yup.array().test({
-        message: "Proposal wajib dipilih",
-        test: (arr) => {
-            return !!arr?.length;
-        },
-    }),
-    attachment: yup.string(),
-    upload_file: yup.string(),
+    proposalArray: yup
+        .array()
+        .of(
+            yup.object().shape({
+                id_proposal: yup.number(),
+                total: yup.number(),
+            }),
+        )
+        .test({
+            message: "Proposal wajib dipilih",
+            test: (arr) => {
+                return !!arr?.length;
+            },
+        }),
+    upload_file: yup.string().required("Field lampiran wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
 
 const Create = (props: TDistributionMemoCreateProps) => {
-    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } = useLoading();
-    const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } = useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
+    const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
+        useLoading();
 
     const [form] = Form.useForm();
-    const watchProposalArray = Form.useWatch('proposalArray', form);
-    const watchBatch = Form.useWatch('batch', form);
+    const watchProposalArray = Form.useWatch("proposalArray", form);
+    const watchBatch = Form.useWatch("batch", form);
 
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({
@@ -71,13 +89,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
         const data = form.getFieldsValue();
 
-        const updatedData: any = {
+        const updatedData = {
             ...data,
-            attachment: data.upload_file,
-            proposalArray: data.proposalArray?.map((row) => ({
-                id_proposal: row.id,
-                total: row.total_budget,
-            })),
             status: MemoStatus.NeedApproval,
         };
 
@@ -95,13 +108,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
         const data = form.getFieldsValue();
 
-        const updatedData: any = {
+        const updatedData = {
             ...data,
-            attachment: data.upload_file,
-            proposalArray: data.proposalArray?.map((row) => ({
-                id_proposal: row.id,
-                total: row.total_budget,
-            })),
             status: MemoStatus.DraftMemo,
         };
 
@@ -183,7 +191,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="memo_number"
-                                        label="Nomor">
+                                        label="Nomor"
+                                    >
                                         <Input placeholder="Nomor" />
                                     </Form.Item>
                                 </Col>
@@ -191,7 +200,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="batch"
-                                        label="Tahapan">
+                                        label="Tahapan"
+                                    >
                                         <Input placeholder="Tahapan" />
                                     </Form.Item>
                                 </Col>
@@ -199,8 +209,12 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="year"
-                                        label="Tahun">
-                                        <InputNumber placeholder="Tahun" style={{ width: '100%' }} />
+                                        label="Tahun"
+                                    >
+                                        <InputNumber
+                                            placeholder="Tahun"
+                                            style={{ width: "100%" }}
+                                        />
                                     </Form.Item>
                                 </Col>
                             </Row>
@@ -209,8 +223,12 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     <Form.Item
                                         rules={[yupSync]}
                                         name="description"
-                                        label="Perihal">
-                                        <Input.TextArea rows={3} placeholder="Perihal" />
+                                        label="Perihal"
+                                    >
+                                        <Input.TextArea
+                                            rows={3}
+                                            placeholder="Perihal"
+                                        />
                                     </Form.Item>
                                 </Col>
                             </Row>
@@ -220,19 +238,22 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         <Typography.Text
                                             style={{
                                                 margin: "5px 1rem 5px 0",
-                                                whiteSpace: 'nowrap'
+                                                whiteSpace: "nowrap",
                                             }}
                                         >
                                             Lampiran Memo
                                         </Typography.Text>
                                         <Form.Item
-                                            rules={[yupSync]} name="upload_file">
+                                            rules={[yupSync]}
+                                            name="upload_file"
+                                        >
                                             <UploadTemplateInput
                                                 module="distribution-memos"
                                                 prefix={watchBatch}
                                                 fileVersion={1}
                                                 placeholder="Tambah File"
-                                                accept={docFileType} />
+                                                accept={docFileType}
+                                            />
                                         </Form.Item>
                                     </div>
                                 </Col>
@@ -266,7 +287,15 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         }
                     >
                         <Form.Item
-                            rules={[yupSync]} name="proposalArray">
+                            rules={[yupSync]}
+                            name="proposalArray"
+                            normalize={(value) => {
+                                return value?.map((item) => ({
+                                    id_proposal: item.id,
+                                    total: item.total_budget,
+                                }));
+                            }}
+                        >
                             <DistributionMemoProposalListInput
                                 proposalMemo={props?.proposalMemo}
                             />
@@ -275,7 +304,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
                     <DistributionMemoProposalRecap
                         proposalMemo={{
-                            items: watchProposalArray || []
+                            items: watchProposalArray || [],
                         }}
                     />
                 </Form>

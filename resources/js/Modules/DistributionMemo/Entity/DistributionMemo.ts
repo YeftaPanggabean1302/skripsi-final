@@ -25,8 +25,11 @@ export type TDataFormMemo = {
     batch: string;
     year: string;
     description: string;
-    attachment?: string;
-    upload_file?: string;
+    upload_file: string;
+    proposalArray: {
+        id_proposal: number;
+        total: number;
+    }[];
 };
 
 export enum MemoStatus {
