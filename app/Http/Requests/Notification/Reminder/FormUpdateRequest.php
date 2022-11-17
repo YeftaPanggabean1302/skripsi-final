@@ -25,8 +25,8 @@ class FormUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required'],
-            'duration_day' => ['required'],
-            'remind_day' => ['required'],
+            'duration_day' => ['required', 'gte:remind_day', 'integer', 'min:1'],
+            'remind_day' => ['required', 'integer', 'min:1'],
             'is_repeat' => ['boolean'],
             'every' => ['required_if:is_repeat,1'],
             'is_active' => ['boolean'],
@@ -42,11 +42,11 @@ class FormUpdateRequest extends FormRequest
     }
 
     /**
-     * Get custom messages for validator errors.
+     * Get custom attributes for validator errors.
      *
      * @return array
      */
-    public function messages(): array
+    public function attributes(): array
     {
         return [
             'name' => 'Nama Reminder',
