@@ -1,17 +1,20 @@
-import React from 'react';
+import React from "react";
 import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/DistributionMemoProposalList";
 import { IPaginateResponse } from "@/Modules/Common";
 import { TDataProposal } from "@/Modules/Proposals";
 import { TableProps } from "antd";
 import { TProposalMemo } from "../Entity/DistributionMemo";
 
-interface IDistributionMemoProposalListProps extends Omit<TableProps<any>, 'onChange'> {
+interface IDistributionMemoProposalListProps
+    extends Omit<TableProps<IPaginateResponse<TProposalMemo>>, "onChange"> {
     proposalMemo: IPaginateResponse<TProposalMemo>;
     showTitle?: boolean;
     onChange?: (selectedRows: TDataProposal[]) => void;
 }
 
-const DistributionMemoProposalListInput = (props: IDistributionMemoProposalListProps) => {
+const DistributionMemoProposalListInput = (
+    props: IDistributionMemoProposalListProps,
+) => {
     const { proposalMemo, onChange } = props;
     return (
         <DistributionMemoProposalList
