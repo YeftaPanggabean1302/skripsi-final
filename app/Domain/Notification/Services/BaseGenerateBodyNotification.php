@@ -63,7 +63,7 @@ abstract class BaseGenerateBodyNotification
             'request_type' => $this->requestType(),
             'request_status' => $this->requestStatus(),
             'request_name' => $this->requestName(),
-            'link' => '<a href="' . $this->linkOriginal() . '">' . $this->linkOriginal() . '</a>',
+            'link' => '<a href="' . $this->linkOriginal() . '"><button>Klik disini</button></a>',
             'link_original' => $this->linkOriginal(),
         ];
     }
