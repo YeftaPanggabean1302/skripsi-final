@@ -9,7 +9,7 @@ import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { anyComma, each3Digits } from "@/Utils/utils";
+import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field headcount_load wajib diisi"),
@@ -18,6 +18,8 @@ const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
         .number()
         .required("Field available_budget wajib diisi"),
 });
+
+const yupSync = createYupSync(schema);
 
 const CreatePage = () => {
     const { isLoading, setIsLoading } = useLoading();
@@ -65,17 +67,27 @@ const CreatePage = () => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
-                        <Form.Item label="Nama Headcount" name="headcount_load">
+                        <Form.Item
+                            rules={[yupSync]}
+                            label="Nama Headcount"
+                            name="headcount_load"
+                        >
                             <Input placeholder="Masukkan Nama Headcount" />
                         </Form.Item>
-                        <Form.Item label="Pilih Tahun" name="year">
+                        <Form.Item
+                            rules={[yupSync]}
+                            label="Pilih Tahun"
+                            name="year"
+                        >
                             <InputNumber
                                 style={{ width: "100%" }}
                                 placeholder="Masukkan tahun"
                             />
                         </Form.Item>
                         <Form.Item
+                            rules={[yupSync]}
                             label="Jumlah Anggaran"
                             name="available_budget"
                         >
