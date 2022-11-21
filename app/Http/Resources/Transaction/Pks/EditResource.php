@@ -30,6 +30,7 @@ class EditResource extends JsonResource
             'pks_number' => $this->pks_number,
             'proposal_value' => $this->proposal->id,
             'proposal_label' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
+            'beneficiary_id' => $this->proposal->beneficiary->id,
             'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
             'description' => $this->description,
             'status' => $this->status,
