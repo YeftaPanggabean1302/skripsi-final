@@ -218,7 +218,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 Penerima Bantuan
                                             </Typography.Text>
                                         </Col>
@@ -235,7 +235,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 Assessment
                                             </Typography.Text>
                                         </Col>
@@ -264,7 +264,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 Memo Pengajuan
                                             </Typography.Text>
                                         </Col>
@@ -363,7 +363,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 FPKK
                                             </Typography.Text>
                                         </Col>
@@ -392,7 +392,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 BAST
                                             </Typography.Text>
                                         </Col>
@@ -421,7 +421,7 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text type="secondary" style={{ color: "#919EAB" }}>
                                                 Jumlah Bantuan
                                             </Typography.Text>
                                         </Col>
