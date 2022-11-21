@@ -31,8 +31,10 @@ class UserUpdateRequest extends FormRequest
             'name' => ['required'],
             'division' => ['nullable'],
             'phone_numbers' => ['nullable'],
-            'whatsapp_number' => ['nullable'],
+            'is_phone_whatsapp' => ['nullable', 'boolean'],
+            'whatsapp_number' => ['nullable', 'required_if:is_phone_whatsapp,0'],
             'roleId' => ['required'],
+            'isActive' => ['nullable', 'boolean'],
         ];
     }
 
@@ -52,5 +54,22 @@ class UserUpdateRequest extends FormRequest
             'whatsapp_number' => 'Nomor Whatsapp',
             'roleId' => 'Peranan',
         ];
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'whatsapp_number' => $this->input('is_phone_whatsapp')
+                    ? $this->input('phone_numbers')
+                    : $this->input('whatsapp_number'),
+            ]
+        );
     }
 }
