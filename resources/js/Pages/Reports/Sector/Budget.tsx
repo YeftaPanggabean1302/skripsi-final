@@ -225,8 +225,8 @@ const BudgetPage = (props: TPropsReportSectorBudget): JSX.Element => {
                 <Typography.Text
                     style={{
                         fontWeight: "600",
-                        fontSize: "24px",
-                        color: "#25233A",
+                        fontSize: "16px",
+                        color: "#01058A",
                     }}
                 >
                     Rekapitulasi tiap Tahapan
