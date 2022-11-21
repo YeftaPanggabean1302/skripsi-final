@@ -12,11 +12,11 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
-    headcount_load: yup.string().required("Field headcount_load wajib diisi"),
-    year: yup.number().required("Field year wajib diisi"),
+    headcount_load: yup.string().required("Field nama headcount wajib diisi"),
+    year: yup.number().required("Field tahun wajib diisi"),
     available_budget: yup
         .number()
-        .required("Field available_budget wajib diisi"),
+        .required("Field jumlah anggaran wajib diisi"),
 });
 
 const yupSync = createYupSync(schema);
