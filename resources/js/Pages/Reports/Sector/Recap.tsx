@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { TableColumnsType, Select, Typography, Button } from "antd";
-import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
+import { Button, Select, TableColumnsType, Typography } from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
     FilterValue,
@@ -16,7 +16,7 @@ import {
     TPropsReportSectorRecap,
 } from "@/Modules/Reports/Sector";
 import { Route } from "@/Enums/Route";
-import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import InputDateWrapper from "@/Components/Container/InputDateContainer";
 
 const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     const { data } = props;
@@ -115,24 +115,21 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
                     handleTableChange={handleTableChange}
                     extra={
                         <>
-                            <SelectFilter
-                                filterText="Tahun"
-                                allowClear={true}
-                                value={filters.year}
-                                onChange={handleFilterByYear}
-                                icon={
-                                    <CalendarOutlined
-                                        style={{ color: "#01048A" }}
-                                    />
-                                }
-                                options={props.yearList}
-                                onClear={() => {
-                                    setFilters((oldFilter) => ({
-                                        ...oldFilter,
-                                        year: null,
-                                    }));
-                                }}
-                            />
+                            <InputDateWrapper>
+                                <Select
+                                    placeholder="Tahun"
+                                    allowClear={true}
+                                    value={filters.year}
+                                    onChange={handleFilterByYear}
+                                    options={props.yearList}
+                                    onClear={() => {
+                                        setFilters((oldFilter) => ({
+                                            ...oldFilter,
+                                            year: null,
+                                        }));
+                                    }}
+                                />
+                            </InputDateWrapper>
 
                             <Button
                                 type="primary"
