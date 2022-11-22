@@ -64,10 +64,9 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         }
 
         return Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -157,11 +156,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     { label: "Daftar Pengguna", href: `${Route.User}` },
                     {
                         label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
-                        href: `${
-                            isUpdate
-                                ? `${Route.UpdateUser}/${id}`
-                                : Route.CreateUser
-                        }`,
+                        href: `${isUpdate
+                            ? `${Route.UpdateUser}/${id}`
+                            : Route.CreateUser
+                            }`,
                     },
                 ]}
             >
@@ -194,7 +192,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                     options={usernameOptions}
                                     onChange={onLdapChange}
                                     onSearch={onLdapSearch}
-                                    optionFilterProp="children"
+                                    optionFilterProp="label"
                                     placeholder="Masukan Username"
                                     notFoundContent={
                                         isUsernameLoading ? (

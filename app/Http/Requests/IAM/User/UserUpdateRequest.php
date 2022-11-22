@@ -30,9 +30,9 @@ class UserUpdateRequest extends FormRequest
             'email' => ['required', 'unique:users,email,' . $id],
             'name' => ['required'],
             'division' => ['nullable'],
-            'phone_numbers' => ['nullable'],
-            'is_phone_whatsapp' => ['nullable', 'boolean'],
-            'whatsapp_number' => ['nullable', 'required_if:is_phone_whatsapp,0'],
+            'phone_numbers' => ['required_if:is_phone_whatsapp,true'],
+            'is_phone_whatsapp' => ['boolean'],
+            'whatsapp_number' => ['required_if:is_phone_whatsapp,false'],
             'roleId' => ['required'],
             'isActive' => ['nullable', 'boolean'],
         ];

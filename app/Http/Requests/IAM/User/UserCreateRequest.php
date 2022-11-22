@@ -23,14 +23,15 @@ class UserCreateRequest extends FormRequest
      */
     public function rules()
     {
+        // dd(1);
         return [
             'username' => ['required', 'unique:users'],
             'email' => ['required', 'unique:users'],
             'name' => ['required'],
             'division' => ['nullable'],
-            'phone_numbers' => ['nullable'],
-            'is_phone_whatsapp' => ['nullable', 'boolean'],
-            'whatsapp_number' => ['nullable', 'required_if:is_phone_whatsapp,0'],
+            'phone_numbers' => ['required_if:is_phone_whatsapp,true'],
+            'is_phone_whatsapp' => ['boolean'],
+            'whatsapp_number' => ['required_if:is_phone_whatsapp,false'],
             'roleId' => ['required'],
             'isActive' => ['nullable', 'boolean'],
         ];
