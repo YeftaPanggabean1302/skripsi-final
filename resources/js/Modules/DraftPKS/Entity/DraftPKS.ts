@@ -28,6 +28,7 @@ export type TDataDetailDraftPKS = {
     proposal_label?: string;
     proposal_value?: number;
     description: string;
+    beneficiary_id: number;
     beneficiary_company_name: string;
     beneficiary_document_ids: number[];
     attachment_sheets: {

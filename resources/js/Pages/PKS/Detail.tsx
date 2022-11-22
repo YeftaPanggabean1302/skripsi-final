@@ -25,11 +25,6 @@ import { TDataUser } from "@/Modules/User";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
-
 type TPropsPKS = {
     data: TDataPKS;
     list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
@@ -133,7 +128,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                             className="btn-primary"
                                         >
                                             <Link
-                                                href={`${Route.Beneficiary}/${data.id}/add_document`}
+                                                href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
                                             >
                                                 <PlusOutlined className="data-table-menu__add-button__icon" />
                                                 Tambah Dokumen

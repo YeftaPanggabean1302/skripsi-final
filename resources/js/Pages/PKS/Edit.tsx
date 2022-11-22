@@ -57,7 +57,6 @@ interface IEditPKS {
     list_beneficiary_documents: IPaginateResponse<DraftPKSProposal>;
     beneficiary_company_name?: string;
     download_template_pks?: string;
-    beneficiary_id?: string;
 }
 
 const EditPKS = (props: IEditPKS): JSX.Element => {
@@ -217,10 +216,11 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
             >
                 <Row align="middle" justify="space-between">
                     <HeaderTitle
-                        title={`${isFeedback
+                        title={`${
+                            isFeedback
                                 ? "Revisi Perjanjian Kerjasama (PKS)"
                                 : "Edit Perjanjian Kerjasama (PKS)"
-                            }`}
+                        }`}
                     />
 
                     <Space direction="horizontal">
@@ -236,13 +236,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         </Button>
                     </Space>
                 </Row>
-                <BoxContainer
-                    title={
-                        <Typography.Title level={5}>
-                            Detail Surat Perintah Membayar
-                        </Typography.Title>
-                    }
-                >
+                <BoxContainer>
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>
@@ -342,7 +336,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                             <Col>
                                 <Button type="primary" className="btn-primary">
                                     <Link
-                                        href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
+                                        href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
                                     >
                                         <PlusOutlined className="data-table-menu__add-button__icon" />
                                         Tambah Dokumen
