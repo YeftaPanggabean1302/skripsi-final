@@ -180,7 +180,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Tambah Draft Perjanjian Kerjasama (PKS)"
+            title="Draft Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "PKS",
