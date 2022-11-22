@@ -188,10 +188,9 @@ class AssessmentService extends BaseService
             return true;
         });
 
-        if ($assessment_process) {
-            if ($newPhases = $assessment->phases()->notApproved()->first()) {
-                event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
-            }
+        $newPhases = $assessment->phases()->notApproved()->first();
+        if ($assessment_process && $newPhases) {
+            event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
         }
     }
 
