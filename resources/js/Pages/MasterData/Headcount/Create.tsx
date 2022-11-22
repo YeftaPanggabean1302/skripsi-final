@@ -1,11 +1,11 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, InputNumber, Typography } from "antd";
+import { Button, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { useServerError, setServerError } from "@/Utils/error";
+import { setServerError, useServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -70,14 +70,14 @@ const CreatePage = () => {
                         disabled={isLoading}
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync('headcount_load')]}
                             label="Nama Headcount"
                             name="headcount_load"
                         >
                             <Input placeholder="Masukkan Nama Headcount" />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync('year')]}
                             label="Pilih Tahun"
                             name="year"
                         >
@@ -90,6 +90,7 @@ const CreatePage = () => {
                             rules={[yupSync]}
                             label="Jumlah Anggaran"
                             name="available_budget"
+                            required
                         >
                             <InputNumber
                                 style={{ width: "100%" }}

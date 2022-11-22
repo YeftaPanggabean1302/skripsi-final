@@ -1,6 +1,6 @@
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
-import { Rule } from "antd/lib/form";
+import { FormInstance, Rule, RuleObject, RuleRender } from "antd/lib/form";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
@@ -176,13 +176,30 @@ export const getRememberedUser = (): RememberUserParams | null => {
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
 export const createYupSync = (schema) => {
-    const rule = ({ getFieldsValue }) => ({
-        async validator({ field }) {
-            await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
-        },
-    });
+    const ruleWithCtx =
+        (fieldName?: string): RuleRender =>
+        (ctx: FormInstance): RuleObject => {
+            const { getFieldsValue } = ctx;
+            return {
+                // field using any type to avoid issue type from ant design
+                async validator({ field }: any) {
+                    await schema.validateSyncAt(
+                        field.split(".")[0],
+                        getFieldsValue(),
+                    );
+                },
+                required: schema.fields[fieldName]?.exclusiveTests?.required,
+            };
+        };
 
-    return rule as unknown as Rule;
+    function rule(param: string): RuleRender;
+    function rule(param: FormInstance): RuleObject;
+    function rule(param) {
+        if (typeof param === "string") return ruleWithCtx(param) as RuleRender;
+        else return ruleWithCtx(undefined)(param) as RuleObject;
+    }
+
+    return rule;
 };
 
 export const toHex = (str: string): string => {
