@@ -1,6 +1,6 @@
 import React from "react";
-import { CalendarOutlined, DownloadOutlined } from "@ant-design/icons";
-import { TableColumnsType, Select, Typography, Button } from "antd";
+import { DownloadOutlined } from "@ant-design/icons";
+import { Button, Select, TableColumnsType, Typography } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -10,7 +10,7 @@ import {
     TPropsReportSector,
 } from "@/Modules/Reports/Sector";
 import { Route } from "@/Enums/Route";
-import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import InputDateWrapper from "@/Components/Container/InputDateContainer";
 
 const IndexPage = (props: TPropsReportSector): JSX.Element => {
     const { data } = props;
@@ -40,13 +40,6 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
         return setQueryParams({
             page: "1",
             year,
-        });
-    };
-
-    const handleFilterByBatch = (batch: string) => {
-        return setQueryParams({
-            page: "1",
-            batch,
         });
     };
 
@@ -87,68 +80,37 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                     handleTableChange={implementFilterTable}
                     extra={
                         <>
-                            <SelectFilter
-                                filterText="Tahun"
-                                allowClear={true}
-                                value={filters.year}
-                                onChange={handleFilterByYear}
-                                icon={
-                                    <CalendarOutlined
-                                        style={{ color: "#01048A" }}
-                                    />
-                                }
-                                options={props.yearList}
-                                onClear={() => {
-                                    setQueryParams({
-                                        year: null,
-                                        batch: null,
-                                        sub_batch: null,
-                                    });
-                                }}
-                            />
+                            <InputDateWrapper>
+                                <Select
+                                    placeholder="Tahun"
+                                    allowClear={true}
+                                    value={filters.year}
+                                    onChange={handleFilterByYear}
+                                    options={props.yearList}
+                                    onClear={() => {
+                                        setQueryParams({
+                                            year: null,
+                                            sub_batch: null,
+                                        });
+                                    }}
+                                />
+                            </InputDateWrapper>
 
-                            <SelectFilter
-                                filterText="Periode"
-                                allowClear={true}
-                                value={filters.batch}
-                                onChange={handleFilterByBatch}
-                                icon={
-                                    <CalendarOutlined
-                                        style={{ color: "#01048A" }}
-                                    />
-                                }
-                                options={props.batchList}
-                                onClear={() => {
-                                    setQueryParams({
-                                        batch: null,
-                                        sub_batch: null,
-                                    });
-                                }}
-                                disabled={!filters.year}
-                            />
-
-                            <SelectFilter
-                                filterText="Sub Periode"
-                                allowClear={true}
-                                value={filters.sub_batch}
-                                onChange={handleFilterBySubBatch}
-                                icon={
-                                    <CalendarOutlined
-                                        style={{ color: "#01048A" }}
-                                    />
-                                }
-                                options={
-                                    filters.batch === "Semester"
-                                        ? props.subBatchSemesterList
-                                        : props.subBatchTriwulanList
-                                }
-                                onClear={() => {
-                                    setQueryParams({
-                                        sub_batch: null,
-                                    });
-                                }}
-                                disabled={!filters.batch}
-                            />
+                            <InputDateWrapper>
+                                <Select
+                                    placeholder="Sub Periode"
+                                    allowClear={true}
+                                    value={filters.sub_batch}
+                                    onChange={handleFilterBySubBatch}
+                                    options={props.subBatchTriwulanList}
+                                    onClear={() => {
+                                        setQueryParams({
+                                            sub_batch: null,
+                                        });
+                                    }}
+                                    disabled={!filters.year}
+                                />
+                            </InputDateWrapper>
 
                             <Button
                                 type="primary"

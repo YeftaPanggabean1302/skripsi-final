@@ -26,7 +26,7 @@ class TestNotificationSettingToMailSeeder extends Seeder
                         'module' => $module,
                         'trigger' => $trigger,
                         'subject' => $module . ' - Test Notification ' . $trigger,
-                        'body' => '<p>Sistem Management Tanggung Jawab Sosial dan Lingkungan (SMI TJSL)</p><p><br></p><p><br></p><p><br></p><p>Yang terhormat Bapak/Ibu {{user_name}}</p><p><br></p><p><br></p><p><br></p><p>Perlu peninjauan dan persetujuan atas permintaan berikut:</p><p><br></p><p>Jenis Permintaan: {{request_type}}</p><p><br></p><p>Nomor Dokumen Permintaan: {{request_number}}</p><p><br></p><p>Nama Pemohon: {{request_name}}</p><p><br></p><p>Status Permintaan: {{request_status}}</p><p><br></p><p><br></p><p><br></p><p>Untuk melihat detailnya, silakan klik tautan berikut: {{link}}</p><p><br></p><p>Terima kasih telah menggunakan layanan kami.</p>',
+                        'body' => '<p><strong>Sistem Management Tanggung Jawab Sosial dan Lingkungan (SMI TJSL)</strong></p><p><br></p><p>Yang terhormat Bapak/Ibu {{user_name}}</p><p><br></p><p>Perlu peninjauan dan persetujuan atas permintaan berikut:</p><p>Jenis Permintaan: {{request_type}}</p><p>Nomor Dokumen Permintaan: {{request_number}}</p><p>Nama Pemohon: {{request_name}}</p><p>Status Permintaan: {{request_status}}</p><p><br></p><p>Untuk melihat detailnya, silakan klik tautan berikut: </p><p><br></p><p>{{link}}</p><p><br></p><p>Terima kasih telah menggunakan layanan kami.</p>',
                         'is_whatsapp' => false,
                         'is_email' => true,
                         'is_active' => true,

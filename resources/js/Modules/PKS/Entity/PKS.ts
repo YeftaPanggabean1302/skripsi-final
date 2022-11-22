@@ -5,6 +5,7 @@ export type TDataPKS = {
     id: number;
     pks_number: string;
     proposal_title: string;
+    beneficiary_id: number;
     beneficiary_company_name: string;
     attachment_sheet: TAttachment;
     attachment_final: TAttachment;

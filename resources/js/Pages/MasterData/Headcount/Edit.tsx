@@ -13,7 +13,7 @@ import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field nama headcount wajib diisi"),
-    year: yup.number().required("Field year wajib diisi"),
+    year: yup.number().required("Field tahun wajib diisi"),
     available_budget: yup
         .number()
         .required("Field jumlah anggaran wajib diisi"),

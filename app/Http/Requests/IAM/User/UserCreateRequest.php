@@ -23,14 +23,17 @@ class UserCreateRequest extends FormRequest
      */
     public function rules()
     {
+        // dd(1);
         return [
             'username' => ['required', 'unique:users'],
             'email' => ['required', 'unique:users'],
             'name' => ['required'],
             'division' => ['nullable'],
-            'phone_numbers' => ['nullable'],
-            'whatsapp_number' => ['nullable'],
+            'phone_numbers' => ['required_if:is_phone_whatsapp,true'],
+            'is_phone_whatsapp' => ['boolean'],
+            'whatsapp_number' => ['required_if:is_phone_whatsapp,false'],
             'roleId' => ['required'],
+            'isActive' => ['nullable', 'boolean'],
         ];
     }
 
@@ -50,5 +53,22 @@ class UserCreateRequest extends FormRequest
             'whatsapp_number' => 'Nomor Whatsapp',
             'roleId' => 'Peranan',
         ];
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'whatsapp_number' => $this->input('is_phone_whatsapp')
+                    ? $this->input('phone_numbers')
+                    : $this->input('whatsapp_number'),
+            ]
+        );
     }
 }

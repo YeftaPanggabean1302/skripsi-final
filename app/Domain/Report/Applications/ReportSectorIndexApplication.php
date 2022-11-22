@@ -30,7 +30,7 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $batch = getValueOrDefault($request->batch, [], 0);
+        $batch = $request->sub_batch ? "Semester" : "0";
         $subBatch = getValueOrDefault($request->sub_batch, [], 0);
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
