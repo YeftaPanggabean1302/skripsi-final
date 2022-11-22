@@ -176,7 +176,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="name"
                                         label="Nama Reminder"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("name")]}
                                     >
                                         <Select
                                             placeholder="Pilih Reminder"
@@ -187,7 +187,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="duration_day"
                                         label="Durasi (Hari)"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("duration_day")]}
                                     >
                                         <Input
                                             type="number"
@@ -198,7 +198,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="remind_day"
                                         label="Reminder (Hari)"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("remind_day")]}
                                     >
                                         <Input
                                             type="number"
@@ -209,7 +209,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="is_repeat"
                                         label="Repeat"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("is_repeat")]}
                                         valuePropName="checked"
                                     >
                                         <Switch />
@@ -219,7 +219,7 @@ const Create = (props: TProps): JSX.Element => {
                                         <Form.Item
                                             name="every"
                                             label="Every"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("every")]}
                                         >
                                             <Select
                                                 placeholder="Reminder diulang tiap?"
@@ -231,7 +231,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="is_active"
                                         label="Status"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("is_active")]}
                                         valuePropName="checked"
                                     >
                                         <Switch />
@@ -240,7 +240,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="send_via"
                                         label="Send via"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("send_via")]}
                                     >
                                         <Radio.Group buttonStyle="solid">
                                             <Radio.Button value="email">
@@ -255,7 +255,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="to_id"
                                         label="To"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("to_id")]}
                                     >
                                         <Select
                                             placeholder="Kepada"
@@ -272,7 +272,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="cc"
                                                 label="Cc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("cc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -287,7 +287,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="bcc"
                                                 label="Bcc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("bcc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -302,7 +302,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="subject"
                                                 label="Judul"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("subject")]}
                                             >
                                                 <Input placeholder="Judul" />
                                             </Form.Item>
@@ -313,7 +313,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_namespace"
                                                 label="Template Namespace"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("template_namespace")]}
                                             >
                                                 <Input placeholder="Template Namespace dari jatis" />
                                             </Form.Item>
@@ -321,7 +321,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_name"
                                                 label="Template Name"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("template_name")]}
                                             >
                                                 <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
@@ -335,7 +335,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="body"
                                         label={watchSendVia === "email" ? "Body" : "Keterangan"}
-                                        rules={[yupSync]}
+                                        rules={[yupSync("body")]}
                                     >
                                         <RichTextInput
                                             ref={inputBodyRef}

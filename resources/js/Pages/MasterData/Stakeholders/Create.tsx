@@ -1,10 +1,10 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, Select, Typography, Col } from "antd";
+import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
-import { Route, EndpointRoute } from "@/Enums/Route";
+import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import {
@@ -12,7 +12,7 @@ import {
     titles,
     TPropsFormStakeholder,
 } from "@/Modules/Stakeholders";
-import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
 import { createYupSync, phoneRegExp } from "@/Utils/utils";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
@@ -21,7 +21,7 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     name: yup.string().required("Field cp stakeholder wajib diisi"),
     title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
-    scr: yup.string().required("Field SCR wajib diisi"),
+    scr: yup.string().nullable().required("Field SCR wajib diisi"),
     institution: yup.string().required("Field institusi wajib diisi"),
     directorate: yup.string(),
     address: yup.string().required("Field alamat wajib diisi"),
@@ -33,17 +33,28 @@ const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     phone: yup.array(
         yup
             .string()
+            .nullable()
             .required("Field no telepon wajib diisi")
             .matches(phoneRegExp, "Field no telepon tidak valid"),
     ),
     mobile: yup
         .string()
+        .nullable()
+        .nullable()
         .required("Field mobile wajib diisi")
         .matches(phoneRegExp, "Field mobile tidak valid"),
-    fax: yup.array(yup.string()),
+    fax: yup.array(
+        yup
+            .string()
+            .nullable()
+            .test("is-fax-valid", "Field fax tidak valid", (value, ctx) => {
+                return value ? !!value?.match(phoneRegExp) : true;
+            }),
+    ),
     email: yup.array(
         yup
             .string()
+            .nullable()
             .required("Field email wajib diisi")
             .email("Field email tidak valid"),
     ),
@@ -53,7 +64,7 @@ const formItemLayoutWithLabel = {
     wrapperCol: { span: 24 },
 };
 const formItemLayoutWithOutLabel = {
-    wrapperCol: { span: 20, offset: 4 },
+    wrapperCol: { span: 24 },
 };
 
 const yupSync = createYupSync(schema);
@@ -197,12 +208,12 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                         <Container>
                             <Row gutter={30}>
                                 <Col md={{ span: 12 }}>
-                                    <Form.Item label="Nama Pengusul">
+                                    <Form.Item label="Nama Pengusul" required>
                                         <Input.Group compact>
                                             <Form.Item
                                                 noStyle
                                                 name="title"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("title")]}
                                             >
                                                 <Select
                                                     style={{ width: "150px" }}
@@ -218,7 +229,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                             <Form.Item
                                                 noStyle
                                                 name="proposer"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("proposer")]}
                                             >
                                                 <Input
                                                     style={{
@@ -231,14 +242,14 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                     <Form.Item
                                         label="Jabatan"
                                         name="department"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("department")]}
                                     >
                                         <Input />
                                     </Form.Item>
                                     <Form.Item
                                         label="Nama SCR"
                                         name="scr"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("scr")]}
                                     >
                                         <Input />
                                     </Form.Item>
@@ -246,28 +257,28 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                         label="Divisi SCR"
                                         name="scr_division"
                                         initialValue="DSP"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("scr_division")]}
                                     >
                                         <Input disabled />
                                     </Form.Item>
                                     <Form.Item
                                         label="Institusi"
                                         name="institution"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("institution")]}
                                     >
                                         <Input />
                                     </Form.Item>
                                     <Form.Item
                                         label="Direktorat"
                                         name="directorate"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("directorate")]}
                                     >
                                         <Input />
                                     </Form.Item>
                                     <Form.Item
                                         label="Alamat"
                                         name="address"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("address")]}
                                     >
                                         <Input.TextArea />
                                     </Form.Item>
@@ -277,21 +288,21 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                         label="Group Stakeholder"
                                         name="stakeholder_group"
                                         initialValue="TJSL"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("stakeholder_group")]}
                                     >
                                         <Input disabled />
                                     </Form.Item>
                                     <Form.Item
                                         label="CP Stakeholder"
                                         name="name"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("name")]}
                                     >
                                         <Input />
                                     </Form.Item>
                                     <Form.Item
                                         label="Mobile"
                                         name="mobile"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("mobile")]}
                                     >
                                         <Input />
                                     </Form.Item>
@@ -326,12 +337,19 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                 }`
                                                             ],
                                                         })}
+                                                        required
                                                     >
                                                         <Form.Item
                                                             {...field}
                                                             name={field.name}
                                                             noStyle
-                                                            rules={[yupSync]}
+                                                            rules={[
+                                                                yupSync(
+                                                                    String(
+                                                                        field.name,
+                                                                    ),
+                                                                ),
+                                                            ]}
                                                         >
                                                             <Input
                                                                 suffix={
@@ -414,7 +432,13 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                             {...field}
                                                             name={field.name}
                                                             noStyle
-                                                            rules={[yupSync]}
+                                                            rules={[
+                                                                yupSync(
+                                                                    String(
+                                                                        field.name,
+                                                                    ),
+                                                                ),
+                                                            ]}
                                                         >
                                                             <Input
                                                                 suffix={
@@ -494,12 +518,19 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                 }`
                                                             ],
                                                         })}
+                                                        required
                                                     >
                                                         <Form.Item
                                                             {...field}
                                                             name={field.name}
                                                             noStyle
-                                                            rules={[yupSync]}
+                                                            rules={[
+                                                                yupSync(
+                                                                    String(
+                                                                        field.name,
+                                                                    ),
+                                                                ),
+                                                            ]}
                                                         >
                                                             <Input
                                                                 suffix={

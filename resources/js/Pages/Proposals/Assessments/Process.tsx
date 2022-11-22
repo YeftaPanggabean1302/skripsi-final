@@ -314,7 +314,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 >
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("handover_type")]}
                                             name="handover_type"
                                             label={
                                                 <Typography.Text
@@ -335,7 +335,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("approved_budget")]}
                                             name="approved_budget"
                                             label={
                                                 <Typography.Text
@@ -371,7 +371,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                     Prosentase Tahapan
                                                 </Title>
                                                 <Form.Item
-                                                    rules={[yupSync]}
+                                                    rules={[yupSync("stage_percentage")]}
                                                     name="stage_percentage"
                                                 >
                                                     <PercentageCheckbox
@@ -384,7 +384,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={24}>
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                             name="upload_file"
                                             label={
                                                 <Typography.Text

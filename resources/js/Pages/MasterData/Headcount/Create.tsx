@@ -87,7 +87,7 @@ const CreatePage = () => {
                             />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("available_budget")]}
                             label="Jumlah Anggaran"
                             name="available_budget"
                             required

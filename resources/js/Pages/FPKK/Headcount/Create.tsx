@@ -106,7 +106,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         <Form.Item
                             name="headcount_id"
                             label="Beban Headcount"
-                            rules={[yupSync]}
+                            rules={[yupSync("headcount_id")]}
                         >
                             <Select
                                 placeholder="DSP (310) - Beban Bina Lingkungan (509030107)"

@@ -236,14 +236,14 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 <Form.Item
                                     name="pks_number"
                                     label="Nomor"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("pks_number")]}
                                 >
                                     <Input placeholder="436/PKS/WR III/UI/2021" />
                                 </Form.Item>
                                 <Form.Item
                                     name="proposal_id"
                                     label="Nomor/Judul Proposal"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("proposal_id")]}
                                 >
                                     <Select
                                         showSearch
@@ -266,14 +266,14 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 <Form.Item
                                     name="description"
                                     label="Tentang"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("description")]}
                                 >
                                     <Input.TextArea />
                                 </Form.Item>
                                 <Form.Item
                                     name="upload_file"
                                     label="Lampiran Draft PKS"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("upload_file")]}
                                 >
                                     <UploadTemplateInput
                                         accept={docFileType}
@@ -320,7 +320,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                     style={{ marginTop: "20px" }}
                     className="support-document-list"
                 >
-                    <Form.Item name="support_document_ids" rules={[yupSync]}>
+                    <Form.Item name="support_document_ids" rules={[yupSync("support_document_ids")]}>
                         <SelectTable
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(

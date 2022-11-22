@@ -219,6 +219,11 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   <MenuIcon src="/images/fpkk-icon.svg" />,
               ),
               getItem(
+                  <MenuLabel label="BAST" />,
+                  Route.BAST,
+                  <MenuIcon src="/images/bast-icon.svg" />,
+              ),
+              getItem(
                   <MenuLabel label="Legal Review" />,
                   "#LG",
                   <MenuIcon src="/images/legalization-icon.svg" />,
@@ -245,12 +250,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       getItem(<SubMenuLabel label="PKS" />, Route.PKS),
                   ],
               ),
-              getItem(
-                  <MenuLabel label="BAST" />,
-                  Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" />,
-              ),
-
               getItem(
                   <MenuLabel label="SPM/PUM" />,
                   Route.SPM,

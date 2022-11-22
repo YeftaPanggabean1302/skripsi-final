@@ -78,14 +78,14 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("headcount_load")]}
                             label="Nama Headcount"
                             name="headcount_load"
                         >
                             <Input placeholder="Masukkan Nama Headcount" />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("year")]}
                             label="Pilih Tahun"
                             name="year"
                         >
@@ -96,7 +96,7 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                             />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("available_budget")]}
                             label="Jumlah Anggaran"
                             name="available_budget"
                         >
