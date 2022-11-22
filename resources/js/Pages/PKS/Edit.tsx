@@ -186,7 +186,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
 
     return (
         <Main
-            title="Edit Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
