@@ -9,14 +9,14 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TFormNotificationSetting } from "@/Modules/Notifications";
 import {
+    excludeWhatsappVariables,
     templateVariablesApproval,
     templateVariablesApprovalResult,
     templateVariablesFeedback,
-    excludeWhatsappVariables,
 } from "@/Modules/Notifications/Data/Notification";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, normalizeArticle } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -84,11 +84,18 @@ const Create = (props: TProps): JSX.Element => {
 
     const handleSubmit = (formData) => {
         setIsLoading(true);
-        return Inertia.post(EndpointRoute.CreateNotification, formData, {
-            onFinish: () => {
-                setIsLoading(false);
+        return Inertia.post(
+            EndpointRoute.CreateNotification,
+            {
+                ...formData,
+                body: normalizeArticle(formData.body),
             },
-        });
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
     };
 
     const templateVariables = useMemo(() => {
@@ -316,7 +323,11 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_namespace"
                                                 label="Template Namespace"
-                                                rules={[yupSync]}
+                                                rules={[
+                                                    yupSync(
+                                                        "template_namespace",
+                                                    ),
+                                                ]}
                                             >
                                                 <Input placeholder="Template Namespace dari jatis" />
                                             </Form.Item>
@@ -324,7 +335,9 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_name"
                                                 label="Template Name"
-                                                rules={[yupSync]}
+                                                rules={[
+                                                    yupSync("template_name"),
+                                                ]}
                                             >
                                                 <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>

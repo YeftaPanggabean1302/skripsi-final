@@ -23,6 +23,7 @@ const TagInput = <
             value={value}
             open={false}
             mode="tags"
+            className="input-tag"
             tokenSeparators={[","]}
         />
     );
