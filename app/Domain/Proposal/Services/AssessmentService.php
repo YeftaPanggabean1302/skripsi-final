@@ -166,30 +166,33 @@ class AssessmentService extends BaseService
      */
     public function approved(Assessment $assessment): void
     {
-        DB::transaction(function () use ($assessment) {
+        $assessment_process = DB::transaction(function () use ($assessment) {
             $phases = $assessment->phases()->notApproved();
             if ($phases->count() <= 1) {
                 $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
+                $assessment->approvals()->update([
+                    'state' => ApprovalState::APPROVED,
+                    'approved_by' => Auth::id(),
+                ]);
             }
-
-            activityLogCustom(true, $assessment->proposal, 'Proses assessment berhasil disetujui', 'approved');
-            $assessment->approvals()->update([
-                'state' => ApprovalState::APPROVED,
-                'approved_by' => Auth::id(),
-            ]);
 
             if ($phase = $phases->first()) {
                 $phase->update([
                     'status' => PhaseStatus::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
+                activityLogCustom(true, $assessment->proposal, 'Proses assessment berhasil disetujui oleh ' . $phase->role->name, 'approved');
                 event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
-
-                if ($newPhases = $assessment->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
-                }
             }
+
+            return true;
         });
+
+        if ($assessment_process) {
+            if ($newPhases = $assessment->phases()->notApproved()->first()) {
+                event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
+            }
+        }
     }
 
     /**
