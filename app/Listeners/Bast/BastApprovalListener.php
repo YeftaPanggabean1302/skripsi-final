@@ -41,6 +41,7 @@ class BastApprovalListener implements ShouldQueue
         $users = User::hasRoleName($event->role)->get();
 
         if ($event->is_reminder) {
+            reminderLog($event->data, $this->messageReminder($data));
             Reminder::with('to')
                 ->whereName($event->reminder_name)
                 ->whereIsActive(true)
