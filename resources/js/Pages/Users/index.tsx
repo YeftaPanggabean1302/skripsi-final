@@ -58,7 +58,7 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 sorter: true,
                 render: (_, record) => (
                     <Space direction="vertical" size={0}>
-                        <Link href={`${Route.User}/${record.id}`}>
+                        <Link href={`${Route.User}/${record.id}`} style={{ fontSize: "14px" }}>
                             {record.name}
                         </Link>
                         <Typography.Text

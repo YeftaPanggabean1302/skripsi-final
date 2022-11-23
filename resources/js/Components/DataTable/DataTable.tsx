@@ -75,24 +75,24 @@ const DataTable = <T extends { id: number }>({
 
     const columnAction =
         !hideAction &&
-        featureFlagConfigs["ffTableNavigateToDetail"] === EFFNavigationType.Link
+            featureFlagConfigs["ffTableNavigateToDetail"] === EFFNavigationType.Link
             ? [
-                  {
-                      title: "Aksi",
-                      render: (record) => (
-                          <InertiaLink
-                              href={`${window.location.pathname}/${record.id}`}
-                          >
-                              <Typography.Text
-                                  style={{ padding: "3px", fontSize: "18px" }}
-                                  type="secondary"
-                              >
-                                  <RightOutlined />
-                              </Typography.Text>
-                          </InertiaLink>
-                      ),
-                  },
-              ]
+                {
+                    title: "Aksi",
+                    render: (record) => (
+                        <InertiaLink
+                            href={`${window.location.pathname}/${record.id}`}
+                        >
+                            <Typography.Text
+                                style={{ padding: "3px", fontSize: "18px" }}
+                                type="secondary"
+                            >
+                                <RightOutlined />
+                            </Typography.Text>
+                        </InertiaLink>
+                    ),
+                },
+            ]
             : [];
 
     return (
@@ -103,8 +103,8 @@ const DataTable = <T extends { id: number }>({
                     {...actions}
                     {...(enableRowSelection
                         ? {
-                              totalSelectedItems: selectedRowKeys.length,
-                          }
+                            totalSelectedItems: selectedRowKeys.length,
+                        }
                         : {})}
                     extra={extra}
                 />
@@ -115,11 +115,11 @@ const DataTable = <T extends { id: number }>({
                 scroll={{ x: 400 }}
                 {...(enableRowSelection
                     ? {
-                          rowSelection: {
-                              selectedRowKeys,
-                              onChange: onSelectChange,
-                          },
-                      }
+                        rowSelection: {
+                            selectedRowKeys,
+                            onChange: onSelectChange,
+                        },
+                    }
                     : {})}
                 columns={[...columns, ...columnAction]}
                 onRow={(record) => {
@@ -136,7 +136,7 @@ const DataTable = <T extends { id: number }>({
                 rowKey={(record) => record.id.toString()}
                 dataSource={data?.items || []}
                 size="large"
-                style={{ marginTop: 24 }}
+                style={{ marginTop: 16 }}
                 onChange={handleTableChange}
                 {...(!hidePagination && {
                     pagination: {
