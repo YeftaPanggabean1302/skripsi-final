@@ -5,6 +5,7 @@ namespace App\Domain\Proposal\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
+use App\Domain\Notification\Models\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,9 +16,9 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Assessment extends Model
 {
-    use HasFactory,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -73,7 +74,7 @@ class Assessment extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data assessment');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data assessment');
     }
 
     /**
@@ -84,5 +85,15 @@ class Assessment extends Model
     public function phases(): MorphMany
     {
         return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
+    }
+
+    /**
+     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }

@@ -2,22 +2,23 @@
 
 namespace App\Domain\Proposal\Models;
 
-use App\Shareds\Traits\HasByUser;
-use Spatie\Activitylog\LogOptions;
-use App\Domain\Common\Models\Phase;
-use Illuminate\Database\Eloquent\Model;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
+use App\Domain\Common\Models\Phase;
 use App\Domain\MasterData\Models\Headcount;
-use Spatie\Activitylog\Traits\LogsActivity;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Domain\Notification\Models\ReminderLog;
+use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Fpkk extends Model
 {
-    use HasFactory,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -59,7 +60,7 @@ class Fpkk extends Model
         return $this->morphMany(Approval::class, 'approvalable', 'module_type', 'module_id')->orderByDesc('id');
     }
 
-     /**
+    /**
      * Relasi one-to-many ke tabel phases
      *
      * @return \Illuminate\Database\Eloquent\Relations\MorphMany
@@ -99,6 +100,16 @@ class Fpkk extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FPKK');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data FPKK');
+    }
+
+    /**
+     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }

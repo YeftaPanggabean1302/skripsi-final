@@ -3,28 +3,29 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\SpmLogService;
-use Inertia\Inertia;
-use Inertia\Response;
-use App\Domain\IAM\Models\Role;
-use App\Shareds\ApplicationLayer;
 use App\Domain\IAM\Enums\RoleList;
-use Illuminate\Routing\Redirector;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\DataTableRequest;
+use App\Domain\IAM\Models\Role;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
-use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
-use App\Http\Resources\Transaction\Spm\SpmEditResource;
-use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
-use App\Http\Resources\Transaction\Spm\SpmDetailResource;
-use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
-use App\Http\Resources\Transaction\Spm\SpmIndexCollection;
 use App\Domain\Transaction\Applications\SpmCrudApplication;
 use App\Domain\Transaction\Applications\SpmIndexApplication;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Transaction\Spm\SpmApprovalRequest;
+use App\Http\Requests\Transaction\Spm\SpmCreateRequest;
 use App\Http\Requests\Transaction\Spm\SpmFinalUploadRequest;
-use App\Domain\Proposal\Applications\ProposalCrudApplication;
+use App\Http\Requests\Transaction\Spm\SpmUpdateRequest;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
+use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
+use App\Http\Resources\Transaction\Spm\SpmDetailResource;
+use App\Http\Resources\Transaction\Spm\SpmEditResource;
+use App\Http\Resources\Transaction\Spm\SpmIndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SpmController extends Controller
 {
@@ -85,6 +86,7 @@ class SpmController extends Controller
             'logs' => $this->spmLogService->getSpmLogs($id),
             'attachmentLogs' => $this->spmLogService->getSpmAttachmentsHistory($id),
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
+            'reminder_logs' => ReminderLogResource::collection($spmData->reminderLogs()->get()),
         ];
 
         return Inertia::render('SPM/Detail', $props);

@@ -5,6 +5,7 @@ namespace App\Http\Resources\Transaction\LegalReview;
 use App\Domain\ActivityLog\Traits\HasActivities;
 use App\Http\Resources\Approval\ApprovalCollection;
 use App\Http\Resources\Common\Attachment\AttachmentCollection;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
 use App\Http\Resources\Transaction\LegalReviewSubmission\DetailResource as LegalReviewSubmissionDetailResource;
 use App\Http\Resources\Transaction\DraftPks\DetailResource as DraftPksDetailResource;
 use Illuminate\Contracts\Support\Arrayable;
@@ -48,6 +49,7 @@ class DetailResource extends JsonResource
             'approvals' => $this->whenLoaded('approvals', new ApprovalCollection($this->approvals()->get())),
             'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
+            'reminder_logs' => ReminderLogResource::collection($this->reminderLogs()->get()),
         ];
     }
 }

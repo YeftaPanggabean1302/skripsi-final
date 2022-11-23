@@ -4,6 +4,7 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
+use App\Domain\Notification\Models\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,9 +13,9 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Fsa extends Model
 {
-    use HasFactory,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -67,6 +68,16 @@ class Fsa extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data FSA');
+    }
+
+    /**
+     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }

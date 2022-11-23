@@ -2,35 +2,36 @@
 
 namespace App\Http\Controllers\Proposal;
 
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Domain\ActivityLog\Services\FpkkLogService;
+use App\Domain\Common\Enums\PhaseStatus;
+use App\Domain\IAM\Enums\RoleList;
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
-use App\Shareds\ApplicationLayer;
-use App\Domain\IAM\Enums\RoleList;
-use Illuminate\Routing\Redirector;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\DataTableRequest;
-use App\Domain\Common\Enums\PhaseStatus;
-use App\Domain\Proposal\Models\Proposal;
 use App\Domain\MasterData\Models\Headcount;
+use App\Domain\Proposal\Applications\FpkkCrudApplication;
+use App\Domain\Proposal\Applications\FpkkIndexApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\ActivityLog\Services\FpkkLogService;
-use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
-use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
-use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
+use App\Domain\Proposal\Models\Proposal;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
 use App\Http\Requests\Proposal\Fpkk\AddHeadcountRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkApprovalRequest;
-use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
-use App\Domain\Proposal\Applications\FpkkCrudApplication;
-use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
-use App\Domain\Proposal\Applications\FpkkIndexApplication;
-use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
+use App\Http\Requests\Proposal\Fpkk\FpkkCreateRequest;
 use App\Http\Requests\Proposal\Fpkk\FpkkFinalUploadRequest;
-use App\Http\Requests\MasterData\Headcount\HeadcountApprovalRequest;
+use App\Http\Requests\Proposal\Fpkk\FpkkUpdateRequest;
 use App\Http\Resources\MasterData\Headcount\HeadcountDetailResource;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
+use App\Http\Resources\Proposal\Fpkk\CurrentPhaseResource;
+use App\Http\Resources\Proposal\Fpkk\FpkkDetailResource;
+use App\Http\Resources\Proposal\Fpkk\FpkkEditResource;
+use App\Http\Resources\Proposal\Fpkk\FpkkIndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class FpkkController extends Controller
 {
@@ -113,6 +114,7 @@ class FpkkController extends Controller
             'attachmentLogs' => $this->fpkkLogService->getFpkkAttachmentsHistory($id),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
+            'reminder_logs' => ReminderLogResource::collection($fpkkData->reminderLogs()->get()),
         ];
 
         return Inertia::render('FPKK/Detail', $props);

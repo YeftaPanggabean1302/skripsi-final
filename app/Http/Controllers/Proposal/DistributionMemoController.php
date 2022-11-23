@@ -4,33 +4,34 @@ namespace App\Http\Controllers\Proposal;
 
 use App\Domain\ActivityLog\Services\DistributionMemoLogService;
 use App\Domain\MasterData\Applications\TemplateFormCrudApplication;
+use App\Domain\Proposal\Applications\DistributionMemoCrudApplication;
+use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoEditApplication;
+use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Models\DistributionMemo;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\DataTableRequest;
+use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
+use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
+use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
+use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
+use App\Http\Requests\Proposal\ProposalDistributionMemoCreateRequest;
+use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
+use App\Http\Resources\Proposal\DistributionMemo\MemoDetailResource;
+use App\Http\Resources\Proposal\DistributionMemo\MemoEditResource;
+use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
+use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
+use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Shareds\ApplicationLayer;
-use Illuminate\Routing\Redirector;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
-use App\Http\Requests\DataTableRequest;
-use App\Domain\Proposal\Models\DistributionMemo;
-use App\Http\Requests\Proposal\DistributionMemoCreateRequest;
-use App\Http\Requests\Proposal\DistributionMemoUpdateRequest;
-use App\Http\Requests\Proposal\DistributionMemoApprovalRequest;
-use App\Http\Requests\Proposal\DistributionMemoFinalUploadRequest;
-use App\Http\Resources\Proposal\DistributionMemo\MemoEditResource;
-use App\Http\Resources\Proposal\DistributionMemo\MemoDetailResource;
-use App\Domain\Proposal\Applications\DistributionMemoCrudApplication;
-use App\Http\Requests\Proposal\ProposalDistributionMemoCreateRequest;
-use App\Http\Requests\Proposal\ProposalDistributionMemoUpdateRequest;
-use App\Http\Resources\Proposal\DistributionMemo\MemoIndexCollection;
-use App\Domain\Proposal\Applications\DistributionMemoIndexApplication;
-use App\Domain\Proposal\Applications\ProposalDistributionMemoCrudApplication;
-use App\Domain\Proposal\Applications\ProposalDistributionMemoIndexApplication;
-use App\Domain\Proposal\Applications\ProposalDistributionMemoDetailApplication;
-use App\Domain\Proposal\Applications\ProposalDistributionMemoEditApplication;
-use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoIndexCollection;
-use App\Http\Resources\Proposal\ProposalDistributionMemo\ProposalMemoDetailCollection;
 
 class DistributionMemoController extends Controller
 {
@@ -101,6 +102,7 @@ class DistributionMemoController extends Controller
             'logs' => $this->distributionMemoLogService->getDistributionMemoLogs($id),
             'attachmentLogs' => $this->distributionMemoLogService->getDistributionMemoAttachmentsHistory($id),
             'stateMemo' => $stateMemo,
+            'reminder_logs' => ReminderLogResource::collection($distributionMemo->reminderLogs()->get()),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);
