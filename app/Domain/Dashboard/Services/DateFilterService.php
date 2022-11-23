@@ -137,4 +137,14 @@ class DateFilterService
             $this->carbon->create($this->year, $endMonth)->endOfMonth(),
         ];
     }
+
+    /**
+     * Get all sub-periods.
+     *
+     * @return string[] An array of sub-periods.
+     */
+    public static function getSubPeriods(): array
+    {
+        return [self::Q1, self::Q2, self::Q3, self::Q4];
+    }
 }
