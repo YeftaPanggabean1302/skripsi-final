@@ -16,6 +16,7 @@ const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     year: yup.number().required("Field tahun wajib diisi"),
     available_budget: yup
         .number()
+        .moreThan(0, "Field jumlah anggaran tidak boleh kurang dari 0")
         .required("Field jumlah anggaran wajib diisi"),
 });
 
