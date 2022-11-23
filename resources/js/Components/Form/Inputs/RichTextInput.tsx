@@ -24,6 +24,7 @@ const RichTextInput = forwardRef<ReactQuill, ReactQuillProps>((props, ref) => {
             modules={{
                 toolbar: defaultToolbar,
             }}
+            preserveWhitespace
             {...props}
         />
     );
