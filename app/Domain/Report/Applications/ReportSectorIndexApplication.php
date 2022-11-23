@@ -81,10 +81,10 @@ class ReportSectorIndexApplication
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
                     else if ($subBatch == "Q2")
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
-                    else 
+                    else
                         return $query->whereMonth('created_at', '=', '13');
                 } else if (strtolower($batch) == 'triwulan') {
-                    if ($subBatch == "Q1") 
+                    if ($subBatch == "Q1")
                         return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
                     else if ($subBatch == "Q2")
                         return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
@@ -92,7 +92,7 @@ class ReportSectorIndexApplication
                         return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
                     else if ($subBatch == "Q4")
                         return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
-                    else 
+                    else
                         return $query->whereMonth('created_at', '=', '13');
                 }
             })
