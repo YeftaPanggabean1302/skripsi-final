@@ -143,14 +143,14 @@ const Edit = (props: EditBastProps) => {
                         <Form.Item
                             name="bast_number"
                             label="No"
-                            rules={[yupSync]}
+                            rules={[yupSync("bast_number")]}
                         >
                             <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
                         </Form.Item>
                         <Form.Item
                             name="proposal_id"
                             label="Nomor / Judul Proposal"
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_id")]}
                         >
                             <Select
                                 options={proposalOptions}
@@ -162,7 +162,7 @@ const Edit = (props: EditBastProps) => {
                         <Form.Item
                             name="company_name"
                             label="Penerima Bantuan"
-                            rules={[yupSync]}
+                            rules={[yupSync("company_name")]}
                             shouldUpdate
                         >
                             <Input placeholder="Penerima Bantuan" disabled />
@@ -170,7 +170,7 @@ const Edit = (props: EditBastProps) => {
                         <Form.Item
                             name="secondary_party"
                             label="Pihak Kedua"
-                            rules={[yupSync]}
+                            rules={[yupSync("secondary_party")]}
                             shouldUpdate
                         >
                             <Input placeholder="Pihak Kedua" disabled />
@@ -179,7 +179,7 @@ const Edit = (props: EditBastProps) => {
                         <Form.Item
                             name="upload_file"
                             label="Lampiran BAST"
-                            rules={[yupSync]}
+                            rules={[yupSync("upload_file")]}
                         >
                             <UploadTemplateInput
                                 placeholder="Tambah File"

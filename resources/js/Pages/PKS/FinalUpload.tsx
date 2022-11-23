@@ -27,14 +27,11 @@ type PKSFinalUploadProps = {
 const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TDataFinalUploadPKSForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError } =
+        useForm<TDataFinalUploadPKSForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleUploadFormPKSFinal = handleSubmit((pks) => {
         setIsLoading(true);
@@ -57,7 +54,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",

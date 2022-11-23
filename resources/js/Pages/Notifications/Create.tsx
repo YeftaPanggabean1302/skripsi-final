@@ -204,7 +204,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="module"
                                                 label="Modul"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("module")]}
                                             >
                                                 <Select
                                                     placeholder="Pilih Modul"
@@ -228,7 +228,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="trigger"
                                                 label="Trigger"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("trigger")]}
                                             >
                                                 <Select
                                                     placeholder="Pilih Trigger"
@@ -245,7 +245,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="send_via"
                                         label="Kirim Via"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("send_via")]}
                                     >
                                         <Radio.Group
                                             defaultValue="email"
@@ -263,7 +263,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="to_id"
                                         label="To"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("to_id")]}
                                         extra="Jika di kosongkan maka notifikasi ini akan di kirim berdasarkan pengguna yang terkait dengan nama modul"
                                     >
                                         <Select
@@ -281,7 +281,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="cc"
                                                 label="Cc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("cc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -296,7 +296,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="bcc"
                                                 label="Bcc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("bcc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -311,7 +311,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="subject"
                                                 label="Judul"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("subject")]}
                                             >
                                                 <Input placeholder="Judul" />
                                             </Form.Item>
@@ -323,11 +323,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_namespace"
                                                 label="Template Namespace"
-                                                rules={[
-                                                    yupSync(
-                                                        "template_namespace",
-                                                    ),
-                                                ]}
+                                                rules={[yupSync("template_namespace")]}
                                             >
                                                 <Input placeholder="Template Namespace dari jatis" />
                                             </Form.Item>
@@ -335,9 +331,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_name"
                                                 label="Template Name"
-                                                rules={[
-                                                    yupSync("template_name"),
-                                                ]}
+                                                rules={[yupSync("template_name")]}
                                             >
                                                 <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
@@ -355,7 +349,7 @@ const Create = (props: TProps): JSX.Element => {
                                                 ? "Deskripsi"
                                                 : "Keterangan"
                                         }
-                                        rules={[yupSync]}
+                                        rules={[yupSync("body")]}
                                     >
                                         <RichTextInput ref={inputBodyRef} />
                                     </Form.Item>
@@ -429,7 +423,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="is_active"
                                         label="Status"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("is_active")]}
                                         valuePropName="checked"
                                     >
                                         <Checkbox

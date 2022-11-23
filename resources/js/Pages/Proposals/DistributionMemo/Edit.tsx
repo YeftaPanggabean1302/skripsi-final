@@ -205,7 +205,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             <Row gutter={30}>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("memo_number")]}
                                         name="memo_number"
                                         label="Nomor"
                                     >
@@ -214,7 +214,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 </Col>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("batch")]}
                                         name="batch"
                                         label="Tahapan"
                                     >
@@ -223,7 +223,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                 </Col>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("year")]}
                                         name="year"
                                         label="Tahun"
                                     >
@@ -237,7 +237,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             <Row gutter={30}>
                                 <Col span={24}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("description")]}
                                         name="description"
                                         label="Perihal"
                                     >
@@ -260,7 +260,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                             Lampiran Memo
                                         </Typography.Text>
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                             name="upload_file"
                                         >
                                             <UploadTemplateInput
@@ -310,7 +310,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                         }
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposalArray")]}
                             name="proposalArray"
                             normalize={(value) => {
                                 return value?.map((item) => ({

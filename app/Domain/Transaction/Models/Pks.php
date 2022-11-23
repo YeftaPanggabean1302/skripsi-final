@@ -41,6 +41,7 @@ class Pks extends Model
         'pks_number',
         'description',
         'status',
+        'is_proposal_selectable',
     ];
 
     /**
@@ -141,7 +142,7 @@ class Pks extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Draft PKS');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Draft PKS');
     }
 
     /**
