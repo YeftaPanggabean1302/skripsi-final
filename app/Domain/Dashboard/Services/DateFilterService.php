@@ -37,9 +37,8 @@ class DateFilterService
      * Create new instance with specific filters.
      *
      * @param int|null $year The specific year. If `null`, the current year will be used.
-     * @param int|null $subPeriod The specific sub-period.
+     * @param string|null $subPeriod The specific sub-period. If invalid sub-period is given, the current sub-period will be used.
      * @return void
-     * @throws Error If there are invalid params.
      */
     public function __construct(int $year = null, string $subPeriod = null)
     {
@@ -63,21 +62,46 @@ class DateFilterService
 
     /**
      * Set the specific sub-period to filter.
+     * If invalid sub-period is given, the current sub-period will be used.
      *
-     * @param string|null $subPeriod The sub-period.
+     * @param string|null $subPeriod The sub-period. Can be `'Q1'`, `'Q2'`, `'Q3'`, `'Q4'`, or `null`.
      * @return $this
-     * @throws Error If the sub-period is invalid or the period is `null`.
      */
     public function setSubPeriod(string $subPeriod = null): self
     {
+        // Validate the sub-period if it's not null.
+        if (isset($subPeriod) && !in_array($subPeriod, [self::Q1, self::Q2, self::Q3, self::Q4])) {
+            $subPeriod = $this->findSubPeriod();
+        }
+
         $this->subPeriod = $subPeriod;
         return $this;
     }
 
     /**
+     * Find the sub-period based on the current date.
+     *
+     * @return string|null Can be `'Q1'`, `'Q2'`, `'Q3'`, `'Q4'`, or `null`.
+     */
+    public function findSubPeriod(): ?string
+    {
+        $month = $this->carbon->month;
+
+        if ($month >= Carbon::JANUARY && $month <= Carbon::MARCH) {
+            return self::Q1;
+        } elseif ($month >= Carbon::APRIL && $month <= Carbon::JUNE) {
+            return self::Q2;
+        } elseif ($month >= Carbon::JULY && $month <= Carbon::SEPTEMBER) {
+            return self::Q3;
+        } else {
+            return self::Q4;
+        }
+    }
+
+    /**
      * Get date range based on the filter passed.
      *
-     * @return Carbon[] The first string is the start date and the second is the end date.
+     * @return Carbon[] The first item is the start date and the second item is the end date.
      */
     public function getDateRange(): array
     {
