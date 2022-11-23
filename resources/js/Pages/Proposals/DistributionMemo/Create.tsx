@@ -189,7 +189,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                             <Row gutter={30}>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("memo_number")]}
                                         name="memo_number"
                                         label="Nomor"
                                     >
@@ -198,7 +198,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 </Col>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("batch")]}
                                         name="batch"
                                         label="Tahapan"
                                     >
@@ -207,7 +207,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 </Col>
                                 <Col span={8}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("year")]}
                                         name="year"
                                         label="Tahun"
                                     >
@@ -221,7 +221,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                             <Row gutter={30}>
                                 <Col span={24}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("description")]}
                                         name="description"
                                         label="Perihal"
                                     >
@@ -244,7 +244,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                             Lampiran Memo
                                         </Typography.Text>
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                             name="upload_file"
                                         >
                                             <UploadTemplateInput
@@ -287,7 +287,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         }
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposalArray")]}
                             name="proposalArray"
                             normalize={(value) => {
                                 return value?.map((item) => ({

@@ -167,31 +167,23 @@ class FpkkController extends Controller
      */
     public function decision($id): Response
     {
-        $id = (int) $id;
+        $fpkkData = $this->fpkkCrudApplication->find((int) $id);
+        $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
         $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
-        $fpkkData = $this->fpkkCrudApplication->find($id);
-        $currentPhase = null;
 
-        if ($fpkkData->status == ProposalStatus::FEEDBACK) {
-            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::FEEDBACK)->first();
-        } elseif ($fpkkData->status == ProposalStatus::APPROVAL || $fpkkData->status == ProposalStatus::PROCESS) {
-            $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
+        $directorUsers = Auth::user()->role->id == $headFunctionRoleId ? $this->fpkkCrudApplication->getDirectorUsers() : null;
+
+        if ($currentPhase == null) {
+            abort_if($fpkkData->status !== ProposalStatus::APPROVAL, 403);
+        } else {
+            abort_if($currentPhase->role->id !== Auth::user()->role->id && $currentPhase->user_id !== Auth::user()->id, 403);
         }
-
-        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->fpkkCrudApplication->getDirectorUsers() : null;
-
-        abort_if(
-            $fpkkData->status !== ProposalStatus::APPROVAL
-                && $currentPhase->role_id !== Auth::user()->role->id
-                && $currentPhase->user_id !== Auth::user()->id,
-            403
-        );
 
         $props = [
             'fpkkData' => new FpkkDetailResource($fpkkData),
             'directorUsers' => $directorUsers,
             'options' => ['Approve', 'Feedback'],
-            'id' => $id,
+            'id' => (int) $id,
             'currentPhase' => new CurrentPhaseResource($currentPhase),
         ];
 

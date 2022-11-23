@@ -170,11 +170,12 @@ class AssessmentService extends BaseService
             $phases = $assessment->phases()->notApproved();
             if ($phases->count() <= 1) {
                 $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-                $assessment->approvals()->update([
-                    'state' => ApprovalState::APPROVED,
-                    'approved_by' => Auth::id(),
-                ]);
             }
+
+            $assessment->approvals()->update([
+                'state' => ApprovalState::APPROVED,
+                'approved_by' => Auth::id(),
+            ]);
 
             if ($phase = $phases->first()) {
                 $phase->update([

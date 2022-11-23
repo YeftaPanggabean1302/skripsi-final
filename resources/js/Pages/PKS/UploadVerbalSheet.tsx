@@ -29,14 +29,11 @@ type UploadVerbalSheetProps = {
 const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TDataFinalUploadPKSForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError } =
+        useForm<TDataFinalUploadPKSForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleUploadVerbalSheet = handleSubmit((pks) => {
         setIsLoading(true);
@@ -59,7 +56,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",

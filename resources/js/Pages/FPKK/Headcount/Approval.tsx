@@ -115,7 +115,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     <Form.Item
                         name="is_approve"
                         label="Keputusan"
-                        rules={[yupSync]}
+                        rules={[yupSync("is_approve")]}
                     >
                         <Select
                             placeholder="Pilih Keputusan"
@@ -126,7 +126,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         <Form.Item
                             name="notes"
                             label="Feedback"
-                            rules={[yupSync]}
+                            rules={[yupSync("notes")]}
                         >
                             <Input.TextArea placeholder="Feedback" />
                         </Form.Item>

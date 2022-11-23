@@ -7,14 +7,7 @@ import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
-import {
-    Button,
-    Col,
-    Row,
-    Table,
-    TableColumnsType,
-    Typography,
-} from "antd";
+import { Button, Col, Row, Table, TableColumnsType, Typography } from "antd";
 import React from "react";
 import {
     IPaginateResponse,
@@ -68,7 +61,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         }}
                         target="_blank"
                         {...(record.attachment?.upload_file_url && {
-                            href: record.attachment?.upload_file_url
+                            href: record.attachment?.upload_file_url,
                         })}
                     >
                         {record.attachment?.upload_file}
@@ -81,7 +74,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
 
     return (
         <Main
-            title="Detail Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",

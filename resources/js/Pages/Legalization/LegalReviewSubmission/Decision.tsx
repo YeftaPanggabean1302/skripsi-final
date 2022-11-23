@@ -84,7 +84,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         <Form.Item
                             label="Keputusan"
                             name="approve"
-                            rules={[yupSync]}
+                            rules={[yupSync("approve")]}
                         >
                             <Select
                                 placeholder="Pilih"
@@ -98,7 +98,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                             <Form.Item
                                 label="Feedback"
                                 name="notes"
-                                rules={[yupSync]}
+                                rules={[yupSync("notes")]}
                             >
                                 <Input.TextArea />
                             </Form.Item>

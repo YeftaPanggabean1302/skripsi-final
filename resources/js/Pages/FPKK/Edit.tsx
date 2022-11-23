@@ -152,14 +152,14 @@ const EditPage = (props: IFPKKEditProps) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("fpkk_number")]}
                             label="Nomor"
                             name="fpkk_number"
                         >
                             <Input placeholder="Masukkan Nomor" />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_id")]}
                             label="Nomor Proposal"
                             name="proposal_id"
                         >
@@ -206,7 +206,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         )}
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_name")]}
                             name="activity_name"
                             label="Nama Kegiatan"
                         >
@@ -214,7 +214,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_description")]}
                             name="activity_description"
                             label="Uraian Kegiatan"
                         >
@@ -224,7 +224,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         <Row gutter={10}>
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("implementation_start_date")]}
                                     name="implementation_start_date"
                                     label="Mulai Pelaksanaan"
                                 >
@@ -237,7 +237,7 @@ const EditPage = (props: IFPKKEditProps) => {
 
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("implementation_end_date")]}
                                     name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
                                     dependencies={["implementation_start_date"]}
@@ -251,7 +251,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("attachment")]}
                             label="Lampiran FPKK"
                             name="attachment"
                         >

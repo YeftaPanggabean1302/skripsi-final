@@ -126,7 +126,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                             <Row gutter={30} justify="start">
                                 <Col md={{ span: 20 }}>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("proposal_id")]}
                                         name="proposal_id"
                                         label="No Proposal"
                                     >
@@ -138,7 +138,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("proposal_title")]}
                                         name="proposal_title"
                                         label="Judul Proposal"
                                     >
@@ -148,7 +148,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("company_name")]}
                                         name="company_name"
                                         label="Penerima Bantuan"
                                     >
@@ -158,7 +158,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("user_name")]}
                                         name="user_name"
                                         label="Pembuat Laporan"
                                     >
@@ -168,7 +168,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("location")]}
                                         name="location"
                                         label="Lokasi Bantuan"
                                     >
@@ -178,7 +178,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("progress")]}
                                         name="progress"
                                         label="Persentase Progres Program TJSL"
                                     >
@@ -190,7 +190,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                         />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync]}
+                                        rules={[yupSync("upload_file")]}
                                         label="Lampiran Laporan Pemantauan"
                                         name="upload_file"
                                     >

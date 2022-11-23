@@ -144,14 +144,14 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                         <Form.Item
                             name="legal_review_number"
                             label="Nomor"
-                            rules={[yupSync]}
+                            rules={[yupSync('legal_review_number')]}
                         >
                             <Input />
                         </Form.Item>
                         <Form.Item
                             name="legal_review_submission_id"
                             label="No Memo DSP "
-                            rules={[yupSync]}
+                            rules={[yupSync('legal_review_submission_id')]}
                         >
                             <Select
                                 onChange={() =>
@@ -167,14 +167,14 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                         <Form.Item
                             name="pks_id"
                             label="Nomor / Judul Proposal"
-                            rules={[yupSync]}
+                            rules={[yupSync('pks_id')]}
                         >
                             <Select options={draftPksData?.data.data} />
                         </Form.Item>
                         <Form.Item
                             name="description"
                             label="Perihal"
-                            rules={[yupSync]}
+                            rules={[yupSync('description')]}
                         >
                             <Input.TextArea rows={4} />
                         </Form.Item>
@@ -197,7 +197,7 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                         <Form.Item
                             name="upload_file"
                             label="Lampiran Legal Review"
-                            rules={[yupSync]}
+                            rules={[yupSync("upload_file")]}
                         >
                             <UploadTemplateInput
                                 accept={docFileType}

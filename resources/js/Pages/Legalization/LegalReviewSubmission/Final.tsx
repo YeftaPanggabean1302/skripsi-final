@@ -91,7 +91,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                 <Form.Item
                                     name="upload_file"
                                     noStyle
-                                    rules={[yupSync]}
+                                    rules={[yupSync("upload_file")]}
                                 >
                                     <UploadTemplateInput
                                         prefix="legal-review-submission"

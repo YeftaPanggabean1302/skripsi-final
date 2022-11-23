@@ -469,7 +469,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         }))
                       }
                       name="pic_dh_ids"
-                      rules={[yupSync]}
+                      rules={[yupSync("pic_dh_ids")]}
                     >
                       <CustomTableInput
                         options={user_pic_options}

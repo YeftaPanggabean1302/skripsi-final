@@ -187,21 +187,21 @@ const CreateLegalReviewSubmissions = (
                                         <Form.Item
                                             name="submission_number"
                                             label="No. Pengajuan LR"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("submission_number")]}
                                         >
                                             <Input />
                                         </Form.Item>
                                         <Form.Item
                                             name="description"
                                             label="Perihal"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("description")]}
                                         >
                                             <Input.TextArea rows={4} />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
                                             label="Lampiran Pengajuan Legal Review"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
                                                 accept={docFileType}
@@ -225,7 +225,7 @@ const CreateLegalReviewSubmissions = (
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item name="pks_ids" rules={[yupSync]}>
+                            <Form.Item name="pks_ids" rules={[yupSync("pks_ids")]}>
                                 <SelectTable
                                     columns={columns}
                                     dataSource={props.list_draft_pks.items.map(
