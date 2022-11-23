@@ -2,6 +2,7 @@
 
 namespace App\Domain\Report\Applications;
 
+use App\Domain\Dashboard\Services\DateFilterService;
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalType;
@@ -18,8 +19,7 @@ class ReportSectorIndexApplication
     public function __construct(
         private Sector $sector,
         private DistributionMemo $distributionMemo,
-    )
-    {
+    ) {
     }
 
     /**
@@ -30,8 +30,8 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $batch = $request->sub_batch ? "Semester" : "0";
-        $subBatch = getValueOrDefault($request->sub_batch, [], 0);
+        $dateFilterService = new DateFilterService((int) $request->year, $request->sub_batch);
+        [$startDate, $endDate] = $dateFilterService->getDateRange();
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
@@ -68,33 +68,11 @@ class ReportSectorIndexApplication
                     $query->where('is_rejected', true);
                 }
             ])
-            ->when($request->search, function($query, $search) {
-                return $query
-                    ->where('sectors.name', 'like', "%{$search}%");
+            ->when($request->search, function ($query, $search) {
+                return $query->where('sectors.name', 'like', "%{$search}%");
             })
-            ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
-            })
-            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
-                if (strtolower($batch) == 'semester') {
-                    if ($subBatch == "Q1")
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == "Q2")
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
-                    else 
-                        return $query->whereMonth('created_at', '=', '13');
-                } else if (strtolower($batch) == 'triwulan') {
-                    if ($subBatch == "Q1") 
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($subBatch == "Q2")
-                        return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == "Q3")
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($subBatch == "Q4")
-                        return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
-                    else 
-                        return $query->whereMonth('created_at', '=', '13');
-                }
+            ->when($request->year || $request->sub_batch, function ($query) use ($startDate, $endDate) {
+                return $query->whereBetween('created_at', [$startDate, $endDate]);
             })
             ->orderBy($sort, $order);
 
