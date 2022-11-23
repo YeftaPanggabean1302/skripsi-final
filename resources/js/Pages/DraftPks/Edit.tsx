@@ -190,7 +190,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            title="Draft Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -232,13 +232,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         </Button>
                     </Space>
                 </Row>
-                <BoxContainer
-                    title={
-                        <Typography.Title level={5}>
-                            Detail Surat Perintah Membayar
-                        </Typography.Title>
-                    }
-                >
+                <BoxContainer title={<></>}>
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>
