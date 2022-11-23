@@ -5,34 +5,18 @@ import DataTable from "@/Components/DataTable/DataTable";
 
 import { Main } from "@/Layouts/Main";
 
-import { EBastStatus, TDataBAST, TPropsBAST } from "@/Modules/BAST";
+import { TDataBAST, TPropsBAST } from "@/Modules/BAST";
 
 import { useTableFilter } from "@/Utils/hooks";
 import { checkPermission } from "@/Utils/utils";
 
 import { Route } from "@/Enums/Route";
 import { Permission } from "@/Enums/Permission";
+import { statusBASTColors } from "@/Modules/BAST/Data/Status";
 
 const IndexPage = (props: TPropsBAST): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataBAST>();
-
-    const getStatusBastColor = (status: string) => {
-        switch (status) {
-            case EBastStatus.Draft:
-                return "red";
-            case EBastStatus.Feedback:
-                return "yellow";
-            case EBastStatus.Process:
-                return "orange";
-            case EBastStatus.Approval:
-            case EBastStatus.UploadFinal:
-            case EBastStatus.Done:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
 
     const columns: TableColumnsType<TDataBAST> = React.useMemo(
         () => [
@@ -71,7 +55,7 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
                 key: "status",
                 dataIndex: "status",
                 render: (_, record) => (
-                    <Tag color={getStatusBastColor(record.status)}>
+                    <Tag color={statusBASTColors[record.status]}>
                         {record.status} BAST
                     </Tag>
                 ),

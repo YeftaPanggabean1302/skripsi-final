@@ -27,16 +27,11 @@ export type TPropsPKS = {
 
 export enum PKSStatus {
     DraftPKS = "Draft PKS",
-    FeedbackPKS = "Feedback PKS",
-    ApprovePKS = "Approve PKS",
-    DraftLRPKS = "Draft LR",
-    LRApprovePKS = "LR Approve",
-    ProcessUpdatePKS = "Proses Update PKS",
     ApprovalPKS = "Persetujuan PKS",
-    UploadVerbalSheetPKS = "Upload Lembar Verbal",
+    FeedbackPKS = "Feedback PKS",
     UploadFinalPKS = "Upload Final PKS",
-    DonePKS = "DONE PKS",
     ApprovedPKS = "PKS Disetujui",
+    UploadVerbalSheetPKS = "Upload Lembar Verbal",
 }
 
 export enum PKSDocumentStatus {

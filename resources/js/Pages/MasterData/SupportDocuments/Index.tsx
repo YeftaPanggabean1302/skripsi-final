@@ -50,7 +50,7 @@ const SupportDocumentsPage = ({
                 key: "is_active",
                 render: (_, record) => (
                     <Tag color={record.is_active ? "green" : "red"}>
-                        {record.is_active ? "Active" : "Not Active"}
+                        {record.is_active ? "Aktif" : "Tidak Aktif"}
                     </Tag>
                 ),
             },

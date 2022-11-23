@@ -1,5 +1,5 @@
 import { Inertia } from "@inertiajs/inertia";
-import { TableColumnsType, Tag, Typography, Select } from "antd";
+import { TableColumnsType, Tag, Typography } from "antd";
 import {
     SorterResult,
     FilterValue,
@@ -12,6 +12,7 @@ import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     MemoStatus,
+    statusMemoColors,
     TDataMemo,
     TPropsMemo,
 } from "@/Modules/DistributionMemo/index";
@@ -68,22 +69,6 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
         });
     };
 
-    const getStatusMemoColor = (status: string) => {
-        switch (status) {
-            case MemoStatus.DraftMemo:
-                return "red";
-            case MemoStatus.NeedApproval:
-                return "orange";
-            case MemoStatus.ApproveMemo:
-            case MemoStatus.Done:
-                return "green";
-            case MemoStatus.Feedback:
-                return "blue";
-            default:
-                return undefined;
-        }
-    };
-
     const columns: TableColumnsType<TDataMemo> = React.useMemo(
         () => [
             {
@@ -134,7 +119,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                 dataIndex: "status",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={getStatusMemoColor(record.status)}>
+                    <Tag color={statusMemoColors[record.status]}>
                         {record.status}
                     </Tag>
                 ),

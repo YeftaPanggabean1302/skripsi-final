@@ -17,7 +17,7 @@ import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { checkPermission } from "@/Utils/utils";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
-import { statusColor } from "@/Modules/Proposals/Data/Status";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
@@ -105,8 +105,13 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                           ...el,
                           render: (p, record) => {
                               return (
-                                  <Tag color={statusColor[getStatus(record)]}>
-                                      {console.log(getStatus(record))}
+                                  <Tag
+                                      color={
+                                          statusProposalColors[
+                                              getStatus(record)
+                                          ]
+                                      }
+                                  >
                                       {getStatus(record)} {getPhase(record)}
                                   </Tag>
                               );

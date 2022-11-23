@@ -126,6 +126,7 @@ export enum SPMStatus {
     Feedback = "Masukan",
     Approval = "Persetujuan",
     Draft = "Draft",
+    Rejected = "Ditolak",
     UploadFinal = "Upload Final",
     Done = "Done",
 }
