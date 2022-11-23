@@ -30,7 +30,7 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $dateFilterService = new DateFilterService((int) $request->year, $request->sub_batch);
+        $dateFilterService = new DateFilterService((int) $request->year, $request->sub_period);
         [$startDate, $endDate] = $dateFilterService->getDateRange();
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
@@ -71,7 +71,7 @@ class ReportSectorIndexApplication
             ->when($request->search, function ($query, $search) {
                 return $query->where('sectors.name', 'like', "%{$search}%");
             })
-            ->when($request->year || $request->sub_batch, function ($query) use ($startDate, $endDate) {
+            ->when($request->year || $request->sub_period, function ($query) use ($startDate, $endDate) {
                 return $query->whereBetween('created_at', [$startDate, $endDate]);
             })
             ->orderBy($sort, $order);
@@ -101,52 +101,12 @@ class ReportSectorIndexApplication
     }
 
     /**
-     * Fungsi ini untuk mengirim data triwulan / semester
-     * agar dapat di jadikan filter pada halaman index
+     * Get select options of sub-period.
      *
      * @return array
      */
-    public function periodeOptions(): array
+    public function subPeriodOptions(): array
     {
-        return convertToSelectOptions(
-            [
-                'Triwulan',
-                'Semester',
-            ]
-        );
-    }
-
-    /**
-     * Fungsi ini untuk mengirim data range triwulan
-     * agar dapat di jadikan filter pada halaman index
-     *
-     * @return array
-     */
-    public function subPeriodeTriwulanOptions(): array
-    {
-        return convertToSelectOptions(
-            [
-                'Q1',
-                'Q2',
-                'Q3',
-                'Q4',
-            ]
-        );
-    }
-
-    /**
-     * Fungsi ini untuk mengirim data range triwulan
-     * agar dapat di jadikan filter pada halaman index
-     *
-     * @return array
-     */
-    public function subPeriodeSemesterOptions(): array
-    {
-        return convertToSelectOptions(
-            [
-                'Q1',
-                'Q2',
-            ]
-        );
+        return convertToSelectOptions(DateFilterService::getSubPeriods());
     }
 }
