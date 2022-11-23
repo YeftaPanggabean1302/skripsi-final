@@ -2,7 +2,6 @@
 
 namespace App\Domain\Dashboard\Services;
 
-use Error;
 use Carbon\Carbon;
 
 class DateFilterService
@@ -11,6 +10,7 @@ class DateFilterService
     public const Q2 = 'Q2';
     public const Q3 = 'Q3';
     public const Q4 = 'Q4';
+    public const MIN_YEAR = 1900;
 
     /**
      * Carbon instance for the current date and time.
@@ -36,7 +36,7 @@ class DateFilterService
     /**
      * Create new instance with specific filters.
      *
-     * @param int|null $year The specific year. If `null`, the current year will be used.
+     * @param int|null $year The specific year. If `null` or invalid year is given, the current year will be used.
      * @param string|null $subPeriod The specific sub-period. If invalid sub-period is given, the current sub-period will be used.
      * @return void
      */
@@ -44,18 +44,24 @@ class DateFilterService
     {
         $this->carbon = Carbon::now();
 
-        $this->setYear($year ?? $this->carbon->year);
+        $this->setYear($year);
         $this->setSubPeriod($subPeriod);
     }
 
     /**
      * Set the specific year to filter.
+     * The minimum year is equals to `DateFilterService::MIN_YEAR`.
      *
-     * @param int $year The year.
+     * @param int|null $year The year.
      * @return $this
      */
-    public function setYear(int $year): self
+    public function setYear(int $year = null): self
     {
+        // Validate the year
+        if (empty($year) || $year < self::MIN_YEAR) {
+            $year = $this->carbon->year;
+        }
+
         $this->year = $year;
         return $this;
     }
