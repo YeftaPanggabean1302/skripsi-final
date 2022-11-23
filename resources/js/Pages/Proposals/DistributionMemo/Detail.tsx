@@ -1,5 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
@@ -13,6 +14,7 @@ import { Main } from "@/Layouts/Main";
 import {
     IPaginateResponse,
     LogActivity,
+    LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
 import {
@@ -33,6 +35,7 @@ type TDataMemosProps = {
     stateMemo?: TStateMemo;
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 };
 
 const dummyFilter = [
@@ -94,6 +97,15 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                             title="Log History File Memo"
                             height="22rem"
                             logs={props.attachmentLogs}
+                            style={{
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
+                            }}
+                        />
+                        <LogReminderCard
+                            title="Log Reminder Memo"
+                            logs={props.reminder_logs}
+                            height="22rem"
                             style={{
                                 borderRadius: "0 0 2px 2px",
                             }}

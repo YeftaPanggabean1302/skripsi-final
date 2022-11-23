@@ -1,5 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -7,7 +8,7 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { LogActivity, TLogAttachment } from "@/Modules/Common";
+import { LogActivity, LogReminder, TLogAttachment } from "@/Modules/Common";
 import {
     EFPKKStatus,
     EHeadcountStatus,
@@ -43,6 +44,7 @@ interface IPropsDetailFPKK {
     };
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 }
 
 const DetailPage = (props: IPropsDetailFPKK) => {
@@ -626,6 +628,15 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                 title="Log History File FPKK"
                                 height="22rem"
                                 logs={props.attachmentLogs}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogReminderCard
+                                title="Log Reminder FPKK"
+                                logs={props.reminder_logs}
+                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}
