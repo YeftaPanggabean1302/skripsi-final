@@ -5,6 +5,7 @@ namespace App\Domain\Transaction\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
+use App\Domain\Notification\Models\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,10 +19,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class LegalReviewSubmission extends Model
 {
-    use HasFactory,
-        SoftDeletes,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use SoftDeletes;
+    use HasByUser;
+    use LogsActivity;
 
     /**
      * Custom class morph for multiple relation in one table
@@ -49,7 +50,7 @@ class LegalReviewSubmission extends Model
      */
     public function getMorphClass(): string
     {
-        return $this->morphClass? : self::class;
+        return $this->morphClass ?: self::class;
     }
 
     /**
@@ -96,7 +97,7 @@ class LegalReviewSubmission extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Pengajuan Legal Review');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Pengajuan Legal Review');
     }
 
     /**
@@ -143,5 +144,15 @@ class LegalReviewSubmission extends Model
     public function legalReviews(): HasMany
     {
         return $this->hasMany(LegalReview::class);
+    }
+
+    /**
+     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }

@@ -11,6 +11,7 @@ use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
 use App\Http\Resources\Common\Attachment\AttachmentResource;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogArrayResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -89,6 +90,7 @@ class DetailResource extends JsonResource
             'assessment_feedback' => $this->getAssessmentFeedback(),
             'assessment_phases' => $this->assessmentPhases(),
             'attachments' => AttachmentResource::collection($attachments),
+            'reminder_logs' => ReminderLogArrayResource::collection($this->reminderLogs()),
         ];
     }
 
@@ -272,5 +274,19 @@ class DetailResource extends JsonResource
         }
 
         return null;
+    }
+
+    /**
+     * Merge fsa, survey and assessment to all merge
+     *
+     * @return array
+     */
+    private function reminderLogs(): array
+    {
+        $fsa = $this->fsa?->reminderLogs()->get();
+        $survey = $this->survey?->reminderLogs()->get();
+        $assessment = $this->assessment?->reminderLogs()->get();
+
+        return collect($assessment)->merge($survey)->merge($fsa)->toArray();
     }
 }
