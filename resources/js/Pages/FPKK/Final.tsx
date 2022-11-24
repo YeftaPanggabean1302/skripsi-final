@@ -101,7 +101,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                             </Col>
 
                             <Col>
-                                <Form.Item name="attachment" rules={[yupSync]}>
+                                <Form.Item name="attachment" rules={[yupSync("attachment")]}>
                                     <UploadFileInput
                                         placeholder="Tambah File"
                                         label=""

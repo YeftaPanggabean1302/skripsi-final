@@ -32,12 +32,12 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
     sector_id: yup.number().nullable().required("Field sektor wajib diisi"),
     location_id: yup.number().nullable().required("Field lokasi wajib diisi"),
-    stakeholder_id: yup.number().nullable(),
+    stakeholder_id: yup.number().nullable().required("Field nama pengusul wajib diisi"),
     beneficiary_id: yup
         .number()
         .nullable()
         .required("Field penerima bantuan wajib diisi"),
-    stakeholder_department: yup.string().nullable(),
+    stakeholder_department: yup.string().nullable().required("Field stakeholder wajib diisi"),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
@@ -227,7 +227,7 @@ const Edit = (props: TPropsCreatePage) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_number")]}
                             name="proposal_number"
                             label="No Proposal"
                             required
@@ -238,7 +238,7 @@ const Edit = (props: TPropsCreatePage) => {
                         <Row gutter={[16, 24]}>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("sector_id")]}
                                     name="sector_id"
                                     label="Pilih Sektor"
                                     required
@@ -256,7 +256,7 @@ const Edit = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("beneficiary_id")]}
                                     name="beneficiary_id"
                                     label="Penerima Bantuan"
                                     required
@@ -277,7 +277,7 @@ const Edit = (props: TPropsCreatePage) => {
                         <Row gutter={[16, 24]}>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("stakeholder_department")]}
                                     name="stakeholder_department"
                                     label="Stakeholder"
                                 >
@@ -305,7 +305,7 @@ const Edit = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("stakeholder_id")]}
                                     name="stakeholder_id"
                                     label="Nama Pengusul"
                                 >
@@ -325,7 +325,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("title")]}
                             name="title"
                             label="Judul Proposal"
                             required
@@ -334,7 +334,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("type")]}
                             name="type"
                             label="Tipe Proposal"
                             required
@@ -347,7 +347,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("description")]}
                             name="description"
                             label="Rincian Kegiatan"
                             required
@@ -356,7 +356,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("number_of_beneficiary")]}
                             name="number_of_beneficiary"
                             label="Jumlah Penerima Manfaat"
                             required
@@ -368,7 +368,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("location_id")]}
                             name="location_id"
                             label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
                             required
@@ -385,7 +385,7 @@ const Edit = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposed_budget")]}
                             name="proposed_budget"
                             label="Anggaran Usulan"
                             required
@@ -402,7 +402,7 @@ const Edit = (props: TPropsCreatePage) => {
 
                         {watchType === "TJSL" && (
                             <Form.Item
-                                rules={[yupSync]}
+                                rules={[yupSync("need_a_survey")]}
                                 name="need_a_survey"
                                 valuePropName="checked"
                             >

@@ -79,7 +79,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="name"
                             label="Nama Sektor"
-                            rules={[yupSync]}
+                            rules={[yupSync("name")]}
                         >
                             <Input placeholder="Masukan Nama Sektor" />
                         </Form.Item>
@@ -87,7 +87,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="description"
                             label="Keterangan"
-                            rules={[yupSync]}
+                            rules={[yupSync("description")]}
                         >
                             <Input placeholder="Masukan Keterangan" />
                         </Form.Item>
@@ -95,7 +95,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="year"
                             label="Tahun"
-                            rules={[yupSync]}
+                            rules={[yupSync("year")]}
                         >
                             <Select
                                 showSearch
@@ -108,7 +108,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="budget_amount"
                             label="Anggaran"
-                            rules={[yupSync]}
+                            rules={[yupSync("budget_amount")]}
                         >
                             <InputNumber
                                 placeholder="Jumlah Anggaran"
@@ -122,7 +122,7 @@ const CreatePage = () => {
 
                         <Form.Item
                             name="is_active"
-                            rules={[yupSync]}
+                            rules={[yupSync("is_active")]}
                         >
                             <Checkbox>Status</Checkbox>
                         </Form.Item>

@@ -112,7 +112,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
 
     const columns: ColumnsType<TDataGroupRolePermissionsWithTitle> = [
         {
-            title: "Modul",
+            title: <Typography.Text style={{ fontWeight: 600 }}>Modul</Typography.Text>,
             dataIndex: "key",
             key: "key",
             render: (_, record) => (
@@ -122,7 +122,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             ),
         },
         {
-            title: "Akses",
+            title: <Typography.Text style={{ fontWeight: 600 }}>Akses</Typography.Text>,
             key: "permissions",
             dataIndex: "permissions",
             render: (_, record) => (
@@ -199,7 +199,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 </Row>
 
                 <Typography.Text
-                    style={{ color: "#000000", fontWeight: "bold" }}
+                    style={{ color: "#000000", fontWeight: 600 }}
                 >
                     Semua Akses
                 </Typography.Text>

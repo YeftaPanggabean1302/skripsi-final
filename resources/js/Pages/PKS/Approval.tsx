@@ -33,15 +33,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        watch,
-    } = useForm<TDataApprovalPKSForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataApprovalPKSForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const onSubmit = handleSubmit((pks) => {
         setIsLoading(true);
@@ -77,7 +73,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",

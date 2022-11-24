@@ -63,7 +63,7 @@ const CardItemRole = ({
                     </Button>
                 </Dropdown>
             </Row>
-            <ul style={{ marginTop: "4px", padding: 0, paddingLeft: "1rem" }}>
+            <ul style={{ marginTop: "1rem", padding: 0, paddingLeft: "1rem" }}>
                 {data?.permissions?.map((permission, index) => {
                     if (index > 8) return;
                     return index <= 7 ? (

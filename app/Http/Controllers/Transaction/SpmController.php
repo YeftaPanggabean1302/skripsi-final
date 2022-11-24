@@ -124,22 +124,20 @@ class SpmController extends Controller
      */
     public function decision($id): Response
     {
-        $id = (int) $id;
-        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
-        $spmData = $this->spmCrudApplication->find($id);
+        $spmData = $this->spmCrudApplication->find((int) $id);
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
+        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
 
         $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
 
-        abort_if(
-            $spmData->status !== ProposalStatus::APPROVAL
-                && $currentPhase->role_id !== Auth::user()->role->id
-                && $currentPhase->user_id !== Auth::user()->id,
-            403
-        );
+        if ($currentPhase == null) {
+            abort_if($spmData->status !== ProposalStatus::APPROVAL, 403);
+        } else {
+            abort_if($currentPhase->role->id !== Auth::user()->role->id && $currentPhase->user_id !== Auth::user()->id, 403);
+        }
 
         $props = [
-            'id' => $id,
+            'id' => (int) $id,
             'options' => ['Approve', 'Feedback'],
             'directorUsers' => $directorUsers,
             'currentPhase' => new CurrentPhaseResource($currentPhase),

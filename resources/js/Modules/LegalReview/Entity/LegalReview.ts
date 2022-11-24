@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/naming-convention */
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, LogReminder } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
 
 export type TDataLegalReview = {
@@ -72,6 +72,7 @@ export type TDataLegalReviewDetail = {
     attachment_sheets: TLegalReviewAttachment[];
     attachment_finals: TLegalReviewAttachment[];
     attachments: TLegalReviewAttachment[];
+    reminder_logs: LogReminder[];
     description: string;
     pks_id: number;
     legal_review_submission_id?: number;

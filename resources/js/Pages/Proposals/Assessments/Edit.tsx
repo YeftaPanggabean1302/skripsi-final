@@ -322,7 +322,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 >
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("handover_type")]}
                                             name="handover_type"
                                             label="Tipe Penyerahan"
                                         >
@@ -334,7 +334,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("approved_budget")]}
                                             name="approved_budget"
                                             label="Anggaran Disetujui"
                                         >
@@ -365,7 +365,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                                     Prosentase Tahapan
                                                 </Title>
                                                 <Form.Item
-                                                    rules={[yupSync]}
+                                                    rules={[yupSync("stage_percentage")]}
                                                     name="stage_percentage"
                                                 >
                                                     <PercentageCheckbox
@@ -379,7 +379,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={24}>
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                             name="upload_file"
                                             label="File Assessment"
                                         >
