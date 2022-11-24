@@ -184,7 +184,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_BAST)->get('/{id}', 'BastController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->get('/decision/{id}', 'BastController@decision');
-        Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->get('/final/{id}', 'BastController@final');
+        Route::get('/final/{id}', 'BastController@final');
 
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->put('/update/{id}', 'BastController@update');
