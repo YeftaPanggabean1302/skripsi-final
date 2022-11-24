@@ -9,12 +9,12 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TDataReminder, TFormReminder } from "@/Modules/Reminder";
 import {
-    templateVariables,
     excludeWhatsappVariables,
+    templateVariables,
 } from "@/Modules/Reminder/Data/Reminder";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, normalizeArticle } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
 import {
@@ -110,7 +110,7 @@ const Edit = (props: TProps): JSX.Element => {
         setIsLoading(true);
         return Inertia.put(
             `${EndpointRoute.UpdateReminder}/${data.id}`,
-            formData,
+            { ...formData, body: normalizeArticle(formData.body) },
             {
                 onFinish: () => {
                     setIsLoading(false);
@@ -348,7 +348,11 @@ const Edit = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_namespace"
                                                 label="Template Namespace"
-                                                rules={[yupSync("template_namespace")]}
+                                                rules={[
+                                                    yupSync(
+                                                        "template_namespace",
+                                                    ),
+                                                ]}
                                             >
                                                 <Input placeholder="Template Namespace dari jatis" />
                                             </Form.Item>
@@ -356,7 +360,9 @@ const Edit = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="template_name"
                                                 label="Template Name"
-                                                rules={[yupSync("template_name")]}
+                                                rules={[
+                                                    yupSync("template_name"),
+                                                ]}
                                             >
                                                 <Input placeholder="Template Name dari jatis" />
                                             </Form.Item>
@@ -369,7 +375,11 @@ const Edit = (props: TProps): JSX.Element => {
                                 <Col span={12}>
                                     <Form.Item
                                         name="body"
-                                        label={watchSendVia === "email" ? "Body" : "Keterangan"}
+                                        label={
+                                            watchSendVia === "email"
+                                                ? "Body"
+                                                : "Keterangan"
+                                        }
                                         rules={[yupSync("body")]}
                                     >
                                         <RichTextInput
@@ -397,12 +407,15 @@ const Edit = (props: TProps): JSX.Element => {
                                                                         variable.name,
                                                                     ),
                                                             )) ||
-                                                        (watchSendVia === "email" &&
+                                                        (watchSendVia ===
+                                                            "email" &&
                                                             templateVariables) ||
                                                         []
                                                     }
                                                     renderItem={(item) => (
-                                                        <List.Item key={item.name}>
+                                                        <List.Item
+                                                            key={item.name}
+                                                        >
                                                             <Row
                                                                 gutter={12}
                                                                 align="middle"
@@ -420,7 +433,9 @@ const Edit = (props: TProps): JSX.Element => {
                                                                             )
                                                                         }
                                                                     >
-                                                                        {item.name}
+                                                                        {
+                                                                            item.name
+                                                                        }
                                                                     </Button>
                                                                 </Col>
                                                                 <Col span={12}>

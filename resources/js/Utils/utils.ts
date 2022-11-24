@@ -1,6 +1,6 @@
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
-import { FormInstance, Rule, RuleObject, RuleRender } from "antd/lib/form";
+import { FormInstance, RuleObject, RuleRender } from "antd/lib/form";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
@@ -265,3 +265,6 @@ export const toHSL = (str: string, optsProps?: IOptsProps): string => {
 
     return `hsl(${h}, ${s}%, ${l}%)`;
 };
+
+export const normalizeArticle = (article: string) =>
+    `<div style="white-space: pre;">${article}</div>`;
