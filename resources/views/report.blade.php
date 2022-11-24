@@ -58,7 +58,7 @@
         tbody > tr > td {
             border-bottom: 1px solid #f0f0f0;
         }
-        
+
         .page-break {
             page-break-after: always;
         }
@@ -67,30 +67,8 @@
 <body>
     <h1 style="text-align: center">Report Sector</h1>
     <div style="display: flex; justify-items: center; align-items: center; justify-content: center; gap: 4rem">
-        <h2>Pada Tahun: {{ $data['year'] == 0 ? "-" : $data['year'] }}</h2>
-        <h2>
-            Periode: {{ $data['periode'] }}
-            @if ($data['periode'] == 1)
-                (Januari - Maret)                
-            @else
-                @if ($data['periode'] == 2)
-                    (April - Juni)
-                @else
-                    @if ($data['periode'] == 3)
-                        (Juli - September)
-                    @else
-                        @if ($data['periode'] == 4)
-                            (Oktober - Desember)
-                        @else
-                            (Januari - Desember)
-                        @endif
-                    @endif
-                @endif
-            @endif
-        </h2>
-        <h2>
-            Sub Periode: {{ $data['subperiode'] }}
-        </h2>
+        <h2>Pada Tahun: {{ $data['year'] ?? "-" }}</h2>
+        <h2>Sub Periode: {{ $data['sub_period'] ?? "-" }}</h2>
     </div>
 
     <h1 style="text-align: center">Laporan Tahapan Berdasarkan Sektor</h1>
@@ -127,7 +105,7 @@
                 <td>{{ $item['index']['BAST'] }}</td>
                 <td>{{ $item['index']['SPM'] }}</td>
                 <td>
-                    {{ $item['index']['pemantauan'] }} / 
+                    {{ $item['index']['pemantauan'] }} /
                     @if (substr(number_format($item['index']['pemantauan_percentage'], 2), -2) == '00')
                         {{ $item['index']['pemantauan_percentage'] }}
                     @else
@@ -193,7 +171,7 @@
         @endforeach
         </tbody>
     </table>
-    
+
     <div class="page-break"></div>
 
     <h1 style="text-align: center">Laporan Anggaran Berdasarkan Sektor</h1>
@@ -232,10 +210,10 @@
                             @endphp
                             @while ($idx < count($item['budget']['sectorBudget']))
                                 @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
-                                    {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}    
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->commitment, 0, ',', '.') }}
                                     @break
                                 @elseif ($idx == count($item['budget']['sectorBudget']))
-                                    0     
+                                    0
                                 @endif
 
                                 @php
@@ -259,10 +237,10 @@
                             @endphp
                             @while ($idx < count($item['budget']['sectorBudget']))
                                 @if ($item['budget']['sectorBudget'][$idx]->phase == $phase['phase'])
-                                    {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}    
+                                    {{ number_format($item['budget']['sectorBudget'][$idx]->realization, 0, ',', '.') }}
                                     @break
                                 @elseif ($idx == count($item['budget']['sectorBudget']))
-                                    0     
+                                    0
                                 @endif
 
                                 @php
