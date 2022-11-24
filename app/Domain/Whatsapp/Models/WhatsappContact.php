@@ -9,6 +9,11 @@ class WhatsappContact extends Model
 {
     use HasFactory;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
     protected $fillable = [
         'whatsapp_number_input',
         'whatsapp_number_valid',

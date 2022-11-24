@@ -342,6 +342,16 @@ Route::middleware('auth')->group(function () {
     Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
         Route::post('/{id}/read', 'NotificationController@markAsRead');
     });
+
+    Route::group(['prefix' => '/whatsapp-templates', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI)->get('/', 'WhatsappTemplateController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->get('/create', 'WhatsappTemplateController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI)->get('/{id}', 'WhatsappTemplateController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->get('/update/{id}', 'WhatsappTemplateController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'WhatsappTemplateController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'WhatsappTemplateController@update');
+    });
 });
 
 Route::middleware('auth')->group(function () {

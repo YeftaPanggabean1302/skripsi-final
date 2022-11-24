@@ -9,18 +9,33 @@ class WhatsappMessage extends Model
 {
     use HasFactory;
 
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var string[]
+     */
     protected $fillable = [
         'whatsapp_auth_id',
         'whatsapp_contact_id',
         'whatsapp_message_id',
     ];
 
-    public function whatsappAuth()
+    /**
+     * Define an inverse one-to-one or many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function whatsappAuth(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(WhatsappAuth::class);
     }
 
-    public function whatsappContact()
+    /**
+     * Define an inverse one-to-one or many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function whatsappContact(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(WhatsappContact::class);
     }
