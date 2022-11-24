@@ -6,9 +6,10 @@ use App\Domain\Dashboard\Services\DateFilterService;
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalType;
-use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Facades\DB;
 
 class ReportSectorIndexApplication
 {
@@ -18,7 +19,7 @@ class ReportSectorIndexApplication
 
     public function __construct(
         private Sector $sector,
-        private DistributionMemo $distributionMemo,
+        private Proposal $proposal,
     ) {
     }
 
@@ -80,28 +81,25 @@ class ReportSectorIndexApplication
     }
 
     /**
-     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
-     * agar dapat di jadikan filter pada halaman index
+     * Get select options for year from proposal data.
      *
      * @return array
      */
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->sector
-                ->has('proposals')
+            $this->proposal
+                ->select(DB::raw('YEAR(created_at) as year'))
                 ->distinct()
-                ->select('year')
                 ->get()
                 ->pluck('year')
                 ->sort()
-                ->values()
                 ->toArray()
         );
     }
 
     /**
-     * Get select options of sub-period.
+     * Get select options for sub-period.
      *
      * @return array
      */
