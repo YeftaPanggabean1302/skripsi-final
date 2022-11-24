@@ -116,9 +116,9 @@ class ReportController extends Controller
         $sector = $this->reportSectorApplication->getSectorWithProposal($request);
 
         $data = [
-            'year' => getValueOrDefault($request->year, [], 0),
+            'year' => $this->reportSectorApplication->getYearFilter(),
             'periode' => getValueOrDefault($request->batch, [], 0),
-            'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
+            'subperiode' => $this->reportSectorApplication->getSubPeriodFilter(),
             'data' => $sector,
         ];
 
