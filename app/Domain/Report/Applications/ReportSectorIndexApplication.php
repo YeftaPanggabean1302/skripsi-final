@@ -35,11 +35,17 @@ class ReportSectorIndexApplication
         [$startDate, $endDate] = $dateFilterService->getDateRange();
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+        $isDateFilterPresent = $request->year || $request->sub_period;
+
+        $proposalDateFilterQuery = function ($query) use ($startDate, $endDate) {
+            return $query->whereBetween('created_at', [$startDate, $endDate]);
+        };
 
         $queryData = $this->sector
             ->has('proposals')
             ->with([
-                'proposals' => function ($query) {
+                'proposals' => function ($query) use ($isDateFilterPresent, $proposalDateFilterQuery) {
+                    $query->when($isDateFilterPresent, $proposalDateFilterQuery);
                     $query->where('is_rejected', false);
                     $query->withCount([
                         'proposalMemo',
@@ -56,24 +62,25 @@ class ReportSectorIndexApplication
                 }
             ])
             ->withCount([
-                'proposals as assessment_count' => function ($query) {
+                'proposals as assessment_count' => function ($query) use ($isDateFilterPresent, $proposalDateFilterQuery) {
+                    $query->when($isDateFilterPresent, $proposalDateFilterQuery);
                     $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
                 },
-                'proposals as fsa_count' => function ($query) {
+                'proposals as fsa_count' => function ($query) use ($isDateFilterPresent, $proposalDateFilterQuery) {
+                    $query->when($isDateFilterPresent, $proposalDateFilterQuery);
                     $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
                 },
-                'proposals as survey_count' => function ($query) {
+                'proposals as survey_count' => function ($query) use ($isDateFilterPresent, $proposalDateFilterQuery) {
+                    $query->when($isDateFilterPresent, $proposalDateFilterQuery);
                     $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
                 },
-                'proposals as rejected' => function ($query) {
+                'proposals as rejected' => function ($query) use ($isDateFilterPresent, $proposalDateFilterQuery) {
+                    $query->when($isDateFilterPresent, $proposalDateFilterQuery);
                     $query->where('is_rejected', true);
                 }
             ])
             ->when($request->search, function ($query, $search) {
                 return $query->where('sectors.name', 'like', "%{$search}%");
-            })
-            ->when($request->year || $request->sub_period, function ($query) use ($startDate, $endDate) {
-                return $query->whereBetween('created_at', [$startDate, $endDate]);
             })
             ->orderBy($sort, $order);
 
