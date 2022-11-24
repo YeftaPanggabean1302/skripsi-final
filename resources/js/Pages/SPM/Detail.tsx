@@ -1,6 +1,5 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
@@ -411,13 +410,12 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`Rp${
-                                                        MoneyFormatter.format(
-                                                            parseInt(
-                                                                data?.payment_amount,
-                                                            ),
-                                                        ) || 0
-                                                    }`}
+                                                    {`Rp${MoneyFormatter.format(
+                                                        parseInt(
+                                                            data?.payment_amount,
+                                                        ),
+                                                    ) || 0
+                                                        }`}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>
@@ -487,22 +485,22 @@ const DetailPage = (props: TPropsSPMDetail) => {
 
                                         {data?.status ===
                                             SPMStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Masukan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.feedback_note}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Masukan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {data?.feedback_note}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
@@ -544,15 +542,6 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                 title="Log History File SPM"
                                 height="22rem"
                                 logs={props.attachmentLogs}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
-                            />
-                            <LogReminderCard
-                                title="Log Reminder SPM"
-                                logs={props.reminder_logs}
-                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

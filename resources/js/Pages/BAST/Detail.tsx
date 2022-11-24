@@ -1,6 +1,5 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -9,7 +8,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
-import { LogActivity, LogReminder, TLogAttachment } from "@/Modules/Common";
+import { LogActivity, TLogAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -29,7 +28,6 @@ type TPropsBASTDetail = {
     user: TUserInfo;
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
-    reminder_logs: LogReminder[];
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
@@ -319,15 +317,6 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                 title="Log History File BAST"
                                 height="22rem"
                                 logs={props.attachmentLogs}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
-                            />
-                            <LogReminderCard
-                                title="Log Reminder BAST"
-                                logs={props.reminder_logs}
-                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

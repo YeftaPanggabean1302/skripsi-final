@@ -12,13 +12,11 @@ import React from "react";
 import {
     IPaginateResponse,
     LogActivity,
-    LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 
 type TPropsPKS = {
     data: TDataPKS;
@@ -28,7 +26,6 @@ type TPropsPKS = {
     };
     attachmentLogs: TLogAttachment[];
     logs: LogActivity[];
-    reminder_logs: LogReminder[];
     download_template_verbal: string;
 };
 
@@ -157,15 +154,6 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             title="Log History File PKS"
                             height="22rem"
                             logs={props.attachmentLogs}
-                            style={{
-                                borderBottom: "0px",
-                                borderRadius: "2px 2px 0 0",
-                            }}
-                        />
-                        <LogReminderCard
-                            title="Log Reminder PKS"
-                            logs={props.reminder_logs}
-                            height="22rem"
                             style={{
                                 borderRadius: "0 0 2px 2px",
                             }}

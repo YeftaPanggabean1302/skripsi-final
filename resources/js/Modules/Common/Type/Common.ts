@@ -92,11 +92,6 @@ export type TLogAttachment = {
     attachment: TAttachment;
 };
 
-export type LogReminder = {
-    created_at: string;
-    description: string;
-};
-
 export enum EApprovalState {
     PENDING = "Ditunda",
     APPROVED = "Disetujui",
