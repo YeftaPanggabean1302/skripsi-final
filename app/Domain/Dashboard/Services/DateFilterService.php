@@ -67,6 +67,16 @@ class DateFilterService
     }
 
     /**
+     * Get the year filter.
+     *
+     * @return int
+     */
+    public function getYear(): int
+    {
+        return $this->year;
+    }
+
+    /**
      * Set the specific sub-period to filter.
      * If invalid sub-period is given, the current sub-period will be used.
      *
@@ -82,6 +92,16 @@ class DateFilterService
 
         $this->subPeriod = $subPeriod;
         return $this;
+    }
+
+    /**
+     * Get the sub-period filter.
+     *
+     * @return string|null Can be `'Q1'`, `'Q2'`, `'Q3'`, `'Q4'`, or `null`.
+     */
+    public function getSubPeriod(): ?string
+    {
+        return $this->subPeriod;
     }
 
     /**
