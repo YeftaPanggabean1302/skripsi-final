@@ -6,7 +6,7 @@ use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
-use App\Domain\Notification\Models\ReminderLog;
+use App\Domain\Notification\Models\Trait\ReminderLog;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,6 +22,7 @@ class Spm extends Model
     use HasFactory;
     use HasByUser;
     use LogsActivity;
+    use ReminderLog;
 
     /**
      * The attributes that are mass assignable.
@@ -100,15 +101,5 @@ class Spm extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data SPM');
-    }
-
-    /**
-     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
-     */
-    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
-    {
-        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }

@@ -5,7 +5,7 @@ namespace App\Domain\Transaction\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
-use App\Domain\Notification\Models\ReminderLog;
+use App\Domain\Notification\Models\Trait\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +21,7 @@ class LegalReview extends Model
     use HasByUser;
     use SoftDeletes;
     use LogsActivity;
+    use ReminderLog;
 
     /**
      * Custom class morph for multiple relation in one table
@@ -131,15 +132,5 @@ class LegalReview extends Model
         $this->morphClass = self::class;
 
         return $this->morphMany(Phase::class, 'phasesable', 'module_type', 'module_id');
-    }
-
-    /**
-     * Relasi one-to-many ke tabel reminderLogs, dengan ordering DESC
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
-     */
-    public function reminderLogs(): \Illuminate\Database\Eloquent\Relations\MorphMany
-    {
-        return $this->morphMany(ReminderLog::class, 'reminderLogable', 'module_type', 'module_id')->orderByDesc('id');
     }
 }
