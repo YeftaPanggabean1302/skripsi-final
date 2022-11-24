@@ -18,7 +18,7 @@ class ReminderLogArrayResource extends JsonResource
         return [
             'id' => $this['id'],
             'description' => $this['description'],
-            'created_at' => Carbon::parse($this['created_at'])->translatedFormat('d F Y H:i'),
+            'created_at' => Carbon::parse($this['created_at'])->translatedFormat('d M Y H:i'),
         ];
     }
 }
