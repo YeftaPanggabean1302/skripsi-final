@@ -1,6 +1,7 @@
 import {
     IPaginateResponse,
     LogActivity,
+    LogReminder,
     TAttachment,
     TLogAttachment,
 } from "@/Modules/Common";
@@ -69,6 +70,7 @@ export type TPropsSPMDetail = {
         data: TSPMPhase;
     };
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 };
 
 export type TPropsCreateSPM = {
