@@ -156,6 +156,13 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                               Route.TemplateForm,
                           ),
                       permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Whatsapp Template" />,
+                              Route.WhatsappTemplate,
+                          ),
+                      permissionKeys.includes(
                           Permission.daftarPenerimaBantuan.toString(),
                       ) &&
                           getItem(
