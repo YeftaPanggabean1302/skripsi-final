@@ -11,6 +11,8 @@ import {
     TableColumn,
     EProposalPhaseType,
     EProposalStatus,
+    filterStatusOptions,
+    filterPhaseOptions,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
 import { toCapitalCase } from "@/Utils/string";
@@ -20,7 +22,7 @@ import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
-    const { data, proposal_phase_options, proposal_status_options } = props;
+    const { data } = props;
     const { permissions } = props.user.info.role;
 
     const { setQueryParams, implementFilterTable, filters } =
@@ -58,11 +60,11 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     const proposalStatusOptions = useMemo(() => {
         if (!filters.phase) return [];
         if (filters.phase !== "ASSESSMENT") {
-            return proposal_status_options.filter(
+            return filterStatusOptions.filter(
                 (status) => status.value !== "Masukan",
             );
         }
-        return proposal_status_options;
+        return filterStatusOptions;
     }, [filters.phase]);
 
     useDidUpdateEffect(() => {
@@ -152,7 +154,7 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                             allowClear={true}
                             value={filters.phase}
                             onChange={handlePhaseFilter}
-                            options={proposal_phase_options}
+                            options={filterPhaseOptions}
                         />
 
                         <SelectFilter
