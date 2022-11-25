@@ -46,8 +46,7 @@ export type TDataDecisionBastForm = {
 };
 
 export type TDataFinalUploadBastForm = {
-    upload_file: string;
-    attachment?: string;
+    attachment: string;
 };
 
 export enum EDecision {
