@@ -3,6 +3,7 @@
 namespace App\Domain\Notification\Models;
 
 use App\Domain\IAM\Models\User;
+use App\Domain\Whatsapp\Models\WhatsappTemplate;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,10 +14,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class NotificationSetting extends Model
 {
-    use HasFactory,
-        HasByUser,
-        SoftDeletes,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use SoftDeletes;
+    use LogsActivity;
 
     /**
      * The attributes that are mass assignable.
@@ -34,8 +35,7 @@ class NotificationSetting extends Model
         'is_email',
         'is_active',
         'trigger',
-        'template_namespace',
-        'template_name',
+        'whatsapp_template_id',
     ];
 
     /**
@@ -69,6 +69,16 @@ class NotificationSetting extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data notification setting');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data notification setting');
+    }
+
+    /**
+     * Define an inverse one-to-one or many relationship.
+     *
+     * @return BelongsTo
+     */
+    public function whatsappTemplate(): BelongsTo
+    {
+        return $this->belongsTo(WhatsappTemplate::class);
     }
 }
