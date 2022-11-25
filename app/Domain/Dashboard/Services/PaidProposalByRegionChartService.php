@@ -9,12 +9,6 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 
 class PaidProposalByRegionChartService
 {
-
-    const JABODETABEK = 'Jabodetabek';
-    const SUMATERA = 'Sumatera';
-    const JAVA = 'Jawa';
-    const CENTRAL_AND_EAST_INDONESIA = 'Indonesia Tengah dan Timur';
-
     /**
      * This function is used to get the data for the paid proposal by region chart
      * 
@@ -24,7 +18,12 @@ class PaidProposalByRegionChartService
 
     public function getChartData(Carbon $startDate, Carbon $endDate): array
     {
-        $data = [];
+        $data = [
+            'Jabodetabek' => 0,
+            'Sumatera' => 0,
+            'Jawa' => 0,
+            'Indonesia Tengah dan Timur' => 0,
+        ];
 
         $paidProposalIds = Spm::where('status', ProposalStatus::DONE)
             ->whereBetween('updated_at', [$startDate, $endDate])
@@ -32,24 +31,14 @@ class PaidProposalByRegionChartService
             ->toArray();
 
         if ($paidProposalIds == null) {
-            return [
-                self::JABODETABEK => 0, 
-                self::SUMATERA => 0, 
-                self::JAVA => 0, 
-                self::CENTRAL_AND_EAST_INDONESIA => 0
-            ];
+            return $data;
         }
 
         $paymentAmountSum = round(array_sum($paidProposalIds));
 
         foreach ($paidProposalIds as $key => $value) {
             $proposal = Proposal::with('location')->find($key);
-
-            if (array_key_exists($proposal->location->region, $data)) {
-                $data[$proposal->location->region] += $value;
-            }
-             
-            $data[$proposal->location->region] = $value;
+            $data[$proposal->location->region] += $value;
         }    
 
         foreach ($data as $key => $value) {
