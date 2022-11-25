@@ -3,24 +3,25 @@
 namespace App\Http\Controllers\Bast;
 
 use App\Domain\ActivityLog\Services\BastLogService;
-use Inertia\Inertia;
-use Inertia\Response;
-use App\Shareds\ApplicationLayer;
-use Illuminate\Routing\Redirector;
+use App\Domain\Proposal\Applications\BastCrudApplication;
+use App\Domain\Proposal\Applications\BastIndexApplication;
+use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Bast;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
 use App\Http\Requests\DataTableRequest;
-use App\Http\Requests\Proposal\Bast\BastCreateRequest;
-use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
-use App\Http\Resources\Proposal\Bast\BastEditResource;
 use App\Http\Requests\Proposal\Bast\BastApprovalRequest;
-use App\Http\Resources\Proposal\Bast\BastDetailResource;
-use App\Domain\Proposal\Applications\BastCrudApplication;
-use App\Http\Resources\Proposal\Bast\BastIndexCollection;
-use App\Domain\Proposal\Applications\BastIndexApplication;
+use App\Http\Requests\Proposal\Bast\BastCreateRequest;
 use App\Http\Requests\Proposal\Bast\BastFinalUploadRequest;
-use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Http\Requests\Proposal\Bast\BastUpdateRequest;
+use App\Http\Resources\Notification\ReminderLog\ReminderLogResource;
+use App\Http\Resources\Proposal\Bast\BastDetailResource;
+use App\Http\Resources\Proposal\Bast\BastEditResource;
+use App\Http\Resources\Proposal\Bast\BastIndexCollection;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Redirector;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class BastController extends Controller
 {
@@ -76,6 +77,7 @@ class BastController extends Controller
             'data' => new BastDetailResource($bast),
             'logs' => $this->bastLogService->getBastLogs($bast->id),
             'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($bast->id),
+            'reminder_logs' => ReminderLogResource::collection($bast->reminderLogs()->get()),
         ]);
     }
 

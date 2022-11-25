@@ -5,6 +5,7 @@ use Carbon\Carbon;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use App\Domain\MasterData\Models\TemplateForm;
+use App\Domain\Notification\Models\ReminderLog;
 use Illuminate\Database\Eloquent\Model;
 
 if (!function_exists('getValueOrDefault')) {
@@ -247,5 +248,23 @@ if (!function_exists('activityLogCustom')) {
                 ->event($event)
                 ->log($description);
         }
+    }
+}
+
+if (!function_exists('reminderLog')) {
+    /**
+     * Create reminder log
+     *
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function reminderLog(Model $model, string $description): void
+    {
+        ReminderLog::create([
+            'module_id' => $model->id,
+            'module_type' => $model::class,
+            'description' => $description,
+        ]);
     }
 }

@@ -6,6 +6,7 @@ use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
+use App\Domain\Notification\Models\Trait\ReminderLog;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,10 +20,11 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Pks extends Model
 {
-    use HasFactory,
-        HasByUser,
-        SoftDeletes,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use SoftDeletes;
+    use LogsActivity;
+    use ReminderLog;
 
     /**
      * Custom class morph for multiple relation in one table

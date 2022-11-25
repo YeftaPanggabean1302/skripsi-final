@@ -61,4 +61,18 @@ trait TriggerApproveNotificationContract
             ));
         }
     }
+
+    /**
+     * Generate data description for reminder log.
+     *
+     * @param array $data data array yang sudah optmimasi dengan generate body template
+     * @return string
+     */
+    protected function messageReminder(array $data): string
+    {
+        $message = ucfirst($data['request_type']) . ' [' . $data['request_number'] . ']';
+        $message = $data['request_name'] . ' meminta persetujuan ' . $message;
+
+        return $message;
+    }
 }

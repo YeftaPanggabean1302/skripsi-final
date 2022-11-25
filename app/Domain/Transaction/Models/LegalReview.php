@@ -5,6 +5,7 @@ namespace App\Domain\Transaction\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
+use App\Domain\Notification\Models\Trait\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,10 +17,11 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class LegalReview extends Model
 {
-    use HasFactory,
-        HasByUser,
-        SoftDeletes,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use SoftDeletes;
+    use LogsActivity;
+    use ReminderLog;
 
     /**
      * Custom class morph for multiple relation in one table
@@ -48,7 +50,7 @@ class LegalReview extends Model
      */
     public function getMorphClass(): string
     {
-        return $this->morphClass? : self::class;
+        return $this->morphClass ?: self::class;
     }
 
     /**
@@ -105,7 +107,7 @@ class LegalReview extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn(string $eventName) => trans("generals.event.{$eventName}") . ' data Legal Review');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Legal Review');
     }
 
     /**
