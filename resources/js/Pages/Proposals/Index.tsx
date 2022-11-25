@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { Select, TableColumnsType, Tag } from "antd";
+import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { useDidUpdateEffect, useTableFilter } from "@/Utils/hooks";
@@ -10,12 +10,14 @@ import {
     TPropsProposals,
     TableColumn,
     EProposalPhaseType,
+    EProposalStatus,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
 import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { checkPermission } from "@/Utils/utils";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data, proposal_phase_options, proposal_status_options } = props;
@@ -29,23 +31,28 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         Permission.tambahProposal,
     );
 
-    const getStatusByPhase = (record: TDataProposal) => {
-        let status = "";
+    const getStatus = (record: TDataProposal): EProposalStatus => {
+        let status = undefined;
         if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
         if (record.phase === EProposalPhaseType.SURVEY)
             status = record.status_survey;
         if (record.phase === EProposalPhaseType.ASSESSMENT)
             status = record.status_assessment;
+        if (record.phase === EProposalPhaseType.DONE)
+            status = EProposalStatus.Done;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
-        // remove capitalize case phase except FSA
+        return status;
+    };
+
+    const getPhase = (record: TDataProposal) => {
         const phase =
             record.phase === EProposalPhaseType.FSA
                 ? record.phase
                 : toCapitalCase(record.phase);
-        return `${status}${status === undefined ? "" : " "}${
-            !record.is_draft ? phase : ""
-        }`;
+
+        if (record.phase === EProposalPhaseType.DONE) return "";
+        return !record.is_draft ? phase : "";
     };
 
     const proposalStatusOptions = useMemo(() => {
@@ -100,10 +107,12 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                               return (
                                   <Tag
                                       color={
-                                          record.is_rejected ? "red" : "blue"
+                                          statusProposalColors[
+                                              getStatus(record)
+                                          ]
                                       }
                                   >
-                                      {getStatusByPhase(record)}
+                                      {getStatus(record)} {getPhase(record)}
                                   </Tag>
                               );
                           },

@@ -29,6 +29,7 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -687,6 +688,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     },
                                     created_at: attachment.created_at,
                                 }))}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogReminderCard
+                                title="Log Reminder Proposal"
+                                logs={data.reminder_logs}
+                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

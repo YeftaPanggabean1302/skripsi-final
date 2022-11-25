@@ -9,8 +9,8 @@ export type TDataBAST = {
     secondary_party: string;
     feedback_note?: string;
     attachment: {
-        upload_file: string,
-        upload_file_url: string,
+        upload_file: string;
+        upload_file_url: string;
     };
     proposal_name?: string;
     proposal_id: number;
@@ -46,8 +46,7 @@ export type TDataDecisionBastForm = {
 };
 
 export type TDataFinalUploadBastForm = {
-    upload_file: string;
-    attachment?: string;
+    attachment: string;
 };
 
 export enum EDecision {
@@ -61,5 +60,6 @@ export enum EBastStatus {
     Draft = "Draft",
     Feedback = "Masukan",
     UploadFinal = "Upload Final",
+    Rejected = "Ditolak",
     Done = "Done",
 }

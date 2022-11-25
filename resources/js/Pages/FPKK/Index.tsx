@@ -7,8 +7,7 @@ import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
-import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
+import { statusFPKKColors, TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 
@@ -65,7 +64,7 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
                 dataIndex: "status",
                 key: "status",
                 render: (_, record) => (
-                    <Tag color={getStatusProposal(record.status)}>
+                    <Tag color={statusFPKKColors[record.status]}>
                         {record.status}
                     </Tag>
                 ),

@@ -3,7 +3,7 @@ import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
-    DraftPKSStatus,
+    statusDraftPKSColors,
     TDataDraftPKS,
     TPropsDraftPKS,
 } from "@/Modules/DraftPKS";
@@ -18,15 +18,6 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataDraftPKS>();
-
-    const getStatusPKSColor = (status: string) => {
-        switch (status) {
-            case DraftPKSStatus.LEGAL_REVIEW_REQUEST:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
 
     const columns: TableColumnsType<TDataDraftPKS> = React.useMemo(
         () => [
@@ -74,7 +65,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                 dataIndex: "status",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={getStatusPKSColor(record.status)}>
+                    <Tag color={statusDraftPKSColors[record.status]}>
                         {record.status}
                     </Tag>
                 ),

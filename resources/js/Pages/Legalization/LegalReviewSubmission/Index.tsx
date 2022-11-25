@@ -8,7 +8,7 @@ import {
     TDataLegalReviewSubmission,
     TPropsLegalReviewSubmission,
     TableColumn,
-    ELegalReviewSubmissionStatus,
+    statusLegalReviewSubmissionColors,
 } from "@/Modules/LegalReviewSubmission/index";
 import { Route } from "@/Enums/Route";
 import { checkPermission } from "@/Utils/utils";
@@ -26,21 +26,6 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
         checkPermission(permissions, Permission.tambahPengajuanLegalReview),
     );
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case ELegalReviewSubmissionStatus.DRAFT:
-                return "red";
-            case ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST:
-            case ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW:
-            case ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST:
-                return "green";
-            case ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST:
-                return "yellow";
-            default:
-                return "blue";
-        }
-    };
-
     const columns: TableColumnsType<TDataLegalReviewSubmission> = React.useMemo(
         () =>
             TableColumn.map((el) => {
@@ -49,7 +34,17 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                         return {
                             ...el,
                             render: (p, record) => {
-                                return <Tag color={getStatusColor(record.status)}>{record.status}</Tag>;
+                                return (
+                                    <Tag
+                                        color={
+                                            statusLegalReviewSubmissionColors[
+                                                record.status
+                                            ]
+                                        }
+                                    >
+                                        {record.status}
+                                    </Tag>
+                                );
                             },
                         };
                     case "attachment_sheet":

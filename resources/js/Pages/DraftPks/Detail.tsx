@@ -1,5 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
@@ -13,6 +14,7 @@ import { Main } from "@/Layouts/Main";
 import {
     IPaginateResponse,
     LogActivity,
+    LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
@@ -41,6 +43,7 @@ type TPropsDraftPKS = {
     beneficiary_id?: string;
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 };
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
@@ -192,6 +195,15 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                             title="Log History File Draft PKS"
                             height="22rem"
                             logs={props.attachmentLogs}
+                            style={{
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
+                            }}
+                        />
+                        <LogReminderCard
+                            title="Log Reminder Draft PKS"
+                            logs={props.reminder_logs}
+                            height="22rem"
                             style={{
                                 borderRadius: "0 0 2px 2px",
                             }}
