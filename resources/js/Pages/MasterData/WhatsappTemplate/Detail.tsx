@@ -1,0 +1,90 @@
+import React from "react";
+import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
+import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
+import { Link } from "@inertiajs/inertia-react";
+import { Inertia } from "@inertiajs/inertia";
+
+import { Main } from "@/Layouts/Main";
+import { TPropsWhatsappTemplate } from "@/Modules/WhatsappTemplate";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import Container from "@/Components/Container/Container";
+
+const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
+    return (
+        <Main
+            title="Detail Whatsapp Template"
+            breadcrumbs={[
+                { label: "Master Data", href: null },
+                {
+                    label: "Daftar Whatsapp Template",
+                    href: Route.WhatsappTemplate,
+                },
+                { label: "Detail Whatsapp Template", href: null },
+            ]}
+        >
+            <Container>
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Row
+                            justify="space-between"
+                            style={{
+                                width: "100%",
+                            }}
+                        >
+                            <Typography.Title
+                                level={2}
+                                style={{
+                                    color: "#01048A",
+                                }}
+                            ></Typography.Title>
+                            <Space direction="horizontal" size={10}>
+                                <Button type="ghost">
+                                    <Link
+                                        href={`${Route.UpdateWhatsappTemplate}/${data.data.id}`}
+                                    >
+                                        Edit
+                                    </Link>
+                                </Button>
+                            </Space>
+                        </Row>
+                        <Row className="detail-card">
+                            <Col span={24}>
+                                <Descriptions
+                                    title=""
+                                    column={{
+                                        xxl: 1,
+                                        xl: 1,
+                                        lg: 1,
+                                        md: 1,
+                                        sm: 1,
+                                        xs: 1,
+                                    }}
+                                    colon={false}
+                                    labelStyle={{
+                                        color: "#919EAB",
+                                        width: 200,
+                                    }}
+                                    bordered
+                                >
+                                    <Descriptions.Item label="Nama">
+                                        {data.data.name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Namespace">
+                                        {data.data.namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
+                                        {data.data.is_active
+                                            ? "Aktif"
+                                            : "Tidak Aktif"}
+                                    </Descriptions.Item>
+                                </Descriptions>
+                            </Col>
+                        </Row>
+                    </Col>
+                </Row>
+            </Container>
+        </Main>
+    );
+};
+
+export default DetailPage;

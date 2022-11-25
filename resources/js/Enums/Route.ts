@@ -25,6 +25,10 @@ export const Route = {
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
 
+    WhatsappTemplate: "/whatsapp-templates",
+    CreateWhatsappTemplate: "/whatsapp-templates/create",
+    UpdateWhatsappTemplate: "/whatsapp-templates/update",
+
     Sectors: "/sectors",
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
@@ -154,6 +158,10 @@ export const EndpointRoute = {
     CreateTemplateForm: "/template-forms/create",
     UpdateTemplateForm: "/template-forms/update",
     DeleteTemplateForm: "/template-forms/delete",
+
+    CreateWhatsappTemplate: "/whatsapp-templates/create",
+    UpdateWhatsappTemplate: "/whatsapp-templates/update",
+    DeleteWhatsappTemplate: "/whatsapp-templates/delete",
 
     CreateSector: "/sectors/create",
     UpdateSector: "/sectors/update",
