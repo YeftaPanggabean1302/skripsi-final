@@ -23,13 +23,13 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .required("Field Allocated Budget wajib diisi"),
     implementation_start_date: yup
         .date()
-        .required("Field Mulai Pelaksanaan wajib diisi"),
+        .required("Field Mulai Pelaksanaan Program wajib diisi"),
     implementation_end_date: yup
         .date()
-        .required("Field Selesai Pelaksanaan wajib diisi")
+        .required("Field Selesai Pelaksanaan Program wajib diisi")
         .test({
             message:
-                "Field selesai pelaksanaan wajib setelah field mulai pelaksanaan",
+                "Field selesai pelaksanaan wajib setelah field Mulai Pelaksanaan Program",
             test: (endDate, ctx) => {
                 const startDate = ctx.parent.implementation_start_date;
                 const validEndDate =
@@ -224,13 +224,15 @@ const EditPage = (props: IFPKKEditProps) => {
                         <Row gutter={10}>
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync("implementation_start_date")]}
+                                    rules={[
+                                        yupSync("implementation_start_date"),
+                                    ]}
                                     name="implementation_start_date"
-                                    label="Mulai Pelaksanaan"
+                                    label="Mulai Pelaksanaan Program"
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        placeholder="Mulai Pelaksanaan"
+                                        placeholder="Mulai Pelaksanaan Program"
                                     />
                                 </Form.Item>
                             </Col>
@@ -239,12 +241,12 @@ const EditPage = (props: IFPKKEditProps) => {
                                 <Form.Item
                                     rules={[yupSync("implementation_end_date")]}
                                     name="implementation_end_date"
-                                    label="Selesai Pelaksanaan"
+                                    label="Selesai Pelaksanaan Program"
                                     dependencies={["implementation_start_date"]}
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        placeholder="Selesai Pelaksanaan"
+                                        placeholder="Selesai Pelaksanaan Program"
                                     />
                                 </Form.Item>
                             </Col>
