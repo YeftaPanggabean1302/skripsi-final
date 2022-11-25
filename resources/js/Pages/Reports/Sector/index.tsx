@@ -43,10 +43,10 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
         });
     };
 
-    const handleFilterBySubBatch = (subBatch: string) => {
+    const handleFilterBySubPeriod = (subPeriod: string) => {
         return setQueryParams({
             page: "1",
-            sub_batch: subBatch,
+            sub_period: subPeriod,
         });
     };
 
@@ -90,7 +90,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                                     onClear={() => {
                                         setQueryParams({
                                             year: null,
-                                            sub_batch: null,
+                                            sub_period: null,
                                         });
                                     }}
                                 />
@@ -100,12 +100,12 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                                 <Select
                                     placeholder="Sub Periode"
                                     allowClear={true}
-                                    value={filters.sub_batch}
-                                    onChange={handleFilterBySubBatch}
-                                    options={props.subBatchTriwulanList}
+                                    value={filters.sub_period}
+                                    onChange={handleFilterBySubPeriod}
+                                    options={props.subPeriodList}
                                     onClear={() => {
                                         setQueryParams({
-                                            sub_batch: null,
+                                            sub_period: null,
                                         });
                                     }}
                                     disabled={!filters.year}

@@ -42,9 +42,7 @@ class ReportController extends Controller
 
         $response = [
             'data' => (new ReportIndexDetailCollection($data->items))->additional(['meta' => $data->meta]),
-            'batchList' => $this->reportSectorIndexApplication->periodeOptions(),
-            'subBatchSemesterList' => $this->reportSectorIndexApplication->subPeriodeSemesterOptions(),
-            'subBatchTriwulanList' => $this->reportSectorIndexApplication->subPeriodeTriwulanOptions(),
+            'subPeriodList' => $this->reportSectorIndexApplication->subPeriodOptions(),
             'yearList' => $this->reportSectorIndexApplication->yearOptions(),
         ];
 
@@ -118,9 +116,8 @@ class ReportController extends Controller
         $sector = $this->reportSectorApplication->getSectorWithProposal($request);
 
         $data = [
-            'year' => getValueOrDefault($request->year, [], 0),
-            'periode' => getValueOrDefault($request->batch, [], 0),
-            'subperiode' => getValueOrDefault($request->sub_batch, [], 0),
+            'year' => $this->reportSectorApplication->getYearFilter(),
+            'sub_period' => $this->reportSectorApplication->getSubPeriodFilter(),
             'data' => $sector,
         ];
 
