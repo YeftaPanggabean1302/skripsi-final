@@ -39,13 +39,12 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            const isActive = +record.year === new Date().getFullYear()
-                                ? "Active"
-                                : "Expired";
+                            const isActive =
+                                +record.year === new Date().getFullYear();
 
                             return (
                                 <Tag color={isActive ? "green" : "red"}>
-                                    {isActive ? "Active" : "Expired"}
+                                    {isActive ? "Aktif" : "Tidak Aktif"}
                                 </Tag>
                             );
                         },

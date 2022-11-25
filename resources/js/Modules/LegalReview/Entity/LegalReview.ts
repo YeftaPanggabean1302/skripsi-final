@@ -122,9 +122,8 @@ export enum ELegalReviewStatus {
     DRAFT = "Draft",
     APPROVAL_LEGAL_REVIEW = "Persetujuan Legal Review",
     FEEDBACK_LEGAL_REVIEW = "Masukan Legal Review",
-    LEGAL_REVIEW_APPROVED_FROM_KADIV_DH = "Legal Review Disetujui Kadiv DH",
-    LEGAL_REVIEW_APPROVED_FROM_RECEIVER = "Legal Review Disetujui Penerima",
     LEGAL_REVIEW_UPLOAD_FINAL = "Upload Final Legal Review",
+    PROCESS_UPDATE_PKS = "Proses Update PKS",
 }
 
 export enum EDecision {

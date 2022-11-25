@@ -6,30 +6,14 @@ import { useTableFilter } from "@/Utils/hooks";
 
 import { Route } from "@/Enums/Route";
 
-import { SPMStatus, TDataSPM, TPropsSPM } from "@/Modules/SPM";
+import { TDataSPM, TPropsSPM } from "@/Modules/SPM";
 import { checkPermission, MoneyFormatter } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import { statusSPMColors } from "@/Modules/SPM/Data/Status";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
     const { data } = props;
     const { setQueryParams, implementFilterTable } = useTableFilter<TDataSPM>();
-
-    const getStatusSPMColor = (status: string) => {
-        switch (status) {
-            case SPMStatus.Draft:
-                return "red";
-            case SPMStatus.Feedback:
-                return "yellow";
-            case SPMStatus.Process:
-                return "orange";
-            case SPMStatus.Approval:
-            case SPMStatus.UploadFinal:
-            case SPMStatus.Done:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
 
     const columns: TableColumnsType<TDataSPM> = React.useMemo(
         () => [
@@ -91,7 +75,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 dataIndex: "status",
                 sorter: false,
                 render: (_, record) => (
-                    <Tag color={getStatusSPMColor(record.status)}>
+                    <Tag color={statusSPMColors[record.status]}>
                         {record.status} SPM
                     </Tag>
                 ),

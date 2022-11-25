@@ -9,8 +9,8 @@ export type TDataBAST = {
     secondary_party: string;
     feedback_note?: string;
     attachment: {
-        upload_file: string,
-        upload_file_url: string,
+        upload_file: string;
+        upload_file_url: string;
     };
     proposal_name?: string;
     proposal_id: number;
@@ -61,5 +61,6 @@ export enum EBastStatus {
     Draft = "Draft",
     Feedback = "Masukan",
     UploadFinal = "Upload Final",
+    Rejected = "Ditolak",
     Done = "Done",
 }
