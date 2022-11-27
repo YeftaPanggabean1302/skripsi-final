@@ -49,7 +49,7 @@ class DistributionMemoService extends BaseService
                     )
                 );
             }
-            
+
             return $this->distributionMemo;
         });
     }
@@ -147,7 +147,7 @@ class DistributionMemoService extends BaseService
         });
     }
 
-     /**
+    /**
      * Fungsi ini untuk menjalankan update final upload
      *
      * @param int $id

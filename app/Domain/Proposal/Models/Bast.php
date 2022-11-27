@@ -5,10 +5,12 @@ namespace App\Domain\Proposal\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Notification\Models\Trait\ReminderLog;
+use App\Domain\Proposal\Models\BastAdditionalFile;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -74,5 +76,15 @@ class Bast extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data BAST');
+    }
+
+    /**
+     * Define a one-to-many relationship.
+     *
+     * @return HasMany
+     */
+    public function bastAdditionalFiles(): HasMany
+    {
+        return $this->hasMany(BastAdditionalFile::class);
     }
 }

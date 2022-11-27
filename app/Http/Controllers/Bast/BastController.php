@@ -77,7 +77,7 @@ class BastController extends Controller
             'data' => new BastDetailResource($bast),
             'logs' => $this->bastLogService->getBastLogs($bast->id),
             'attachmentLogs' => $this->bastLogService->getBastAttachmentsHistory($bast->id),
-            'reminder_logs' => ReminderLogResource::collection($bast->reminderLogs()->get()),
+            'reminder_logs' => ReminderLogResource::collection($bast->reminderLogs()->get())->withoutWrapping(),
         ]);
     }
 

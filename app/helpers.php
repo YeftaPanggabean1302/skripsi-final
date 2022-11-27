@@ -198,7 +198,7 @@ if (!function_exists('updateProposalSelectability')) {
      * @param array $attribute
      * @param string $modelPath
      * @param int $proposalId
-     * @return string
+     * @return void
      */
     function updateProposalSelectability(array $attribute, string $modelPath, int $proposalId): void
     {

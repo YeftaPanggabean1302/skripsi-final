@@ -97,12 +97,12 @@ class DistributionMemoController extends Controller
         $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
 
         $props = [
-            'memo' => new MemoDetailResource($distributionMemo),
+            'memo' => (new MemoDetailResource($distributionMemo))->wrap('data'),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
             'logs' => $this->distributionMemoLogService->getDistributionMemoLogs($id),
             'attachmentLogs' => $this->distributionMemoLogService->getDistributionMemoAttachmentsHistory($id),
             'stateMemo' => $stateMemo,
-            'reminder_logs' => ReminderLogResource::collection($distributionMemo->reminderLogs()->get()),
+            'reminder_logs' => ReminderLogResource::collection($distributionMemo->reminderLogs()->get())->withoutWrapping(),
         ];
 
         return Inertia::render('Proposals/DistributionMemo/Detail', $props);

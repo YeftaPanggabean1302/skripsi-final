@@ -14,6 +14,7 @@ use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
+use Illuminate\Support\Str;
 
 class BastService extends BaseService
 {
@@ -22,7 +23,12 @@ class BastService extends BaseService
      *
      * @var array
      */
-    protected $with = ['attachments', 'approvals', 'proposal'];
+    protected $with = [
+        'attachments',
+        'approvals',
+        'proposal',
+        'bastAdditionalFiles',
+    ];
 
     public function __construct(private readonly Bast $bast)
     {
@@ -67,11 +73,11 @@ class BastService extends BaseService
             if ($attrBast['status'] === ProposalStatus::PROCESS) {
                 event(new ApprovalEvent(
                     $this->bast,
-                    RoleList::TJSL_FUNCTION_HEAD,
+                    RoleList::TJSL_COORDINATOR,
                     TriggerModuleName::APPROVAL
                 ));
             }
-            
+
             return $this->bast;
         });
     }
@@ -92,7 +98,6 @@ class BastService extends BaseService
             $bast->saveOrFail();
 
             if ($oldBast->proposal_id != $attrBast['proposal_id']) {
-
                 $oldAllocatedBudget = Fpkk::where([
                     ['proposal_id', $oldBast->proposal_id],
                     ['status', ProposalStatus::DONE],
@@ -153,7 +158,7 @@ class BastService extends BaseService
             if ($attrBast['status'] === ProposalStatus::PROCESS) {
                 event(new ApprovalEvent(
                     $bast,
-                    RoleList::TJSL_FUNCTION_HEAD,
+                    RoleList::TJSL_COORDINATOR,
                     TriggerModuleName::APPROVAL
                 ));
             }
@@ -234,17 +239,21 @@ class BastService extends BaseService
         DB::transaction(function () use ($id, $attributes) {
             $bast = $this->bast->findOrFail($id);
 
-            if (!empty($attributes['upload_file'])) {
-                $bast->attachments()->create($attributes);
+            foreach ($attributes as $key => $value) {
+                if ($key === 'upload_file' && !empty($value)) {
+                    $bast->attachments()->create(collect($attributes)->only('upload_file')->toArray());
+                }
+
+                if ($key !== 'upload_file' && !empty($value)) {
+                    $relation = 'attachment' . ucfirst(Str::plural($key));
+                    $bast->bastAdditionalFiles()->create(['bast_id' => $bast->id])->{$relation}()->create(['upload_file' => $attributes[$key]]);
+                }
             }
 
             $bast->update(['status' => ProposalStatus::DONE]);
-
             $bast->update([
                 'attachment_final_id' => $bast->attachments()->latest()->value('id'),
             ]);
-
-            return $bast;
         });
     }
 }
