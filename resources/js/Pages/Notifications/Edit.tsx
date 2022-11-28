@@ -43,6 +43,7 @@ import * as yup from "yup";
 
 type TProps = {
     module_options: SelectOption[];
+    whatsapp_template_options: SelectOption[];
     data: TDataNotificationSetting;
 };
 
@@ -66,6 +67,16 @@ const schema: yup.SchemaOf<TFormNotificationSetting> = yup.object().shape({
     template_name: yup.string().nullable(),
     body: yup.string().required("Input deskripsi wajib diisi"),
     is_active: yup.boolean(),
+    whatsapp_template_id: yup
+        .number()
+        .required()
+        .when("send_via", {
+            is: "whatsapp",
+            then: yup
+                .number()
+                .nullable()
+                .required("Field template name wajib diisi"),
+        }),
 });
 
 const yupSync = createYupSync(schema);
@@ -176,8 +187,7 @@ const Edit = (props: TProps): JSX.Element => {
                     cc: data.cc,
                     bcc: data.bcc,
                     subject: data.subject,
-                    template_namespace: data.template_namespace,
-                    template_name: data.template_name,
+                    whatsapp_template_id: data.template_id,
                     body: data.body,
                     send_via: data.is_email ? "email" : "whatsapp",
                     is_active: data.is_active,
@@ -339,25 +349,20 @@ const Edit = (props: TProps): JSX.Element => {
                                     {watchSendVia === "whatsapp" && (
                                         <>
                                             <Form.Item
-                                                name="template_namespace"
-                                                label="Template Namespace"
+                                                name="whatsapp_template_id"
+                                                label="Template Name"
                                                 rules={[
                                                     yupSync(
-                                                        "template_namespace",
+                                                        "whatsapp_template_id",
                                                     ),
                                                 ]}
                                             >
-                                                <Input placeholder="Template Namespace dari jatis" />
-                                            </Form.Item>
-
-                                            <Form.Item
-                                                name="template_name"
-                                                label="Template Name"
-                                                rules={[
-                                                    yupSync("template_name"),
-                                                ]}
-                                            >
-                                                <Input placeholder="Template Name dari jatis" />
+                                                <Select
+                                                    options={
+                                                        props.whatsapp_template_options
+                                                    }
+                                                    placeholder="Template Name dari jatis"
+                                                />
                                             </Form.Item>
                                         </>
                                     )}

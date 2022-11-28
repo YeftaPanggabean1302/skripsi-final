@@ -15,6 +15,7 @@ export type TDataNotificationSetting = {
     is_whatsapp: boolean;
     is_email: boolean;
     is_active: boolean;
+    template_id: number;
     template_namespace: string | null;
     template_name: string | null;
     created_at: string;
@@ -32,9 +33,8 @@ export type TFormNotificationSetting = {
     bcc: string | null;
     subject: string | null;
     body: string;
-    template_namespace: string | null;
-    template_name: string | null;
     is_active: boolean;
+    whatsapp_template_id: number;
 };
 
 export type TPropsNotificationSettings = {

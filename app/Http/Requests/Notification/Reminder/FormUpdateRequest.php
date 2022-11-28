@@ -36,8 +36,7 @@ class FormUpdateRequest extends FormRequest
             'bcc' => ['nullable'],
             'subject' => ['required_if:send_via,email'],
             'body' => ['required'],
-            'template_namespace' => ['required_if:send_via,whatsapp'],
-            'template_name' => ['required_if:send_via,whatsapp'],
+            'whatsapp_template_id' => ['required_if:send_via,whatsapp'],
         ];
     }
 
@@ -60,6 +59,7 @@ class FormUpdateRequest extends FormRequest
             'bcc' => 'BCC',
             'subject' => 'Judul',
             'body' => 'Deskripsi',
+            'whatsapp_template_id' => 'Pilih Template Whatsapp',
         ];
     }
 
@@ -121,8 +121,7 @@ class FormUpdateRequest extends FormRequest
     private function changeValueIfEmailActived(): array
     {
         return [
-            'template_namespace' => !$this->input('is_email') ? $this->input('template_namespace') : null,
-            'template_name' => !$this->input('is_email') ? $this->input('template_name') : null,
+            'whatsapp_template_id' => !$this->input('is_email') ? $this->input('whatsapp_template_id') : null,
         ];
     }
 }

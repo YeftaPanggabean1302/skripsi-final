@@ -18,6 +18,7 @@ export type TDataReminder = {
   subject: string;
   template_namespace: string;
   template_name: string;
+  template_id: number;
   body: string;
   created_at: string;
   created_by: string;
@@ -38,6 +39,7 @@ export type TFormReminder = {
   bcc: string;
   subject: string;
   body: string;
+  whatsapp_template_id: number;
 };
 
 export type TPropsReminders = {
