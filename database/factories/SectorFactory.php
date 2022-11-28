@@ -24,7 +24,7 @@ class SectorFactory extends Factory
         return [
             'name' => $this->faker->city,
             'description' => $this->faker->paragraph(rand(1, 3)),
-            'year' => $this->faker->numberBetween(1989, 2022),
+            'year' => $this->faker->numberBetween(2022, 2023),
             'budget_amount' => (float) $this->faker->numberBetween(1000000000, 5000000000),
             'is_active' => true,
             'created_by' => 1,

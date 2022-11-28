@@ -114,7 +114,7 @@ class FpkkController extends Controller
             'attachmentLogs' => $this->fpkkLogService->getFpkkAttachmentsHistory($id),
             'headcountData' => $fpkkData->headcount ? new HeadcountDetailResource($fpkkData->headcount) : null,
             'currentPhase' => $currentPhase ? new CurrentPhaseResource($currentPhase) : null,
-            'reminder_logs' => ReminderLogResource::collection($fpkkData->reminderLogs()->get()),
+            'reminder_logs' => ReminderLogResource::collection($fpkkData->reminderLogs()->get())->withoutWrapping(),
         ];
 
         return Inertia::render('FPKK/Detail', $props);

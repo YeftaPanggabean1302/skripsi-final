@@ -132,6 +132,10 @@ class BastCrudApplication
     {
         $this->bastService->finalUpload($id, [
             'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
         ]);
     }
 

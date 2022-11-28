@@ -440,27 +440,27 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         </Row>
                                         {data.data.status ===
                                             EFPKKStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{
-                                                    marginBottom: "1rem",
-                                                }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Feedback
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .feedback_note
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={7}>
+                                                        <Typography.Text type="secondary">
+                                                            Feedback
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.data
+                                                                    .feedback_note
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                     </Col>
                                 </Row>
                             </Card>
@@ -585,29 +585,29 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 </Row>
                                                 {data.data.headcount_status ===
                                                     EHeadcountStatus.FEEDBACK && (
-                                                    <Row
-                                                        gutter={[16, 24]}
-                                                        style={{
-                                                            marginBottom:
-                                                                "1rem",
-                                                        }}
-                                                    >
-                                                        <Col span={7}>
-                                                            <Typography.Text type="secondary">
-                                                                Feedback
-                                                                Headcount
-                                                            </Typography.Text>
-                                                        </Col>
-                                                        <Col span={15}>
-                                                            <Typography.Text>
-                                                                {
-                                                                    data.data
-                                                                        .feedback_note
-                                                                }
-                                                            </Typography.Text>
-                                                        </Col>
-                                                    </Row>
-                                                )}
+                                                        <Row
+                                                            gutter={[16, 24]}
+                                                            style={{
+                                                                marginBottom:
+                                                                    "1rem",
+                                                            }}
+                                                        >
+                                                            <Col span={7}>
+                                                                <Typography.Text type="secondary">
+                                                                    Feedback
+                                                                    Headcount
+                                                                </Typography.Text>
+                                                            </Col>
+                                                            <Col span={15}>
+                                                                <Typography.Text>
+                                                                    {
+                                                                        data.data
+                                                                            .feedback_note
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    )}
                                             </Col>
                                         </Row>
                                     </Card>

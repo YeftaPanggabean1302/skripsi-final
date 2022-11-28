@@ -6,9 +6,6 @@ import DistributionMemoCard from "@/Components/Detail/DistributionMemo/Distribut
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
 import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/DistributionMemoProposalList";
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -23,7 +20,7 @@ import {
     TStateMemo,
 } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
-import { Card, Col, Row } from "antd";
+import { Col, Row } from "antd";
 import React from "react";
 
 type TDataMemosProps = {
@@ -38,13 +35,8 @@ type TDataMemosProps = {
     reminder_logs: LogReminder[];
 };
 
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
-
 const DetailPage = (props: TDataMemosProps): JSX.Element => {
-    const { memo, proposalMemo, stateMemo, logs } = props;
+    const { memo, proposalMemo, stateMemo } = props;
 
     return (
         <Main
@@ -56,7 +48,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                 },
                 {
                     label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${memo?.data?.id}`,
+                    href: `${Route.DistributionMemo}/${memo?.data.id}`,
                 },
             ]}
         >

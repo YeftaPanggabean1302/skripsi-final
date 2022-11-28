@@ -134,7 +134,7 @@ BAST,Tambah BAST,,Staff TJSL,,,,,,,,,,,
 BAST,Detail BAST,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
 BAST,Edit BAST,,Staff TJSL,,,,,,,,,,,
 BAST,Hapus BAST,,Staff TJSL,,,,,,,,,,,
-BAST,Keputusan BAST,,,,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,
+BAST,Keputusan BAST,,,Koordinator TJSL,,,,,,,,,,
 BAST,Download BAST Final,,Staff TJSL,,,,,,,,,,,
 BAST,Upload BAST Final,,Staff TJSL,,,,,,,,,,,
 SPM/PUM,Daftar SPM/PUM,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP

@@ -66,7 +66,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                         </Col>
                         <Col span={15}>
                             <Typography.Link
-                                href={`/commons${Route.AttachmentShow}/${memo.attachment_url}`}
+                                href={`/commons${Route.AttachmentShow}/${memo?.attachment_url}`}
                                 target="_blank"
                                 italic
                                 style={{
