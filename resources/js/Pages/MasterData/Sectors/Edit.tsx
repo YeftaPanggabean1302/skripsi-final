@@ -133,6 +133,7 @@ const CreatePage = ({ data }: TPropsSector) => {
                         <Form.Item
                             name="is_active"
                             rules={[yupSync("is_active")]}
+                            valuePropName="checked"
                         >
                             <Checkbox>Status</Checkbox>
                         </Form.Item>
