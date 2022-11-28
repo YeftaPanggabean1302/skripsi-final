@@ -39,6 +39,11 @@ class BastAdditionalFile extends Model
         return $this->morphClass ?: self::class;
     }
 
+    /**
+     * Define an inverse one-to-one or many relationship.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
     public function bast(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Bast::class);
