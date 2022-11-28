@@ -141,10 +141,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     checkPermission(
                         permissions,
                         Permission.keputusanAssessment,
-                    ) &&
-                    Number(data.assessment_phases?.role_id) ===
-                        props.user.info.role.id &&
-                    "Persetujuan " + props.user.info.role.name;
+                    ) && "Persetujuan";
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
                 authorized =
@@ -240,7 +237,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         <Space>
                                             {!data.is_draft &&
                                                 data.phase !==
-                                                    EProposalPhaseType.DONE && (
+                                                EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
@@ -600,24 +597,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                         {data.status_assessment ===
                                             EProposalStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Keterangan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.assessment_feedback
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Keterangan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.assessment_feedback
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}

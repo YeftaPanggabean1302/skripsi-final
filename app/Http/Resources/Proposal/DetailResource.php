@@ -88,24 +88,9 @@ class DetailResource extends JsonResource
             'status_survey' => optional($this->survey)->status,
             'status_assessment' => optional($this->assessment)->status,
             'assessment_feedback' => $this->getAssessmentFeedback(),
-            'assessment_phases' => $this->assessmentPhases(),
             'attachments' => AttachmentResource::collection($attachments),
             'reminder_logs' => ReminderLogArrayResource::collection($this->reminderLogs()),
         ];
-    }
-
-    /**
-     * Get phases assessment
-     *
-     * @return mixed
-     */
-    public function assessmentPhases(): mixed
-    {
-        if ($assessment = $this->assessment()->first()) {
-            return $assessment->phases()->notApproved()->first(['status', 'description', 'role_id']);
-        }
-
-        return null;
     }
 
     /**

@@ -206,9 +206,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanAssessment,
-                                    ) &&
-                                    Number(assessment.phases?.role_id) ===
-                                    props.user.info.role.id && (
+                                    ) && (
                                         <Button
                                             type="primary"
                                             htmlType="button"
@@ -411,9 +409,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanAssessment,
-                                    ) &&
-                                    Number(assessment.phases?.role_id) ===
-                                    props.user.info.role.id && (
+                                    ) && (
                                         <Row
                                             style={{
                                                 marginTop: "1.5rem",
