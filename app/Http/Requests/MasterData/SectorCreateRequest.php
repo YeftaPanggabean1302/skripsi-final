@@ -47,4 +47,19 @@ class SectorCreateRequest extends FormRequest
             'is_active' => 'Aktif',
         ];
     }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'is_active' => $this->has('is_active') ? $this->input('is_active') : false,
+            ]
+        );
+    }
 }

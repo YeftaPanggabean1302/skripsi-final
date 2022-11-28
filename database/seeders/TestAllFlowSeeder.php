@@ -121,6 +121,7 @@ class TestAllFlowSeeder extends Seeder
             ]);
 
             $distributionMemo->update(['attachment_final_id' => $distributionMemo->attachments->first()->id]);
+            $proposal->update(['is_assigned_to_memo' => true]);
 
             return $distributionMemo;
         });

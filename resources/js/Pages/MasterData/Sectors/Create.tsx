@@ -9,7 +9,7 @@ import { useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormSectors } from "@/Modules/Sectors";
-import { createYupSync, each3Digits, anyComma } from '@/Utils/utils';
+import { createYupSync, each3Digits, anyComma, MoneyFormatter } from '@/Utils/utils';
 
 const DummyYears = [
     {
@@ -114,7 +114,7 @@ const CreatePage = () => {
                                 placeholder="Jumlah Anggaran"
                                 style={{ width: '100%' }}
                                 formatter={(value) =>
-                                    `${value}`?.replace(each3Digits, ",")
+                                    `${value}`?.replace(each3Digits, ".")
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                             />
@@ -123,6 +123,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="is_active"
                             rules={[yupSync("is_active")]}
+                            valuePropName="checked"
                         >
                             <Checkbox>Status</Checkbox>
                         </Form.Item>
