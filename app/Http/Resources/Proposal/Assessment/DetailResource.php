@@ -33,7 +33,6 @@ class DetailResource extends JsonResource
             'status' => $this->status,
             'attachments' => new AttachmentCollection($this->whenLoaded('attachments')),
             'approvals' => new ApprovalCollection($this->whenLoaded('approvals')),
-            'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
             'approved_budget' => $this->proposal->approved_budget,
         ];
     }

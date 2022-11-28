@@ -36,11 +36,6 @@ class ModuleName extends Enum
 
         switch ($module) {
             case self::ASSESSMENT:
-                $roles = [
-                    RoleList::TJSL_COORDINATOR,
-                    RoleList::TJSL_FUNCTION_HEAD,
-                ];
-                break;
             case self::FSA:
             case self::SURVEY:
             case self::DISTRIBUTION_MEMO:
