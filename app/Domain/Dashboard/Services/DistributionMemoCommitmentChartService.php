@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
+use DivisionByZeroError;
 
 class DistributionMemoCommitmentChartService
 {
@@ -43,7 +44,12 @@ class DistributionMemoCommitmentChartService
         }
 
         foreach ($data as $key => $value) {
-            $percentage = ($value / $commitmentSum) * 100;
+            try {
+                $percentage = ($value / $commitmentSum) * 100;
+            } catch (DivisionByZeroError) {
+                $percentage = 0;    
+            }
+            
             $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
