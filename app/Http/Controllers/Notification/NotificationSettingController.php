@@ -55,7 +55,7 @@ class NotificationSettingController extends Controller
     {
         return Inertia::render('Notifications/Create', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
-            'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
+            'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'namespace'),
         ]);
     }
 
@@ -87,7 +87,7 @@ class NotificationSettingController extends Controller
         return Inertia::render('Notifications/Edit', [
             'module_options' => convertToSelectOptions(ModuleName::getValues()),
             'data' => new EditResource($data),
-            'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
+            'whatsapp_template_options' => convertToSelectOptions($this->notificationSettingCrudApplication->getWhatsappTemplateOptions(), 'id', 'namespace'),
         ]);
     }
 

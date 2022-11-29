@@ -56,6 +56,6 @@ class ReminderCrudApplication
      */
     public function getWhatsappTemplateOptions(): Collection
     {
-        return WhatsappTemplate::get(['id', 'name']);
+        return WhatsappTemplate::get(['id', 'namespace']);
     }
 }

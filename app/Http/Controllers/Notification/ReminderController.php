@@ -52,7 +52,7 @@ class ReminderController extends Controller
         return Inertia::render('Reminders/Create', [
             'reminder_name_options' => convertToSelectOptions(ReminderName::getValues()),
             'reminder_every_options' => convertToSelectOptions(ReminderEvery::getValues()),
-            'whatsapp_template_options' => convertToSelectOptions($this->reminderCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
+            'whatsapp_template_options' => convertToSelectOptions($this->reminderCrudApplication->getWhatsappTemplateOptions(), 'id', 'namespace'),
         ]);
     }
 
@@ -84,7 +84,7 @@ class ReminderController extends Controller
         return Inertia::render('Reminders/Edit', [
             'reminder_name_options' => convertToSelectOptions(ReminderName::getValues()),
             'reminder_every_options' => convertToSelectOptions(ReminderEvery::getValues()),
-            'whatsapp_template_options' => convertToSelectOptions($this->reminderCrudApplication->getWhatsappTemplateOptions(), 'id', 'name'),
+            'whatsapp_template_options' => convertToSelectOptions($this->reminderCrudApplication->getWhatsappTemplateOptions(), 'id', 'namespace'),
             'data' => new EditResource($data),
         ]);
     }
