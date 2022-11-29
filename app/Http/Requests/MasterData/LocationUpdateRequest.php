@@ -29,6 +29,7 @@ class LocationUpdateRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'province' => ['required', 'string', 'max:100'],
             'postal_code' => ['required', 'string', 'max:20'],
+            'region' => ['required', 'string', 'max:100']
         ];
     }
 
@@ -45,6 +46,7 @@ class LocationUpdateRequest extends FormRequest
             'city' => 'Kota',
             'province' => 'Provinsi',
             'postal_code' => 'Kode Pos',
+            'region' => 'Wilayah'
         ];
     }
 }
