@@ -289,12 +289,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                         <Form.Item
                             rules={[yupSync("proposalArray")]}
                             name="proposalArray"
-                            normalize={(value) => {
-                                return value?.map((item) => ({
-                                    id_proposal: item.id,
-                                    total: item.total_budget,
-                                }));
-                            }}
                         >
                             <DistributionMemoProposalListInput
                                 proposalMemo={props?.proposalMemo}

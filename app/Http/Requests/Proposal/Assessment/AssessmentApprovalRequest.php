@@ -26,8 +26,39 @@ class AssessmentApprovalRequest extends FormRequest
     {
         return [
             'approve' => ['required', 'string'],
-            'upload_file' => ['required_if:approve,' . ApprovalState::REJECTED],
-            'notes' => ['required_if:approve,' . ApprovalState::FEEDBACK]
+            'notes' => ['required_if:approve,' . ApprovalState::FEEDBACK],
+            'is_generate' => ['boolean'],
+            'rejected_number' => ['required_if:is_generate,1'],
         ];
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'approve' => 'Kesimpulan Assessment',
+            'notes' => 'Catatan Masukan',
+            'is_generate' => 'Generate Dokumen Surat Penolakan',
+            'rejected_number' => 'Nomor Surat Penolakan',
+        ];
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'is_generate' => $this->boolean('is_generate'),
+            ]
+        );
     }
 }

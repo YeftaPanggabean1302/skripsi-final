@@ -5,27 +5,41 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <link rel="stylesheet" href="https://unpkg.com/tailwindcss@2.2.19/dist/tailwind.min.css" />
 </head>
   <style>
         body {
             font-family: 'Times New Roman', sans-serif;
             font-size: 16px;
+            line-height:  1.5;
             width: 21cm;
             height: 29.7cm;
             margin: 30mm 30mm 30mm 40mm; 
         }
+        blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
+          margin: 0
+        }
+        #head {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        #head table {
+          width: fit-content
+        }
+        #date {
+          text-align: right;
+          margin-bottom: 40px;
+        }
     </style>
 <body>
     <img style="height: 80px;margin-top:-25mm;margin-left:-10mm;" src="{{ asset('images/smi.png') }}" alt="">
-    <div class="grid grid-cols-2">
-        <table style="width: fit-content">
+    <div id="head">
+        <table>
             <tr>
               <td>No:</td>
               <td><b>S-2/SMI/DMR/DSP/0222</b></td>
             </tr>
         </table>
-        <div class="text-right mb-10"><b>4 Februari 2022</b></div>
+        <div id="date"><b>4 Februari 2022</b></div>
     </div>
 
     <div id="body">

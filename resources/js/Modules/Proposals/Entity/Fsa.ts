@@ -4,8 +4,9 @@ export type TFormFsa = {
 };
 
 export type TApprovalFSA = {
-    upload_file: string;
     approve: string;
+    is_generate: boolean;
+    rejected_number: string;
 };
 
 export type TUploadFinalFSA = {

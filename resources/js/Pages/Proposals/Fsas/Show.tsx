@@ -23,10 +23,16 @@ import FileInfo from "@/Components/Text/FileInfo";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { pdfFileType, useLoading } from "@/Modules/Common";
+import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
-    upload_file: yup.string(),
     approve: yup.string().required("Field Keputusan wajib diisi"),
+    is_generate: yup.boolean(),
+    rejected_number: yup.string().when("is_generate", {
+        is: 1,
+        then: yup.string().required(),
+    }),
 });
 
 const schemaUploadFinal: yup.SchemaOf<TUploadFinalFSA> = yup.object().shape({
@@ -52,16 +58,13 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
     const [form] = Form.useForm();
     const [isApprove, setIsApprove] = React.useState(true);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        setValue,
-    } = useForm<TApprovalFSA | TUploadFinalFSA>({
+    const { handleSubmit, control, setError, setValue, watch } = useForm<
+        TApprovalFSA | TUploadFinalFSA
+    >({
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-                fsa.data.status === EProposalStatus.UploadFinal
+            fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -223,9 +226,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : `${proposal.status_fsa ||
-                                            "Proses"
-                                            } ${proposal.phase}`}
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -307,7 +311,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                    EProposalStatus.Approval &&
+                                        EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanFsa,
@@ -320,81 +324,84 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             }}
                                         >
                                             <Col
-                                                span={24}
+                                                span={12}
                                                 style={{
                                                     display: "inline-flex",
                                                 }}
                                             >
-                                                <Col
-                                                    span={12}
-                                                    style={{
-                                                        marginRight: "12px",
-                                                    }}
-                                                >
-                                                    <Typography.Text
+                                                <Row style={{ width: "100%" }}>
+                                                    <Col
+                                                        span={24}
                                                         style={{
-                                                            marginBottom: "5px",
+                                                            marginRight: "12px",
                                                         }}
                                                     >
-                                                        Kesimpulan FSA
-                                                    </Typography.Text>
-                                                    <ControlledSelectInput
-                                                        name="approve"
-                                                        label=""
-                                                        control={control}
-                                                        placeholder="Pilih Keputusan FSA"
-                                                        options={
-                                                            approval_state_options
-                                                        }
-                                                        disabled={isLoading}
-                                                        defaultActiveFirstOption={
-                                                            false
-                                                        }
-                                                        onSelect={(e) =>
-                                                            handleOnChangeApprove(
-                                                                e,
-                                                            )
-                                                        }
-                                                    />
-                                                </Col>
+                                                        <Typography.Text
+                                                            style={{
+                                                                marginBottom:
+                                                                    "5px",
+                                                            }}
+                                                        >
+                                                            Kesimpulan FSA
+                                                        </Typography.Text>
+                                                        <ControlledSelectInput
+                                                            name="approve"
+                                                            label=""
+                                                            control={control}
+                                                            placeholder="Pilih Keputusan FSA"
+                                                            options={
+                                                                approval_state_options
+                                                            }
+                                                            disabled={isLoading}
+                                                            defaultActiveFirstOption={
+                                                                false
+                                                            }
+                                                            onSelect={(e) =>
+                                                                handleOnChangeApprove(
+                                                                    e,
+                                                                )
+                                                            }
+                                                        />
+                                                    </Col>
 
-                                                <Col span={12}>
                                                     {!isApprove && (
                                                         <>
-                                                            <Typography.Text
-                                                                style={{
-                                                                    marginBottom:
-                                                                        "5px",
-                                                                }}
-                                                            >
-                                                                Tambah File
-                                                                Penolakan
-                                                            </Typography.Text>
-                                                            <ControlledFileInput
-                                                                accept={
-                                                                    pdfFileType
-                                                                }
-                                                                placeholder="Upload"
-                                                                label=""
-                                                                control={
-                                                                    control
-                                                                }
-                                                                name="upload_file"
-                                                                labelCol={{
-                                                                    xs: 24,
-                                                                }}
-                                                                module="fsas"
-                                                            />
+                                                            <Col span={24}>
+                                                                <ControlledCheckboxInput
+                                                                    control={
+                                                                        control
+                                                                    }
+                                                                    name="is_generate"
+                                                                    label="Generate Surat Penolakan"
+                                                                />
+                                                            </Col>
+                                                            {watch(
+                                                                "is_generate",
+                                                            ) && (
+                                                                <Col span={24}>
+                                                                    <ControlledTextInput
+                                                                        control={
+                                                                            control
+                                                                        }
+                                                                        labelCol={{
+                                                                            xs: 24,
+                                                                        }}
+                                                                        name="rejected_number"
+                                                                        label="Nomor Surat"
+                                                                        placeholder="Nomor Surat"
+                                                                    />
+                                                                </Col>
+                                                            )}
                                                         </>
                                                     )}
-                                                </Col>
+                                                </Row>
                                             </Col>
                                         </Row>
                                     )}
 
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                    EProposalStatus.UploadFinal &&
+                                        EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadFsaFinal,
@@ -460,13 +467,30 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     EProposalStatus.Rejected && (
                                         <div style={{ marginTop: "3rem" }}>
                                             <FileInfo
+                                                label="Link File FSA"
                                                 title={
                                                     fsa.data.approvals[0]?.attachment
                                                         .upload_file
                                                 }
+                                                link={
+                                                    fsa.data.attachments[0]
+                                                        .upload_file_url
+                                                }
                                             />
-                                        </div>
-                                    )}
+                                        </Col>
+                                    </Row>
+                                )}
+                                {fsa.data.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            title={
+                                                fsa.data.approvals[0].attachment
+                                                    .upload_file
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Form>
                         </Col>
                     </Row>

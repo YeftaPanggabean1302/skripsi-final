@@ -10,8 +10,13 @@ export type TFormAssessment = {
 
 export type TFormApprovalAssessment = {
     approve: string;
-    upload_file: string;
     notes: string;
+    is_generate: boolean;
+    rejected_number: string;
+};
+
+export type TUploadFinalAssessment = {
+    upload_file: string;
 };
 
 export type TDataAssessment = {
@@ -37,7 +42,7 @@ export type TDataAssessmentDetail = {
     phases?: {
         status: string;
         description: string;
-        role_id: string|number;
+        role_id: string | number;
     };
 };
 
