@@ -97,7 +97,7 @@ class DistributionMemoController extends Controller
         $proposalDistributionMemo = $this->proposalMemoDetailApplication->fetch($request, $id);
 
         $props = [
-            'memo' => (new MemoDetailResource($distributionMemo))->wrap('data'),
+            'memo' => new MemoDetailResource($distributionMemo),
             'proposalMemo' => (new ProposalMemoDetailCollection($proposalDistributionMemo->items))->additional(['meta' => $proposalDistributionMemo->meta]),
             'logs' => $this->distributionMemoLogService->getDistributionMemoLogs($id),
             'attachmentLogs' => $this->distributionMemoLogService->getDistributionMemoAttachmentsHistory($id),
