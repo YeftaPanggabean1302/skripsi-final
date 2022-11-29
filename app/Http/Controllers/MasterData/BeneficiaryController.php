@@ -173,6 +173,6 @@ class BeneficiaryController extends Controller
     {
         $this->beneficiaryDocumentCrudApplication->delete((int) $id_document);
 
-        return ApplicationLayer::responseSuccess("beneficiaries/{(int) $id}", 'Data dokumen penerima bantuan berhasil di hapus');
+        return ApplicationLayer::responseSuccess('beneficiaries/' . (int) $id, 'Data dokumen penerima bantuan berhasil di hapus');
     }
 }
