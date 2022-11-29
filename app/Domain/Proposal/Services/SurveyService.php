@@ -10,6 +10,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Survey;
 use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -158,7 +159,14 @@ class SurveyService extends BaseService
                     'state' => ApprovalState::REJECTED,
                     'approved_by' => Auth::id(),
                 ]);
-                $survey->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
+
+                if ($attributes['is_generate']) {
+                    $filename = $this->generateDocumentRejected($survey, $attributes);
+                    $survey->approvals()->first()->attachment()->create([
+                        'upload_file' => 'surveys/' . $filename,
+                    ]);
+                }
+
                 event(new ApprovalEvent($survey, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
             });
         });
@@ -187,5 +195,25 @@ class SurveyService extends BaseService
                 }
             });
         });
+    }
+
+    /**
+     * Generate document rejected
+     *
+     * @param Survey $survey
+     * @return string
+     */
+    public function generateDocumentRejected(Survey $survey, array $attributes): string
+    {
+        $filename = 'rejected_survey_' . time() . '.pdf';
+        PDF::loadView('proposal.pdf.rejected-document', [
+            'rejected_number' => $attributes['rejected_number'],
+            'stakeholder_proposer' => $survey->proposal->stakeholder->proposer,
+            'stakeholder_institution' => $survey->proposal->stakeholder->institution,
+            'stakeholder_address' => $survey->proposal->stakeholder->address,
+            'stakeholder_phone_number' => $survey->proposal->stakeholder->phone1,
+        ])->save(storage_path('app/public/surveys/' . $filename));
+
+        return $filename;
     }
 }

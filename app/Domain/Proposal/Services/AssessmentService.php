@@ -12,6 +12,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
+use Barryvdh\DomPDF\Facade\PDF;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -173,15 +174,14 @@ class AssessmentService extends BaseService
                     'state' => ApprovalState::REJECTED,
                     'approved_by' => Auth::id(),
                 ]);
-                $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
 
-                if ($phase = $assessment->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                if ($attributes['is_generate']) {
+                    $filename = $this->generateDocumentRejected($assessment, $attributes);
+                    $assessment->approvals()->first()->attachment()->create([
+                        'upload_file' => 'fsas/' . $filename,
+                    ]);
                 }
-                $assessment->phases()->notApproved()->update([
-                    'status' => PhaseStatus::REJECTED,
-                    'approved_by' => Auth::id(),
-                ]);
+                event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             });
         });
     }
@@ -265,5 +265,25 @@ class AssessmentService extends BaseService
                 }
             });
         });
+    }
+
+    /**
+     * Generate document rejected
+     *
+     * @param Assessment $assessment
+     * @return string
+     */
+    public function generateDocumentRejected(Assessment $assessment, array $attributes): string
+    {
+        $filename = 'rejected_assessment_' . time() . '.pdf';
+        PDF::loadView('proposal.pdf.rejected-document', [
+            'rejected_number' => $attributes['rejected_number'],
+            'stakeholder_proposer' => $assessment->proposal->stakeholder->proposer,
+            'stakeholder_institution' => $assessment->proposal->stakeholder->institution,
+            'stakeholder_address' => $assessment->proposal->stakeholder->address,
+            'stakeholder_phone_number' => $assessment->proposal->stakeholder->phone1,
+        ])->save(storage_path('app/public/assessments/' . $filename));
+
+        return $filename;
     }
 }
