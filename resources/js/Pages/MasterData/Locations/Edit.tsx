@@ -5,13 +5,13 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
-import { Main } from "../../../Layouts/Main";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import { Route, EndpointRoute } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
-import { useServerError, setServerError } from "../../../Utils/error";
-import ContainerForm from "../../../Components/Form/Components/Container";
-import { TFormLocation, TPropsLocation } from "../../../Modules/Locations";
+import { Main } from "@/Layouts/Main";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { Route, EndpointRoute } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
+import { useServerError, setServerError } from "@/Utils/error";
+import ContainerForm from "@/Components/Form/Components/Container";
+import { TFormLocation, TPropsLocation } from "@/Modules/Locations";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
