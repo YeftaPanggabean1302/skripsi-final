@@ -1,6 +1,7 @@
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
 import { FormInstance, RuleObject, RuleRender } from "antd/lib/form";
+import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
@@ -78,7 +79,7 @@ export const deleteArrayByValues = (
     delVal: string[],
 ): string[] => {
     for (let i = 0; i < delVal.length; i++) {
-        var index = arr.indexOf(delVal[i]);
+        const index = arr.indexOf(delVal[i]);
         if (index !== -1) {
             arr.splice(index, 1);
         }
@@ -264,6 +265,19 @@ export const toHSL = (str: string, optsProps?: IOptsProps): string => {
     const l = range(hash, opts.lit[0], opts.lit[1]);
 
     return `hsl(${h}, ${s}%, ${l}%)`;
+};
+
+export const generatePalette = (arr: string[]): string[] => {
+    let colors = [];
+    if (arr.length <= PaletteCategory10.length) {
+        colors = arr.map((e, i) => PaletteCategory10[i]);
+    } else if (schemePaired[arr.length]) {
+        colors = arr.map((e, i) => schemePaired[arr.length][i]);
+    } else {
+        colors = arr.map((e, i) => interpolateRainbow(i / arr.length));
+    }
+    colors.length = arr.length;
+    return colors;
 };
 
 export const normalizeArticle = (article: string) =>
