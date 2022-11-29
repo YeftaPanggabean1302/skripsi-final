@@ -8,7 +8,6 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import {
-    TDataBeneficiary,
     TFormBeneficiaryDocument,
 } from "@/Modules/Beneficiary";
 import { Inertia } from "@inertiajs/inertia";
@@ -29,13 +28,12 @@ const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
 });
 
 type TPropsBeneficiaryDocument = {
-    data: TDataBeneficiary;
-    beneficiary_id: number;
+    beneficiaryId: number;
     supportDocument: TDataSupportDocument[];
 };
 
 const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
-    const { data, supportDocument, beneficiary_id } = props;
+    const { supportDocument, beneficiaryId } = props;
 
     const { isLoading, setIsLoading } = useLoading();
     const [choosenDocument, setChoosenDocument] =
@@ -58,7 +56,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     const onSubmit = handleSubmit((beneficieryDocument) => {
         setIsLoading(true);
         return Inertia.post(
-            `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiary_id}/add_document`,
+            `${EndpointRoute.CreateBeneficiaryDocument}/${beneficiaryId}/add_document`,
             beneficieryDocument,
             {
                 onFinish: () => {
@@ -74,7 +72,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
     });
 
     const cancelHandler = () => {
-        Inertia.get(`${Route.Beneficiary}/${beneficiary_id}`);
+        Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
     };
 
     const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
@@ -130,11 +128,11 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                 },
                 {
                     label: "Detail Penerima Bantuan",
-                    href: `${Route.Beneficiary}/${data?.id}`,
+                    href: `${Route.Beneficiary}/${beneficiaryId}`,
                 },
                 {
                     label: "Tambah Dokumen Pendukung",
-                    href: `${Route.Beneficiary}/${data?.id}/add_document`,
+                    href: `${Route.Beneficiary}/${beneficiaryId}/add_document`,
                 },
             ]}
         >
