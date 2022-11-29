@@ -151,7 +151,7 @@ class SurveyController extends Controller
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->surveyApplication->approved($id);
         } else {
-            $this->surveyApplication->rejected($id, $request->only('upload_file'));
+            $this->surveyApplication->rejected($id, $request->validated());
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");
