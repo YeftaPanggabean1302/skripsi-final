@@ -25,6 +25,7 @@ export type TFormLocation = Pick<
 export type TPropsLocations = {
     data: IPaginateResponse<TDataLocation>;
     province_options: TSelectOption[];
+    region_options: TSelectOption[];
 };
 
 export type TPropsLocation = {
