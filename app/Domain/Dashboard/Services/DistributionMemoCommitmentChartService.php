@@ -31,11 +31,11 @@ class DistributionMemoCommitmentChartService
                     ->whereBetween('created_at', [$startDate, $endDate]);
             })->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        if ($doneCommitmentData == null) {
+        $commitmentSum = $doneCommitmentData->sum('budget');
+
+        if ($commitmentSum == 0) {
             return $data;
         }
-
-        $commitmentSum = $doneCommitmentData->sum('budget');
 
         foreach ($doneCommitmentData as $item) {
             $proposal = Proposal::with('location')->find($item->id);
