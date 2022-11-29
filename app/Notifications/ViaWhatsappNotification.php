@@ -52,8 +52,8 @@ class ViaWhatsappNotification extends Notification implements ShouldQueue
 
         return (new WhatsappTemplate())
             ->setReceivers([$notifiable->whatsapp_number])
-            ->setTemplateName($this->notificationSetting->template_name)
-            ->setTemplateNamespace($this->notificationSetting->template_namespace)
+            ->setTemplateName($this->notificationSetting->whatsappTemplate->name)
+            ->setTemplateNamespace($this->notificationSetting->whatsappTemplate->namespace)
             ->setBody($data);
     }
 
