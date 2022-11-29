@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MasterData;
 
 use App\Domain\MasterData\Applications\LocationCrudApplication;
 use App\Domain\MasterData\Applications\LocationIndexApplication;
+use App\Domain\MasterData\Enums\LocationRegionEnum;
 use App\Domain\MasterData\Services\LocationService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
@@ -35,6 +36,7 @@ class LocationController extends Controller
         return Inertia::render('MasterData/Locations/Index', [
             'data' => $this->locationIndexApplication->fetch($request),
             'province_options' => $this->locationIndexApplication->provinceOptions(),
+            'region_options' => LocationRegionEnum::getValues(),
         ]);
     }
 
@@ -45,7 +47,9 @@ class LocationController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('MasterData/Locations/Create');
+        return Inertia::render('MasterData/Locations/Create', [
+            'region_options' => LocationRegionEnum::getValues(),
+        ]);
     }
 
     /**
@@ -58,6 +62,7 @@ class LocationController extends Controller
     {
         return Inertia::render('MasterData/Locations/Edit', [
             'data' => $this->locationCrudApplication->find((int) $id),
+            'region_options' => LocationRegionEnum::getValues(),
         ]);
     }
 
