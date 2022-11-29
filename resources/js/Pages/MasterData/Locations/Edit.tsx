@@ -12,6 +12,7 @@ import { useLoading } from "../../../Modules/Common";
 import { useServerError, setServerError } from "../../../Utils/error";
 import ContainerForm from "../../../Components/Form/Components/Container";
 import { TFormLocation, TPropsLocation } from "../../../Modules/Locations";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     village: yup.string().required("Field desa wajib diisi"),
@@ -19,28 +20,26 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     city: yup.string().required("Field Kota wajib diisi"),
     district: yup.string().required("Field Kecamatan wajib diisi"),
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
+    region: yup.string().required("Field Region wajib diisi"),
 });
 
-const EditPage = ({ data }: TPropsLocation) => {
+const EditPage = ({ data, region_options }: TPropsLocation) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        clearErrors,
-    } = useForm<TFormLocation>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            village: data.village,
-            province: data.province,
-            city: data.city,
-            district: data.district,
-            postal_code: data.postal_code,
-        },
-    });
+    const { handleSubmit, control, setError, clearErrors } =
+        useForm<TFormLocation>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+            defaultValues: {
+                village: data.village,
+                province: data.province,
+                city: data.city,
+                district: data.district,
+                postal_code: data.postal_code,
+                region: data.region,
+            },
+        });
 
     const onSubmit = handleSubmit((formData) => {
         clearErrors();
@@ -119,6 +118,15 @@ const EditPage = ({ data }: TPropsLocation) => {
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Provinsi"
                             initialValue={data.province}
+                        />
+
+                        <ControlledSelectInput
+                            control={control}
+                            name="region"
+                            label="Region"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Masukkan Provinsi"
+                            options={region_options}
                         />
 
                         <ControlledTextInput

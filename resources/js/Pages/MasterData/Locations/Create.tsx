@@ -12,6 +12,12 @@ import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormLocation } from "@/Modules/Locations";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+
+interface IProps {
+    region_options: SelectOption[];
+}
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     village: yup.string().required("Field desa wajib diisi"),
@@ -19,33 +25,32 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     city: yup.string().required("Field Kota wajib diisi"),
     district: yup.string().required("Field Kecamatan wajib diisi"),
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
+    region: yup.string().required("Field Region wajib diisi"),
 });
 
-const CreatePage = () => {
-    const { isLoading: isAddMoreLoading, setIsLoading: setIsAddMoreLoading } = useLoading();
-    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } = useLoading();
+const CreatePage = (props: IProps) => {
+    const { isLoading: isAddMoreLoading, setIsLoading: setIsAddMoreLoading } =
+        useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
     const [form] = Form.useForm();
 
     const [numberOfCreatedMore, setNumberOfCreatedMore] = React.useState(0);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        reset,
-        clearErrors,
-    } = useForm<TFormLocation>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, reset, clearErrors } =
+        useForm<TFormLocation>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
     const createMoreHandler = handleSubmit((data) => {
         clearErrors();
         setIsAddMoreLoading(true);
         const createMore = true;
         Inertia.post(
-            `${EndpointRoute.CreateUser + createMore
-                ? "?createmore=" + createMore
-                : ""
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
             }`,
             data,
             {
@@ -65,9 +70,10 @@ const CreatePage = () => {
         setIsAddLoading(true);
         const createMore = false;
         Inertia.post(
-            `${EndpointRoute.CreateUser + createMore
-                ? "?createmore=" + createMore
-                : ""
+            `${
+                EndpointRoute.CreateUser + createMore
+                    ? "?createmore=" + createMore
+                    : ""
             }`,
             data,
             {
@@ -144,6 +150,15 @@ const CreatePage = () => {
                             label="Provinsi"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Provinsi"
+                        />
+
+                        <ControlledSelectInput
+                            control={control}
+                            name="region"
+                            label="Region"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Masukkan Provinsi"
+                            options={props.region_options}
                         />
 
                         <ControlledTextInput

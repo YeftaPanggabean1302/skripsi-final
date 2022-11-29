@@ -24,9 +24,9 @@ export const TableColumn = [
         sorter: true,
     },
     {
-        title: "Kode pos",
-        key: "postal_code",
-        dataIndex: "postal_code",
+        title: "Region",
+        key: "region",
+        dataIndex: "region",
         sorter: true,
     },
 ];
