@@ -10,7 +10,6 @@ import { useServerFormError } from "@/Utils/error";
 import {
     TDataStakeholder,
     TFormStakeholder,
-    titles,
     TPropsFormStakeholder,
 } from "@/Modules/Stakeholders";
 import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
@@ -78,7 +77,7 @@ const EditPage = (props: TPropsStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const { error } = props;
+    const { error, titles } = props;
 
     useEffect(() => {
         const {
@@ -212,12 +211,7 @@ const EditPage = (props: TPropsStakeholder) => {
                                                         width: "150px",
                                                     }}
                                                     placeholder="Pilih title"
-                                                    options={titles.map(
-                                                        (title) => ({
-                                                            value: title,
-                                                            label: title,
-                                                        }),
-                                                    )}
+                                                    options={titles}
                                                 />
                                             </Form.Item>
                                             <Form.Item
@@ -318,18 +312,16 @@ const EditPage = (props: TPropsStakeholder) => {
                                                                     : ""
                                                             }
                                                             {...(error?.errors[
-                                                                `phone${
-                                                                    field.name +
-                                                                    1
+                                                                `phone${field.name +
+                                                                1
                                                                 }`
                                                             ] && {
                                                                 validateStatus:
                                                                     "error",
                                                                 help: error
                                                                     ?.errors[
-                                                                    `phone${
-                                                                        field.name +
-                                                                        1
+                                                                    `phone${field.name +
+                                                                    1
                                                                     }`
                                                                 ],
                                                             })}
@@ -352,7 +344,7 @@ const EditPage = (props: TPropsStakeholder) => {
                                                                 <Input
                                                                     suffix={
                                                                         i ===
-                                                                        0 ? (
+                                                                            0 ? (
                                                                             <Button
                                                                                 type="primary"
                                                                                 onClick={() => {
@@ -414,16 +406,14 @@ const EditPage = (props: TPropsStakeholder) => {
                                                             i === 0 ? "Fax" : ""
                                                         }
                                                         {...(error?.errors[
-                                                            `fax${
-                                                                field.name + 1
+                                                            `fax${field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `fax${
-                                                                    field.name +
-                                                                    1
+                                                                `fax${field.name +
+                                                                1
                                                                 }`
                                                             ],
                                                         })}
@@ -505,16 +495,14 @@ const EditPage = (props: TPropsStakeholder) => {
                                                                 : ""
                                                         }
                                                         {...(error?.errors[
-                                                            `email${
-                                                                field.name + 1
+                                                            `email${field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `email${
-                                                                    field.name +
-                                                                    1
+                                                                `email${field.name +
+                                                                1
                                                                 }`
                                                             ],
                                                         })}

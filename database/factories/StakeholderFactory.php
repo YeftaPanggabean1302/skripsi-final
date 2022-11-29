@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Domain\MasterData\Enums\StakeholderTitleEnum;
 use App\Domain\MasterData\Models\Stakeholder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -26,11 +27,12 @@ class StakeholderFactory extends Factory
             'department' => $this->faker->jobTitle,
             'institution' => $this->faker->company,
             'email1' => $this->faker->freeEmail,
-            'title' => $this->faker->title,
+            'title' => $this->faker->randomElement(StakeholderTitleEnum::getValues()),
             'name' => $this->faker->name,
             'address' => $this->faker->address,
             'scr_division' => 'DSP',
             'stakeholder_group' => 'TJSL',
+            'mobile' => $this->faker->phoneNumber,
             'phone1' => $this->faker->phoneNumber,
             'fax1' => $this->faker->phoneNumber,
             'is_active' => true,
