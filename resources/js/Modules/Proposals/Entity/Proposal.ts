@@ -21,6 +21,7 @@ export type TDataFormProposal = {
     proposal_number: string;
     sector_id: number;
     location_id: number;
+    region: string;
     stakeholder_id: number | null;
     beneficiary_id: number | null;
     title: string;

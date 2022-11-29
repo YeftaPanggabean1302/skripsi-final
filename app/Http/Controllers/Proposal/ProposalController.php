@@ -12,6 +12,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\MasterData\Enums\LocationRegionEnum;
 use App\Http\Resources\Proposal\EditResource;
 use App\Http\Resources\Proposal\DetailResource;
 use App\Http\Resources\Proposal\IndexCollection;
@@ -56,6 +57,7 @@ class ProposalController extends Controller
     {
         return Inertia::render('Proposals/Create', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues())
         ]);
     }
 

@@ -13,7 +13,7 @@ import {
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 import { TDataEditProposal, TDataFormProposal } from "@/Modules/Proposals";
-import { useLoading } from "@/Modules/Common";
+import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -32,12 +32,22 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
     sector_id: yup.number().nullable().required("Field sektor wajib diisi"),
     location_id: yup.number().nullable().required("Field lokasi wajib diisi"),
-    stakeholder_id: yup.number().nullable().required("Field nama pengusul wajib diisi"),
+    region: yup
+        .string()
+        .nullable()
+        .required("Field wilayah bagian wajib diisi"),
+    stakeholder_id: yup
+        .number()
+        .nullable()
+        .required("Field nama pengusul wajib diisi"),
     beneficiary_id: yup
         .number()
         .nullable()
         .required("Field penerima bantuan wajib diisi"),
-    stakeholder_department: yup.string().nullable().required("Field stakeholder wajib diisi"),
+    stakeholder_department: yup
+        .string()
+        .nullable()
+        .required("Field stakeholder wajib diisi"),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
@@ -56,7 +66,8 @@ const yupSync = createYupSync(schema);
 
 type TPropsCreatePage = {
     data: TDataEditProposal;
-    proposal_types: [];
+    proposal_types: TSelectOption[];
+    region_options: TSelectOption[];
     user: {
         info: TDataUser;
     };
@@ -64,7 +75,7 @@ type TPropsCreatePage = {
 
 const Edit = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const { data, proposal_types } = props;
+    const { data, proposal_types, region_options } = props;
     const { permissions } = props.user.info.role;
 
     const { isLoading, setIsLoading } = useLoading();
@@ -364,6 +375,22 @@ const Edit = (props: TPropsCreatePage) => {
                             <InputNumber
                                 placeholder="Jumlah Penerima Manfaat"
                                 style={{ width: "100%" }}
+                            />
+                        </Form.Item>
+
+                        <Form.Item
+                            rules={[yupSync("region")]}
+                            name="region"
+                            label="Wilayah Bagian"
+                            required
+                        >
+                            <Select
+                                placeholder="Wilayah bagian"
+                                options={region_options}
+                                defaultActiveFirstOption={false}
+                                onChange={() => {
+                                    handleLocationOptions("");
+                                }}
                             />
                         </Form.Item>
 
