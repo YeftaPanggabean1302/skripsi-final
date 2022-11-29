@@ -63,7 +63,7 @@ class BeneficiaryController extends Controller
 
         $props = [
             'supportDocument' => $this->beneficiaryService->getUnselectedSupportDocument($id),
-            'beneficiary_id' => $id
+            'beneficiaryId' => $id
         ];
 
         return Inertia::render('MasterData/Beneficiaries/Documents/FormBeneficiaryDocument', $props);
