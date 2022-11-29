@@ -17,6 +17,8 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
+    console.log(memo);
+
     const getStatusMemoColor = (status: string) => {
         switch (status) {
             case MemoStatus.DraftMemo:
