@@ -153,7 +153,7 @@ class AssessmentController extends Controller
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->assessmentApplication->approved($id);
         } elseif ($request->input('approve') === ApprovalState::REJECTED) {
-            $this->assessmentApplication->rejected($id, $request->only('upload_file'));
+            $this->assessmentApplication->rejected($id, $request->validated());
         } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
             $this->assessmentApplication->feedback($id, $request->only('notes'));
         }
