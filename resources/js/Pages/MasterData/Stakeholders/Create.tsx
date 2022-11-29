@@ -9,7 +9,6 @@ import { useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import {
     TFormStakeholder,
-    titles,
     TPropsFormStakeholder,
 } from "@/Modules/Stakeholders";
 import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
@@ -72,7 +71,7 @@ const yupSync = createYupSync(schema);
 const CreatePage = (props: TPropsFormStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
-    const { error } = props;
+    const { error, titles } = props;
 
     const onFormSubmit = ({ phone, fax, email, ...rest }) => {
         const payload = {
@@ -117,9 +116,8 @@ const CreatePage = (props: TPropsFormStakeholder) => {
         setIsLoading(true);
         const createMore = true;
         Inertia.post(
-            `${
-                EndpointRoute.CreateStakeholder +
-                (createMore ? "?createmore=" + createMore : "")
+            `${EndpointRoute.CreateStakeholder +
+            (createMore ? "?createmore=" + createMore : "")
             }`,
             payload,
             {
@@ -218,12 +216,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                 <Select
                                                     style={{ width: "150px" }}
                                                     placeholder="Pilih title"
-                                                    options={titles.map(
-                                                        (title) => ({
-                                                            value: title,
-                                                            label: title,
-                                                        }),
-                                                    )}
+                                                    options={titles}
                                                 />
                                             </Form.Item>
                                             <Form.Item
@@ -324,16 +317,14 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                 : ""
                                                         }
                                                         {...(error?.errors[
-                                                            `phone${
-                                                                field.name + 1
+                                                            `phone${field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `phone${
-                                                                    field.name +
-                                                                    1
+                                                                `phone${field.name +
+                                                                1
                                                                 }`
                                                             ],
                                                         })}
@@ -414,16 +405,14 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                             i === 0 ? "Fax" : ""
                                                         }
                                                         {...(error?.errors[
-                                                            `fax${
-                                                                field.name + 1
+                                                            `fax${field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `fax${
-                                                                    field.name +
-                                                                    1
+                                                                `fax${field.name +
+                                                                1
                                                                 }`
                                                             ],
                                                         })}
@@ -505,16 +494,14 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                                                                 : ""
                                                         }
                                                         {...(error?.errors[
-                                                            `email${
-                                                                field.name + 1
+                                                            `email${field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `email${
-                                                                    field.name +
-                                                                    1
+                                                                `email${field.name +
+                                                                1
                                                                 }`
                                                             ],
                                                         })}
