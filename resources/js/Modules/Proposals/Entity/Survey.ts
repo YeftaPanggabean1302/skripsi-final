@@ -4,8 +4,9 @@ export type TFormSurvey = {
 };
 
 export type TApprovalSurvey = {
-    upload_file: string;
     approve: string;
+    is_generate: boolean;
+    rejected_number: string;
 };
 
 export type TUploadFinalSurvey = {
