@@ -139,11 +139,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                     }}
                     actions={[
                         (!proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.Approval &&
-                            checkPermission(
-                                permissions,
-                                Permission.keputusanFsa,
-                            ) && (
+                            fsa.data.status === EProposalStatus.Approval
+                            && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -155,24 +152,26 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         >
                                             Kembali
                                         </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            loading={isLoading}
-                                            onClick={onSubmitApproval}
-                                        >
-                                            Kirim
-                                        </Button>
+                                        {checkPermission(
+                                            permissions,
+                                            Permission.keputusanFsa,
+                                        ) && (
+                                                <Button
+                                                    type="primary"
+                                                    htmlType="button"
+                                                    loading={isLoading}
+                                                    onClick={onSubmitApproval}
+                                                >
+                                                    Kirim
+                                                </Button>
+                                            )}
                                     </Space>
                                 </Row>
                             )) ||
                         (!proposal.is_rejected &&
                             fsa.data.status ===
-                            EProposalStatus.UploadFinal &&
-                            checkPermission(
-                                permissions,
-                                Permission.uploadFsaFinal,
-                            ) && (
+                            EProposalStatus.UploadFinal
+                            && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -184,14 +183,19 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         >
                                             Kembali
                                         </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            loading={isLoading}
-                                            onClick={onSubmitFinalUpload}
-                                        >
-                                            Kirim
-                                        </Button>
+                                        {checkPermission(
+                                            permissions,
+                                            Permission.uploadFsaFinal,
+                                        ) && (
+                                                <Button
+                                                    type="primary"
+                                                    htmlType="button"
+                                                    loading={isLoading}
+                                                    onClick={onSubmitFinalUpload}
+                                                >
+                                                    Kirim
+                                                </Button>
+                                            )}
                                     </Space>
                                 </Row>
                             )),
@@ -284,7 +288,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 <a
                                                     href={
                                                         fsa.data.approvals[0]
-                                                            .attachment
+                                                            ?.attachment
                                                             ?.upload_file_url
                                                     }
                                                     target="_blank"
@@ -442,11 +446,11 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                     label="Link File FSA"
                                                     title={
                                                         fsa.data.attachments[0]
-                                                            .upload_file
+                                                            ?.upload_file
                                                     }
                                                     link={
                                                         fsa.data.attachments[0]
-                                                            .upload_file_url
+                                                            ?.upload_file_url
                                                     }
                                                 />
                                             </Col>
@@ -457,7 +461,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         <div style={{ marginTop: "3rem" }}>
                                             <FileInfo
                                                 title={
-                                                    fsa.data.approvals[0].attachment
+                                                    fsa.data.approvals[0]?.attachment
                                                         .upload_file
                                                 }
                                             />
