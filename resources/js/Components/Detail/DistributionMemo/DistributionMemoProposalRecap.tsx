@@ -11,6 +11,7 @@ interface DistributionMemoProposalRecapProps extends TableProps<any> {
 const DistributionMemoProposalRecap: React.FC<
     DistributionMemoProposalRecapProps
 > = ({ proposalMemo, ...rest }) => {
+
     const columns = React.useMemo(
         () => [
             {
@@ -73,6 +74,7 @@ const DistributionMemoProposalRecap: React.FC<
     const recapData = React.useMemo(() => {
         return groupBy(proposalMemo?.items, "sector");
     }, [proposalMemo.items]);
+
 
     const subTotalProposal = React.useMemo(() => {
         return proposalMemo.items?.reduce(
