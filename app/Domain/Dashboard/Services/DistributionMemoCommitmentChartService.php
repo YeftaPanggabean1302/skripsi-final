@@ -6,7 +6,6 @@ use Carbon\Carbon;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\ProposalDistributionMemo;
-use DivisionByZeroError;
 
 class DistributionMemoCommitmentChartService
 {
@@ -32,11 +31,11 @@ class DistributionMemoCommitmentChartService
                     ->whereBetween('created_at', [$startDate, $endDate]);
             })->whereBetween('created_at', [$startDate, $endDate])->get();
 
-        if ($doneCommitmentData == null) {
+        $commitmentSum = $doneCommitmentData->sum('budget');
+
+        if ($commitmentSum == 0) {
             return $data;
         }
-
-        $commitmentSum = $doneCommitmentData->sum('budget');
 
         foreach ($doneCommitmentData as $item) {
             $proposal = Proposal::with('location')->find($item->id);
@@ -44,12 +43,7 @@ class DistributionMemoCommitmentChartService
         }
 
         foreach ($data as $key => $value) {
-            try {
-                $percentage = ($value / $commitmentSum) * 100;
-            } catch (DivisionByZeroError) {
-                $percentage = 0;    
-            }
-            
+            $percentage = ($value / $commitmentSum) * 100;
             $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
 
