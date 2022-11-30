@@ -42,9 +42,17 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
     const [form] = Form.useForm();
     const { error } = props;
 
-    const onSubmit = (data) => {
+    const onSubmit = ({ additional_file, ...rest }) => {
+        const payload = {
+            ...rest,
+            ...(additional_file?.length &&
+                additional_file.reduce((a, c, i) => {
+                    a[`additional_file_${i + 1}`] = c;
+                    return a;
+                }, {})),
+        };
         setIsLoading(true);
-        Inertia.post(`${EndpointRoute.LegalReviewFinal}/${props.id}`, data, {
+        Inertia.post(`${EndpointRoute.LegalReviewFinal}/${props.id}`, payload, {
             onFinish: () => {
                 setIsLoading(false);
             },
@@ -146,14 +154,14 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                             ? formItemLayoutWithLabel
                                                             : formItemLayoutWithOutLabel)}
                                                         {...(error?.errors[
-                                                            `additional_file{
+                                                            `additional_file_{
                                                                 field.name + 1
                                                             }`
                                                         ] && {
                                                             validateStatus:
                                                                 "error",
                                                             help: error?.errors[
-                                                                `additional_file{
+                                                                `additional_file_{
                                                                     field.name +
                                                                     1
                                                                 }`
@@ -185,7 +193,12 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                     <Form.Item noStyle>
                                                         <Button
                                                             type="dashed"
-                                                            onClick={add}
+                                                            onClick={() =>
+                                                                add(
+                                                                    undefined,
+                                                                    fields.length,
+                                                                )
+                                                            }
                                                             style={{
                                                                 width: "133.83px",
                                                             }}
