@@ -5,24 +5,42 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
+import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Row, Space, Typography } from "antd";
+import { Button, Form, Input, Row, Space, Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 
+type FormFinalLegalReview = {
+    upload_file: string;
+    additional_file?: string[];
+};
+type ErrorResponse = {
+    errors: Partial<FormFinalLegalReview>;
+};
 type TPropsLegalReviewFinalProps = {
+    error: ErrorResponse | null;
     id: number;
 };
 
-const schema: yup.SchemaOf<any> = yup.object().shape({
+const schema: yup.SchemaOf<FormFinalLegalReview> = yup.object().shape({
     upload_file: yup.string().required("Field Upload Final wajib diisi"),
+    additional_file: yup.array(yup.string().nullable()),
 });
+
+const formItemLayoutWithLabel = {
+    wrapperCol: { span: 24 },
+};
+const formItemLayoutWithOutLabel = {
+    wrapperCol: { span: 24 },
+};
 
 const yupSync = createYupSync(schema);
 
 const Final = (props: TPropsLegalReviewFinalProps) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const { error } = props;
 
     const onSubmit = (data) => {
         setIsLoading(true);
@@ -78,7 +96,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                     >
                         <Form.Item>
                             <Space size="large" style={{ width: "100%" }}>
-                                <div>
+                                <div style={{ width: "185px" }}>
                                     <Typography.Text>
                                         Upload Legal Review Final{" "}
                                         <Typography.Text type="danger">
@@ -101,6 +119,84 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         placeholder="Tambah File"
                                         accept=".pdf"
                                     />
+                                </Form.Item>
+                            </Space>
+                        </Form.Item>
+                        <Form.Item>
+                            <Space
+                                size="large"
+                                align="start"
+                                style={{ width: "100%" }}
+                            >
+                                <div style={{ width: "185px" }}>
+                                    <Typography.Text
+                                        style={{ lineHeight: "32px" }}
+                                    >
+                                        Document pelengkap
+                                    </Typography.Text>
+                                </div>
+                                <Form.Item>
+                                    <Form.List name="additional_file">
+                                        {(fields, { add, remove }) => (
+                                            <>
+                                                {fields.map((field, i) => (
+                                                    <Form.Item
+                                                        key={field.key}
+                                                        {...(i === 0
+                                                            ? formItemLayoutWithLabel
+                                                            : formItemLayoutWithOutLabel)}
+                                                        {...(error?.errors[
+                                                            `additional_file{
+                                                                field.name + 1
+                                                            }`
+                                                        ] && {
+                                                            validateStatus:
+                                                                "error",
+                                                            help: error?.errors[
+                                                                `additional_file{
+                                                                    field.name +
+                                                                    1
+                                                                }`
+                                                            ],
+                                                        })}
+                                                        required
+                                                    >
+                                                        <Form.Item
+                                                            {...field}
+                                                            name={field.name}
+                                                            noStyle
+                                                            rules={[
+                                                                yupSync(
+                                                                    String(
+                                                                        field.name,
+                                                                    ),
+                                                                ),
+                                                            ]}
+                                                        >
+                                                            <UploadTemplateInput
+                                                                module="legal-review"
+                                                                placeholder="Tambah File"
+                                                                accept=".pdf"
+                                                            />
+                                                        </Form.Item>
+                                                    </Form.Item>
+                                                ))}
+                                                {fields.length < 10 && (
+                                                    <Form.Item noStyle>
+                                                        <Button
+                                                            type="dashed"
+                                                            onClick={add}
+                                                            style={{
+                                                                width: "133.83px",
+                                                            }}
+                                                        >
+                                                            + Tambah File
+                                                        </Button>
+                                                    </Form.Item>
+                                                )}
+                                            </>
+                                        )}
+                                    </Form.List>
                                 </Form.Item>
                             </Space>
                         </Form.Item>
