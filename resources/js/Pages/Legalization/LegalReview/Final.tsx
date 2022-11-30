@@ -132,7 +132,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                     <Typography.Text
                                         style={{ lineHeight: "32px" }}
                                     >
-                                        Document pelengkap
+                                        Lampiran Pendukung
                                     </Typography.Text>
                                 </div>
                                 <Form.Item>
