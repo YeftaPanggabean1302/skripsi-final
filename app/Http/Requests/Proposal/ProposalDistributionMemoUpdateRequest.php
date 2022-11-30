@@ -24,7 +24,7 @@ class ProposalDistributionMemoUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'proposalArray.*' => ['required'],
+            'proposalArray.*' => ['nullable'],
         ];
     }
 }
