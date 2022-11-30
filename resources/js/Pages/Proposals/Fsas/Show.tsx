@@ -64,7 +64,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            fsa.data.status === EProposalStatus.UploadFinal
+                fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -226,10 +226,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : `${
-                                                  proposal.status_fsa ||
-                                                  "Proses"
-                                              } ${proposal.phase}`}
+                                            : `${proposal.status_fsa ||
+                                            "Proses"
+                                            } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -311,7 +310,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                        EProposalStatus.Approval &&
+                                    EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanFsa,
@@ -378,20 +377,20 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             {watch(
                                                                 "is_generate",
                                                             ) && (
-                                                                <Col span={24}>
-                                                                    <ControlledTextInput
-                                                                        control={
-                                                                            control
-                                                                        }
-                                                                        labelCol={{
-                                                                            xs: 24,
-                                                                        }}
-                                                                        name="rejected_number"
-                                                                        label="Nomor Surat"
-                                                                        placeholder="Nomor Surat"
-                                                                    />
-                                                                </Col>
-                                                            )}
+                                                                    <Col span={24}>
+                                                                        <ControlledTextInput
+                                                                            control={
+                                                                                control
+                                                                            }
+                                                                            labelCol={{
+                                                                                xs: 24,
+                                                                            }}
+                                                                            name="rejected_number"
+                                                                            label="Nomor Surat"
+                                                                            placeholder="Nomor Surat"
+                                                                        />
+                                                                    </Col>
+                                                                )}
                                                         </>
                                                     )}
                                                 </Row>
@@ -401,7 +400,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
 
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                        EProposalStatus.UploadFinal &&
+                                    EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadFsaFinal,
@@ -477,20 +476,19 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         .upload_file_url
                                                 }
                                             />
-                                        </Col>
-                                    </Row>
-                                )}
+                                        </div>
+                                    )}
                                 {fsa.data.status ===
                                     EProposalStatus.Rejected && (
-                                    <div style={{ marginTop: "3rem" }}>
-                                        <FileInfo
-                                            title={
-                                                fsa.data.approvals[0].attachment
-                                                    .upload_file
-                                            }
-                                        />
-                                    </div>
-                                )}
+                                        <div style={{ marginTop: "3rem" }}>
+                                            <FileInfo
+                                                title={
+                                                    fsa.data.approvals[0].attachment
+                                                        .upload_file
+                                                }
+                                            />
+                                        </div>
+                                    )}
                             </Form>
                         </Col>
                     </Row>
