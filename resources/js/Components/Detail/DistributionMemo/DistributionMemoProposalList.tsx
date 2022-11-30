@@ -48,9 +48,9 @@ const DistributionMemoProposalList: React.FC<
                 sorter: false,
             },
             {
-                title: "Wilayah",
-                key: "location_province",
-                dataIndex: "location_province",
+                title: "Wilayah bagian",
+                key: "location_region",
+                dataIndex: "location_region",
                 sorter: false,
             },
         ],
