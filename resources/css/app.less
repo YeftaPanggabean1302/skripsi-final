@@ -284,7 +284,7 @@
     background-color: #36b37e;
 }
 
-.ant-checkbox-checked .ant-checkbox-inner {
+.ant-checkbox-checked:not(.ant-checkbox-disabled) .ant-checkbox-inner {
     background-color: #0051cc;
     border-color: #0051cc;
 }
@@ -437,7 +437,9 @@
     border-color: #dfe1e6;
 }
 .ant-select:not(.input-tag) .ant-select-selector .ant-select-selection-item,
-.ant-select:not(.input-tag) .ant-select-selector .ant-select-selection-placeholder {
+.ant-select:not(.input-tag)
+    .ant-select-selector
+    .ant-select-selection-placeholder {
     line-height: 38px;
 }
 .ant-select:not(.ant-select-customize-input)
@@ -543,7 +545,7 @@
 //     content: "";
 //     margin: 0;
 // }
-// 
+//
 // .ant-form-item-label
 //     > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::after {
 //     display: inline-block;
