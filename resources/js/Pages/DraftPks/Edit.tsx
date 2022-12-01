@@ -39,7 +39,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
-    pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
+    pks_number: yup.string(),
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
     upload_file: yup.string().nullable(),
@@ -342,7 +342,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     style={{ marginTop: "20px" }}
                     className="support-document-list"
                 >
-                    <Form.Item name="support_document_ids" rules={[yupSync("support_document_ids")]}>
+                    <Form.Item
+                        name="support_document_ids"
+                        rules={[yupSync("support_document_ids")]}
+                    >
                         <SelectTable
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(

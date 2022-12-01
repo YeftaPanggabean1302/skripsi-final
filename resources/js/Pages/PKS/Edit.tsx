@@ -38,7 +38,8 @@ import Axios from "axios";
 import { PKSStatus } from "@/Modules/PKS";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
-    pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
+    pks_status: yup.string(),
+    pks_number: yup.string(),
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
     upload_file: yup.string().nullable(),
@@ -211,15 +212,17 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     support_document_ids: props.data.beneficiary_document_ids,
                     beneficiary_company_name:
                         props.data.beneficiary_company_name,
+                    pks_status: props.data.status,
                 }}
                 layout="vertical"
             >
                 <Row align="middle" justify="space-between">
                     <HeaderTitle
-                        title={`${isFeedback
+                        title={`${
+                            isFeedback
                                 ? "Revisi Perjanjian Kerjasama (PKS)"
                                 : "Edit Perjanjian Kerjasama (PKS)"
-                            }`}
+                        }`}
                     />
 
                     <Space direction="horizontal">
@@ -239,6 +242,9 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>
+                                <Form.Item name="pks_status" hidden>
+                                    <Input />
+                                </Form.Item>
                                 <Form.Item
                                     name="pks_number"
                                     label="Nomor"
@@ -347,7 +353,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     style={{ marginTop: "20px" }}
                     className="support-document-list"
                 >
-                    <Form.Item name="support_document_ids" rules={[yupSync("support_document_ids")]}>
+                    <Form.Item
+                        name="support_document_ids"
+                        rules={[yupSync("support_document_ids")]}
+                    >
                         <SelectTable
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(
