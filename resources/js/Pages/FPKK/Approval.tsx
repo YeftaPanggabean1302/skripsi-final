@@ -164,7 +164,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                             options={isApproveOption}
                         />
                     </Form.Item>
-                    {watchIsApprove === 0 ? (
+                    {watchIsApprove === 0 && (
                         <Form.Item
                             name="notes"
                             label="Feedback"
@@ -172,33 +172,6 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         >
                             <Input.TextArea placeholder="Feedback" />
                         </Form.Item>
-                    ) : (
-                        <>
-                            {props.currentPhase?.data?.role_name ==
-                                Role.TJSL_FUNCTION_HEAD &&
-                                props.fpkkData.data.director_count > 0 && (
-                                    <Form.Item
-                                        name="user_ids"
-                                        label="Direktur"
-                                        rules={[yupSync("user_ids")]}
-                                    >
-                                        <Select
-                                            placeholder="Pilih Direktur"
-                                            mode="multiple"
-                                            options={direkturOptions}
-                                            onChange={(value) => {
-                                                if (
-                                                    value?.length >
-                                                    props.fpkkData.data
-                                                        .director_count
-                                                ) {
-                                                    value.pop();
-                                                }
-                                            }}
-                                        />
-                                    </Form.Item>
-                                )}
-                        </>
                     )}
                 </Container>
 
