@@ -78,12 +78,12 @@ class Paginator
 
                 foreach ($proposal->proposalMemo as $propMemo) {
                     if (strtolower($propMemo->distributionMemo?->status) == strtolower(ProposalStatus::DONE))
-                        $total['commitment'] += (int)$propMemo->distributionMemo?->commitment ?? 0;
+                        $total['commitment'] += (int) $propMemo->budget_realization ?? 0;
                 }
 
                 foreach ($proposal->spm as $spm) {
                     if (strtolower($spm['status']) == strtolower(ProposalStatus::DONE))
-                        $total['realization'] += $spm->payment_amount ?? 0;
+                        $total['realization'] += (int) $spm->payment_amount ?? 0;
                 }
             }
         }
@@ -113,12 +113,12 @@ class Paginator
             $sectorPhase = [];
             foreach ($sector->proposals as $proposal) {
                 $total_spm = 0;
-                
+
                 foreach ($proposal->spm as $spm) {
                     if (strtolower($spm['status']) == strtolower(ProposalStatus::DONE))
                         $total_spm += $spm->payment_amount;
                 }
-                
+
                 foreach ($proposal->proposalMemo as $propMemo) {
                     $found = false;
                     foreach ($sectorPhase as $s) {
@@ -129,12 +129,14 @@ class Paginator
                         }
                     }
                     if (!$found) {
-                        array_push($sectorPhase, 
-                        (object) [
-                            'phase' => $propMemo->distributionMemo?->batch, 
-                            'commitment' => $propMemo->budget_realization,
-                            'realization' => $total_spm,
-                        ]);
+                        array_push(
+                            $sectorPhase,
+                            (object) [
+                                'phase' => $propMemo->distributionMemo?->batch,
+                                'commitment' => $propMemo->budget_realization,
+                                'realization' => $total_spm,
+                            ]
+                        );
                     }
                 }
             }
@@ -163,7 +165,7 @@ class Paginator
             if ($proposal->batch == null) {
                 $proposal->batch = '-';
             }
-            
+
             if (strtolower($proposal->proposal_status) == strtolower(ProposalStatus::DONE) && $proposal->type == ProposalType::TJSL) {
                 $proposal->proposal_status = $proposal->memo_status . " MEMO" ?? "MEMO";
                 if ($proposal->memo_status && strtolower($proposal->memo_status) == "done") {

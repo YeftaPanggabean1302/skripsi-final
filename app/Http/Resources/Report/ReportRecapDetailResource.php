@@ -7,19 +7,20 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ReportRecapDetailResource extends JsonResource
 {
 
-    public function calculate() {
+    public function calculate()
+    {
         $this->allocation = 0;
         $this->realization = 0;
         $this->commitment = 0;
 
         $this->allocation += $this->budget_amount ?? 0;
         foreach ($this->proposals as $proposal) {
-            foreach ($proposal->proposalMemo as $propMemo) {                
-                $this->commitment += $propMemo->distributionMemo->commitment ?? 0;
+            foreach ($proposal->proposalMemo as $propMemo) {
+                $this->commitment += (int) $propMemo->budget_realization ?? 0;
             }
 
             foreach ($proposal->spm as $spm) {
-                $this->realization += $spm->payment_amount ?? 0;
+                $this->realization += (int) $spm->payment_amount ?? 0;
             }
         }
     }
