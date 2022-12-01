@@ -5,8 +5,6 @@ namespace App\Domain\Transaction\Applications;
 use App\Domain\Transaction\Models\Spm;
 use Illuminate\Database\Eloquent\Model;
 use App\Domain\Common\Enums\PhaseStatus;
-use Illuminate\Database\Eloquent\Collection;
-use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Services\SpmService;
 use App\Domain\Transaction\Enums\SpmBudgetThreshold;
 use App\Domain\MasterData\Enums\TemplateFormNameType;
@@ -157,21 +155,12 @@ class SpmCrudApplication
     public function delete(int $id, int $proposalId): void
     {
         updateProposalSelectability(
-            ['is_proposal_selectable' => true], 
+            ['is_proposal_selectable' => true],
             Bast::class,
-            $proposalId);
+            $proposalId
+        );
 
         $this->spmService->delete($id);
-    }
-
-    /**
-     * Fungsi ini untuk mengambil user yang memiliki role direktur
-     *
-     * @return array
-     */
-    public function getDirectorUsers(): array
-    {
-        return $this->spmService->getDirectorUsers();
     }
 
     /**
