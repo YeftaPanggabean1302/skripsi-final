@@ -222,6 +222,7 @@ const Edit = (props: TPropsCreatePage) => {
                         initialValues={{
                             proposal_number: data.proposal_number,
                             sector_id: data.sector_id,
+                            region: data.region,
                             location_id: data.location_id,
                             stakeholder_id: data.stakeholder_id,
                             beneficiary_id: data.beneficiary_id,

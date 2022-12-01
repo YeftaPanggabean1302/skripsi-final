@@ -38,6 +38,7 @@ export type TDataEditProposal = {
     proposal_number: string;
     sector_id: number;
     sector_name: string | null;
+    region: string;
     location_id: number;
     location_name: string | null;
     stakeholder_id: number | null;
