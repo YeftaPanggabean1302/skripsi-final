@@ -29,6 +29,8 @@ export type TDataFPKK = CommonType & {
     headcount_status?: string;
     director_count: number;
     proposer_role_name: string;
+    memo_number: number;
+    memo_updated_at: string;
 };
 
 export type TDataFPKKProposal = {

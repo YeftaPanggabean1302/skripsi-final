@@ -105,7 +105,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Draft Perjanjian Kerjasama (PKS)"
+            title="Draft Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",

@@ -22,7 +22,7 @@ class ProposalMemoDetailResource extends JsonResource
             'sector' => $this->proposal->sector?->name,
             'proposer' => $this->proposal->stakeholder->proposer,
             'total_budget' => (int) $this->budget_realization,
-            'location_province' => $this->proposal->location->province,
+            'location_region' => $this->proposal->location->region,
         ];
     }
 }

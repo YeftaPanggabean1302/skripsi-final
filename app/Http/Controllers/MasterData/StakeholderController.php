@@ -4,6 +4,7 @@ namespace App\Http\Controllers\MasterData;
 
 use App\Domain\MasterData\Applications\StakeholderCrudApplication;
 use App\Domain\MasterData\Applications\StakeholderIndexApplication;
+use App\Domain\MasterData\Enums\StakeholderTitleEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\MasterData\StakeholderCreateRequest;
@@ -50,7 +51,9 @@ class StakeholderController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('MasterData/Stakeholders/Create');
+        return Inertia::render('MasterData/Stakeholders/Create', [
+            'titles' => convertToSelectOptions(StakeholderTitleEnum::getValues()),
+        ]);
     }
 
     /**
@@ -95,6 +98,7 @@ class StakeholderController extends Controller
             'data' => new EditResource(
                 $this->stakeholderCrudApplication->find((int) $id)
             ),
+            'titles' => convertToSelectOptions(StakeholderTitleEnum::getValues()),
         ]);
     }
 

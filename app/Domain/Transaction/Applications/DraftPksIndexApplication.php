@@ -119,6 +119,7 @@ class DraftPksIndexApplication
             })
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
+            ->where('beneficiary_documents.deleted_at', null)
             ->when($is_detail && count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })

@@ -25,10 +25,11 @@ class FormUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pks_number' => ['required'],
+            'pks_number' => ['nullable'],
             'proposal_id' => ['required'],
             'description' => ['required'],
             'upload_file' => ['nullable'],
+            'pks_status' => ['nullable'],
         ];
     }
 
@@ -40,10 +41,10 @@ class FormUpdateRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'pks_number' => 'Nomor Draft PKS',
+            'pks_number' => 'Nomor PKS',
             'proposal_id' => 'Nomor/Judul Proposal',
             'description' => 'Tentang',
-            'upload_file' => 'Lampiran Draft PKS',
+            'upload_file' => 'Lampiran PKS',
         ];
     }
 
@@ -54,8 +55,19 @@ class FormUpdateRequest extends FormRequest
      */
     protected function passedValidation(): void
     {
+        $status = null;
+        if ($this->is_draft) {
+            $status = PksStatusEnum::DRAFT;
+        } else {
+            if ($this->pks_status == PksStatusEnum::PKS_APPROVED) {
+                $status = $this->pks_status;
+            } else {
+                $status = PksStatusEnum::PKS_APPROVAL;
+            }
+        }
+
         $this->merge([
-            'status' => $this->is_draft ? PksStatusEnum::DRAFT : PksStatusEnum::PKS_APPROVAL,
+            'status' => $status,
         ]);
     }
 
@@ -66,11 +78,13 @@ class FormUpdateRequest extends FormRequest
      */
     public function validated(): array
     {
-        return array_merge(
-            parent::validated(),
-            [
-                'status' => $this->input('status'),
-            ]
-        );
+        return collect(
+            array_merge(
+                parent::validated(),
+                [
+                    'status' => $this->input('status'),
+                ]
+            )
+        )->forget('pks_status')->toArray();
     }
 }

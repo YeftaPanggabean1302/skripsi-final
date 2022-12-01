@@ -1,3 +1,4 @@
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
 
 export type TDataStakeholder = {
@@ -90,4 +91,5 @@ type ErrorResponse = {
 
 export type TPropsFormStakeholder = {
     error: ErrorResponse | null;
+    titles: SelectOption[];
 }

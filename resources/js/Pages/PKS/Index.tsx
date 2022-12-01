@@ -81,7 +81,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 { label: "PKS", href: null },
                 { label: "Daftar Perjanjan Kerjasama (PKS)", href: Route.PKS },

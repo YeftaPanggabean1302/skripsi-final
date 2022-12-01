@@ -72,6 +72,7 @@ export type TDataLegalReviewDetail = {
     attachment_sheets: TLegalReviewAttachment[];
     attachment_finals: TLegalReviewAttachment[];
     attachments: TLegalReviewAttachment[];
+    additional_files: TLegalReviewAttachment[];
     reminder_logs: LogReminder[];
     description: string;
     pks_id: number;

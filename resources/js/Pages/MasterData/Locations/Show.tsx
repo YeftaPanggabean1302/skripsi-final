@@ -84,6 +84,9 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                         <Descriptions.Item label="Provinsi">
                             {data.province}
                         </Descriptions.Item>
+                        <Descriptions.Item label="Region">
+                            {data.region}
+                        </Descriptions.Item>
                         <Descriptions.Item label="Kode pos">
                             {data.postal_code}
                         </Descriptions.Item>

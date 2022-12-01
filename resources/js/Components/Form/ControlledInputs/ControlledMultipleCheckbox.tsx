@@ -21,7 +21,7 @@ const ControlledMultipleCheckbox = <T,>({
     currentValue,
     ...rest
 }: ControlledMultipleCheckboxProps<T>): JSX.Element => {
-    const { append, remove } = useFieldArray({
+    const { replace } = useFieldArray({
         control,
         name: name as never,
     });
@@ -36,8 +36,7 @@ const ControlledMultipleCheckbox = <T,>({
                     {...rest}
                     label={label}
                     error={error?.message}
-                    append={append}
-                    remove={remove}
+                    replace={replace}
                     title={title}
                     showLabel={showLabel}
                     currentValue={currentValue}
