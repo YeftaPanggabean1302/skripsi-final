@@ -276,7 +276,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    No
+                                                    Nomor FPKK
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -291,7 +291,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor / Judul
+                                                    Nomor / Judul Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -334,7 +334,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    No Memo Penyaluran
+                                                    Nomor Memo Penyaluran
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>

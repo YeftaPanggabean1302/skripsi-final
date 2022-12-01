@@ -251,7 +251,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor
+                                                    Nomor SPM
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -267,7 +267,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor / Judul
+                                                    Nomor / Judul Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
