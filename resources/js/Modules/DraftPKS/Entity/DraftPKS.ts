@@ -57,7 +57,7 @@ export type TPropsDraftPKS = {
 };
 
 export type TCreateDraftPKS = {
-    pks_number: string;
+    pks_number?: string;
     proposal_id: number;
     description: string;
     upload_file: string;
