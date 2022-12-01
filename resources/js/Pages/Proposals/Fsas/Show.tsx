@@ -477,18 +477,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 }
                                             />
                                         </div>
-                                    )}
-                                {fsa.data.status ===
-                                    EProposalStatus.Rejected && (
-                                        <div style={{ marginTop: "3rem" }}>
-                                            <FileInfo
-                                                title={
-                                                    fsa.data.approvals[0].attachment
-                                                        .upload_file
-                                                }
-                                            />
-                                        </div>
-                                    )}
+                                    )
+                                }
                             </Form>
                         </Col>
                     </Row>
