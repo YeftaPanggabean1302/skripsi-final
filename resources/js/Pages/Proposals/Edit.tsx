@@ -163,6 +163,8 @@ const Edit = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
             keyword: keyword,
             columns: "province,village,district,city,postal_code",
+            condition_column: "region",
+            condition_value: form.getFieldValue("region"),
         }).then((res) => {
             setLocationOptions(res.data.data);
         });
