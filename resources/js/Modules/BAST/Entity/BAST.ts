@@ -1,5 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
+import { attempt } from "lodash";
 
 export type TDataBAST = {
     id: number;
@@ -11,6 +12,24 @@ export type TDataBAST = {
     attachment: {
         upload_file: string;
         upload_file_url: string;
+    };
+    additional_files: {
+        attachment_account: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_invoice?: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_rab: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_receipt: {
+            upload_file: string;
+            upload_file_url: string;
+        };
     };
     proposal_name?: string;
     proposal_id: number;

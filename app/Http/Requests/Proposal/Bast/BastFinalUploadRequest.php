@@ -25,6 +25,7 @@ class BastFinalUploadRequest extends FormRequest
     {
         return [
             'attachment' => ['required', 'string'],
+            'accountBook' => ['required', 'string'],
             'rab' => ['required', 'string'],
             'receipt' => ['required', 'string'],
             'invoice' => ['nullable'],
