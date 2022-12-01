@@ -92,23 +92,23 @@ Memo Penyaluran,Keputusan Memo Penyaluran ,,,,Kepala Fungsi TJSL,,,,,,,,,
 Memo Penyaluran,Download Memo Penyaluran Final,,,Koordinator TJSL,,,,,,,,,,
 Memo Penyaluran,Upload Memo Penyaluran Final,,,Koordinator TJSL,,,,,,,,,,
 FPKK,Daftar FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
-FPKK,Tambah FPKK,,Staff TJSL,,,,,,,,,,,Kepala Divisi DSP
+FPKK,Tambah FPKK,,Staff TJSL,,,,,,,,,,,
 FPKK,Detail FPKK,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,Staff DAA,Kepala Divisi DAA,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
-FPKK,Edit FPKK,,Staff TJSL,,,,,,,,,,,Kepala Divisi DSP
+FPKK,Edit FPKK,,Staff TJSL,,,,,,,,,,,
 FPKK,Hapus FPKK,,Staff TJSL,,,,,,,,,,,
 FPKK,Menambah Beban Headcount,,,,,Staff DAA,,,,,,,,
 FPKK,Menyetujui Beban Headcount,,,,,,Kepala Divisi DAA,,,,,,,
-FPKK,Keputusan FPKK,,,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
+FPKK,Keputusan FPKK,,,Koordinator TJSL,,,,,,,,,,
 FPKK,Download FPKK Final,,Staff TJSL,,,,,,,,,,,
 FPKK,Upload FPKK Final,,Staff TJSL,,,,,,,,,,,
-PKS,Daftar PKS,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
+PKS,Daftar PKS,,Staff TJSL,Koordinator TJSL,,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,Kepala Divisi DSP
 PKS,Tambah PKS,,Staff TJSL,,,,,,,,,,,
 PKS,Tambah Link Dokumen Pendukung,,Staff TJSL,,,,,,,,,,,
 PKS,Edit Link Dokumen Pendukung,,Staff TJSL,,,,,,,,,,,
-PKS,Detail PKS,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,Team Leader DH,PIC DH,Kepala Divisi DH,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
-PKS,Edit PKS,,Staff TJSL,,,,,,,,,,,
-PKS,Hapus PKS,,Staff TJSL,,,,,,,,,,,
-PKS,Keputusan PKS,,Staff TJSL,,Kepala Fungsi TJSL,,,,PIC DH,,Direktur DSP,Direktur Operasional,Direktur Lainnya,
+PKS,Detail PKS,,Staff TJSL,Koordinator TJSL,,,,Team Leader DH,PIC DH,Kepala Divisi DH,,,,Kepala Divisi DSP
+PKS,Edit PKS,,Staff TJSL,,,,,Team Leader DH,PIC DH,,,,,
+PKS,Hapus PKS,,,,,,,,,,,,,
+PKS,Keputusan PKS,,Staff TJSL,,,,,,PIC DH,,,,,
 PKS,Download PKS Final,,Staff TJSL,,,,,,,,,,,
 PKS,Upload PKS Final,,Staff TJSL,,,,,,,,,,,
 PKS,Upload PKS Verbal,,Staff TJSL,,,,,,,,,,,
