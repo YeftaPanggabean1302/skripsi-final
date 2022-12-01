@@ -97,6 +97,7 @@ class ProposalController extends Controller
             'data' => new EditResource($proposal),
             'proposal_status_options' => convertToSelectOptions($proposal_status),
             'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues()),
         ]);
     }
 
