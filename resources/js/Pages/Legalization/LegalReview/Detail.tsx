@@ -310,6 +310,44 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Pendukung
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Space direction="vertical">
+                                                    {data.additional_files.map(
+                                                        (file, i) => (
+                                                            <Space>
+                                                                <Typography.Link
+                                                                    style={{
+                                                                        color: "#01048A",
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                    target="_blank"
+                                                                    href={
+                                                                        file.upload_file_url
+                                                                    }
+                                                                    italic
+                                                                >
+                                                                    {
+                                                                        file.upload_file
+                                                                    }
+                                                                </Typography.Link>
+                                                                <Typography.Text>
+                                                                    ({i + 1})
+                                                                </Typography.Text>
+                                                            </Space>
+                                                        ),
+                                                    )}
+                                                </Space>
+                                            </Col>
+                                        </Row>
                                         {data.status ===
                                             ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
                                             <Row

@@ -50,6 +50,7 @@ class DetailResource extends JsonResource
             'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
             'reminder_logs' => ReminderLogResource::collection($this->reminderLogs()->get()),
+            'additional_files' => new AttachmentCollection($this->attachmentAdditionals()->get()),
         ];
     }
 }

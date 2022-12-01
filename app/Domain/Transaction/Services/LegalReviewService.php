@@ -254,11 +254,21 @@ class LegalReviewService extends BaseService
             return tap($legalReview->update([
                 'status' => LegalReviewStatus::PROCESS_UPDATE_PKS
             ]), function () use ($legalReview, $attributes) {
-                activity()->enableLogging();
-                activityLogCustom(true, $legalReview, 'Data pengajuan legal review telah malakukan final upload', 'uploaded');
+                foreach ($attributes as $key => $value) {
+                    if ($key === 'upload_file' && !empty($value)) {
+                        activity()->enableLogging();
+                        activityLogCustom(true, $legalReview, 'Data pengajuan legal review telah malakukan final upload', 'uploaded');
 
-                $legalReview->attachmentFinals()->create($attributes);
-                $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
+                        $legalReview->attachmentFinals()->create(collect($attributes)->only('upload_file')->toArray());
+                        $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
+                    }
+
+                    if ($key !== 'upload_file' && !empty($value)) {
+                        $legalReview->attachmentAdditionals()->create([
+                            'upload_file' => $value,
+                        ]);
+                    }
+                }
             });
         });
     }
