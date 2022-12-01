@@ -215,6 +215,8 @@ class FsaService extends BaseService
             'stakeholder_institution' => $fsa->proposal->stakeholder->institution,
             'stakeholder_address' => $fsa->proposal->stakeholder->address,
             'stakeholder_phone_number' => $fsa->proposal->stakeholder->phone1,
+            'proposal_title' => $fsa->proposal->title,
+            'proposal_date' => $fsa->proposal->created_at->translatedFormat('d F Y'),
         ])->save(storage_path('app/public/fsas/' . $filename));
 
         return $filename;
