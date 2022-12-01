@@ -25,7 +25,7 @@ class FormUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pks_number' => ['required'],
+            'pks_number' => ['nullable'],
             'proposal_id' => ['required'],
             'description' => ['required'],
             'upload_file' => ['nullable'],

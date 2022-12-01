@@ -97,8 +97,8 @@ class PksController extends Controller
             LegalReviewStatus::PROCESS_UPDATE_PKS,
             PksStatusEnum::DRAFT,
             PksStatusEnum::PKS_FEEDBACK,
+            PksStatusEnum::PKS_APPROVED,
         ]), 404);
-
         $list_beneficiary_documents = $this->draftPksIndexApplication->fetchBeneficiaryDocumentsByProposalId($request, $pks->proposal_id);
 
         return Inertia::render('PKS/Edit', [
@@ -135,7 +135,6 @@ class PksController extends Controller
     public function update(FormUpdateRequest $request, $id): Redirector|RedirectResponse
     {
         $id = (int) $id;
-
         $this->pksCrudApplication->update($id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'PKS berhasil diperbaharui');
@@ -227,9 +226,7 @@ class PksController extends Controller
     public function uploadVerbalSubmit(Request $request, $id): RedirectResponse|Redirector
     {
         $id = (int) $id;
-
         $request->validate(['upload_file' => ['required']]);
-
         $this->pksService->uploadVerbal($id, $request->only('upload_file'));
 
         return ApplicationLayer::responseSuccess("/pks/{$id}", 'Upload Verbal PKS berhasil ditambahkan');
