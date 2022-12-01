@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Proposal;
 
 use App\Domain\ActivityLog\Services\FpkkLogService;
 use App\Domain\Common\Enums\PhaseStatus;
-use App\Domain\IAM\Enums\RoleList;
-use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Models\User;
 use App\Domain\MasterData\Models\Headcount;
 use App\Domain\Proposal\Applications\FpkkCrudApplication;
@@ -171,10 +169,6 @@ class FpkkController extends Controller
     {
         $fpkkData = $this->fpkkCrudApplication->find((int) $id);
         $currentPhase = $fpkkData->phases()->where('status', PhaseStatus::PENDING)->first();
-        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
-
-        $directorUsers = Auth::user()->role->id == $headFunctionRoleId ? $this->fpkkCrudApplication->getDirectorUsers() : null;
-
         if ($currentPhase == null) {
             abort_if($fpkkData->status !== ProposalStatus::APPROVAL, 403);
         } else {
@@ -183,7 +177,6 @@ class FpkkController extends Controller
 
         $props = [
             'fpkkData' => new FpkkDetailResource($fpkkData),
-            'directorUsers' => $directorUsers,
             'options' => ['Approve', 'Feedback'],
             'id' => (int) $id,
             'currentPhase' => new CurrentPhaseResource($currentPhase),

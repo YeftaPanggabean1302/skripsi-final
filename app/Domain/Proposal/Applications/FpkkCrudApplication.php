@@ -305,16 +305,6 @@ class FpkkCrudApplication
     }
 
     /**
-     * Fungsi ini untuk mengambil user yang memiliki role direktur
-     *
-     * @return array
-     */
-    public function getDirectorUsers(): array
-    {
-        return $this->fpkkService->getDirectorUsers();
-    }
-
-    /**
      * Fungsi ini untuk mengambil data headcount pada tahun ini
      *
      * @return Collection
