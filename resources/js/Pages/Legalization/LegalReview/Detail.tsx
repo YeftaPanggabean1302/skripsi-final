@@ -160,7 +160,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor
+                                                    Nomor Legal Review
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -175,7 +175,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    No Memo DSP
+                                                    Nomor Memo DSP
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -194,7 +194,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    No Proposal
+                                                    Nomor Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>

@@ -338,7 +338,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload FSA
+                                                        Final FSA
                                                     </Button>
                                                 )}
                                             {data.url_file_survey
@@ -355,7 +355,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload Survey
+                                                        Final Survey
                                                     </Button>
                                                 )}
                                             {data.url_file_assessment
@@ -373,7 +373,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload Assessment
+                                                        Final Assessment
                                                     </Button>
                                                 )}
                                         </Space>
@@ -394,7 +394,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    No
+                                                    Nomor Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
