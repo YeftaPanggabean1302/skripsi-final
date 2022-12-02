@@ -29,7 +29,7 @@ class ApprovalResource extends JsonResource
             'approved_by_id' => optional($this->approvedBy)->id,
             'approved_by_name' => optional($this->approvedBy)->name,
             'created_at' => $this->created_at->format('d-m-Y'),
-            'attachment' => $this->whenLoaded('attachment', new AttachmentResource('attachment')),
+            'attachment' => $this->whenLoaded('attachment', new AttachmentResource($this->attachment)),
         ];
     }
 }

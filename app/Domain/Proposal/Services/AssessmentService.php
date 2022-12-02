@@ -282,6 +282,8 @@ class AssessmentService extends BaseService
             'stakeholder_institution' => $assessment->proposal->stakeholder->institution,
             'stakeholder_address' => $assessment->proposal->stakeholder->address,
             'stakeholder_phone_number' => $assessment->proposal->stakeholder->phone1,
+            'proposal_title' => $assessment->proposal->title,
+            'proposal_date' => $assessment->proposal->created_at->translatedFormat('d F Y'),
         ])->save(storage_path('app/public/assessments/' . $filename));
 
         return $filename;
