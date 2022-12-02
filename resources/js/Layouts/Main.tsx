@@ -220,48 +220,55 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.DistributionMemo,
                       <MenuIcon src="/images/memo-icon.svg" />,
                   ),
-              getItem(
-                  <MenuLabel label="FPKK" />,
-                  Route.FPKK,
-                  <MenuIcon src="/images/fpkk-icon.svg" />,
-              ),
-              getItem(
-                  <MenuLabel label="BAST" />,
-                  Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" />,
-              ),
-              getItem(
-                  <MenuLabel label="Legal Review" />,
-                  "#LG",
-                  <MenuIcon src="/images/legalization-icon.svg" />,
-                  [
-                      getItem(
-                          <SubMenuLabel label="Pengajuan Legal Review" />,
-                          Route.LegalReviewSubmission,
-                      ),
-                      getItem(
-                          <SubMenuLabel label="Legal Review" />,
-                          Route.LegalReview,
-                      ),
-                  ],
-              ),
-              getItem(
-                  <MenuLabel label="PKS" />,
-                  "#PKS",
-                  <MenuIcon src="/images/pks-icon.svg" />,
-                  [
-                      getItem(
-                          <SubMenuLabel label="Draft PKS" />,
-                          Route.DraftPKS,
-                      ),
-                      getItem(<SubMenuLabel label="PKS" />, Route.PKS),
-                  ],
-              ),
-              getItem(
-                  <MenuLabel label="SPM/PUM" />,
-                  Route.SPM,
-                  <MenuIcon src="/images/spm-icon.svg" />,
-              ),
+              permissionKeys.includes(Permission.daftarFpkk.toString()) &&
+                  getItem(
+                      <MenuLabel label="FPKK" />,
+                      Route.FPKK,
+                      <MenuIcon src="/images/fpkk-icon.svg" />,
+                  ),
+              permissionKeys.includes(Permission.daftarBast.toString()) &&
+                  getItem(
+                      <MenuLabel label="BAST" />,
+                      Route.BAST,
+                      <MenuIcon src="/images/bast-icon.svg" />,
+                  ),
+              permissionKeys.includes(
+                  Permission.daftarLegalReview.toString(),
+              ) &&
+                  getItem(
+                      <MenuLabel label="Legal Review" />,
+                      "#LG",
+                      <MenuIcon src="/images/legalization-icon.svg" />,
+                      [
+                          getItem(
+                              <SubMenuLabel label="Pengajuan Legal Review" />,
+                              Route.LegalReviewSubmission,
+                          ),
+                          getItem(
+                              <SubMenuLabel label="Legal Review" />,
+                              Route.LegalReview,
+                          ),
+                      ],
+                  ),
+              permissionKeys.includes(Permission.daftarPks.toString()) &&
+                  getItem(
+                      <MenuLabel label="PKS" />,
+                      "#PKS",
+                      <MenuIcon src="/images/pks-icon.svg" />,
+                      [
+                          getItem(
+                              <SubMenuLabel label="Draft PKS" />,
+                              Route.DraftPKS,
+                          ),
+                          getItem(<SubMenuLabel label="PKS" />, Route.PKS),
+                      ],
+                  ),
+              permissionKeys.includes(Permission.daftarSpmpum.toString()) &&
+                  getItem(
+                      <MenuLabel label="SPM/PUM" />,
+                      Route.SPM,
+                      <MenuIcon src="/images/spm-icon.svg" />,
+                  ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
               ) &&

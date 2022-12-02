@@ -13,8 +13,8 @@ use App\Domain\Proposal\Models\Survey;
 use App\Http\Resources\Common\Attachment\AttachmentResource;
 use App\Http\Resources\Notification\ReminderLog\ReminderLogArrayResource;
 use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection as SupportCollection;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -42,19 +42,6 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        $attachments = collect($this->attachmentsFsa())
-            ->merge($this->attachmentsSurvey());
-
-        if ($newestAssessmentAttachment = $this->getNewestAttachmentAssessment()) {
-            $attachments->push($newestAssessmentAttachment);
-        }
-
-        if ($finalAssessmentAttachment = $this->getFinalAttachmentAssessment()) {
-            $attachments->push($finalAssessmentAttachment);
-        }
-
-        $attachments = $attachments->sortByDesc('id');
-
         return [
             'id' => $this->id,
             'proposal_number' => $this->proposal_number,
@@ -88,7 +75,7 @@ class DetailResource extends JsonResource
             'status_survey' => optional($this->survey)->status,
             'status_assessment' => optional($this->assessment)->status,
             'assessment_feedback' => $this->getAssessmentFeedback(),
-            'attachments' => AttachmentResource::collection($attachments),
+            'attachments' => AttachmentResource::collection($this->allAttachments()),
             'reminder_logs' => ReminderLogArrayResource::collection($this->reminderLogs()),
         ];
     }
@@ -199,21 +186,27 @@ class DetailResource extends JsonResource
     /**
      * Get all attachments in fsa
      *
-     * @return Collection|null
+     * @return SupportCollection
      */
-    private function attachmentsFsa(): ?Collection
+    private function attachmentsFsa(): ?SupportCollection
     {
-        return $this->fsa()->first()?->attachments()->get();
+        $fsa = $this->fsa()->first()?->attachments()->get();
+        $approvals = $this->fsa()->first()?->approvals()->first()?->attachment()->get();
+
+        return collect($fsa)->merge($approvals);
     }
 
     /**
      * Get all attachments in survey
      *
-     * @return Collection|null
+     * @return SupportCollection
      */
-    private function attachmentsSurvey(): ?Collection
+    private function attachmentsSurvey(): ?SupportCollection
     {
-        return $this->survey()->first()?->attachments()->get();
+        $surveys = $this->survey()->first()?->attachments()->get();
+        $approvals = $this->survey()->first()?->approvals()->first()?->attachment()->get();
+
+        return collect($surveys)->merge($approvals);
     }
 
     /**
@@ -273,5 +266,27 @@ class DetailResource extends JsonResource
         $assessment = $this->assessment?->reminderLogs()->get();
 
         return collect($assessment)->merge($survey)->merge($fsa)->toArray();
+    }
+
+    /**
+     * Define all attachments in fsa survey and assessment
+     *
+     * @return SupportCollection|null
+     */
+    private function allAttachments(): ?SupportCollection
+    {
+        $attachments = $this->attachmentsFsa()
+            ->merge($this->attachmentsSurvey())
+            ->merge($this->assessment()->first()?->approvals()->first()?->attachment()->get());
+
+        if ($newestAssessmentAttachment = $this->getNewestAttachmentAssessment()) {
+            $attachments->push($newestAssessmentAttachment);
+        }
+
+        if ($finalAssessmentAttachment = $this->getFinalAttachmentAssessment()) {
+            $attachments->push($finalAssessmentAttachment);
+        }
+
+        return $attachments->sortByDesc('id');
     }
 }
