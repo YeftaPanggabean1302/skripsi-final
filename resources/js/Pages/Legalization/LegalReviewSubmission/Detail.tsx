@@ -28,7 +28,7 @@ import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import { IPaginateResponse, useLoading } from "@/Modules/Common";
 import CustomTableInput from "@/Components/Form/Inputs/TableSelectInput";
 import * as yup from "yup";
-import { checkPermission, createYupSync } from "@/Utils/utils";
+import { checkPermission, createYupSync, toCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
@@ -69,6 +69,7 @@ const proposalColumns: TableColumnsType<TDataDraftPKS> = [
         title: "Jumlah (Rp)",
         key: "proposal_approved_budget",
         dataIndex: "proposal_approved_budget",
+        render: (value) => toCurrency(value),
         sorter: true,
     },
     {

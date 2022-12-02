@@ -7,7 +7,7 @@ import { useTableFilter } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission, MoneyFormatter } from "@/Utils/utils";
+import { checkPermission, MoneyFormatter, toCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { statusSPMColors } from "@/Modules/SPM/Data/Status";
 
@@ -44,14 +44,8 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                 key: "payment_amount",
                 dataIndex: "payment_amount",
                 sorter: false,
-                render: (_, record) => (
-                    <Typography.Text>
-                        {record?.payment_amount
-                            ? `Rp${MoneyFormatter.format(
-                                  parseInt(record?.payment_amount),
-                              )}`
-                            : "-"}
-                    </Typography.Text>
+                render: (value) => (
+                    <Typography.Text>{toCurrency(value)}</Typography.Text>
                 ),
             },
             {

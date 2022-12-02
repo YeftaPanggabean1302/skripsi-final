@@ -26,7 +26,7 @@ import {
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, toCurrency } from "@/Utils/utils";
 import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
@@ -96,6 +96,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                 title: "Jumlah (Rp)",
                 key: "proposal_approved_budget",
                 dataIndex: "proposal_approved_budget",
+                render: (value) => toCurrency(value),
                 sorter: true,
             },
             {
@@ -200,7 +201,9 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                         <Form.Item
                                             name="submission_number"
                                             label="No. Pengajuan LR"
-                                            rules={[yupSync("submission_number")]}
+                                            rules={[
+                                                yupSync("submission_number"),
+                                            ]}
                                         >
                                             <Input />
                                         </Form.Item>
@@ -253,7 +256,10 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item name="pks_ids" rules={[yupSync("pks_ids")]}>
+                            <Form.Item
+                                name="pks_ids"
+                                rules={[yupSync("pks_ids")]}
+                            >
                                 <SelectTable
                                     columns={columns}
                                     dataSource={props.list_draft_pks.items.map(
