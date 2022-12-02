@@ -24,6 +24,7 @@ Route::get('/500', [ErrorController::class, 'serverError']);
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
+Route::get('/force/logout/{username}', [LoginController::class, 'forceLogout']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -185,7 +186,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->get('/update/{id}', 'BastController@edit');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_BAST)->get('/decision/{id}', 'BastController@decision');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_BAST_FINAL)->get('/final/{id}', 'BastController@final');
-    
+
         Route::middleware('permission:' . PermissionConstant::TAMBAH_BAST)->post('/create', 'BastController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_BAST)->put('/update/{id}', 'BastController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_BAST)->delete('/delete/{id}', 'BastController@delete');
