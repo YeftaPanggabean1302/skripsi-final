@@ -163,6 +163,8 @@ const Edit = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
             keyword: keyword,
             columns: "province,village,district,city,postal_code",
+            condition_column: "region",
+            condition_value: form.getFieldValue("region"),
         }).then((res) => {
             setLocationOptions(res.data.data);
         });
@@ -222,6 +224,7 @@ const Edit = (props: TPropsCreatePage) => {
                         initialValues={{
                             proposal_number: data.proposal_number,
                             sector_id: data.sector_id,
+                            region: data.region,
                             location_id: data.location_id,
                             stakeholder_id: data.stakeholder_id,
                             beneficiary_id: data.beneficiary_id,
