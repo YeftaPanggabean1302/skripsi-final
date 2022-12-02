@@ -1,6 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TProposalMemo } from "@/Modules/DistributionMemo";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 import { Table, TableColumnsType, TableProps, Typography } from "antd";
 import React from "react";
 
@@ -30,14 +30,8 @@ const DistributionMemoProposalList: React.FC<
                 title: "Jumlah (Rp)",
                 key: "total_budget",
                 dataIndex: "total_budget",
-                render: (_, record) => (
-                    <Typography.Text>
-                        {MoneyFormatter.format(parseInt(record?.total_budget))
-                            ? `Rp${MoneyFormatter.format(
-                                  parseInt(record?.total_budget),
-                              )}`
-                            : "-"}
-                    </Typography.Text>
+                render: (value) => (
+                    <Typography.Text>{toCurrency(value)}</Typography.Text>
                 ),
                 sorter: false,
             },

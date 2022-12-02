@@ -15,7 +15,7 @@ import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { TPropsHeadcount } from "@/Modules/Headcount";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
 
@@ -103,9 +103,7 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
                                         {data.data.year}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Anggaran">
-                                        Rp{MoneyFormatter.format(
-                                            data.data.budget as number,
-                                        )}
+                                        {toCurrency(data.data.budget)}
                                     </Descriptions.Item>
                                 </Descriptions>
                             </Col>

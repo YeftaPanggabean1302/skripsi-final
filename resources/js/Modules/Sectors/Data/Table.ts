@@ -1,3 +1,5 @@
+import { toCurrency } from "@/Utils/utils";
+
 export const TableColumn = [
     {
         title: "Nama Sektor",
@@ -9,6 +11,7 @@ export const TableColumn = [
         title: "Alokasi (Rp)",
         key: "budget_amount",
         dataIndex: "budget_amount",
+        render: (value) => toCurrency(value),
         sorter: true,
     },
     {

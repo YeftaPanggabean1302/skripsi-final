@@ -5,7 +5,7 @@ import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import { TPropsSectors, TDataSector, TableColumn } from "@/Modules/Sectors";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
     const { data, year_options } = props;
@@ -18,7 +18,7 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            return `Rp${MoneyFormatter.format(record.budget_amount)}`;
+                            return toCurrency(record.budget_amount);
                         },
                     };
                 }
