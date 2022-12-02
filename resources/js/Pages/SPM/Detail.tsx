@@ -14,7 +14,7 @@ import {
     TPropsSPMDetail,
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
-import { checkPermission, MoneyFormatter } from "@/Utils/utils";
+import { checkPermission, MoneyFormatter, toCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -411,13 +411,9 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    {`Rp${
-                                                        MoneyFormatter.format(
-                                                            parseInt(
-                                                                data?.payment_amount,
-                                                            ),
-                                                        ) || 0
-                                                    }`}
+                                                    {toCurrency(
+                                                        data.payment_amount,
+                                                    )}
                                                 </Typography.Text>
                                             </Col>
                                         </Row>

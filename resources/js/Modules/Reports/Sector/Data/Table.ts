@@ -1,4 +1,4 @@
-import { MoneyFormatter } from "@/Utils/utils";
+import { MoneyFormatter, toCurrency } from "@/Utils/utils";
 
 export const IndexTableColumn = [
     {
@@ -83,7 +83,7 @@ export const RecapTableColumn = [
         title: "Alokasi (Rp)",
         key: "allocation",
         dataIndex: "allocation",
-        render: (value) => MoneyFormatter.format(value),
+        render: (value) => toCurrency(value),
     },
     {
         title: "% Alokasi",
@@ -96,7 +96,7 @@ export const RecapTableColumn = [
         title: "Komitmen (Rp)",
         key: "commitment",
         dataIndex: "commitment",
-        render: (value) => MoneyFormatter.format(value),
+        render: (value) => toCurrency(value),
     },
     {
         title: "% Komitmen",
@@ -109,7 +109,7 @@ export const RecapTableColumn = [
         title: "Realisasi (Rp)",
         key: "realization",
         dataIndex: "realization",
-        render: (value) => MoneyFormatter.format(value),
+        render: (value) => toCurrency(value),
     },
     {
         title: "% Realisasi",
@@ -132,9 +132,7 @@ export const BudgetTableColumn = (phases = []) => {
                         (item) => item.phase === phase,
                     );
                     if (recordSectorBudget) {
-                        return MoneyFormatter.format(
-                            recordSectorBudget.commitment,
-                        );
+                        return toCurrency(recordSectorBudget.commitment);
                     }
 
                     return 0;
@@ -148,9 +146,7 @@ export const BudgetTableColumn = (phases = []) => {
                         (item) => item.phase === phase,
                     );
                     if (recordSectorBudget) {
-                        return MoneyFormatter.format(
-                            recordSectorBudget.realization,
-                        );
+                        return toCurrency(recordSectorBudget.realization);
                     }
 
                     return 0;
@@ -178,7 +174,7 @@ export const BudgetRecapTableColumn = [
         title: "Komitment (Rp)",
         key: "commitment",
         dataIndex: "commitment",
-        render: (value) => MoneyFormatter.format(value),
+        render: (value) => toCurrency(value),
     },
     {
         title: "% Komitmen",
@@ -191,7 +187,7 @@ export const BudgetRecapTableColumn = [
         title: "Realisasi (Rp)",
         key: "realization",
         dataIndex: "realization",
-        render: (value) => MoneyFormatter.format(value),
+        render: (value) => toCurrency(value),
     },
     {
         title: "% Realisasi",

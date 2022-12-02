@@ -7,7 +7,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TPropsSector } from "@/Modules/Sectors";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {
     const deleteHandler = () => {
@@ -66,7 +66,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                             {data.year}
                         </Descriptions.Item>
                         <Descriptions.Item label="Anggaran">
-                            Rp{MoneyFormatter.format(data.budget_amount)}
+                            {toCurrency(data.budget_amount)}
                         </Descriptions.Item>
                         <Descriptions.Item label="Status">
                             {data.is_active ? "Aktif" : "Tidak Aktif"}

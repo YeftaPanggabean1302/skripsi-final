@@ -18,7 +18,11 @@ import {
 import { TDataHeadcountDisplay } from "@/Modules/Headcount";
 import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
-import { checkPermission, formatThousandSeparator } from "@/Utils/utils";
+import {
+    checkPermission,
+    formatThousandSeparator,
+    toCurrency,
+} from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
@@ -547,13 +551,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                parseInt(
-                                                                    headcountData
-                                                                        ?.data
-                                                                        .budget as string,
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -572,12 +573,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                parseInt(
-                                                                    data.data
-                                                                        .allocated_budget as string,
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                data.data
+                                                                    .allocated_budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -596,20 +594,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                (
-                                                                    Number(
-                                                                        headcountData
-                                                                            ?.data
-                                                                            .budget,
-                                                                    ) -
-                                                                    Number(
-                                                                        data
-                                                                            .data
-                                                                            .allocated_budget,
-                                                                    )
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>

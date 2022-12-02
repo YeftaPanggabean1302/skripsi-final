@@ -3,8 +3,6 @@ import {
     EProposalStatus,
     EProposalType,
     TDataProposalDetail,
-    TProposalActivity,
-    TProposalAttachment,
 } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -25,7 +23,7 @@ import {
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
@@ -40,7 +38,6 @@ type TPropsProposalDetail = {
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
-    const idnCurrency = new Intl.NumberFormat("id-ID");
     const { permissions } = props.user.info.role;
 
     const checkActionLabel = () => {
@@ -570,8 +567,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
+                                                    {toCurrency(
                                                         data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
@@ -588,9 +584,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
-                                                        data.approved_budget,
+                                                    {toCurrency(
+                                                        data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
                                             </Col>
