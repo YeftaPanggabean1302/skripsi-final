@@ -15,7 +15,7 @@ class ProposalMemoIndexResource extends JsonResource
      */
     public function toArray($request)
     {
-        $proposalMemoService = new ProposalMemoService;
+        $proposalMemoService = new ProposalMemoService();
 
         return [
             'id' => $this->id,
@@ -29,8 +29,8 @@ class ProposalMemoIndexResource extends JsonResource
                 $this->assessment->stage_percentage,
                 $this->id
             ),
-
             'location_province' => $this->location->province,
+            'location_region' => $this->location->region,
         ];
     }
 }
