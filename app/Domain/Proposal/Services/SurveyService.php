@@ -212,6 +212,8 @@ class SurveyService extends BaseService
             'stakeholder_institution' => $survey->proposal->stakeholder->institution,
             'stakeholder_address' => $survey->proposal->stakeholder->address,
             'stakeholder_phone_number' => $survey->proposal->stakeholder->phone1,
+            'proposal_title' => $survey->proposal->title,
+            'proposal_date' => $survey->proposal->created_at->translatedFormat('d F Y'),
         ])->save(storage_path('app/public/surveys/' . $filename));
 
         return $filename;
