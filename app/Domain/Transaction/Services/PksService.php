@@ -179,8 +179,6 @@ class PksService extends BaseService
             return PksStatusEnum::PKS_APPROVAL;
         } elseif ($phase->role->name === PksRolePhase::DH_PIC) {
             return PksStatusEnum::PKS_UPLOAD_VERBAL;
-        } elseif ($phase->role->name === PksRolePhase::TJSL_STAFF) {
-            return PksStatusEnum::PKS_UPLOAD_FINAL;
         }
 
         return $pks->status;
@@ -216,21 +214,12 @@ class PksService extends BaseService
     {
         DB::transaction(function () use ($id, $attrAttachments) {
             return tap($this->pks->findOrFail($id), function ($instance) use ($attrAttachments) {
-                $instance->update(['status' => $this->getStatusByPhases($instance)]);
+                $instance->update(['status' => PksStatusEnum::PKS_UPLOAD_FINAL]);
                 $instance->attachmentVerbals()->create($attrAttachments);
                 $instance->approvals()->update([
                     'state' => ApprovalState::APPROVED,
                     'approved_by' => Auth::id(),
                 ]);
-
-                if ($phase = $instance->phases()->notApproved()->first()) {
-                    $phase->update([
-                        'status' => PhaseStatus::APPROVED,
-                        'approved_by' => Auth::id(),
-                    ]);
-                    event(new ApprovalEvent($instance, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
-                    event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
-                }
             });
         });
     }
