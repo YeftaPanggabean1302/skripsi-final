@@ -11,27 +11,29 @@
             font-family: 'Times New Roman', sans-serif;
             font-size: 16px;
             line-height:  1.5;
-            width: 21cm;
-            height: 29.7cm;
-            margin: 30mm 30mm 30mm 40mm; 
+            margin: 50px 40px; 
         }
         blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
           margin: 0
         }
-        #head {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
         #head table {
-          width: fit-content
+          width: 50%;
+          float: left;
         }
-        #date {
+        #head #date {
+          width: 50%;
+          float: right;
           text-align: right;
           margin-bottom: 40px;
         }
+        #logo {
+          height: 80px;
+          margin-top:-35px;
+          margin-left:-30px;  
+        }
     </style>
 <body>
-    <img style="height: 80px;margin-top:-25mm;margin-left:-10mm;" src="{{ asset('images/smi.png') }}" alt="">
+    <img id="logo" src="{{ asset('images/smi.png') }}" alt="">
     <div id="head">
         <table>
             <tr>
