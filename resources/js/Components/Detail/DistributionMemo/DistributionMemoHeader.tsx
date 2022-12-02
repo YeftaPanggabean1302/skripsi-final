@@ -17,8 +17,6 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
-    console.log(memo);
-
     const getStatusMemoColor = (status: string) => {
         switch (status) {
             case MemoStatus.DraftMemo:
@@ -140,7 +138,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                             danger
                             style={{ marginLeft: "1rem" }}
                         >
-                            Hapus Memo
+                            Hapus
                         </Button>
                     </Space>
                 )}
