@@ -468,12 +468,13 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             <FileInfo
                                                 label="Link File FSA"
                                                 title={
-                                                    fsa.data.approvals[0]?.attachment
-                                                        .upload_file
+                                                    fsa.data.approvals[0]
+                                                        ?.attachment
+                                                        ?.upload_file
                                                 }
                                                 link={
                                                     fsa.data.attachments[0]
-                                                        .upload_file_url
+                                                        ?.upload_file_url
                                                 }
                                             />
                                         </div>
