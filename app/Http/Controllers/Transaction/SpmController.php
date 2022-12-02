@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Transaction;
 
 use App\Domain\ActivityLog\Services\SpmLogService;
-use App\Domain\IAM\Enums\RoleList;
-use App\Domain\IAM\Models\Role;
 use App\Domain\Proposal\Applications\ProposalCrudApplication;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Transaction\Applications\SpmCrudApplication;
@@ -128,10 +126,6 @@ class SpmController extends Controller
     {
         $spmData = $this->spmCrudApplication->find((int) $id);
         $currentPhase = $this->spmCrudApplication->getCurrentPhase($spmData, $spmData->status);
-        $headFunctionRoleId = Role::where('name', RoleList::TJSL_FUNCTION_HEAD)->first()->id;
-
-        $directorUsers = Auth::user()->role_id == $headFunctionRoleId ? $this->spmCrudApplication->getDirectorUsers() : null;
-
         if ($currentPhase == null) {
             abort_if($spmData->status !== ProposalStatus::APPROVAL, 403);
         } else {
@@ -141,7 +135,6 @@ class SpmController extends Controller
         $props = [
             'id' => (int) $id,
             'options' => ['Approve', 'Feedback'],
-            'directorUsers' => $directorUsers,
             'currentPhase' => new CurrentPhaseResource($currentPhase),
             'spmType' => $spmData->spm_type,
         ];

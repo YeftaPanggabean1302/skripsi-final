@@ -137,12 +137,12 @@ BAST,Hapus BAST,,Staff TJSL,,,,,,,,,,,
 BAST,Keputusan BAST,,,Koordinator TJSL,,,,,,,,,,
 BAST,Download BAST Final,,Staff TJSL,,,,,,,,,,,
 BAST,Upload BAST Final,,Staff TJSL,,,,,,,,,,,
-SPM/PUM,Daftar SPM/PUM,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
+SPM/PUM,Daftar SPM/PUM,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,,,,Kepala Divisi DSP
 SPM/PUM,Tambah SPM/PUM,,Staff TJSL,,,,,,,,,,,
-SPM/PUM,Detail SPM/PUM,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,Kepala Divisi DSP
+SPM/PUM,Detail SPM/PUM,,Staff TJSL,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,,,,Kepala Divisi DSP
 SPM/PUM,Edit SPM/PUM,,Staff TJSL,,,,,,,,,,,
 SPM/PUM,Hapus SPM/PUM,,Staff TJSL,,,,,,,,,,,
-SPM/PUM,Keputusan SPM/PUM,,,Koordinator TJSL,Kepala Fungsi TJSL,,,,,,Direktur DSP,Direktur Operasional,Direktur Lainnya,
+SPM/PUM,Keputusan SPM/PUM,,,Koordinator TJSL,,,,,,,,,,
 SPM/PUM,Download SPM/PUM Final,,Staff TJSL,,,,,,,,,,,
 SPM/PUM,Upload SPM/PUM Final,,Staff TJSL,,,,,,,,,,,
 Pemantauan Program,Daftar Pemantauan Program,,Staff TJSL,Koordinator TJSL,,,,,,,,,,
