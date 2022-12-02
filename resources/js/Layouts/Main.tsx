@@ -100,6 +100,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const [selectedKeys, setSelectedKeys] = React.useState(null);
     const [openKeys, setOpenKeys] = React.useState(null);
+    const legalReviewChildItems = [
+        permissionKeys.includes(
+            Permission.daftarPengajuanLegalReview.toString(),
+        ) &&
+            getItem(
+                <SubMenuLabel label="Pengajuan Legal Review" />,
+                Route.LegalReviewSubmission,
+            ),
+        permissionKeys.includes(Permission.daftarLegalReview.toString()) &&
+            getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
+    ].filter((e) => e);
 
     const items = userInfo
         ? [
@@ -232,23 +243,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.BAST,
                       <MenuIcon src="/images/bast-icon.svg" />,
                   ),
-              permissionKeys.includes(
-                  Permission.daftarLegalReview.toString(),
-              ) &&
+              legalReviewChildItems.length &&
                   getItem(
                       <MenuLabel label="Legal Review" />,
                       "#LG",
                       <MenuIcon src="/images/legalization-icon.svg" />,
-                      [
-                          getItem(
-                              <SubMenuLabel label="Pengajuan Legal Review" />,
-                              Route.LegalReviewSubmission,
-                          ),
-                          getItem(
-                              <SubMenuLabel label="Legal Review" />,
-                              Route.LegalReview,
-                          ),
-                      ],
+                      legalReviewChildItems,
                   ),
               permissionKeys.includes(Permission.daftarPks.toString()) &&
                   getItem(
