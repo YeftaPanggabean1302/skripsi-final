@@ -184,7 +184,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
             cancelText: "No",
             centered: true,
             onOk() {
-                Inertia.post("");
+                Inertia.post(`${EndpointRoute.UpdateToggleSurvey}/${data.id}`);
             },
         });
     };
@@ -646,7 +646,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         disabled={
                                                             data.phase ===
                                                             EProposalPhaseType.ASSESSMENT ||
-                                                            data.is_rejected
+                                                            data.is_rejected ||
+                                                            !data.need_a_survey
                                                         }
                                                     >
                                                         Survey

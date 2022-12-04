@@ -144,4 +144,15 @@ class ProposalController extends Controller
 
         return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di hapus');
     }
+
+    /**
+     * Update input checkbox survey
+     *
+     * @param $id
+     * @return void
+     */
+    public function toggleSurvey($id): void
+    {
+        $this->proposalCrudApplication->toggleSurvey((int) $id);
+    }
 }
