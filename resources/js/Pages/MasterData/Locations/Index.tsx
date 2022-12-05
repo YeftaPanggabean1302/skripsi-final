@@ -65,7 +65,10 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                             allowClear={true}
                             value={filters.region}
                             onChange={handleRegionSearch}
-                            options={props.region_options}
+                            options={props.region_options.map((region) => ({
+                                label: region,
+                                value: region,
+                            }))}
                             onClear={() => {
                                 setQueryParams({
                                     region: null,
