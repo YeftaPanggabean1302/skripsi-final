@@ -32,6 +32,13 @@ class ProposalService extends BaseService
         parent::__construct($proposal);
     }
 
+    /**
+     * Create proposal with custom log activity
+     *
+     * @param array $attributeValues
+     * @return Proposal
+     * @throws \Throwable
+     */
     public function createWithLog(array $attributeValues): Proposal
     {
         return DB::transaction(function () use ($attributeValues) {
@@ -46,6 +53,14 @@ class ProposalService extends BaseService
         });
     }
 
+    /**
+     * Update proposal with custom log activity
+     *
+     * @param Proposal $proposal
+     * @param array $attributeValues
+     * @return void
+     * @throws \Throwable
+     */
     public function updateWithLog(Proposal $proposal, array $attributeValues): void
     {
         DB::transaction(function () use ($proposal, $attributeValues) {
@@ -55,6 +70,30 @@ class ProposalService extends BaseService
                 activityLogCustom($proposal->is_draft, $proposal, 'Data proposal telah diperbaharui dengan status draft', 'updated');
                 activityLogCustom(!$proposal->is_draft, $proposal, 'Data proposal telah diperbaharui', 'updated');
             });
+        });
+    }
+
+    /**
+     * Update column need_a_survey
+     *
+     * @param Proposal $proposal
+     * @return void
+     * @throws \Throwable
+     */
+    public function updateColumnNeedSurvey(Proposal $proposal): void
+    {
+        DB::transaction(function () use ($proposal) {
+            activity()->disableLogging();
+            $proposal->update([
+                'need_a_survey' => !$proposal->need_a_survey
+            ]);
+
+            if (!$proposal->need_a_survey) {
+                $proposal->survey()->delete();
+            }
+
+            activity()->enableLogging();
+            activityLogCustom(true, $proposal, 'Update survey lapangan menjadi ' . ($proposal->need_a_survey ? 'aktif' : 'tidak aktif'), 'updated');
         });
     }
 }

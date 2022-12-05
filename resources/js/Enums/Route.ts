@@ -188,6 +188,7 @@ export const EndpointRoute = {
     CreateProposal: "/proposals/create",
     UpdateProposal: "/proposals/update",
     DeleteProposal: "/proposals/delete",
+    UpdateToggleSurvey: "/proposals/toggle-survey",
 
     CreateDistributionMemo: "/distribution-memos/create",
     UpdateDistributionMemo: "/distribution-memos/update",

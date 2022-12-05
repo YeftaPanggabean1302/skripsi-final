@@ -135,6 +135,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->post('/create', 'ProposalController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->post('/toggle-survey/{id}', 'ProposalController@toggleSurvey');
 
         // FSA
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
