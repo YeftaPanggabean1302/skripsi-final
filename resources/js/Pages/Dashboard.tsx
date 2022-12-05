@@ -2,13 +2,19 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import { Col, Divider, List, Row, Space, Typography } from "antd";
+import { Col, Divider, List, Row, Space, Table, Typography } from "antd";
 import React from "react";
 import { Main } from "../Layouts/Main";
-import { generatePalette } from "@/Utils/utils";
+import { generatePalette, toCurrency } from "@/Utils/utils";
 import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
 import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
+
+interface IPaidProposalByRegionRow {
+    region: string;
+    commitment: number;
+    percentage: number;
+}
 
 interface IDashboardProps {
     budget_realization_percentage: number;
@@ -39,6 +45,9 @@ interface IDashboardProps {
     paid_proposal_by_region: {
         [key: string]: string;
     };
+    paid_proposal_by_region_table: {
+        data: IPaidProposalByRegionRow[];
+    };
     paid_proposal_by_stakeholder: {
         [key: string]: string;
     };
@@ -46,6 +55,23 @@ interface IDashboardProps {
         [key: string]: number;
     };
 }
+
+const distributionMemoColumns = [
+    {
+        title: "Wilayah",
+        dataIndex: "region",
+    },
+    {
+        title: "Komitment (Rp)",
+        dataIndex: "commitment",
+        render: (value) => toCurrency(value),
+    },
+    {
+        title: "%",
+        dataIndex: "percentage",
+        render: (value) => `${value}%`,
+    },
+];
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
@@ -790,58 +816,75 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     </Col>
                 )}
                 {props?.distribution_memo_commitment_percentage != null && (
-                    <Col span={8} style={{ height: "auto" }}>
+                    <Col span={24} style={{ height: "auto" }}>
                         <Card title="Sebaran wilayah bantuan">
                             <Row>
-                                <Col style={{ height: "194px" }}>
-                                    <PieChart
-                                        data={Object.keys(
-                                            props.distribution_memo_commitment_percentage,
-                                        ).map((key) => ({
-                                            type: key,
-                                            value: Number(
-                                                props
-                                                    .distribution_memo_commitment_percentage[
-                                                    key
-                                                ],
-                                            ),
-                                        }))}
-                                        angleField="value"
-                                        colorField="type"
-                                        color={generatePalette(
-                                            Object.keys(
-                                                props.distribution_memo_commitment_percentage,
-                                            ),
-                                        )}
-                                        label={{
-                                            type: "inner",
-                                            offset: "-50%",
-                                            content: "{value}%",
-                                            style: {
+                                <Col span={8} style={{ height: "216px" }}>
+                                    <Row>
+                                        <Col span={24}>
+                                            <PieChart
+                                                data={Object.keys(
+                                                    props.distribution_memo_commitment_percentage,
+                                                ).map((key) => ({
+                                                    type: key,
+                                                    value: Number(
+                                                        props
+                                                            .distribution_memo_commitment_percentage[
+                                                            key
+                                                        ],
+                                                    ),
+                                                }))}
+                                                angleField="value"
+                                                colorField="type"
+                                                color={generatePalette(
+                                                    Object.keys(
+                                                        props.distribution_memo_commitment_percentage,
+                                                    ),
+                                                )}
+                                                label={{
+                                                    type: "inner",
+                                                    offset: "-50%",
+                                                    content: "{value}%",
+                                                    style: {
+                                                        textAlign: "center",
+                                                        fontSize: 10,
+                                                    },
+                                                }}
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
+                                                    },
+                                                }}
+                                                height={194}
+                                            />
+                                        </Col>
+                                        <Col
+                                            span={24}
+                                            style={{
                                                 textAlign: "center",
-                                                fontSize: 10,
-                                            },
-                                        }}
-                                        tooltip={{
-                                            formatter: (datum) => {
-                                                return {
-                                                    name: datum.type,
-                                                    value: datum.value + "%",
-                                                };
-                                            },
-                                        }}
-                                        height={194}
-                                    />
+                                            }}
+                                        >
+                                            <Typography.Text>
+                                                Sebaran Wilayah Bantuan{" "}
+                                                {new Date().getFullYear()}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
                                 </Col>
-                                <Col
-                                    span={24}
-                                    style={{
-                                        textAlign: "center",
-                                    }}
-                                >
-                                    <Typography.Text>
-                                        Sebaran Wilayah Bantuan {new Date().getFullYear()}
-                                    </Typography.Text>
+                                <Col span={16}>
+                                    <Table
+                                        columns={distributionMemoColumns}
+                                        dataSource={
+                                            props.paid_proposal_by_region_table
+                                                .data
+                                        }
+                                        pagination={false}
+                                    />
                                 </Col>
                             </Row>
                         </Card>
