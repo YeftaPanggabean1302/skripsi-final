@@ -234,9 +234,7 @@ class LegalReviewSubmissionService extends BaseService
             return $legalReviewSubmission->status;
         }
 
-        if ($phase->role->name === LegalReviewSubmissionRolePhase::TJSL_FUNCTION_HEAD) {
-            return LegalReviewSubmissionStatus::APPROVED_LEGAL_REVIEW_REQUEST;
-        } elseif ($phase->role->name === LegalReviewSubmissionRolePhase::DH_TEAM_LEADER) {
+        if ($phase->role->name === LegalReviewSubmissionRolePhase::DH_TEAM_LEADER) {
             return LegalReviewSubmissionStatus::ADD_PIC_DH;
         }
 
