@@ -10,6 +10,12 @@ import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
 import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
 
+interface IPaidProposalByRegionRow {
+    region: string;
+    commitment: number;
+    percentage: number;
+}
+
 interface IDashboardProps {
     budget_realization_percentage: number;
     total_program_realization: number;
@@ -39,6 +45,12 @@ interface IDashboardProps {
     paid_proposal_by_region: {
         [key: string]: string;
     };
+    paid_proposal_by_region_table: {
+        data: IPaidProposalByRegionRow[];
+        meta: {
+            total: string;
+        };
+    };
     paid_proposal_by_stakeholder: {
         [key: string]: string;
     };
@@ -50,11 +62,11 @@ interface IDashboardProps {
 const distributionMemoColumns = [
     {
         title: "Wilayah",
-        dataIndex: "location_region",
+        dataIndex: "region",
     },
     {
         title: "Komitment (Rp)",
-        dataIndex: "total",
+        dataIndex: "commitment",
         render: (value) => toCurrency(value),
     },
     {
@@ -870,17 +882,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                 <Col span={16}>
                                     <Table
                                         columns={distributionMemoColumns}
-                                        dataSource={Object.keys(
-                                            props.distribution_memo_commitment_percentage,
-                                        ).map((key) => ({
-                                            location_region: key,
-                                            percentage:
-                                                props
-                                                    .distribution_memo_commitment_percentage[
-                                                    key
-                                                ],
-                                            total: 100000,
-                                        }))}
+                                        dataSource={
+                                            props.paid_proposal_by_region_table
+                                                .data
+                                        }
                                         pagination={false}
                                     />
                                 </Col>
