@@ -8,59 +8,49 @@
 <style>
     body {
         font-family: 'Times New Roman', sans-serif;
-        font-size: 16px;
-        line-height: 1.5;
-        margin: 50px 40px;
+        font-size: 12px;
+        line-height:  1.5;
+        margin: 6% 13% 6% 10%; 
     }
-
-    blockquote,
-    dd,
-    dl,
-    figure,
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    hr,
-    p,
-    pre {
-        margin: 0
+    blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
+      margin: 0
     }
-
     #head table {
-        width: 50%;
-        float: left;
+      width: 50%;
+      float: left;
     }
-
     #head #date {
-        width: 50%;
-        float: right;
-        text-align: right;
-        margin-bottom: 40px;
+      width: 50%;
+      float: right;
+      text-align: right;
+      margin-bottom: 40px;
     }
-
     #logo {
-        height: 80px;
-        margin-top: -35px;
-        margin-left: -30px;
+      height: 80px;
+      margin-top:-35px;
+      margin-left:-30px;  
+    }
+    .page-break {
+      page-break-after: always;
+    }
+    .ql-align-center {
+      text-align: center;
     }
 </style>
-
 <body>
-    <img id="logo" src="https://seremonia.id/wp-content/uploads/2018/03/smi-logo.png" alt="">
-    <div id="head">
-        <table>
-            <tr>
-                <td>No:</td>
-                <td><b>{{ $rejected_number }}</b></td>
-            </tr>
-        </table>
-        <div id="date"><b>Jakarta, {{ date('d F Y') }}</b></div>
-    </div>
+    <div>
+      <img id="logo" src="https://seremonia.id/wp-content/uploads/2018/03/smi-logo.png" alt="">
+      <div id="head">
+          <table>
+              <tr>
+                  <td>No:</td>
+                  <td><b>{{ $rejected_number }}</b></td>
+              </tr>
+          </table>
+          <div id="date"><b>Jakarta, {{ date('d F Y') }}</b></div>
+      </div>
 
-    <div id="body">
+      <div id="body">
         <p>Kepada Yth.</p>
         <p><strong>{{ $stakeholder_proposer }}</strong></p>
         <p><strong>{{ $stakeholder_institution }}</strong></p>
@@ -100,6 +90,67 @@
         <p><br></p>
         <p><strong>Ramona Harimurti</strong></p>
         <p>Kepala Divisi Sekretariat Perusahaan</p>
+      </div>
+    </div>
+    <div class="page-break"></div>
+    <div>
+      <p>“Keterangan: Dokumen ini ditandatangani secara elektronik”</p>
+      <p> </p>
+      <p> </p>
+      <p>
+          <strong>Tentang PT Sarana Multi Infrastruktur (Persero)</strong>
+      </p>
+      <p> </p>
+      <p>PT Sarana Multi Infrastruktur (Persero) (“PT SMI”) yang didirikan pada tanggal 26 Februari2009 adalah Badan Usaha Milik Negera di bawah koordinasi Kementerian Keuangan berbentukLembaga Keuangan Bukan Bank (LKBB) yang berperan dan memiliki mandat sebagai katalispercepatan pembangunan infrastruktur nasional.</p>
+      <p> </p>
+      <p>PT SMI memiliki berbagai fungsi dan produk/fitur unik untuk mendukung percepatanpembangunan infrasruktur yang tidak hanya berfungsi sebagai pembiayaan infrastruktur, tetapijuga sebagai <em>enabler</em>
+           melalui pelaksanaan skema Kerjasama Pemerintah dan Badan Usaha (KPBU) yang mengikutsertakan berbagai institusi keuangan baik swasta maupun multilateral.Selain itu, PT SMI aktif mendukung pelaksanaan KPBU dan mendorong percepatanpembangunan infrastruktur di berbagai daerah melalui produk Pinjaman Daerah.</p>
+      <p> </p>
+      <p>PT SMI memiliki tiga pilar bisnis: (1) Pembiayaan dan Investasi, yaitu program pembiayaan terhadap proyek-proyek infrastruktur; (2) Jasa Konsultasi, yaitu penyediaan solusi atas kebutuhan tenaga profesional dan ahli di bidang pembangunan infrastruktur; serta (3) Pengembangan Proyek, yaitu membantu Penanggung Jawab Proyek Kerjasama (PJPK) untuk menyiapkan proyek infrastruktur.</p>
+      <p> </p>
+      <p> </p>
+      <p>Informasi lebih lanjut:</p>
+      <p> </p>
+      <p>
+          <strong>Ramona Harimurti</strong>
+      </p>
+      <p>
+          <em>Head of Corporate Secretary</em>
+      </p>
+      <p>
+          <strong>Aldy Nugraha Sigit</strong>
+      </p>
+      <p>
+          <em>Team Leader </em>
+          TJSL</p>
+      <p> </p>
+      <p>
+          <strong>PT Sarana Multi Infrastruktur (Persero)</strong>
+      </p>
+      <p>Sahid Sudirman Center, Lantai 48-48</p>
+      <p>Jl Jenderal Sudirman No. 86</p>
+      <p>Jakarta Pusat 10220</p>
+      <p>DKI Jakarta</p>
+      <p>Tel: <strong>(021) 8082 5288</strong>
+      </p>
+      <p>Fax.: <strong>(021) 8082 5258</strong>
+      </p>
+      <p>Email: <strong>corporatesecretary@ptsmi.co.id</strong>
+      </p>
+      <p>
+          <a href="http://www.ptsmi.co.id/" rel="noopener noreferrer" target="_blank" style="color: rgb(0, 0, 0);">
+              <strong>www.ptsmi.co.id</strong>
+          </a>
+      </p>
+      <p> </p>
+      <p class="ql-align-center">
+          <strong>PT SARANA MULTI INFRASTRUKTUR (PERSERO)</strong>
+      </p>
+      <p class="ql-align-center">Gedung Sahid Sudirman Center, Lantai 47 - 48</p>
+      <p class="ql-align-center">Jl. Jenderal Sudirman No. 86, Jakarta Pusat 10220</p>
+      <p class="ql-align-center">Tel: 62-21 80825288, Fax:<strong> </strong>
+        62-21 80825258
+      </p>
     </div>
 </body>
 
