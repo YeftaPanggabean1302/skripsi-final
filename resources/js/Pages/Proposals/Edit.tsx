@@ -199,7 +199,7 @@ const Edit = (props: TPropsCreatePage) => {
 
     useEffect(() => {
         handleSectorOptions(data.sector_name);
-        handleLocationOptions(data.location_name);
+        handleLocationOptions("");
         handleBeneficiaryOptions(data.beneficiary_company_name);
         handleStakeholderInstitutionOptions(data.stakeholder_institution);
         handleStakeholderProposerOptions(data.stakeholder_proposer);
