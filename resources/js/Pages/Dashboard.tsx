@@ -47,9 +47,6 @@ interface IDashboardProps {
     };
     paid_proposal_by_region_table: {
         data: IPaidProposalByRegionRow[];
-        meta: {
-            total: string;
-        };
     };
     paid_proposal_by_stakeholder: {
         [key: string]: string;
