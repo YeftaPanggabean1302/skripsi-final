@@ -10,7 +10,7 @@
         font-family: 'Times New Roman', sans-serif;
         font-size: 12px;
         line-height:  1.5;
-        margin: 6% 13% 6% 10%; 
+        margin: 6% 13% 6% 10%;
     }
     blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
       margin: 0
@@ -28,7 +28,7 @@
     #logo {
       height: 80px;
       margin-top:-35px;
-      margin-left:-30px;  
+      margin-left:-30px;
     }
     .page-break {
       page-break-after: always;
@@ -64,15 +64,15 @@
         <p><br></p>
         <p>Dengan hormat,</p>
         <p><br></p>
-        <p>Salam sejahtera dan teriring doa semoga Bapak beserta seluruh&nbsp;jajaran senantiasa dikaruniai kesehatan
+        <p>Salam sejahtera dan teriring doa semoga Bapak/Ibu beserta seluruh&nbsp;jajaran senantiasa dikaruniai kesehatan
             dan kesuksesan dalam menunaikan tugas.</p>
         <p><br></p>
         <p>Perkenankan kami mengucapkan terima kasih atas pengajuan proposal permohonan bantuan kegiatan/program
-            Tanggung Jawab Sosial dan Lingkungan (TJSL) yang Bapak sampaikan kepada PT Sarana Multi Infrastruktur
+            Tanggung Jawab Sosial dan Lingkungan (TJSL) yang Bapak/Ibu sampaikan kepada PT Sarana Multi Infrastruktur
             (Persero) atau PT SMI, pada tanggal {{ $proposal_date }}<span style="color: rgb(251, 0, 7);"> </span>tentang
             program {{ $proposal_title }}.</p>
         <p><br></p>
-        <p>Berdasarkan hasil kajian awal yang kami lakukan terhadap proposal yang Bapak ajukan, dapat kami informasikan
+        <p>Berdasarkan hasil kajian awal yang kami lakukan terhadap proposal yang Bapak/Ibu ajukan, dapat kami informasikan
             bahwa saat ini <strong>PT SMI dalam posisi belum dapat berpartisipasi terhadap kegiatan/program
                 tersebut</strong>. Namun besar harapan kami agar kerja sama antara PT SMI dan
             {{ $stakeholder_institution }}<span style="color: rgb(251, 0, 7);"> </span>akan dapat terjalin pada lain
