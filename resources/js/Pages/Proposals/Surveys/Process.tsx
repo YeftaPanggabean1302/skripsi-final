@@ -1,16 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    Button,
-    Card,
-    Col,
-    Form,
-    Row,
-    Space,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormSurvey } from "@/Modules/Proposals";
@@ -27,6 +18,7 @@ import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -53,11 +45,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
         Permission.prosesSurveyLapangan,
     );
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TFormSurvey>({
+    const { handleSubmit, control, setError } = useForm<TFormSurvey>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
@@ -133,27 +121,33 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col span={16}>
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col span={8}>
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_survey ||
+                                                    "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${proposal.status_survey ||
-                                            "Proses"
-                                            } ${toCapitalCase(
-                                                proposal.phase,
-                                            )}`}
+                                            : `${
+                                                  proposal.status_survey ||
+                                                  "Proses"
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>

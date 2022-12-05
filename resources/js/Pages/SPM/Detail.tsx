@@ -528,7 +528,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow/Log Feedback SPM"
+                                title="Workflow/Log Masukan SPM"
                                 height="22rem"
                                 logs={logs}
                                 style={{

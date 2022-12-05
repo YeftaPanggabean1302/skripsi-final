@@ -77,7 +77,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     </Col>
                     <Col span={6}>
                         <LogActivityCard
-                            title="Workflow / Log Feedback Memo"
+                            title="Workflow / Log Masukan Memo"
                             height="22rem"
                             logs={props.logs}
                             style={{

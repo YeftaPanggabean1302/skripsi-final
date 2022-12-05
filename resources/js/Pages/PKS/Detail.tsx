@@ -145,7 +145,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     </Col>
                     <Col span={6}>
                         <LogActivityCard
-                            title="Workflow / Log Feedback PKS"
+                            title="Workflow / Log Masukan PKS"
                             height="22rem"
                             logs={props.logs}
                             style={{

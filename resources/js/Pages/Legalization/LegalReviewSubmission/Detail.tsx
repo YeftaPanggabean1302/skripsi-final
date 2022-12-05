@@ -407,7 +407,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
-                                                        Feedback
+                                                        Masukan
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
@@ -517,7 +517,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow/Log Feedback Pengajuan Legal Review"
+                                title="Workflow/Log Masukan Pengajuan Legal Review"
                                 height="22rem"
                                 logs={data.activities.map((activity) => ({
                                     causer_name: activity.causer_name,

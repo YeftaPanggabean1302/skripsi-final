@@ -26,6 +26,7 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -63,7 +64,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-                survey.data.status === EProposalStatus.UploadFinal
+            survey.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -140,81 +141,75 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                         borderBottom: "1.5px solid #dadada",
                     }}
                     actions={[
-                        (
-                            <Row
-                                justify="end"
-                                style={{ padding: "0.5rem 1.5rem" }}
-                            >
-                                <Space>
-                                    <Button
-                                        type="ghost"
-                                        onClick={handleCancel}
-                                    >
-                                        Kembali
-                                    </Button>
+                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Kembali
+                                </Button>
 
-                                    {(!proposal.is_rejected &&
-                                        survey.data.status === EProposalStatus.Approval && checkPermission(
+                                {(!proposal.is_rejected &&
+                                    survey.data.status ===
+                                        EProposalStatus.Approval &&
+                                    checkPermission(
+                                        permissions,
+                                        Permission.keputusanSurveyLapangan,
+                                    ) && (
+                                        <Button
+                                            type="primary"
+                                            htmlType="button"
+                                            loading={isLoading}
+                                            onClick={onSubmitApproval}
+                                        >
+                                            Kirim
+                                        </Button>
+                                    )) ||
+                                    (!proposal.is_rejected &&
+                                        survey.data.status ===
+                                            EProposalStatus.UploadFinal &&
+                                        checkPermission(
                                             permissions,
-                                            Permission.keputusanSurveyLapangan,
+                                            Permission.uploadSurveyLapanganFinal,
                                         ) && (
                                             <Button
                                                 type="primary"
                                                 htmlType="button"
                                                 loading={isLoading}
-                                                onClick={onSubmitApproval}
+                                                onClick={onSubmitFinalUpload}
                                             >
                                                 Kirim
                                             </Button>
-                                        )) ||
-                                        (!proposal.is_rejected &&
-                                            survey.data.status ===
-                                            EProposalStatus.UploadFinal && checkPermission(
-                                                permissions,
-                                                Permission.uploadSurveyLapanganFinal,
-                                            ) && (
-                                                <Button
-                                                    type="primary"
-                                                    htmlType="button"
-                                                    loading={isLoading}
-                                                    onClick={onSubmitFinalUpload}
-                                                >
-                                                    Kirim
-                                                </Button>
-                                            ))
-                                    }
-                                </Space>
-                            </Row>
-
-                        ),
+                                        ))}
+                            </Space>
+                        </Row>,
                     ]}
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col span={16}>
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>{proposal.title}</Title>
                                 </Col>
-                                <Col span={8}>
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
                                     <Tag
                                         color={
-                                            survey.data.status ===
-                                                EProposalStatus.Rejected
-                                                ? `red`
-                                                : `blue`
+                                            statusProposalColors[
+                                                proposal.status_survey ||
+                                                    "Proses"
+                                            ]
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? EProposalStatus.Rejected
-                                            : `${proposal.status_survey ||
-                                            "Proses"
-                                            } ${toCapitalCase(
-                                                proposal.phase,
-                                            )}`}
+                                            : `${
+                                                  proposal.status_survey ||
+                                                  "Proses"
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -251,7 +246,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                    EProposalStatus.Approval &&
+                                        EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanSurveyLapangan,
@@ -317,20 +312,20 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             {watch(
                                                                 "is_generate",
                                                             ) && (
-                                                                    <Col span={24}>
-                                                                        <ControlledTextInput
-                                                                            control={
-                                                                                control
-                                                                            }
-                                                                            labelCol={{
-                                                                                xs: 24,
-                                                                            }}
-                                                                            name="rejected_number"
-                                                                            label="Nomor Surat"
-                                                                            placeholder="Nomor Surat"
-                                                                        />
-                                                                    </Col>
-                                                                )}
+                                                                <Col span={24}>
+                                                                    <ControlledTextInput
+                                                                        control={
+                                                                            control
+                                                                        }
+                                                                        labelCol={{
+                                                                            xs: 24,
+                                                                        }}
+                                                                        name="rejected_number"
+                                                                        label="Nomor Surat"
+                                                                        placeholder="Nomor Surat"
+                                                                    />
+                                                                </Col>
+                                                            )}
                                                         </>
                                                     )}
                                                 </Row>
@@ -386,7 +381,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {!proposal.is_rejected &&
                                     survey.data.status ===
-                                    EProposalStatus.UploadFinal &&
+                                        EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadSurveyLapanganFinal,
@@ -433,37 +428,35 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
                                 {survey.data.status ===
                                     EProposalStatus.Approval && (
-                                        <Row style={{ marginTop: "3rem" }}>
-                                            <Col span={24}>
-                                                <FileInfo
-                                                    label="Link File Survey"
-                                                    title={
-                                                        survey.data.attachments[0]
-                                                            ?.upload_file
-                                                    }
-                                                    link={
-                                                        survey.data.attachments[0]
-                                                            ?.upload_file_url
-                                                    }
-                                                />
-                                            </Col>
-                                        </Row>
-                                    )}
-
-                                {survey.data.status ===
-                                    EProposalStatus.Rejected && (
-                                        <div style={{ marginTop: "3rem" }}>
+                                    <Row style={{ marginTop: "3rem" }}>
+                                        <Col span={24}>
                                             <FileInfo
                                                 label="Link File Survey"
                                                 title={
-                                                    survey.data.approvals[0]
-                                                        ?.attachment
+                                                    survey.data.attachments[0]
                                                         ?.upload_file
                                                 }
+                                                link={
+                                                    survey.data.attachments[0]
+                                                        ?.upload_file_url
+                                                }
                                             />
-                                        </div>
-                                    )
-                                }
+                                        </Col>
+                                    </Row>
+                                )}
+
+                                {survey.data.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            label="Link File Survey"
+                                            title={
+                                                survey.data.approvals[0]
+                                                    ?.attachment?.upload_file
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Form>
                         </Col>
                     </Row>
