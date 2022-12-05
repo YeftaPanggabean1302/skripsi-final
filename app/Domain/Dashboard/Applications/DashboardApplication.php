@@ -67,6 +67,9 @@ class DashboardApplication
             'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) ?
             $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
 
+            'paid_proposal_by_region_table' => in_array('paid_proposal_by_region', $activeCharts) ?
+            $this->paidProposalByRegionChartService->getTableData($startDate, $endDate) : null,
+
             'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts) ? $this->distributionMemoCommitmentChartService->getChartData($startDate, $endDate) : null,
         ];
 
