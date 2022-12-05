@@ -128,7 +128,6 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
     const { isLoading, setIsLoading } = useLoading();
     const [showButtonApproval, setShowButtonApproval] = React.useState([
         ELegalReviewSubmissionStatus.APPROVAL_LEGAL_REVIEW_REQUEST,
-        ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST,
     ]);
 
     const schema: yup.SchemaOf<TFormAddPicDh> = yup.object().shape({
