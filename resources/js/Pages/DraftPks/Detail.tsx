@@ -183,7 +183,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
                     <Col span={6}>
                         <LogActivityCard
-                            title="Workflow / Log Feedback Draft PKS"
+                            title="Workflow / Log Masukan Draft PKS"
                             height="22rem"
                             logs={props.logs}
                             style={{

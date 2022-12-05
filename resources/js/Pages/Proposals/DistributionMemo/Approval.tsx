@@ -21,7 +21,7 @@ const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
+        then: yup.string().required("Field Masukan wajib diisi"),
     }),
 });
 
@@ -36,15 +36,11 @@ const DistributionMemoApproval = (
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        watch,
-    } = useForm<TDataApprovalMemoForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataApprovalMemoForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const onSubmit = handleSubmit((distributionMemo) => {
         setIsLoading(true);
@@ -130,9 +126,9 @@ const DistributionMemoApproval = (
                                 <ControlledTextAreaInput
                                     control={control}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
+                                    placeholder="Masukan"
                                 />
                             </Col>
                         </Row>

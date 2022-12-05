@@ -483,7 +483,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             >
                                                 <Col span={7}>
                                                     <Typography.Text type="secondary">
-                                                        Feedback
+                                                        Masukan
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
@@ -613,7 +613,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     >
                                                         <Col span={7}>
                                                             <Typography.Text type="secondary">
-                                                                Feedback
+                                                                Masukan
                                                                 Headcount
                                                             </Typography.Text>
                                                         </Col>
@@ -635,7 +635,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback FPKK"
+                                title="Workflow / Log Masukan FPKK"
                                 height="22rem"
                                 logs={props.logs}
                                 style={{

@@ -427,7 +427,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 >
                                                     <Col span={9}>
                                                         <Typography.Text type="secondary">
-                                                            Feedback
+                                                            Masukan
                                                         </Typography.Text>
                                                     </Col>
                                                     <Col span={15}>
@@ -443,7 +443,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback BAST"
+                                title="Workflow / Log Masukan BAST"
                                 height="22rem"
                                 logs={logs}
                                 style={{

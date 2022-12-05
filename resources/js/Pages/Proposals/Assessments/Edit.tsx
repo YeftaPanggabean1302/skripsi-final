@@ -38,6 +38,7 @@ import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
 import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -214,22 +215,24 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col flex="auto">
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col
-                                    flex="220px"
-                                    style={{ textAlignLast: "justify" }}
-                                >
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_assessment ||
+                                                    "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected

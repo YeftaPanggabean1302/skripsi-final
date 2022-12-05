@@ -20,7 +20,7 @@ const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
+        then: yup.string().required("Field Masukan wajib diisi"),
     }),
 });
 
@@ -61,11 +61,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: EApprovalState.APPROVED,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: EApprovalState.FEEDBACK,
             },
         ];
@@ -123,9 +123,9 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                 <ControlledTextAreaInput
                                     control={control}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
+                                    placeholder="Masukan"
                                 />
                             </Col>
                         </Row>

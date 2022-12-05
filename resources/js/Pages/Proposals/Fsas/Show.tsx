@@ -25,6 +25,7 @@ import { Permission } from "@/Enums/Permission";
 import { pdfFileType, useLoading } from "@/Modules/Common";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -64,7 +65,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-                fsa.data.status === EProposalStatus.UploadFinal
+            fsa.data.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schemaApproval),
     });
@@ -142,8 +143,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                     }}
                     actions={[
                         (!proposal.is_rejected &&
-                            fsa.data.status === EProposalStatus.Approval
-                            && (
+                            fsa.data.status === EProposalStatus.Approval && (
                                 <Row
                                     justify="end"
                                     style={{ padding: "0.5rem 1.5rem" }}
@@ -159,76 +159,78 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             permissions,
                                             Permission.keputusanFsa,
                                         ) && (
-                                                <Button
-                                                    type="primary"
-                                                    htmlType="button"
-                                                    loading={isLoading}
-                                                    onClick={onSubmitApproval}
-                                                >
-                                                    Kirim
-                                                </Button>
-                                            )}
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                loading={isLoading}
+                                                onClick={onSubmitApproval}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        )}
                                     </Space>
                                 </Row>
                             )) ||
-                        (!proposal.is_rejected &&
-                            fsa.data.status ===
-                            EProposalStatus.UploadFinal
-                            && (
-                                <Row
-                                    justify="end"
-                                    style={{ padding: "0.5rem 1.5rem" }}
-                                >
-                                    <Space>
-                                        <Button
-                                            type="ghost"
-                                            onClick={handleCancel}
-                                        >
-                                            Kembali
-                                        </Button>
-                                        {checkPermission(
-                                            permissions,
-                                            Permission.uploadFsaFinal,
-                                        ) && (
+                            (!proposal.is_rejected &&
+                                fsa.data.status ===
+                                    EProposalStatus.UploadFinal && (
+                                    <Row
+                                        justify="end"
+                                        style={{ padding: "0.5rem 1.5rem" }}
+                                    >
+                                        <Space>
+                                            <Button
+                                                type="ghost"
+                                                onClick={handleCancel}
+                                            >
+                                                Kembali
+                                            </Button>
+                                            {checkPermission(
+                                                permissions,
+                                                Permission.uploadFsaFinal,
+                                            ) && (
                                                 <Button
                                                     type="primary"
                                                     htmlType="button"
                                                     loading={isLoading}
-                                                    onClick={onSubmitFinalUpload}
+                                                    onClick={
+                                                        onSubmitFinalUpload
+                                                    }
                                                 >
                                                     Kirim
                                                 </Button>
                                             )}
-                                    </Space>
-                                </Row>
-                            )),
+                                        </Space>
+                                    </Row>
+                                )),
                     ]}
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col span={16}>
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col span={8}>
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
                                     <Tag
                                         color={
-                                            proposal.is_rejected
-                                                ? `red`
-                                                : `blue`
+                                            statusProposalColors[
+                                                proposal.status_fsa || "Proses"
+                                            ]
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : `${proposal.status_fsa ||
-                                            "Proses"
-                                            } ${proposal.phase}`}
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -310,7 +312,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 )}
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                    EProposalStatus.Approval &&
+                                        EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanFsa,
@@ -377,20 +379,20 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             {watch(
                                                                 "is_generate",
                                                             ) && (
-                                                                    <Col span={24}>
-                                                                        <ControlledTextInput
-                                                                            control={
-                                                                                control
-                                                                            }
-                                                                            labelCol={{
-                                                                                xs: 24,
-                                                                            }}
-                                                                            name="rejected_number"
-                                                                            label="Nomor Surat"
-                                                                            placeholder="Nomor Surat"
-                                                                        />
-                                                                    </Col>
-                                                                )}
+                                                                <Col span={24}>
+                                                                    <ControlledTextInput
+                                                                        control={
+                                                                            control
+                                                                        }
+                                                                        labelCol={{
+                                                                            xs: 24,
+                                                                        }}
+                                                                        name="rejected_number"
+                                                                        label="Nomor Surat"
+                                                                        placeholder="Nomor Surat"
+                                                                    />
+                                                                </Col>
+                                                            )}
                                                         </>
                                                     )}
                                                 </Row>
@@ -400,7 +402,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
 
                                 {!proposal.is_rejected &&
                                     fsa.data.status ===
-                                    EProposalStatus.UploadFinal &&
+                                        EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadFsaFinal,
@@ -446,30 +448,12 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                     )}
                                 {fsa.data.status ===
                                     EProposalStatus.Approval && (
-                                        <Row style={{ marginTop: "3rem" }}>
-                                            <Col span={24}>
-                                                <FileInfo
-                                                    label="Link File FSA"
-                                                    title={
-                                                        fsa.data.attachments[0]
-                                                            ?.upload_file
-                                                    }
-                                                    link={
-                                                        fsa.data.attachments[0]
-                                                            ?.upload_file_url
-                                                    }
-                                                />
-                                            </Col>
-                                        </Row>
-                                    )}
-                                {fsa.data.status ===
-                                    EProposalStatus.Rejected && (
-                                        <div style={{ marginTop: "3rem" }}>
+                                    <Row style={{ marginTop: "3rem" }}>
+                                        <Col span={24}>
                                             <FileInfo
                                                 label="Link File FSA"
                                                 title={
-                                                    fsa.data.approvals[0]
-                                                        ?.attachment
+                                                    fsa.data.attachments[0]
                                                         ?.upload_file
                                                 }
                                                 link={
@@ -477,9 +461,25 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         ?.upload_file_url
                                                 }
                                             />
-                                        </div>
-                                    )
-                                }
+                                        </Col>
+                                    </Row>
+                                )}
+                                {fsa.data.status ===
+                                    EProposalStatus.Rejected && (
+                                    <div style={{ marginTop: "3rem" }}>
+                                        <FileInfo
+                                            label="Link File FSA"
+                                            title={
+                                                fsa.data.approvals[0]
+                                                    ?.attachment?.upload_file
+                                            }
+                                            link={
+                                                fsa.data.attachments[0]
+                                                    ?.upload_file_url
+                                            }
+                                        />
+                                    </div>
+                                )}
                             </Form>
                         </Col>
                     </Row>

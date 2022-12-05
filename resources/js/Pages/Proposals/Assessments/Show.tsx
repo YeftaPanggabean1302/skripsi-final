@@ -32,6 +32,7 @@ import { Permission } from "@/Enums/Permission";
 import FileInfo from "@/Components/Text/FileInfo";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -233,22 +234,24 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col flex="auto">
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col
-                                    flex="220px"
-                                    style={{ textAlignLast: "justify" }}
-                                >
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_assessment ||
+                                                    "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
@@ -343,13 +346,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     gutter={24}
                                 >
                                     <Col span={12}>
-                                        <Typography.Text
-                                            type="secondary"
-                                            style={{
-                                                fontSize: "12px",
-                                                marginBottom: "0.5rem",
-                                            }}
-                                        >
+                                        <Typography.Text type="secondary">
                                             Tipe Penyerahan
                                         </Typography.Text>
                                         <div>
@@ -363,13 +360,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 {assessment.stage_percentage && (
                                     <Row style={{ marginTop: "1.5rem" }}>
                                         <Col span={24}>
-                                            <Typography.Text
-                                                type="secondary"
-                                                style={{
-                                                    fontSize: "12px",
-                                                    marginBottom: "0.5rem",
-                                                }}
-                                            >
+                                            <Typography.Text type="secondary">
                                                 Prosentase Tahapan
                                             </Typography.Text>
                                             {assessment.stage_percentage
@@ -583,7 +574,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                             marginBottom: "5px",
                                                         }}
                                                     >
-                                                        Assessment Final Upload
+                                                        Upload Final Assessment
                                                     </Typography.Text>
                                                     <ControlledFileInput
                                                         accept={pdfFileType}
@@ -639,9 +630,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     <>
                                         <Row style={{ marginTop: "1.5rem" }}>
                                             <Col span={24}>
-                                                <Title level={5}>
-                                                    Feedback
-                                                </Title>
+                                                <Title level={5}>Masukan</Title>
                                             </Col>
                                         </Row>
                                         <Row>

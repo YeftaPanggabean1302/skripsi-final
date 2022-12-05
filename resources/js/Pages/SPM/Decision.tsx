@@ -53,7 +53,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
         is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
-            then: yup.string().required("Field Feedback wajib diisi"),
+            then: yup.string().required("Field Masukan wajib diisi"),
         }),
         upload_file: yup.string().when("is_approve", {
             is: 1,
@@ -104,11 +104,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: 0,
             },
         ];
@@ -166,7 +166,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                     <Row justify="center">
                         <Col xl={12}>
                             <Form.Item
-                                rules={[yupSync('is_approve')]}
+                                rules={[yupSync("is_approve")]}
                                 name="is_approve"
                                 label="Keputusan"
                             >
@@ -184,7 +184,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                 <Row justify="center">
                                     <Col xl={12}>
                                         <Form.Item
-                                            rules={[yupSync('user_ids')]}
+                                            rules={[yupSync("user_ids")]}
                                             name="user_ids"
                                             label="Direktur"
                                         >
@@ -208,11 +208,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         <Row justify="center">
                             <Col xl={12}>
                                 <Form.Item
-                                    rules={[yupSync('notes')]}
+                                    rules={[yupSync("notes")]}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                 >
-                                    <Input.TextArea placeholder="Feedback" />
+                                    <Input.TextArea placeholder="Masukan" />
                                 </Form.Item>
                             </Col>
                         </Row>

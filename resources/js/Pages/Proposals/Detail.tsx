@@ -28,6 +28,7 @@ import { Permission } from "@/Enums/Permission";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 import LogReminderCard from "@/Components/Card/LogReminderCard";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -196,6 +197,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
             status = record.status_survey;
         if (record.phase === EProposalPhaseType.ASSESSMENT)
             status = record.status_assessment;
+        if (record.phase === EProposalPhaseType.DONE)
+            status = EProposalStatus.Done;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
         return status;
@@ -207,6 +210,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 ? record.phase
                 : toCapitalCase(record.phase);
 
+        if (record.phase === EProposalPhaseType.DONE) return "";
         return !record.is_draft ? phase : "";
     };
 
@@ -231,7 +235,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     </Typography.Text>
                                     <Tag
                                         color={
-                                            data.is_rejected ? `red` : `blue`
+                                            statusProposalColors[
+                                                getStatus(data)
+                                            ]
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
@@ -680,7 +686,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback Proposal"
+                                title="Workflow / Log Masukan Proposal"
                                 height="22rem"
                                 logs={data.activities.map((activity) => ({
                                     causer_name: activity.causer_name,

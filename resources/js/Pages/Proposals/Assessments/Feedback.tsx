@@ -38,6 +38,7 @@ import { toCapitalCase } from "@/Utils/string";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
 import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -134,14 +135,14 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
     return (
         <>
             <Main
-                title="Form Feedback Assessment"
+                title="Form Masukan Assessment"
                 breadcrumbs={[
                     { label: "Daftar Proposal", href: Route.Proposals },
                     {
                         label: "Detail Proposal",
                         href: `${Route.Proposals}/${proposal.id}`,
                     },
-                    { label: "Form Feedback Assessment", href: null },
+                    { label: "Form Masukan Assessment", href: null },
                 ]}
             >
                 <Card
@@ -180,22 +181,24 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col flex="auto">
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col
-                                    flex="220px"
-                                    style={{ textAlignLast: "justify" }}
-                                >
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_assessment ||
+                                                    "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected

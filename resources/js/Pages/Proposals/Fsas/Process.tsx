@@ -1,16 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import {
-    Button,
-    Card,
-    Col,
-    Form,
-    Row,
-    Space,
-    Tag,
-    Typography,
-} from "antd";
+import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormFsa } from "@/Modules/Proposals";
@@ -25,6 +16,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -51,11 +43,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
         Permission.prosesFsa,
     );
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TFormFsa>({
+    const { handleSubmit, control, setError } = useForm<TFormFsa>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {},
@@ -132,25 +120,30 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col span={16}>
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col span={8}>
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_fsa || "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? `Ditolak`
-                                            : `${proposal.status_fsa ||
-                                            "Proses"
-                                            } ${proposal.phase}`}
+                                            : `${
+                                                  proposal.status_fsa ||
+                                                  "Proses"
+                                              } ${proposal.phase}`}
                                     </Tag>
                                 </Col>
                             </Row>

@@ -48,7 +48,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         role_id: yup.number(),
         user_id: yup.number(),
         is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-        notes: yup.string().required("Field Feedback wajib diisi"),
+        notes: yup.string().required("Field Masukan wajib diisi"),
     });
 
     const yupSync = createYupSync(schema);
@@ -102,11 +102,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: 0,
             },
         ];
@@ -167,10 +167,10 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     {watchIsApprove === 0 && (
                         <Form.Item
                             name="notes"
-                            label="Feedback"
+                            label="Masukan"
                             rules={[yupSync("notes")]}
                         >
-                            <Input.TextArea placeholder="Feedback" />
+                            <Input.TextArea placeholder="Masukan" />
                         </Form.Item>
                     )}
                 </Container>
