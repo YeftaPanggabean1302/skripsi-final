@@ -117,7 +117,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
             title={`${isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
                 }`}
             breadcrumbs={[
-                { label: "Master Data", href: null },
                 {
                     label: "Master Data",
                     href: null,
