@@ -74,9 +74,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     return (
         <Row>
             <Col span={12}>
-                <Typography.Text type="secondary">
-                    Status Proposal :
-                </Typography.Text>
+                <Typography.Text type="secondary">Status Memo:</Typography.Text>
                 <Tag
                     color={statusMemoColors[memo?.status]}
                     style={{ marginLeft: "0.75rem" }}
