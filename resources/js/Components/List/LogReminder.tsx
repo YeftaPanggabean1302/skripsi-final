@@ -15,20 +15,22 @@ const LogReminderList = (props: IProps) => {
                 className="card-scroll"
                 style={{ position: "absolute" }}
             >
-                {props.logs?.map((log, logIdx) => (
-                    <Row key={`${log.created_at + logIdx}`}>
-                        <Col span={10}>
-                            <Typography.Text type="secondary">
-                                {log.description}
-                            </Typography.Text>
-                        </Col>
-                        <Col span={7}>
-                            <Typography.Text type="secondary">
-                                {log.created_at}
-                            </Typography.Text>
-                        </Col>
-                    </Row>
-                ))}
+                {props.logs.length > 0 && (
+                    props.logs?.map((log, logIdx) => (
+                        <Row key={`${log.created_at + logIdx}`}>
+                            <Col span={10}>
+                                <Typography.Text type="secondary">
+                                    {log.description}
+                                </Typography.Text>
+                            </Col>
+                            <Col span={7}>
+                                <Typography.Text type="secondary">
+                                    {log.created_at}
+                                </Typography.Text>
+                            </Col>
+                        </Row>
+                    ))
+                )}
             </Space>
         </div>
     );
