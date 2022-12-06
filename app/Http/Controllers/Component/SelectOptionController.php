@@ -318,7 +318,7 @@ class SelectOptionController extends Controller
                 'pks',
             ])
             ->has('fpkk')
-            ->doesntHave('pks', 'and', fn ($query) => $query->where('status', '!=', DraftPksStatusEnum::DRAFT))
+            ->doesntHave('pks', 'and', fn ($query) => $query->whereIn('status', DraftPksStatusEnum::getValues()))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
