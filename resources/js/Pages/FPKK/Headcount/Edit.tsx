@@ -68,7 +68,7 @@ const EditHeadcountPage = (props) => {
                         disabled={isLoading}
                     >
                         <Form.Item name="fpkk_id" hidden initialValue="1">
-                            <Input disabled />
+                            <Input />
                         </Form.Item>
                         <Form.Item
                             name="headcount_load"
@@ -110,7 +110,7 @@ const EditHeadcountPage = (props) => {
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                disabled
+                                readOnly
                             />
                         </Form.Item>
                         <Form.Item label="Sisa">
@@ -131,7 +131,7 @@ const EditHeadcountPage = (props) => {
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                disabled
+                                readOnly
                             />
                         </Form.Item>
                         <Row justify="start">

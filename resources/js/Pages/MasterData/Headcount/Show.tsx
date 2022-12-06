@@ -8,6 +8,7 @@ import {
     Col,
     Modal,
     Card,
+    Tag,
 } from "antd";
 import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
@@ -104,6 +105,21 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Anggaran">
                                         {toCurrency(data.data.budget)}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
+                                        <Tag
+                                            color={
+                                                +data.data.year ===
+                                                new Date().getFullYear()
+                                                    ? "green"
+                                                    : "red"
+                                            }
+                                        >
+                                            {+data.data.year ===
+                                            new Date().getFullYear()
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
+                                        </Tag>
                                     </Descriptions.Item>
                                 </Descriptions>
                             </Col>
