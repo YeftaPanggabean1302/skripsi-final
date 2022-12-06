@@ -128,26 +128,6 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         accept=".pdf"
                                     />
                                 </Form.Item>
-                                <Form.Item
-                                    name="additional_file_1"
-                                    noStyle
-                                >
-                                    <UploadTemplateInput
-                                        module="legal-review"
-                                        placeholder="File tambahan 1"
-                                        accept=".pdf"
-                                    />
-                                </Form.Item>
-                                <Form.Item
-                                    name="additional_file_2"
-                                    noStyle
-                                >
-                                    <UploadTemplateInput
-                                        module="legal-review"
-                                        placeholder="File tambahan 2"
-                                        accept=".pdf"
-                                    />
-                                </Form.Item>
                             </Space>
                         </Form.Item>
                         <Form.Item>
