@@ -235,7 +235,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
-                                        Status Proposal :
+                                        Status Pengajuan Legal Review :
                                     </Typography.Text>
                                     <Tag style={{ marginLeft: "0.75rem" }}>
                                         {data.status}

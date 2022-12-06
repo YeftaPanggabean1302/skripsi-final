@@ -43,7 +43,7 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
         <Row>
             <Col span={12}>
                 <Typography.Text type="secondary">
-                    Status Proposal :
+                    Status Draft PKS :
                 </Typography.Text>
                 <Tag
                     color={getStatusPKSColor(pks?.status)}

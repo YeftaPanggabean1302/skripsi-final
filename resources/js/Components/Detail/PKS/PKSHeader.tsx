@@ -60,7 +60,6 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
             pks?.status === PKSStatus.FeedbackPKS ||
             pks?.status === PKSStatus.DraftPKS);
 
-
     const isHasPermissionDownload =
         pks?.status === PKSStatus.UploadVerbalSheetPKS &&
         roleName === Role.TJSL_STAFF;
@@ -68,9 +67,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     return (
         <Row>
             <Col span={12}>
-                <Typography.Text type="secondary">
-                    Status Proposal :
-                </Typography.Text>
+                <Typography.Text type="secondary">Status PKS :</Typography.Text>
                 <Tag
                     color={statusPKSColors[pks?.status]}
                     style={{ marginLeft: "0.75rem" }}
