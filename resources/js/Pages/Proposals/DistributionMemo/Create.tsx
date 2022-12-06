@@ -155,17 +155,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 </Typography.Title>
 
                                 <Space direction="horizontal">
-                                    {props?.templateForm && (
-                                        <Button
-                                            type="link"
-                                            href={props?.templateForm}
-                                            style={{
-                                                border: "1px solid #01048A",
-                                            }}
-                                        >
-                                            Download Template
-                                        </Button>
-                                    )}
                                     <Button
                                         loading={isDraftLoading}
                                         type="default"
@@ -253,6 +242,9 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 fileVersion={1}
                                                 placeholder="Tambah File"
                                                 accept={docFileType}
+                                                templateUrl={
+                                                    props?.templateForm
+                                                }
                                             />
                                         </Form.Item>
                                     </div>

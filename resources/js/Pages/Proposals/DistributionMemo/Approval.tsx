@@ -142,21 +142,16 @@ const DistributionMemoApproval = (
                 >
                     <Col xl={12}>
                         <Space direction="horizontal">
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
+                            <Button type="ghost" onClick={cancelHandler}>
                                 Batal
                             </Button>
 
                             <Button
                                 loading={isLoading}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
-                                Simpan
+                                Kirim
                             </Button>
                         </Space>
                     </Col>
