@@ -175,7 +175,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                             <Row>
                                 <Col span={8}>
                                     <Typography.Text type="secondary">
-                                        Status Proposal :
+                                        Status FPKK:
                                     </Typography.Text>
                                     <Tag
                                         color={getStatusProposal(
