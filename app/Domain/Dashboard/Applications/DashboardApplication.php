@@ -38,7 +38,7 @@ class DashboardApplication
 
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $activeChart = $request->active_chart ?? 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province,paid_proposal_by_region,distribution_memo_commitment_percentage';
+        $activeChart = $request->active_chart ?? config('smi.dashboard_active');
 
         $activeCharts = explode(',', $activeChart);
 
@@ -67,10 +67,13 @@ class DashboardApplication
             'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) ?
             $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
 
-            'paid_proposal_by_region_table' => in_array('paid_proposal_by_region', $activeCharts) ?
-            $this->paidProposalByRegionChartService->getTableData($startDate, $endDate) : null,
+            'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts)
+                ? $this->distributionMemoCommitmentChartService->getTableData($startDate, $endDate)
+                : null,
 
-            'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts) ? $this->distributionMemoCommitmentChartService->getChartData($startDate, $endDate) : null,
+            'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts)
+                ? $this->distributionMemoCommitmentChartService->getChartData($startDate, $endDate)
+                : null,
         ];
 
         return $data;

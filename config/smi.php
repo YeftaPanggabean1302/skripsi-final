@@ -26,4 +26,19 @@ return [
 
     'sherma_sync_on' => env('SHERMA_SYNC_ON', false),
 
+    /**
+     * List Dashboard charts:
+     * total_proposal
+     * total_program_realization
+     * budget_realization_percentage
+     * proposal_progress_percentages
+     * commitment_budget
+     * paid_proposal_by_stakeholder
+     * paid_proposal_by_province
+     * paid_proposal_by_region
+     * distribution_memo_commitment_percentage
+     * distribution_memo_commitment_percentage_table
+     */
+    'dashboard_active' => env('DASHBOARD_ACTIVE', 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province,paid_proposal_by_region,distribution_memo_commitment_percentage,distribution_memo_commitment_percentage_table')
+
 ];

@@ -10,7 +10,7 @@ import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
 import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
 
-interface IPaidProposalByRegionRow {
+interface IDistributionMemoCommitmentPercentageRow {
     region: string;
     commitment: number;
     percentage: number;
@@ -45,8 +45,8 @@ interface IDashboardProps {
     paid_proposal_by_region: {
         [key: string]: string;
     };
-    paid_proposal_by_region_table: {
-        data: IPaidProposalByRegionRow[];
+    distribution_memo_commitment_percentage_table: {
+        data: IDistributionMemoCommitmentPercentageRow[];
     };
     paid_proposal_by_stakeholder: {
         [key: string]: string;
@@ -124,7 +124,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -169,7 +169,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                    key
+                                                key
                                                 ],
                                             ),
                                         }))}
@@ -613,7 +613,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -660,7 +660,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 value: Number(
                                                     props
                                                         .paid_proposal_by_stakeholder[
-                                                        key
+                                                    key
                                                     ],
                                                 ),
                                             }))}
@@ -830,7 +830,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .distribution_memo_commitment_percentage[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -880,8 +880,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     <Table
                                         columns={distributionMemoColumns}
                                         dataSource={
-                                            props.paid_proposal_by_region_table
-                                                .data
+                                            props.distribution_memo_commitment_percentage_table
+                                                ?.data
                                         }
                                         pagination={false}
                                     />
