@@ -13,10 +13,10 @@ import {
     EFPKKStatus,
     EHeadcountStatus,
     FPKKPhase,
+    statusFPKKColors,
     TDataFPKK,
 } from "@/Modules/FPKK";
 import { TDataHeadcountDisplay } from "@/Modules/Headcount";
-import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
 import {
     checkPermission,
@@ -178,9 +178,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         Status FPKK:
                                     </Typography.Text>
                                     <Tag
-                                        color={getStatusProposal(
-                                            data?.data.status,
-                                        )}
+                                        color={
+                                            statusFPKKColors[data?.data.status]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {data.data.status}
