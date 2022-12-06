@@ -109,7 +109,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
-                                        Status Proposal :
+                                        Status BAST :
                                     </Typography.Text>
                                     <Tag
                                         color={getStatusBastColor(bast.status)}
