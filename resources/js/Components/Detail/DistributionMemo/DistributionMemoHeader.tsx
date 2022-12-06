@@ -1,6 +1,10 @@
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { MemoStatus, TDataMemo } from "@/Modules/DistributionMemo";
+import {
+    MemoStatus,
+    statusMemoColors,
+    TDataMemo,
+} from "@/Modules/DistributionMemo";
 import { TDataPermission } from "@/Modules/Permission";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
@@ -17,22 +21,6 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     memo,
     permissions,
 }) => {
-    const getStatusMemoColor = (status: string) => {
-        switch (status) {
-            case MemoStatus.DraftMemo:
-                return "gold";
-            case MemoStatus.NeedApproval:
-                return "orange";
-            case MemoStatus.ApproveMemo:
-            case MemoStatus.Done:
-                return "green";
-            case MemoStatus.Feedback:
-                return "blue";
-            default:
-                return undefined;
-        }
-    };
-
     const handleEdit = () => {
         return Inertia.get(`${Route.UpdateDistributionMemo}/${memo?.id}`);
     };
@@ -86,11 +74,9 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     return (
         <Row>
             <Col span={12}>
-                <Typography.Text type="secondary">
-                    Status Proposal :
-                </Typography.Text>
+                <Typography.Text type="secondary">Status Memo:</Typography.Text>
                 <Tag
-                    color={getStatusMemoColor(memo?.status)}
+                    color={statusMemoColors[memo?.status]}
                     style={{ marginLeft: "0.75rem" }}
                 >
                     {memo?.status} Memo
