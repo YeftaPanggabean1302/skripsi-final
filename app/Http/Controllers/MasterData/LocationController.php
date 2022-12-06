@@ -48,7 +48,7 @@ class LocationController extends Controller
     public function create(): Response
     {
         return Inertia::render('MasterData/Locations/Create', [
-            'region_options' => LocationRegionEnum::getValues(),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues()),
         ]);
     }
 
@@ -62,7 +62,7 @@ class LocationController extends Controller
     {
         return Inertia::render('MasterData/Locations/Edit', [
             'data' => $this->locationCrudApplication->find((int) $id),
-            'region_options' => LocationRegionEnum::getValues(),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues()),
         ]);
     }
 
