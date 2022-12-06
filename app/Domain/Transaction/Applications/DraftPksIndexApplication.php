@@ -145,10 +145,7 @@ class DraftPksIndexApplication
                 'legalReviewSubmissionPksUser',
             ])
             ->orWhereDoesntHave('legalReviewSubmissionPksUser')
-            ->orWhereHas('legalReviewSubmissionPksUser', function (Builder $query) {
-                return $query->where('status', LegalReviewSubmissionStatus::DRAFT);
-            })
-            ->whereIn('status', DraftPksStatusEnum::getValues())
+            ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
             ->orderByDesc('id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
