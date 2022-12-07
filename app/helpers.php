@@ -202,10 +202,9 @@ if (!function_exists('updateProposalSelectability')) {
      */
     function updateProposalSelectability(array $attribute, string $modelPath, int $proposalId): void
     {
-        $modelPath::where('proposal_id', $proposalId)
-            ->latest()
-            ->first()
-            ->update($attribute);
+        if ($find = $modelPath::where('proposal_id', $proposalId)->latest()->first()) {
+            $find->update($attribute);
+        }
     }
 }
 

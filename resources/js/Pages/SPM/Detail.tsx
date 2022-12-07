@@ -545,14 +545,16 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                     borderRadius: "2px 2px 0 0",
                                 }}
                             />
-                            <LogReminderCard
-                                title="Log Reminder SPM"
-                                logs={props.reminder_logs}
-                                height="22rem"
-                                style={{
-                                    borderRadius: "0 0 2px 2px",
-                                }}
-                            />
+                            {props.reminder_logs &&
+                                <LogReminderCard
+                                    title="Log Reminder SPM"
+                                    logs={props.reminder_logs}
+                                    height="22rem"
+                                    style={{
+                                        borderRadius: "0 0 2px 2px",
+                                    }}
+                                />
+                            }
                         </Col>
                     </Row>
                 </Container>
