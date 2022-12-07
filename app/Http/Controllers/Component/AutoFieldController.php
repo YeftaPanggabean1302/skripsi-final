@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Component;
 
+use App\Domain\MasterData\Services\LocationService;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Services\DraftPksService;
 use App\Http\Controllers\Controller;
@@ -19,8 +20,8 @@ class AutoFieldController extends Controller
     public function __construct(
         private readonly DraftPksService $draftPksService,
         private readonly ProposalService $proposalService,
-    )
-    {
+        private readonly LocationService $locationService,
+    ) {
     }
 
     /**
@@ -115,5 +116,24 @@ class AutoFieldController extends Controller
         return ApplicationLayer::responseJsonSuccess(
             (new DetailProposalMonitoringProgramResource($data))->toArray($request)
         );
+    }
+
+    /**
+     * Get region by location id
+     *
+     * @param Request $request
+     * @return void
+     */
+    public function getRegionByLocation(Request $request)
+    {
+        $request->validate([
+            'location_id' => ['required']
+        ]);
+
+        $data = $this->locationService->findById((int)$request->location_id);
+
+        return ApplicationLayer::responseJsonSuccess([
+            'region' => $data->region,
+        ]);
     }
 }

@@ -81,6 +81,7 @@ const Create = (props: TPropsCreatePage) => {
 
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
+    const [locationRegion, setLocatonRegion] = React.useState();
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
     const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
@@ -149,10 +150,16 @@ const Create = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
             keyword: keyword,
             columns: "province,village,district,city,postal_code",
-            condition_column: "region",
-            condition_value: form.getFieldValue("region"),
         }).then((res) => {
             setLocationOptions(res.data.data);
+        });
+    };
+
+    const handleGetRegionByLocation = (locationId: number) => {
+        Axios.post(`${EndpointRoute.AutoFieldRegionByLocation}`, {
+            location_id: locationId,
+        }).then((res) => {
+            setLocatonRegion(res.data?.data?.region);
         });
     };
 
@@ -354,22 +361,6 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync("region")]}
-                            name="region"
-                            label="Wilayah Bagian"
-                            required
-                        >
-                            <Select
-                                placeholder="Wilayah bagian"
-                                options={region_options}
-                                defaultActiveFirstOption={false}
-                                onChange={() => {
-                                    handleLocationOptions("");
-                                }}
-                            />
-                        </Form.Item>
-
-                        <Form.Item
                             rules={[yupSync("location_id")]}
                             name="location_id"
                             label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
@@ -383,6 +374,17 @@ const Create = (props: TPropsCreatePage) => {
                                 notFoundContent={null}
                                 defaultActiveFirstOption={false}
                                 filterOption={false}
+                                onChange={(values) => {
+                                    handleGetRegionByLocation(values);
+                                }}
+                            />
+                        </Form.Item>
+
+                        <Form.Item label="Wilayah Bagian">
+                            <Input
+                                readOnly
+                                value={locationRegion}
+                                placeholder="Wilayah bagian"
                             />
                         </Form.Item>
 
