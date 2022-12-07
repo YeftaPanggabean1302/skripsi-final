@@ -10,7 +10,7 @@ interface ILogReminderCardProps {
         value: string | number;
         label: string;
     }[];
-    logs: LogReminder[];
+    logs?: LogReminder[];
     height?: string;
     style?: React.CSSProperties;
 }

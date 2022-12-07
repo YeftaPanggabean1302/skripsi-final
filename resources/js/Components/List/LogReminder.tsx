@@ -3,7 +3,7 @@ import { Col, Row, Space, Typography } from "antd";
 import React from "react";
 
 interface IProps {
-    logs: LogReminder[];
+    logs?: LogReminder[];
 }
 
 const LogReminderList = (props: IProps) => {
@@ -15,8 +15,8 @@ const LogReminderList = (props: IProps) => {
                 className="card-scroll"
                 style={{ position: "absolute" }}
             >
-                {props.logs.length > 0 && (
-                    props.logs?.map((log, logIdx) => (
+                {props.logs?.length > 0 &&
+                    props.logs.map((log, logIdx) => (
                         <Row key={`${log.created_at + logIdx}`}>
                             <Col span={10}>
                                 <Typography.Text type="secondary">
@@ -29,8 +29,7 @@ const LogReminderList = (props: IProps) => {
                                 </Typography.Text>
                             </Col>
                         </Row>
-                    ))
-                )}
+                    ))}
             </Space>
         </div>
     );
