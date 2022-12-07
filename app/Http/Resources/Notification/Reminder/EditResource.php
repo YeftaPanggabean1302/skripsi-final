@@ -36,8 +36,8 @@ class EditResource extends JsonResource
             'body' => $this->body,
             'cc' => $this->cc,
             'bcc' => $this->bcc,
-            'template_namespace' => $this->template_namespace,
-            'template_name' => $this->template_name,
+            'template_namespace' => $this->whatsappTemplate->namespace,
+            'template_name' => $this->whatsappTemplate->name,
             'is_active' => $this->is_active,
         ];
     }

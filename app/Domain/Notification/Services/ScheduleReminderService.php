@@ -37,16 +37,16 @@ class ScheduleReminderService
                 if ($reminder && $approval_data && $approval_duration_day >= $reminder->remind_day) {
                     if ($reminder->is_repeat) {
                         $intervals = ReminderEvery::getIntervals($reminder->every);
-                        $start_date = $approval->updated_at->addDays($reminder->remind_day);
+                        $start_date = $reminder->remind_day > 0 ? $approval->updated_at->addDays($reminder->remind_day) : $approval->updated_at;
                         $end_date = $approval->updated_at->addDays($reminder->duration_day);
                         $period = CarbonPeriod::create($start_date, implode(' ', $intervals), $end_date)
                             ->filter(fn (Carbon $date) => $date->timestamp >= now()->timestamp)
                             ->map(fn (Carbon $date) => $date->format('i H d m *'))
                             ->current();
                     } else {
-                        $period = $approval->updated_at
-                            ->addDays($reminder->remind_day)
-                            ->format('i H d m *');
+                        $period = $reminder->remind_day > 0
+                            ? $approval->updated_at->addDays($reminder->remind_day)->format('i H d m *')
+                            : $approval->updated_at->format('i H d m *');
                     }
 
                     $this->results[] = [

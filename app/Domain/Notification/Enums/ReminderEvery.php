@@ -36,6 +36,11 @@ class ReminderEvery extends Enum
                 break;
         }
 
+        if (config('smi.enable_minutes_schedule')) {
+            $minutes = (int)config('smi.minutes_schedule');
+            $results = [$minutes, 'minutes'];
+        }
+
         return $results;
     }
 }
