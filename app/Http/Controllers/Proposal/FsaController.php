@@ -57,8 +57,10 @@ class FsaController extends Controller
     public function processSubmited(FsaProcessRequest $request, $proposal_id): RedirectResponse|Redirector
     {
         $proposal_id = (int) $proposal_id;
-
-        $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        if ($proposal->fsa()->exists()) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data FSA karena sudah ada');
+        }
         $this->fsaApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
@@ -100,6 +102,9 @@ class FsaController extends Controller
     public function update(FsaUpdateRequest $request, $proposal_id, $id): RedirectResponse|Redirector
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        if ($proposal->fsa->status === ProposalStatus::APPROVAL) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data FSA karena data sedang dalam proses persetujuan');
+        }
         $this->fsaApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses FSA berhasil diperbaharui');
@@ -145,7 +150,7 @@ class FsaController extends Controller
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->fsaApplication->approved($id);
         } else {
-            $this->fsaApplication->rejected($id, $request->only('upload_file'));
+            $this->fsaApplication->rejected($id, $request->validated());
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses FSA berhasil {$request->input('approve')}");

@@ -24,7 +24,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                         <Col span={9}>
                             <Typography.Text type="secondary">
-                                No
+                                No Memo
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
@@ -66,7 +66,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                         </Col>
                         <Col span={15}>
                             <Typography.Link
-                                href={`/commons${Route.AttachmentShow}/${memo.attachment_url}`}
+                                href={`/commons${Route.AttachmentShow}/${memo?.attachment_url}`}
                                 target="_blank"
                                 italic
                                 style={{

@@ -1,5 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
+import { attempt } from "lodash";
 
 export type TDataBAST = {
     id: number;
@@ -9,8 +10,26 @@ export type TDataBAST = {
     secondary_party: string;
     feedback_note?: string;
     attachment: {
-        upload_file: string,
-        upload_file_url: string,
+        upload_file: string;
+        upload_file_url: string;
+    };
+    additional_files: {
+        attachment_account: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_invoice?: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_rab: {
+            upload_file: string;
+            upload_file_url: string;
+        };
+        attachment_receipt: {
+            upload_file: string;
+            upload_file_url: string;
+        };
     };
     proposal_name?: string;
     proposal_id: number;
@@ -46,8 +65,7 @@ export type TDataDecisionBastForm = {
 };
 
 export type TDataFinalUploadBastForm = {
-    upload_file: string;
-    attachment?: string;
+    attachment: string;
 };
 
 export enum EDecision {
@@ -61,5 +79,6 @@ export enum EBastStatus {
     Draft = "Draft",
     Feedback = "Masukan",
     UploadFinal = "Upload Final",
+    Rejected = "Ditolak",
     Done = "Done",
 }

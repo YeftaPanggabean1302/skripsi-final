@@ -105,7 +105,7 @@ class FsaApplication
     {
         $fsa = $this->find($id);
 
-        $this->fsaService->rejected($fsa, collect($attributes)->only('upload_file')->toArray());
+        $this->fsaService->rejected($fsa, $attributes);
     }
 
     /**

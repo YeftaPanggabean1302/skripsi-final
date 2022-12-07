@@ -1,17 +1,14 @@
 import { Checkbox, CheckboxProps, Form, InputRef } from "antd";
 import { CheckboxChangeEvent } from "antd/lib/checkbox";
-import React, { forwardRef, Ref } from "react";
+import React, { forwardRef, Ref, useState } from "react";
 import {
-    ArrayPath,
-    UseFieldArrayAppend,
-    UseFieldArrayRemove,
+    UseFieldArrayReplace,
 } from "react-hook-form";
 
 type MultipleCheckboxInputProps<T> = CheckboxProps & {
     error: string;
     label: string;
-    append: UseFieldArrayAppend<T, ArrayPath<T>>;
-    remove: UseFieldArrayRemove;
+    replace: UseFieldArrayReplace<string[]>;
     title: string;
     showLabel?: boolean;
     currentValue: string[];
@@ -26,26 +23,23 @@ const MultipleCheckboxInput = forwardRef(
             showLabel = true,
             value,
             currentValue,
-            append,
-            remove,
+            replace,
             ...rest
         }: MultipleCheckboxInputProps<T>,
         ref: Ref<InputRef>
     ) => {
+        const [isChecked, setIsChecked] = useState(currentValue?.includes(value) || false);
         const handleOnChange = (e: CheckboxChangeEvent): void => {
             // when console.log e.target.title exist but in CheckboxChangeEvent does not. temporarily use ts ignore
             // @ts-ignore
-            if (e.target.checked) append(e.target.title);
+            if (e.target.checked) replace([...currentValue, e.target.title]);
             else {
-                const index = currentValue.findIndex(
-                    // @ts-ignore
-                    (value) => value === e.target.title
-                );
-                remove(index);
+                // @ts-ignore
+                replace(currentValue.filter((it) => it !== e.target.title));
             }
-        };
 
-        const isChecked = currentValue?.includes(value) || false;
+            setIsChecked(!isChecked);
+        };
 
         return showLabel ? (
             <Form.Item

@@ -2,12 +2,16 @@
 
 namespace App\Domain\Report\Applications;
 
+use App\Domain\Dashboard\Services\DateFilterService;
 use App\Domain\MasterData\Models\Sector;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalType;
-use App\Domain\Proposal\Models\DistributionMemo;
+use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class ReportSectorIndexApplication
 {
@@ -15,11 +19,91 @@ class ReportSectorIndexApplication
         'name',
     ];
 
+    /**
+     * Indicates if the date filter query param is present
+     *
+     * @default `false`
+     */
+    protected bool $isDateFilterPresent = false;
+
     public function __construct(
-        private Sector $sector,
-        private DistributionMemo $distributionMemo,
-    )
+        private DateFilterService $dateFilterService = new DateFilterService(),
+    ) {
+    }
+
+    /**
+     * Get the data query of sector index report.
+     *
+     * @param DataTableRequest $request
+     * @param array $withRelations Set the relationships that should be eager loaded.
+     * @return Builder|Model The query builder instance.
+     */
+    protected function getDataQuery(DataTableRequest $request, array $withRelations = []): Builder|Model
     {
+        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
+
+        // Set the date filter presence.
+        $this->isDateFilterPresent = $request->year || $request->sub_period;
+
+        // Set the date filter service.
+        $this->dateFilterService
+            ->setYear((int) $request->year)
+            ->setSubPeriod($request->sub_period);
+
+        [$startDate, $endDate] = $this->dateFilterService->getDateRange();
+
+        /**
+         * Closure to get the filtered proposal query by the date filter.
+         * @var \Closure
+         */
+        $proposalDateFilterQuery = function ($query) use ($startDate, $endDate) {
+            return $query->whereBetween('created_at', [$startDate, $endDate]);
+        };
+
+        $withRelations = array_merge($withRelations, [
+            'proposals' => function ($query) use ($proposalDateFilterQuery) {
+                $query->when($this->isDateFilterPresent, $proposalDateFilterQuery);
+                $query->where('is_rejected', false);
+                $query->withCount([
+                    'proposalMemo',
+                    'pks',
+                    'bast',
+                    'spm',
+                    'fpkk',
+                    'programMonitoring',
+                ]);
+                $query->where('type', ProposalType::TJSL);
+            },
+            'proposals.programMonitoring' => function ($query) {
+                $query->select('*');
+            },
+        ]);
+
+        return Sector::has('proposals')
+            ->with($withRelations)
+            ->withCount([
+                'proposals as assessment_count' => function ($query) use ($proposalDateFilterQuery) {
+                    $query->when($this->isDateFilterPresent, $proposalDateFilterQuery);
+                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
+                },
+                'proposals as fsa_count' => function ($query) use ($proposalDateFilterQuery) {
+                    $query->when($this->isDateFilterPresent, $proposalDateFilterQuery);
+                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
+                },
+                'proposals as survey_count' => function ($query) use ($proposalDateFilterQuery) {
+                    $query->when($this->isDateFilterPresent, $proposalDateFilterQuery);
+                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
+                },
+                'proposals as rejected' => function ($query) use ($proposalDateFilterQuery) {
+                    $query->when($this->isDateFilterPresent, $proposalDateFilterQuery);
+                    $query->where('is_rejected', true);
+                }
+            ])
+            ->when($request->search, function ($query, $search) {
+                return $query->where('sectors.name', 'like', "%{$search}%");
+            })
+            ->orderBy($sort, $order);
     }
 
     /**
@@ -30,145 +114,57 @@ class ReportSectorIndexApplication
      */
     public function fetch(DataTableRequest $request): Paginator
     {
-        $batch = getValueOrDefault($request->batch, [], 0);
-        $subBatch = getValueOrDefault($request->sub_batch, [], 0);
-        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-
-        $queryData = $this->sector
-            ->has('proposals')
-            ->with([
-                'proposals' => function ($query) {
-                    $query->where('is_rejected', false);
-                    $query->withCount([
-                        'proposalMemo',
-                        'pks',
-                        'bast',
-                        'spm',
-                        'fpkk',
-                        'programMonitoring',
-                    ]);
-                    $query->where('type', ProposalType::TJSL);
-                },
-                'proposals.programMonitoring' => function ($query) {
-                    $query->select('*');
-                }
-            ])
-            ->withCount([
-                'proposals as assessment_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
-                },
-                'proposals as fsa_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
-                },
-                'proposals as survey_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
-                },
-                'proposals as rejected' => function ($query) {
-                    $query->where('is_rejected', true);
-                }
-            ])
-            ->when($request->search, function($query, $search) {
-                return $query
-                    ->where('sectors.name', 'like', "%{$search}%");
-            })
-            ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
-            })
-            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
-                if (strtolower($batch) == 'semester') {
-                    if ($subBatch == "Q1")
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == "Q2")
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
-                    else 
-                        return $query->whereMonth('created_at', '=', '13');
-                } else if (strtolower($batch) == 'triwulan') {
-                    if ($subBatch == "Q1") 
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($subBatch == "Q2")
-                        return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == "Q3")
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($subBatch == "Q4")
-                        return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
-                    else 
-                        return $query->whereMonth('created_at', '=', '13');
-                }
-            })
-            ->orderBy($sort, $order);
-
-        return Paginator::paginate($queryData, $request->page, $request->per_page);
+        return Paginator::paginate(
+            $this->getDataQuery($request),
+            $request->page,
+            $request->per_page
+        );
     }
 
     /**
-     * Fungsi ini untuk mengirim data tahun berdasarkan data yang tersedia
-     * agar dapat di jadikan filter pada halaman index
+     * Get select options for year from proposal data.
      *
      * @return array
      */
     public function yearOptions(): array
     {
         return convertToSelectOptions(
-            $this->sector
-                ->has('proposals')
+            Proposal::select(DB::raw('YEAR(created_at) as year'))
                 ->distinct()
-                ->select('year')
                 ->get()
                 ->pluck('year')
                 ->sort()
-                ->values()
                 ->toArray()
         );
     }
 
     /**
-     * Fungsi ini untuk mengirim data triwulan / semester
-     * agar dapat di jadikan filter pada halaman index
+     * Get select options for sub-period.
      *
      * @return array
      */
-    public function periodeOptions(): array
+    public function subPeriodOptions(): array
     {
-        return convertToSelectOptions(
-            [
-                'Triwulan',
-                'Semester',
-            ]
-        );
+        return convertToSelectOptions(DateFilterService::getSubPeriods());
     }
 
     /**
-     * Fungsi ini untuk mengirim data range triwulan
-     * agar dapat di jadikan filter pada halaman index
+     * Get current value of `year` that is used for filtering.
      *
-     * @return array
+     * @return int|null
      */
-    public function subPeriodeTriwulanOptions(): array
+    public function getYearFilter(): ?int
     {
-        return convertToSelectOptions(
-            [
-                'Q1',
-                'Q2',
-                'Q3',
-                'Q4',
-            ]
-        );
+        return $this->isDateFilterPresent ? $this->dateFilterService->getYear() : null;
     }
 
     /**
-     * Fungsi ini untuk mengirim data range triwulan
-     * agar dapat di jadikan filter pada halaman index
+     * Get current value of `sub-period` that is used for filtering.
      *
-     * @return array
+     * @return string|null
      */
-    public function subPeriodeSemesterOptions(): array
+    public function getSubPeriodFilter(): ?string
     {
-        return convertToSelectOptions(
-            [
-                'Q1',
-                'Q2',
-            ]
-        );
+        return $this->isDateFilterPresent ? $this->dateFilterService->getSubPeriod() : null;
     }
 }

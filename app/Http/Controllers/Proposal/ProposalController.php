@@ -12,6 +12,7 @@ use App\Http\Requests\DataTableRequest;
 use App\Domain\Proposal\Enums\ProposalType;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\MasterData\Enums\LocationRegionEnum;
 use App\Http\Resources\Proposal\EditResource;
 use App\Http\Resources\Proposal\DetailResource;
 use App\Http\Resources\Proposal\IndexCollection;
@@ -56,6 +57,7 @@ class ProposalController extends Controller
     {
         return Inertia::render('Proposals/Create', [
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues())
         ]);
     }
 
@@ -95,6 +97,7 @@ class ProposalController extends Controller
             'data' => new EditResource($proposal),
             'proposal_status_options' => convertToSelectOptions($proposal_status),
             'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues()),
         ]);
     }
 
@@ -140,5 +143,16 @@ class ProposalController extends Controller
         $this->proposalCrudApplication->delete((int) $id);
 
         return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di hapus');
+    }
+
+    /**
+     * Update input checkbox survey
+     *
+     * @param $id
+     * @return void
+     */
+    public function toggleSurvey($id): void
+    {
+        $this->proposalCrudApplication->toggleSurvey((int) $id);
     }
 }

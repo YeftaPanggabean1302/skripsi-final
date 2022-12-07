@@ -23,13 +23,13 @@ const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
         .required("Field Allocated Budget wajib diisi"),
     implementation_start_date: yup
         .date()
-        .required("Field Mulai Pelaksanaan wajib diisi"),
+        .required("Field Mulai Pelaksanaan Program wajib diisi"),
     implementation_end_date: yup
         .date()
-        .required("Field Selesai Pelaksanaan wajib diisi")
+        .required("Field Selesai Pelaksanaan Program wajib diisi")
         .test({
             message:
-                "Field selesai pelaksanaan wajib setelah field mulai pelaksanaan",
+                "Field selesai pelaksanaan wajib setelah field Mulai Pelaksanaan Program",
             test: (endDate, ctx) => {
                 const startDate = ctx.parent.implementation_start_date;
                 const validEndDate =
@@ -152,14 +152,14 @@ const EditPage = (props: IFPKKEditProps) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("fpkk_number")]}
                             label="Nomor"
                             name="fpkk_number"
                         >
                             <Input placeholder="Masukkan Nomor" />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_id")]}
                             label="Nomor Proposal"
                             name="proposal_id"
                         >
@@ -206,7 +206,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         )}
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_name")]}
                             name="activity_name"
                             label="Nama Kegiatan"
                         >
@@ -214,7 +214,7 @@ const EditPage = (props: IFPKKEditProps) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_description")]}
                             name="activity_description"
                             label="Uraian Kegiatan"
                         >
@@ -224,34 +224,36 @@ const EditPage = (props: IFPKKEditProps) => {
                         <Row gutter={10}>
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[
+                                        yupSync("implementation_start_date"),
+                                    ]}
                                     name="implementation_start_date"
-                                    label="Mulai Pelaksanaan"
+                                    label="Mulai Pelaksanaan Program"
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        placeholder="Mulai Pelaksanaan"
+                                        placeholder="Mulai Pelaksanaan Program"
                                     />
                                 </Form.Item>
                             </Col>
 
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("implementation_end_date")]}
                                     name="implementation_end_date"
-                                    label="Selesai Pelaksanaan"
+                                    label="Selesai Pelaksanaan Program"
                                     dependencies={["implementation_start_date"]}
                                 >
                                     <DatePicker
                                         style={{ width: "100%" }}
-                                        placeholder="Selesai Pelaksanaan"
+                                        placeholder="Selesai Pelaksanaan Program"
                                     />
                                 </Form.Item>
                             </Col>
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("attachment")]}
                             label="Lampiran FPKK"
                             name="attachment"
                         >

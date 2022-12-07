@@ -32,9 +32,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
-        watch,
     } = useForm<TDataFinalUploadSPMForm>({
         mode: "onChange",
         resolver: yupResolver(schema),
@@ -81,6 +79,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                     style={{ width: "100%" }}
                     onFinish={handleUploadFormBastFinal}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -119,7 +118,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                disabled={isLoading}
                             >
                                 Simpan
                             </Button>

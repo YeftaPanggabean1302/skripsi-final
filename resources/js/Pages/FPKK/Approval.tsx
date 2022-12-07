@@ -48,7 +48,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         role_id: yup.number(),
         user_id: yup.number(),
         is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
-        notes: yup.string().required("Field Feedback wajib diisi"),
+        notes: yup.string().required("Field Masukan wajib diisi"),
     });
 
     const yupSync = createYupSync(schema);
@@ -102,11 +102,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: 0,
             },
         ];
@@ -157,48 +157,21 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     <Form.Item
                         name="is_approve"
                         label="Keputusan"
-                        rules={[yupSync]}
+                        rules={[yupSync("is_approve")]}
                     >
                         <Select
                             placeholder="Pilih Keputusan"
                             options={isApproveOption}
                         />
                     </Form.Item>
-                    {watchIsApprove === 0 ? (
+                    {watchIsApprove === 0 && (
                         <Form.Item
                             name="notes"
-                            label="Feedback"
-                            rules={[yupSync]}
+                            label="Masukan"
+                            rules={[yupSync("notes")]}
                         >
-                            <Input.TextArea placeholder="Feedback" />
+                            <Input.TextArea placeholder="Masukan" />
                         </Form.Item>
-                    ) : (
-                        <>
-                            {props.currentPhase?.data?.role_name ==
-                                Role.TJSL_FUNCTION_HEAD &&
-                                props.fpkkData.data.director_count > 0 && (
-                                    <Form.Item
-                                        name="user_ids"
-                                        label="Direktur"
-                                        rules={[yupSync]}
-                                    >
-                                        <Select
-                                            placeholder="Pilih Direktur"
-                                            mode="multiple"
-                                            options={direkturOptions}
-                                            onChange={(value) => {
-                                                if (
-                                                    value?.length >
-                                                    props.fpkkData.data
-                                                        .director_count
-                                                ) {
-                                                    value.pop();
-                                                }
-                                            }}
-                                        />
-                                    </Form.Item>
-                                )}
-                        </>
                     )}
                 </Container>
 

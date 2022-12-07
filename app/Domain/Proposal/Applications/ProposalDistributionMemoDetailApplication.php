@@ -48,7 +48,7 @@ class ProposalDistributionMemoDetailApplication
                         return $query->where('title', 'like', "%{$search}%");
                     })
                     ->orWhereHas('proposal.location', function ($query) use ($search) {
-                        return $query->where('province', 'like', "%{$search}%");
+                        return $query->where('region', 'like', "%{$search}%");
                     })
                     ->orWhereHas('proposal.sector', function ($query) use ($search) {
                         return $query->where('name', 'like', "%{$search}%");

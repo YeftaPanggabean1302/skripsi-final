@@ -24,7 +24,11 @@ class BastFinalUploadRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'attachment' => ['string'],
+            'attachment' => ['required', 'string'],
+            'accountBook' => ['required', 'string'],
+            'rab' => ['required', 'string'],
+            'receipt' => ['required', 'string'],
+            'invoice' => ['nullable'],
         ];
     }
 }

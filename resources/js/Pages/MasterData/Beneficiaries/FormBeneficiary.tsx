@@ -44,25 +44,30 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
     } = useForm<TFormBeneficiary>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                  ...props.data,
-              }
+                ...props.data,
+            }
             : {},
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
+        setIsLoading(true);
         beneficiary.bank_account_number =
             beneficiary.bank_account_number.toString();
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
                 beneficiary,
+                {
+                    onFinish: () => {
+                        setIsLoading(false);
+                    },
+                }
             );
         }
         return Inertia.post(EndpointRoute.CreateBeneficiary, beneficiary);
@@ -111,6 +116,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 style={{ width: "100%" }}
                 onFinish={onSubmit}
                 layout="vertical"
+                disabled={isLoading}
             >
                 <Row
                     align="middle"
@@ -124,7 +130,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
 
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             htmlType="submit"
                         >

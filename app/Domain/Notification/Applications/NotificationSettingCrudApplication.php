@@ -4,13 +4,14 @@ namespace App\Domain\Notification\Applications;
 
 use App\Domain\Notification\Models\NotificationSetting;
 use App\Domain\Notification\Services\NotificationSettingService;
+use App\Domain\Whatsapp\Models\WhatsappTemplate;
+use Illuminate\Database\Eloquent\Collection;
 
 class NotificationSettingCrudApplication
 {
     public function __construct(
         private readonly NotificationSettingService $notificationSettingService,
-    )
-    {
+    ) {
     }
 
     /**
@@ -46,5 +47,15 @@ class NotificationSettingCrudApplication
     {
         $data = $this->findById($id);
         $this->notificationSettingService->update($data, $attributes);
+    }
+
+    /**
+     * Get all data whatsapp templates
+     *
+     * @return Collection
+     */
+    public function getWhatsappTemplateOptions(): Collection
+    {
+        return WhatsappTemplate::get(['id', 'namespace']);
     }
 }

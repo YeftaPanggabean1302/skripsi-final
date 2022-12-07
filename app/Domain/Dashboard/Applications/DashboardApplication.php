@@ -5,7 +5,9 @@ namespace App\Domain\Dashboard\Applications;
 use App\Domain\Dashboard\Services\DateFilterService;
 use App\Http\Requests\Dashboard\DashboardFilterRequest;
 use App\Domain\Dashboard\Services\CommitmentBudgetChartService;
+use App\Domain\Dashboard\Services\DistributionMemoCommitmentChartService;
 use App\Domain\Dashboard\Services\PaidProposalByProvinceChartService;
+use App\Domain\Dashboard\Services\PaidProposalByRegionChartService;
 use App\Domain\Dashboard\Services\PaidProposalByStakeholderChartService;
 use App\Domain\Dashboard\Services\SummaryChartService;
 
@@ -16,6 +18,8 @@ class DashboardApplication
         private readonly SummaryChartService $summaryChartService,
         private readonly PaidProposalByProvinceChartService $paidProposalByProvinceChartService,
         private readonly PaidProposalByStakeholderChartService $paidProposalByStakeholderChartService,
+        private readonly PaidProposalByRegionChartService $paidProposalByRegionChartService,
+        private readonly DistributionMemoCommitmentChartService $distributionMemoCommitmentChartService,
     ) {
     }
 
@@ -34,7 +38,7 @@ class DashboardApplication
 
         [$startDate, $endDate] = $dateFilterService->getDateRange();
 
-        $activeChart = $request->active_chart ?? 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province';
+        $activeChart = $request->active_chart ?? config('smi.dashboard_active');
 
         $activeCharts = explode(',', $activeChart);
 
@@ -59,6 +63,17 @@ class DashboardApplication
 
             'paid_proposal_by_province' => in_array('paid_proposal_by_province', $activeCharts) ?
             $this->paidProposalByProvinceChartService->getChartData($startDate, $endDate) : null,
+
+            'paid_proposal_by_region' => in_array('paid_proposal_by_region', $activeCharts) ?
+            $this->paidProposalByRegionChartService->getChartData($startDate, $endDate) : null,
+
+            'distribution_memo_commitment_percentage_table' => in_array('distribution_memo_commitment_percentage_table', $activeCharts)
+                ? $this->distributionMemoCommitmentChartService->getTableData($startDate, $endDate)
+                : null,
+
+            'distribution_memo_commitment_percentage' => in_array('distribution_memo_commitment_percentage', $activeCharts)
+                ? $this->distributionMemoCommitmentChartService->getChartData($startDate, $endDate)
+                : null,
         ];
 
         return $data;

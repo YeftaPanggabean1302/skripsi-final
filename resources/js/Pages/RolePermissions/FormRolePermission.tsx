@@ -44,7 +44,6 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         setValue,
         getValues,
@@ -113,7 +112,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
 
     const columns: ColumnsType<TDataGroupRolePermissionsWithTitle> = [
         {
-            title: "Modul",
+            title: <Typography.Text style={{ fontWeight: 600 }}>Modul</Typography.Text>,
             dataIndex: "key",
             key: "key",
             render: (_, record) => (
@@ -123,7 +122,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             ),
         },
         {
-            title: "Akses",
+            title: <Typography.Text style={{ fontWeight: 600 }}>Akses</Typography.Text>,
             key: "permissions",
             dataIndex: "permissions",
             render: (_, record) => (
@@ -172,8 +171,8 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 {
                     label: `${isUpdate ? "Edit" : "Tambah"} Peran & Akses`,
                     href: `${isUpdate
-                            ? `${Route.UpdateRolePermission}/${data.id}`
-                            : Route.CreateRolePermission
+                        ? `${Route.UpdateRolePermission}/${data.id}`
+                        : Route.CreateRolePermission
                         }`,
                 },
             ]}
@@ -184,6 +183,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
             >
                 <Row justify="start">
                     <Col xl={10}>
@@ -199,7 +199,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                 </Row>
 
                 <Typography.Text
-                    style={{ color: "#000000", fontWeight: "bold" }}
+                    style={{ color: "#000000", fontWeight: 600 }}
                 >
                     Semua Akses
                 </Typography.Text>
@@ -221,7 +221,6 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
                         </Button>
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             htmlType="submit"
                         >

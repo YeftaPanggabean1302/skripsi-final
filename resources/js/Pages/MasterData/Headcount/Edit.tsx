@@ -9,15 +9,18 @@ import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts, TPropsHeadcount } from "@/Modules/Headcount";
-import { anyComma, each3Digits } from "@/Utils/utils";
+import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
-    headcount_load: yup.string().required("Field headcount_load wajib diisi"),
-    year: yup.number().required("Field year wajib diisi"),
+    headcount_load: yup.string().required("Field nama headcount wajib diisi"),
+    year: yup.number().required("Field tahun wajib diisi"),
     available_budget: yup
         .number()
-        .required("Field available_budget wajib diisi"),
+        .moreThan(0, "Field jumlah anggaran tidak boleh kurang dari 0")
+        .required("Field jumlah anggaran wajib diisi"),
 });
+
+const yupSync = createYupSync(schema);
 
 const CreatePage = ({ data }: TPropsHeadcount) => {
     const { isLoading, setIsLoading } = useLoading();
@@ -75,10 +78,18 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                         }}
                         layout="vertical"
                     >
-                        <Form.Item label="Nama Headcount" name="headcount_load">
+                        <Form.Item
+                            rules={[yupSync("headcount_load")]}
+                            label="Nama Headcount"
+                            name="headcount_load"
+                        >
                             <Input placeholder="Masukkan Nama Headcount" />
                         </Form.Item>
-                        <Form.Item label="Pilih Tahun" name="year">
+                        <Form.Item
+                            rules={[yupSync("year")]}
+                            label="Pilih Tahun"
+                            name="year"
+                        >
                             <InputNumber
                                 style={{ width: "100%" }}
                                 placeholder="Masukkan tahun"
@@ -86,6 +97,7 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                             />
                         </Form.Item>
                         <Form.Item
+                            rules={[yupSync("available_budget")]}
                             label="Jumlah Anggaran"
                             name="available_budget"
                         >

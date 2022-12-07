@@ -2,7 +2,7 @@ import { Permission } from "@/Enums/Permission";
 import { Role } from "@/Enums/Role";
 import { Route } from "@/Enums/Route";
 import { TDataPermission } from "@/Modules/Permission";
-import { PKSStatus, TDataPKS } from "@/Modules/PKS";
+import { PKSStatus, statusPKSColors, TDataPKS } from "@/Modules/PKS";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Row, Space, Tag, Typography } from "antd";
@@ -25,24 +25,6 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     roleName,
     templateVerbalLink,
 }) => {
-    const getStatusPKSColor = (status: string) => {
-        switch (status) {
-            case PKSStatus.ProcessUpdatePKS:
-            case PKSStatus.DraftPKS:
-                return "red";
-            case PKSStatus.DonePKS:
-            case PKSStatus.ApprovalPKS:
-            case PKSStatus.UploadFinalPKS:
-            case PKSStatus.UploadVerbalSheetPKS:
-            case PKSStatus.ApprovedPKS:
-                return "green";
-            case PKSStatus.FeedbackPKS:
-                return "yellow";
-            default:
-                return undefined;
-        }
-    };
-
     const handleEdit = () => {
         return Inertia.get(`${Route.UpdatePKS}/${pks?.id}`);
     };
@@ -85,11 +67,9 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
     return (
         <Row>
             <Col span={12}>
-                <Typography.Text type="secondary">
-                    Status Proposal :
-                </Typography.Text>
+                <Typography.Text type="secondary">Status PKS :</Typography.Text>
                 <Tag
-                    color={getStatusPKSColor(pks?.status)}
+                    color={statusPKSColors[pks?.status]}
                     style={{ marginLeft: "0.75rem" }}
                 >
                     {pks?.status}

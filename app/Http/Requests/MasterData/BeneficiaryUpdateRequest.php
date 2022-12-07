@@ -37,4 +37,26 @@ class BeneficiaryUpdateRequest extends FormRequest
             'bank_branch_office' => ['string'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'beneficiary_number' => 'Nomor',
+            'company_name' => 'Nama Penerima Bantuan',
+            'address' => 'Alamat',
+            'pic_name1' => 'Nama PIC 1',
+            'pic_name2' => 'Nama PIC 2',
+            'position1' => 'Jabatan PIC 1',
+            'position2' => 'Jabatan PIC 2',
+            'bank_ref_name' => 'Nama Akun',
+            'bank_name' => 'Nama Bank',
+            'bank_account_number' => 'Nomor Rekening',
+            'bank_branch_office' => 'Cabang',
+        ];
+    }
 }

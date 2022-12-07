@@ -23,6 +23,10 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         return setQueryParams({ page: "1", search: text });
     };
 
+    const handleRegionSearch = (text: string) => {
+        return setQueryParams({ page: "1", region: text });
+    };
+
     const handleProvinsiSearch = (text: string) => {
         return setQueryParams({ page: "1", provinsi: text });
     };
@@ -56,6 +60,21 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                 handleTableChange={implementFilterTable}
                 extra={
                     <>
+                        <SelectFilter
+                            filterText="Region"
+                            allowClear={true}
+                            value={filters.region}
+                            onChange={handleRegionSearch}
+                            options={props.region_options.map((region) => ({
+                                label: region,
+                                value: region,
+                            }))}
+                            onClear={() => {
+                                setQueryParams({
+                                    region: null,
+                                });
+                            }}
+                        />
                         <SelectFilter
                             filterText="Provinsi"
                             allowClear={true}

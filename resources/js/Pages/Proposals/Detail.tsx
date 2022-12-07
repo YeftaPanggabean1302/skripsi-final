@@ -3,8 +3,6 @@ import {
     EProposalStatus,
     EProposalType,
     TDataProposalDetail,
-    TProposalActivity,
-    TProposalAttachment,
 } from "@/Modules/Proposals/Entity/Proposal";
 import React from "react";
 import { Inertia } from "@inertiajs/inertia";
@@ -25,10 +23,12 @@ import {
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
-import { checkPermission } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -39,7 +39,6 @@ type TPropsProposalDetail = {
 
 const DetailPage = (props: TPropsProposalDetail) => {
     const { data } = props;
-    const idnCurrency = new Intl.NumberFormat("id-ID");
     const { permissions } = props.user.info.role;
 
     const checkActionLabel = () => {
@@ -140,10 +139,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     checkPermission(
                         permissions,
                         Permission.keputusanAssessment,
-                    ) &&
-                    Number(data.assessment_phases?.role_id) ===
-                        props.user.info.role.id &&
-                    "Persetujuan " + props.user.info.role.name;
+                    ) && "Persetujuan";
 
             if (getStatus(data) === EProposalStatus.UploadFinal)
                 authorized =
@@ -179,6 +175,21 @@ const DetailPage = (props: TPropsProposalDetail) => {
         });
     };
 
+    const handleToggleSurvey = () => {
+        Modal.confirm({
+            title: `Anda yakin akan ${data.need_a_survey ? "mematikan" : "mengaktifkan "
+                } survey?`,
+            icon: <ExclamationCircleFilled />,
+            okText: "Yes",
+            okType: "primary",
+            cancelText: "No",
+            centered: true,
+            onOk() {
+                Inertia.post(`${EndpointRoute.UpdateToggleSurvey}/${data.id}`);
+            },
+        });
+    };
+
     const getStatus = (record: TDataProposalDetail): EProposalStatus => {
         let status = undefined;
         if (record.phase === EProposalPhaseType.FSA) status = record.status_fsa;
@@ -186,6 +197,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
             status = record.status_survey;
         if (record.phase === EProposalPhaseType.ASSESSMENT)
             status = record.status_assessment;
+        if (record.phase === EProposalPhaseType.DONE)
+            status = EProposalStatus.Done;
         if (status === null && !record.is_draft) status = "Proses";
         if (status === null && record.is_draft) status = "Draft";
         return status;
@@ -197,6 +210,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                 ? record.phase
                 : toCapitalCase(record.phase);
 
+        if (record.phase === EProposalPhaseType.DONE) return "";
         return !record.is_draft ? phase : "";
     };
 
@@ -221,7 +235,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     </Typography.Text>
                                     <Tag
                                         color={
-                                            data.is_rejected ? `red` : `blue`
+                                            statusProposalColors[
+                                                getStatus(data)
+                                            ]
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
@@ -239,7 +255,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         <Space>
                                             {!data.is_draft &&
                                                 data.phase !==
-                                                    EProposalPhaseType.DONE && (
+                                                EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
@@ -324,7 +340,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload FSA
+                                                        Final FSA
                                                     </Button>
                                                 )}
                                             {data.url_file_survey
@@ -341,7 +357,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload Survey
+                                                        Final Survey
                                                     </Button>
                                                 )}
                                             {data.url_file_assessment
@@ -359,7 +375,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                         }
                                                         target="_blank"
                                                     >
-                                                        Final upload Assessment
+                                                        Final Assessment
                                                     </Button>
                                                 )}
                                         </Space>
@@ -380,7 +396,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    No
+                                                    Nomor Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -556,8 +572,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
+                                                    {toCurrency(
                                                         data.proposed_budget,
                                                     )}
                                                 </Typography.Text>
@@ -574,8 +589,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                             </Col>
                                             <Col span={15}>
                                                 <Typography.Text>
-                                                    Rp{" "}
-                                                    {idnCurrency.format(
+                                                    {toCurrency(
                                                         data.approved_budget,
                                                     )}
                                                 </Typography.Text>
@@ -599,24 +613,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                         {data.status_assessment ===
                                             EProposalStatus.Feedback && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Keterangan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.assessment_feedback
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                        )}
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{ marginBottom: "1rem" }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Keterangan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.assessment_feedback
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
@@ -631,6 +645,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                     <Checkbox
                                                         checked={
                                                             data.need_a_survey
+                                                        }
+                                                        onChange={
+                                                            handleToggleSurvey
+                                                        }
+                                                        disabled={
+                                                            data.phase ===
+                                                            EProposalPhaseType.ASSESSMENT ||
+                                                            data.is_rejected ||
+                                                            !data.need_a_survey
                                                         }
                                                     >
                                                         Survey
@@ -663,7 +686,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback Proposal"
+                                title="Workflow / Log Masukan Proposal"
                                 height="22rem"
                                 logs={data.activities.map((activity) => ({
                                     causer_name: activity.causer_name,
@@ -687,6 +710,15 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     },
                                     created_at: attachment.created_at,
                                 }))}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogReminderCard
+                                title="Log Reminder Proposal"
+                                logs={data.reminder_logs}
+                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

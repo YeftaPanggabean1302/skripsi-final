@@ -12,6 +12,12 @@ import { useLoading } from "@/Modules/Common";
 import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormLocation } from "@/Modules/Locations";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+
+interface IProps {
+    region_options: SelectOption[];
+}
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     village: yup.string().required("Field desa wajib diisi"),
@@ -19,30 +25,27 @@ const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     city: yup.string().required("Field Kota wajib diisi"),
     district: yup.string().required("Field Kecamatan wajib diisi"),
     postal_code: yup.string().required("Field Kode Pos wajib diisi"),
+    region: yup.string().required("Field Region wajib diisi"),
 });
 
-const CreatePage = () => {
-    const { isLoading, setIsLoading } = useLoading();
+const CreatePage = (props: IProps) => {
+    const { isLoading: isAddMoreLoading, setIsLoading: setIsAddMoreLoading } =
+        useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
     const [form] = Form.useForm();
 
     const [numberOfCreatedMore, setNumberOfCreatedMore] = React.useState(0);
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        reset,
-        setValue,
-        formState: { isValid },
-        clearErrors,
-    } = useForm<TFormLocation>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, reset, clearErrors } =
+        useForm<TFormLocation>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
     const createMoreHandler = handleSubmit((data) => {
         clearErrors();
-        setIsLoading(true);
-        let createMore = true;
+        setIsAddMoreLoading(true);
+        const createMore = true;
         Inertia.post(
             `${
                 EndpointRoute.CreateUser + createMore
@@ -57,15 +60,15 @@ const CreatePage = () => {
                     reset();
                 },
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddMoreLoading(false);
                 },
             },
         );
     });
     const onSubmit = handleSubmit((data) => {
         clearErrors();
-        setIsLoading(true);
-        let createMore = false;
+        setIsAddLoading(true);
+        const createMore = false;
         Inertia.post(
             `${
                 EndpointRoute.CreateUser + createMore
@@ -75,7 +78,7 @@ const CreatePage = () => {
             data,
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddLoading(false);
                 },
             },
         );
@@ -115,6 +118,7 @@ const CreatePage = () => {
                         style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isAddMoreLoading || isAddLoading}
                     >
                         <ControlledTextInput
                             control={control}
@@ -122,7 +126,6 @@ const CreatePage = () => {
                             label="Desa"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Desa"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -131,7 +134,6 @@ const CreatePage = () => {
                             label="Kecamatan"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kecamatan"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -140,7 +142,6 @@ const CreatePage = () => {
                             label="Kota"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kota"
-                            disabled={isLoading}
                         />
 
                         <ControlledTextInput
@@ -149,7 +150,15 @@ const CreatePage = () => {
                             label="Provinsi"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Provinsi"
-                            disabled={isLoading}
+                        />
+
+                        <ControlledSelectInput
+                            control={control}
+                            name="region"
+                            label="Region"
+                            labelCol={{ xs: 24 }}
+                            placeholder="Masukkan Provinsi"
+                            options={props.region_options}
                         />
 
                         <ControlledTextInput
@@ -158,7 +167,6 @@ const CreatePage = () => {
                             label="Kode Pos"
                             labelCol={{ xs: 24 }}
                             placeholder="Masukkan Kode Pos"
-                            disabled={isLoading}
                             type="number"
                         />
 
@@ -168,7 +176,7 @@ const CreatePage = () => {
                                     onClick={createMoreHandler}
                                     type="primary"
                                     htmlType="button"
-                                    disabled={!isValid || isLoading}
+                                    loading={isAddMoreLoading}
                                 >
                                     Tambahkan Data Lain
                                 </Button>
@@ -176,7 +184,7 @@ const CreatePage = () => {
                                 <Button
                                     type="primary"
                                     htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    loading={isAddLoading}
                                 >
                                     Simpan
                                 </Button>

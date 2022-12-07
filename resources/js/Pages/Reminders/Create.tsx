@@ -9,12 +9,12 @@ import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { TFormReminder } from "@/Modules/Reminder";
 import {
-    templateVariables,
     excludeWhatsappVariables,
+    templateVariables,
 } from "@/Modules/Reminder/Data/Reminder";
 import { useServerFormError } from "@/Utils/error";
 import { useFetch } from "@/Utils/hooks";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, normalizeArticle } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
 import {
     Button,
@@ -38,6 +38,7 @@ import * as yup from "yup";
 type TProps = {
     reminder_name_options: SelectOption[];
     reminder_every_options: SelectOption[];
+    whatsapp_template_options: SelectOption[];
 };
 
 interface IFetchToIds {
@@ -66,13 +67,9 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
         is: "email",
         then: yup.string().required("Field judul wajib diisi"),
     }),
-    template_namespace: yup.string().when("send_via", {
+    whatsapp_template_id: yup.number().required().when("send_via", {
         is: "whatsapp",
-        then: yup.string().required("Field Template Namespace wajib diisi"),
-    }),
-    template_name: yup.string().when("send_via", {
-        is: "whatsapp",
-        then: yup.string().required("Field Template Name wajib diisi"),
+        then: yup.number().nullable().required("Field Template name wajib diisi"),
     }),
 });
 
@@ -106,11 +103,18 @@ const Create = (props: TProps): JSX.Element => {
 
     const handleSubmit = (formData) => {
         setIsLoading(true);
-        return Inertia.post(EndpointRoute.CreateReminder, formData, {
-            onFinish: () => {
-                setIsLoading(false);
+        return Inertia.post(
+            EndpointRoute.CreateReminder,
+            {
+                ...formData,
+                body: normalizeArticle(formData.body),
             },
-        });
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
+        );
     };
 
     const handleBodyTemplate = (value) => {
@@ -141,7 +145,7 @@ const Create = (props: TProps): JSX.Element => {
                 onFinish={handleSubmit}
                 layout="vertical"
                 initialValues={{
-                    send_via: 'email'
+                    send_via: "email",
                 }}
             >
                 <Space
@@ -176,7 +180,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="name"
                                         label="Nama Reminder"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("name")]}
                                     >
                                         <Select
                                             placeholder="Pilih Reminder"
@@ -187,7 +191,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="duration_day"
                                         label="Durasi (Hari)"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("duration_day")]}
                                     >
                                         <Input
                                             type="number"
@@ -198,7 +202,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="remind_day"
                                         label="Reminder (Hari)"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("remind_day")]}
                                     >
                                         <Input
                                             type="number"
@@ -209,7 +213,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="is_repeat"
                                         label="Repeat"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("is_repeat")]}
                                         valuePropName="checked"
                                     >
                                         <Switch />
@@ -219,7 +223,7 @@ const Create = (props: TProps): JSX.Element => {
                                         <Form.Item
                                             name="every"
                                             label="Every"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("every")]}
                                         >
                                             <Select
                                                 placeholder="Reminder diulang tiap?"
@@ -231,7 +235,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="is_active"
                                         label="Status"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("is_active")]}
                                         valuePropName="checked"
                                     >
                                         <Switch />
@@ -240,7 +244,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="send_via"
                                         label="Send via"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("send_via")]}
                                     >
                                         <Radio.Group buttonStyle="solid">
                                             <Radio.Button value="email">
@@ -255,7 +259,7 @@ const Create = (props: TProps): JSX.Element => {
                                     <Form.Item
                                         name="to_id"
                                         label="To"
-                                        rules={[yupSync]}
+                                        rules={[yupSync("to_id")]}
                                     >
                                         <Select
                                             placeholder="Kepada"
@@ -272,7 +276,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="cc"
                                                 label="Cc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("cc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -287,7 +291,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="bcc"
                                                 label="Bcc"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("bcc")]}
                                                 normalize={(value) => {
                                                     if (value.length) {
                                                         return value.join(",");
@@ -302,7 +306,7 @@ const Create = (props: TProps): JSX.Element => {
                                             <Form.Item
                                                 name="subject"
                                                 label="Judul"
-                                                rules={[yupSync]}
+                                                rules={[yupSync("subject")]}
                                             >
                                                 <Input placeholder="Judul" />
                                             </Form.Item>
@@ -311,19 +315,13 @@ const Create = (props: TProps): JSX.Element => {
                                     {watchSendVia === "whatsapp" && (
                                         <>
                                             <Form.Item
-                                                name="template_namespace"
-                                                label="Template Namespace"
-                                                rules={[yupSync]}
-                                            >
-                                                <Input placeholder="Template Namespace dari jatis" />
-                                            </Form.Item>
-
-                                            <Form.Item
-                                                name="template_name"
+                                                name="whatsapp_template_id"
                                                 label="Template Name"
-                                                rules={[yupSync]}
+                                                rules={[
+                                                    yupSync("whatsapp_template_id"),
+                                                ]}
                                             >
-                                                <Input placeholder="Template Name dari jatis" />
+                                                <Select options={props.whatsapp_template_options} placeholder="Template Name dari jatis" />
                                             </Form.Item>
                                         </>
                                     )}
@@ -334,8 +332,12 @@ const Create = (props: TProps): JSX.Element => {
                                 <Col span={12}>
                                     <Form.Item
                                         name="body"
-                                        label={watchSendVia === "email" ? "Body" : "Keterangan"}
-                                        rules={[yupSync]}
+                                        label={
+                                            watchSendVia === "email"
+                                                ? "Body"
+                                                : "Keterangan"
+                                        }
+                                        rules={[yupSync("body")]}
                                     >
                                         <RichTextInput
                                             ref={inputBodyRef}
@@ -362,12 +364,15 @@ const Create = (props: TProps): JSX.Element => {
                                                                         variable.name,
                                                                     ),
                                                             )) ||
-                                                        (watchSendVia === "email" &&
+                                                        (watchSendVia ===
+                                                            "email" &&
                                                             templateVariables) ||
                                                         []
                                                     }
                                                     renderItem={(item) => (
-                                                        <List.Item key={item.name}>
+                                                        <List.Item
+                                                            key={item.name}
+                                                        >
                                                             <Row
                                                                 gutter={12}
                                                                 align="middle"
@@ -385,7 +390,9 @@ const Create = (props: TProps): JSX.Element => {
                                                                             )
                                                                         }
                                                                     >
-                                                                        {item.name}
+                                                                        {
+                                                                            item.name
+                                                                        }
                                                                     </Button>
                                                                 </Col>
                                                                 <Col span={12}>

@@ -5,22 +5,24 @@ namespace App\Domain\Transaction\Models;
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
 use App\Domain\Common\Models\Phase;
-use App\Shareds\Traits\HasByUser;
-use Spatie\Activitylog\LogOptions;
-use Illuminate\Database\Eloquent\Model;
-use App\Domain\Proposal\Models\Proposal;
-use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
+use App\Domain\Notification\Models\Trait\ReminderLog;
+use App\Domain\Proposal\Models\Proposal;
+use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class Spm extends Model
 {
-    use HasFactory,
-        HasByUser,
-        LogsActivity;
+    use HasFactory;
+    use HasByUser;
+    use LogsActivity;
+    use ReminderLog;
 
     /**
      * The attributes that are mass assignable.
@@ -85,7 +87,7 @@ class Spm extends Model
      */
     public function beneficiaryDocuments(): BelongsToMany
     {
-        return $this->belongsToMany(BeneficiaryDocument::class, 'beneficiary_document_spm',  'spm_id', 'beneficiary_document_id');
+        return $this->belongsToMany(BeneficiaryDocument::class, 'beneficiary_document_spm', 'spm_id', 'beneficiary_document_id');
     }
 
     /**

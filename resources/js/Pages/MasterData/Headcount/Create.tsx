@@ -1,23 +1,26 @@
 import React from "react";
-import { Button, Row, Form, Space, Input, InputNumber, Typography } from "antd";
+import { Button, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
-import { useServerError, setServerError } from "@/Utils/error";
+import { setServerError, useServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { anyComma, each3Digits } from "@/Utils/utils";
+import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
-    headcount_load: yup.string().required("Field headcount_load wajib diisi"),
-    year: yup.number().required("Field year wajib diisi"),
+    headcount_load: yup.string().required("Field nama headcount wajib diisi"),
+    year: yup.number().required("Field tahun wajib diisi"),
     available_budget: yup
         .number()
-        .required("Field available_budget wajib diisi"),
+        .moreThan(0, "Field jumlah anggaran tidak boleh kurang dari 0")
+        .required("Field jumlah anggaran wajib diisi"),
 });
+
+const yupSync = createYupSync(schema);
 
 const CreatePage = () => {
     const { isLoading, setIsLoading } = useLoading();
@@ -65,19 +68,30 @@ const CreatePage = () => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isLoading}
                     >
-                        <Form.Item label="Nama Headcount" name="headcount_load">
+                        <Form.Item
+                            rules={[yupSync('headcount_load')]}
+                            label="Nama Headcount"
+                            name="headcount_load"
+                        >
                             <Input placeholder="Masukkan Nama Headcount" />
                         </Form.Item>
-                        <Form.Item label="Pilih Tahun" name="year">
+                        <Form.Item
+                            rules={[yupSync('year')]}
+                            label="Pilih Tahun"
+                            name="year"
+                        >
                             <InputNumber
                                 style={{ width: "100%" }}
                                 placeholder="Masukkan tahun"
                             />
                         </Form.Item>
                         <Form.Item
+                            rules={[yupSync("available_budget")]}
                             label="Jumlah Anggaran"
                             name="available_budget"
+                            required
                         >
                             <InputNumber
                                 style={{ width: "100%" }}

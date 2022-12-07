@@ -25,8 +25,8 @@ class FormCreateRequest extends FormRequest
     {
         return [
             'name' => ['required'],
-            'duration_day' => ['required'],
-            'remind_day' => ['required'],
+            'duration_day' => ['required', 'gte:remind_day', 'integer', 'min:1'],
+            'remind_day' => ['required', 'integer', 'min:1'],
             'is_repeat' => ['boolean'],
             'every' => ['required_if:is_repeat,1'],
             'is_active' => ['boolean'],
@@ -36,17 +36,16 @@ class FormCreateRequest extends FormRequest
             'bcc' => ['nullable'],
             'subject' => ['required_if:send_via,email'],
             'body' => ['required'],
-            'template_namespace' => ['required_if:send_via,whatsapp'],
-            'template_name' => ['required_if:send_via,whatsapp'],
+            'whatsapp_template_id' => ['required_if:send_via,whatsapp'],
         ];
     }
 
     /**
-     * Get custom messages for validator errors.
+     * Get custom attributes for validator errors.
      *
      * @return array
      */
-    public function messages(): array
+    public function attributes(): array
     {
         return [
             'name' => 'Nama Reminder',
@@ -60,6 +59,7 @@ class FormCreateRequest extends FormRequest
             'bcc' => 'BCC',
             'subject' => 'Judul',
             'body' => 'Deskripsi',
+            'whatsapp_template_id' => 'Pilih Template Whatsapp',
         ];
     }
 
@@ -121,8 +121,7 @@ class FormCreateRequest extends FormRequest
     private function changeValueIfEmailActived(): array
     {
         return [
-            'template_namespace' => !$this->input('is_email') ? $this->input('template_namespace') : null,
-            'template_name' => !$this->input('is_email') ? $this->input('template_name') : null,
+            'whatsapp_template_id' => !$this->input('is_email') ? $this->input('whatsapp_template_id') : null,
         ];
     }
 }

@@ -33,12 +33,12 @@ class Attachment extends Model
     /**
      * Set the version attribute.
      *
-     * @param mixed $value
+     * @param $value
      * @return void
      */
     public function setVersionAttribute($value): void
     {
-        $this->attributes['version'] = (int)$value;
+        $this->attributes['version'] = (int) $value;
     }
 
     /**

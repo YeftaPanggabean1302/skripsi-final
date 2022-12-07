@@ -1,6 +1,7 @@
 import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
-import { Rule } from "antd/lib/form";
+import { FormInstance, RuleObject, RuleRender } from "antd/lib/form";
+import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
 import { format } from "date-fns";
 import { id } from "date-fns/locale";
 
@@ -8,6 +9,9 @@ export const phoneRegExp =
     /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
 export const each3Digits = /\B(?=(\d{3})+(?!\d))/g;
 export const anyComma = /\$\s?|(\.*)/g;
+
+export const toCurrency = (num?: number | string) =>
+    `Rp${`${num || 0}`.replace(each3Digits, ".")}`;
 
 export const getParams = (url: string, paramsName: string): string => {
     const currentUrl = new URL(url);
@@ -78,7 +82,7 @@ export const deleteArrayByValues = (
     delVal: string[],
 ): string[] => {
     for (let i = 0; i < delVal.length; i++) {
-        var index = arr.indexOf(delVal[i]);
+        const index = arr.indexOf(delVal[i]);
         if (index !== -1) {
             arr.splice(index, 1);
         }
@@ -176,13 +180,30 @@ export const getRememberedUser = (): RememberUserParams | null => {
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
 export const createYupSync = (schema) => {
-    const rule = ({ getFieldsValue }) => ({
-        async validator({ field }) {
-            await schema.validateSyncAt(field.split(".")[0], getFieldsValue());
-        },
-    });
+    const ruleWithCtx =
+        (fieldName?: string): RuleRender =>
+        (ctx: FormInstance): RuleObject => {
+            const { getFieldsValue } = ctx;
+            return {
+                // field using any type to avoid issue type from ant design
+                async validator({ field }: any) {
+                    await schema.validateSyncAt(
+                        field.split(".")[0],
+                        getFieldsValue(),
+                    );
+                },
+                required: schema.fields[fieldName]?.exclusiveTests?.required,
+            };
+        };
 
-    return rule as unknown as Rule;
+    function rule(param: string): RuleRender;
+    function rule(param: FormInstance): RuleObject;
+    function rule(param) {
+        if (typeof param === "string") return ruleWithCtx(param) as RuleRender;
+        else return ruleWithCtx(undefined)(param) as RuleObject;
+    }
+
+    return rule;
 };
 
 export const toHex = (str: string): string => {
@@ -248,3 +269,19 @@ export const toHSL = (str: string, optsProps?: IOptsProps): string => {
 
     return `hsl(${h}, ${s}%, ${l}%)`;
 };
+
+export const generatePalette = (arr: string[]): string[] => {
+    let colors = [];
+    if (arr.length <= PaletteCategory10.length) {
+        colors = arr.map((e, i) => PaletteCategory10[i]);
+    } else if (schemePaired[arr.length]) {
+        colors = arr.map((e, i) => schemePaired[arr.length][i]);
+    } else {
+        colors = arr.map((e, i) => interpolateRainbow(i / arr.length));
+    }
+    colors.length = arr.length;
+    return colors;
+};
+
+export const normalizeArticle = (article: string) =>
+    `<div style="white-space: pre;">${article}</div>`;

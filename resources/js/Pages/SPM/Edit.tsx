@@ -14,7 +14,11 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
-import { formatCurrency, formatThousandSeparator } from "@/Utils/utils";
+import {
+    formatCurrency,
+    formatThousandSeparator,
+    toCurrency,
+} from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -46,7 +50,10 @@ const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
 });
 
 const Edit = (props: TPropsEditSPM) => {
-    const { isLoading, setIsLoading } = useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
+    const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
+        useLoading();
     const { proposals, paymentTypes, data, isRevision } = props;
     const id = data?.spm_data?.spm_id;
 
@@ -56,12 +63,7 @@ const Edit = (props: TPropsEditSPM) => {
         ),
     );
 
-    const {
-        handleSubmit,
-        control,
-        setValue,
-        formState: { isValid },
-    } = useForm<TDataFormSPM>({
+    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
         mode: "onChange",
         defaultValues: {
             spm_number: data?.spm_data?.spm_number,
@@ -78,13 +80,13 @@ const Edit = (props: TPropsEditSPM) => {
     });
 
     const handleSave = handleSubmit(async (data) => {
-        setIsLoading(true);
+        setIsAddLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Approval;
 
         Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
-                setIsLoading(false);
+                setIsAddLoading(false);
             },
         });
     });
@@ -95,12 +97,12 @@ const Edit = (props: TPropsEditSPM) => {
     });
 
     const handleDraft = handleSubmit(async (data) => {
-        setIsLoading(true);
+        setIsDraftLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Draft;
         Inertia.put(`${EndpointRoute.UpdateSPM}/${id}`, data, {
             onFinish: () => {
-                setIsLoading(false);
+                setIsDraftLoading(false);
             },
         });
     });
@@ -180,7 +182,12 @@ const Edit = (props: TPropsEditSPM) => {
                     },
                 ]}
             >
-                <Form colon={false} style={{ width: "100%" }} layout="vertical">
+                <Form
+                    colon={false}
+                    style={{ width: "100%" }}
+                    layout="vertical"
+                    disabled={isAddLoading || isDraftLoading}
+                >
                     <Row
                         align="middle"
                         justify="end"
@@ -188,8 +195,7 @@ const Edit = (props: TPropsEditSPM) => {
                     >
                         <Space direction="horizontal">
                             <Button
-                                loading={isLoading}
-                                disabled={!isValid}
+                                loading={isDraftLoading}
                                 type="default"
                                 onClick={
                                     isRevision ? handleCancel : handleDraft
@@ -198,7 +204,7 @@ const Edit = (props: TPropsEditSPM) => {
                                 {isRevision ? "Batal" : "Simpan"}
                             </Button>
                             <Button
-                                disabled={!isValid}
+                                loading={isAddLoading}
                                 type="primary"
                                 onClick={handleSave}
                             >
@@ -449,12 +455,9 @@ const Edit = (props: TPropsEditSPM) => {
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
-                                                Rp
-                                                {formatThousandSeparator(
-                                                    parseInt(
-                                                        data?.spm_data
-                                                            ?.payment_amount,
-                                                    ).toString(),
+                                                {toCurrency(
+                                                    data?.spm_data
+                                                        ?.payment_amount,
                                                 )}
                                             </Typography.Text>
                                         </Col>

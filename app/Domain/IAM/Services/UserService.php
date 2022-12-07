@@ -5,7 +5,6 @@ namespace App\Domain\IAM\Services;
 use Adldap\Laravel\Facades\Adldap;
 use Adldap\Models\Model;
 use Adldap\Query\Builder;
-use Adldap\Query\Factory;
 use App\Domain\IAM\Models\User;
 use App\Shareds\BaseService;
 use Illuminate\Database\Eloquent\Collection;

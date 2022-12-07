@@ -2,30 +2,19 @@ import BarHorizontalChart from "@/Components/Chart/BarHorizontal";
 import DonutChart from "@/Components/Chart/Donut";
 import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
-import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
-import { Inertia } from "@inertiajs/inertia";
-import { Link } from "@inertiajs/inertia-react";
-import {
-    Button,
-    Card,
-    Checkbox,
-    Col,
-    DatePicker,
-    Divider,
-    Dropdown,
-    Form,
-    List,
-    Row,
-    Select,
-    Space,
-    Tooltip,
-    Typography,
-} from "antd";
-import moment from "moment";
+import { Col, Divider, List, Row, Space, Table, Typography } from "antd";
 import React from "react";
 import { Main } from "../Layouts/Main";
-import { PaletteCategory10 } from "@/Utils/utils";
-import { CalendarOutlined, DownOutlined } from "@ant-design/icons";
+import { generatePalette, toCurrency } from "@/Utils/utils";
+import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
+import Card from "@/Modules/Dashboard/Components/Card";
+import { FilterForm } from "@/Modules/Dashboard/Components";
+
+interface IDistributionMemoCommitmentPercentageRow {
+    region: string;
+    commitment: number;
+    percentage: number;
+}
 
 interface IDashboardProps {
     budget_realization_percentage: number;
@@ -47,8 +36,17 @@ interface IDashboardProps {
             unused: string;
         };
     };
+    distribution_memo_commitment_percentage: {
+        [key: string]: number;
+    };
     paid_proposal_by_province: {
         [key: string]: string;
+    };
+    paid_proposal_by_region: {
+        [key: string]: string;
+    };
+    distribution_memo_commitment_percentage_table: {
+        data: IDistributionMemoCommitmentPercentageRow[];
     };
     paid_proposal_by_stakeholder: {
         [key: string]: string;
@@ -58,18 +56,22 @@ interface IDashboardProps {
     };
 }
 
-const generatePalete = (arr: string[]): string[] => {
-    let colors = [];
-    if (arr.length <= PaletteCategory10.length) {
-        colors = arr.map((e, i) => PaletteCategory10[i]);
-    } else if (schemePaired[arr.length]) {
-        colors = arr.map((e, i) => schemePaired[arr.length][i]);
-    } else {
-        colors = arr.map((e, i) => interpolateRainbow(i / arr.length));
-    }
-    colors.length = arr.length;
-    return colors;
-};
+const distributionMemoColumns = [
+    {
+        title: "Wilayah",
+        dataIndex: "region",
+    },
+    {
+        title: "Komitment (Rp)",
+        dataIndex: "commitment",
+        render: (value) => toCurrency(value),
+    },
+    {
+        title: "%",
+        dataIndex: "percentage",
+        render: (value) => `${value}%`,
+    },
+];
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
@@ -78,7 +80,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                 <Col span={24}>
                     <FilterForm />
                 </Col>
-                {props?.total_proposal !== null && (
+                {props?.total_proposal != null && (
                     <Col span={8}>
                         <TinyCard
                             data={props.total_proposal}
@@ -87,7 +89,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         />
                     </Col>
                 )}
-                {props?.total_program_realization !== null && (
+                {props?.total_program_realization != null && (
                     <Col span={8}>
                         <TinyCard
                             data={props.total_program_realization}
@@ -96,7 +98,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         />
                     </Col>
                 )}
-                {props?.budget_realization_percentage !== null && (
+                {props?.budget_realization_percentage != null && (
                     <Col span={8} style={{ height: "auto" }}>
                         <TinyCard
                             data={`${props.budget_realization_percentage}%`}
@@ -107,9 +109,9 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         />
                     </Col>
                 )}
-                {props?.proposal_progress_percentages !== null && (
+                {props?.proposal_progress_percentages != null && (
                     <Col span={24}>
-                        <MenuCard title="Rekap Progres Program">
+                        <Card title="Rekap Progres Program">
                             <Row gutter={24} style={{ height: "216px" }}>
                                 <Col span={8}>
                                     <Row>
@@ -122,11 +124,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
-                                                color={generatePalete(
+                                                color={generatePalette(
                                                     Object.keys(
                                                         props.proposal_progress_percentages,
                                                     ),
@@ -167,7 +169,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                    key
+                                                key
                                                 ],
                                             ),
                                         }))}
@@ -177,7 +179,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             ).findIndex(
                                                 (val) => xField.type === val,
                                             );
-                                            return generatePalete(
+                                            return generatePalette(
                                                 Object.keys(
                                                     props.proposal_progress_percentages,
                                                 ),
@@ -205,14 +207,14 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     />
                                 </Col>
                             </Row>
-                        </MenuCard>
+                        </Card>
                     </Col>
                 )}
 
-                {props?.commitment_budget !== null && (
+                {props?.commitment_budget != null && (
                     <>
                         <Col span={12}>
-                            <MenuCard title="Presentase Anggaran Alokasi : Komitmen">
+                            <Card title="Presentase Anggaran Alokasi : Komitmen">
                                 <Row>
                                     <Col span={12} style={{ height: "216px" }}>
                                         <Row>
@@ -238,7 +240,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={generatePalete([
+                                                    color={generatePalette([
                                                         "used",
                                                         "unused",
                                                     ])}
@@ -360,7 +362,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ),
                                             }))}
                                             color={
-                                                generatePalete([
+                                                generatePalette([
                                                     "used",
                                                     "unused",
                                                 ])[0]
@@ -395,11 +397,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         />
                                     </Col>
                                 </Row>
-                            </MenuCard>
+                            </Card>
                         </Col>
 
                         <Col span={12}>
-                            <MenuCard title="Presentase Anggaran Komitmen : Realisasi">
+                            <Card title="Presentase Anggaran Komitmen : Realisasi">
                                 <Row>
                                     <Col span={12} style={{ width: "216px" }}>
                                         <Row>
@@ -425,7 +427,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={generatePalete([
+                                                    color={generatePalette([
                                                         "used",
                                                         "unused",
                                                     ])}
@@ -557,7 +559,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 ),
                                             }))}
                                             color={
-                                                generatePalete([
+                                                generatePalette([
                                                     "used",
                                                     "unused",
                                                 ])[0]
@@ -592,13 +594,13 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         />
                                     </Col>
                                 </Row>
-                            </MenuCard>
+                            </Card>
                         </Col>
                     </>
                 )}
-                {props?.paid_proposal_by_stakeholder !== null && (
+                {props?.paid_proposal_by_stakeholder != null && (
                     <Col span={16}>
-                        <MenuCard title="Program Berdasarkan Stakeholder">
+                        <Card title="Program Berdasarkan Stakeholder">
                             <Row gutter={24}>
                                 <Col span={8} style={{ height: "216px" }}>
                                     <Row>
@@ -611,11 +613,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
-                                                color={generatePalete(
+                                                color={generatePalette(
                                                     Object.keys(
                                                         props.paid_proposal_by_stakeholder,
                                                     ),
@@ -658,7 +660,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 value: Number(
                                                     props
                                                         .paid_proposal_by_stakeholder[
-                                                        key
+                                                    key
                                                     ],
                                                 ),
                                             }))}
@@ -673,7 +675,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     type: "square",
                                                     cfg: {
                                                         backgroundColor:
-                                                            generatePalete(
+                                                            generatePalette(
                                                                 Object.keys(
                                                                     props.paid_proposal_by_stakeholder,
                                                                 ),
@@ -716,7 +718,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     return [
                                                         {
                                                             ...originalItems[0],
-                                                            color: generatePalete(
+                                                            color: generatePalette(
                                                                 Object.keys(
                                                                     props.paid_proposal_by_stakeholder,
                                                                 ),
@@ -730,12 +732,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     </div>
                                 </Col>
                             </Row>
-                        </MenuCard>
+                        </Card>
                     </Col>
                 )}
-                {props?.paid_proposal_by_province !== null && (
+                {props?.paid_proposal_by_region != null && (
                     <Col span={8} style={{ height: "auto" }}>
-                        <MenuCard title="Anggaran Per Wilayah">
+                        <Card title="Anggaran Per Wilayah">
                             <div
                                 style={{
                                     height: "216px",
@@ -750,13 +752,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                         column: 1,
                                     }}
                                     dataSource={Object.keys(
-                                        props.paid_proposal_by_province,
+                                        props.paid_proposal_by_region,
                                     ).map((key) => ({
                                         title: key,
                                         percentage: Number(
-                                            props.paid_proposal_by_province[
-                                                key
-                                            ],
+                                            props.paid_proposal_by_region[key],
                                         ),
                                     }))}
                                     renderItem={(item, i) => (
@@ -797,9 +797,9 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         item.percentage / 100
                                                     }
                                                     color={[
-                                                        generatePalete(
+                                                        generatePalette(
                                                             Object.keys(
-                                                                props.paid_proposal_by_province,
+                                                                props.paid_proposal_by_region,
                                                             ),
                                                         )[i],
                                                         "#E8EDF3",
@@ -812,282 +812,87 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     style={{ height: "216px" }}
                                 />
                             </div>
-                        </MenuCard>
+                        </Card>
+                    </Col>
+                )}
+                {props?.distribution_memo_commitment_percentage != null && (
+                    <Col span={24} style={{ height: "auto" }}>
+                        <Card title="Sebaran wilayah bantuan">
+                            <Row>
+                                <Col span={8} style={{ height: "216px" }}>
+                                    <Row>
+                                        <Col span={24}>
+                                            <PieChart
+                                                data={Object.keys(
+                                                    props.distribution_memo_commitment_percentage,
+                                                ).map((key) => ({
+                                                    type: key,
+                                                    value: Number(
+                                                        props
+                                                            .distribution_memo_commitment_percentage[
+                                                        key
+                                                        ],
+                                                    ),
+                                                }))}
+                                                angleField="value"
+                                                colorField="type"
+                                                color={generatePalette(
+                                                    Object.keys(
+                                                        props.distribution_memo_commitment_percentage,
+                                                    ),
+                                                )}
+                                                label={{
+                                                    type: "inner",
+                                                    offset: "-50%",
+                                                    content: "{value}%",
+                                                    style: {
+                                                        textAlign: "center",
+                                                        fontSize: 10,
+                                                    },
+                                                }}
+                                                tooltip={{
+                                                    formatter: (datum) => {
+                                                        return {
+                                                            name: datum.type,
+                                                            value:
+                                                                datum.value +
+                                                                "%",
+                                                        };
+                                                    },
+                                                }}
+                                                height={194}
+                                            />
+                                        </Col>
+                                        <Col
+                                            span={24}
+                                            style={{
+                                                textAlign: "center",
+                                            }}
+                                        >
+                                            <Typography.Text>
+                                                Sebaran Wilayah Bantuan{" "}
+                                                {new Date().getFullYear()}
+                                            </Typography.Text>
+                                        </Col>
+                                    </Row>
+                                </Col>
+                                <Col span={16}>
+                                    <Table
+                                        columns={distributionMemoColumns}
+                                        dataSource={
+                                            props.distribution_memo_commitment_percentage_table
+                                                ?.data
+                                        }
+                                        pagination={false}
+                                    />
+                                </Col>
+                            </Row>
+                        </Card>
                     </Col>
                 )}
             </Row>
         </Main>
     );
 };
-
-const FilterForm = () => {
-    const [form] = Form.useForm();
-
-    const queryParams = new URLSearchParams(window.location.search);
-
-    const triwulanSubPeriods = ["Q1", "Q2", "Q3", "Q4"];
-
-    const handleFilter = (data) => {
-        Inertia.visit(window.location.href, {
-            data: data,
-            preserveState: true,
-            preserveScroll: true,
-        });
-    };
-
-    return (
-        <Form
-            form={form}
-            layout="vertical"
-            initialValues={{
-                year: moment(queryParams.get("year") || new Date()),
-                subPeriod: queryParams.get("sub_period"),
-                activeChart: queryParams.get("active_chart")?.split(","),
-            }}
-        >
-            <Row justify="space-between">
-                <Col>
-                    <Space size={27}>
-                        <Form.Item
-                            name="year"
-                            label={
-                                <Typography.Text
-                                    style={{
-                                        color: "#01058A",
-                                        fontWeight: 500,
-                                    }}
-                                >
-                                    Tahun
-                                </Typography.Text>
-                            }
-                            style={{
-                                width: "232px",
-                            }}
-                        >
-                            <label>
-                                <div style={{ position: "relative" }}>
-                                    <div
-                                        style={{
-                                            position: "absolute",
-                                            width: "46px",
-                                            zIndex: 1,
-                                        }}
-                                    >
-                                        <CalendarOutlined
-                                            style={{
-                                                fontSize: "20px",
-                                                color: "#01058A",
-                                                padding: "10px 12px 10px 14px",
-                                            }}
-                                        />
-                                    </div>
-
-                                    <DatePicker
-                                        suffixIcon={
-                                            <DownOutlined
-                                                style={{ fontSize: "12px" }}
-                                            />
-                                        }
-                                        style={{
-                                            width: "100%",
-                                        }}
-                                        className="prefix-padding input-ghost"
-                                        picker="year"
-                                        allowClear={false}
-                                        onChange={(value) =>
-                                            handleFilter({ year: value.year() })
-                                        }
-                                    />
-                                </div>
-                            </label>
-                        </Form.Item>
-                        <Form.Item
-                            name="subPeriod"
-                            label={
-                                <Typography.Text
-                                    style={{
-                                        color: "#01058A",
-                                        fontWeight: 500,
-                                    }}
-                                >
-                                    Sub Periode
-                                </Typography.Text>
-                            }
-                            style={{
-                                width: "232px",
-                            }}
-                        >
-                            <label>
-                                <div style={{ position: "relative" }}>
-                                    <div
-                                        style={{
-                                            position: "absolute",
-                                            width: "46px",
-                                            zIndex: 1,
-                                        }}
-                                    >
-                                        <CalendarOutlined
-                                            style={{
-                                                fontSize: "20px",
-                                                color: "#01058A",
-                                                padding: "10px 12px 10px 14px",
-                                            }}
-                                        />
-                                    </div>
-
-                                    <Select
-                                        options={triwulanSubPeriods.map(
-                                            (period) => ({
-                                                label: period,
-                                                value: period,
-                                            }),
-                                        )}
-                                        onChange={(value) =>
-                                            handleFilter({ sub_period: value })
-                                        }
-                                        style={{
-                                            width: "100%",
-                                        }}
-                                        className="prefix-padding input-ghost"
-                                        placeholder="Pilih sub periode"
-                                        allowClear={true}
-                                    />
-                                </div>
-                            </label>
-                        </Form.Item>
-                    </Space>
-                </Col>
-                <Col>
-                    <Form.Item name="activeChart" label=" ">
-                        <Dropdown
-                            trigger={["click"]}
-                            overlay={
-                                <Card size="small">
-                                    <Row justify="space-between" align="middle">
-                                        <Typography.Text
-                                            type="secondary"
-                                            strong
-                                        >
-                                            Konten Dashboard
-                                        </Typography.Text>
-                                    </Row>
-                                    <Form.Item name="activeChart">
-                                        <Checkbox.Group
-                                            onChange={(values) =>
-                                                handleFilter({
-                                                    active_chart:
-                                                        values.join(","),
-                                                })
-                                            }
-                                        >
-                                            <Row
-                                                gutter={[0, 4]}
-                                                style={{ width: "300px" }}
-                                            >
-                                                <Col span={24}>
-                                                    <Checkbox value="total_proposal">
-                                                        Jumlah Proposal
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="total_program_realization">
-                                                        Jumlah Realisasi Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="budget_realization_percentage">
-                                                        Presentase Realisasi
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="proposal_progress_percentages">
-                                                        Rekap Progres Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="commitment_budget">
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_stakeholder">
-                                                        Program Berdasarkan
-                                                        Stakeholder
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_province">
-                                                        Anggaran Per Wilayah
-                                                    </Checkbox>
-                                                </Col>
-                                            </Row>
-                                        </Checkbox.Group>
-                                    </Form.Item>
-                                </Card>
-                            }
-                        >
-                            <Button
-                                size="large"
-                                icon={
-                                    <React.Fragment>
-                                        <img
-                                            src="/images/filter-icon.svg"
-                                            style={{
-                                                height: "24px",
-                                                width: "24px",
-                                                margin: "-1px 4px -1px 0",
-                                            }}
-                                        />
-                                    </React.Fragment>
-                                }
-                            >
-                                <span style={{ width: "67px" }}>Filter</span>
-                            </Button>
-                        </Dropdown>
-                    </Form.Item>
-                </Col>
-            </Row>
-        </Form>
-    );
-};
-
-interface ITinyCardProps {
-    title: string;
-    linkDetail?: string;
-    data: number | string;
-    style?: React.CSSProperties;
-}
-
-const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
-    <Card style={style}>
-        <Row justify="space-between" align="middle">
-            <Col>
-                <Typography.Text type="secondary">{title}</Typography.Text>
-            </Col>
-        </Row>
-
-        <Row justify="space-between" align="middle">
-            <Col>
-                <Typography.Title
-                    level={4}
-                    style={{
-                        color: "#33343E",
-                        marginBottom: "6px",
-                    }}
-                >
-                    {data}
-                </Typography.Title>
-                {linkDetail && (
-                    <Link href={linkDetail}>
-                        <Typography.Link>Detail</Typography.Link>
-                    </Link>
-                )}
-            </Col>
-        </Row>
-    </Card>
-);
-
-const MenuCard = ({ children, ...rest }) => <Card {...rest}>{children}</Card>;
 
 export default Dashboard;

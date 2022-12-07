@@ -119,6 +119,7 @@ class DraftPksIndexApplication
             })
             ->where('proposals.phase', ProposalPhaseType::DONE)
             ->where('proposals.id', $proposal_id)
+            ->where('beneficiary_documents.deleted_at', null)
             ->when($is_detail && count($acceptIds) > 0, function (Builder $query) use ($acceptIds) {
                 return $query->whereIn('beneficiary_documents.id', $acceptIds);
             })
@@ -144,10 +145,7 @@ class DraftPksIndexApplication
                 'legalReviewSubmissionPksUser',
             ])
             ->orWhereDoesntHave('legalReviewSubmissionPksUser')
-            ->orWhereHas('legalReviewSubmissionPksUser', function (Builder $query) {
-                return $query->where('status', LegalReviewSubmissionStatus::DRAFT);
-            })
-            ->whereIn('status', DraftPksStatusEnum::getValues())
+            ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
             ->orderByDesc('id');
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

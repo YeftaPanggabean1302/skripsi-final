@@ -13,7 +13,7 @@ import {
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 import { TDataFormProposal } from "@/Modules/Proposals";
-import { useLoading } from "@/Modules/Common";
+import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -32,12 +32,22 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
     sector_id: yup.number().nullable().required("Field sektor wajib diisi"),
     location_id: yup.number().nullable().required("Field lokasi wajib diisi"),
-    stakeholder_id: yup.number().nullable(),
+    region: yup
+        .string()
+        .nullable()
+        .required("Field wilayah bagian wajib diisi"),
+    stakeholder_id: yup
+        .number()
+        .nullable()
+        .required("Field nama pengusul wajib diisi"),
     beneficiary_id: yup
         .number()
         .nullable()
         .required("Field penerima bantuan wajib diisi"),
-    stakeholder_department: yup.string().nullable(),
+    stakeholder_department: yup
+        .string()
+        .nullable()
+        .required("Field stakeholder wajib diisi"),
     title: yup.string().required("Field judul proposal wajib diisi"),
     type: yup.string().required("Field tipe proposal wajib diisi"),
     description: yup.string().required("Field rincian kegiatan wajib diisi"),
@@ -55,7 +65,8 @@ const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
 const yupSync = createYupSync(schema);
 
 type TPropsCreatePage = {
-    proposal_types: [];
+    proposal_types: TSelectOption[];
+    region_options: TSelectOption[];
     user: {
         info: TDataUser;
     };
@@ -63,7 +74,7 @@ type TPropsCreatePage = {
 
 const Create = (props: TPropsCreatePage) => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const { proposal_types } = props;
+    const { proposal_types, region_options } = props;
     const { permissions } = props.user.info.role;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
@@ -138,6 +149,8 @@ const Create = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.SelectOptionsLocation}`, {
             keyword: keyword,
             columns: "province,village,district,city,postal_code",
+            condition_column: "region",
+            condition_value: form.getFieldValue("region"),
         }).then((res) => {
             setLocationOptions(res.data.data);
         });
@@ -198,7 +211,7 @@ const Create = (props: TPropsCreatePage) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_number")]}
                             name="proposal_number"
                             label="No Proposal"
                             required
@@ -209,7 +222,7 @@ const Create = (props: TPropsCreatePage) => {
                         <Row gutter={[16, 24]}>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("sector_id")]}
                                     name="sector_id"
                                     label="Pilih Sektor"
                                     required
@@ -227,7 +240,7 @@ const Create = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("beneficiary_id")]}
                                     name="beneficiary_id"
                                     label="Penerima Bantuan"
                                     required
@@ -248,9 +261,10 @@ const Create = (props: TPropsCreatePage) => {
                         <Row gutter={[16, 24]}>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("stakeholder_department")]}
                                     name="stakeholder_department"
                                     label="Stakeholder"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Stakeholder"
@@ -276,9 +290,10 @@ const Create = (props: TPropsCreatePage) => {
                             </Col>
                             <Col className="gutter-row" span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("stakeholder_id")]}
                                     name="stakeholder_id"
                                     label="Nama Pengusul"
+                                    required
                                 >
                                     <Select
                                         placeholder="Pilih Nama Pengusul"
@@ -296,7 +311,7 @@ const Create = (props: TPropsCreatePage) => {
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("title")]}
                             name="title"
                             label="Judul Proposal"
                             required
@@ -305,7 +320,7 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("type")]}
                             name="type"
                             label="Tipe Proposal"
                             required
@@ -318,7 +333,7 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("description")]}
                             name="description"
                             label="Rincian Kegiatan"
                             required
@@ -327,7 +342,7 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("number_of_beneficiary")]}
                             name="number_of_beneficiary"
                             label="Jumlah Penerima Manfaat"
                             required
@@ -339,7 +354,23 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("region")]}
+                            name="region"
+                            label="Wilayah Bagian"
+                            required
+                        >
+                            <Select
+                                placeholder="Wilayah bagian"
+                                options={region_options}
+                                defaultActiveFirstOption={false}
+                                onChange={() => {
+                                    handleLocationOptions("");
+                                }}
+                            />
+                        </Form.Item>
+
+                        <Form.Item
+                            rules={[yupSync("location_id")]}
                             name="location_id"
                             label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
                             required
@@ -356,7 +387,7 @@ const Create = (props: TPropsCreatePage) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposed_budget")]}
                             name="proposed_budget"
                             label="Anggaran Usulan"
                             required
@@ -373,7 +404,7 @@ const Create = (props: TPropsCreatePage) => {
 
                         {watchType === "TJSL" && (
                             <Form.Item
-                                rules={[yupSync]}
+                                rules={[yupSync("need_a_survey")]}
                                 name="need_a_survey"
                                 valuePropName="checked"
                             >

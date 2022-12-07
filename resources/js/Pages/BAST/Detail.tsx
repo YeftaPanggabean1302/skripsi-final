@@ -1,5 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -8,7 +9,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
-import { LogActivity, TLogAttachment } from "@/Modules/Common";
+import { LogActivity, LogReminder, TLogAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
@@ -28,6 +29,7 @@ type TPropsBASTDetail = {
     user: TUserInfo;
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 };
 
 const DetailPage = (props: TPropsBASTDetail) => {
@@ -107,7 +109,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                             <Row>
                                 <Col span={12}>
                                     <Typography.Text type="secondary">
-                                        Status Proposal :
+                                        Status BAST :
                                     </Typography.Text>
                                     <Tag
                                         color={getStatusBastColor(bast.status)}
@@ -195,7 +197,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor
+                                                    Nomor BAST
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -210,7 +212,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor Proposal/Judul
+                                                    Nomor / Judul Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -279,6 +281,142 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 </a>
                                             </Col>
                                         </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran RAB
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <a
+                                                    href={
+                                                        bast?.additional_files
+                                                            .attachment_rab
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    <Typography.Text
+                                                        italic
+                                                        style={{
+                                                            color: "#01058A",
+                                                        }}
+                                                    >
+                                                        {
+                                                            bast
+                                                                ?.additional_files
+                                                                .attachment_rab
+                                                                ?.upload_file
+                                                        }
+                                                    </Typography.Text>
+                                                </a>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Rekening
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <a
+                                                    href={
+                                                        bast?.additional_files
+                                                            .attachment_account
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    <Typography.Text
+                                                        italic
+                                                        style={{
+                                                            color: "#01058A",
+                                                        }}
+                                                    >
+                                                        {
+                                                            bast
+                                                                ?.additional_files
+                                                                .attachment_account
+                                                                ?.upload_file
+                                                        }
+                                                    </Typography.Text>
+                                                </a>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Receipt
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <a
+                                                    href={
+                                                        bast?.additional_files
+                                                            .attachment_receipt
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    <Typography.Text
+                                                        italic
+                                                        style={{
+                                                            color: "#01058A",
+                                                        }}
+                                                    >
+                                                        {
+                                                            bast
+                                                                ?.additional_files
+                                                                .attachment_receipt
+                                                                ?.upload_file
+                                                        }
+                                                    </Typography.Text>
+                                                </a>
+                                            </Col>
+                                        </Row>
+                                        {bast.additional_files
+                                            .attachment_invoice && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Lampiran Invoice
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <a
+                                                        href={
+                                                            bast
+                                                                ?.additional_files
+                                                                .attachment_invoice
+                                                                ?.upload_file_url
+                                                        }
+                                                    >
+                                                        <Typography.Text
+                                                            italic
+                                                            style={{
+                                                                color: "#01058A",
+                                                            }}
+                                                        >
+                                                            {
+                                                                bast
+                                                                    ?.additional_files
+                                                                    .attachment_invoice
+                                                                    ?.upload_file
+                                                            }
+                                                        </Typography.Text>
+                                                    </a>
+                                                </Col>
+                                            </Row>
+                                        )}
                                         {bast.status === EBastStatus.Feedback &&
                                             bast?.feedback_note && (
                                                 <Row
@@ -289,7 +427,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                 >
                                                     <Col span={9}>
                                                         <Typography.Text type="secondary">
-                                                            Feedback
+                                                            Masukan
                                                         </Typography.Text>
                                                     </Col>
                                                     <Col span={15}>
@@ -305,7 +443,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback BAST"
+                                title="Workflow / Log Masukan BAST"
                                 height="22rem"
                                 logs={logs}
                                 style={{
@@ -317,6 +455,15 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                 title="Log History File BAST"
                                 height="22rem"
                                 logs={props.attachmentLogs}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogReminderCard
+                                title="Log Reminder BAST"
+                                logs={props.reminder_logs}
+                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

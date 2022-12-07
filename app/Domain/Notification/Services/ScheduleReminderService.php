@@ -34,12 +34,7 @@ class ScheduleReminderService
                 $approval_data = $approval->module_type::find($approval->module_id);
                 $approval_duration_day = ceil($approval->updated_at->floatDiffInDays(now()));
 
-                if (
-                    $reminder &&
-                    $approval_data &&
-                    $approval_duration_day <= $reminder->duration_day &&
-                    $approval_duration_day >= $reminder->remind_day
-                ) {
+                if ($reminder && $approval_data && $approval_duration_day >= $reminder->remind_day) {
                     if ($reminder->is_repeat) {
                         $intervals = ReminderEvery::getIntervals($reminder->every);
                         $start_date = $approval->updated_at->addDays($reminder->remind_day);

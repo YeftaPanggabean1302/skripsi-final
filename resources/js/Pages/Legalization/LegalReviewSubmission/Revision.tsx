@@ -26,7 +26,7 @@ import {
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
 import { useDidUpdateEffect } from "@/Utils/hooks";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, MoneyFormatter, toCurrency } from "@/Utils/utils";
 import * as yup from "yup";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
@@ -95,6 +95,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                 title: "Jumlah (Rp)",
                 key: "beneficiary",
                 dataIndex: "beneficiary",
+                render: (value) => toCurrency(value),
                 sorter: true,
             },
             {
@@ -179,21 +180,23 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                         <Form.Item
                                             name="submission_number"
                                             label="No. Pengajuan LR"
-                                            rules={[yupSync]}
+                                            rules={[
+                                                yupSync("submission_number"),
+                                            ]}
                                         >
                                             <Input />
                                         </Form.Item>
                                         <Form.Item
                                             name="description"
                                             label="Perihal"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("description")]}
                                         >
                                             <Input.TextArea rows={4} />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
                                             label="Lampiran Pengajuan Legal Review"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
                                                 accept={docFileType}
@@ -232,7 +235,10 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item name="pks_ids" rules={[yupSync]}>
+                            <Form.Item
+                                name="pks_ids"
+                                rules={[yupSync("pks_ids")]}
+                            >
                                 <SelectTable
                                     columns={columns}
                                     dataSource={props.list_draft_pks.items.map(

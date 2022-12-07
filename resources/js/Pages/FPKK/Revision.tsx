@@ -150,14 +150,14 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         layout="vertical"
                     >
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("fpkk_number")]}
                             label="Nomor"
                             name="fpkk_number"
                         >
                             <Input placeholder="Masukkan Nomor" />
                         </Form.Item>
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("proposal_id")]}
                             label="Nomor Proposal"
                             name="proposal_id"
                         >
@@ -202,7 +202,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_name")]}
                             name="activity_name"
                             label="Nama Kegiatan"
                         >
@@ -210,7 +210,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         </Form.Item>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("activity_description")]}
                             name="activity_description"
                             label="Uraian Kegiatan"
                         >
@@ -220,7 +220,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         <Row gutter={10}>
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("implementation_start_date")]}
                                     name="implementation_start_date"
                                     label="Mulai Pelaksanaan"
                                 >
@@ -233,7 +233,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
 
                             <Col span={12}>
                                 <Form.Item
-                                    rules={[yupSync]}
+                                    rules={[yupSync("implementation_end_date")]}
                                     name="implementation_end_date"
                                     label="Selesai Pelaksanaan"
                                     dependencies={["implementation_start_date"]}
@@ -247,7 +247,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         </Row>
 
                         <Form.Item
-                            rules={[yupSync]}
+                            rules={[yupSync("attachment")]}
                             label="Lampiran FPKK"
                             name="attachment"
                         >

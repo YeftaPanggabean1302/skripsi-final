@@ -23,7 +23,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                         <Col span={9}>
                             <Typography.Text type="secondary">
-                                No
+                                Nomor PKS
                             </Typography.Text>
                         </Col>
                         <Col span={15}>
@@ -35,7 +35,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                         <Col span={9}>
                             <Typography.Text type="secondary">
-                                Nomor / Judul
+                                Nomor / Judul Proposal
                             </Typography.Text>
                         </Col>
                         <Col span={15}>

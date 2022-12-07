@@ -4,6 +4,7 @@ namespace App\Http\Resources\Notification;
 
 use App\Domain\Notification\Enums\NotificationMessageStatus;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Str;
 
 class NotificationResource extends JsonResource
 {
@@ -105,28 +106,32 @@ class NotificationResource extends JsonResource
             return null;
         }
 
-        $message = ucfirst($data['request_type']) . ' nomor ' . $data['request_number'];
+        $message = ucfirst($data['request_type']) . ' [' . $data['request_number'] . ']';
 
-        if ($data['request_status'] === NotificationMessageStatus::APPROVAL) {
-            $message = $data['request_name'] . ' meminta persetujuan Anda untuk ' . $message;
+        switch ($data['request_status']) {
+            case Str::contains($data['request_status'], NotificationMessageStatus::PROCESS):
+                $message = $data['request_name'] . ' menunggu tindak lanjut Anda untuk ' . $message;
+                break;
+            case Str::contains($data['request_status'], NotificationMessageStatus::APPROVAL):
+                $message = $data['request_name'] . ' meminta persetujuan ' . $message;
+                break;
+            case Str::contains($data['request_status'], NotificationMessageStatus::APPROVED):
+                $message = $message . ' telah disetujui' . (isset($data['approval_name']) ? ' oleh ' . $data['approval_name'] : '');
+                break;
+            case Str::contains($data['request_status'], NotificationMessageStatus::REJECTED):
+                $message = $message . ' telah ditolak' . (isset($data['approval_name']) ? ' oleh ' . $data['approval_name'] : '');
+                break;
+            case Str::contains($data['request_status'], [NotificationMessageStatus::FEEDBACK, 'feedback']):
+                $message = $message . ' memerlukan perbaikan' . (isset($data['approval_name']) ? ' menurut ' . $data['approval_name'] : '');
+                break;
+            case NotificationMessageStatus::SEND_TO_PIC_DH:
+                $message = $message . ' telah dikirim ke PIC DH';
+                break;
+            default:
+                $message = $message . ' berubah status menjadi ' . $data['request_status'] . ' oleh ' . $data['request_name'];
+                break;
         }
 
-        if ($data['request_status'] === NotificationMessageStatus::APPROVED) {
-            $message = $message . ' telah disetujui';
-        }
-
-        if ($data['request_status'] === NotificationMessageStatus::REJECTED) {
-            $message = $message . ' telah ditolak';
-        }
-
-        if ($data['request_status'] === NotificationMessageStatus::FEEDBACK) {
-            $message = $message . ' memerlukan perbaikan';
-        }
-
-        if ($data['request_status'] === NotificationMessageStatus::SEND_TO_PIC_DH) {
-            $message = $message . ' telah dikirim ke PIC DH';
-        }
-
-        return $message . ' pada tanggal ' . $notification->created_at->translatedformat('j F Y');
+        return $message . ' ' . $notification->created_at->diffForHumans();
     }
 }

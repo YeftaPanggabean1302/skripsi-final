@@ -33,7 +33,6 @@ const DistributionMemoFinalUpload = (
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         watch,
     } = useForm<TDataUploadFinal>({
@@ -90,6 +89,7 @@ const DistributionMemoFinalUpload = (
                     style={{ width: "100%" }}
                     onFinish={handleUploadFinal}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -128,7 +128,7 @@ const DistributionMemoFinalUpload = (
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                loading={isLoading}
                             >
                                 Simpan
                             </Button>

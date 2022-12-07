@@ -22,5 +22,6 @@ class Location extends Model
         'city',
         'province',
         'postal_code',
+        'region'
     ];
 }

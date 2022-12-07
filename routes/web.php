@@ -24,6 +24,7 @@ Route::get('/500', [ErrorController::class, 'serverError']);
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
+Route::get('/force/logout/{username}', [LoginController::class, 'forceLogout']);
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -134,6 +135,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::TAMBAH_PROPOSAL)->post('/create', 'ProposalController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->put('/update/{id}', 'ProposalController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_PROPOSAL)->delete('/delete/{id}', 'ProposalController@delete');
+        Route::middleware('permission:' . PermissionConstant::EDIT_PROPOSAL)->post('/toggle-survey/{id}', 'ProposalController@toggleSurvey');
 
         // FSA
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
@@ -341,6 +343,16 @@ Route::middleware('auth')->group(function () {
 
     Route::group(['prefix' => '/notifications', 'namespace' => 'App\Http\Controllers\Notification'], function () {
         Route::post('/{id}/read', 'NotificationController@markAsRead');
+    });
+
+    Route::group(['prefix' => '/whatsapp-templates', 'namespace' => 'App\Http\Controllers\Notification'], function () {
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI)->get('/', 'WhatsappTemplateController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->get('/create', 'WhatsappTemplateController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI)->get('/{id}', 'WhatsappTemplateController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->get('/update/{id}', 'WhatsappTemplateController@edit');
+
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'WhatsappTemplateController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'WhatsappTemplateController@update');
     });
 });
 

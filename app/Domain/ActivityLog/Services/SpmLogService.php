@@ -21,7 +21,7 @@ class SpmLogService
     /**
      * Get selected spm logs
      * fungsi ini hanya akan mengambil 10 log terbaru
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable
@@ -56,20 +56,20 @@ class SpmLogService
         foreach ($mergedData as $item) {
 
             $item->date = Carbon::parse($item->date);
-            
+
             if ($item->approved_by) {
                 $user = User::where('id', $item->approved_by)->first();
                 $activities[] = insertLogArray('SPM telah disetujui oleh ' . Role::where('id', $item->role_id)->first()->name,
                     $item->date,
                     $user
-                );  
+                );
                 continue;
             }
 
             if (!$item->properties) {
                 continue;
             }
-            
+
             $properties = $item->properties->toArray();
 
             $user = $item->causer_type::find($item->causer_id);
@@ -97,7 +97,7 @@ class SpmLogService
                 );
             }
 
-            if (array_key_exists('old', $properties) && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
+            if (array_key_exists('old', $properties) && isset($properties['old']['status']) && in_array($properties['old']['status'], [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK])) {
                 $activities[] = insertLogArray(
                     $item->description,
                     $item->date,
@@ -117,7 +117,7 @@ class SpmLogService
 
     /**
      * Get selected SPM attachment history
-     * 
+     *
      * @param int $id
      * @return array
      * @throws \Throwable

@@ -39,7 +39,7 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
-    pks_number: yup.string().required("Field Nomor PKS wajib diisi"),
+    pks_number: yup.string(),
     description: yup.string().required("Field Tentang wajib diisi"),
     proposal_id: yup.number().required("Field Proposal wajib diisi"),
     upload_file: yup.string().nullable(),
@@ -190,7 +190,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
 
     return (
         <Main
-            title="Draft Daftar Perjanjian Kerjasama (PKS)"
+            title="Draft Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -232,27 +232,21 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                         </Button>
                     </Space>
                 </Row>
-                <BoxContainer
-                    title={
-                        <Typography.Title level={5}>
-                            Detail Surat Perintah Membayar
-                        </Typography.Title>
-                    }
-                >
+                <BoxContainer title={<></>}>
                     <Container>
                         <Row gutter={30}>
                             <Col md={{ span: 12 }}>
                                 <Form.Item
                                     name="pks_number"
                                     label="Nomor"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("pks_number")]}
                                 >
                                     <Input placeholder="436/PKS/WR III/UI/2021" />
                                 </Form.Item>
                                 <Form.Item
                                     name="proposal_id"
                                     label="Nomor/Judul Proposal"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("proposal_id")]}
                                 >
                                     <Select
                                         showSearch
@@ -275,14 +269,14 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 <Form.Item
                                     name="description"
                                     label="Tentang"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("description")]}
                                 >
                                     <Input.TextArea />
                                 </Form.Item>
                                 <Form.Item
                                     name="upload_file"
                                     label="Lampiran Draft PKS"
-                                    rules={[yupSync]}
+                                    rules={[yupSync("upload_file")]}
                                 >
                                     <UploadTemplateInput
                                         accept={docFileType}
@@ -348,7 +342,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                     style={{ marginTop: "20px" }}
                     className="support-document-list"
                 >
-                    <Form.Item name="support_document_ids" rules={[yupSync]}>
+                    <Form.Item
+                        name="support_document_ids"
+                        rules={[yupSync("support_document_ids")]}
+                    >
                         <SelectTable
                             columns={columns}
                             dataSource={props.list_beneficiary_documents.items.map(

@@ -15,7 +15,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
-import { formatThousandSeparator } from "@/Utils/utils";
+import { formatThousandSeparator, toCurrency } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -48,28 +48,26 @@ const schema: yup.SchemaOf<TDataFormSPM> = yup.object().shape({
 });
 
 const Create = (props: TPropsCreateSPM) => {
-    const { isLoading, setIsLoading } = useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
+    const { isLoading: isDraftLoading, setIsLoading: setIsDraftLoading } =
+        useLoading();
     const { proposals, paymentTypes } = props;
     const [selectedProposal, setSelectedProposal] =
         React.useState<TDataSPMProposal>(null);
 
-    const {
-        handleSubmit,
-        control,
-        setValue,
-        formState: { isValid },
-    } = useForm<TDataFormSPM>({
+    const { handleSubmit, control, setValue } = useForm<TDataFormSPM>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
 
     const handleSave = handleSubmit(async (data) => {
-        setIsLoading(true);
+        setIsAddLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Approval;
         Inertia.post(EndpointRoute.CreateSPM, data, {
             onFinish: () => {
-                setIsLoading(false);
+                setIsAddLoading(false);
             },
         });
     });
@@ -80,12 +78,12 @@ const Create = (props: TPropsCreateSPM) => {
     });
 
     const handleDraft = handleSubmit(async (data) => {
-        setIsLoading(true);
+        setIsDraftLoading(true);
         data.attachment = data.upload_file;
         data.status = SPMStatus.Draft;
         Inertia.post(EndpointRoute.CreateSPM, data, {
             onFinish: () => {
-                setIsLoading(false);
+                setIsDraftLoading(false);
             },
         });
     });
@@ -169,7 +167,12 @@ const Create = (props: TPropsCreateSPM) => {
                     { label: "Tambah SPM", href: null },
                 ]}
             >
-                <Form colon={false} style={{ width: "100%" }} layout="vertical">
+                <Form
+                    colon={false}
+                    style={{ width: "100%" }}
+                    layout="vertical"
+                    disabled={isAddLoading || isDraftLoading}
+                >
                     <Row
                         align="middle"
                         justify="end"
@@ -177,16 +180,15 @@ const Create = (props: TPropsCreateSPM) => {
                     >
                         <Space direction="horizontal">
                             <Button
-                                loading={isLoading}
-                                disabled={!isValid}
+                                loading={isDraftLoading}
                                 type="default"
                                 onClick={handleDraft}
                             >
                                 Simpan
                             </Button>
                             <Button
+                                loading={isAddLoading}
                                 type="primary"
-                                disabled={!isValid}
                                 onClick={handleSave}
                             >
                                 Kirim
@@ -219,7 +221,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 Penerima Bantuan
                                             </Typography.Text>
                                         </Col>
@@ -236,7 +241,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 Assessment
                                             </Typography.Text>
                                         </Col>
@@ -265,7 +273,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 Memo Pengajuan
                                             </Typography.Text>
                                         </Col>
@@ -364,7 +375,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 FPKK
                                             </Typography.Text>
                                         </Col>
@@ -393,7 +407,10 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 BAST
                                             </Typography.Text>
                                         </Col>
@@ -422,18 +439,19 @@ const Create = (props: TPropsCreateSPM) => {
                                         style={{ marginTop: "15px" }}
                                     >
                                         <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
                                                 Jumlah Bantuan
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text>
                                                 {selectedProposal?.payment_amount
-                                                    ? `Rp${formatThousandSeparator(
-                                                          parseInt(
-                                                              selectedProposal?.payment_amount,
-                                                          ).toString(),
-                                                      )}`
+                                                    ? toCurrency(
+                                                          selectedProposal.payment_amount,
+                                                      )
                                                     : "-"}
                                             </Typography.Text>
                                         </Col>

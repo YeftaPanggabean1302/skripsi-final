@@ -21,7 +21,7 @@ const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
+        then: yup.string().required("Field Masukan wajib diisi"),
     }),
 });
 
@@ -36,16 +36,11 @@ const DistributionMemoApproval = (
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-        watch,
-    } = useForm<TDataApprovalMemoForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataApprovalMemoForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const onSubmit = handleSubmit((distributionMemo) => {
         setIsLoading(true);
@@ -109,6 +104,7 @@ const DistributionMemoApproval = (
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
                 layout="vertical"
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="center">
@@ -120,7 +116,6 @@ const DistributionMemoApproval = (
                                 control={control}
                                 options={isApproveOption}
                                 labelCol={{ xs: 24 }}
-                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -131,10 +126,9 @@ const DistributionMemoApproval = (
                                 <ControlledTextAreaInput
                                     control={control}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
-                                    disabled={isLoading}
+                                    placeholder="Masukan"
                                 />
                             </Col>
                         </Row>
@@ -148,22 +142,16 @@ const DistributionMemoApproval = (
                 >
                     <Col xl={12}>
                         <Space direction="horizontal">
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
+                            <Button type="ghost" onClick={cancelHandler}>
                                 Batal
                             </Button>
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
-                                Simpan
+                                Kirim
                             </Button>
                         </Space>
                     </Col>

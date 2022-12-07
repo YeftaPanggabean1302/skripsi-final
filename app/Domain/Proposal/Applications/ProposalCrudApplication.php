@@ -60,4 +60,16 @@ class ProposalCrudApplication
     {
         $this->proposalService->delete($id);
     }
+
+    /**
+     * Update input checkbox survey
+     *
+     * @param int $id
+     * @return void
+     */
+    public function toggleSurvey(int $id): void
+    {
+        $proposal = $this->find($id);
+        $this->proposalService->updateColumnNeedSurvey($proposal);
+    }
 }

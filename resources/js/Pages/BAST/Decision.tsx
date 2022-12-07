@@ -20,7 +20,7 @@ const schema: yup.SchemaOf<TDataDecisionBastForm> = yup.object().shape({
     is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
+        then: yup.string().required("Field Masukan wajib diisi"),
     }),
     upload_file: yup.string().when("is_approve", {
         is: 1,
@@ -37,16 +37,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-        watch,
-    } = useForm<TDataDecisionBastForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataDecisionBastForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const onSubmit = handleSubmit((bast) => {
         setIsLoading(true);
@@ -70,11 +65,11 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: 0,
             },
         ];
@@ -123,9 +118,9 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                                 <ControlledTextAreaInput
                                     control={control}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
+                                    placeholder="Masukan"
                                     disabled={isLoading}
                                 />
                             </Col>
@@ -146,7 +141,6 @@ const Decision = (props: TDecisionProps): JSX.Element => {
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
                                 htmlType="submit"
                             >

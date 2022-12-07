@@ -132,6 +132,10 @@ class BastCrudApplication
     {
         $this->bastService->finalUpload($id, [
             'upload_file' => $request->attachment,
+            'rab' => $request->rab,
+            'receipt' => $request->receipt,
+            'account' => $request->accountBook,
+            'invoice' => $request->invoice,
         ]);
     }
 
@@ -169,7 +173,7 @@ class BastCrudApplication
             ->where([
                 ['status', ProposalStatus::DONE],
                 ['is_proposal_selectable', true],
-                ['allocated_budget', '<', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
+                ['allocated_budget', '<=', FpkkBudgetThreshold::ONE_HUNDRED_MILLION]
             ])
             ->get();
 
@@ -187,7 +191,10 @@ class BastCrudApplication
         $pksProposals = Pks::whereHas('proposal', function ($query) {
             $query->where('type', ProposalType::TJSL);
         })
-            ->where('status', PksStatusEnum::PKS_APPROVED)
+            ->where([
+                ['status', PksStatusEnum::PKS_APPROVED],
+                ['is_proposal_selectable', true],
+            ])
             ->pluck('proposal_id');
 
         foreach ($pksProposals as $item) {

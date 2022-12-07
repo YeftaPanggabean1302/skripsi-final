@@ -1,24 +1,24 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Button, Col, Form, Row, Space } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { Main } from "../../../Layouts/Main";
+import { Main } from "@/Layouts/Main";
 
 import { Inertia } from "@inertiajs/inertia";
 import * as yup from "yup";
-import Container from "../../../Components/Container/Container";
-import ControlledMultipleCheckbox from "../../../Components/Form/ControlledInputs/ControlledMultipleCheckbox";
-import ControlledSelectInput from "../../../Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledSwitchInput from "../../../Components/Form/ControlledInputs/ControlledSwitchInput";
-import ControlledTextInput from "../../../Components/Form/ControlledInputs/ControlledTextInput";
-import { SelectOption } from "../../../Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "../../../Enums/Route";
-import { useLoading } from "../../../Modules/Common";
+import Container from "@/Components/Container/Container";
+import ControlledMultipleCheckbox from "@/Components/Form/ControlledInputs/ControlledMultipleCheckbox";
+import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
+import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { EndpointRoute, Route } from "@/Enums/Route";
+import { useLoading } from "@/Modules/Common";
 import {
     TDataSupportDocument,
     TFormSupportDocument,
-} from "../../../Modules/SupportDocument";
-import { setServerError, useServerError } from "../../../Utils/error";
+} from "@/Modules/SupportDocument";
+import { setServerError, useServerError } from "@/Utils/error";
 
 const schema: yup.SchemaOf<TFormSupportDocument> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -43,7 +43,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
     const {
         handleSubmit,
         control,
-        formState: { isValid },
         setError,
         getValues,
         watch,
@@ -52,20 +51,27 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                  document_types: data.document_types.split(","),
-                  is_active: data.is_active,
-                  module: data.module,
-                  name: data.name,
-              }
+                document_types: data.document_types.split(","),
+                is_active: data.is_active,
+                module: data.module,
+                name: data.name,
+            }
             : {
-                  is_active: false,
-              },
+                is_active: false,
+            },
     });
 
+    watch();
+
     const onSubmit = handleSubmit((supportDocument) => {
+        setIsLoading(true);
         const supportDocumentRequest = {
             ...supportDocument,
-            document_types: supportDocument?.document_types.join(","),
+            document_types: supportDocument?.document_types
+                .filter((value, index, self) => {
+                    return self.indexOf(value) === index;
+                }
+                ).join(","),
         };
         if (isUpdate) {
             return Inertia.put(
@@ -73,9 +79,15 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 supportDocumentRequest,
             );
         }
+
         return Inertia.post(
             EndpointRoute.CreateSupportDocument,
             supportDocumentRequest,
+            {
+                onFinish: () => {
+                    setIsLoading(false);
+                },
+            },
         );
     });
 
@@ -102,11 +114,9 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
 
     return (
         <Main
-            title={`${
-                isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
-            }`}
+            title={`${isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
+                }`}
             breadcrumbs={[
-                { label: "Master Data", href: null },
                 {
                     label: "Master Data",
                     href: null,
@@ -131,6 +141,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 colon={false}
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="start">
@@ -268,7 +279,6 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                     <Space direction="horizontal">
                         <Button
                             loading={isLoading}
-                            disabled={!isValid}
                             type="primary"
                             className="btn-success"
                             htmlType="submit"

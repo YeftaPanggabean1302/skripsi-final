@@ -7,28 +7,18 @@ import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
-import {
-    Button,
-    Col,
-    Row,
-    Table,
-    TableColumnsType,
-    Typography,
-} from "antd";
+import { Button, Col, Row, Table, TableColumnsType, Typography } from "antd";
 import React from "react";
 import {
     IPaginateResponse,
     LogActivity,
+    LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
-
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 
 type TPropsPKS = {
     data: TDataPKS;
@@ -38,6 +28,7 @@ type TPropsPKS = {
     };
     attachmentLogs: TLogAttachment[];
     logs: LogActivity[];
+    reminder_logs: LogReminder[];
     download_template_verbal: string;
 };
 
@@ -73,7 +64,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         }}
                         target="_blank"
                         {...(record.attachment?.upload_file_url && {
-                            href: record.attachment?.upload_file_url
+                            href: record.attachment?.upload_file_url,
                         })}
                     >
                         {record.attachment?.upload_file}
@@ -86,7 +77,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
 
     return (
         <Main
-            title="Detail Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -133,7 +124,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                             className="btn-primary"
                                         >
                                             <Link
-                                                href={`${Route.Beneficiary}/${data.id}/add_document`}
+                                                href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
                                             >
                                                 <PlusOutlined className="data-table-menu__add-button__icon" />
                                                 Tambah Dokumen
@@ -154,7 +145,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     </Col>
                     <Col span={6}>
                         <LogActivityCard
-                            title="Workflow / Log Feedback PKS"
+                            title="Workflow / Log Masukan PKS"
                             height="22rem"
                             logs={props.logs}
                             style={{
@@ -166,6 +157,15 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             title="Log History File PKS"
                             height="22rem"
                             logs={props.attachmentLogs}
+                            style={{
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
+                            }}
+                        />
+                        <LogReminderCard
+                            title="Log Reminder PKS"
+                            logs={props.reminder_logs}
+                            height="22rem"
                             style={{
                                 borderRadius: "0 0 2px 2px",
                             }}

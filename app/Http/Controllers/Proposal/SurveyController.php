@@ -57,8 +57,10 @@ class SurveyController extends Controller
     public function processSubmited(SurveyProcessRequest $request, $proposal_id): Redirector|RedirectResponse
     {
         $proposal_id = (int) $proposal_id;
-
-        $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        if ($proposal->survey()->exists()) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena sudah ada');
+        }
         $this->surveyApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
@@ -100,6 +102,9 @@ class SurveyController extends Controller
     public function update(SurveyUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        if ($proposal->survey->status === ProposalStatus::APPROVAL) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data survey karena data sedang dalam proses persetujuan');
+        }
         $this->surveyApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses Survey berhasil diperbaharui');
@@ -146,7 +151,7 @@ class SurveyController extends Controller
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->surveyApplication->approved($id);
         } else {
-            $this->surveyApplication->rejected($id, $request->only('upload_file'));
+            $this->surveyApplication->rejected($id, $request->validated());
         }
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", "Proses Survey berhasil {$request->input('approve')}");

@@ -60,7 +60,10 @@ class AssessmentController extends Controller
     public function processSubmited(AssessmentProcessRequest $request, $proposal_id)
     {
         $proposal_id = (int) $proposal_id;
-        $this->proposalCrudApplication->find($proposal_id);
+        $proposal = $this->proposalCrudApplication->find($proposal_id);
+        if ($proposal->assessment()->exists()) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data assessment karena sudah ada');
+        }
         $this->assessmentApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
@@ -103,6 +106,9 @@ class AssessmentController extends Controller
     public function update(AssessmentUpdateRequest $request, $proposal_id, $id): Redirector|RedirectResponse
     {
         $proposal = $this->proposalCrudApplication->find((int) $proposal_id);
+        if ($proposal->assessment->status === ProposalStatus::APPROVAL) {
+            return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Gagal memperbaharui data assessment karena data sedang dalam proses persetujuan');
+        }
         $this->assessmentApplication->update((int) $id, $request->validated());
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Proses assessment berhasil diperbaharui');
@@ -147,7 +153,7 @@ class AssessmentController extends Controller
         if ($request->input('approve') === ApprovalState::APPROVED) {
             $this->assessmentApplication->approved($id);
         } elseif ($request->input('approve') === ApprovalState::REJECTED) {
-            $this->assessmentApplication->rejected($id, $request->only('upload_file'));
+            $this->assessmentApplication->rejected($id, $request->validated());
         } elseif ($request->input('approve') === ApprovalState::FEEDBACK) {
             $this->assessmentApplication->feedback($id, $request->only('notes'));
         }

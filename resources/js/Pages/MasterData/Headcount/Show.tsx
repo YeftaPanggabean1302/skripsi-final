@@ -8,6 +8,7 @@ import {
     Col,
     Modal,
     Card,
+    Tag,
 } from "antd";
 import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
 import { Link } from "@inertiajs/inertia-react";
@@ -15,7 +16,7 @@ import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { TPropsHeadcount } from "@/Modules/Headcount";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
 
@@ -103,9 +104,22 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
                                         {data.data.year}
                                     </Descriptions.Item>
                                     <Descriptions.Item label="Anggaran">
-                                        Rp{MoneyFormatter.format(
-                                            data.data.budget as number,
-                                        )}
+                                        {toCurrency(data.data.budget)}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
+                                        <Tag
+                                            color={
+                                                +data.data.year ===
+                                                new Date().getFullYear()
+                                                    ? "green"
+                                                    : "red"
+                                            }
+                                        >
+                                            {+data.data.year ===
+                                            new Date().getFullYear()
+                                                ? "Aktif"
+                                                : "Tidak Aktif"}
+                                        </Tag>
                                     </Descriptions.Item>
                                 </Descriptions>
                             </Col>

@@ -4,6 +4,8 @@ namespace App\Domain\Notification\Applications;
 
 use App\Domain\Notification\Models\Reminder;
 use App\Domain\Notification\Services\ReminderService;
+use App\Domain\Whatsapp\Models\WhatsappTemplate;
+use Illuminate\Database\Eloquent\Collection;
 
 class ReminderCrudApplication
 {
@@ -45,5 +47,15 @@ class ReminderCrudApplication
     {
         $data = $this->findById($id);
         $this->reminderService->update($data, $attributes);
+    }
+
+    /**
+     * Get all data whatsapp templates
+     *
+     * @return Collection
+     */
+    public function getWhatsappTemplateOptions(): Collection
+    {
+        return WhatsappTemplate::get(['id', 'namespace']);
     }
 }

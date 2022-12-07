@@ -284,7 +284,7 @@
     background-color: #36b37e;
 }
 
-.ant-checkbox-checked .ant-checkbox-inner {
+.ant-checkbox-checked:not(.ant-checkbox-disabled) .ant-checkbox-inner {
     background-color: #0051cc;
     border-color: #0051cc;
 }
@@ -331,6 +331,7 @@
         border-right: none;
         border-bottom: none;
     }
+    background: #fafbfc;
     box-sizing: border-box;
     width: 100%;
     margin: 0;
@@ -341,13 +342,13 @@
     min-width: 0;
     font-size: 14px;
     line-height: 1.5715;
-    border: 1px solid #d9d9d9;
+    border: 1px solid #dfe1e6;
     border-radius: 2px;
     transition: all 0.3s;
 }
 
-.react-quill:focus-within {
-    border: 1px #1a2096 solid;
+.quill.react-quill:focus-within {
+    border-color: #dfe1e6;
     box-shadow: 0 0 0 2px rgb(1 4 138 / 20%);
     border-right-width: 1px;
     outline: 0;
@@ -430,16 +431,18 @@
     border-color: #dfe1e6;
 }
 
-.ant-select-single:not(.ant-select-customize-input) .ant-select-selector {
+.ant-select:not(.ant-select-customize-input) .ant-select-selector {
     height: 40px;
     background-color: #fafbfc;
     border-color: #dfe1e6;
 }
-.ant-select-single .ant-select-selector .ant-select-selection-item,
-.ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+.ant-select:not(.input-tag) .ant-select-selector .ant-select-selection-item,
+.ant-select:not(.input-tag)
+    .ant-select-selector
+    .ant-select-selection-placeholder {
     line-height: 38px;
 }
-.ant-select-single:not(.ant-select-customize-input)
+.ant-select:not(.ant-select-customize-input)
     .ant-select-selector
     .ant-select-selection-search-input {
     height: 38px;
@@ -476,19 +479,19 @@
 }
 
 // Register input force support prefix space
-.ant-picker.prefix-padding {
-  padding-left: 46px
+.prefix-padding .ant-picker {
+    padding-left: 46px;
 }
-.ant-select.prefix-padding .ant-select-selector {
-  padding-left: 46px
+.prefix-padding .ant-select .ant-select-selector {
+    padding-left: 46px;
 }
 
 // Register input type ghost style
 .ant-picker.input-ghost {
-  background: #ffffff
+    background: #ffffff;
 }
 .ant-select.input-ghost .ant-select-selector {
-  background: #ffffff
+    background: #ffffff;
 }
 
 .table-header {
@@ -514,22 +517,20 @@
 
 .ant-table-cell {
     font-size: 12px;
-    
 }
 
 .ant-table-thead .ant-table-cell {
-    color: #33343D;
+    color: #33343d;
     font-weight: 600;
 }
 
 .report .ant-table-tbody > tr > td {
-    color: #42526E;
+    color: #42526e;
 }
 
 .report-highlight {
     font-weight: 700;
 }
-
 
 .ant-select-selector {
     height: 40px;
@@ -538,23 +539,25 @@
 .ant-select-selection-placeholder {
     line-height: 40px;
 }
-
-.ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
-    content: "";
-    margin: 0;
-}
-
-.ant-form-item-label > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::after {
-    display: inline-block;
-    margin-left: 4px;
-    color: #ff4d4f;
-    font-size: 14px;
-    font-family: SimSun, sans-serif;
-    line-height: 1;
-    content: '*';
-}
+// Uncomment to switch required mark position
+// .ant-form-item-label
+//     > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::before {
+//     content: "";
+//     margin: 0;
+// }
+//
+// .ant-form-item-label
+//     > label.ant-form-item-required:not(.ant-form-item-required-mark-optional)::after {
+//     display: inline-block;
+//     margin-left: 4px;
+//     color: #ff4d4f;
+//     font-size: 14px;
+//     font-family: SimSun, sans-serif;
+//     line-height: 1;
+//     content: "*";
+// }
 
 .ant-select-item-option-active:hover {
     background-color: #253858;
-    color: #FFFFFF;
+    color: #ffffff;
 }

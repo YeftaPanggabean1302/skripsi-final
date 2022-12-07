@@ -5,7 +5,6 @@ namespace App\Domain\Transaction\Services;
 use App\Shareds\BaseService;
 use App\Events\ApprovalEvent;
 use App\Domain\IAM\Models\Role;
-use App\Domain\IAM\Models\User;
 use App\Domain\IAM\Enums\RoleList;
 use Illuminate\Support\Facades\DB;
 use App\Domain\Proposal\Models\Bast;
@@ -104,7 +103,7 @@ class SpmService extends BaseService
      * @return void
      * @throws \Throwable
      */
-    public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment,  string $status): void
+    public function updateWithAttachment(Spm $spm, array $attributes, array $attrAttchment, string $status): void
     {
         DB::transaction(function () use ($spm, $attributes, $attrAttchment, $status) {
             $oldSpm = $spm->replicate();
@@ -288,7 +287,6 @@ class SpmService extends BaseService
     public function feedback(Spm $spm, array $attributes, int $roleId, int $userId = null): void
     {
         DB::transaction(function () use ($spm, $attributes, $roleId, $userId) {
-
             $spm->approvals()->update([
                 'state' => ApprovalState::FEEDBACK,
                 'notes' => $attributes['notes'],
@@ -360,10 +358,7 @@ class SpmService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
 
-        $roles = [RoleList::TJSL_FUNCTION_HEAD];
-        if ($spm->spm_type == 1) {
-            array_unshift($roles, RoleList::TJSL_COORDINATOR);
-        }
+        $roles = [RoleList::TJSL_COORDINATOR];
 
         foreach ($roles as $role) {
             $spm->phases()->create([
@@ -420,30 +415,6 @@ class SpmService extends BaseService
         } else {
             return 1;
         }
-    }
-
-    /**
-     * Fungsi ini untuk mengirim data user yang memiliki role direktur
-     *
-     * @return array
-     * @throws \Throwable
-     */
-    public function getDirectorUsers(): array
-    {
-        $data = [];
-        $roleIds = Role::where('name', 'like', '%' . RoleList::DIRECTOR . '%')->pluck('id')->toArray();
-        $users = User::with('role')->whereIn('role_id', $roleIds)->get();
-
-        foreach ($users as $item) {
-            $data[] = [
-                'id' => $item->id,
-                'name' => $item->name,
-                'role_id' => $item->role_id,
-                'role' => $item->role->name
-            ];
-        }
-
-        return $data;
     }
 
     /**

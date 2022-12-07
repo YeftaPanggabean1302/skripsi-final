@@ -106,7 +106,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         <Form.Item
                             name="headcount_id"
                             label="Beban Headcount"
-                            rules={[yupSync]}
+                            rules={[yupSync("headcount_id")]}
                         >
                             <Select
                                 placeholder="DSP (310) - Beban Bina Lingkungan (509030107)"
@@ -130,7 +130,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                         Rp
                                     </Typography.Text>
                                 }
-                                disabled
+                                readOnly
                             />
                         </Form.Item>
 
@@ -149,7 +149,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                disabled
+                                readOnly
                             />
                         </Form.Item>
                         <Form.Item label="Sisa">
@@ -173,7 +173,7 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                                 style={{ width: "100%" }}
-                                disabled
+                                readOnly
                             />
                         </Form.Item>
                         <Row justify="start">

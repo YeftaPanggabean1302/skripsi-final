@@ -1,21 +1,18 @@
 import React from "react";
-import { Button, Row, Form, Space } from "antd";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { Button, Checkbox, Form, Input, Row, Select, Space } from "antd";
+import { LoadingOutlined } from "@ant-design/icons";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "../../Layouts/Main";
-import { TFormUser, TDataUser } from "../../Modules/User";
-import ControlledTextInput from "../../Components/Form/ControlledInputs/ControlledTextInput";
-import { Route, EndpointRoute } from "../../Enums/Route";
-import ControlledSelectInput from "../../Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledCheckboxInput from "../../Components/Form/ControlledInputs/ControlledCheckboxInput";
+import { TDataUser, TFormUser } from "../../Modules/User";
+import { EndpointRoute, Route } from "../../Enums/Route";
 import { SelectOption } from "../../Components/Form/Inputs/SelectInput";
 import { useLoading } from "../../Modules/Common";
 import { TDataRole } from "../../Modules/Role";
-import { useServerError, setServerError } from "../../Utils/error";
+import { useServerFormError } from "../../Utils/error";
 import ContainerForm from "../../Components/Form/Components/Container";
+import { createYupSync } from "@/Utils/utils";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
@@ -25,8 +22,11 @@ const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     division: yup.string().nullable(),
     phone_numbers: yup.string().nullable(),
     whatsapp_number: yup.string().nullable(),
+    is_phone_whatsapp: yup.boolean(),
     isActive: yup.boolean(),
 });
+
+const yupSync = createYupSync(schema);
 
 type TPropsUser = {
     data: TDataUser;
@@ -37,55 +37,46 @@ type TPropsUser = {
 
 const FormUser = (props: TPropsUser): JSX.Element => {
     const { data, id, roles, isUpdate = false } = props;
-    const { isLoading, setIsLoading } = useLoading();
+    const { isLoading: isAddLoading, setIsLoading: setIsAddLoading } =
+        useLoading();
+    const { isLoading: isUsernameLoading, setIsLoading: setIsUsernameLoading } =
+        useLoading();
     const [usernameOptions, setUsernameOptions] = React.useState([]);
     const [createMore, setCreateMore] = React.useState(false);
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        formState: { isValid },
-        clearErrors,
-        setValue,
-        getValues,
-    } = useForm<TFormUser>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            ...data,
-            roleId: data?.role?.id,
-            isActive: data?.is_active,
-        },
-    });
+    const watchIsPhoneWhatsapp = Form.useWatch("is_phone_whatsapp", form);
 
-    const onSubmit = handleSubmit((data) => {
-        setIsLoading(true);
+    const onSubmit = async () => {
+        await form.validateFields();
+
+        setIsAddLoading(true);
+
+        const data = form.getFieldsValue();
+
         if (isUpdate) {
             return Inertia.put(`${EndpointRoute.UpdateUser}/${id}`, data, {
                 onFinish: (data) => {
-                    setIsLoading(false);
+                    setIsAddLoading(false);
                     setCreateMore(false);
                 },
             });
         }
 
         return Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
                 onFinish: () => {
-                    setIsLoading(false);
+                    setIsAddLoading(false);
                     setCreateMore(false);
                 },
             },
         );
-    });
+    };
 
     const roleOptions = React.useMemo<SelectOption[]>(() => {
         return roles.map((role) => {
@@ -97,10 +88,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     }, []);
 
     // Handle Server Validation Errors
-    useServerError((error) => {
-        form.setFieldsValue(getValues());
-        setServerError(error, setError);
-    });
+    useServerFormError(form);
 
     const handleCancel = () => {
         Inertia.replace(Route.User);
@@ -112,23 +100,25 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             return;
         }
 
-        clearErrors();
-        setIsLoading(true);
+        setIsUsernameLoading(true);
         fetch(`${Route.LdapGetUser}/${value}`, {
             method: "GET",
         })
             .then((response) => response.json())
             .then((data) => {
                 if (data) {
-                    setValue("username", value);
-                    setValue("name", data.name);
-                    setValue("email", data.email);
-                    setValue("division", data.division);
-                    setValue("phone_numbers", data.phone_numbers);
-                    setValue("whatsapp_number", data.whatsapp_number);
-                    form.setFieldsValue(getValues());
+                    form.setFieldsValue({
+                        username: value,
+                        name: data.name,
+                        email: data.email,
+                        division: data.division,
+                        phone_numbers: data.phone_numbers,
+                        whatsapp_number: data.whatsapp_number,
+                    });
                 }
-                setIsLoading(false);
+            })
+            .finally(() => {
+                setIsUsernameLoading(false);
             });
     };
 
@@ -138,20 +128,23 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             return;
         }
 
-        setIsLoading(true);
+        setIsUsernameLoading(true);
         fetch(`${Route.LdapFindUser}/${value}?limit=10`, {
             method: "GET",
         })
             .then((response) => response.json())
             .then((data) => {
-                setIsLoading(false);
                 setUsernameOptions(data);
+            })
+            .finally(() => {
+                setIsUsernameLoading(false);
             });
     };
 
-    const createMoreHandler = () => {
+    const createMoreHandler = async () => {
         setCreateMore(true);
-        onSubmit();
+        await onSubmit();
+        setCreateMore(false);
     };
 
     return (
@@ -163,11 +156,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                     { label: "Daftar Pengguna", href: `${Route.User}` },
                     {
                         label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
-                        href: `${
-                            isUpdate
-                                ? `${Route.UpdateUser}/${id}`
-                                : Route.CreateUser
-                        }`,
+                        href: `${isUpdate
+                            ? `${Route.UpdateUser}/${id}`
+                            : Route.CreateUser
+                            }`,
                     },
                 ]}
             >
@@ -176,101 +168,108 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                 >
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
                         labelAlign="left"
                         colon={false}
                         style={{ width: "100%" }}
-                        onFinish={onSubmit}
                         layout="vertical"
+                        disabled={isAddLoading}
+                        initialValues={{
+                            ...data,
+                            roleId: data?.role?.id,
+                            isActive: !!data?.is_active,
+                        }}
                     >
-                        {isUpdate ? (
-                            <ControlledTextInput
+                        <Form.Item
+                            rules={[yupSync]}
+                            name="username"
+                            label="Username"
+                        >
+                            {isUpdate ? (
+                                <Input />
+                            ) : (
+                                <Select
+                                    showSearch
+                                    options={usernameOptions}
+                                    onChange={onLdapChange}
+                                    onSearch={onLdapSearch}
+                                    optionFilterProp="label"
+                                    placeholder="Masukan Username"
+                                    notFoundContent={
+                                        isUsernameLoading ? (
+                                            <LoadingOutlined />
+                                        ) : null
+                                    }
+                                />
+                            )}
+                        </Form.Item>
+
+                        <Form.Item rules={[yupSync]} name="name" label="Name">
+                            <Input
                                 readOnly
-                                control={control}
-                                name="username"
-                                label="Username"
-                                placeholder=""
-                                disabled={isLoading}
+                                placeholder="Nama otomatis terisi"
                             />
-                        ) : (
-                            <ControlledSelectInput
-                                showSearch
-                                name="username"
-                                label="Username"
-                                placeholder="Masukkan Username"
-                                optionFilterProp="children"
-                                onChange={onLdapChange}
-                                onSearch={onLdapSearch}
-                                control={control}
-                                options={usernameOptions}
+                        </Form.Item>
+
+                        <Form.Item rules={[yupSync]} name="email" label="Email">
+                            <Input
+                                readOnly
+                                placeholder="Email otomatis terisi"
                             />
-                        )}
+                        </Form.Item>
 
-                        <ControlledTextInput
-                            readOnly
-                            control={control}
-                            name="name"
-                            label="Name"
-                            placeholder="Nama otomatis terisi"
-                            disabled={isLoading}
-                        />
-
-                        <ControlledTextInput
-                            readOnly
-                            control={control}
-                            name="email"
-                            label="Email"
-                            placeholder="Email otomatis terisi"
-                            disabled={isLoading}
-                        />
-
-                        <ControlledTextInput
-                            readOnly
-                            control={control}
+                        <Form.Item
+                            rules={[yupSync]}
                             name="division"
                             label="Divisi"
-                            placeholder="Divisi otomatis terisi"
-                            disabled={isLoading}
-                        />
+                        >
+                            <Input
+                                readOnly
+                                placeholder="Divisi otomatis terisi"
+                            />
+                        </Form.Item>
 
-                        <ControlledTextInput
-                            readOnly
-                            control={control}
+                        <Form.Item
+                            rules={[yupSync]}
                             name="phone_numbers"
                             label="Nomor Telepon"
-                            placeholder="Nomor telepon otomatis terisi"
-                            disabled={isLoading}
-                        />
+                        >
+                            <Input
+                                readOnly
+                                placeholder="Nomor telepon otomatis terisi"
+                            />
+                        </Form.Item>
 
-                        <ControlledTextInput
-                            control={control}
-                            name="whatsapp_number"
-                            label="Nomor Whatsapp"
-                            placeholder="Nomor whatsapp yang aktif"
-                            disabled={isLoading}
-                        />
+                        <Form.Item
+                            name="is_phone_whatsapp"
+                            valuePropName="checked"
+                        >
+                            <Checkbox>Pakai No Telepon untuk Whatsapp</Checkbox>
+                        </Form.Item>
 
-                        <ControlledSelectInput
-                            name="roleId"
-                            label="Role"
-                            control={control}
-                            placeholder="Pilih Role"
-                            options={roleOptions}
-                            disabled={isLoading}
-                            {...(isUpdate && data?.role
-                                ? {
-                                      value: data.role.id,
-                                      defaultValue: data.role.id,
-                                  }
-                                : {})}
-                        />
+                        {!watchIsPhoneWhatsapp && (
+                            <Form.Item
+                                rules={[yupSync]}
+                                name="whatsapp_number"
+                                label="Nomor Whatsapp"
+                            >
+                                <Input placeholder="Nomor whatsapp yang aktif" />
+                            </Form.Item>
+                        )}
 
-                        <ControlledCheckboxInput
+                        <Form.Item rules={[yupSync]} name="roleId" label="Role">
+                            <Select
+                                options={roleOptions}
+                                placeholder="Pilih Role"
+                            />
+                        </Form.Item>
+
+                        <Form.Item
+                            rules={[yupSync]}
                             name="isActive"
-                            label="Is Active"
-                            control={control}
-                            disabled={isLoading}
-                        />
+                            valuePropName="checked"
+                        >
+                            <Checkbox>Is Active</Checkbox>
+                        </Form.Item>
 
                         <Row justify="start">
                             <Space>
@@ -278,16 +277,15 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                     <Button
                                         onClick={createMoreHandler}
                                         className="btn-outline"
-                                        htmlType="button"
-                                        disabled={!isValid || isLoading}
+                                        loading={createMore && isAddLoading}
                                     >
                                         Tambahkan Data Lain
                                     </Button>
                                 )}
                                 <Button
                                     type="primary"
-                                    htmlType="submit"
-                                    disabled={!isValid || isLoading}
+                                    onClick={onSubmit}
+                                    loading={!createMore && isAddLoading}
                                 >
                                     {isUpdate ? "Ubah" : "Simpan"}
                                 </Button>

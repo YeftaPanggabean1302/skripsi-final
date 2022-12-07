@@ -27,15 +27,11 @@ type PKSFinalUploadProps = {
 const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-    } = useForm<TDataFinalUploadPKSForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError } =
+        useForm<TDataFinalUploadPKSForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleUploadFormPKSFinal = handleSubmit((pks) => {
         setIsLoading(true);
@@ -58,7 +54,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -86,6 +82,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                     style={{ width: "100%" }}
                     onFinish={handleUploadFormPKSFinal}
                     layout="vertical"
+                    disabled={isLoading}
                 >
                     <Row gutter={20}>
                         <Col>
@@ -130,7 +127,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                             <Button
                                 type="primary"
                                 htmlType="submit"
-                                disabled={!isValid || isLoading}
+                                loading={isLoading}
                             >
                                 Simpan
                             </Button>

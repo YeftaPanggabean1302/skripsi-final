@@ -20,7 +20,7 @@ const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
         is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
-            then: yup.string().required("Field Feedback wajib diisi"),
+            then: yup.string().required("Field Masukan wajib diisi"),
         }),
     });
 
@@ -73,11 +73,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: 0,
             },
         ];
@@ -115,7 +115,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     <Form.Item
                         name="is_approve"
                         label="Keputusan"
-                        rules={[yupSync]}
+                        rules={[yupSync("is_approve")]}
                     >
                         <Select
                             placeholder="Pilih Keputusan"
@@ -125,10 +125,10 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     {watchIsApprove === 0 && (
                         <Form.Item
                             name="notes"
-                            label="Feedback"
-                            rules={[yupSync]}
+                            label="Masukan"
+                            rules={[yupSync("notes")]}
                         >
-                            <Input.TextArea placeholder="Feedback" />
+                            <Input.TextArea placeholder="Masukan" />
                         </Form.Item>
                     )}
                 </Container>

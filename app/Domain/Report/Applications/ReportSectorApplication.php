@@ -2,18 +2,16 @@
 
 namespace App\Domain\Report\Applications;
 
-use App\Domain\MasterData\Models\Sector;
-use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Dashboard\Services\DateFilterService;
 use App\Domain\Proposal\Enums\ProposalStatus;
-use App\Domain\Proposal\Enums\ProposalType;
 use App\Http\Requests\DataTableRequest;
 
-class ReportSectorApplication
+class ReportSectorApplication extends ReportSectorIndexApplication
 {
     public function __construct(
-        private Sector $sector
-    )
-    {
+        private DateFilterService $dateFilterService = new DateFilterService(),
+    ) {
+        parent::__construct($this->dateFilterService);
     }
 
     const ALLOW_TO_SORT_AND_SEARCH = [
@@ -21,7 +19,7 @@ class ReportSectorApplication
     ];
 
     const STATUS_SECTOR = [
-        'FSA' => 0, 
+        'FSA' => 0,
         'SURVEY' => 0,
         'ASSESSMENT' => 0,
         'MEMO' => 0,
@@ -56,7 +54,7 @@ class ReportSectorApplication
      * @param array $data
      * @return array
      */
-    public function statistic(array $data): array 
+    public function statistic(array $data): array
     {
         $totalRecap = [
             'allocation' => 0,
@@ -71,7 +69,7 @@ class ReportSectorApplication
             'realization' => 0,
             'realization_percentage' => 0,
         ];
-    
+
         $totalPhase = [
             'total_per_sector' => [],
             'commitment_total' => 0,
@@ -81,17 +79,17 @@ class ReportSectorApplication
         $sectorData = ['sectors' => []];
 
         foreach ($data as $sector) {
-            $sector['index'] = []; 
-            $sector['recap'] = []; 
+            $sector['index'] = [];
+            $sector['recap'] = [];
             $sector['budget'] = [];
-            
+
             $sector['index'] = array_merge($sector['index'], self::STATUS_SECTOR);
             $sector['recap'] = array_merge($sector['recap'], self::STATUS_SECTOR_RECAP);
 
             $totalRecap['allocation'] += $sector['budget_amount'] ?? 0;
-            
+
             $counter = 0;
-            
+
             $sector['index']['FSA'] = $sector['fsa_count'];
             $sector['index']['ASSESSMENT'] = $sector['assessment_count'];
             $sector['index']['SURVEY'] = $sector['survey_count'];
@@ -119,17 +117,19 @@ class ReportSectorApplication
                     }
                 }
 
-                foreach ($proposal['proposal_memo'] as $propMemo) {          
+                foreach ($proposal['proposal_memo'] as $propMemo) {
                     $sector['recap']['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
                     if (strtolower($propMemo['distribution_memo']['status']) == strtolower(ProposalStatus::DONE)) {
                         $totalRecap['commitment'] += $propMemo['distribution_memo']['commitment'] ?? 0;
                     }
-                    array_push($sectorPhase, 
-                    (object) [
-                        'phase' => $propMemo['distribution_memo']['batch'],
-                        'commitment' => $propMemo['distribution_memo']['commitment'],
-                        'realization' => $total_spm,
-                    ]);
+                    array_push(
+                        $sectorPhase,
+                        (object) [
+                            'phase' => $propMemo['distribution_memo']['batch'],
+                            'commitment' => $propMemo['distribution_memo']['commitment'],
+                            'realization' => $total_spm,
+                        ]
+                    );
                 }
             }
 
@@ -139,7 +139,7 @@ class ReportSectorApplication
             $sector['budget']['sectorBudget'] = $sectorPhase;
             array_push($sectorData['sectors'], $sector);
         }
-        
+
         foreach ($sectorData['sectors'] as &$sector) {
 
             $sector['recap']['allocation_percentage'] = $sector['recap']['allocation'] * 100 / ($totalRecap['allocation'] != 0 ? $totalRecap['allocation'] : 1);
@@ -154,12 +154,12 @@ class ReportSectorApplication
                     if ($item['phase'] == $phaseData['phase']) {
                         $item['commitment'] += $phaseData['commitment'];
                         $item['realization'] += $phaseData['realization'];
-                        
+
                         $found = true;
                     }
                 }
                 if (!$found) array_push($totalPhase['total_per_sector'], $phaseData);
-   
+
                 $totalPhase['realization_total'] += (int)$phaseData['realization'] ?? 0;
                 $totalPhase['commitment_total'] += (int)$phaseData['commitment'] ?? 0;
             }
@@ -183,86 +183,22 @@ class ReportSectorApplication
 
     /**
      * Get All Sector with proposals
-     * 
+     *
      * @param DataTableRequest $request
      * @return array
      */
     public function getSectorWithProposal(DataTableRequest $request): array
     {
-        $batch = getValueOrDefault($request->batch, [], 0);
-        $subBatch = getValueOrDefault($request->sub_batch, [], 0);
-        $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-
-        $queryData = $this->sector
-            ->has('proposals')
-            ->with([
-                    'proposals' => function ($query) {
-                        $query->where('is_rejected', false);
-                        $query->withCount([
-                            'proposalMemo',
-                            'pks',
-                            'bast',
-                            'spm',
-                            'fpkk',
-                            'programMonitoring',
-                        ]);
-                        $query->where('type', ProposalType::TJSL);
-                    },
-                    'proposals.programMonitoring' => function ($query) {
-                        $query->select('*');
-                    },
-                    'proposals.fpkk', 
-                    'proposals.pks', 
-                    'proposals.bast', 
-                    'proposals.spm', 
-                    'proposals.proposalMemo.distributionMemo'
-                ],
-            )
-            ->withCount([
-                'proposals as assessment_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::ASSESSMENT)->where('is_rejected', false);
-                },
-                'proposals as fsa_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::FSA)->where('is_rejected', false);
-                },
-                'proposals as survey_count' => function ($query) {
-                    $query->where('phase', ProposalPhaseType::SURVEY)->where('is_rejected', false);
-                },
-                'proposals as rejected' => function ($query) {
-                    $query->where('is_rejected', true);
-                }
+        return $this->statistic(
+            $this->getDataQuery($request, [
+                'proposals.fpkk',
+                'proposals.pks',
+                'proposals.bast',
+                'proposals.spm',
+                'proposals.proposalMemo.distributionMemo',
             ])
-            ->when($request->search, function($query, $search) {
-                return $query->where('sectors.name', 'like', "%{$search}%");
-            })
-            ->when($request->year, function ($query, $year) {
-                return $query->where('year', $year);
-            })
-            ->when($request->year && $request->batch && $request->sub_batch, function ($query) use ($batch, $subBatch) {
-                if (strtolower($batch) == 'semester') {
-                    if ($subBatch == 1) {
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '6');
-                    } else if ($subBatch == 2) {
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '12');
-                    }
-                } else if (strtolower($batch) == 'triwulan') {
-                    if ($subBatch == 1) 
-                        return $query->whereMonth('created_at', '>=', '1')->whereMonth('created_at', '<=', '3');
-                    else if ($subBatch == 2)
-                        return $query->whereMonth('created_at', '>=', '4')->whereMonth('created_at', '<=', '6');
-                    else if ($subBatch == 3)
-                        return $query->whereMonth('created_at', '>=', '7')->whereMonth('created_at', '<=', '9');
-                    else if ($subBatch == 4)
-                        return $query->whereMonth('created_at', '>=', '10')->whereMonth('created_at', '<=', '12');
-                    else 
-                        return $query->whereMonth('created_at', '=', '13');
-                }
-            })
-            ->orderBy($sort, $order)
-            ->get()
-            ->toArray();
-
-        return $this->statistic($queryData);
+                ->get()
+                ->toArray()
+        );
     }
 }

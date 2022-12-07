@@ -13,6 +13,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class FpkkDetailResource extends JsonResource
 {
     /**
+     * The "data" wrapper that should be applied.
+     *
+     * @var string|null
+     */
+    public static $wrap = 'data';
+
+    /**
      * Transform the resource into an array.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -64,6 +71,8 @@ class FpkkDetailResource extends JsonResource
             'headcount_status' => $this->headcount_status,
             'feedback_note' => $this->approvals()->first() ? $this->approvals()->first()->notes : null,
             'proposer_role_name' => User::with('role')->where('id', $this->created_by)->first()->role->name,
+            'memo_number' => $distributionMemo ? $distributionMemo->memo_number : null,
+            'memo_updated_at' => $distributionMemo ? $distributionMemo->updated_at->translatedFormat('d F Y') : null,
         ];
     }
 }

@@ -83,25 +83,30 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                         onFinish={handleSubmit}
                         form={form}
                         layout="vertical"
+                        disabled={isLoading}
                     >
-                        <Row gutter={20} align="middle">
+                        <Row gutter={20}>
                             <Col>
-                                <Form.Item label="Upload FPKK Final">
-                                    <Typography.Text
-                                        type="secondary"
-                                        style={{
-                                            marginBottom: "10px",
-                                            marginTop: "-3px",
-                                            display: "block",
-                                        }}
-                                    >
-                                        (Sudah Ditandatangani)
+                                <div>
+                                    <Typography.Text>
+                                        Upload FPKK Final{" "}
+                                        <Typography.Text type="danger">
+                                            *
+                                        </Typography.Text>
                                     </Typography.Text>
-                                </Form.Item>
+                                    <div>
+                                        <Typography.Text type="secondary">
+                                            (Sudah ditandatangani)
+                                        </Typography.Text>
+                                    </div>
+                                </div>
                             </Col>
 
                             <Col>
-                                <Form.Item name="attachment" rules={[yupSync]}>
+                                <Form.Item
+                                    name="attachment"
+                                    rules={[yupSync("attachment")]}
+                                >
                                     <UploadFileInput
                                         placeholder="Tambah File"
                                         label=""

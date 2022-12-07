@@ -24,17 +24,17 @@ class ProposalDistributionMemoCrudApplication
      * @return void
      */
     public function create(array $proposalArray, int $id): void
-    {         
+    {
         $chunk = collect($proposalArray)->chunk(30);
         foreach($chunk as $chunks) {
             $chunks->each(function ($item) use ($id) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
-                    'proposal_id' => $item['id_proposal'],
-                    'budget_realization' => $item['total']
+                    'proposal_id' => $item['id'],
+                    'budget_realization' => $item['total_budget']
                 ]);
 
-                Proposal::where('id', $item['id_proposal'])->update([
+                Proposal::where('id', $item['id'])->update([
                     'is_assigned_to_memo' => true,
                 ]);
             });
@@ -49,12 +49,12 @@ class ProposalDistributionMemoCrudApplication
      * @param int $id
      * @return void
      */
-    public function update(array $proposalArray, int $id,): void
+    public function update(array $proposalArray, int $id): void
     {
         $proposalMemoIds = ProposalDistributionMemo::where('distribution_memo_id', $id)->pluck('proposal_id')->toArray();
         $selectedProposalMemoIds = [];
         foreach ($proposalArray as $item) {
-            array_push($selectedProposalMemoIds, $item['id_proposal']);
+            array_push($selectedProposalMemoIds, $item['id']);
         }
 
         foreach ($proposalMemoIds as $item) {
@@ -65,13 +65,13 @@ class ProposalDistributionMemoCrudApplication
                 $this->proposalMemoService->removeFromTable($id, $item);
             }
         };
-       
+
         foreach ($selectedProposalMemoIds as $item) {
             if(!in_array($item, $selectedProposalMemoIds)) {
                 $this->proposalMemoService->createMultiProposal([
                     'distribution_memo_id' => $id,
                     'proposal_id' => $item,
-                    'budget_realization' => $proposalArray['total']
+                    'budget_realization' => $proposalArray['total_budget']
                 ]);
                 Proposal::where('id', $item)->update([
                     'is_assigned_to_memo' => true,
@@ -91,6 +91,6 @@ class ProposalDistributionMemoCrudApplication
 
         foreach ($proposalMemoIds as $item) {
             $this->proposalMemoService->removeFromTable($id, $item);
-        } 
+        }
     }
 }

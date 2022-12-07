@@ -7,8 +7,7 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
-import { TDataTemplateForm } from "@/Modules/TemplateForms";
+import { Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
@@ -21,7 +20,7 @@ const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
-        then: yup.string().required("Field Feedback wajib diisi"),
+        then: yup.string().required("Field Masukan wajib diisi"),
     }),
 });
 
@@ -34,16 +33,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        formState: { isValid },
-        setError,
-        watch,
-    } = useForm<TDataApprovalPKSForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError, watch } =
+        useForm<TDataApprovalPKSForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const onSubmit = handleSubmit((pks) => {
         setIsLoading(true);
@@ -67,11 +61,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: EApprovalState.APPROVED,
             },
             {
-                label: "Feedback",
+                label: "Masukan",
                 value: EApprovalState.FEEDBACK,
             },
         ];
@@ -79,7 +73,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 {
                     label: "Dashboard",
@@ -107,6 +101,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                 style={{ width: "100%", marginTop: "2rem" }}
                 onFinish={onSubmit}
                 layout="vertical"
+                disabled={isLoading}
             >
                 <Container>
                     <Row justify="center">
@@ -118,7 +113,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                 control={control}
                                 options={isApproveOption}
                                 labelCol={{ xs: 24 }}
-                                disabled={isLoading}
                             />
                         </Col>
                     </Row>
@@ -129,10 +123,9 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                 <ControlledTextAreaInput
                                     control={control}
                                     name="notes"
-                                    label="Feedback"
+                                    label="Masukan"
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Feedback"
-                                    disabled={isLoading}
+                                    placeholder="Masukan"
                                 />
                             </Col>
                         </Row>
@@ -152,7 +145,6 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
 
                             <Button
                                 loading={isLoading}
-                                disabled={!isValid}
                                 type="primary"
                                 htmlType="submit"
                             >

@@ -22,7 +22,7 @@ import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import * as yup from "yup";
 import { TFormLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
-import { createYupSync } from "@/Utils/utils";
+import { createYupSync, toCurrency } from "@/Utils/utils";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
 
@@ -39,7 +39,7 @@ const yupSync = createYupSync(schema);
 
 interface ICreateLegalReviewSubmissionsProps {
     list_draft_pks: IPaginateResponse<TDataDraftPKS>;
-    download_template_legal_review_submission: string|null;
+    download_template_legal_review_submission: string | null;
 }
 
 const CreateLegalReviewSubmissions = (
@@ -94,6 +94,7 @@ const CreateLegalReviewSubmissions = (
                 title: "Jumlah (Rp)",
                 key: "proposal_approved_budget",
                 dataIndex: "proposal_approved_budget",
+                render: (value) => toCurrency(value),
                 sorter: true,
             },
             {
@@ -187,21 +188,23 @@ const CreateLegalReviewSubmissions = (
                                         <Form.Item
                                             name="submission_number"
                                             label="No. Pengajuan LR"
-                                            rules={[yupSync]}
+                                            rules={[
+                                                yupSync("submission_number"),
+                                            ]}
                                         >
                                             <Input />
                                         </Form.Item>
                                         <Form.Item
                                             name="description"
                                             label="Perihal"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("description")]}
                                         >
                                             <Input.TextArea rows={4} />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
                                             label="Lampiran Pengajuan Legal Review"
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
                                                 accept={docFileType}
@@ -211,7 +214,9 @@ const CreateLegalReviewSubmissions = (
                                                 placeholder="Upload File"
                                                 help={undefined}
                                                 style={{ margin: 0 }}
-                                                templateUrl={props.download_template_legal_review_submission}
+                                                templateUrl={
+                                                    props.download_template_legal_review_submission
+                                                }
                                             />
                                         </Form.Item>
                                     </Col>
@@ -225,7 +230,10 @@ const CreateLegalReviewSubmissions = (
                                 </Typography.Title>
                             }
                         >
-                            <Form.Item name="pks_ids" rules={[yupSync]}>
+                            <Form.Item
+                                name="pks_ids"
+                                rules={[yupSync("pks_ids")]}
+                            >
                                 <SelectTable
                                     columns={columns}
                                     dataSource={props.list_draft_pks.items.map(

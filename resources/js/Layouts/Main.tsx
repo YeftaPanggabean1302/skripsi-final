@@ -100,6 +100,17 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
 
     const [selectedKeys, setSelectedKeys] = React.useState(null);
     const [openKeys, setOpenKeys] = React.useState(null);
+    const legalReviewChildItems = [
+        permissionKeys.includes(
+            Permission.daftarPengajuanLegalReview.toString(),
+        ) &&
+            getItem(
+                <SubMenuLabel label="Pengajuan Legal Review" />,
+                Route.LegalReviewSubmission,
+            ),
+        permissionKeys.includes(Permission.daftarLegalReview.toString()) &&
+            getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
+    ].filter((e) => e);
 
     const items = userInfo
         ? [
@@ -154,6 +165,13 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                           getItem(
                               <SubMenuLabel label="Template Form" />,
                               Route.TemplateForm,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Whatsapp Template" />,
+                              Route.WhatsappTemplate,
                           ),
                       permissionKeys.includes(
                           Permission.daftarPenerimaBantuan.toString(),
@@ -213,49 +231,44 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                       Route.DistributionMemo,
                       <MenuIcon src="/images/memo-icon.svg" />,
                   ),
-              getItem(
-                  <MenuLabel label="FPKK" />,
-                  Route.FPKK,
-                  <MenuIcon src="/images/fpkk-icon.svg" />,
-              ),
-              getItem(
-                  <MenuLabel label="Legal Review" />,
-                  "#LG",
-                  <MenuIcon src="/images/legalization-icon.svg" />,
-                  [
-                      getItem(
-                          <SubMenuLabel label="Pengajuan Legal Review" />,
-                          Route.LegalReviewSubmission,
-                      ),
-                      getItem(
-                          <SubMenuLabel label="Legal Review" />,
-                          Route.LegalReview,
-                      ),
-                  ],
-              ),
-              getItem(
-                  <MenuLabel label="PKS" />,
-                  "#PKS",
-                  <MenuIcon src="/images/pks-icon.svg" />,
-                  [
-                      getItem(
-                          <SubMenuLabel label="Draft PKS" />,
-                          Route.DraftPKS,
-                      ),
-                      getItem(<SubMenuLabel label="PKS" />, Route.PKS),
-                  ],
-              ),
-              getItem(
-                  <MenuLabel label="BAST" />,
-                  Route.BAST,
-                  <MenuIcon src="/images/bast-icon.svg" />,
-              ),
-
-              getItem(
-                  <MenuLabel label="SPM/PUM" />,
-                  Route.SPM,
-                  <MenuIcon src="/images/spm-icon.svg" />,
-              ),
+              permissionKeys.includes(Permission.daftarFpkk.toString()) &&
+                  getItem(
+                      <MenuLabel label="FPKK" />,
+                      Route.FPKK,
+                      <MenuIcon src="/images/fpkk-icon.svg" />,
+                  ),
+              permissionKeys.includes(Permission.daftarBast.toString()) &&
+                  getItem(
+                      <MenuLabel label="BAST" />,
+                      Route.BAST,
+                      <MenuIcon src="/images/bast-icon.svg" />,
+                  ),
+              legalReviewChildItems.length &&
+                  getItem(
+                      <MenuLabel label="Legal Review" />,
+                      "#LG",
+                      <MenuIcon src="/images/legalization-icon.svg" />,
+                      legalReviewChildItems,
+                  ),
+              permissionKeys.includes(Permission.daftarPks.toString()) &&
+                  getItem(
+                      <MenuLabel label="PKS" />,
+                      "#PKS",
+                      <MenuIcon src="/images/pks-icon.svg" />,
+                      [
+                          getItem(
+                              <SubMenuLabel label="Draft PKS" />,
+                              Route.DraftPKS,
+                          ),
+                          getItem(<SubMenuLabel label="PKS" />, Route.PKS),
+                      ],
+                  ),
+              permissionKeys.includes(Permission.daftarSpmpum.toString()) &&
+                  getItem(
+                      <MenuLabel label="SPM/PUM" />,
+                      Route.SPM,
+                      <MenuIcon src="/images/spm-icon.svg" />,
+                  ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
               ) &&

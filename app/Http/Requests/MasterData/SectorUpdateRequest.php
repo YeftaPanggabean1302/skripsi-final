@@ -31,4 +31,35 @@ class SectorUpdateRequest extends FormRequest
             'is_active' => ['boolean'],
         ];
     }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes()
+    {
+        return [
+            'name' => 'Nama Sektor',
+            'description' => 'Keterangan',
+            'year' => 'Tahun',
+            'budget_amount' => 'Anggaran',
+            'is_active' => 'Aktif',
+        ];
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(
+            parent::validated(),
+            [
+                'is_active' => $this->has('is_active') ? $this->input('is_active') : false,
+            ]
+        );
+    }
 }

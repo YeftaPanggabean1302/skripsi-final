@@ -7,12 +7,12 @@ use App\Domain\Common\Enums\PhaseStatus;
 use App\Domain\IAM\Enums\RoleList;
 use App\Domain\IAM\Services\RoleService;
 use App\Domain\Notification\Enums\TriggerModuleName;
-use App\Domain\Proposal\Enums\AssessmentRolePhase;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Assessment;
 use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
+use Barryvdh\DomPDF\Facade\PDF;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -64,11 +64,8 @@ class AssessmentService extends BaseService
                 $instance->attachments()->create($attrAttchment);
 
                 if ($instance->status  === ProposalStatus::APPROVAL) {
-                    $this->createPhases($instance);
                     $this->updateOrCreateApproval($instance->proposal_id);
-
-                    $role = $instance->phases()->notApproved()->first()->role;
-                    event(new ApprovalEvent($instance, $role->name, TriggerModuleName::APPROVAL));
+                    event(new ApprovalEvent($instance, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
                 }
             });
         });
@@ -89,24 +86,6 @@ class AssessmentService extends BaseService
             'state' => ApprovalState::PENDING,
             'created_by' => $assessment->created_by,
         ]);
-    }
-
-    /**
-     * Fungsi ini untuk menyimpan data phase berdasarkan roles dengan status default PENDING
-     *
-     * @param Assessment $assessment
-     * @return void
-     */
-    public function createPhases(Assessment $assessment): void
-    {
-        $assessment->phases()->createMany(
-            collect(AssessmentRolePhase::getValues())->map(function ($role) {
-                return [
-                    'role_id' => $this->roleService->findByName($role)->id,
-                    'status' => PhaseStatus::PENDING,
-                ];
-            })->toArray()
-        );
     }
 
     /**
@@ -135,12 +114,8 @@ class AssessmentService extends BaseService
                 }
 
                 if ($assessment->status === ProposalStatus::APPROVAL) {
-                    $this->createPhases($assessment);
                     $this->updateOrCreateApproval($assessment->proposal_id);
-
-                    if ($phase = $assessment->phases()->notApproved()->first()) {
-                        event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVAL));
-                    }
+                    event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
                 }
             });
         });
@@ -167,28 +142,13 @@ class AssessmentService extends BaseService
     public function approved(Assessment $assessment): void
     {
         DB::transaction(function () use ($assessment) {
-            $phases = $assessment->phases()->notApproved();
-            if ($phases->count() <= 1) {
-                $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
-            }
-
-            activityLogCustom(true, $assessment->proposal, 'Proses assessment berhasil disetujui', 'approved');
+            $assessment->update(['status' => ProposalStatus::UPLOAD_FINAL]);
             $assessment->approvals()->update([
                 'state' => ApprovalState::APPROVED,
                 'approved_by' => Auth::id(),
             ]);
-
-            if ($phase = $phases->first()) {
-                $phase->update([
-                    'status' => PhaseStatus::APPROVED,
-                    'approved_by' => Auth::id(),
-                ]);
-                event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
-
-                if ($newPhases = $assessment->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($assessment, $newPhases->role->name, TriggerModuleName::APPROVAL));
-                }
-            }
+            activityLogCustom(true, $assessment->proposal, 'Proses assessment berhasil disetujui oleh ' . RoleList::TJSL_COORDINATOR, 'approved');
+            event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
         });
     }
 
@@ -214,15 +174,14 @@ class AssessmentService extends BaseService
                     'state' => ApprovalState::REJECTED,
                     'approved_by' => Auth::id(),
                 ]);
-                $assessment->approvals()->first()->attachment()->create(collect($attributes)->only('upload_file')->toArray());
 
-                if ($phase = $assessment->phases()->notApproved()->first()) {
-                    event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVED_REJECTED));
+                if ($attributes['is_generate']) {
+                    $filename = $this->generateDocumentRejected($assessment, $attributes);
+                    $assessment->approvals()->first()->attachment()->create([
+                        'upload_file' => 'fsas/' . $filename,
+                    ]);
                 }
-                $assessment->phases()->notApproved()->update([
-                    'status' => PhaseStatus::REJECTED,
-                    'approved_by' => Auth::id(),
-                ]);
+                event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVED_REJECTED));
             });
         });
     }
@@ -244,10 +203,6 @@ class AssessmentService extends BaseService
                     'state' => ApprovalState::FEEDBACK,
                     'approved_by' => Auth::id(),
                     'notes' => $attributes['notes'],
-                ]);
-                $assessment->phases()->notApproved()->first()->update([
-                    'status' => PhaseStatus::FEEDBACK,
-                    'description' => $attributes['notes'],
                 ]);
                 event(new ApprovalEvent($assessment, RoleList::TJSL_STAFF, TriggerModuleName::FEEDBACK_REVISION));
             });
@@ -280,11 +235,7 @@ class AssessmentService extends BaseService
 
                 if ($assessment->status === ProposalStatus::APPROVAL) {
                     $this->updateOrCreateApproval($assessment->proposal_id);
-
-                    if ($phase = $assessment->phases()->notApproved()->first()) {
-                        $phase->update(['status' => PhaseStatus::PENDING]);
-                        event(new ApprovalEvent($assessment, $phase->role->name, TriggerModuleName::APPROVAL));
-                    }
+                    event(new ApprovalEvent($assessment, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
                 }
             });
         });
@@ -314,5 +265,27 @@ class AssessmentService extends BaseService
                 }
             });
         });
+    }
+
+    /**
+     * Generate document rejected
+     *
+     * @param Assessment $assessment
+     * @return string
+     */
+    public function generateDocumentRejected(Assessment $assessment, array $attributes): string
+    {
+        $filename = 'rejected_assessment_' . time() . '.pdf';
+        PDF::loadView('proposal.pdf.rejected-document', [
+            'rejected_number' => $attributes['rejected_number'],
+            'stakeholder_proposer' => $assessment->proposal->stakeholder->proposer,
+            'stakeholder_institution' => $assessment->proposal->stakeholder->institution,
+            'stakeholder_address' => $assessment->proposal->stakeholder->address,
+            'stakeholder_phone_number' => $assessment->proposal->stakeholder->phone1,
+            'proposal_title' => $assessment->proposal->title,
+            'proposal_date' => $assessment->proposal->created_at->translatedFormat('d F Y'),
+        ])->save(storage_path('app/public/assessments/' . $filename));
+
+        return $filename;
     }
 }

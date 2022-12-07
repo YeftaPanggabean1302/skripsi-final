@@ -1,18 +1,17 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
 import DistributionMemoProposalList from "@/Components/Detail/DistributionMemo/DistributionMemoProposalList";
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
     IPaginateResponse,
     LogActivity,
+    LogReminder,
     TLogAttachment,
 } from "@/Modules/Common";
 import {
@@ -21,7 +20,7 @@ import {
     TStateMemo,
 } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
-import { Card, Col, Row } from "antd";
+import { Col, Row } from "antd";
 import React from "react";
 
 type TDataMemosProps = {
@@ -33,15 +32,11 @@ type TDataMemosProps = {
     stateMemo?: TStateMemo;
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 };
 
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
-
 const DetailPage = (props: TDataMemosProps): JSX.Element => {
-    const { memo, proposalMemo, stateMemo, logs } = props;
+    const { memo, proposalMemo, stateMemo } = props;
 
     return (
         <Main
@@ -53,7 +48,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                 },
                 {
                     label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${memo?.data?.id}`,
+                    href: `${Route.DistributionMemo}/${memo?.data.id}`,
                 },
             ]}
         >
@@ -82,7 +77,7 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     </Col>
                     <Col span={6}>
                         <LogActivityCard
-                            title="Workflow / Log Feedback Memo"
+                            title="Workflow / Log Masukan Memo"
                             height="22rem"
                             logs={props.logs}
                             style={{
@@ -94,6 +89,15 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                             title="Log History File Memo"
                             height="22rem"
                             logs={props.attachmentLogs}
+                            style={{
+                                borderBottom: "0px",
+                                borderRadius: "2px 2px 0 0",
+                            }}
+                        />
+                        <LogReminderCard
+                            title="Log Reminder Memo"
+                            logs={props.reminder_logs}
+                            height="22rem"
                             style={{
                                 borderRadius: "0 0 2px 2px",
                             }}

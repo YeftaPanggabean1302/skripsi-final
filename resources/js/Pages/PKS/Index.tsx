@@ -1,7 +1,7 @@
 import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { PKSStatus, TDataPKS, TPropsPKS } from "@/Modules/PKS";
+import { statusPKSColors, TDataPKS, TPropsPKS } from "@/Modules/PKS";
 import { useTableFilter } from "@/Utils/hooks";
 import { TableColumnsType, Tag, Typography } from "antd";
 
@@ -12,24 +12,6 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     const { data, pks_status_options } = props;
 
     const { setQueryParams, implementFilterTable } = useTableFilter<TDataPKS>();
-
-    const getStatusPKSColor = (status: string) => {
-        switch (status) {
-            case PKSStatus.ProcessUpdatePKS:
-            case PKSStatus.DraftPKS:
-                return "red";
-            case PKSStatus.DonePKS:
-            case PKSStatus.ApprovalPKS:
-            case PKSStatus.UploadFinalPKS:
-            case PKSStatus.UploadVerbalSheetPKS:
-            case PKSStatus.ApprovedPKS:
-                return "green";
-            case PKSStatus.FeedbackPKS:
-                return "yellow";
-            default:
-                return undefined;
-        }
-    };
 
     const columns: TableColumnsType<TDataPKS> = React.useMemo(
         () => [
@@ -80,7 +62,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
                 dataIndex: "status",
                 sorter: true,
                 render: (_, record) => (
-                    <Tag color={getStatusPKSColor(record.status)}>
+                    <Tag color={statusPKSColors[record.status]}>
                         {record.status}
                     </Tag>
                 ),
@@ -99,7 +81,7 @@ const PKS = (props: TPropsPKS): JSX.Element => {
 
     return (
         <Main
-            title="Daftar Perjanjian Kerjasama (PKS)"
+            title="Perjanjian Kerjasama"
             breadcrumbs={[
                 { label: "PKS", href: null },
                 { label: "Daftar Perjanjan Kerjasama (PKS)", href: Route.PKS },

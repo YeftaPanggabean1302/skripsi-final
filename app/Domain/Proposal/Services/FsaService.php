@@ -10,6 +10,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Fsa;
 use App\Events\ApprovalEvent;
 use App\Shareds\BaseService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -140,14 +141,14 @@ class FsaService extends BaseService
      * Fungsi ini untuk melakukan rejected
      *
      * @param Fsa $fsa
-     * @param array $attrAttachment
+     * @param array $attributes
      * @return void
      * @throws \Throwable
      */
-    public function rejected(Fsa $fsa, array $attrAttachment): void
+    public function rejected(Fsa $fsa, array $attributes): void
     {
-        DB::transaction(function () use ($fsa, $attrAttachment) {
-            return tap($fsa->update(['status' => ApprovalState::REJECTED]), function () use ($fsa, $attrAttachment) {
+        DB::transaction(function () use ($fsa, $attributes) {
+            return tap($fsa->update(['status' => ApprovalState::REJECTED]), function () use ($fsa, $attributes) {
                 activity()->disableLogging();
                 $fsa->proposal->update(['is_rejected' => true]);
 
@@ -158,7 +159,13 @@ class FsaService extends BaseService
                     'state' => ApprovalState::REJECTED,
                     'approved_by' => Auth::id(),
                 ]);
-                $fsa->approvals()->first()->attachment()->create($attrAttachment);
+
+                if ($attributes['is_generate']) {
+                    $filename = $this->generateDocumentRejected($fsa, $attributes);
+                    $fsa->approvals()->first()->attachment()->create([
+                        'upload_file' => 'fsas/' . $filename,
+                    ]);
+                }
                 event(new ApprovalEvent($fsa, RoleList::TJSL_STAFF, TriggerModuleName::APPROVED_REJECTED));
             });
         });
@@ -191,5 +198,27 @@ class FsaService extends BaseService
                 }
             });
         });
+    }
+
+    /**
+     * Generate document rejected
+     *
+     * @param Fsa $fsa
+     * @return string
+     */
+    public function generateDocumentRejected(Fsa $fsa, array $attributes): string
+    {
+        $filename = 'rejected_fsa_' . time() . '.pdf';
+        PDF::loadView('proposal.pdf.rejected-document', [
+            'rejected_number' => $attributes['rejected_number'],
+            'stakeholder_proposer' => $fsa->proposal->stakeholder->proposer,
+            'stakeholder_institution' => $fsa->proposal->stakeholder->institution,
+            'stakeholder_address' => $fsa->proposal->stakeholder->address,
+            'stakeholder_phone_number' => $fsa->proposal->stakeholder->phone1,
+            'proposal_title' => $fsa->proposal->title,
+            'proposal_date' => $fsa->proposal->created_at->translatedFormat('d F Y'),
+        ])->save(storage_path('app/public/fsas/' . $filename));
+
+        return $filename;
     }
 }

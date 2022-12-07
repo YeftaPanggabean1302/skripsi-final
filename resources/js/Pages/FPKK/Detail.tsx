@@ -1,5 +1,6 @@
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
+import LogReminderCard from "@/Components/Card/LogReminderCard";
 import Container from "@/Components/Container/Container";
 import SelectInput from "@/Components/Form/Inputs/SelectInput";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -7,17 +8,21 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
-import { LogActivity, TLogAttachment } from "@/Modules/Common";
+import { LogActivity, LogReminder, TLogAttachment } from "@/Modules/Common";
 import {
     EFPKKStatus,
     EHeadcountStatus,
     FPKKPhase,
+    statusFPKKColors,
     TDataFPKK,
 } from "@/Modules/FPKK";
 import { TDataHeadcountDisplay } from "@/Modules/Headcount";
-import { getStatusProposal } from "@/Modules/Proposals/Data/Utils";
 import { TDataUser } from "@/Modules/User";
-import { checkPermission, formatThousandSeparator } from "@/Utils/utils";
+import {
+    checkPermission,
+    formatThousandSeparator,
+    toCurrency,
+} from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
@@ -43,6 +48,7 @@ interface IPropsDetailFPKK {
     };
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
+    reminder_logs: LogReminder[];
 }
 
 const DetailPage = (props: IPropsDetailFPKK) => {
@@ -169,12 +175,12 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                             <Row>
                                 <Col span={8}>
                                     <Typography.Text type="secondary">
-                                        Status Proposal :
+                                        Status FPKK :
                                     </Typography.Text>
                                     <Tag
-                                        color={getStatusProposal(
-                                            data?.data.status,
-                                        )}
+                                        color={
+                                            statusFPKKColors[data?.data.status]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {data.data.status}
@@ -274,7 +280,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    No
+                                                    Nomor FPKK
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -289,7 +295,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    Nomor / Judul
+                                                    Nomor / Judul Proposal
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -332,6 +338,21 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
+                                                    Nomor Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.memo_number}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
                                                     Lampiran Memo Penyaluran
                                                 </Typography.Text>
                                             </Col>
@@ -352,6 +373,22 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                             ?.upload_file
                                                     }
                                                 </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Tanggal Memo Penyaluran
+                                                    Disetujui
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.memo_updated_at}
+                                                </Typography.Text>
                                             </Col>
                                         </Row>
                                         <Row
@@ -446,7 +483,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                             >
                                                 <Col span={7}>
                                                     <Typography.Text type="secondary">
-                                                        Feedback
+                                                        Masukan
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
@@ -514,13 +551,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                parseInt(
-                                                                    headcountData
-                                                                        ?.data
-                                                                        .budget as string,
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -539,12 +573,9 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                parseInt(
-                                                                    data.data
-                                                                        .allocated_budget as string,
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                data.data
+                                                                    .allocated_budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -563,20 +594,10 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
-                                                            Rp
-                                                            {formatThousandSeparator(
-                                                                (
-                                                                    Number(
-                                                                        headcountData
-                                                                            ?.data
-                                                                            .budget,
-                                                                    ) -
-                                                                    Number(
-                                                                        data
-                                                                            .data
-                                                                            .allocated_budget,
-                                                                    )
-                                                                ).toString(),
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
                                                             )}
                                                         </Typography.Text>
                                                     </Col>
@@ -592,7 +613,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     >
                                                         <Col span={7}>
                                                             <Typography.Text type="secondary">
-                                                                Feedback
+                                                                Masukan
                                                                 Headcount
                                                             </Typography.Text>
                                                         </Col>
@@ -614,7 +635,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                         </Col>
                         <Col span={6}>
                             <LogActivityCard
-                                title="Workflow / Log Feedback FPKK"
+                                title="Workflow / Log Masukan FPKK"
                                 height="22rem"
                                 logs={props.logs}
                                 style={{
@@ -626,6 +647,15 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                 title="Log History File FPKK"
                                 height="22rem"
                                 logs={props.attachmentLogs}
+                                style={{
+                                    borderBottom: "0px",
+                                    borderRadius: "2px 2px 0 0",
+                                }}
+                            />
+                            <LogReminderCard
+                                title="Log Reminder FPKK"
+                                logs={props.reminder_logs}
+                                height="22rem"
                                 style={{
                                     borderRadius: "0 0 2px 2px",
                                 }}

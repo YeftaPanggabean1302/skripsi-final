@@ -28,11 +28,17 @@ import { TDataProposalDetail } from "@/Modules/Proposals";
 import { EApprovalState } from "@/Modules/Approvals";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import PercentageCheckbox from "@/Components/Form/Inputs/PercentageCheckbox";
-import { checkPermission, createYupSync, each3Digits } from "@/Utils/utils";
+import {
+    checkPermission,
+    createYupSync,
+    each3Digits,
+    toCurrency,
+} from "@/Utils/utils";
 import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
 import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
+import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -47,11 +53,7 @@ type TPropsAssessment = {
 
 const EditAssessmentDetail = (props: TPropsAssessment) => {
     const { permissions } = props.user.info.role;
-    const {
-        download_template_assessment,
-        proposal,
-        assessment,
-    } = props;
+    const { download_template_assessment, proposal, assessment } = props;
 
     const schema: yup.SchemaOf<TFormAssessment> = yup.object().shape({
         handover_type: yup
@@ -213,31 +215,34 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                 >
                     <Row>
                         <Col span={24} style={{ padding: "2rem" }}>
-                            <Row>
-                                <Col flex="auto">
+                            <Row justify="space-between">
+                                <Col>
                                     <Title level={4}>
                                         {proposal.beneficiary_company_name}
                                     </Title>
                                 </Col>
-                                <Col
-                                    flex="220px"
-                                    style={{ textAlignLast: "justify" }}
-                                >
+                                <Col>
                                     <Typography.Text type="secondary">
                                         Status :
                                     </Typography.Text>
 
                                     <Tag
-                                        color={`purple`}
+                                        color={
+                                            statusProposalColors[
+                                                proposal.status_assessment ||
+                                                    "Proses"
+                                            ]
+                                        }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${proposal.status_assessment ||
-                                            "Proses"
-                                            } ${toCapitalCase(
-                                                proposal.phase,
-                                            )}`}
+                                            : `${
+                                                  proposal.status_assessment ||
+                                                  "Proses"
+                                              } ${toCapitalCase(
+                                                  proposal.phase,
+                                              )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -285,10 +290,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        Rp
-                                        {String(
-                                            proposal.proposed_budget,
-                                        ).replace(each3Digits, ".")}
+                                        {toCurrency(proposal.proposed_budget)}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -322,7 +324,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 >
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("handover_type")]}
                                             name="handover_type"
                                             label="Tipe Penyerahan"
                                         >
@@ -334,7 +336,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     </Col>
                                     <Col span={12} className="gutter-row">
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("approved_budget")]}
                                             name="approved_budget"
                                             label="Anggaran Disetujui"
                                         >
@@ -359,27 +361,29 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                 </Row>
                                 {watchHandoverType ===
                                     EAssessmentType.Termin && (
-                                        <Row>
-                                            <Col span={24}>
-                                                <Title level={5}>
-                                                    Prosentase Tahapan
-                                                </Title>
-                                                <Form.Item
-                                                    rules={[yupSync]}
-                                                    name="stage_percentage"
-                                                >
-                                                    <PercentageCheckbox
-                                                        onlyChecked
-                                                    />
-                                                </Form.Item>
-                                            </Col>
-                                        </Row>
-                                    )}
+                                    <Row>
+                                        <Col span={24}>
+                                            <Title level={5}>
+                                                Prosentase Tahapan
+                                            </Title>
+                                            <Form.Item
+                                                rules={[
+                                                    yupSync("stage_percentage"),
+                                                ]}
+                                                name="stage_percentage"
+                                            >
+                                                <PercentageCheckbox
+                                                    onlyChecked
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                )}
 
                                 <Row style={{ marginTop: "2rem" }}>
                                     <Col span={24}>
                                         <Form.Item
-                                            rules={[yupSync]}
+                                            rules={[yupSync("upload_file")]}
                                             name="upload_file"
                                             label="File Assessment"
                                         >

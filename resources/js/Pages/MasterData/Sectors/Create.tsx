@@ -9,7 +9,7 @@ import { useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormSectors } from "@/Modules/Sectors";
-import { createYupSync, each3Digits, anyComma } from '@/Utils/utils';
+import { createYupSync, each3Digits, anyComma, MoneyFormatter } from '@/Utils/utils';
 
 const DummyYears = [
     {
@@ -79,7 +79,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="name"
                             label="Nama Sektor"
-                            rules={[yupSync]}
+                            rules={[yupSync("name")]}
                         >
                             <Input placeholder="Masukan Nama Sektor" />
                         </Form.Item>
@@ -87,7 +87,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="description"
                             label="Keterangan"
-                            rules={[yupSync]}
+                            rules={[yupSync("description")]}
                         >
                             <Input placeholder="Masukan Keterangan" />
                         </Form.Item>
@@ -95,7 +95,7 @@ const CreatePage = () => {
                         <Form.Item
                             name="year"
                             label="Tahun"
-                            rules={[yupSync]}
+                            rules={[yupSync("year")]}
                         >
                             <Select
                                 showSearch
@@ -108,13 +108,13 @@ const CreatePage = () => {
                         <Form.Item
                             name="budget_amount"
                             label="Anggaran"
-                            rules={[yupSync]}
+                            rules={[yupSync("budget_amount")]}
                         >
                             <InputNumber
                                 placeholder="Jumlah Anggaran"
                                 style={{ width: '100%' }}
                                 formatter={(value) =>
-                                    `${value}`?.replace(each3Digits, ",")
+                                    `${value}`?.replace(each3Digits, ".")
                                 }
                                 parser={(value) => value?.replace(anyComma, "")}
                             />
@@ -122,7 +122,8 @@ const CreatePage = () => {
 
                         <Form.Item
                             name="is_active"
-                            rules={[yupSync]}
+                            rules={[yupSync("is_active")]}
+                            valuePropName="checked"
                         >
                             <Checkbox>Status</Checkbox>
                         </Form.Item>

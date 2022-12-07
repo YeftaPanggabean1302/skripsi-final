@@ -23,7 +23,7 @@ const schema: yup.SchemaOf<TDataApprovalLegalReviewSubmission> = yup
     .shape({
         approve: yup.string().required("Field Keputusan wajib diisi"),
         upload_file: yup.string().required("Field Lampiran wajib diisi"),
-        notes: yup.string().required("Field Feedback wajib diisi"),
+        notes: yup.string().required("Field Masukan wajib diisi"),
     });
 
 const yupSync = createYupSync(schema);
@@ -84,7 +84,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         <Form.Item
                             label="Keputusan"
                             name="approve"
-                            rules={[yupSync]}
+                            rules={[yupSync("approve")]}
                         >
                             <Select
                                 placeholder="Pilih"
@@ -96,9 +96,9 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         </Form.Item>
                         {decision === EDecision.Feedback && (
                             <Form.Item
-                                label="Feedback"
+                                label="Masukan"
                                 name="notes"
-                                rules={[yupSync]}
+                                rules={[yupSync("notes")]}
                             >
                                 <Input.TextArea />
                             </Form.Item>

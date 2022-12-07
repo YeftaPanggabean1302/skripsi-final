@@ -9,6 +9,7 @@ use App\Domain\MasterData\Services\SectorService;
 use App\Domain\MasterData\Services\StakeholderService;
 use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\ReminderName;
+use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
@@ -317,12 +318,13 @@ class SelectOptionController extends Controller
                 'pks',
             ])
             ->has('fpkk')
-            ->doesntHave('pks', 'and', fn ($query) => $query->where('status', '!=', DraftPksStatusEnum::DRAFT))
+            ->doesntHave('pks', 'and', fn ($query) => $query->whereIn('status', DraftPksStatusEnum::getValues()))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
             ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->whereHas('fpkk', fn ($query) => $query->where('status', ProposalStatus::DONE))
+            ->where('approved_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
             ->take(10)
             ->get();
 

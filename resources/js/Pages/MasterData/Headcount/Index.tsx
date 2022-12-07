@@ -9,7 +9,7 @@ import {
     TDataHeadcountDisplay,
     TableColumn,
 } from "@/Modules/Headcount";
-import { MoneyFormatter } from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 
 const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { data } = props;
@@ -28,9 +28,7 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            return `Rp${MoneyFormatter.format(
-                                record.budget as number,
-                            )}`;
+                            return toCurrency(record.budget);
                         },
                     };
                 }
@@ -39,13 +37,12 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     return {
                         ...el,
                         render: (p, record) => {
-                            const isActive = +record.year === new Date().getFullYear()
-                                ? "Active"
-                                : "Expired";
+                            const isActive =
+                                +record.year === new Date().getFullYear();
 
                             return (
                                 <Tag color={isActive ? "green" : "red"}>
-                                    {isActive ? "Active" : "Expired"}
+                                    {isActive ? "Aktif" : "Tidak Aktif"}
                                 </Tag>
                             );
                         },
