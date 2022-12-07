@@ -130,7 +130,7 @@ class AutoFieldController extends Controller
             'location_id' => ['required']
         ]);
 
-        $data = $this->locationService->findById((int)$request->proposal_id);
+        $data = $this->locationService->findById((int)$request->location_id);
 
         return ApplicationLayer::responseJsonSuccess([
             'region' => $data->region,
