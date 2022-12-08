@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Inertia } from "@inertiajs/inertia";
 import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -19,6 +19,7 @@ import {
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import {
     ELegalReviewSubmissionStatus,
+    statusLegalReviewSubmissionColors,
     TDataLegalReviewSubmissionDetail,
     TFormAddPicDh,
     TLegalReviewSubmissionActivity,
@@ -216,6 +217,53 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
         Inertia.visit(`${Route.LegalReviewSubmissionFinal}/${data.id}`);
     };
 
+    const hasPermissionApprove = useMemo(
+        () =>
+            showButtonApproval.some((elem) => elem === data.status) &&
+            checkPermission(
+                permissions,
+                Permission.keputusanPengajuanLegalReview,
+            ) &&
+            Number(data.phases.role_id) === props.user.info.role.id,
+        [],
+    );
+
+    const hasPermissionEdit = useMemo(
+        () =>
+            data.status === ELegalReviewSubmissionStatus.DRAFT &&
+            checkPermission(permissions, Permission.editPengajuanLegalReview),
+        [],
+    );
+
+    const hasPermissionRevision = useMemo(
+        () =>
+            data.status ===
+                ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
+            data.phases &&
+            checkPermission(permissions, Permission.editPengajuanLegalReview),
+        [],
+    );
+
+    const hasPermissionFinalUpload = useMemo(
+        () =>
+            data.status ===
+                ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST &&
+            checkPermission(
+                permissions,
+                Permission.uploadPengajuanLegalReviewFinal,
+            ),
+        [],
+    );
+
+    const hasActionsPermission = useMemo(
+        () =>
+            hasPermissionApprove ||
+            hasPermissionEdit ||
+            hasPermissionFinalUpload ||
+            hasPermissionRevision,
+        [],
+    );
+
     return (
         <>
             <Main
@@ -233,25 +281,25 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                     <Row gutter={[16, 24]}>
                         <Col span={18}>
                             <Row>
-                                <Col span={12}>
+                                <Col span={hasActionsPermission ? 12 : 24}>
                                     <Typography.Text type="secondary">
                                         Status Pengajuan Legal Review :
                                     </Typography.Text>
-                                    <Tag style={{ marginLeft: "0.75rem" }}>
+                                    <Tag
+                                        color={
+                                            statusLegalReviewSubmissionColors[
+                                                data.status
+                                            ]
+                                        }
+                                        style={{ marginLeft: "0.75rem" }}
+                                    >
                                         {data.status}
                                     </Tag>
                                 </Col>
-                                <Col span={12} style={{ textAlign: "end" }}>
-                                    <Space>
-                                        {showButtonApproval.some(
-                                            (elem) => elem === data.status,
-                                        ) &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.keputusanPengajuanLegalReview,
-                                            ) &&
-                                            Number(data.phases.role_id) ===
-                                                props.user.info.role.id && (
+                                {hasActionsPermission && (
+                                    <Col span={12} style={{ textAlign: "end" }}>
+                                        <Space>
+                                            {hasPermissionApprove && (
                                                 <Button
                                                     type="primary"
                                                     onClick={() =>
@@ -264,12 +312,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Review
                                                 </Button>
                                             )}
-                                        {data.status ===
-                                            ELegalReviewSubmissionStatus.DRAFT &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.editPengajuanLegalReview,
-                                            ) && (
+                                            {hasPermissionEdit && (
                                                 <>
                                                     <Button
                                                         onClick={
@@ -289,13 +332,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     </Button>
                                                 </>
                                             )}
-                                        {data.status ===
-                                            ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST &&
-                                            data.phases &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.editPengajuanLegalReview,
-                                            ) && (
+                                            {hasPermissionRevision && (
                                                 <Button
                                                     onClick={
                                                         handleButtonRevision
@@ -304,12 +341,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Revisi
                                                 </Button>
                                             )}
-                                        {data.status ===
-                                            ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.uploadPengajuanLegalReviewFinal,
-                                            ) && (
+                                            {hasPermissionFinalUpload && (
                                                 <Button
                                                     onClick={
                                                         handleButtonFinalUpload
@@ -318,8 +350,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     Final Upload
                                                 </Button>
                                             )}
-                                    </Space>
-                                </Col>
+                                        </Space>
+                                    </Col>
+                                )}
                             </Row>
                             <Card
                                 style={{

@@ -6,9 +6,6 @@ import Container from "@/Components/Container/Container";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
 
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -30,11 +27,6 @@ import {
     Typography,
 } from "antd";
 import React, { useState } from "react";
-
-const dummyFilter = [
-    { value: 1, label: "Satu" },
-    { value: 2, label: "Dua" },
-];
 
 type TPropsDraftPKS = {
     data: TDataDetailDraftPKS;
