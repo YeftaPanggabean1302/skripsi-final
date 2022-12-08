@@ -268,6 +268,38 @@ const Create = (props: TPropsCreateSPM) => {
                                         </Col>
                                     </Row>
 
+                                    <Row
+                                        justify="start"
+                                        style={{ marginTop: "15px" }}
+                                    >
+                                        <Col md={{ span: 12 }}>
+                                            <Typography.Text
+                                                type="secondary"
+                                                style={{ color: "#919EAB" }}
+                                            >
+                                                Memo Penyaluran
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col md={{ span: 12 }}>
+                                            <Typography.Link
+                                                italic
+                                                style={{
+                                                    color: "#01058A",
+                                                }}
+                                                target="_blank"
+                                                href={
+                                                    selectedProposal
+                                                        ?.distribution_memo_attachment
+                                                        ?.upload_file_url
+                                                }
+                                            >
+                                                {selectedProposal
+                                                    ?.distribution_memo_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
+                                        </Col>
+                                    </Row>
+
                                     {selectedProposal?.pks_attachment && (
                                         <Row
                                             justify="start"
@@ -301,38 +333,6 @@ const Create = (props: TPropsCreateSPM) => {
                                             </Col>
                                         </Row>
                                     )}
-
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text
-                                                type="secondary"
-                                                style={{ color: "#919EAB" }}
-                                            >
-                                                Memo Penyaluran
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    selectedProposal
-                                                        ?.distribution_memo_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {selectedProposal
-                                                    ?.distribution_memo_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
 
                                     <Row
                                         gutter={30}
