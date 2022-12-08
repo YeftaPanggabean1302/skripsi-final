@@ -277,7 +277,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 type="secondary"
                                                 style={{ color: "#919EAB" }}
                                             >
-                                                Memo Pengajuan
+                                                Memo Penyaluran
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
@@ -289,12 +289,12 @@ const Create = (props: TPropsCreateSPM) => {
                                                 target="_blank"
                                                 href={
                                                     selectedProposal
-                                                        ?.pks_attachment
+                                                        ?.memo_attachment
                                                         ?.upload_file_url
                                                 }
                                             >
                                                 {selectedProposal
-                                                    ?.pks_attachment
+                                                    ?.memo_attachment
                                                     ?.upload_file || "-"}
                                             </Typography.Link>
                                         </Col>

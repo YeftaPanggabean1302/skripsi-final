@@ -19,7 +19,7 @@ export type TDataSPMProposal = {
     };
     fpkk_attachment: TAttachment;
     listBeneficiaryDocuments: TSPMProposalBeneficiaryDocument[];
-    pks_attachment: TAttachment;
+    memo_attachment: TAttachment;
     payment_amount: string;
     proposal_name: string;
     proposal_id: number;

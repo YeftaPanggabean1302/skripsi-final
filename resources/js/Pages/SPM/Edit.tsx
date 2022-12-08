@@ -295,11 +295,11 @@ const Edit = (props: TPropsEditSPM) => {
                                                 }}
                                                 target="_blank"
                                                 href={
-                                                    data?.pks_attachment
+                                                    data?.memo_attachment
                                                         ?.upload_file_url
                                                 }
                                             >
-                                                {data?.pks_attachment
+                                                {data?.memo_attachment
                                                     ?.upload_file || "-"}
                                             </Typography.Link>
                                         </Col>

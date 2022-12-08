@@ -327,7 +327,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Memo Pengajuan
+                                                    Memo Penyaluran
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -338,11 +338,11 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                     italic
                                                     target="_blank"
                                                     href={
-                                                        data?.pks_attachment
+                                                        data?.memo_attachment
                                                             ?.upload_file_url
                                                     }
                                                 >
-                                                    {data?.pks_attachment
+                                                    {data?.memo_attachment
                                                         ?.upload_file || "-"}
                                                 </Typography.Link>
                                             </Col>
@@ -545,7 +545,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                     borderRadius: "2px 2px 0 0",
                                 }}
                             />
-                            {props.reminder_logs &&
+                            {props.reminder_logs && (
                                 <LogReminderCard
                                     title="Log Reminder SPM"
                                     logs={props.reminder_logs}
@@ -554,7 +554,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         borderRadius: "0 0 2px 2px",
                                     }}
                                 />
-                            }
+                            )}
                         </Col>
                     </Row>
                 </Container>
