@@ -207,9 +207,19 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     </Col>
                                     <Col span={12} style={{ textAlign: "end" }}>
                                         <Button
-                                            type="primary"
                                             target="_blank"
-                                            className="btn-success"
+                                            icon={
+                                                <img
+                                                    src="/images/download.svg"
+                                                    style={{
+                                                        marginRight: "10px",
+                                                    }}
+                                                />
+                                            }
+                                            style={{
+                                                color: "#01048A",
+                                                borderColor: "#01048A",
+                                            }}
                                             href={download_template_fsa}
                                         >
                                             Download Template FSA
