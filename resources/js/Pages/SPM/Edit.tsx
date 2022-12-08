@@ -284,7 +284,7 @@ const Edit = (props: TPropsEditSPM) => {
                                     >
                                         <Col md={{ span: 12 }}>
                                             <Typography.Text type="secondary">
-                                                Memo Pengajuan
+                                                Memo Penyaluran
                                             </Typography.Text>
                                         </Col>
                                         <Col md={{ span: 12 }}>
@@ -295,11 +295,69 @@ const Edit = (props: TPropsEditSPM) => {
                                                 }}
                                                 target="_blank"
                                                 href={
-                                                    data?.memo_attachment
+                                                    data
+                                                        ?.distribution_memo_attachment
                                                         ?.upload_file_url
                                                 }
                                             >
-                                                {data?.memo_attachment
+                                                {data
+                                                    ?.distribution_memo_attachment
+                                                    ?.upload_file || "-"}
+                                            </Typography.Link>
+                                        </Col>
+                                    </Row>
+
+                                    {data?.pks_attachment && (
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    PKS
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Link
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                    target="_blank"
+                                                    href={
+                                                        data?.pks_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data?.pks_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                    )}
+
+                                    <Row
+                                        justify="start"
+                                        style={{ marginTop: "15px" }}
+                                    >
+                                        <Col md={{ span: 12 }}>
+                                            <Typography.Text type="secondary">
+                                                PKS
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col md={{ span: 12 }}>
+                                            <Typography.Link
+                                                italic
+                                                style={{
+                                                    color: "#01058A",
+                                                }}
+                                                target="_blank"
+                                                href={
+                                                    data?.pks_attachment
+                                                        ?.upload_file_url
+                                                }
+                                            >
+                                                {data?.pks_attachment
                                                     ?.upload_file || "-"}
                                             </Typography.Link>
                                         </Col>

@@ -268,6 +268,40 @@ const Create = (props: TPropsCreateSPM) => {
                                         </Col>
                                     </Row>
 
+                                    {selectedProposal?.pks_attachment && (
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text
+                                                    type="secondary"
+                                                    style={{ color: "#919EAB" }}
+                                                >
+                                                    PKS
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Link
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                    target="_blank"
+                                                    href={
+                                                        selectedProposal
+                                                            ?.pks_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {selectedProposal
+                                                        ?.pks_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                    )}
+
                                     <Row
                                         justify="start"
                                         style={{ marginTop: "15px" }}
@@ -289,12 +323,12 @@ const Create = (props: TPropsCreateSPM) => {
                                                 target="_blank"
                                                 href={
                                                     selectedProposal
-                                                        ?.memo_attachment
+                                                        ?.distribution_memo_attachment
                                                         ?.upload_file_url
                                                 }
                                             >
                                                 {selectedProposal
-                                                    ?.memo_attachment
+                                                    ?.distribution_memo_attachment
                                                     ?.upload_file || "-"}
                                             </Typography.Link>
                                         </Col>
