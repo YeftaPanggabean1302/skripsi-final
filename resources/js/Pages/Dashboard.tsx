@@ -67,7 +67,7 @@ const distributionMemoColumns = [
         render: (value) => toCurrency(value),
     },
     {
-        title: "%",
+        title: "Persentase (%)",
         dataIndex: "percentage",
         render: (value) => `${value}%`,
     },
@@ -817,7 +817,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                 )}
                 {props?.distribution_memo_commitment_percentage != null && (
                     <Col span={24} style={{ height: "auto" }}>
-                        <Card title="Sebaran wilayah bantuan">
+                        <Card title="Sebaran Wilayah Bantuan">
                             <Row>
                                 <Col span={8} style={{ height: "216px" }}>
                                     <Row>
