@@ -161,7 +161,6 @@ class DetailProposalSpmResource extends JsonResource
                 ),
             ];
         }
-        //dd($data);
 
         return $data;
     }
