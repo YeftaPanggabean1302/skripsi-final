@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Component\AutoField;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use App\Domain\Transaction\Models\Spm;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -42,21 +41,18 @@ class DetailProposalSpmResource extends JsonResource
             ],
 
             'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
-
             'pks_attachment' => $this->whenLoaded('pks', $attachmentData['pks_attachment']),
-
             'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
-
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
-
+            'distribution_memo_attachment' => $this->whenLoaded('proposalMemo', $attachmentData['distribution_memo_attachment']),
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->beneficiaryDocumentResource()),
         ];
     }
 
-    /** 
+    /**
      * Method ini digunakan untuk mendapatkan data beneficiary documents dari beneficiary_id
      * pada tabel proposals
-     * 
+     *
      * @return array
      * @throws \Throwable
      */
@@ -83,6 +79,7 @@ class DetailProposalSpmResource extends JsonResource
         $fpkkData = $this->fpkk()->get();
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
+        $distributionMemo = $this->proposalMemo()->first()->distributionMemo()->get();
 
         $duplicateSpmProposals = Spm::where('proposal_id', $this->id)
             ->latest()
@@ -90,7 +87,7 @@ class DetailProposalSpmResource extends JsonResource
             ->toArray();
 
         $duplicateSpmProposalsCount = count($duplicateSpmProposals) - 1 < 0 ? 0 : count($duplicateSpmProposals);
-        
+
         if ($this->type == ProposalType::SMI_SHARE) {
             $data = [
                 'fpkk_attachment' => attachmentResource(
@@ -115,7 +112,7 @@ class DetailProposalSpmResource extends JsonResource
                 }
             }
         }
-        
+
         $proposalHasPksCounter - 1 < 0 ? 0 : $proposalHasPksCounter - 1;
         $correctPksData = $pksData[$proposalHasPksCounter] ?? null;
         if ($correctPksData) {
@@ -139,6 +136,9 @@ class DetailProposalSpmResource extends JsonResource
                         ->upload_file
                 ),
                 'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+                'distribution_memo_attachment' => attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ),
             ];
         } else {
             $data = [
@@ -156,6 +156,9 @@ class DetailProposalSpmResource extends JsonResource
                 ),
                 'pks_attachment' => null,
                 'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+                'distribution_memo_attachment' => attachmentResource(
+                    $distributionMemo[$duplicateSpmProposalsCount]->attachments->first()->upload_file
+                ),
             ];
         }
 
