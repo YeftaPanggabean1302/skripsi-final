@@ -9,6 +9,7 @@ import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { EBastStatus, TDataBAST } from "@/Modules/BAST";
+import { statusBASTColors } from "@/Modules/BAST/Data/Status";
 import { LogActivity, LogReminder, TLogAttachment } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
@@ -112,7 +113,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                         Status BAST :
                                     </Typography.Text>
                                     <Tag
-                                        color={getStatusBastColor(bast.status)}
+                                        color={statusBASTColors[bast.status]}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {bast.status} BAST

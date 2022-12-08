@@ -1,6 +1,11 @@
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { DraftPKSStatus, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
+import {
+    DraftPKSStatus,
+    statusDraftPKSColors,
+    TDataDetailDraftPKS,
+} from "@/Modules/DraftPKS";
 import { TDataPermission } from "@/Modules/Permission";
+import { statusPKSColors } from "@/Modules/PKS";
 import { EProposalStatus } from "@/Modules/Proposals";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
@@ -46,7 +51,7 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
                     Status Draft PKS :
                 </Typography.Text>
                 <Tag
-                    color={getStatusPKSColor(pks?.status)}
+                    color={statusDraftPKSColors[pks?.status]}
                     style={{ marginLeft: "0.75rem" }}
                 >
                     {pks?.status}

@@ -1,24 +1,20 @@
+import PageErrorIcon from "@/Components/Icon/PageError";
+import { Inertia } from "@inertiajs/inertia";
+import { Button, Result } from "antd";
 import React from "react";
-import { Blank } from "../Layouts/Blank";
-import "../../css/error.css";
 
 const Dashboard = (): JSX.Element => {
     return (
-        <Blank title="Error">
-            <div id="notfound">
-                <div className="notfound">
-                    <div className="notfound-404">
-                        <h1>403</h1>
-                    </div>
-                    <h2>
-                        Oops Forbidden Access, The Page you are looking for
-                        can't be open!
-                    </h2>
-                    <br />
-                    <a href="/">Return To Homepage</a>
-                </div>
-            </div>
-        </Blank>
+        <Result
+            icon={<PageErrorIcon />}
+            title="403"
+            subTitle="Oops Forbidden Access, The Page you are looking for can't be open!"
+            extra={
+                <Button type="primary" onClick={() => Inertia.visit("/")}>
+                    Back to Homepage
+                </Button>
+            }
+        />
     );
 };
 
