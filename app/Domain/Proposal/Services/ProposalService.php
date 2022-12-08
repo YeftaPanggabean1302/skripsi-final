@@ -24,7 +24,8 @@ class ProposalService extends BaseService
         'pks',
         'fpkk',
         'bast',
-        'spm'
+        'spm',
+        'proposalMemo',
     ];
 
     public function __construct(private readonly Proposal $proposal)
