@@ -308,7 +308,36 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Memo Pengajuan
+                                                    Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    style={{
+                                                        color: "#01048A",
+                                                    }}
+                                                    italic
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            ?.distribution_memo_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data
+                                                        ?.distribution_memo_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    PKS
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
