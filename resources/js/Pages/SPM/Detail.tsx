@@ -3,9 +3,6 @@ import LogFileCard from "@/Components/Card/LogFileCard";
 import LogReminderCard from "@/Components/Card/LogReminderCard";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
-import SelectInput from "@/Components/Form/Inputs/SelectInput";
-import LogActivityList from "@/Components/List/LogActivity";
-import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -14,6 +11,7 @@ import {
     TPropsSPMDetail,
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
+import { statusSPMColors } from "@/Modules/SPM/Data/Status";
 import { checkPermission, MoneyFormatter, toCurrency } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
@@ -76,23 +74,6 @@ const DetailPage = (props: TPropsSPMDetail) => {
         );
 
     const dataSource = props?.data?.listBeneficiaryDocuments;
-
-    const getStatusSPMColor = (status: string) => {
-        switch (status) {
-            case SPMStatus.Draft:
-                return "red";
-            case SPMStatus.Feedback:
-                return "yellow";
-            case SPMStatus.Process:
-                return "orange";
-            case SPMStatus.Approval:
-            case SPMStatus.UploadFinal:
-            case SPMStatus.Done:
-                return "green";
-            default:
-                return undefined;
-        }
-    };
 
     const onDelete = () => {
         Inertia.delete(`${EndpointRoute.SPM}/${data.spm_data?.spm_id}/delete`);
@@ -165,7 +146,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         Status SPM :
                                     </Typography.Text>
                                     <Tag
-                                        color={getStatusSPMColor(data.status)}
+                                        color={statusSPMColors[data.status]}
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {data.status} SPM
@@ -327,7 +308,36 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         >
                                             <Col span={9}>
                                                 <Typography.Text type="secondary">
-                                                    Memo Pengajuan
+                                                    Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    style={{
+                                                        color: "#01048A",
+                                                    }}
+                                                    italic
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            ?.distribution_memo_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data
+                                                        ?.distribution_memo_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    PKS
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
@@ -545,7 +555,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                     borderRadius: "2px 2px 0 0",
                                 }}
                             />
-                            {props.reminder_logs &&
+                            {props.reminder_logs && (
                                 <LogReminderCard
                                     title="Log Reminder SPM"
                                     logs={props.reminder_logs}
@@ -554,7 +564,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                         borderRadius: "0 0 2px 2px",
                                     }}
                                 />
-                            }
+                            )}
                         </Col>
                     </Row>
                 </Container>

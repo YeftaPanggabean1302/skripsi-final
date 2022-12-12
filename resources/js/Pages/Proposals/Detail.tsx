@@ -177,8 +177,9 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     const handleToggleSurvey = () => {
         Modal.confirm({
-            title: `Anda yakin akan ${data.need_a_survey ? "mematikan" : "mengaktifkan "
-                } survey?`,
+            title: `Anda yakin akan ${
+                data.need_a_survey ? "mematikan" : "mengaktifkan "
+            } survey?`,
             icon: <ExclamationCircleFilled />,
             okText: "Yes",
             okType: "primary",
@@ -255,7 +256,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         <Space>
                                             {!data.is_draft &&
                                                 data.phase !==
-                                                EProposalPhaseType.DONE && (
+                                                    EProposalPhaseType.DONE && (
                                                     <>
                                                         {data.type ===
                                                             EProposalType.TJSL &&
@@ -613,24 +614,24 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
                                         {data.status_assessment ===
                                             EProposalStatus.Feedback && (
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{ marginBottom: "1rem" }}
-                                                >
-                                                    <Col span={9}>
-                                                        <Typography.Text type="secondary">
-                                                            Keterangan
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Text>
-                                                            {
-                                                                data.assessment_feedback
-                                                            }
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-                                            )}
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Keterangan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.assessment_feedback
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                         {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
@@ -650,10 +651,14 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             handleToggleSurvey
                                                         }
                                                         disabled={
-                                                            data.phase ===
-                                                            EProposalPhaseType.ASSESSMENT ||
-                                                            data.is_rejected ||
-                                                            !data.need_a_survey
+                                                            !(
+                                                                data.phase ===
+                                                                    EProposalPhaseType.FSA &&
+                                                                getStatus(
+                                                                    data,
+                                                                ) ===
+                                                                    EProposalStatus.Process
+                                                            ) && !data.is_draft
                                                         }
                                                     >
                                                         Survey

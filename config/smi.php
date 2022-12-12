@@ -39,6 +39,9 @@ return [
      * distribution_memo_commitment_percentage
      * distribution_memo_commitment_percentage_table
      */
-    'dashboard_active' => env('DASHBOARD_ACTIVE', 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province,paid_proposal_by_region,distribution_memo_commitment_percentage,distribution_memo_commitment_percentage_table')
+    'dashboard_active' => env('DASHBOARD_ACTIVE', 'total_proposal,total_program_realization,budget_realization_percentage,proposal_progress_percentages,commitment_budget,paid_proposal_by_stakeholder,paid_proposal_by_province,paid_proposal_by_region,distribution_memo_commitment_percentage,distribution_memo_commitment_percentage_table'),
+
+    'enable_minutes_schedule' => env('ENABLE_MINUTES_SCHEDULE', false),
+    'minutes_schedule' => env('MINUTES_SCHEDULE', 5),
 
 ];

@@ -56,7 +56,7 @@ class UserCrudApplication
     {
         $user = new User();
         $user->fill([
-            ...$request->toArray(),
+            ...$request->validated(),
             'role_id' => $request->roleId,
             'is_active' => $request->isActive,
         ]);

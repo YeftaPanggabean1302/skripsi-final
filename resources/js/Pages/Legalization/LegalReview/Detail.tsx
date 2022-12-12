@@ -7,6 +7,7 @@ import { Button, Card, Col, Modal, Row, Space, Tag, Typography } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import {
     ELegalReviewStatus,
+    statusLegalReviewColors,
     TDataLegalReviewDetail,
 } from "@/Modules/LegalReview";
 import BoxContainer from "@/Components/Container/BoxContainer";
@@ -61,7 +62,12 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     <Typography.Text type="secondary">
                                         Status Legal Review :
                                     </Typography.Text>
-                                    <Tag style={{ marginLeft: "0.75rem" }}>
+                                    <Tag
+                                        color={
+                                            statusLegalReviewColors[data.status]
+                                        }
+                                        style={{ marginLeft: "0.75rem" }}
+                                    >
                                         {data.status}
                                     </Tag>
                                 </Col>

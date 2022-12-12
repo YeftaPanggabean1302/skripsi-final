@@ -5,6 +5,7 @@ export const statusLegalReviewSubmissionColors = {
     [ELegalReviewSubmissionStatus.ADD_PIC_DH]: "gold",
     [ELegalReviewSubmissionStatus.APPROVAL_LEGAL_REVIEW_REQUEST]: "purple",
     [ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST]: "orange",
+    [ELegalReviewSubmissionStatus.APPROVED_LEGAL_REVIEW_REQUEST]: "purple",
     [ELegalReviewSubmissionStatus.UPLOAD_LEGAL_REVIEW_REQUEST]: "blue",
     [ELegalReviewSubmissionStatus.CREATED_LEGAL_REVIEW]: "green",
 };

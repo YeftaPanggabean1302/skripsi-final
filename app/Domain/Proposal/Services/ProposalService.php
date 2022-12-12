@@ -24,7 +24,8 @@ class ProposalService extends BaseService
         'pks',
         'fpkk',
         'bast',
-        'spm'
+        'spm',
+        'proposalMemo',
     ];
 
     public function __construct(private readonly Proposal $proposal)
@@ -87,10 +88,6 @@ class ProposalService extends BaseService
             $proposal->update([
                 'need_a_survey' => !$proposal->need_a_survey
             ]);
-
-            if (!$proposal->need_a_survey) {
-                $proposal->survey()->delete();
-            }
 
             activity()->enableLogging();
             activityLogCustom(true, $proposal, 'Update survey lapangan menjadi ' . ($proposal->need_a_survey ? 'aktif' : 'tidak aktif'), 'updated');

@@ -226,6 +226,7 @@ export const EndpointRoute = {
     SelectOptionsUsers: "/components/select-options/users",
     AutoFieldDetailProposalSPM: "/components/auto-field/detail-proposal-spm",
     AutoFieldDetailPKS: "/components/auto-field/detail-pks",
+    AutoFieldRegionByLocation: "/components/auto-field/get-region-by-location",
 
     CreateFPKK: "/fpkks/create",
     UpdateFPKK: "/fpkks/update",

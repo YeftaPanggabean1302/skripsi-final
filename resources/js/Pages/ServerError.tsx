@@ -1,21 +1,20 @@
 import React from "react";
-import { Blank } from "../Layouts/Blank";
-import "../../css/error.css";
+import { Button, Result } from "antd";
+import { Inertia } from "@inertiajs/inertia";
+import PageErrorIcon from "@/Components/Icon/PageError";
 
 const ServerErrorPage = (): JSX.Element => {
     return (
-        <Blank title="Error">
-            <div id="server-error">
-                <div className="server-error">
-                    <div className="server-error-500">
-                        <h1>500</h1>
-                    </div>
-                    <h2>Oops, Server Error!</h2>
-                    <br />
-                    <a href="/">Return To Homepage</a>
-                </div>
-            </div>
-        </Blank>
+        <Result
+            icon={<PageErrorIcon />}
+            title="500"
+            subTitle="Oops, Server Error!"
+            extra={
+                <Button type="primary" onClick={() => Inertia.visit("/")}>
+                    Back to Homepage
+                </Button>
+            }
+        />
     );
 };
 
