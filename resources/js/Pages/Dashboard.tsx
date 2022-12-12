@@ -4,7 +4,7 @@ import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
 import { Col, Divider, List, Row, Space, Table, Typography } from "antd";
 import React from "react";
-import { Main } from "../Layouts/Main";
+import { DashboardLayout } from "@/Layouts/Dashboard";
 import { generatePalette, toCurrency } from "@/Utils/utils";
 import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
 import Card from "@/Modules/Dashboard/Components/Card";
@@ -75,7 +75,7 @@ const distributionMemoColumns = [
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
-        <Main title="Dashboard">
+        <DashboardLayout title="Dashboard">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <FilterForm />
@@ -124,7 +124,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                        key
+                                                            key
                                                         ],
                                                     ),
                                                 }))}
@@ -169,7 +169,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                key
+                                                    key
                                                 ],
                                             ),
                                         }))}
@@ -240,10 +240,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={generatePalette([
-                                                        "used",
-                                                        "unused",
-                                                    ])}
+                                                    color={[
+                                                        "#01058A",
+                                                        "#1AA8E9",
+                                                    ]}
                                                     meta={{
                                                         type: {
                                                             formatter: (
@@ -361,12 +361,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_1[key],
                                                 ),
                                             }))}
-                                            color={
-                                                generatePalette([
-                                                    "used",
-                                                    "unused",
-                                                ])[0]
-                                            }
+                                            color="#01058A"
                                             xField="value"
                                             yField="type"
                                             xAxis={{
@@ -427,10 +422,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             ),
                                                         },
                                                     ]}
-                                                    color={generatePalette([
-                                                        "used",
-                                                        "unused",
-                                                    ])}
+                                                    color={[
+                                                        "#01058A",
+                                                        "#1AA8E9",
+                                                    ]}
                                                     meta={{
                                                         type: {
                                                             formatter: (
@@ -558,12 +553,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         .graphic_chart_2[key],
                                                 ),
                                             }))}
-                                            color={
-                                                generatePalette([
-                                                    "used",
-                                                    "unused",
-                                                ])[0]
-                                            }
+                                            color="#01058A"
                                             xField="value"
                                             yField="type"
                                             xAxis={{
@@ -613,7 +603,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                        key
+                                                            key
                                                         ],
                                                     ),
                                                 }))}
@@ -660,7 +650,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 value: Number(
                                                     props
                                                         .paid_proposal_by_stakeholder[
-                                                    key
+                                                        key
                                                     ],
                                                 ),
                                             }))}
@@ -830,7 +820,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .distribution_memo_commitment_percentage[
-                                                        key
+                                                            key
                                                         ],
                                                     ),
                                                 }))}
@@ -880,7 +870,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                     <Table
                                         columns={distributionMemoColumns}
                                         dataSource={
-                                            props.distribution_memo_commitment_percentage_table
+                                            props
+                                                .distribution_memo_commitment_percentage_table
                                                 ?.data
                                         }
                                         pagination={false}
@@ -891,7 +882,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     </Col>
                 )}
             </Row>
-        </Main>
+        </DashboardLayout>
     );
 };
 
