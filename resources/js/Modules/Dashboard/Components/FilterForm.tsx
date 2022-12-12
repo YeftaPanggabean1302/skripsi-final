@@ -1,7 +1,20 @@
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
+import DropdownInput from "@/Components/Form/Inputs/DropdownInput";
 import { DownOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Card, Checkbox, Col, DatePicker, Dropdown, Form, Row, Select, Space, Typography } from "antd";
+import {
+    Button,
+    Card,
+    Checkbox,
+    Col,
+    DatePicker,
+    Dropdown,
+    Form,
+    Row,
+    Select,
+    Space,
+    Typography,
+} from "antd";
 import moment from "moment";
 import React from "react";
 
@@ -104,102 +117,88 @@ const FilterForm = () => {
                                 />
                             </InputDateWrapper>
                         </Form.Item>
-                    </Space>
-                </Col>
-                <Col>
-                    <Form.Item name="activeChart" label=" ">
-                        <Dropdown
-                            trigger={["click"]}
-                            overlay={
-                                <Card size="small">
-                                    <Row justify="space-between" align="middle">
-                                        <Typography.Text
-                                            type="secondary"
-                                            strong
-                                        >
-                                            Konten Dashboard
-                                        </Typography.Text>
-                                    </Row>
-                                    <Form.Item name="activeChart">
-                                        <Checkbox.Group
-                                            onChange={(values) =>
-                                                handleFilter({
-                                                    active_chart:
-                                                        values.join(","),
-                                                })
-                                            }
-                                        >
-                                            <Row
-                                                gutter={[0, 4]}
-                                                style={{ width: "300px" }}
-                                            >
-                                                <Col span={24}>
-                                                    <Checkbox value="total_proposal">
-                                                        Jumlah Proposal
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="total_program_realization">
-                                                        Jumlah Realisasi Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="budget_realization_percentage">
-                                                        Presentase Realisasi
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="proposal_progress_percentages">
-                                                        Rekap Progres Program
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="commitment_budget">
-                                                        Anggaran
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_stakeholder">
-                                                        Program Berdasarkan
-                                                        Stakeholder
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="paid_proposal_by_region">
-                                                        Anggaran Per Wilayah
-                                                    </Checkbox>
-                                                </Col>
-                                                <Col span={24}>
-                                                    <Checkbox value="distribution_memo_commitment_percentage">
-                                                        Sebaran Wilayah Bantuan
-                                                    </Checkbox>
-                                                </Col>
-                                            </Row>
-                                        </Checkbox.Group>
-                                    </Form.Item>
-                                </Card>
+                        <Form.Item
+                            name="activeChart"
+                            label={
+                                <Typography.Text
+                                    style={{
+                                        color: "#01058A",
+                                        fontWeight: 500,
+                                    }}
+                                >
+                                    Tampilkan Berdasarkan
+                                </Typography.Text>
                             }
+                            style={{
+                                width: "232px",
+                            }}
                         >
-                            <Button
-                                size="large"
-                                icon={
-                                    <React.Fragment>
-                                        <img
-                                            src="/images/filter-icon.svg"
-                                            style={{
-                                                height: "24px",
-                                                width: "24px",
-                                                margin: "-1px 4px -1px 0",
-                                            }}
-                                        />
-                                    </React.Fragment>
-                                }
-                            >
-                                <span style={{ width: "67px" }}>Filter</span>
-                            </Button>
-                        </Dropdown>
-                    </Form.Item>
+                            <DropdownInput label="Filter">
+                                <Row justify="space-between" align="middle">
+                                    <Typography.Text type="secondary" strong>
+                                        Konten Dashboard
+                                    </Typography.Text>
+                                </Row>
+                                <Form.Item name="activeChart">
+                                    <Checkbox.Group
+                                        onChange={(values) =>
+                                            handleFilter({
+                                                active_chart: values.join(","),
+                                            })
+                                        }
+                                    >
+                                        <Row
+                                            gutter={[0, 4]}
+                                            style={{ width: "300px" }}
+                                        >
+                                            <Col span={24}>
+                                                <Checkbox value="total_proposal">
+                                                    Jumlah Proposal
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="total_program_realization">
+                                                    Jumlah Realisasi Program
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="budget_realization_percentage">
+                                                    Presentase Realisasi
+                                                    Anggaran
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="proposal_progress_percentages">
+                                                    Rekap Progres Program
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="commitment_budget">
+                                                    Anggaran
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="paid_proposal_by_stakeholder">
+                                                    Program Berdasarkan
+                                                    Stakeholder
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="paid_proposal_by_region">
+                                                    Anggaran Per Wilayah
+                                                </Checkbox>
+                                            </Col>
+                                            <Col span={24}>
+                                                <Checkbox value="distribution_memo_commitment_percentage">
+                                                    Sebaran Wilayah Bantuan
+                                                </Checkbox>
+                                            </Col>
+                                        </Row>
+                                    </Checkbox.Group>
+                                </Form.Item>
+                            </DropdownInput>
+                        </Form.Item>
+                    </Space>
                 </Col>
             </Row>
         </Form>

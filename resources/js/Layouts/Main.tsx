@@ -25,6 +25,18 @@ import {
     Typography,
 } from "antd";
 import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import DashboardIcon from "@/Components/Icon/DashboardIcon";
+import UserIcon from "@/Components/Icon/UserIcon";
+import MasterDataIcon from "@/Components/Icon/MasterDataIcon";
+import ProposalIcon from "@/Components/Icon/ProposalIcon";
+import MemoIcon from "@/Components/Icon/MemoIcon";
+import FpkkIcon from "@/Components/Icon/FpkkIcon";
+import BastIcon from "@/Components/Icon/BastIcon";
+import LegalizationIcon from "@/Components/Icon/LegalizationIcon";
+import PksIcon from "@/Components/Icon/PksIcon";
+import SpmIcon from "@/Components/Icon/SpmIcon";
+import MonitoringIcon from "@/Components/Icon/MonitoringIcon";
+import ReportIcon from "@/Components/Icon/ReportIcon";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -62,21 +74,21 @@ type MainProps = {
 };
 
 const MenuIcon = ({
-    src,
+    icon,
     width = 24,
     height = width,
 }: {
-    src: string;
+    icon: React.ReactNode;
     width?: number;
     height?: number;
 }) => (
     <Space
-        style={{ width, height }}
-        direction="vertical"
+        style={{ width, height, justifyContent: "center" }}
+        direction="horizontal"
         align="center"
         className="ant-menu-item-icon"
     >
-        <img src={src} width={width} alt="" {...(height && { height })} />
+        {icon}
     </Space>
 );
 
@@ -117,12 +129,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   <MenuLabel label="Dashboard" />,
                   Route.Dashboard,
-                  <MenuIcon src="/images/dashboard-icon.svg" />,
+                  <MenuIcon icon={<DashboardIcon />} />,
               ),
               getItem(
                   <MenuLabel label="Data Pengguna" />,
                   "#IAM",
-                  <MenuIcon src="/images/user-icon.svg" />,
+                  <MenuIcon icon={<UserIcon />} />,
                   [
                       permissionKeys.includes(
                           Permission.daftarUser.toString(),
@@ -143,7 +155,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
               getItem(
                   <MenuLabel label="Master Data" />,
                   "#MD",
-                  <MenuIcon src="/images/masterdata-icon.svg" />,
+                  <MenuIcon icon={<MasterDataIcon />} />,
                   [
                       permissionKeys.includes(
                           Permission.daftarSektor.toString(),
@@ -221,7 +233,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       <MenuLabel label="Proposal" />,
                       Route.Proposals,
-                      <MenuIcon src="/images/proposals-icon.svg" />,
+                      <MenuIcon icon={<ProposalIcon />} />,
                   ),
               permissionKeys.includes(
                   Permission.daftarMemoPenyaluran.toString(),
@@ -229,32 +241,32 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       <MenuLabel label="Memo Penyaluran" />,
                       Route.DistributionMemo,
-                      <MenuIcon src="/images/memo-icon.svg" />,
+                      <MenuIcon icon={<MemoIcon />} />,
                   ),
               permissionKeys.includes(Permission.daftarFpkk.toString()) &&
                   getItem(
                       <MenuLabel label="FPKK" />,
                       Route.FPKK,
-                      <MenuIcon src="/images/fpkk-icon.svg" />,
+                      <MenuIcon icon={<FpkkIcon />} />,
                   ),
               permissionKeys.includes(Permission.daftarBast.toString()) &&
                   getItem(
                       <MenuLabel label="BAST" />,
                       Route.BAST,
-                      <MenuIcon src="/images/bast-icon.svg" />,
+                      <MenuIcon icon={<BastIcon />} />,
                   ),
               legalReviewChildItems.length &&
                   getItem(
                       <MenuLabel label="Legal Review" />,
                       "#LG",
-                      <MenuIcon src="/images/legalization-icon.svg" />,
+                      <MenuIcon icon={<LegalizationIcon />} />,
                       legalReviewChildItems,
                   ),
               permissionKeys.includes(Permission.daftarPks.toString()) &&
                   getItem(
                       <MenuLabel label="PKS" />,
                       "#PKS",
-                      <MenuIcon src="/images/pks-icon.svg" />,
+                      <MenuIcon icon={<PksIcon />} />,
                       [
                           getItem(
                               <SubMenuLabel label="Draft PKS" />,
@@ -267,7 +279,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       <MenuLabel label="SPM/PUM" />,
                       Route.SPM,
-                      <MenuIcon src="/images/spm-icon.svg" />,
+                      <MenuIcon icon={<SpmIcon />} />,
                   ),
               permissionKeys.includes(
                   Permission.daftarPemantauanProgram.toString(),
@@ -275,12 +287,12 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                   getItem(
                       <MenuLabel label="Pemantauan Program" />,
                       Route.ProgramMonitoring,
-                      <MenuIcon src="/images/program-monitoring-icon.svg" />,
+                      <MenuIcon icon={<MonitoringIcon />} />,
                   ),
               getItem(
                   <MenuLabel label="Laporan" />,
                   "#report",
-                  <MenuIcon src="/images/report-icon.svg" />,
+                  <MenuIcon icon={<ReportIcon />} />,
                   [
                       getItem(
                           <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
