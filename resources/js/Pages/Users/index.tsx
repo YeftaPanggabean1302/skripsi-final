@@ -8,6 +8,8 @@ import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Link } from "@inertiajs/inertia-react";
 import DataTable from "@/Components/DataTable/DataTable";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 type TDataUserTable = TDataUser & {
     role_id: number;
@@ -19,11 +21,20 @@ type TPropsUser = {
     role_options: TSelectOption[];
     id: string;
     isUpdate: boolean;
+    user: {
+        info: TDataUser;
+    };
 };
 
 const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    const { data, role_options } = propsUser;
+    const { data, role_options, user } = propsUser;
+    const { permissions } = user.info.role;
+
+    const isHasPermissionCreate = checkPermission(
+        permissions,
+        Permission.tambahUser,
+    );
 
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataUser>();
@@ -58,7 +69,10 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 sorter: true,
                 render: (_, record) => (
                     <Space direction="vertical" size={0}>
-                        <Link href={`${Route.User}/${record.id}`} style={{ fontSize: "14px" }}>
+                        <Link
+                            href={`${Route.User}/${record.id}`}
+                            style={{ fontSize: "14px" }}
+                        >
                             {record.name}
                         </Link>
                         <Typography.Text
@@ -139,9 +153,9 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
                 actions={{
                     filterText: "Peran",
                     optionsFilter: role_options,
-                    createDataLink: Route.CreateUser,
+                    createDataLink: isHasPermissionCreate && Route.CreateUser,
                     onChangeFilter: handleFilterByRole,
-                    sync: true,
+                    sync: isHasPermissionCreate,
                     syncHandler: syncDataHandler,
                     createDataText: "Tambah Pengguna",
                 }}
