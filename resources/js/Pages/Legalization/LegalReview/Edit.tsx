@@ -74,6 +74,7 @@ const Edit = (props: IEditLegalReviewProps) => {
             columns: "pks_number",
             legal_review_submission_id: watchLegalReviewSubmissionId,
             user_id: props.user.info.id,
+            is_edit: true,
         }),
     );
 
@@ -149,8 +150,9 @@ const Edit = (props: IEditLegalReviewProps) => {
                         initialValues={{
                             legal_review_number: props.data.legal_review_number,
                             pks_id: Number(props.data.pks_id),
-                            legal_review_submission_id:
-                                Number(props.data.legal_review_submission_id),
+                            legal_review_submission_id: Number(
+                                props.data.legal_review_submission_id,
+                            ),
                             description: props.data.description,
                             upload_file: null,
                         }}
