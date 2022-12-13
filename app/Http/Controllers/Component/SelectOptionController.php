@@ -242,7 +242,12 @@ class SelectOptionController extends Controller
             ->take(10)
             ->get();
 
-        $data = convertToSelectOptions($query, 'id', 'pks_number');
+        $data = $query->map(function ($row) {
+            return [
+                'label' => $row->proposal->proposal_number,
+                'value' => $row->id,
+            ];
+        })->toArray();
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
