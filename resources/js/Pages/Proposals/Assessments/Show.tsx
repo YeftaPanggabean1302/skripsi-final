@@ -77,7 +77,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
         mode: "onChange",
         resolver:
             !proposal.is_rejected &&
-            assessment.status === EProposalStatus.UploadFinal
+                assessment.status === EProposalStatus.UploadFinal
                 ? yupResolver(schemaUploadFinal)
                 : yupResolver(schema),
         defaultValues: {},
@@ -214,7 +214,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     )}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.UploadFinal &&
+                                    EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadAssessmentFinal,
@@ -248,20 +248,19 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     <Tag
                                         color={
                                             statusProposalColors[
-                                                proposal.status_assessment ||
-                                                    "Proses"
+                                            proposal.status_assessment ||
+                                            "Proses"
                                             ]
                                         }
                                         style={{ marginLeft: "0.75rem" }}
                                     >
                                         {proposal.is_rejected
                                             ? EApprovalState.Rejected
-                                            : `${
-                                                  proposal.status_assessment ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
+                                            : `${proposal.status_assessment ||
+                                            "Proses"
+                                            } ${toCapitalCase(
+                                                proposal.phase,
+                                            )}`}
                                     </Tag>
                                 </Col>
                             </Row>
@@ -321,7 +320,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Col>
                                 <Col flex="auto">
                                     <Typography.Text>
-                                        {toCurrency(proposal.proposed_budget)}
+                                        {toCurrency(proposal.approved_budget)}
                                     </Typography.Text>
                                 </Col>
                             </Row>
@@ -351,7 +350,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         </Typography.Text>
                                         <div>
                                             {assessment.handover_type ===
-                                            "Lumpsum"
+                                                "Lumpsum"
                                                 ? "Pembayaran Penuh"
                                                 : assessment.handover_type}
                                         </div>
@@ -386,7 +385,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 {/* Input Approval */}
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.Approval &&
+                                    EProposalStatus.Approval &&
                                     checkPermission(
                                         permissions,
                                         Permission.keputusanAssessment,
@@ -453,20 +452,20 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                             {watch(
                                                                 "is_generate",
                                                             ) && (
-                                                                <Col span={24}>
-                                                                    <ControlledTextInput
-                                                                        control={
-                                                                            control
-                                                                        }
-                                                                        labelCol={{
-                                                                            xs: 24,
-                                                                        }}
-                                                                        name="rejected_number"
-                                                                        label="Nomor Surat"
-                                                                        placeholder="Nomor Surat"
-                                                                    />
-                                                                </Col>
-                                                            )}
+                                                                    <Col span={24}>
+                                                                        <ControlledTextInput
+                                                                            control={
+                                                                                control
+                                                                            }
+                                                                            labelCol={{
+                                                                                xs: 24,
+                                                                            }}
+                                                                            name="rejected_number"
+                                                                            label="Nomor Surat"
+                                                                            placeholder="Nomor Surat"
+                                                                        />
+                                                                    </Col>
+                                                                )}
                                                         </>
                                                     )}
 
@@ -545,7 +544,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {!proposal.is_rejected &&
                                     assessment.status ===
-                                        EProposalStatus.UploadFinal &&
+                                    EProposalStatus.UploadFinal &&
                                     checkPermission(
                                         permissions,
                                         Permission.uploadAssessmentFinal,
@@ -592,34 +591,34 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
                                 {assessment.status ===
                                     EProposalStatus.Approval && (
-                                    <Row style={{ marginTop: "3rem" }}>
-                                        <Col span={24}>
-                                            <FileInfo
-                                                label="Link File Assessment"
-                                                title={
-                                                    assessment.attachments[0]
-                                                        .upload_file
-                                                }
-                                                link={
-                                                    assessment.attachments[0]
-                                                        .upload_file_url
-                                                }
-                                            />
-                                        </Col>
-                                    </Row>
-                                )}
+                                        <Row style={{ marginTop: "3rem" }}>
+                                            <Col span={24}>
+                                                <FileInfo
+                                                    label="Link File Assessment"
+                                                    title={
+                                                        assessment.attachments[0]
+                                                            .upload_file
+                                                    }
+                                                    link={
+                                                        assessment.attachments[0]
+                                                            .upload_file_url
+                                                    }
+                                                />
+                                            </Col>
+                                        </Row>
+                                    )}
 
                                 {assessment.status ===
                                     EProposalStatus.Rejected && (
-                                    <div style={{ marginTop: "3rem" }}>
-                                        <FileInfo
-                                            title={
-                                                assessment.approvals[0]
-                                                    .attachment.upload_file
-                                            }
-                                        />
-                                    </div>
-                                )}
+                                        <div style={{ marginTop: "3rem" }}>
+                                            <FileInfo
+                                                title={
+                                                    assessment.approvals[0]
+                                                        .attachment.upload_file
+                                                }
+                                            />
+                                        </div>
+                                    )}
                             </Form>
 
                             {assessment.status === EProposalStatus?.Feedback &&
