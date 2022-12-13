@@ -59,7 +59,7 @@ class LegalReviewController extends Controller
     {
         return Inertia::render('Legalization/LegalReview/Create', [
             'select_option_legal_review_submissions' => convertToSelectOptions(
-                $this->legalReviewSubmissionCrudApplication->queryDataByUserId()->get(),
+                $this->legalReviewSubmissionCrudApplication->queryDataByUserId(true)->get(),
                 'id',
                 'submission_number'
             ),
