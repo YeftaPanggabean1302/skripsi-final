@@ -8,6 +8,7 @@
 .ant-menu-item,
 .ant-menu-submenu-title {
     height: 48px !important;
+    transition: all 0.2s !important;
 }
 
 .ant-menu-item-icon {
@@ -20,11 +21,18 @@
 .ant-menu-inline-collapsed .ant-menu-item-icon {
     margin-top: 0.725rem !important;
 }
-
 .ant-menu-item-selected > .ant-menu-item-icon {
-    color: @menu-highlight-color;
+    color: white;
 }
-
+.ant-menu-item-selected a,
+.ant-menu-item-selected a:hover {
+    color: white;
+}
+.ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu:hover .ant-menu-submenu-arrow {
+    color: white;
+}
 .ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
 .ant-menu-submenu-title:hover,
 .ant-menu-submenu:hover .ant-menu-submenu-arrow {
@@ -146,13 +154,13 @@
 }
 
 .sider {
-    background-color: #e7e9fc;
+    background-color: @blue-primary-1;
 }
 
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid #e7e8f2;
+    border-bottom: 1px solid @blue-primary-1;
     width: 100%;
 }
 
@@ -174,15 +182,15 @@
 .sider__company__title {
     font-size: 22px;
     white-space: nowrap;
-    color: @semi-black;
+    color: white;
 }
 
 .sider .ant-layout-sider-trigger {
-    background-color: #e7e9fc;
+    background-color: @blue-primary-1;
 }
 
 .sider .ant-menu.ant-menu-root {
-    background-color: #e7e9fc;
+    background-color: @blue-primary-1;
 }
 
 .data-table-menu__top-container {
@@ -230,17 +238,43 @@
 .permission__group {
     width: 100%;
 }
-
-.ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
-    background-color: white;
+.ant-menu.ant-menu-dark,
+.ant-menu-dark .ant-menu-sub,
+.ant-menu.ant-menu-dark .ant-menu-sub {
+    background: @blue-primary-1;
+}
+.ant-menu-dark .ant-menu-inline.ant-menu-sub {
+    background-color: inherit;
+}
+.ant-menu-dark .ant-menu-submenu-title:hover .ant-menu-item-icon,
+.ant-menu-dark .ant-menu-submenu-title:hover .anticon,
+.ant-menu-dark
+    .ant-menu-submenu-open
+    .ant-menu-submenu-title
+    .ant-menu-item-icon {
+    color: white;
+}
+.ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected {
+    background-color: #194961;
     font-weight: 500;
+}
+.ant-menu-dark.ant-menu-inline .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical-left .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical-right .ant-menu-item::after {
+    border-right: 3px solid white;
+}
+.ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu:hover .ant-menu-submenu-arrow {
+    color: white !important;
 }
 
 .ant-menu-inline.ant-menu-root .ant-menu-item > .ant-menu-title-content {
     margin-left: 18px;
 }
 .ant-menu-sub.ant-menu-inline {
-    background: #e7e9fc;
+    background: @blue-primary-1;
 }
 
 .container-form {
