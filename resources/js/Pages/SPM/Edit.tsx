@@ -337,33 +337,6 @@ const Edit = (props: TPropsEditSPM) => {
                                     )}
 
                                     <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                PKS
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    data?.pks_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {data?.pks_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
-
-                                    <Row
                                         gutter={30}
                                         justify="start"
                                         style={{ marginTop: "15px" }}

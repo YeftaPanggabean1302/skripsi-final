@@ -240,6 +240,18 @@ export const PaletteCategory10 = [
     "#FF99C3",
 ];
 
+export const PaletteCategory9 = [
+    "#1AA7E8",
+    "#22B6FB",
+    "#5ACBFF",
+    "#D3ECBA",
+    "#BDE297",
+    "#91CF52",
+    "#FDC0BF",
+    "#FCA09F",
+    "#FA615F",
+];
+
 export const toHSL = (str: string, optsProps?: IOptsProps): string => {
     const opts = optsProps || {
         hue: [0, 310],
@@ -272,7 +284,10 @@ export const toHSL = (str: string, optsProps?: IOptsProps): string => {
 
 export const generatePalette = (arr: string[]): string[] => {
     let colors = [];
-    if (arr.length <= PaletteCategory10.length) {
+
+    if (arr.length <= PaletteCategory9.length) {
+        colors = arr.map((e, i) => PaletteCategory9[i]);
+    } else if (arr.length <= PaletteCategory10.length) {
         colors = arr.map((e, i) => PaletteCategory10[i]);
     } else if (schemePaired[arr.length]) {
         colors = arr.map((e, i) => schemePaired[arr.length][i]);
