@@ -234,7 +234,7 @@ class SelectOptionController extends Controller
                     ->with(['legalReviews' => function ($query) {
                         $query->where('status', LegalReviewStatus::DRAFT);
                     }])
-                    ->doesntHave('legalReviews')
+                    ->when($request->has('is_create') && $request->is_create, fn ($query) => $query->doesntHave('legalReviews'))
                     ->where('legal_review_submission_id', $request->legal_review_submission_id)
                     ->where('user_id', $request->user_id);
             })

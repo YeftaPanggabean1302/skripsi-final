@@ -74,7 +74,6 @@ const Edit = (props: IEditLegalReviewProps) => {
             columns: "pks_number",
             legal_review_submission_id: watchLegalReviewSubmissionId,
             user_id: props.user.info.id,
-            is_edit: true,
         }),
     );
 
