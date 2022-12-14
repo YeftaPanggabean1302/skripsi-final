@@ -1,6 +1,14 @@
 @import "~antd/dist/antd.less";
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
+:root {
+  --blue-primary-1: @blue-primary-1;
+  --blue-primary-2: @blue-primary-2;
+  --blue-primary-3: @blue-primary-3;
+  --blue-primary-4: @blue-primary-4;
+  --blue-primary-5: @blue-primary-5;
+}
+
 * {
     font-family: "Inter", sans-serif;
 }
@@ -154,13 +162,13 @@
 }
 
 .sider {
-    background-color: @blue-primary-1;
+    background-color: var(--blue-primary-1);
 }
 
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid @blue-primary-1;
+    border-bottom: 1px solid var(--blue-primary-1);
     width: 100%;
 }
 
@@ -186,11 +194,11 @@
 }
 
 .sider .ant-layout-sider-trigger {
-    background-color: @blue-primary-1;
+    background-color: var(--blue-primary-1);
 }
 
 .sider .ant-menu.ant-menu-root {
-    background-color: @blue-primary-1;
+    background-color: var(--blue-primary-1);
 }
 
 .data-table-menu__top-container {
@@ -241,7 +249,7 @@
 .ant-menu.ant-menu-dark,
 .ant-menu-dark .ant-menu-sub,
 .ant-menu.ant-menu-dark .ant-menu-sub {
-    background: @blue-primary-1;
+    background: var(--blue-primary-1);
 }
 .ant-menu-dark .ant-menu-inline.ant-menu-sub {
     background-color: inherit;
@@ -274,7 +282,7 @@
     margin-left: 18px;
 }
 .ant-menu-sub.ant-menu-inline {
-    background: @blue-primary-1;
+    background: var(--blue-primary-1);
 }
 
 .container-form {

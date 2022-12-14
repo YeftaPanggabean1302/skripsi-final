@@ -66,7 +66,7 @@ const Login = (): JSX.Element => {
                     sm={0}
                     xs={0}
                     lg={10}
-                    style={{ backgroundColor: "#0054C7" }}
+                    style={{ backgroundColor: "var(--blue-primary-1)" }}
                 >
                     <Row
                         justify="center"
@@ -189,9 +189,6 @@ const Login = (): JSX.Element => {
                                         disabled={isLoading}
                                         style={{
                                             width: "100%",
-                                            background: "#01048A",
-                                            color: "white",
-                                            fontWeight: "bold",
                                         }}
                                     >
                                         Login
