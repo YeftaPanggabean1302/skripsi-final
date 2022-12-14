@@ -100,7 +100,11 @@ const SubMenuLabel = ({ label }: { label: string }) => (
     <span style={{ fontSize: "12px" }}>{label}</span>
 );
 
-export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
+export const Main: React.FC<MainProps> = ({
+    children,
+    title,
+    breadcrumbs,
+}) => {
     const { success } = usePage().props;
 
     // User & Permission
@@ -434,7 +438,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
             </Sider>
             <Layout
                 style={{
-                    background: "#FFFFFF",
+                    background: "#F7F7FD",
                 }}
             >
                 <Header

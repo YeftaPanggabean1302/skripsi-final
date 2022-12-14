@@ -13,6 +13,10 @@
     font-family: "Inter", sans-serif;
 }
 
+a, a.ant-typography, .ant-typography a {
+   color: var(--blue-primary-5);
+}
+
 .ant-menu-item,
 .ant-menu-submenu-title {
     height: 48px !important;
@@ -67,9 +71,18 @@
 .ant-table-thead > tr > th {
     font-weight: 600;
 }
+.ant-table-thead th.ant-table-column-has-sorters:hover {
+    background-color: #EAF1F4
+}
+.ant-table-thead th.ant-table-column-sort {
+    background-color: #EAF1F4
+}
+.ant-table-thead > tr > th {
+    background-color: #DAE8EF
+}
 .ant-table-tbody > tr.ant-table-row:hover > td,
 .ant-table-tbody > tr > td.ant-table-cell-row-hover {
-    background: #e9e9ff;
+    background: #EAF1F4;
 }
 
 .ant-table-thead > tr > th::before {
@@ -78,7 +91,7 @@
 
 .ant-pagination-item-active {
     border: unset;
-    background: #01048a;
+    background: var(--blue-primary-4);
 }
 .ant-pagination-item-active:hover {
     border: unset;
@@ -318,7 +331,7 @@
 
 .btn-secondary,
 .btn-secondary:hover {
-    background-color: #01048a !important;
+    background-color: var(--blue-primary-4) !important;
     border: none !important;
 }
 
@@ -336,7 +349,8 @@
 }
 
 .ant-card-head {
-    color: #01058a;
+    color: white;
+    background-color: var(--blue-primary-4);
     font-size: 14px;
 }
 .ant-card-head-title {
@@ -355,7 +369,7 @@
 }
 
 .purple-text {
-    color: #01048a;
+    color: var(--blue-primary-5);
 }
 
 .react-quill {
