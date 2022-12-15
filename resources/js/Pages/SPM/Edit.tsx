@@ -1,9 +1,9 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import MainContent from "@/Components/Container/MainContent";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { docFileType, useLoading } from "@/Modules/Common";
@@ -14,11 +14,7 @@ import {
     TSPMProposalBeneficiaryDocument,
 } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
-import {
-    formatCurrency,
-    formatThousandSeparator,
-    toCurrency,
-} from "@/Utils/utils";
+import { toCurrency } from "@/Utils/utils";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -169,151 +165,97 @@ const Edit = (props: TPropsEditSPM) => {
 
     return (
         <>
-            <Main
-                title={`${isRevision ? "Revisi" : "Edit"
-                    } Surat Perintah Membayar`}
-                breadcrumbs={[
-                    { label: "Daftar SPM", href: Route.SPM },
-                    { label: "Detail SPM", href: `${Route.SPM}/${id}` },
-                    {
-                        label: isRevision ? "Revisi SPM" : "Edit SPM",
-                        href: null,
-                    },
-                ]}
-            >
-                <Form
-                    colon={false}
-                    style={{ width: "100%" }}
-                    layout="vertical"
-                    disabled={isAddLoading || isDraftLoading}
+            <Main title="Revisi">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar SPM", href: Route.SPM },
+                        { label: "Detail SPM", href: `${Route.SPM}/${id}` },
+                        {
+                            label: isRevision ? "Revisi SPM" : "Edit SPM",
+                            href: null,
+                        },
+                    ]}
                 >
-                    <Row
-                        align="middle"
-                        justify="end"
-                        style={{ marginBottom: "10px" }}
+                    <Form
+                        colon={false}
+                        style={{ width: "100%" }}
+                        layout="vertical"
+                        disabled={isAddLoading || isDraftLoading}
                     >
-                        <Space direction="horizontal">
-                            <Button
-                                loading={isDraftLoading}
-                                type="default"
-                                onClick={
-                                    isRevision ? handleCancel : handleDraft
-                                }
-                            >
-                                {isRevision ? "Batal" : "Simpan"}
-                            </Button>
-                            <Button
-                                loading={isAddLoading}
-                                type="primary"
-                                onClick={handleSave}
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Row>
-                    <BoxContainer
-                        title={
-                            <Typography.Title style={{ color: "white" }} level={5}>
-                                {isRevision ? "Revisi" : "Edit"} Surat Perintah
-                                Membayar
-                            </Typography.Title>
-                        }
-                    >
-                        <Container>
-                            <Row gutter={30}>
-                                <Col span={12}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledTextInput
-                                                control={control}
-                                                name="spm_number"
-                                                label="Nomor"
-                                                placeholder="Nomor"
-                                            />
-                                        </Col>
-                                    </Row>
+                        <Row
+                            align="middle"
+                            justify="end"
+                            style={{ marginBottom: "10px" }}
+                        >
+                            <Space direction="horizontal">
+                                <Button
+                                    loading={isDraftLoading}
+                                    type="default"
+                                    onClick={
+                                        isRevision ? handleCancel : handleDraft
+                                    }
+                                >
+                                    {isRevision ? "Batal" : "Simpan"}
+                                </Button>
+                                <Button
+                                    loading={isAddLoading}
+                                    type="primary"
+                                    onClick={handleSave}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </Row>
+                        <BoxContainer
+                            title={
+                                <Typography.Title
+                                    style={{ color: "white" }}
+                                    level={5}
+                                >
+                                    {isRevision ? "Revisi" : "Edit"} Surat
+                                    Perintah Membayar
+                                </Typography.Title>
+                            }
+                        >
+                            <Container>
+                                <Row gutter={30}>
+                                    <Col span={12}>
+                                        <Row justify="start">
+                                            <Col md={{ span: 24 }}>
+                                                <ControlledTextInput
+                                                    control={control}
+                                                    name="spm_number"
+                                                    label="Nomor"
+                                                    placeholder="Nomor"
+                                                />
+                                            </Col>
+                                        </Row>
 
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                Penerima Bantuan
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text>
-                                                {data?.spm_data
-                                                    ?.beneficiary_name || "-"}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row>
-
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                Assessment
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    data?.assessment_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {data?.assessment_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
-
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                Memo Penyaluran
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    data
-                                                        ?.distribution_memo_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {data
-                                                    ?.distribution_memo_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
-
-                                    {data?.pks_attachment && (
                                         <Row
                                             justify="start"
                                             style={{ marginTop: "15px" }}
                                         >
                                             <Col md={{ span: 12 }}>
                                                 <Typography.Text type="secondary">
-                                                    PKS
+                                                    Penerima Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text>
+                                                    {data?.spm_data
+                                                        ?.beneficiary_name ||
+                                                        "-"}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    Assessment
                                                 </Typography.Text>
                                             </Col>
                                             <Col md={{ span: 12 }}>
@@ -324,242 +266,309 @@ const Edit = (props: TPropsEditSPM) => {
                                                     }}
                                                     target="_blank"
                                                     href={
-                                                        data?.pks_attachment
+                                                        data
+                                                            ?.assessment_attachment
                                                             ?.upload_file_url
                                                     }
                                                 >
-                                                    {data?.pks_attachment
+                                                    {data?.assessment_attachment
                                                         ?.upload_file || "-"}
                                                 </Typography.Link>
                                             </Col>
                                         </Row>
-                                    )}
 
-                                    <Row
-                                        gutter={30}
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col
-                                            md={{ span: 12 }}
-                                            style={{ display: "flex" }}
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
                                         >
-                                            <Typography.Text
-                                                style={{
-                                                    margin: "5px 1rem 5px 0",
-                                                }}
-                                            >
-                                                Lampiran SPM
-                                            </Typography.Text>
-                                            <ControlledFileInput
-                                                placeholder="Tambah File"
-                                                label=""
-                                                control={control}
-                                                name="upload_file"
-                                                labelCol={{ xs: 24 }}
-                                                module="spm"
-                                                prefix="spm"
-                                                fileVersion={1}
-                                                accept={docFileType}
-                                                defaultFileList={[
-                                                    {
-                                                        uid: data?.spm_data?.spm_id?.toString(),
-                                                        name: data
-                                                            ?.spm_attachment
-                                                            ?.upload_file,
-                                                        fileName:
-                                                            data?.spm_attachment
-                                                                ?.upload_file,
-                                                        status: "done",
-                                                        url: data
-                                                            ?.spm_attachment
-                                                            ?.upload_file_url,
-                                                    },
-                                                ]}
-                                            />
-                                        </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Link
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                    target="_blank"
+                                                    href={
+                                                        data
+                                                            ?.distribution_memo_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data
+                                                        ?.distribution_memo_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
 
-                                        <Col md={{ span: 12 }}>
-                                            <Button
-                                                target="_blank"
-                                                href={
-                                                    props.spmAttachmentTemplate
-                                                }
-                                                icon={
-                                                    <img
-                                                        src="/images/download.svg"
+                                        {data?.pks_attachment && (
+                                            <Row
+                                                justify="start"
+                                                style={{ marginTop: "15px" }}
+                                            >
+                                                <Col md={{ span: 12 }}>
+                                                    <Typography.Text type="secondary">
+                                                        PKS
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col md={{ span: 12 }}>
+                                                    <Typography.Link
+                                                        italic
                                                         style={{
-                                                            marginRight: "10px",
+                                                            color: "#01058A",
                                                         }}
-                                                    />
-                                                }
-                                                style={{
-                                                    color: "#01048A",
-                                                    borderColor: "#01048A",
-                                                }}
+                                                        target="_blank"
+                                                        href={
+                                                            data?.pks_attachment
+                                                                ?.upload_file_url
+                                                        }
+                                                    >
+                                                        {data?.pks_attachment
+                                                            ?.upload_file ||
+                                                            "-"}
+                                                    </Typography.Link>
+                                                </Col>
+                                            </Row>
+                                        )}
+
+                                        <Row
+                                            gutter={30}
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col
+                                                md={{ span: 12 }}
+                                                style={{ display: "flex" }}
                                             >
-                                                Download Template SPM
-                                            </Button>
-                                        </Col>
-                                    </Row>
-                                </Col>
+                                                <Typography.Text
+                                                    style={{
+                                                        margin: "5px 1rem 5px 0",
+                                                    }}
+                                                >
+                                                    Lampiran SPM
+                                                </Typography.Text>
+                                                <ControlledFileInput
+                                                    placeholder="Tambah File"
+                                                    label=""
+                                                    control={control}
+                                                    name="upload_file"
+                                                    labelCol={{ xs: 24 }}
+                                                    module="spm"
+                                                    prefix="spm"
+                                                    fileVersion={1}
+                                                    accept={docFileType}
+                                                    defaultFileList={[
+                                                        {
+                                                            uid: data?.spm_data?.spm_id?.toString(),
+                                                            name: data
+                                                                ?.spm_attachment
+                                                                ?.upload_file,
+                                                            fileName:
+                                                                data
+                                                                    ?.spm_attachment
+                                                                    ?.upload_file,
+                                                            status: "done",
+                                                            url: data
+                                                                ?.spm_attachment
+                                                                ?.upload_file_url,
+                                                        },
+                                                    ]}
+                                                />
+                                            </Col>
 
-                                <Col span={12}>
-                                    <Row justify="start">
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                showSearch
-                                                name="proposal_id"
-                                                label="Nomor Proposal - Judul Proposal"
-                                                placeholder="Pilih Nomor Proposal - Judul Proposal"
-                                                optionFilterProp="children"
-                                                control={control}
-                                                options={proposalOptions}
-                                                disabled={isRevision}
-                                            />
-                                        </Col>
-                                    </Row>
+                                            <Col md={{ span: 12 }}>
+                                                <Button
+                                                    target="_blank"
+                                                    href={
+                                                        props.spmAttachmentTemplate
+                                                    }
+                                                    icon={
+                                                        <img
+                                                            src="/images/download.svg"
+                                                            style={{
+                                                                marginRight:
+                                                                    "10px",
+                                                            }}
+                                                        />
+                                                    }
+                                                    style={{
+                                                        color: "#01048A",
+                                                        borderColor: "#01048A",
+                                                    }}
+                                                >
+                                                    Download Template SPM
+                                                </Button>
+                                            </Col>
+                                        </Row>
+                                    </Col>
 
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                FPKK
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    data?.fpkk_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {data?.fpkk_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
+                                    <Col span={12}>
+                                        <Row justify="start">
+                                            <Col md={{ span: 24 }}>
+                                                <ControlledSelectInput
+                                                    showSearch
+                                                    name="proposal_id"
+                                                    label="Nomor Proposal - Judul Proposal"
+                                                    placeholder="Pilih Nomor Proposal - Judul Proposal"
+                                                    optionFilterProp="children"
+                                                    control={control}
+                                                    options={proposalOptions}
+                                                    disabled={isRevision}
+                                                />
+                                            </Col>
+                                        </Row>
 
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                BAST
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Link
-                                                italic
-                                                style={{
-                                                    color: "#01058A",
-                                                }}
-                                                target="_blank"
-                                                href={
-                                                    data?.bast_attachment
-                                                        ?.upload_file_url
-                                                }
-                                            >
-                                                {data?.bast_attachment
-                                                    ?.upload_file || "-"}
-                                            </Typography.Link>
-                                        </Col>
-                                    </Row>
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    FPKK
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Link
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                    target="_blank"
+                                                    href={
+                                                        data?.fpkk_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data?.fpkk_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
 
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text type="secondary">
-                                                Jumlah Bantuan
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col md={{ span: 12 }}>
-                                            <Typography.Text>
-                                                {toCurrency(
-                                                    data?.spm_data
-                                                        ?.payment_amount,
-                                                )}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row>
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    BAST
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Link
+                                                    italic
+                                                    style={{
+                                                        color: "#01058A",
+                                                    }}
+                                                    target="_blank"
+                                                    href={
+                                                        data?.bast_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                >
+                                                    {data?.bast_attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
 
-                                    <Row
-                                        justify="start"
-                                        style={{ marginTop: "15px" }}
-                                    >
-                                        <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                showSearch
-                                                name="payment_type"
-                                                label="Metode Pembayaran"
-                                                placeholder="Pilih metode pembayaran"
-                                                optionFilterProp="children"
-                                                control={control}
-                                                options={paymentTypeOptions}
-                                            />
-                                        </Col>
-                                    </Row>
-                                </Col>
-                            </Row>
-                        </Container>
-                    </BoxContainer>
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text type="secondary">
+                                                    Jumlah Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col md={{ span: 12 }}>
+                                                <Typography.Text>
+                                                    {toCurrency(
+                                                        data?.spm_data
+                                                            ?.payment_amount,
+                                                    )}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
 
-                    <BoxContainer
-                        title={
-                            <Row justify="space-between" align="middle">
-                                <Col>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ marginBottom: 0, color: "white" }}
-                                    >
-                                        Daftar Dokumen Pendukung
-                                    </Typography.Title>
-                                </Col>
-                            </Row>
-                        }
-                    >
-                        <Table
-                            rowSelection={{
-                                type: "checkbox",
-                                onChange: (
-                                    selectedRowKeys: React.Key[],
-                                    selectedRows: TSPMProposalBeneficiaryDocument[],
-                                ) => {
-                                    setSelectedRows(selectedRows);
-                                    setValue(
-                                        "beneficiary_document_ids",
-                                        selectedRows.map(
-                                            (selectedRow) =>
-                                                selectedRow.document_id,
-                                        ),
-                                    );
-                                },
-                                getCheckboxProps: (
-                                    record: TSPMProposalBeneficiaryDocument,
-                                ) => ({
-                                    name: record.document_name,
-                                }),
-                                selectedRowKeys: selectedRows?.map((row) =>
-                                    row.document_id.toString(),
-                                ),
-                            }}
-                            columns={columns}
-                            dataSource={data?.listBeneficiaryDocuments}
-                            rowKey={(record) => record.document_id.toString()}
-                            pagination={false}
-                        />
-                    </BoxContainer>
-                </Form>
+                                        <Row
+                                            justify="start"
+                                            style={{ marginTop: "15px" }}
+                                        >
+                                            <Col md={{ span: 24 }}>
+                                                <ControlledSelectInput
+                                                    showSearch
+                                                    name="payment_type"
+                                                    label="Metode Pembayaran"
+                                                    placeholder="Pilih metode pembayaran"
+                                                    optionFilterProp="children"
+                                                    control={control}
+                                                    options={paymentTypeOptions}
+                                                />
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                </Row>
+                            </Container>
+                        </BoxContainer>
+
+                        <BoxContainer
+                            title={
+                                <Row justify="space-between" align="middle">
+                                    <Col>
+                                        <Typography.Title
+                                            level={5}
+                                            style={{
+                                                marginBottom: 0,
+                                                color: "white",
+                                            }}
+                                        >
+                                            Daftar Dokumen Pendukung
+                                        </Typography.Title>
+                                    </Col>
+                                </Row>
+                            }
+                        >
+                            <Table
+                                rowSelection={{
+                                    type: "checkbox",
+                                    onChange: (
+                                        selectedRowKeys: React.Key[],
+                                        selectedRows: TSPMProposalBeneficiaryDocument[],
+                                    ) => {
+                                        setSelectedRows(selectedRows);
+                                        setValue(
+                                            "beneficiary_document_ids",
+                                            selectedRows.map(
+                                                (selectedRow) =>
+                                                    selectedRow.document_id,
+                                            ),
+                                        );
+                                    },
+                                    getCheckboxProps: (
+                                        record: TSPMProposalBeneficiaryDocument,
+                                    ) => ({
+                                        name: record.document_name,
+                                    }),
+                                    selectedRowKeys: selectedRows?.map((row) =>
+                                        row.document_id.toString(),
+                                    ),
+                                }}
+                                columns={columns}
+                                dataSource={data?.listBeneficiaryDocuments}
+                                rowKey={(record) =>
+                                    record.document_id.toString()
+                                }
+                                pagination={false}
+                            />
+                        </BoxContainer>
+                    </Form>
+                </MainContent>
             </Main>
         </>
     );
