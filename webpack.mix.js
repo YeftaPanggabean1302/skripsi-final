@@ -19,7 +19,7 @@ mix.webpackConfig({
         lessOptions: {
             javascriptEnabled: true,
             modifyVars: {
-                "primary-color": "#01048A",
+                "primary-color": "#007AA9",
                 "secondary-color": "#F5F6FF",
                 "tertiary-color": "#EEEFF7",
                 "semi-black": "#25233A",
@@ -32,6 +32,11 @@ mix.webpackConfig({
                 "table-header-bg": "#FAFAFE",
                 "table-border-radius-base": "6px",
                 "table-row-hover-bg": "#bae7ff",
+                "blue-primary-1": "#0B3C55",
+                "blue-primary-2": "#1B4A62",
+                "blue-primary-3": "#255872",
+                "blue-primary-4": "#007AA9",
+                "blue-primary-5": "#00A0DE",
             },
         },
     });

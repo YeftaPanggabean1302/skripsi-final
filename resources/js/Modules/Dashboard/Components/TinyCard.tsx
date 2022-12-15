@@ -7,9 +7,10 @@ interface ITinyCardProps {
     linkDetail?: string;
     data: number | string;
     style?: React.CSSProperties;
+    icon?: React.ReactNode;
 }
 
-const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
+const TinyCard = ({ title, linkDetail, data, style, icon }: ITinyCardProps) => (
     <Card style={style}>
         <Row justify="space-between" align="middle">
             <Col>
@@ -33,6 +34,9 @@ const TinyCard = ({ title, linkDetail, data, style }: ITinyCardProps) => (
                         <Typography.Link>Detail</Typography.Link>
                     </Link>
                 )}
+            </Col>
+            <Col>
+                {icon}
             </Col>
         </Row>
     </Card>

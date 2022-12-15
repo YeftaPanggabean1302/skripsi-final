@@ -4,11 +4,11 @@ import PieChart from "@/Components/Chart/Pie";
 import ProgressChart from "@/Components/Chart/Progress";
 import { Col, Divider, List, Row, Space, Table, Typography } from "antd";
 import React from "react";
-import { DashboardLayout } from "@/Layouts/Dashboard";
 import { generatePalette, toCurrency } from "@/Utils/utils";
 import TinyCard from "@/Modules/Dashboard/Components/TinyCard";
 import Card from "@/Modules/Dashboard/Components/Card";
 import { FilterForm } from "@/Modules/Dashboard/Components";
+import { Main } from "@/Layouts/Main";
 
 interface IDistributionMemoCommitmentPercentageRow {
     region: string;
@@ -75,7 +75,7 @@ const distributionMemoColumns = [
 
 const Dashboard = (props: IDashboardProps): JSX.Element => {
     return (
-        <DashboardLayout title="Dashboard">
+        <Main title="Dashboard">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <FilterForm />
@@ -86,6 +86,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             data={props.total_proposal}
                             title="Jumlah Proposal"
                             linkDetail="/proposals"
+                            style={{
+                                background: '#DAE8EF'
+                            }}
+                            icon={
+                                <img src="images/contained-file-star-blue.svg" />
+                            }
                         />
                     </Col>
                 )}
@@ -95,6 +101,9 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             data={props.total_program_realization}
                             title="Jumlah Realisasi Program"
                             linkDetail="/spm"
+                            icon={
+                                <img src="images/contained-check-gray.svg" />
+                            }
                         />
                     </Col>
                 )}
@@ -105,7 +114,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             title="Presentase Realisasi Anggaran"
                             style={{
                                 height: "100%",
+                                background: '#F8E2E2'
                             }}
+                            icon={
+                                <img src="images/contained-circle-split-red.svg" />
+                            }
                         />
                     </Col>
                 )}
@@ -124,7 +137,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .proposal_progress_percentages[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -169,7 +182,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             value: Number(
                                                 props
                                                     .proposal_progress_percentages[
-                                                    key
+                                                key
                                                 ],
                                             ),
                                         }))}
@@ -603,7 +616,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .paid_proposal_by_stakeholder[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -650,7 +663,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 value: Number(
                                                     props
                                                         .paid_proposal_by_stakeholder[
-                                                        key
+                                                    key
                                                     ],
                                                 ),
                                             }))}
@@ -820,7 +833,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     value: Number(
                                                         props
                                                             .distribution_memo_commitment_percentage[
-                                                            key
+                                                        key
                                                         ],
                                                     ),
                                                 }))}
@@ -882,7 +895,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     </Col>
                 )}
             </Row>
-        </DashboardLayout>
+        </Main>
     );
 };
 

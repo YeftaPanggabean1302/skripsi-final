@@ -241,14 +241,15 @@ export const PaletteCategory10 = [
 ];
 
 export const PaletteCategory9 = [
-    "#1AA7E8",
-    "#22B6FB",
+    "#0B3C55",
+    "#007AA9",
     "#5ACBFF",
+    "#FCA09F",
     "#D3ECBA",
     "#BDE297",
-    "#91CF52",
-    "#FDC0BF",
-    "#FCA09F",
+    "#9164F0",
+    "#8DDB3C",
+    "#E72626",
     "#FA615F",
 ];
 

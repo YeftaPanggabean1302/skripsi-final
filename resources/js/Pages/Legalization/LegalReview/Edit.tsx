@@ -149,8 +149,9 @@ const Edit = (props: IEditLegalReviewProps) => {
                         initialValues={{
                             legal_review_number: props.data.legal_review_number,
                             pks_id: Number(props.data.pks_id),
-                            legal_review_submission_id:
-                                Number(props.data.legal_review_submission_id),
+                            legal_review_submission_id: Number(
+                                props.data.legal_review_submission_id,
+                            ),
                             description: props.data.description,
                             upload_file: null,
                         }}

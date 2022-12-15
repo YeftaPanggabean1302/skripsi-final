@@ -1,13 +1,26 @@
 @import "~antd/dist/antd.less";
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
+:root {
+  --blue-primary-1: @blue-primary-1;
+  --blue-primary-2: @blue-primary-2;
+  --blue-primary-3: @blue-primary-3;
+  --blue-primary-4: @blue-primary-4;
+  --blue-primary-5: @blue-primary-5;
+}
+
 * {
     font-family: "Inter", sans-serif;
+}
+
+a, a.ant-typography, .ant-typography a {
+   color: var(--blue-primary-5);
 }
 
 .ant-menu-item,
 .ant-menu-submenu-title {
     height: 48px !important;
+    transition: all 0.2s !important;
 }
 
 .ant-menu-item-icon {
@@ -20,11 +33,18 @@
 .ant-menu-inline-collapsed .ant-menu-item-icon {
     margin-top: 0.725rem !important;
 }
-
 .ant-menu-item-selected > .ant-menu-item-icon {
-    color: @menu-highlight-color;
+    color: white;
 }
-
+.ant-menu-item-selected a,
+.ant-menu-item-selected a:hover {
+    color: white;
+}
+.ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu:hover .ant-menu-submenu-arrow {
+    color: white;
+}
 .ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
 .ant-menu-submenu-title:hover,
 .ant-menu-submenu:hover .ant-menu-submenu-arrow {
@@ -51,9 +71,18 @@
 .ant-table-thead > tr > th {
     font-weight: 600;
 }
+.ant-table-thead th.ant-table-column-has-sorters:hover {
+    background-color: #EAF1F4
+}
+.ant-table-thead th.ant-table-column-sort {
+    background-color: #EAF1F4
+}
+.ant-table-thead > tr > th {
+    background-color: #DAE8EF
+}
 .ant-table-tbody > tr.ant-table-row:hover > td,
 .ant-table-tbody > tr > td.ant-table-cell-row-hover {
-    background: #e9e9ff;
+    background: #EAF1F4;
 }
 
 .ant-table-thead > tr > th::before {
@@ -62,7 +91,7 @@
 
 .ant-pagination-item-active {
     border: unset;
-    background: #01048a;
+    background: var(--blue-primary-4);
 }
 .ant-pagination-item-active:hover {
     border: unset;
@@ -146,13 +175,13 @@
 }
 
 .sider {
-    background-color: #e7e9fc;
+    background-color: var(--blue-primary-1);
 }
 
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid #e7e8f2;
+    border-bottom: 1px solid var(--blue-primary-1);
     width: 100%;
 }
 
@@ -174,15 +203,15 @@
 .sider__company__title {
     font-size: 22px;
     white-space: nowrap;
-    color: @semi-black;
+    color: white;
 }
 
 .sider .ant-layout-sider-trigger {
-    background-color: #e7e9fc;
+    background-color: var(--blue-primary-1);
 }
 
 .sider .ant-menu.ant-menu-root {
-    background-color: #e7e9fc;
+    background-color: var(--blue-primary-1);
 }
 
 .data-table-menu__top-container {
@@ -230,17 +259,43 @@
 .permission__group {
     width: 100%;
 }
-
-.ant-menu:not(.ant-menu-horizontal) .ant-menu-item-selected {
-    background-color: white;
+.ant-menu.ant-menu-dark,
+.ant-menu-dark .ant-menu-sub,
+.ant-menu.ant-menu-dark .ant-menu-sub {
+    background: var(--blue-primary-1);
+}
+.ant-menu-dark .ant-menu-inline.ant-menu-sub {
+    background-color: inherit;
+}
+.ant-menu-dark .ant-menu-submenu-title:hover .ant-menu-item-icon,
+.ant-menu-dark .ant-menu-submenu-title:hover .anticon,
+.ant-menu-dark
+    .ant-menu-submenu-open
+    .ant-menu-submenu-title
+    .ant-menu-item-icon {
+    color: white;
+}
+.ant-menu-dark.ant-menu-dark:not(.ant-menu-horizontal) .ant-menu-item-selected {
+    background-color: #194961;
     font-weight: 500;
+}
+.ant-menu-dark.ant-menu-inline .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical-left .ant-menu-item::after,
+.ant-menu-dark.ant-menu-vertical-right .ant-menu-item::after {
+    border-right: 3px solid white;
+}
+.ant-menu-submenu-selected > .ant-menu-submenu-title > .ant-menu-title-content,
+.ant-menu-submenu-title:hover,
+.ant-menu-submenu:hover .ant-menu-submenu-arrow {
+    color: white !important;
 }
 
 .ant-menu-inline.ant-menu-root .ant-menu-item > .ant-menu-title-content {
     margin-left: 18px;
 }
 .ant-menu-sub.ant-menu-inline {
-    background: #e7e9fc;
+    background: var(--blue-primary-1);
 }
 
 .container-form {
@@ -276,7 +331,7 @@
 
 .btn-secondary,
 .btn-secondary:hover {
-    background-color: #01048a !important;
+    background-color: var(--blue-primary-4) !important;
     border: none !important;
 }
 
@@ -294,7 +349,8 @@
 }
 
 .ant-card-head {
-    color: #01058a;
+    color: white;
+    background-color: var(--blue-primary-4);
     font-size: 14px;
 }
 .ant-card-head-title {
@@ -313,7 +369,7 @@
 }
 
 .purple-text {
-    color: #01048a;
+    color: var(--blue-primary-5);
 }
 
 .react-quill {

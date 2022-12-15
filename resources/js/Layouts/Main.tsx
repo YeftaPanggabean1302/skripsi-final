@@ -93,14 +93,18 @@ const MenuIcon = ({
 );
 
 const MenuLabel = ({ label }: { label: string }) => (
-    <Typography.Text style={{ fontSize: "13px" }}>{label}</Typography.Text>
+    <span style={{ fontSize: "13px" }}>{label}</span>
 );
 
 const SubMenuLabel = ({ label }: { label: string }) => (
-    <Typography.Text style={{ fontSize: "12px" }}>{label}</Typography.Text>
+    <span style={{ fontSize: "12px" }}>{label}</span>
 );
 
-export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
+export const Main: React.FC<MainProps> = ({
+    children,
+    title,
+    breadcrumbs,
+}) => {
     const { success } = usePage().props;
 
     // User & Permission
@@ -400,7 +404,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
 
             <Sider
-                theme="light"
+                theme="dark"
                 collapsible
                 collapsed={collapsed}
                 trigger={null}
@@ -424,7 +428,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                     )}
                 </Space>
                 <Menu
-                    theme="light"
+                    theme="dark"
                     selectedKeys={selectedKeys}
                     openKeys={openKeys}
                     mode="inline"
@@ -434,14 +438,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
             </Sider>
             <Layout
                 style={{
-                    background: "#FFFFFF",
+                    background: "#F7F7FD",
                 }}
             >
                 <Header
                     style={{
                         padding: 0,
                         height: "70px",
-                        background: "#ffffff",
+                        background: "#007AA9",
                         borderBottom: "1px solid #E7E8F2",
                         display: "flex",
                         alignItems: "center",
@@ -452,7 +456,14 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         zIndex: 10,
                     }}
                 >
-                    <Space direction="horizontal" size={12} align="center">
+                    <Space
+                        direction="horizontal"
+                        size={12}
+                        align="center"
+                        style={{
+                            color: "white",
+                        }}
+                    >
                         {React.createElement(
                             collapsed ? MenuUnfoldOutlined : MenuFoldOutlined,
                             {
@@ -465,7 +476,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                 fontWeight: "600",
                                 lineHeight: "64px",
                                 fontSize: "20px",
-                                color: "#33343D",
+                                color: "inherit",
                             }}
                         >
                             {title}
@@ -516,7 +527,6 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                 direction="horizontal"
                                 size={0}
                                 style={{
-                                    borderLeft: "1px solid #E7E8F2",
                                     height: "100%",
                                     padding: "0 1rem",
                                     cursor: "pointer",
@@ -561,23 +571,29 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                         >
                             <Space
                                 style={{
-                                    borderLeft: "1px solid #E7E8F2",
                                     height: "100%",
                                     padding: "0 1rem",
                                     cursor: "pointer",
                                 }}
                                 size={0}
                             >
-                                <Avatar size={50} icon={<UserOutlined />} />
+                                <Avatar
+                                    size={50}
+                                    style={{ background: "#00A0DE" }}
+                                    icon={<UserOutlined color="white" />}
+                                />
                                 <Space
                                     className="profile-navigation__identity"
                                     direction="vertical"
                                     size={0}
                                 >
-                                    <Text>{userInfo?.name || "N/A"}</Text>
+                                    <Text style={{ color: "white" }}>
+                                        {userInfo?.name || "N/A"}
+                                    </Text>
                                     <Text
                                         type="secondary"
                                         style={{
+                                            color: "white",
                                             fontSize: "12px",
                                             marginTop: "-4px",
                                         }}
@@ -587,7 +603,7 @@ export const Main: React.FC<MainProps> = ({ children, title, breadcrumbs }) => {
                                 </Space>
                                 <CaretDownOutlined
                                     className="profile-navigation__icon"
-                                    style={{ color: "#A7A9C0" }}
+                                    style={{ color: "white" }}
                                 />
                             </Space>
                         </Dropdown>

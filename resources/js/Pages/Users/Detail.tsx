@@ -15,6 +15,8 @@ import { TDataUser } from "@/Modules/User";
 import { Link } from "@inertiajs/inertia-react";
 import { Inertia } from "@inertiajs/inertia";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import { Permission } from "@/Enums/Permission";
+import { checkPermission } from "@/Utils/utils";
 
 type TDataUserDetail = TDataUser & {
     role_id: number;
@@ -25,10 +27,27 @@ type TPropsUser = {
     data: TDataUserDetail;
     id: string;
     isUpdate: boolean;
+    user: {
+        info: TDataUser;
+    };
 };
 
 const DetailPage = (props: TPropsUser): JSX.Element => {
-    const { data } = props;
+    const { data, user } = props;
+    const { permissions } = user.info.role;
+
+    const isHasPermissionCreate = checkPermission(
+        permissions,
+        Permission.tambahUser,
+    );
+    const isHasPermissionUpdate = checkPermission(
+        permissions,
+        Permission.editUser,
+    );
+    const isHasPermissionDelete = checkPermission(
+        permissions,
+        Permission.hapusUser,
+    );
 
     const syncHandler = () => {
         return Inertia.post(
@@ -64,42 +83,42 @@ const DetailPage = (props: TPropsUser): JSX.Element => {
             ]}
         >
             <Row
-                justify="space-between"
+                justify="end"
                 style={{
                     width: "100%",
                 }}
             >
-                <Typography.Title
-                    level={2}
-                    style={{
-                        color: "#01048A",
-                    }}
-                >
-                    {/* {data.name} */}
-                </Typography.Title>
                 <Space direction="horizontal" size={10}>
-                    <Button
-                        onClick={syncHandler}
-                        type="primary"
-                        style={{
-                            backgroundColor: "#1890FF",
-                        }}
-                    >
-                        <img
-                            src="/images/sync-icon.svg"
-                            alt="sync"
-                            style={{ marginRight: "12px" }}
-                        />
-                        Sync
-                    </Button>
-                    <Button type="ghost">
-                        <Link href={`${Route.UpdateUser}/${data.id}`}>
-                            Edit
-                        </Link>
-                    </Button>
-                    <Button danger onClick={deleteHandler} type="primary">
-                        Hapus
-                    </Button>
+                    {isHasPermissionCreate && (
+                        <Button
+                            onClick={syncHandler}
+                            type="primary"
+                            style={{
+                                backgroundColor: "#1890FF",
+                            }}
+                        >
+                            <img
+                                src="/images/sync-icon.svg"
+                                alt="sync"
+                                style={{ marginRight: "12px" }}
+                            />
+                            Sync
+                        </Button>
+                    )}
+
+                    {isHasPermissionUpdate && (
+                        <Button type="ghost">
+                            <Link href={`${Route.UpdateUser}/${data.id}`}>
+                                Edit
+                            </Link>
+                        </Button>
+                    )}
+
+                    {isHasPermissionDelete && (
+                        <Button danger onClick={deleteHandler} type="primary">
+                            Hapus
+                        </Button>
+                    )}
                 </Space>
             </Row>
             <Row className="detail-card">
