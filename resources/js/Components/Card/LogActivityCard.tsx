@@ -37,7 +37,7 @@ const LogActivityCard = ({
             headStyle={{
                 borderBottom: "1.5px solid #dadada",
             }}
-            title={title}
+            title={<div>{title} Icon</div>}
             bodyStyle={{
                 flexGrow: 1,
                 display: "flex",

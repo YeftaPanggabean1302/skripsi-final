@@ -1,5 +1,5 @@
 import { TLogAttachment } from "@/Modules/Common";
-import { Col, Row, Space, Typography } from "antd";
+import { Col, Empty, Row, Space, Typography } from "antd";
 import React from "react";
 
 interface IProps {
@@ -12,39 +12,44 @@ const LoghistoryFile = (props: IProps) => {
                 direction="vertical"
                 size="middle"
                 className="card-scroll"
-                style={{ position: "absolute" }}
+                style={{ width: "100%" }}
             >
-                {props.logs?.map((log, logIdx) => (
-                    <Row key={`${log.created_at + logIdx}`}>
-                        <Col span={7}>
-                            <Typography.Text style={{ color: "#01048A" }}>
-                                {log.causer_name}
-                            </Typography.Text>
-                        </Col>
-                        <Col span={10}>
-                            <Typography.Link
-                                href={log.attachment.upload_file_url}
-                                target="_blank"
-                                type="secondary"
-                                style={{
-                                    wordBreak: "break-all",
-                                }}
-                            >
-                                {log.attachment.upload_file}
-                            </Typography.Link>
-                        </Col>
-                        <Col
-                            span={7}
-                            style={{
-                                paddingLeft: "5px",
-                            }}
-                        >
-                            <Typography.Text type="secondary">
-                                {log.created_at}
-                            </Typography.Text>
-                        </Col>
-                    </Row>
-                ))}
+                {props.logs?.length ? (
+                    props.logs.map((log, logIdx) => (
+                        <Row key={`${log.created_at + logIdx}`}>
+                            <Col span={24}>
+                                <Space>
+                                    <Typography.Text
+                                        style={{
+                                            color: "var(--blue-primary-1)",
+                                        }}
+                                    >
+                                        {log.causer_name}
+                                    </Typography.Text>
+                                    <Typography.Text
+                                        style={{ color: "#999999" }}
+                                    >
+                                        {log.created_at}
+                                    </Typography.Text>
+                                </Space>
+                            </Col>
+                            <Col span={24}>
+                                <Typography.Link
+                                    href={log.attachment.upload_file_url}
+                                    target="_blank"
+                                    type="secondary"
+                                    style={{
+                                        wordBreak: "break-all",
+                                    }}
+                                >
+                                    {log.attachment.upload_file}
+                                </Typography.Link>
+                            </Col>
+                        </Row>
+                    ))
+                ) : (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                )}
             </Space>
         </div>
     );

@@ -62,15 +62,9 @@ function getItem(
     };
 }
 
-type BreadcrumbItem = {
-    label: string;
-    href: string;
-};
-
 type MainProps = {
     children: React.ReactNode;
     title: string;
-    breadcrumbs?: BreadcrumbItem[];
 };
 
 const MenuIcon = ({
@@ -100,11 +94,7 @@ const SubMenuLabel = ({ label }: { label: string }) => (
     <span style={{ fontSize: "12px" }}>{label}</span>
 );
 
-export const Main: React.FC<MainProps> = ({
-    children,
-    title,
-    breadcrumbs,
-}) => {
+export const Main: React.FC<MainProps> = ({ children, title }) => {
     const { success } = usePage().props;
 
     // User & Permission
@@ -120,220 +110,220 @@ export const Main: React.FC<MainProps> = ({
         permissionKeys.includes(
             Permission.daftarPengajuanLegalReview.toString(),
         ) &&
-        getItem(
-            <SubMenuLabel label="Pengajuan Legal Review" />,
-            Route.LegalReviewSubmission,
-        ),
+            getItem(
+                <SubMenuLabel label="Pengajuan Legal Review" />,
+                Route.LegalReviewSubmission,
+            ),
         permissionKeys.includes(Permission.daftarLegalReview.toString()) &&
-        getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
+            getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
     ].filter((e) => e);
 
     const items = userInfo
         ? [
-            getItem(
-                <MenuLabel label="Dashboard" />,
-                Route.Dashboard,
-                <MenuIcon icon={<DashboardIcon />} />,
-            ),
-            getItem(
-                <MenuLabel label="Data Pengguna" />,
-                "#IAM",
-                <MenuIcon icon={<UserIcon />} />,
-                [
-                    permissionKeys.includes(
-                        Permission.daftarUser.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Pengguna" />,
-                        Route.User,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarRole.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Peran & Akses" />,
-                        Route.RolePermission,
-                    ),
-                ],
-            ),
-            getItem(
-                <MenuLabel label="Master Data" />,
-                "#MD",
-                <MenuIcon icon={<MasterDataIcon />} />,
-                [
-                    permissionKeys.includes(
-                        Permission.daftarSektor.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Sektor" />,
-                        Route.Sectors,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarWilayah.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Wilayah" />,
-                        Route.Locations,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarTemplateForm.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Template Form" />,
-                        Route.TemplateForm,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarTemplateNotifikasi.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Whatsapp Template" />,
-                        Route.WhatsappTemplate,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarPenerimaBantuan.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Penerima Bantuan" />,
-                        Route.Beneficiary,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarDokumenPendukung.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Dokumen Pendukung" />,
-                        Route.SupportDocument,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarStakeholder.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Stakeholder" />,
-                        Route.Stakeholders,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarHeadcount.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Headcount" />,
-                        Route.Headcounts,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarReminder.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Reminder" />,
-                        Route.Reminder,
-                    ),
-                    permissionKeys.includes(
-                        Permission.daftarTemplateNotifikasi.toString(),
-                    ) &&
-                    getItem(
-                        <SubMenuLabel label="Notifikasi" />,
-                        Route.Notification,
-                    ),
-                ],
-            ),
-            permissionKeys.includes(Permission.daftarProposal.toString()) &&
-            getItem(
-                <MenuLabel label="Proposal" />,
-                Route.Proposals,
-                <MenuIcon icon={<ProposalIcon />} />,
-            ),
-            permissionKeys.includes(
-                Permission.daftarMemoPenyaluran.toString(),
-            ) &&
-            getItem(
-                <MenuLabel label="Memo Penyaluran" />,
-                Route.DistributionMemo,
-                <MenuIcon icon={<MemoIcon />} />,
-            ),
-            permissionKeys.includes(Permission.daftarFpkk.toString()) &&
-            getItem(
-                <MenuLabel label="FPKK" />,
-                Route.FPKK,
-                <MenuIcon icon={<FpkkIcon />} />,
-            ),
-            permissionKeys.includes(Permission.daftarBast.toString()) &&
-            getItem(
-                <MenuLabel label="BAST" />,
-                Route.BAST,
-                <MenuIcon icon={<BastIcon />} />,
-            ),
-            legalReviewChildItems.length &&
-            getItem(
-                <MenuLabel label="Legal Review" />,
-                "#LG",
-                <MenuIcon icon={<LegalizationIcon />} />,
-                legalReviewChildItems,
-            ),
-            permissionKeys.includes(Permission.daftarPks.toString()) &&
-            getItem(
-                <MenuLabel label="PKS" />,
-                "#PKS",
-                <MenuIcon icon={<PksIcon />} />,
-                [
-                    getItem(
-                        <SubMenuLabel label="Draft PKS" />,
-                        Route.DraftPKS,
-                    ),
-                    getItem(<SubMenuLabel label="PKS" />, Route.PKS),
-                ],
-            ),
-            permissionKeys.includes(Permission.daftarSpmpum.toString()) &&
-            getItem(
-                <MenuLabel label="SPM/PUM" />,
-                Route.SPM,
-                <MenuIcon icon={<SpmIcon />} />,
-            ),
-            permissionKeys.includes(
-                Permission.daftarPemantauanProgram.toString(),
-            ) &&
-            getItem(
-                <MenuLabel label="Pemantauan Program" />,
-                Route.ProgramMonitoring,
-                <MenuIcon icon={<MonitoringIcon />} />,
-            ),
-            getItem(
-                <MenuLabel label="Laporan" />,
-                "#report",
-                <MenuIcon icon={<ReportIcon />} />,
-                [
-                    getItem(
-                        <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
-                        Route.ReportSector,
-                    ),
-                    getItem(
-                        <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
-                        Route.ReportSectorBudget,
-                    ),
-                    getItem(
-                        <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
-                        Route.ReportSectorRecap,
-                    ),
-                    getItem(
-                        <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
-                        Route.ReportStakeholderBudget,
-                    ),
-                ],
-            ),
-        ].filter((item) => {
-            // check if it has child/sub menu
-            if (!item.children) {
-                return true;
-            }
+              getItem(
+                  <MenuLabel label="Dashboard" />,
+                  Route.Dashboard,
+                  <MenuIcon icon={<DashboardIcon />} />,
+              ),
+              getItem(
+                  <MenuLabel label="Data Pengguna" />,
+                  "#IAM",
+                  <MenuIcon icon={<UserIcon />} />,
+                  [
+                      permissionKeys.includes(
+                          Permission.daftarUser.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Pengguna" />,
+                              Route.User,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarRole.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Peran & Akses" />,
+                              Route.RolePermission,
+                          ),
+                  ],
+              ),
+              getItem(
+                  <MenuLabel label="Master Data" />,
+                  "#MD",
+                  <MenuIcon icon={<MasterDataIcon />} />,
+                  [
+                      permissionKeys.includes(
+                          Permission.daftarSektor.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Sektor" />,
+                              Route.Sectors,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarWilayah.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Wilayah" />,
+                              Route.Locations,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateForm.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Template Form" />,
+                              Route.TemplateForm,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Whatsapp Template" />,
+                              Route.WhatsappTemplate,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarPenerimaBantuan.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Penerima Bantuan" />,
+                              Route.Beneficiary,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarDokumenPendukung.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Dokumen Pendukung" />,
+                              Route.SupportDocument,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarStakeholder.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Stakeholder" />,
+                              Route.Stakeholders,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarHeadcount.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Headcount" />,
+                              Route.Headcounts,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarReminder.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Reminder" />,
+                              Route.Reminder,
+                          ),
+                      permissionKeys.includes(
+                          Permission.daftarTemplateNotifikasi.toString(),
+                      ) &&
+                          getItem(
+                              <SubMenuLabel label="Notifikasi" />,
+                              Route.Notification,
+                          ),
+                  ],
+              ),
+              permissionKeys.includes(Permission.daftarProposal.toString()) &&
+                  getItem(
+                      <MenuLabel label="Proposal" />,
+                      Route.Proposals,
+                      <MenuIcon icon={<ProposalIcon />} />,
+                  ),
+              permissionKeys.includes(
+                  Permission.daftarMemoPenyaluran.toString(),
+              ) &&
+                  getItem(
+                      <MenuLabel label="Memo Penyaluran" />,
+                      Route.DistributionMemo,
+                      <MenuIcon icon={<MemoIcon />} />,
+                  ),
+              permissionKeys.includes(Permission.daftarFpkk.toString()) &&
+                  getItem(
+                      <MenuLabel label="FPKK" />,
+                      Route.FPKK,
+                      <MenuIcon icon={<FpkkIcon />} />,
+                  ),
+              permissionKeys.includes(Permission.daftarBast.toString()) &&
+                  getItem(
+                      <MenuLabel label="BAST" />,
+                      Route.BAST,
+                      <MenuIcon icon={<BastIcon />} />,
+                  ),
+              legalReviewChildItems.length &&
+                  getItem(
+                      <MenuLabel label="Legal Review" />,
+                      "#LG",
+                      <MenuIcon icon={<LegalizationIcon />} />,
+                      legalReviewChildItems,
+                  ),
+              permissionKeys.includes(Permission.daftarPks.toString()) &&
+                  getItem(
+                      <MenuLabel label="PKS" />,
+                      "#PKS",
+                      <MenuIcon icon={<PksIcon />} />,
+                      [
+                          getItem(
+                              <SubMenuLabel label="Draft PKS" />,
+                              Route.DraftPKS,
+                          ),
+                          getItem(<SubMenuLabel label="PKS" />, Route.PKS),
+                      ],
+                  ),
+              permissionKeys.includes(Permission.daftarSpmpum.toString()) &&
+                  getItem(
+                      <MenuLabel label="SPM/PUM" />,
+                      Route.SPM,
+                      <MenuIcon icon={<SpmIcon />} />,
+                  ),
+              permissionKeys.includes(
+                  Permission.daftarPemantauanProgram.toString(),
+              ) &&
+                  getItem(
+                      <MenuLabel label="Pemantauan Program" />,
+                      Route.ProgramMonitoring,
+                      <MenuIcon icon={<MonitoringIcon />} />,
+                  ),
+              getItem(
+                  <MenuLabel label="Laporan" />,
+                  "#report",
+                  <MenuIcon icon={<ReportIcon />} />,
+                  [
+                      getItem(
+                          <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
+                          Route.ReportSector,
+                      ),
+                      getItem(
+                          <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
+                          Route.ReportSectorBudget,
+                      ),
+                      getItem(
+                          <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
+                          Route.ReportSectorRecap,
+                      ),
+                      getItem(
+                          <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
+                          Route.ReportStakeholderBudget,
+                      ),
+                  ],
+              ),
+          ].filter((item) => {
+              // check if it has child/sub menu
+              if (!item.children) {
+                  return true;
+              }
 
-            // run when there is child/sub menu
-            const childMenu = item.children.filter(
-                (child: boolean | MenuItem) => child !== false,
-            );
+              // run when there is child/sub menu
+              const childMenu = item.children.filter(
+                  (child: boolean | MenuItem) => child !== false,
+              );
 
-            if (childMenu.length > 0) {
-                return true;
-            }
+              if (childMenu.length > 0) {
+                  return true;
+              }
 
-            // default return false
-            return false;
-        })
+              // default return false
+              return false;
+          })
         : [];
 
     const [collapsed, setCollapsed] = useState(false);
@@ -580,9 +570,7 @@ export const Main: React.FC<MainProps> = ({
                                 <Avatar
                                     size={50}
                                     style={{ background: "#00A0DE" }}
-                                    icon={
-                                        <img src="/images/avatar.png" />
-                                    }
+                                    icon={<img src="/images/avatar.png" />}
                                 />
                                 <Space
                                     className="profile-navigation__identity"
@@ -611,43 +599,9 @@ export const Main: React.FC<MainProps> = ({
                         </Dropdown>
                     </Space>
                 </Header>
-                <Content
-                    style={{
-                        margin: "0 24px",
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    {!!breadcrumbs?.length && (
-                        <Breadcrumb
-                            separator="&#8226;"
-                            style={{
-                                marginTop: "16px",
-                            }}
-                        >
-                            {breadcrumbs.map(({ label, href }, index) => (
-                                <Breadcrumb.Item key={index}>
-                                    {href ? (
-                                        <InertiaLink href={href}>
-                                            {label}
-                                        </InertiaLink>
-                                    ) : (
-                                        label
-                                    )}
-                                </Breadcrumb.Item>
-                            ))}
-                        </Breadcrumb>
-                    )}
-                    <div
-                        style={{
-                            paddingBottom: "16px",
-                            paddingTop: "16px",
-                            flexGrow: 1,
-                        }}
-                    >
-                        {children}
-                    </div>
-                </Content>
+                <Layout hasSider>
+                    <div style={{ display: "flex", flex: "1" }}>{children}</div>
+                </Layout>
             </Layout>
         </Layout>
     );

@@ -25,10 +25,13 @@ import { toCapitalCase } from "@/Utils/string";
 import { TDataUser } from "@/Modules/User";
 import { checkPermission, toCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
+import LogSidebar from "@/Components/Sidebar/LogSidebar";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogReminderList from "@/Components/List/LogReminder";
+import LogCollapse from "@/Components/Collapse/LogCollapse";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -219,493 +222,513 @@ const DetailPage = (props: TPropsProposalDetail) => {
 
     return (
         <>
-            <Main
-                title="Detail Proposal"
-                breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Detail Proposal", href: null },
-                ]}
-            >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={18}>
-                            <Row>
-                                <Col span={12}>
-                                    <Typography.Text type="secondary">
-                                        Status Proposal :
-                                    </Typography.Text>
-                                    <Tag
-                                        color={
-                                            statusProposalColors[
-                                                getStatus(data)
-                                            ]
-                                        }
-                                        style={{ marginLeft: "0.75rem" }}
+            <Main title="Detail Proposal">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar Proposal", href: Route.Proposals },
+                        { label: "Detail Proposal", href: null },
+                    ]}
+                >
+                    <Container>
+                        <Row gutter={[16, 24]}>
+                            <Col span={24}>
+                                <Row>
+                                    <Col span={12}>
+                                        <Typography.Text type="secondary">
+                                            Status Proposal :
+                                        </Typography.Text>
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    getStatus(data)
+                                                ]
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
+                                        >
+                                            {getStatus(data)} {getPhase(data)}
+                                        </Tag>
+                                    </Col>
+                                    <Col
+                                        span={12}
+                                        style={{
+                                            textAlign: "end",
+                                            display: "block",
+                                        }}
                                     >
-                                        {getStatus(data)} {getPhase(data)}
-                                    </Tag>
-                                </Col>
-                                <Col
-                                    span={12}
+                                        <Space direction="vertical">
+                                            <Space>
+                                                {!data.is_draft &&
+                                                    data.phase !==
+                                                        EProposalPhaseType.DONE && (
+                                                        <>
+                                                            {data.type ===
+                                                                EProposalType.TJSL &&
+                                                                currentActionLabel && (
+                                                                    <Button
+                                                                        type="primary"
+                                                                        onClick={() =>
+                                                                            Inertia.replace(
+                                                                                data.url_type_tjsl,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            currentActionLabel
+                                                                        }{" "}
+                                                                        {getPhase(
+                                                                            data,
+                                                                        )}
+                                                                    </Button>
+                                                                )}
+
+                                                            {data.type ===
+                                                                EProposalType.SMI_SHARE &&
+                                                                currentActionLabel && (
+                                                                    <Button
+                                                                        type="primary"
+                                                                        onClick={() =>
+                                                                            Inertia.replace(
+                                                                                data.url_type_smi_share,
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            currentActionLabel
+                                                                        }{" "}
+                                                                        {getPhase(
+                                                                            data,
+                                                                        )}
+                                                                    </Button>
+                                                                )}
+                                                        </>
+                                                    )}
+                                                {data.is_draft &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.editProposal,
+                                                    ) && (
+                                                        <Button
+                                                            onClick={
+                                                                handleButtonEdit
+                                                            }
+                                                        >
+                                                            Edit
+                                                        </Button>
+                                                    )}
+                                                {data.is_draft &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.hapusProposal,
+                                                    ) && (
+                                                        <Button
+                                                            type="primary"
+                                                            danger
+                                                            onClick={
+                                                                handleDelete
+                                                            }
+                                                        >
+                                                            Hapus
+                                                        </Button>
+                                                    )}
+                                            </Space>
+                                            <Space>
+                                                {data.url_file_fsa
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadFsaFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="link"
+                                                            href={
+                                                                data
+                                                                    .url_file_fsa
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final FSA
+                                                        </Button>
+                                                    )}
+                                                {data.url_file_survey
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadSurveyFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="link"
+                                                            href={
+                                                                data
+                                                                    .url_file_survey
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final Survey
+                                                        </Button>
+                                                    )}
+                                                {data.url_file_assessment
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadAssessmentFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="link"
+                                                            href={
+                                                                data
+                                                                    .url_file_assessment
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final Assessment
+                                                        </Button>
+                                                    )}
+                                            </Space>
+                                        </Space>
+                                    </Col>
+                                </Row>
+                                <Card
                                     style={{
-                                        textAlign: "end",
-                                        display: "block",
+                                        border: "1px solid #dadada",
+                                        marginTop: "2rem",
                                     }}
                                 >
-                                    <Space direction="vertical">
-                                        <Space>
-                                            {!data.is_draft &&
-                                                data.phase !==
-                                                    EProposalPhaseType.DONE && (
-                                                    <>
-                                                        {data.type ===
-                                                            EProposalType.TJSL &&
-                                                            currentActionLabel && (
-                                                                <Button
-                                                                    type="primary"
-                                                                    onClick={() =>
-                                                                        Inertia.replace(
-                                                                            data.url_type_tjsl,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        currentActionLabel
-                                                                    }{" "}
-                                                                    {getPhase(
-                                                                        data,
-                                                                    )}
-                                                                </Button>
-                                                            )}
-
-                                                        {data.type ===
-                                                            EProposalType.SMI_SHARE &&
-                                                            currentActionLabel && (
-                                                                <Button
-                                                                    type="primary"
-                                                                    onClick={() =>
-                                                                        Inertia.replace(
-                                                                            data.url_type_smi_share,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    {
-                                                                        currentActionLabel
-                                                                    }{" "}
-                                                                    {getPhase(
-                                                                        data,
-                                                                    )}
-                                                                </Button>
-                                                            )}
-                                                    </>
-                                                )}
-                                            {data.is_draft &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.editProposal,
-                                                ) && (
-                                                    <Button
-                                                        onClick={
-                                                            handleButtonEdit
-                                                        }
-                                                    >
-                                                        Edit
-                                                    </Button>
-                                                )}
-                                            {data.is_draft &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.hapusProposal,
-                                                ) && (
-                                                    <Button
-                                                        type="primary"
-                                                        danger
-                                                        onClick={handleDelete}
-                                                    >
-                                                        Hapus
-                                                    </Button>
-                                                )}
-                                        </Space>
-                                        <Space>
-                                            {data.url_file_fsa
-                                                ?.upload_file_url &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.downloadFsaFinal,
-                                                ) && (
-                                                    <Button
-                                                        type="link"
-                                                        href={
-                                                            data.url_file_fsa
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                    >
-                                                        Final FSA
-                                                    </Button>
-                                                )}
-                                            {data.url_file_survey
-                                                ?.upload_file_url &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.downloadSurveyFinal,
-                                                ) && (
-                                                    <Button
-                                                        type="link"
-                                                        href={
-                                                            data.url_file_survey
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                    >
-                                                        Final Survey
-                                                    </Button>
-                                                )}
-                                            {data.url_file_assessment
-                                                ?.upload_file_url &&
-                                                checkPermission(
-                                                    permissions,
-                                                    Permission.downloadAssessmentFinal,
-                                                ) && (
-                                                    <Button
-                                                        type="link"
-                                                        href={
-                                                            data
-                                                                .url_file_assessment
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                    >
-                                                        Final Assessment
-                                                    </Button>
-                                                )}
-                                        </Space>
-                                    </Space>
-                                </Col>
-                            </Row>
-                            <Card
-                                style={{
-                                    border: "1px solid #dadada",
-                                    marginTop: "2rem",
-                                }}
-                            >
-                                <Row gutter={[24, 24]}>
-                                    <Col span={12}>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Nomor Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.proposal_number}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Tanggal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.created_at}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Sektor
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.sector_name}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Nama Pengusul
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.stakeholder_proposer}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Stakeholder
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {
-                                                        data.stakeholder_institution
-                                                    }
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Judul Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.title}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Tipe Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.type}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Rincian Kegiatan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.description}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                    </Col>
-                                    <Col span={12}>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Penerima Bantuan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {
-                                                        data.beneficiary_company_name
-                                                    }
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Jumlah Penerima
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.number_of_beneficiary}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Wilayah
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.location_province}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Anggaran Usulan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {toCurrency(
-                                                        data.proposed_budget,
-                                                    )}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Anggaran Disetujui
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {toCurrency(
-                                                        data.approved_budget,
-                                                    )}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    PIC Staff TJLS
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data?.created_by_name}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-
-                                        {data.status_assessment ===
-                                            EProposalStatus.Feedback && (
+                                    <Row gutter={[24, 24]}>
+                                        <Col span={12}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
                                             >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
-                                                        Keterangan
+                                                        Nomor Proposal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.proposal_number}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Tanggal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.created_at}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Sektor
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.sector_name}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Nama Pengusul
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
                                                     <Typography.Text>
                                                         {
-                                                            data.assessment_feedback
+                                                            data.stakeholder_proposer
                                                         }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
-                                        )}
-                                        {data.type === EProposalType.TJSL && (
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
                                             >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
-                                                        Survey Lapangan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Checkbox
-                                                        checked={
-                                                            data.need_a_survey
-                                                        }
-                                                        onChange={
-                                                            handleToggleSurvey
-                                                        }
-                                                        disabled={
-                                                            !(
-                                                                data.phase ===
-                                                                    EProposalPhaseType.FSA &&
-                                                                getStatus(
-                                                                    data,
-                                                                ) ===
-                                                                    EProposalStatus.Process
-                                                            ) && !data.is_draft
-                                                        }
-                                                    >
-                                                        Survey
-                                                    </Checkbox>
-                                                </Col>
-                                            </Row>
-                                        )}
-                                        {data.is_rejected && (
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Kesimpulan
+                                                        Stakeholder
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
                                                     <Typography.Text>
-                                                        Proposal tidak
-                                                        dilanjutkan
+                                                        {
+                                                            data.stakeholder_institution
+                                                        }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
-                                        )}
-                                    </Col>
-                                </Row>
-                            </Card>
-                        </Col>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Judul Proposal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.title}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Tipe Proposal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.type}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Rincian Kegiatan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.description}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        </Col>
+                                        <Col span={12}>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Penerima Bantuan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.beneficiary_company_name
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Jumlah Penerima
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.number_of_beneficiary
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Wilayah
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.location_province}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Anggaran Usulan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {toCurrency(
+                                                            data.proposed_budget,
+                                                        )}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Anggaran Disetujui
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {toCurrency(
+                                                            data.approved_budget,
+                                                        )}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        PIC Staff TJLS
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data?.created_by_name}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
 
-                        <Col span={6}>
-                            <LogActivityCard
-                                title="Workflow / Log Masukan Proposal"
-                                height="22rem"
+                                            {data.status_assessment ===
+                                                EProposalStatus.Feedback && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Keterangan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data.assessment_feedback
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
+                                            {data.type ===
+                                                EProposalType.TJSL && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Survey Lapangan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Checkbox
+                                                            checked={
+                                                                data.need_a_survey
+                                                            }
+                                                            onChange={
+                                                                handleToggleSurvey
+                                                            }
+                                                            disabled={
+                                                                !(
+                                                                    data.phase ===
+                                                                        EProposalPhaseType.FSA &&
+                                                                    getStatus(
+                                                                        data,
+                                                                    ) ===
+                                                                        EProposalStatus.Process
+                                                                ) &&
+                                                                !data.is_draft
+                                                            }
+                                                        >
+                                                            Survey
+                                                        </Checkbox>
+                                                    </Col>
+                                                </Row>
+                                            )}
+                                            {data.is_rejected && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Kesimpulan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            Proposal tidak
+                                                            dilanjutkan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
+                                        </Col>
+                                    </Row>
+                                </Card>
+                            </Col>
+                        </Row>
+                    </Container>
+                </MainContent>
+                <LogSidebar>
+                    <LogCollapse>
+                        <LogCollapse.Panel
+                            header="Workflow / Log Masukan Proposal"
+                            key="1"
+                        >
+                            <LogActivityList
                                 logs={data.activities.map((activity) => ({
                                     causer_name: activity.causer_name,
                                     description: activity.description,
                                     created_at: activity.created_at,
                                 }))}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
                             />
-                            <LogFileCard
-                                title="Log History File Proposal"
-                                height="22rem"
+                        </LogCollapse.Panel>
+                        <LogCollapse.Panel
+                            header="Log History File Proposal"
+                            key="2"
+                        >
+                            <LoghistoryFile
                                 logs={data.attachments.map((attachment) => ({
                                     causer_name: attachment.causer_name,
                                     attachment: {
@@ -715,22 +738,16 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                     },
                                     created_at: attachment.created_at,
                                 }))}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
                             />
-                            <LogReminderCard
-                                title="Log Reminder Proposal"
-                                logs={data.reminder_logs}
-                                height="22rem"
-                                style={{
-                                    borderRadius: "0 0 2px 2px",
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                </Container>
+                        </LogCollapse.Panel>
+                        <LogCollapse.Panel
+                            header="Log Reminder Proposal"
+                            key="3"
+                        >
+                            <LogReminderList logs={data.reminder_logs} />
+                        </LogCollapse.Panel>
+                    </LogCollapse>
+                </LogSidebar>
             </Main>
         </>
     );

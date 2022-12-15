@@ -1,5 +1,5 @@
 import { LogReminder } from "@/Modules/Common";
-import { Col, Row, Space, Typography } from "antd";
+import { Col, Empty, Row, Space, Typography } from "antd";
 import React from "react";
 
 interface IProps {
@@ -13,9 +13,9 @@ const LogReminderList = (props: IProps) => {
                 direction="vertical"
                 size="middle"
                 className="card-scroll"
-                style={{ position: "absolute" }}
+                style={{ width: "100%" }}
             >
-                {props.logs?.length > 0 &&
+                {props.logs?.length ? (
                     props.logs.map((log, logIdx) => (
                         <Row key={`${log.created_at + logIdx}`}>
                             <Col span={10}>
@@ -29,7 +29,10 @@ const LogReminderList = (props: IProps) => {
                                 </Typography.Text>
                             </Col>
                         </Row>
-                    ))}
+                    ))
+                ) : (
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                )}
             </Space>
         </div>
     );
