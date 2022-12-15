@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -48,80 +49,81 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
 
     return (
         <>
-            <Main
-                title="Pengajuan Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    {
-                        label: "Pengajuan Legal Review",
-                        href: Route.LegalReviewSubmission,
-                    },
-                    {
-                        label: "Detail Pengajuan Legal Review",
-                        href: `${Route.LegalReviewSubmission}/${props.id}`,
-                    },
-                    {
-                        label: "Upload Pengajuan Legal Review Final",
-                        href: null,
-                    },
-                ]}
-            >
-                <Container title="Upload Pengajuan Legal Review Final">
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        onFinish={onSubmit}
-                    >
-                        <Form.Item>
-                            <Space size="large" style={{ width: "100%" }}>
-                                <div>
-                                    <Typography.Text>
-                                        Upload Pengajuan Legal Review Final{" "}
-                                        <Typography.Text type="danger">
-                                            *
-                                        </Typography.Text>
-                                    </Typography.Text>
+            <Main title="Pengajuan Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        {
+                            label: "Pengajuan Legal Review",
+                            href: Route.LegalReviewSubmission,
+                        },
+                        {
+                            label: "Detail Pengajuan Legal Review",
+                            href: `${Route.LegalReviewSubmission}/${props.id}`,
+                        },
+                        {
+                            label: "Upload Pengajuan Legal Review Final",
+                            href: null,
+                        },
+                    ]}
+                >
+                    <Container title="Upload Pengajuan Legal Review Final">
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            onFinish={onSubmit}
+                        >
+                            <Form.Item>
+                                <Space size="large" style={{ width: "100%" }}>
                                     <div>
-                                        <Typography.Text type="secondary">
-                                            (Sudah ditandatangani)
+                                        <Typography.Text>
+                                            Upload Pengajuan Legal Review Final{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
+                                        <div>
+                                            <Typography.Text type="secondary">
+                                                (Sudah ditandatangani)
+                                            </Typography.Text>
+                                        </div>
                                     </div>
-                                </div>
-                                <Form.Item
-                                    name="upload_file"
-                                    noStyle
-                                    rules={[yupSync("upload_file")]}
-                                >
-                                    <UploadTemplateInput
-                                        prefix="legal-review-submission"
-                                        module="legal-review-submission"
-                                        placeholder="Tambah File"
-                                        accept=".pdf"
-                                    />
-                                </Form.Item>
-                            </Space>
-                        </Form.Item>
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="ghost"
-                                    disabled={isLoading}
-                                    onClick={handleCancel}
-                                >
-                                    Kembali
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </Container>
+                                    <Form.Item
+                                        name="upload_file"
+                                        noStyle
+                                        rules={[yupSync("upload_file")]}
+                                    >
+                                        <UploadTemplateInput
+                                            prefix="legal-review-submission"
+                                            module="legal-review-submission"
+                                            placeholder="Tambah File"
+                                            accept=".pdf"
+                                        />
+                                    </Form.Item>
+                                </Space>
+                            </Form.Item>
+                            <Row justify="start">
+                                <Space>
+                                    <Button
+                                        type="ghost"
+                                        disabled={isLoading}
+                                        onClick={handleCancel}
+                                    >
+                                        Kembali
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </Container>
+                </MainContent>
             </Main>
         </>
     );

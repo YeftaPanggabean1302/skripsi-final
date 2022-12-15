@@ -8,12 +8,12 @@ import {
     TDataLegalReview,
     TPropsLegalReview,
     TableColumn,
-    ELegalReviewStatus,
     statusLegalReviewColors,
 } from "@/Modules/LegalReview/index";
 import { Route } from "@/Enums/Route";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -86,30 +86,31 @@ const IndexPage = (props: TPropsLegalReview): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Legal Review"
-            breadcrumbs={[
-                { label: "Legal Review", href: null },
-                { label: "Daftar Legal Review", href: Route.LegalReview },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By Status",
-                    optionsFilter: status_options,
-                    onChangeFilter: handleStatusFilter,
-                    createDataLink: isAuthorized && Route.LegalReviewCreate,
-                    createDataText: isAuthorized && "Tambah Legal Review",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Legal Review">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Legal Review", href: null },
+                    { label: "Daftar Legal Review", href: Route.LegalReview },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By Status",
+                        optionsFilter: status_options,
+                        onChangeFilter: handleStatusFilter,
+                        createDataLink: isAuthorized && Route.LegalReviewCreate,
+                        createDataText: isAuthorized && "Tambah Legal Review",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };
