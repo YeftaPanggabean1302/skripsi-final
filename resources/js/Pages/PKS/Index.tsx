@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -80,28 +81,32 @@ const PKS = (props: TPropsPKS): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                { label: "PKS", href: null },
-                { label: "Daftar Perjanjan Kerjasama (PKS)", href: Route.PKS },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By Status",
-                    optionsFilter: pks_status_options,
-                    onChangeFilter: handleFilterByStatus,
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    { label: "PKS", href: null },
+                    {
+                        label: "Daftar Perjanjan Kerjasama (PKS)",
+                        href: Route.PKS,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By Status",
+                        optionsFilter: pks_status_options,
+                        onChangeFilter: handleFilterByStatus,
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

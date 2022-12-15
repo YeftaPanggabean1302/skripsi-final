@@ -19,6 +19,12 @@ import { TDataUser } from "@/Modules/User";
 import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 import LogReminderCard from "@/Components/Card/LogReminderCard";
+import MainContent from "@/Components/Container/MainContent";
+import LogSidebar from "@/Components/Sidebar/LogSidebar";
+import LogCollapse from "@/Components/Collapse/LogCollapse";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogReminderList from "@/Components/List/LogReminder";
 
 type TPropsPKS = {
     data: TDataPKS;
@@ -76,103 +82,99 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar PKS",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${data?.id}`,
-                },
-            ]}
-        >
-            <Container>
-                <Row gutter={[16, 24]}>
-                    <Col span={18}>
-                        <PKSHeader
-                            pks={data}
-                            permissions={permissions}
-                            roleId={roleId}
-                            rolePhaseId={rolePhaseId}
-                            roleName={roleName}
-                            templateVerbalLink={props.download_template_verbal}
-                        />
-
-                        <PKSCard pks={data} />
-
-                        <BoxContainer
-                            title={
-                                <Row justify="space-between" align="middle">
-                                    <Col>
-                                        <Typography.Title
-                                            level={5}
-                                            style={{ marginBottom: 0, color: "white" }}
-                                        >
-                                            Daftar Dokumen Pendukung
-                                        </Typography.Title>
-                                    </Col>
-                                    <Col>
-                                        <Button
-                                            type="primary"
-                                            className="btn-primary"
-                                        >
-                                            <Link
-                                                href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
-                                            >
-                                                <PlusOutlined className="data-table-menu__add-button__icon" />
-                                                Tambah Dokumen
-                                            </Link>
-                                        </Button>
-                                    </Col>
-                                </Row>
-                            }
-                            style={{ marginTop: "20px" }}
-                            className="support-document-list"
-                        >
-                            <Table
-                                columns={columns}
-                                dataSource={list_beneficiary_documents.items}
-                                rowKey="id"
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar PKS",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${data?.id}`,
+                    },
+                ]}
+            >
+                <Container>
+                    <Row gutter={[16, 24]}>
+                        <Col span={24}>
+                            <PKSHeader
+                                pks={data}
+                                permissions={permissions}
+                                roleId={roleId}
+                                rolePhaseId={rolePhaseId}
+                                roleName={roleName}
+                                templateVerbalLink={
+                                    props.download_template_verbal
+                                }
                             />
-                        </BoxContainer>
-                    </Col>
-                    <Col span={6}>
-                        <LogActivityCard
-                            title="Workflow / Log Masukan PKS"
-                            height="22rem"
-                            logs={props.logs}
-                            style={{
-                                borderBottom: "0px",
-                                borderRadius: "2px 2px 0 0",
-                            }}
-                        />
-                        <LogFileCard
-                            title="Log History File PKS"
-                            height="22rem"
-                            logs={props.attachmentLogs}
-                            style={{
-                                borderBottom: "0px",
-                                borderRadius: "2px 2px 0 0",
-                            }}
-                        />
-                        <LogReminderCard
-                            title="Log Reminder PKS"
-                            logs={props.reminder_logs}
-                            height="22rem"
-                            style={{
-                                borderRadius: "0 0 2px 2px",
-                            }}
-                        />
-                    </Col>
-                </Row>
-            </Container>
+
+                            <PKSCard pks={data} />
+
+                            <BoxContainer
+                                title={
+                                    <Row justify="space-between" align="middle">
+                                        <Col>
+                                            <Typography.Title
+                                                level={5}
+                                                style={{
+                                                    marginBottom: 0,
+                                                    color: "white",
+                                                }}
+                                            >
+                                                Daftar Dokumen Pendukung
+                                            </Typography.Title>
+                                        </Col>
+                                        <Col>
+                                            <Button
+                                                type="primary"
+                                                className="btn-primary"
+                                            >
+                                                <Link
+                                                    href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
+                                                >
+                                                    <PlusOutlined className="data-table-menu__add-button__icon" />
+                                                    Tambah Dokumen
+                                                </Link>
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                }
+                                style={{ marginTop: "20px" }}
+                                className="support-document-list"
+                            >
+                                <Table
+                                    columns={columns}
+                                    dataSource={
+                                        list_beneficiary_documents.items
+                                    }
+                                    rowKey="id"
+                                />
+                            </BoxContainer>
+                        </Col>
+                    </Row>
+                </Container>
+            </MainContent>
+            <LogSidebar>
+                <LogCollapse>
+                    <LogCollapse.Panel
+                        header="Workflow / Log Masukan PKS"
+                        key="1"
+                    >
+                        <LogActivityList logs={props.logs} />
+                    </LogCollapse.Panel>
+                    <LogCollapse.Panel header="Log History File PKS" key="2">
+                        <LoghistoryFile logs={props.attachmentLogs} />
+                    </LogCollapse.Panel>
+                    <LogCollapse.Panel header="Log Reminder PKS" key="3">
+                        <LogReminderList logs={props.reminder_logs} />
+                    </LogCollapse.Panel>
+                </LogCollapse>
+            </LogSidebar>
         </Main>
     );
 };

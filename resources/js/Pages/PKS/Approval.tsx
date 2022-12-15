@@ -15,6 +15,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import { EApprovalState, useLoading } from "@/Modules/Common";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import { TDataApprovalPKSForm } from "@/Modules/PKS";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -72,88 +73,89 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
     }, []);
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar PKS",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${props?.id}`,
-                },
-                {
-                    label: "Keputusan",
-                    href: `${Route.PKS}/${props?.id}/approval`,
-                },
-            ]}
-        >
-            <Form
-                form={form}
-                labelCol={{ span: 6 }}
-                labelAlign="right"
-                colon={false}
-                style={{ width: "100%", marginTop: "2rem" }}
-                onFinish={onSubmit}
-                layout="vertical"
-                disabled={isLoading}
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar PKS",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props?.id}`,
+                    },
+                    {
+                        label: "Keputusan",
+                        href: `${Route.PKS}/${props?.id}/approval`,
+                    },
+                ]}
             >
-                <Container>
-                    <Row justify="center">
-                        <Col xl={12}>
-                            <ControlledSelectInput
-                                name="approve"
-                                label="Keputusan"
-                                placeholder="Pilih Keputusan"
-                                control={control}
-                                options={isApproveOption}
-                                labelCol={{ xs: 24 }}
-                            />
-                        </Col>
-                    </Row>
-
-                    {watch("approve") === EApprovalState.FEEDBACK && (
+                <Form
+                    form={form}
+                    labelCol={{ span: 6 }}
+                    labelAlign="right"
+                    colon={false}
+                    style={{ width: "100%", marginTop: "2rem" }}
+                    onFinish={onSubmit}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <Container>
                         <Row justify="center">
                             <Col xl={12}>
-                                <ControlledTextAreaInput
+                                <ControlledSelectInput
+                                    name="approve"
+                                    label="Keputusan"
+                                    placeholder="Pilih Keputusan"
                                     control={control}
-                                    name="notes"
-                                    label="Masukan"
+                                    options={isApproveOption}
                                     labelCol={{ xs: 24 }}
-                                    placeholder="Masukan"
                                 />
                             </Col>
                         </Row>
-                    )}
-                </Container>
 
-                <Row
-                    align="middle"
-                    justify="center"
-                    style={{ marginTop: "2rem" }}
-                >
-                    <Col xl={12}>
-                        <Space direction="horizontal">
-                            <Button type="ghost" onClick={cancelHandler}>
-                                Batal
-                            </Button>
+                        {watch("approve") === EApprovalState.FEEDBACK && (
+                            <Row justify="center">
+                                <Col xl={12}>
+                                    <ControlledTextAreaInput
+                                        control={control}
+                                        name="notes"
+                                        label="Masukan"
+                                        labelCol={{ xs: 24 }}
+                                        placeholder="Masukan"
+                                    />
+                                </Col>
+                            </Row>
+                        )}
+                    </Container>
 
-                            <Button
-                                loading={isLoading}
-                                type="primary"
-                                htmlType="submit"
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Col>
-                </Row>
-            </Form>
+                    <Row
+                        align="middle"
+                        justify="center"
+                        style={{ marginTop: "2rem" }}
+                    >
+                        <Col xl={12}>
+                            <Space direction="horizontal">
+                                <Button type="ghost" onClick={cancelHandler}>
+                                    Batal
+                                </Button>
+
+                                <Button
+                                    loading={isLoading}
+                                    type="primary"
+                                    htmlType="submit"
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </Col>
+                    </Row>
+                </Form>
+            </MainContent>
         </Main>
     );
 };
