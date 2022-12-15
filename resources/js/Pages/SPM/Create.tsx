@@ -197,7 +197,7 @@ const Create = (props: TPropsCreateSPM) => {
                     </Row>
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 Tambah Surat Perintah Membayar
                             </Typography.Title>
                         }
@@ -484,8 +484,8 @@ const Create = (props: TPropsCreateSPM) => {
                                             <Typography.Text>
                                                 {selectedProposal?.payment_amount
                                                     ? toCurrency(
-                                                          selectedProposal.payment_amount,
-                                                      )
+                                                        selectedProposal.payment_amount,
+                                                    )
                                                     : "-"}
                                             </Typography.Text>
                                         </Col>
@@ -514,16 +514,12 @@ const Create = (props: TPropsCreateSPM) => {
 
                     <BoxContainer
                         title={
-                            <Row justify="space-between" align="middle">
-                                <Col>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        Daftar Dokumen Pendukung
-                                    </Typography.Title>
-                                </Col>
-                            </Row>
+                            <Typography.Title
+                                level={5}
+                                style={{ color: "white" }}
+                            >
+                                Daftar Dokumen Pendukung
+                            </Typography.Title>
                         }
                     >
                         <Table

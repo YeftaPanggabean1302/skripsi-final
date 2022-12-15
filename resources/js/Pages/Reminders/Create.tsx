@@ -169,7 +169,7 @@ const Create = (props: TProps): JSX.Element => {
 
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 Tambah Reminder
                             </Typography.Title>
                         }

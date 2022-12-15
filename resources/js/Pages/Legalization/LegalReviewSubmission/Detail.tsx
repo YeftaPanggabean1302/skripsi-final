@@ -464,7 +464,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     title={
                                         <Typography.Title
                                             level={5}
-                                            style={{ marginBottom: 0 }}
+                                            style={{ marginBottom: 0, color: "white" }}
                                         >
                                             Daftar Proposal yang Diajukan Legal
                                             Review

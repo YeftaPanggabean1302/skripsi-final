@@ -115,7 +115,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                             <Typography.Title
                                 level={5}
                                 style={{
-                                    color: "#01058A",
+                                    color: "white",
                                 }}
                             >
                                 Tambah Pemantauan Program TJSL

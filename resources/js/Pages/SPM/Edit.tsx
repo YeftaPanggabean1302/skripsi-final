@@ -170,9 +170,8 @@ const Edit = (props: TPropsEditSPM) => {
     return (
         <>
             <Main
-                title={`${
-                    isRevision ? "Revisi" : "Edit"
-                } Surat Perintah Membayar`}
+                title={`${isRevision ? "Revisi" : "Edit"
+                    } Surat Perintah Membayar`}
                 breadcrumbs={[
                     { label: "Daftar SPM", href: Route.SPM },
                     { label: "Detail SPM", href: `${Route.SPM}/${id}` },
@@ -214,7 +213,7 @@ const Edit = (props: TPropsEditSPM) => {
                     </Row>
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 {isRevision ? "Revisi" : "Edit"} Surat Perintah
                                 Membayar
                             </Typography.Title>
@@ -521,7 +520,7 @@ const Edit = (props: TPropsEditSPM) => {
                                 <Col>
                                     <Typography.Title
                                         level={5}
-                                        style={{ marginBottom: 0 }}
+                                        style={{ marginBottom: 0, color: "white" }}
                                     >
                                         Daftar Dokumen Pendukung
                                     </Typography.Title>

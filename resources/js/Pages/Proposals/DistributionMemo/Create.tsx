@@ -150,7 +150,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                     <BoxContainer
                         title={
                             <Row align="middle" justify="space-between">
-                                <Typography.Title level={5}>
+                                <Typography.Title style={{ color: "white" }} level={5}>
                                     Tambah Memo Penyaluran
                                 </Typography.Title>
 
@@ -259,7 +259,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 <Col>
                                     <Typography.Title
                                         level={5}
-                                        style={{ marginBottom: 0 }}
+                                        style={{ marginBottom: 0, color: "white" }}
                                     >
                                         Daftar Proposal (Status Approve
                                         Proposal)

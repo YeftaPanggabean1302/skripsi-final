@@ -158,7 +158,7 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                             <Typography.Title
                                 level={5}
                                 style={{
-                                    color: "#01058A",
+                                    color: "white",
                                 }}
                             >
                                 Edit Pemantauan Program TJSL

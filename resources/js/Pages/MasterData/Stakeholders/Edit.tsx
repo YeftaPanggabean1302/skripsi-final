@@ -191,7 +191,7 @@ const EditPage = (props: TPropsStakeholder) => {
                     </Row>
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 Edit Stakeholder
                             </Typography.Title>
                         }

@@ -219,7 +219,7 @@ const Edit = (props: TProps): JSX.Element => {
 
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 Edit Notifikasi
                             </Typography.Title>
                         }

@@ -225,7 +225,7 @@ const CreateLegalReviewSubmissions = (
                         </BoxContainer>
                         <BoxContainer
                             title={
-                                <Typography.Title level={5}>
+                                <Typography.Title style={{ color: "white" }} level={5}>
                                     Daftar Proposal (Status Draft PKS)
                                 </Typography.Title>
                             }

@@ -126,7 +126,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                     <Col>
                                         <Typography.Title
                                             level={5}
-                                            style={{ marginBottom: 0 }}
+                                            style={{ marginBottom: 0, color: "white" }}
                                         >
                                             Daftar Dokumen Pendukung
                                         </Typography.Title>

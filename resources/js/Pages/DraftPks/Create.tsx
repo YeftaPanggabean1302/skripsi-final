@@ -299,7 +299,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                     level={5}
                                     style={{
                                         marginBottom: 0,
-                                        fontSize: "18px",
+                                        color: "white",
                                     }}
                                 >
                                     Daftar Dokumen Pendukung

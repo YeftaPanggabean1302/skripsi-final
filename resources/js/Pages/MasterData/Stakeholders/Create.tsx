@@ -198,7 +198,7 @@ const CreatePage = (props: TPropsFormStakeholder) => {
                     </Row>
                     <BoxContainer
                         title={
-                            <Typography.Title level={5}>
+                            <Typography.Title style={{ color: "white" }} level={5}>
                                 Tambah Stakeholder
                             </Typography.Title>
                         }
