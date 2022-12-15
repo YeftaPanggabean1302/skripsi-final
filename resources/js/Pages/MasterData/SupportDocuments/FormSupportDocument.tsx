@@ -109,7 +109,11 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
     }, []);
 
     return (
-        <Main title="Edit Dokumen Pendukung">
+        <Main
+            title={`${
+                isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
+            }`}
+        >
             <MainContent
                 breadcrumbs={[
                     {
