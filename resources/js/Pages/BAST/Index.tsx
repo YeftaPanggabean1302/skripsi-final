@@ -13,6 +13,7 @@ import { checkPermission } from "@/Utils/utils";
 import { Route } from "@/Enums/Route";
 import { Permission } from "@/Enums/Permission";
 import { statusBASTColors } from "@/Modules/BAST/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsBAST): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
@@ -87,32 +88,33 @@ const IndexPage = (props: TPropsBAST): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Daftar Berita Acara Serah Terima"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Daftar BAST", href: null },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={props.data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter",
-                    optionsFilter: filterOptions,
-                    onChangeFilter: handleFilter,
-                    ...(isHasPermissionCreateBast && {
-                        createDataText: "Tambah BAST",
-                        createDataLink: Route.CreateBAST,
-                    }),
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Daftar Berita Acara Serah Terima">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar BAST", href: null },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={props.data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter",
+                        optionsFilter: filterOptions,
+                        onChangeFilter: handleFilter,
+                        ...(isHasPermissionCreateBast && {
+                            createDataText: "Tambah BAST",
+                            createDataLink: Route.CreateBAST,
+                        }),
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };
