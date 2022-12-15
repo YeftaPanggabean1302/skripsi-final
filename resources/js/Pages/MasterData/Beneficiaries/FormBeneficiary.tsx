@@ -14,6 +14,7 @@ import HeaderTitle from "../../../Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "../../../Enums/Route";
 import { useLoading } from "../../../Modules/Common";
 import { setServerError, useServerError } from "../../../Utils/error";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
     beneficiary_number: yup.string().required("Field No wajib diisi"),
@@ -41,17 +42,13 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
     const { data, isUpdate = false } = props;
     const { isLoading, setIsLoading } = useLoading();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TFormBeneficiary>({
+    const { handleSubmit, control, setError } = useForm<TFormBeneficiary>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                ...props.data,
-            }
+                  ...props.data,
+              }
             : {},
     });
 
@@ -67,7 +64,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                     onFinish: () => {
                         setIsLoading(false);
                     },
-                }
+                },
             );
         }
         return Inertia.post(EndpointRoute.CreateBeneficiary, beneficiary);
@@ -95,192 +92,199 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         : "Tambah Penerima Bantuan";
 
     return (
-        <Main
-            title={title}
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                {
-                    label: "Daftar Penerima Bantuan",
-                    href: `${Route.Beneficiary}`,
-                },
-                {
-                    label: title,
-                    href: isUpdate
-                        ? `${Route.UpdateBeneficiary}/${data.id}`
-                        : `${Route.CreateBeneficiary}`,
-                },
-            ]}
-        >
-            <Form
-                colon={false}
-                style={{ width: "100%" }}
-                onFinish={onSubmit}
-                layout="vertical"
-                disabled={isLoading}
+        <Main title={title}>
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Penerima Bantuan",
+                        href: `${Route.Beneficiary}`,
+                    },
+                    {
+                        label: title,
+                        href: isUpdate
+                            ? `${Route.UpdateBeneficiary}/${data.id}`
+                            : `${Route.CreateBeneficiary}`,
+                    },
+                ]}
             >
-                <Row
-                    align="middle"
-                    justify="end"
-                    style={{ marginBottom: "10px" }}
+                <Form
+                    colon={false}
+                    style={{ width: "100%" }}
+                    onFinish={onSubmit}
+                    layout="vertical"
+                    disabled={isLoading}
                 >
-                    <Space direction="horizontal">
-                        <Button className="btn-outline" onClick={cancelHandler}>
-                            Batal
-                        </Button>
+                    <Row
+                        align="middle"
+                        justify="end"
+                        style={{ marginBottom: "10px" }}
+                    >
+                        <Space direction="horizontal">
+                            <Button
+                                className="btn-outline"
+                                onClick={cancelHandler}
+                            >
+                                Batal
+                            </Button>
 
-                        <Button
-                            loading={isLoading}
-                            type="primary"
-                            htmlType="submit"
-                        >
-                            Kirim
-                        </Button>
-                    </Space>
-                </Row>
-                <BoxContainer
-                    title={
-                        <Typography.Title style={{ color: "white" }} level={5}>
-                            {headerFormTitle}
-                        </Typography.Title>
-                    }
-                >
-                    <Container>
-                        <Row gutter={30}>
-                            <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="company_name"
-                                            label="Nama Penerima Bantuan"
-                                            placeholder="Nama Penerima Bantuan"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="pic_name1"
-                                            label="PIC 1"
-                                            placeholder="PIC 1"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="pic_name2"
-                                            label="PIC 2"
-                                            placeholder="PIC 2"
-                                        />
-                                    </Col>
-                                </Row>
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </Row>
+                    <BoxContainer
+                        title={
+                            <Typography.Title
+                                style={{ color: "white" }}
+                                level={5}
+                            >
+                                {headerFormTitle}
+                            </Typography.Title>
+                        }
+                    >
+                        <Container>
+                            <Row gutter={30}>
+                                <Col md={{ span: 12 }}>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="company_name"
+                                                label="Nama Penerima Bantuan"
+                                                placeholder="Nama Penerima Bantuan"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="pic_name1"
+                                                label="PIC 1"
+                                                placeholder="PIC 1"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="pic_name2"
+                                                label="PIC 2"
+                                                placeholder="PIC 2"
+                                            />
+                                        </Col>
+                                    </Row>
 
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="beneficiary_number"
-                                            label="No"
-                                            placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
-                                        />
-                                    </Col>
-                                </Row>
-                            </Col>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="beneficiary_number"
+                                                label="No"
+                                                placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
 
-                            <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="address"
-                                            label="Alamat"
-                                            placeholder="Alamat"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="position1"
-                                            label="Jabatan"
-                                            placeholder="Jabatan"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="position2"
-                                            label="Jabatan"
-                                            placeholder="Jabatan"
-                                        />
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
+                                <Col md={{ span: 12 }}>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="address"
+                                                label="Alamat"
+                                                placeholder="Alamat"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="position1"
+                                                label="Jabatan"
+                                                placeholder="Jabatan"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="position2"
+                                                label="Jabatan"
+                                                placeholder="Jabatan"
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
 
-                        <Row>
-                            <Typography.Paragraph>
-                                Rekening Penerima Bantuan
-                            </Typography.Paragraph>
-                        </Row>
+                            <Row>
+                                <Typography.Paragraph>
+                                    Rekening Penerima Bantuan
+                                </Typography.Paragraph>
+                            </Row>
 
-                        <Row gutter={30}>
-                            <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="bank_ref_name"
-                                            label="Nama Akun"
-                                            placeholder="Nama Akun"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="bank_account_number"
-                                            label="Nomor Rekening"
-                                            type="number"
-                                            placeholder="Nomor Rekening"
-                                        />
-                                    </Col>
-                                </Row>
-                            </Col>
+                            <Row gutter={30}>
+                                <Col md={{ span: 12 }}>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="bank_ref_name"
+                                                label="Nama Akun"
+                                                placeholder="Nama Akun"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="bank_account_number"
+                                                label="Nomor Rekening"
+                                                type="number"
+                                                placeholder="Nomor Rekening"
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
 
-                            <Col md={{ span: 12 }}>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="bank_name"
-                                            label="Bank"
-                                            placeholder="Bank"
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row justify="start">
-                                    <Col md={{ span: 24 }}>
-                                        <ControlledTextInput
-                                            control={control}
-                                            name="bank_branch_office"
-                                            label="Cabang"
-                                            placeholder="Cabang"
-                                        />
-                                    </Col>
-                                </Row>
-                            </Col>
-                        </Row>
-                    </Container>
-                </BoxContainer>
-            </Form>
+                                <Col md={{ span: 12 }}>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="bank_name"
+                                                label="Bank"
+                                                placeholder="Bank"
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row justify="start">
+                                        <Col md={{ span: 24 }}>
+                                            <ControlledTextInput
+                                                control={control}
+                                                name="bank_branch_office"
+                                                label="Cabang"
+                                                placeholder="Cabang"
+                                            />
+                                        </Col>
+                                    </Row>
+                                </Col>
+                            </Row>
+                        </Container>
+                    </BoxContainer>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

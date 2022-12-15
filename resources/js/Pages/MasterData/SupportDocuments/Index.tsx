@@ -11,6 +11,7 @@ import {
     TPropsSupportDocuments,
 } from "@/Modules/SupportDocument/index";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import MainContent from "@/Components/Container/MainContent";
 
 const SupportDocumentsPage = ({
     data,
@@ -76,33 +77,34 @@ const SupportDocumentsPage = ({
     };
 
     return (
-        <Main
-            title="Daftar Dokumen Pendukung"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                {
-                    label: "Daftar Dokumen Pendukung",
-                    href: Route.SupportDocument,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By",
-                    optionsFilter: moduleFilterOptions,
-                    onChangeFilter: handleFilterByModule,
-                    createDataLink: Route.CreateSupportDocument,
-                    createDataText: "Tambah Dokumen Pendukung",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Daftar Dokumen Pendukung">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Dokumen Pendukung",
+                        href: Route.SupportDocument,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By",
+                        optionsFilter: moduleFilterOptions,
+                        onChangeFilter: handleFilterByModule,
+                        createDataLink: Route.CreateSupportDocument,
+                        createDataText: "Tambah Dokumen Pendukung",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

@@ -11,6 +11,7 @@ import {
     TPropsStakeholders,
 } from "@/Modules/Stakeholders";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsStakeholders): JSX.Element => {
     const { data } = props;
@@ -53,67 +54,68 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Daftar Stakeholder"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Stakeholder", href: Route.Stakeholders },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    createDataLink: Route.CreateStakeholder,
-                    createDataText: "Tambah Stakeholder",
-                    hideFilter: true,
-                    sync: true,
-                    syncText: "Sync ke Sherma",
-                    syncHandler: handleSyncToSherma,
-                }}
-                handleTableChange={implementFilterTable}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Jabatan"
-                            allowClear={true}
-                            value={filters.department}
-                            onChange={handleFilterByDepartment}
-                            options={props.departmentList}
-                            onClear={() => {
-                                setQueryParams({ department: null });
-                            }}
-                        />
+        <Main title="Daftar Stakeholder">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Stakeholder", href: Route.Stakeholders },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        createDataLink: Route.CreateStakeholder,
+                        createDataText: "Tambah Stakeholder",
+                        hideFilter: true,
+                        sync: true,
+                        syncText: "Sync ke Sherma",
+                        syncHandler: handleSyncToSherma,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Jabatan"
+                                allowClear={true}
+                                value={filters.department}
+                                onChange={handleFilterByDepartment}
+                                options={props.departmentList}
+                                onClear={() => {
+                                    setQueryParams({ department: null });
+                                }}
+                            />
 
-                        <SelectFilter
-                            filterText="Direktorat"
-                            allowClear={true}
-                            value={filters.directorate}
-                            onChange={handleFilterByDirectorate}
-                            options={props.directorateList}
-                            onClear={() => {
-                                setQueryParams({ directorate: null });
-                            }}
-                        />
+                            <SelectFilter
+                                filterText="Direktorat"
+                                allowClear={true}
+                                value={filters.directorate}
+                                onChange={handleFilterByDirectorate}
+                                options={props.directorateList}
+                                onClear={() => {
+                                    setQueryParams({ directorate: null });
+                                }}
+                            />
 
-                        <SelectFilter
-                            filterText="Divisi SCR"
-                            allowClear={true}
-                            value={filters.scr_division}
-                            onChange={handleFilterBySCRDivision}
-                            options={props.scrDivisionList}
-                            onClear={() => {
-                                setQueryParams({ scr_division: null });
-                            }}
-                        />
-                    </>
-                }
-            />
+                            <SelectFilter
+                                filterText="Divisi SCR"
+                                allowClear={true}
+                                value={filters.scr_division}
+                                onChange={handleFilterBySCRDivision}
+                                options={props.scrDivisionList}
+                                onClear={() => {
+                                    setQueryParams({ scr_division: null });
+                                }}
+                            />
+                        </>
+                    }
+                />
+            </MainContent>
         </Main>
     );
 };

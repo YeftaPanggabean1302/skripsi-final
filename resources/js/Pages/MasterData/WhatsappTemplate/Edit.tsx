@@ -13,6 +13,7 @@ import {
     TPropsWhatsappTemplate,
 } from "@/Modules/WhatsappTemplate";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TFormWhatsappTemplate> = yup.object().shape({
     name: yup.string().required("Field Nama wajib diisi"),
@@ -56,60 +57,61 @@ const EditPage = ({ data }: TPropsWhatsappTemplate) => {
 
     return (
         <>
-            <Main
-                title="Edit Whatsapp Template"
-                breadcrumbs={[
-                    { label: "Master Data", href: null },
-                    {
-                        label: "Daftar Whatsapp Template",
-                        href: Route.WhatsappTemplate,
-                    },
-                    { label: "Edit Whatsapp Template", href: null },
-                ]}
-            >
-                <ContainerForm title="Edit Whatsapp Template">
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        onFinish={onSubmit}
-                        initialValues={{
-                            name: data.data.name,
-                            namespace: data.data.namespace,
-                        }}
-                        layout="vertical"
-                    >
-                        <Form.Item
-                            rules={[yupSync("name")]}
-                            label="Nama"
-                            name="name"
+            <Main title="Edit Whatsapp Template">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Master Data", href: null },
+                        {
+                            label: "Daftar Whatsapp Template",
+                            href: Route.WhatsappTemplate,
+                        },
+                        { label: "Edit Whatsapp Template", href: null },
+                    ]}
+                >
+                    <ContainerForm title="Edit Whatsapp Template">
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            onFinish={onSubmit}
+                            initialValues={{
+                                name: data.data.name,
+                                namespace: data.data.namespace,
+                            }}
+                            layout="vertical"
                         >
-                            <Input placeholder="Masukkan Nama" />
-                        </Form.Item>
-                        <Form.Item
-                            rules={[yupSync("namespace")]}
-                            label="Namespace"
-                            name="namespace"
-                        >
-                            <Input placeholder="Masukkan Namespace" />
-                        </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("name")]}
+                                label="Nama"
+                                name="name"
+                            >
+                                <Input placeholder="Masukkan Nama" />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("namespace")]}
+                                label="Namespace"
+                                name="namespace"
+                            >
+                                <Input placeholder="Masukkan Namespace" />
+                            </Form.Item>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Ubah
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                            <Row justify="start">
+                                <Space>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Ubah
+                                    </Button>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Batalkan
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );
