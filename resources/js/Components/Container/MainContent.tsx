@@ -28,6 +28,7 @@ const MainContent = ({ children, breadcrumbs }: MainContentProps) => {
                     separator="&#8226;"
                     style={{
                         marginTop: "16px",
+                        marginBottom: "16px",
                     }}
                 >
                     {breadcrumbs.map(({ label, href }, index) => (
