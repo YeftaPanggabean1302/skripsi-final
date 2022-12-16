@@ -599,8 +599,8 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         </Dropdown>
                     </Space>
                 </Header>
-                <Layout hasSider>
-                    <div style={{ display: "flex", flex: "1" }}>{children}</div>
+                <Layout hasSider style={{ display: "flex", flex: "1" }}>
+                    {children}
                 </Layout>
             </Layout>
         </Layout>
