@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Http\Controllers\Proposal;
+
+use Inertia\Inertia;
+use Inertia\Response;
+use App\Shareds\ApplicationLayer;
+use Illuminate\Routing\Redirector;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\DataTableRequest;
+use App\Domain\Proposal\Enums\ProposalType;
+use App\Domain\Proposal\Enums\ProposalPhaseType;
+use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\MasterData\Enums\LocationRegionEnum;
+use App\Http\Resources\Proposal\EditResource;
+use App\Http\Resources\Proposal\DetailResource;
+use App\Http\Resources\Proposal\IndexCollection;
+use App\Http\Requests\Proposal\ProposalCreateRequest;
+use App\Http\Requests\Proposal\ProposalUpdateRequest;
+use App\Domain\Proposal\Applications\ProposalCrudApplication;
+use App\Domain\Proposal\Applications\ProposalIndexApplication;
+
+class ProposalController extends Controller
+{
+    public function __construct(
+        private readonly ProposalIndexApplication $proposalIndexApplication,
+        private readonly ProposalCrudApplication  $proposalCrudApplication,
+    ) {
+    }
+
+    /**
+     * Show index page
+     *
+     * @param DataTableRequest $request
+     * @return Response
+     */
+    public function index(DataTableRequest $request): Response
+    {
+        $data = $this->proposalIndexApplication->fetch($request);
+        $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
+        $proposal_phases = [ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE];
+
+        return Inertia::render('Proposals/Index', [
+            'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
+            'proposal_status_options' => convertToSelectOptions($proposal_status),
+            'proposal_phase_options' => convertToSelectOptions($proposal_phases),
+        ]);
+    }
+
+    /**
+     * Show create page
+     *
+     * @return Response
+     */
+    public function create(): Response
+    {
+        return Inertia::render('Proposals/Create', [
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues())
+        ]);
+    }
+
+    /**
+     * Show detail page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function show($id): Response
+    {
+        $proposal = $this->proposalCrudApplication->find((int) $id);
+
+        return Inertia::render('Proposals/Detail', [
+            'data' => new DetailResource($proposal),
+        ]);
+    }
+
+    /**
+     * Show edit page
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function edit($id): Response
+    {
+        $proposal = $this->proposalCrudApplication->find((int) $id);
+
+        if (!$proposal->is_draft) {
+            abort(404);
+        }
+
+        $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
+
+        return Inertia::render('Proposals/Edit', [
+            'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
+            'data' => new EditResource($proposal),
+            'proposal_status_options' => convertToSelectOptions($proposal_status),
+            'proposal_phase_options' => convertToSelectOptions(ProposalPhaseType::getValues()),
+            'region_options' => convertToSelectOptions(LocationRegionEnum::getValues()),
+        ]);
+    }
+
+    /**
+     * Action create new data
+     *
+     * @param ProposalCreateRequest $request
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function store(ProposalCreateRequest $request): Redirector|RedirectResponse
+    {
+        $proposal = $this->proposalCrudApplication->create($request->validated());
+
+        return ApplicationLayer::responseSuccess("/proposals/{$proposal->id}", 'Data proposal berhasil di tambahkan');
+    }
+
+    /**
+     * Action update exists data
+     *
+     * @param ProposalUpdateRequest $request
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function update(ProposalUpdateRequest $request, $id): Redirector|RedirectResponse
+    {
+        $id = (int) $id;
+        $this->proposalCrudApplication->update($id, $request->validated());
+
+        return ApplicationLayer::responseSuccess("/proposals/{$id}", 'Data proposal berhasil di perbaharui');
+    }
+
+    /**
+     * Action delete exists data
+     *
+     * @param int $id
+     * @return Redirector|RedirectResponse
+     * @throws \Throwable
+     */
+    public function delete($id): Redirector|RedirectResponse
+    {
+        $this->proposalCrudApplication->delete((int) $id);
+
+        return ApplicationLayer::responseSuccess('/proposals', 'Data proposal berhasil di hapus');
+    }
+
+    /**
+     * Update input checkbox survey
+     *
+     * @param $id
+     * @return void
+     */
+    public function toggleSurvey($id): void
+    {
+        $this->proposalCrudApplication->toggleSurvey((int) $id);
+    }
+}

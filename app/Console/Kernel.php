@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Console;
+
+use App\Domain\Notification\Enums\ReminderName;
+use App\Domain\Notification\Enums\TriggerModuleName;
+use App\Domain\Notification\Services\ScheduleReminderService;
+use App\Events\ApprovalEvent;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+
+class Kernel extends ConsoleKernel
+{
+    /**
+     * The Artisan commands provided by your application.
+     *
+     * @var array
+     */
+    protected $commands = [
+        //
+    ];
+
+    /**
+     * Define the application's command schedule.
+     *
+     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
+     * @return void
+     */
+    protected function schedule(Schedule $schedule): void
+    {
+        $schduleReminderService = (new ScheduleReminderService())->generatePeriods();
+        if (config('smi.send_reminder_on') && count($schduleReminderService->results) > 0) {
+            foreach ($schduleReminderService->results as $result) {
+                $schedule->call(function () use ($result) {
+                    event(new ApprovalEvent(
+                        $result['approval_data'],
+                        ReminderName::getRolesByModule($result['reminder_name']),
+                        TriggerModuleName::APPROVAL,
+                        $result['reminder_name'],
+                        true
+                    ));
+                })->cron($result['period']);
+            }
+        }
+    }
+
+    /**
+     * Register the commands for the application.
+     *
+     * @return void
+     */
+    protected function commands()
+    {
+        $this->load(__DIR__.'/Commands');
+
+        require base_path('routes/console.php');
+    }
+}

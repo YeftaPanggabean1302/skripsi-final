@@ -1,0 +1,269 @@
+<?php
+
+use App\Domain\IAM\Models\Role;
+use Carbon\Carbon;
+use App\Domain\IAM\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use App\Domain\MasterData\Models\TemplateForm;
+use App\Domain\Notification\Models\ReminderLog;
+use Illuminate\Database\Eloquent\Model;
+
+if (!function_exists('getValueOrDefault')) {
+    /**
+     * Return `$default` if `$value` is null or empty or not in `$constraints`
+     *
+     * @param string|null $value value to find
+     * @param array $constraints array to match with $value
+     * @param string $default default value if the $value is not match
+     * @return string
+     */
+    function getValueOrDefault(string|null $value, array $constraints, string $default): string
+    {
+        return $value
+            ? (array_search($value, $constraints) >= 0 ? $value : $default)
+            : $default;
+    }
+}
+
+if (!function_exists('csvToArray')) {
+    /**
+     * Return array from file csv
+     *
+     * @param array $headers
+     * @param string $filename
+     * @param string $delimiter
+     * @return array
+     */
+    function csvToArray(array $headers, string $filename, string $delimiter = ';'): array
+    {
+        $data = [];
+
+        if (!file_exists($filename) || !is_readable($filename)) {
+            return $data;
+        }
+
+        if (($handle = fopen($filename, 'r')) !== false) {
+            while (($row = fgetcsv($handle, 1000, $delimiter)) !== false) {
+                $data[] = array_combine($headers, $row);
+            }
+            fclose($handle);
+        }
+
+        return $data;
+    }
+}
+
+if (!function_exists('resolveConcat')) {
+    /**
+     * Resolve SQL concat with columns
+     *
+     * @param array|string $columns
+     * @return string|null
+     */
+    function resolveConcat(array|string $columns): string|null
+    {
+        if (empty($columns)) {
+            return null;
+        }
+
+        if (!is_array($columns)) {
+            $columns = explode(',', $columns);
+        }
+
+        $splitJoin = implode("], ' ', [", $columns);
+
+        return "concat([" . $splitJoin . "], ' ')";
+    }
+}
+
+if (!function_exists('convertToSelectOptions')) {
+    /**
+     * Convert data array to frontend component select options
+     *
+     * @param Collection|array $collection
+     * @param string|null $column_value
+     * @param string|array|null $column_label
+     * @return array
+     */
+    function convertToSelectOptions(Collection|array $collection, ?string $column_value = null, string|array|null $column_label = null): array
+    {
+        if (is_array($collection)) {
+            $collection = collect($collection);
+        }
+
+        return $collection
+            ->map(function ($datum) use ($column_value, $column_label) {
+                $label = "";
+                if (isset($column_label)) {
+                    if (is_array($column_label)) {
+                        foreach ($column_label as $item) {
+                            $label .= next($column_label) ? "{$datum[$item]} - " : $datum[$item];
+                        }
+                    } else {
+                        $label = $datum[$column_label];
+                    }
+                } else {
+                    $label = $datum;
+                }
+
+                return [
+                    'value' => isset($column_value) ? $datum[$column_value] : $datum,
+                    'label' => $label,
+                ];
+            })
+            ->toArray();
+    }
+}
+
+if (!function_exists('attachmentResource')) {
+    /**
+     * Fungsi ini untuk menampilkan data attachment lengkap dengan url nya
+     *
+     * @param string|null $upload_file
+     * @return array|null
+     */
+    function attachmentResource(?string $upload_file = null): ?array
+    {
+        if (empty($upload_file)) {
+            return null;
+        }
+
+        $split = explode('/', $upload_file);
+
+        return [
+            'upload_file' => $upload_file,
+            'upload_file_url' => count($split) > 1
+                ? route('common.attachment.show', ['module' => $split[0], 'filename' => $split[1]])
+                : null,
+        ];
+    }
+}
+
+if (!function_exists('insertLogArray')) {
+    /**
+     * This function is used to insert the log data into the selected array
+     *
+     * @return array
+     * @throws \Throwable
+     */
+    function insertLogArray(string $description, Carbon $date, User|Role $user): array
+    {
+        $logData = [
+            'description' => $description,
+            'causer_name' => $user->name,
+            'causer_role' => $user->role->name ?? $user->name ,
+            'created_at' => $date->format('d F Y'),
+        ];
+
+        return $logData;
+    }
+}
+
+if (!function_exists('getFileLinkTemplateForm')) {
+    /**
+     * Dapatkan data path attachment yang terbaru dari template form berdasarkan nama
+     *
+     * @param string $name
+     * @return string|null
+     */
+    function getFileLinkTemplateForm(string $name): ?string
+    {
+        $templateForm = TemplateForm::whereName($name)->firstOrFail();
+        $attachment = $templateForm->attachments()->latest()->firstOrFail();
+        $split = explode('/', $attachment->upload_file);
+
+        return count($split) > 1
+            ? url("/commons/attachment/show/{$split[0]}/{$split[1]}")
+            : null;
+    }
+}
+
+if (!function_exists('numberFormatId')) {
+    /**
+     * Format a number Indonesia
+     *
+     * @param float $currency
+     * @return string
+     */
+    function numberFormatId(float $currency): string
+    {
+        return number_format($currency, 0, ',', '.');
+    }
+}
+
+if (!function_exists('updateProposalSelectability')) {
+    /**
+     * Update a feature proposal selectability status
+     *
+     * @param array $attribute
+     * @param string $modelPath
+     * @param int $proposalId
+     * @return void
+     */
+    function updateProposalSelectability(array $attribute, string $modelPath, int $proposalId): void
+    {
+        if ($find = $modelPath::where('proposal_id', $proposalId)->latest()->first()) {
+            $find->update($attribute);
+        }
+    }
+}
+
+if (!function_exists('renderDoubleCurlyBrackets')) {
+    /**
+     * Render double curly brackets
+     * https://onecompiler.com/php/3yke955ae
+     *
+     * @param string $string
+     * @param array $data
+     * @return string
+     */
+    function renderDoubleCurlyBrackets(string $string, array $data): string
+    {
+        $rendered = $string;
+
+        foreach ($data as $key => $value) {
+            $rendered = str_replace('{{' . $key . '}}', $value, $rendered);
+        }
+
+        return $rendered;
+    }
+}
+
+if (!function_exists('activityLogCustom')) {
+    /**
+     * Custom activity method with conditional
+     *
+     * @param boolean $condition
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function activityLogCustom(bool $condition, Model $model, string $description = '', string $event = 'created'): void
+    {
+        if ($condition) {
+            activity()
+                ->causedBy(auth()->user())
+                ->performedOn($model)
+                ->event($event)
+                ->log($description);
+        }
+    }
+}
+
+if (!function_exists('reminderLog')) {
+    /**
+     * Create reminder log
+     *
+     * @param Model $model
+     * @param string $description
+     * @return void
+     */
+    function reminderLog(Model $model, string $description): void
+    {
+        ReminderLog::create([
+            'module_id' => $model->id,
+            'module_type' => $model::class,
+            'description' => $description,
+        ]);
+    }
+}

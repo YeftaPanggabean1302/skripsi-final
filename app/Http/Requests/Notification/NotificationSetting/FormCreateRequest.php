@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Requests\Notification\NotificationSetting;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class FormCreateRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules(): array
+    {
+        return [
+            'module' => ['required'],
+            'trigger' => ['required'],
+            'send_via' => ['required', 'in:email,whatsapp'],
+            'to_id' => ['nullable'],
+            'cc' => ['nullable'],
+            'bcc' => ['nullable'],
+            'subject' => ['required_if:send_via,email'],
+            'whatsapp_template_id' => ['required_if:send_via,whatsapp'],
+            'body' => ['required'],
+            'is_active' => ['boolean'],
+        ];
+    }
+
+    /**
+     * Get custom attributes for validator errors.
+     *
+     * @return array
+     */
+    public function attributes(): array
+    {
+        return [
+            'module' => 'Modul',
+            'send_via' => 'Kirim Via',
+            'to_id' => 'To',
+            'cc' => 'Cc',
+            'bcc' => 'Bcc',
+            'subject' => 'Judul',
+            'body' => 'Deskripsi',
+            'whatsapp_template_id' => 'Pilih Template Whatsapp',
+        ];
+    }
+
+    /**
+     * Handle a passed validation attempt.
+     *
+     * @return void
+     */
+    protected function passedValidation(): void
+    {
+        $this->merge([
+            'is_whatsapp' => $this->input('send_via') === 'whatsapp' ? true : false,
+            'is_email' => $this->input('send_via') === 'email' ? true : false,
+        ]);
+    }
+
+    /**
+     * Get the validated data from the request.
+     *
+     * @return array
+     */
+    public function validated(): array
+    {
+        $this->request->remove('send_via');
+
+        return array_merge(
+            parent::validated(),
+            [
+                'is_whatsapp' => $this->input('is_whatsapp'),
+                'is_email' => $this->input('is_email'),
+                'is_active' => true,
+                ...$this->changeValueIfWhatsappActived(),
+                ...$this->changeValueIfEmailActived(),
+            ]
+        );
+    }
+
+    /**
+     * Change values if whatsapp is active
+     *
+     * @return array
+     */
+    private function changeValueIfWhatsappActived(): array
+    {
+        return [
+            'cc' => !$this->input('is_whatsapp') ? $this->input('cc') : null,
+            'bcc' => !$this->input('is_whatsapp') ? $this->input('bcc') : null,
+            'subject' => !$this->input('is_whatsapp') ? $this->input('subject') : null,
+        ];
+    }
+
+    /**
+     * Change values if email is active
+     *
+     * @return array
+     */
+    private function changeValueIfEmailActived(): array
+    {
+        return [
+            'whatsapp_template_id' => !$this->input('is_email') ? $this->input('whatsapp_template_id') : null,
+        ];
+    }
+}

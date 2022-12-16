@@ -1,0 +1,56 @@
+---
+- name: Deployment to DOT Sandbox
+  hosts: develop
+  remote_user: ajeng
+  become: yes
+  become_user: project
+  gather_facts: no
+  vars:
+    deploy_path: /var/www/project/smi-tjsl-dev.dot.co.id
+    node_version: v14.19.0
+    git_repo: git@gitlab.dot.co.id:smi/smi-tjsl-fullstack.git
+    release_version: "{{ lookup('env', 'CI_COMMIT_SHA') | default('develop', true) }}"
+    php_path: /usr/bin/php8.1
+    composer_path: /usr/bin/composer2
+
+  environment:
+      NVM_DIR: /var/www/project/.nvm
+
+  tasks:
+    - name: Update remote repository
+      ansible.builtin.git:
+        repo: "{{ git_repo }}"
+        dest: "{{ deploy_path }}"
+        version: "{{ release_version }}"
+        accept_hostkey: yes
+        update: yes
+        force: yes
+
+    - name: Running npm to install deps
+      ansible.builtin.shell:
+        cmd: |
+          . $NVM_DIR/nvm.sh
+          nvm exec {{ node_version }} npm install
+        chdir: "{{ deploy_path }}"
+
+    - name: Running npm scripts
+      ansible.builtin.shell:
+        cmd: |
+          . $NVM_DIR/nvm.sh
+          nvm exec {{ node_version }} npm run {{ item }}
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - dev
+
+    - name: Running composer install
+      ansible.builtin.shell:
+        cmd: "{{ php_path }} {{ composer_path }} install"
+        chdir: "{{ deploy_path }}"
+
+    - name: Running artisan commands
+      ansible.builtin.shell:
+        cmd: "{{ php_path }} artisan {{ item }}"
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - optimize
+        - migrate
