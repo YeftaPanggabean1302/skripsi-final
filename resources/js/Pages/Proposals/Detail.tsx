@@ -32,6 +32,7 @@ import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
+import DownloadIcon from "@/Components/Icon/DownloadIcon";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -232,24 +233,116 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     <Container>
                         <Row gutter={[16, 24]}>
                             <Col span={24}>
-                                <Row>
-                                    <Col span={12}>
-                                        <Typography.Text type="secondary">
-                                            Status Proposal :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={
-                                                statusProposalColors[
-                                                    getStatus(data)
-                                                ]
-                                            }
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {getStatus(data)} {getPhase(data)}
-                                        </Tag>
+                                <Row justify="space-between" align="middle">
+                                    <Col>
+                                        <Space>
+                                            <Space size={0}>
+                                                <Typography.Text type="secondary">
+                                                    Status Proposal :
+                                                </Typography.Text>
+                                                <Tag
+                                                    color={
+                                                        statusProposalColors[
+                                                            getStatus(data)
+                                                        ]
+                                                    }
+                                                    style={{
+                                                        marginLeft: "0.75rem",
+                                                    }}
+                                                >
+                                                    {getStatus(data)}{" "}
+                                                    {getPhase(data)}
+                                                </Tag>
+                                            </Space>
+                                            <Space>
+                                                {data.url_file_fsa
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadFsaFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="ghost"
+                                                            icon={
+                                                                <DownloadIcon
+                                                                    style={{
+                                                                        verticalAlign:
+                                                                            "text-bottom",
+                                                                        marginRight:
+                                                                            "4px",
+                                                                    }}
+                                                                />
+                                                            }
+                                                            href={
+                                                                data
+                                                                    .url_file_fsa
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final FSA
+                                                        </Button>
+                                                    )}
+                                                {data.url_file_survey
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadSurveyFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="ghost"
+                                                            icon={
+                                                                <DownloadIcon
+                                                                    style={{
+                                                                        verticalAlign:
+                                                                            "text-bottom",
+                                                                        marginRight:
+                                                                            "4px",
+                                                                    }}
+                                                                />
+                                                            }
+                                                            href={
+                                                                data
+                                                                    .url_file_survey
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final Survey
+                                                        </Button>
+                                                    )}
+                                                {data.url_file_assessment
+                                                    ?.upload_file_url &&
+                                                    checkPermission(
+                                                        permissions,
+                                                        Permission.downloadAssessmentFinal,
+                                                    ) && (
+                                                        <Button
+                                                            type="ghost"
+                                                            icon={
+                                                                <DownloadIcon
+                                                                    style={{
+                                                                        verticalAlign:
+                                                                            "text-bottom",
+                                                                        marginRight:
+                                                                            "4px",
+                                                                    }}
+                                                                />
+                                                            }
+                                                            href={
+                                                                data
+                                                                    .url_file_assessment
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            Final Assessment
+                                                        </Button>
+                                                    )}
+                                            </Space>
+                                        </Space>
                                     </Col>
                                     <Col
-                                        span={12}
                                         style={{
                                             textAlign: "end",
                                             display: "block",
@@ -328,62 +421,6 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                             }
                                                         >
                                                             Hapus
-                                                        </Button>
-                                                    )}
-                                            </Space>
-                                            <Space>
-                                                {data.url_file_fsa
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadFsaFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="link"
-                                                            href={
-                                                                data
-                                                                    .url_file_fsa
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final FSA
-                                                        </Button>
-                                                    )}
-                                                {data.url_file_survey
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadSurveyFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="link"
-                                                            href={
-                                                                data
-                                                                    .url_file_survey
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final Survey
-                                                        </Button>
-                                                    )}
-                                                {data.url_file_assessment
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadAssessmentFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="link"
-                                                            href={
-                                                                data
-                                                                    .url_file_assessment
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final Assessment
                                                         </Button>
                                                     )}
                                             </Space>

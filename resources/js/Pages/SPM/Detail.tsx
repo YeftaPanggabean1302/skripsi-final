@@ -61,7 +61,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         <Typography.Link
                             italic
                             style={{
-                                color: "#01058A",
+                                color: "var(--blue-primary-5)",
                             }}
                             target="_blank"
                             href={record.document_attachment?.upload_file_url}
@@ -141,7 +141,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                     <Container>
                         <Row gutter={[16, 24]}>
                             <Col span={24}>
-                                <Row>
+                                <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
                                             Status SPM :
@@ -288,7 +288,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"
@@ -318,7 +318,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"
@@ -348,7 +348,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"
@@ -376,7 +376,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"
@@ -404,7 +404,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"
@@ -486,7 +486,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         italic
                                                         target="_blank"

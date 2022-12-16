@@ -1,6 +1,7 @@
 import React, { forwardRef } from "react";
 import { Button, Col, ColProps, FormItemProps, Row, UploadProps } from "antd";
 import UploadFileInput from "./UploadFileInput";
+import DownloadIcon from "@/Components/Icon/DownloadIcon";
 
 type UploadFileInputProps = UploadProps &
     FormItemProps & {
@@ -34,14 +35,16 @@ const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
                         <Button
                             target="_blank"
                             icon={
-                                <img
-                                    src="/images/download.svg"
-                                    style={{ marginRight: "10px" }}
+                                <DownloadIcon
+                                    style={{
+                                        verticalAlign: "text-bottom",
+                                        marginRight: "4px",
+                                    }}
                                 />
                             }
                             style={{
-                                color: "#01048A",
-                                borderColor: "#01048A",
+                                color: "#007AA9",
+                                borderColor: "#007AA9",
                             }}
                             href={templateUrl}
                         >

@@ -67,7 +67,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                     <Container>
                         <Row gutter={[16, 24]}>
                             <Col span={18}>
-                                <Row>
+                                <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
                                             Progress Program TJSL :
@@ -226,7 +226,7 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                                         }
                                                         italic
                                                         style={{
-                                                            color: "#01058A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                     >
                                                         {data?.attachment

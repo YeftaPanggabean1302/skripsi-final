@@ -79,7 +79,7 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                                 href={pksAttachment?.upload_file_url}
                                 italic
                                 style={{
-                                    color: "#01058A",
+                                    color: "var(--blue-primary-5)",
                                 }}
                             >
                                 {pksAttachment?.upload_file}

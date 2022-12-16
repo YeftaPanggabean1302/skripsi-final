@@ -59,7 +59,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                     <Container>
                         <Row gutter={[16, 24]}>
                             <Col span={24}>
-                                <Row>
+                                <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
                                             Status Legal Review :
@@ -278,7 +278,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                 .upload_file_url
                                                         }
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                             cursor: "pointer",
                                                         }}
                                                         italic
@@ -304,7 +304,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 <Col span={15}>
                                                     <Typography.Link
                                                         style={{
-                                                            color: "#01048A",
+                                                            color: "var(--blue-primary-5)",
                                                             cursor: "pointer",
                                                         }}
                                                         target="_blank"
@@ -348,7 +348,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                 <Space>
                                                                     <Typography.Link
                                                                         style={{
-                                                                            color: "#01048A",
+                                                                            color: "var(--blue-primary-5)",
                                                                             cursor: "pointer",
                                                                         }}
                                                                         target="_blank"

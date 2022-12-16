@@ -45,7 +45,7 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
     };
 
     return (
-        <Row>
+        <Row align="middle">
             <Col span={12}>
                 <Typography.Text type="secondary">
                     Status Draft PKS :

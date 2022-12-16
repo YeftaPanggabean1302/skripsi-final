@@ -66,7 +66,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                         key={i}
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "var(--blue-primary-5)",
                         }}
                         target="_blank"
                         {...(record.attachment?.upload_file_url && {
