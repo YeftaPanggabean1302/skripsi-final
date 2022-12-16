@@ -1,6 +1,3 @@
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
@@ -560,36 +557,6 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         </Row>
                     </Container>
                 </MainContent>
-                <Col span={6}>
-                    <LogActivityCard
-                        title="Workflow/Log Masukan SPM"
-                        height="22rem"
-                        logs={logs}
-                        style={{
-                            borderBottom: "0px",
-                            borderRadius: "2px 2px 0 0",
-                        }}
-                    />
-                    <LogFileCard
-                        title="Log History File SPM"
-                        height="22rem"
-                        logs={props.attachmentLogs}
-                        style={{
-                            borderBottom: "0px",
-                            borderRadius: "2px 2px 0 0",
-                        }}
-                    />
-                    {props.reminder_logs && (
-                        <LogReminderCard
-                            title="Log Reminder SPM"
-                            logs={props.reminder_logs}
-                            height="22rem"
-                            style={{
-                                borderRadius: "0 0 2px 2px",
-                            }}
-                        />
-                    )}
-                </Col>
                 <LogSidebar>
                     <LogCollapse>
                         <LogCollapse.Panel
