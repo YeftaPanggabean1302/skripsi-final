@@ -17,6 +17,7 @@ import { TDataUser } from "@/Modules/User";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -73,163 +74,173 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
 
     return (
         <>
-            <Main
-                title="Form Screening Awal (FSA)"
-                breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    {
-                        label: "Detail Proposal",
-                        href: `${Route.Proposals}/${proposal.id}`,
-                    },
-                    { label: "Form Screening Awal (FSA)", href: null },
-                ]}
-            >
-                <Card
-                    style={{
-                        borderRadius: "5px",
-                        border: " 1px solid #DADADA",
-                        width: "100%",
-                        marginTop: "1.5rem",
-                    }}
-                    bodyStyle={{
-                        padding: "0",
-                        background: "#FBFBFB",
-                    }}
-                    headStyle={{
-                        borderBottom: "1.5px solid #dadada",
-                    }}
-                    actions={[
-                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Kembali
-                                </Button>
-                                {isHasPermissionProcess && (
-                                    <Button
-                                        type="primary"
-                                        htmlType="button"
-                                        loading={isLoading}
-                                        onClick={onSubmit}
-                                    >
-                                        Kirim
-                                    </Button>
-                                )}
-                            </Space>
-                        </Row>,
+            <Main title="Form Screening Awal (FSA)">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${proposal.id}`,
+                        },
+                        { label: "Form Screening Awal (FSA)", href: null },
                     ]}
                 >
-                    <Row>
-                        <Col span={24} style={{ padding: "2rem" }}>
-                            <Row justify="space-between">
-                                <Col>
-                                    <Title level={4}>
-                                        {proposal.beneficiary_company_name}
-                                    </Title>
-                                </Col>
-                                <Col>
-                                    <Typography.Text type="secondary">
-                                        Status :
-                                    </Typography.Text>
-                                    <Tag
-                                        color={
-                                            statusProposalColors[
-                                                proposal.status_fsa || "Proses"
-                                            ]
-                                        }
-                                        style={{ marginLeft: "0.75rem" }}
-                                    >
-                                        {proposal.is_rejected
-                                            ? `Ditolak`
-                                            : `${
-                                                  proposal.status_fsa ||
-                                                  "Proses"
-                                              } ${proposal.phase}`}
-                                    </Tag>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.875rem" }}>
-                                <Col span={3}>
-                                    <Typography.Text type="secondary">
-                                        Sektor
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={21}>
-                                    <Typography.Text>
-                                        {proposal.sector_name}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Form
-                                form={form}
-                                labelCol={{ span: 3 }}
-                                labelAlign="left"
-                                colon={false}
-                                style={{ width: "100%" }}
-                                disabled={!isHasPermissionProcess || isLoading}
-                                onFinish={onSubmit}
-                                layout="vertical"
+                    <Card
+                        style={{
+                            borderRadius: "5px",
+                            border: " 1px solid #DADADA",
+                            width: "100%",
+                            marginTop: "1.5rem",
+                        }}
+                        bodyStyle={{
+                            padding: "0",
+                            background: "#FBFBFB",
+                        }}
+                        headStyle={{
+                            borderBottom: "1.5px solid #dadada",
+                        }}
+                        actions={[
+                            <Row
+                                justify="end"
+                                style={{ padding: "0.5rem 1.5rem" }}
                             >
-                                <Row style={{ marginTop: "2rem" }}>
-                                    <Col span={8} className="gutter-row">
-                                        <ControlledSelectInput
-                                            name="condition"
-                                            label="Tahapan"
-                                            control={control}
-                                            placeholder="Tahapan"
-                                            options={conditions}
-                                        />
-                                    </Col>
-                                </Row>
-                                <Row style={{ marginTop: "3.75rem" }}>
-                                    <Col
-                                        span={12}
-                                        style={{
-                                            display: "inline-flex",
-                                        }}
-                                    >
-                                        <Title
-                                            level={5}
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                            }}
-                                        >
-                                            File FSA
-                                        </Title>
-                                        <ControlledFileInput
-                                            accept={docFileType}
-                                            placeholder="File"
-                                            label=""
-                                            control={control}
-                                            name="upload_file"
-                                            labelCol={{ xs: 24 }}
-                                            module="fsas"
-                                        />
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Kembali
+                                    </Button>
+                                    {isHasPermissionProcess && (
                                         <Button
-                                            target="_blank"
-                                            icon={
-                                                <img
-                                                    src="/images/download.svg"
-                                                    style={{
-                                                        marginRight: "10px",
-                                                    }}
-                                                />
-                                            }
-                                            style={{
-                                                color: "#01048A",
-                                                borderColor: "#01048A",
-                                            }}
-                                            href={download_template_fsa}
+                                            type="primary"
+                                            htmlType="button"
+                                            loading={isLoading}
+                                            onClick={onSubmit}
                                         >
-                                            Download Template FSA
+                                            Kirim
                                         </Button>
+                                    )}
+                                </Space>
+                            </Row>,
+                        ]}
+                    >
+                        <Row>
+                            <Col span={24} style={{ padding: "2rem" }}>
+                                <Row justify="space-between">
+                                    <Col>
+                                        <Title level={4}>
+                                            {proposal.beneficiary_company_name}
+                                        </Title>
+                                    </Col>
+                                    <Col>
+                                        <Typography.Text type="secondary">
+                                            Status :
+                                        </Typography.Text>
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_fsa ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
+                                        >
+                                            {proposal.is_rejected
+                                                ? `Ditolak`
+                                                : `${
+                                                      proposal.status_fsa ||
+                                                      "Proses"
+                                                  } ${proposal.phase}`}
+                                        </Tag>
                                     </Col>
                                 </Row>
-                            </Form>
-                        </Col>
-                    </Row>
-                </Card>
+                                <Row style={{ marginTop: "0.875rem" }}>
+                                    <Col span={3}>
+                                        <Typography.Text type="secondary">
+                                            Sektor
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col span={21}>
+                                        <Typography.Text>
+                                            {proposal.sector_name}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+                                <Form
+                                    form={form}
+                                    labelCol={{ span: 3 }}
+                                    labelAlign="left"
+                                    colon={false}
+                                    style={{ width: "100%" }}
+                                    disabled={
+                                        !isHasPermissionProcess || isLoading
+                                    }
+                                    onFinish={onSubmit}
+                                    layout="vertical"
+                                >
+                                    <Row style={{ marginTop: "2rem" }}>
+                                        <Col span={8} className="gutter-row">
+                                            <ControlledSelectInput
+                                                name="condition"
+                                                label="Tahapan"
+                                                control={control}
+                                                placeholder="Tahapan"
+                                                options={conditions}
+                                            />
+                                        </Col>
+                                    </Row>
+                                    <Row style={{ marginTop: "3.75rem" }}>
+                                        <Col
+                                            span={12}
+                                            style={{
+                                                display: "inline-flex",
+                                            }}
+                                        >
+                                            <Title
+                                                level={5}
+                                                style={{
+                                                    margin: "5px 1rem 5px 0",
+                                                }}
+                                            >
+                                                File FSA
+                                            </Title>
+                                            <ControlledFileInput
+                                                accept={docFileType}
+                                                placeholder="File"
+                                                label=""
+                                                control={control}
+                                                name="upload_file"
+                                                labelCol={{ xs: 24 }}
+                                                module="fsas"
+                                            />
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ textAlign: "end" }}
+                                        >
+                                            <Button
+                                                target="_blank"
+                                                icon={
+                                                    <img
+                                                        src="/images/download.svg"
+                                                        style={{
+                                                            marginRight: "10px",
+                                                        }}
+                                                    />
+                                                }
+                                                style={{
+                                                    color: "#01048A",
+                                                    borderColor: "#01048A",
+                                                }}
+                                                href={download_template_fsa}
+                                            >
+                                                Download Template FSA
+                                            </Button>
+                                        </Col>
+                                    </Row>
+                                </Form>
+                            </Col>
+                        </Row>
+                    </Card>
+                </MainContent>
             </Main>
         </>
     );

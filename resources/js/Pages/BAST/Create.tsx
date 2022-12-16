@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -87,91 +88,95 @@ const Create = (props) => {
 
     return (
         <>
-            <Main
-                title="Tambah BAST"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Daftar BAST", href: Route.BAST },
-                    { label: "Tambah BAST", href: null },
-                ]}
-            >
-                <Container title="Tambah BAST">
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={onSubmit}
-                        layout="vertical"
-                    >
-                        <Form.Item
-                            name="bast_number"
-                            label="No"
-                            rules={[yupSync("bast_number")]}
+            <Main title="Tambah BAST">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        { label: "Daftar BAST", href: Route.BAST },
+                        { label: "Tambah BAST", href: null },
+                    ]}
+                >
+                    <Container title="Tambah BAST">
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            onFinish={onSubmit}
+                            layout="vertical"
                         >
-                            <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
-                        </Form.Item>
-                        <Form.Item
-                            name="proposal_id"
-                            label="Nomor / Judul Proposal"
-                            rules={[yupSync("proposal_id")]}
-                        >
-                            <Select
-                                options={proposalOptions}
-                                optionFilterProp="children"
-                                placeholder="Nomor / Judul Proposal"
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            name="company_name"
-                            label="Penerima Bantuan"
-                            rules={[yupSync("company_name")]}
-                            shouldUpdate
-                        >
-                            <Input placeholder="Penerima Bantuan" disabled />
-                        </Form.Item>
-                        <Form.Item
-                            name="secondary_party"
-                            label="Pihak Kedua"
-                            rules={[yupSync("secondary_party")]}
-                            shouldUpdate
-                        >
-                            <Input placeholder="Pihak Kedua" disabled />
-                        </Form.Item>
+                            <Form.Item
+                                name="bast_number"
+                                label="No"
+                                rules={[yupSync("bast_number")]}
+                            >
+                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                            </Form.Item>
+                            <Form.Item
+                                name="proposal_id"
+                                label="Nomor / Judul Proposal"
+                                rules={[yupSync("proposal_id")]}
+                            >
+                                <Select
+                                    options={proposalOptions}
+                                    optionFilterProp="children"
+                                    placeholder="Nomor / Judul Proposal"
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="company_name"
+                                label="Penerima Bantuan"
+                                rules={[yupSync("company_name")]}
+                                shouldUpdate
+                            >
+                                <Input
+                                    placeholder="Penerima Bantuan"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="secondary_party"
+                                label="Pihak Kedua"
+                                rules={[yupSync("secondary_party")]}
+                                shouldUpdate
+                            >
+                                <Input placeholder="Pihak Kedua" disabled />
+                            </Form.Item>
 
-                        <Form.Item
-                            name="upload_file"
-                            label="Lampiran BAST"
-                            rules={[yupSync("upload_file")]}
-                        >
-                            <UploadTemplateInput
-                                placeholder="Tambah File"
-                                module="basts"
-                                accept={docFileType}
-                                templateUrl={props.download_bast_template}
-                            />
-                        </Form.Item>
+                            <Form.Item
+                                name="upload_file"
+                                label="Lampiran BAST"
+                                rules={[yupSync("upload_file")]}
+                            >
+                                <UploadTemplateInput
+                                    placeholder="Tambah File"
+                                    module="basts"
+                                    accept={docFileType}
+                                    templateUrl={props.download_bast_template}
+                                />
+                            </Form.Item>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="ghost"
-                                    loading={isLoading}
-                                    onClick={handleDraft}
-                                >
-                                    Simpan
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </Container>
+                            <Row justify="start">
+                                <Space>
+                                    <Button
+                                        type="ghost"
+                                        loading={isLoading}
+                                        onClick={handleDraft}
+                                    >
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </Container>
+                </MainContent>
             </Main>
         </>
     );

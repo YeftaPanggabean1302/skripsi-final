@@ -1,4 +1,4 @@
-import { Select, TableColumnsType, Typography } from "antd";
+import { TableColumnsType } from "antd";
 import React from "react";
 
 import DataTable from "@/Components/DataTable/DataTable";
@@ -12,6 +12,7 @@ import {
     TPropsLocations,
 } from "@/Modules/Locations/index";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
     const { data } = props;
@@ -37,59 +38,60 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Daftar Wilayah"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Wilayah", href: Route.Locations },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    createDataLink: Route.CreateLocation,
-                    createDataText: "Tambah Wilayah",
-                    hideFilter: true,
-                }}
-                handleTableChange={implementFilterTable}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Region"
-                            allowClear={true}
-                            value={filters.region}
-                            onChange={handleRegionSearch}
-                            options={props.region_options.map((region) => ({
-                                label: region,
-                                value: region,
-                            }))}
-                            onClear={() => {
-                                setQueryParams({
-                                    region: null,
-                                });
-                            }}
-                        />
-                        <SelectFilter
-                            filterText="Provinsi"
-                            allowClear={true}
-                            value={filters.province}
-                            onChange={handleProvinsiSearch}
-                            options={props.province_options}
-                            onClear={() => {
-                                setQueryParams({
-                                    province: null,
-                                });
-                            }}
-                        />
-                    </>
-                }
-            />
+        <Main title="Daftar Wilayah">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Wilayah", href: Route.Locations },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        createDataLink: Route.CreateLocation,
+                        createDataText: "Tambah Wilayah",
+                        hideFilter: true,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Region"
+                                allowClear={true}
+                                value={filters.region}
+                                onChange={handleRegionSearch}
+                                options={props.region_options.map((region) => ({
+                                    label: region,
+                                    value: region,
+                                }))}
+                                onClear={() => {
+                                    setQueryParams({
+                                        region: null,
+                                    });
+                                }}
+                            />
+                            <SelectFilter
+                                filterText="Provinsi"
+                                allowClear={true}
+                                value={filters.province}
+                                onChange={handleProvinsiSearch}
+                                options={props.province_options}
+                                onClear={() => {
+                                    setQueryParams({
+                                        province: null,
+                                    });
+                                }}
+                            />
+                        </>
+                    }
+                />
+            </MainContent>
         </Main>
     );
 };

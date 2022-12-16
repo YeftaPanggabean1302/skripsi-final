@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
@@ -88,38 +89,39 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Draft Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "PKS",
-                    href: null,
-                },
-                {
-                    label: "Daftar Draft Perjanjian Kerjasama (PKS)",
-                    href: Route.DraftPKS,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By Status",
-                    optionsFilter: draft_pks_status_options,
-                    onChangeFilter: handleFilterByStatus,
-                    ...(isHasPermissionCreateDraftPKS && {
-                        createDataText: "Tambah Draft PKS",
-                        createDataLink: Route.CreateDraftPKS,
-                    }),
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Draft Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "PKS",
+                        href: null,
+                    },
+                    {
+                        label: "Daftar Draft Perjanjian Kerjasama (PKS)",
+                        href: Route.DraftPKS,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By Status",
+                        optionsFilter: draft_pks_status_options,
+                        onChangeFilter: handleFilterByStatus,
+                        ...(isHasPermissionCreateDraftPKS && {
+                            createDataText: "Tambah Draft PKS",
+                            createDataLink: Route.CreateDraftPKS,
+                        }),
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

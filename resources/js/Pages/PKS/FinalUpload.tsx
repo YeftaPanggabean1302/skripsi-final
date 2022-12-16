@@ -14,6 +14,7 @@ import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
     upload_file: yup.string(),
@@ -53,88 +54,89 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar PKS",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${props?.id}`,
-                },
-                {
-                    label: "Upload PKS Final",
-                    href: `${Route.PKS}/${props?.id}/upload-final`,
-                },
-            ]}
-        >
-            <ContainerForm title="Upload PKS Final">
-                <Form
-                    labelCol={{ span: 24 }}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={handleUploadFormPKSFinal}
-                    layout="vertical"
-                    disabled={isLoading}
-                >
-                    <Row gutter={20}>
-                        <Col>
-                            <Form.Item label="Upload PKS Final" required>
-                                <Typography.Text
-                                    type="secondary"
-                                    style={{
-                                        marginBottom: "10px",
-                                        marginTop: "-3px",
-                                        display: "block",
-                                    }}
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar PKS",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props?.id}`,
+                    },
+                    {
+                        label: "Upload PKS Final",
+                        href: `${Route.PKS}/${props?.id}/upload-final`,
+                    },
+                ]}
+            >
+                <ContainerForm title="Upload PKS Final">
+                    <Form
+                        labelCol={{ span: 24 }}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        onFinish={handleUploadFormPKSFinal}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <Row gutter={20}>
+                            <Col>
+                                <Form.Item label="Upload PKS Final" required>
+                                    <Typography.Text
+                                        type="secondary"
+                                        style={{
+                                            marginBottom: "10px",
+                                            marginTop: "-3px",
+                                            display: "block",
+                                        }}
+                                    >
+                                        (Sudah Ditandatangani)
+                                    </Typography.Text>
+                                </Form.Item>
+                            </Col>
+
+                            <Col>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="pks"
+                                    prefix="pks"
+                                    fileVersion={1}
+                                    accept=".pdf"
+                                />
+                            </Col>
+                        </Row>
+
+                        <Row justify="start">
+                            <Space>
+                                <Button
+                                    type="ghost"
+                                    className="btn-outline"
+                                    onClick={handleCancel}
                                 >
-                                    (Sudah Ditandatangani)
-                                </Typography.Text>
-                            </Form.Item>
-                        </Col>
-
-                        <Col>
-                            <ControlledFileInput
-                                placeholder="Tambah File"
-                                label=""
-                                control={control}
-                                name="upload_file"
-                                labelCol={{ xs: 24 }}
-                                module="pks"
-                                prefix="pks"
-                                fileVersion={1}
-                                accept=".pdf"
-                            />
-                        </Col>
-                    </Row>
-
-                    <Row justify="start">
-                        <Space>
-                            <Button
-                                type="ghost"
-                                className="btn-outline"
-                                onClick={handleCancel}
-                            >
-                                Kembali
-                            </Button>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                loading={isLoading}
-                            >
-                                Simpan
-                            </Button>
-                        </Space>
-                    </Row>
-                </Form>
-            </ContainerForm>
+                                    Kembali
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Simpan
+                                </Button>
+                            </Space>
+                        </Row>
+                    </Form>
+                </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

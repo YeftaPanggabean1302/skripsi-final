@@ -1,4 +1,4 @@
-import { IPaginateResponse } from "@/Modules/Common";
+import { IPaginateResponse, LogActivity } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 export type TDataHeadcount = {
@@ -28,4 +28,5 @@ export type TPropsHeadcount = {
     data: {
         data: TDataHeadcountDisplay;
     };
+    logs: LogActivity[];
 };

@@ -12,7 +12,7 @@ import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
-import { Role } from "@/Enums/Role";
+import MainContent from "@/Components/Container/MainContent";
 
 type TDataUser = {
     id: number;
@@ -112,85 +112,84 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         ];
     }, []);
 
-    const direkturOptions = props.directorUsers?.map((user) => ({
-        value: user.id,
-        label: `${user.name} - ${user.role}`,
-    }));
-
     return (
-        <Main
-            title="Formulir Persetujuan Kegiatan Kesekretariatan"
-            breadcrumbs={[
-                { label: "Daftar FPKK", href: Route.FPKK },
-                { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
-                {
-                    label: "Keputusan FPKK",
-                    href: null,
-                },
-            ]}
-        >
-            <Form
-                form={form}
-                labelCol={{ offset: 6, span: 12 }}
-                wrapperCol={{ offset: 6, span: 12 }}
-                labelAlign="right"
-                colon={false}
-                onFinish={onSubmit}
-                disabled={isLoading}
-                layout="vertical"
+        <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Daftar FPKK", href: Route.FPKK },
+                    {
+                        label: "Detail FPKK",
+                        href: `${Route.FPKK}/${props?.id}`,
+                    },
+                    {
+                        label: "Keputusan FPKK",
+                        href: null,
+                    },
+                ]}
             >
-                <Container>
-                    <Form.Item
-                        name="role_id"
-                        hidden
-                        initialValue={props.currentPhase.data.role_id}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item
-                        name="user_id"
-                        hidden
-                        initialValue={props.currentPhase.data.user_id}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item
-                        name="is_approve"
-                        label="Keputusan"
-                        rules={[yupSync("is_approve")]}
-                    >
-                        <Select
-                            placeholder="Pilih Keputusan"
-                            options={isApproveOption}
-                        />
-                    </Form.Item>
-                    {watchIsApprove === 0 && (
-                        <Form.Item
-                            name="notes"
-                            label="Masukan"
-                            rules={[yupSync("notes")]}
-                        >
-                            <Input.TextArea placeholder="Masukan" />
-                        </Form.Item>
-                    )}
-                </Container>
-
-                <Row
-                    align="middle"
-                    justify="center"
-                    style={{ marginTop: "2rem" }}
+                <Form
+                    form={form}
+                    labelCol={{ offset: 6, span: 12 }}
+                    wrapperCol={{ offset: 6, span: 12 }}
+                    labelAlign="right"
+                    colon={false}
+                    onFinish={onSubmit}
+                    disabled={isLoading}
+                    layout="vertical"
                 >
-                    <Col xl={12}>
-                        <Space direction="horizontal">
-                            <Button onClick={cancelHandler}>Batal</Button>
+                    <Container>
+                        <Form.Item
+                            name="role_id"
+                            hidden
+                            initialValue={props.currentPhase.data.role_id}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            name="user_id"
+                            hidden
+                            initialValue={props.currentPhase.data.user_id}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            name="is_approve"
+                            label="Keputusan"
+                            rules={[yupSync("is_approve")]}
+                        >
+                            <Select
+                                placeholder="Pilih Keputusan"
+                                options={isApproveOption}
+                            />
+                        </Form.Item>
+                        {watchIsApprove === 0 && (
+                            <Form.Item
+                                name="notes"
+                                label="Masukan"
+                                rules={[yupSync("notes")]}
+                            >
+                                <Input.TextArea placeholder="Masukan" />
+                            </Form.Item>
+                        )}
+                    </Container>
 
-                            <Button type="primary" htmlType="submit">
-                                Simpan
-                            </Button>
-                        </Space>
-                    </Col>
-                </Row>
-            </Form>
+                    <Row
+                        align="middle"
+                        justify="center"
+                        style={{ marginTop: "2rem" }}
+                    >
+                        <Col xl={12}>
+                            <Space direction="horizontal">
+                                <Button onClick={cancelHandler}>Batal</Button>
+
+                                <Button type="primary" htmlType="submit">
+                                    Simpan
+                                </Button>
+                            </Space>
+                        </Col>
+                    </Row>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -90,30 +91,31 @@ const Index = (props: TPropsNotificationSettings): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Daftar Notifikasi"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Notifikasi", href: Route.Notification },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By",
-                    optionsFilter: filter_options,
-                    onChangeFilter: handleFilter,
-                    createDataLink: Route.CreateNotification,
-                    createDataText: "Tambah Notifikasi",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Daftar Notifikasi">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Notifikasi", href: Route.Notification },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By",
+                        optionsFilter: filter_options,
+                        onChangeFilter: handleFilter,
+                        createDataLink: Route.CreateNotification,
+                        createDataText: "Tambah Notifikasi",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

@@ -39,6 +39,7 @@ import { TDataUser } from "@/Modules/User";
 import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -156,265 +157,282 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
 
     return (
         <>
-            <Main
-                title="Form Proses Assessment"
-                breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    {
-                        label: "Detail Proposal",
-                        href: `${Route.Proposals}/${proposal.id}`,
-                    },
-                    { label: "Form Proses Assessment", href: null },
-                ]}
-            >
-                <Card
-                    style={{
-                        borderRadius: "5px",
-                        border: " 1px solid #DADADA",
-                        width: "100%",
-                        marginTop: "1.5rem",
-                    }}
-                    bodyStyle={{
-                        padding: "0",
-                        background: "#FBFBFB",
-                    }}
-                    headStyle={{
-                        borderBottom: "1.5px solid #dadada",
-                    }}
-                    actions={[
-                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Kembali
-                                </Button>
-                                {isHasPermissionProcess && (
-                                    <>
-                                        <Button
-                                            type="default"
-                                            htmlType="button"
-                                            loading={isDraftLoading}
-                                            onClick={onSubmitDraft}
-                                        >
-                                            Draft
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            loading={isLoading}
-                                            onClick={onSubmit}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </>
-                                )}
-                            </Space>
-                        </Row>,
+            <Main title="Form Proses Assessment">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${proposal.id}`,
+                        },
+                        { label: "Form Proses Assessment", href: null },
                     ]}
                 >
-                    <Row>
-                        <Col span={24} style={{ padding: "2rem" }}>
-                            <Row justify="space-between">
-                                <Col>
-                                    <Title level={4}>
-                                        {proposal.beneficiary_company_name}
-                                    </Title>
-                                </Col>
-                                <Col>
-                                    <Typography.Text type="secondary">
-                                        Status :
-                                    </Typography.Text>
-                                    <Tag
-                                        color={
-                                            statusProposalColors[
-                                                proposal.status_assessment ||
-                                                    "Proses"
-                                            ]
-                                        }
-                                        style={{ marginLeft: "0.75rem" }}
-                                    >
-                                        {proposal.is_rejected
-                                            ? EApprovalState.Rejected
-                                            : `${
-                                                  proposal.status_assessment ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
-                                    </Tag>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.875rem" }}>
-                                <Col flex="110px">
-                                    <Typography.Text type="secondary">
-                                        Sektor
-                                    </Typography.Text>
-                                </Col>
-                                <Col flex="auto">
-                                    <Typography.Text>
-                                        {proposal.sector_name}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.5rem" }}>
-                                <Col flex="110px">
-                                    <Typography.Text type="secondary">
-                                        Judul Proposal
-                                    </Typography.Text>
-                                </Col>
-                                <Col flex="auto">
-                                    <Typography.Text>
-                                        {proposal.title}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.5rem" }}>
-                                <Col flex="110px">
-                                    <Typography.Text type="secondary">
-                                        Alamat
-                                    </Typography.Text>
-                                </Col>
-                                <Col flex="auto">
-                                    <Typography.Text>
-                                        {proposal.beneficiary_address}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.5rem" }}>
-                                <Col flex="110px">
-                                    <Typography.Text type="secondary">
-                                        Anggaran Usulan
-                                    </Typography.Text>
-                                </Col>
-                                <Col flex="auto">
-                                    <Typography.Text>
-                                        {toCurrency(proposal.proposed_budget)}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-
-                            <Form
-                                form={form}
-                                labelAlign="left"
-                                colon={false}
-                                style={{ width: "100%" }}
-                                onFinish={onSubmit}
-                                disabled={!isHasPermissionProcess}
-                                layout="vertical"
+                    <Card
+                        style={{
+                            borderRadius: "5px",
+                            border: " 1px solid #DADADA",
+                            width: "100%",
+                            marginTop: "1.5rem",
+                        }}
+                        bodyStyle={{
+                            padding: "0",
+                            background: "#FBFBFB",
+                        }}
+                        headStyle={{
+                            borderBottom: "1.5px solid #dadada",
+                        }}
+                        actions={[
+                            <Row
+                                justify="end"
+                                style={{ padding: "0.5rem 1.5rem" }}
                             >
-                                <Row style={{ marginTop: "1.5rem" }}>
-                                    <Col span={16}>
-                                        <Title level={5}>Penyerahan</Title>
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Kembali
+                                    </Button>
+                                    {isHasPermissionProcess && (
+                                        <>
+                                            <Button
+                                                type="default"
+                                                htmlType="button"
+                                                loading={isDraftLoading}
+                                                onClick={onSubmitDraft}
+                                            >
+                                                Draft
+                                            </Button>
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                loading={isLoading}
+                                                onClick={onSubmit}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        </>
+                                    )}
+                                </Space>
+                            </Row>,
+                        ]}
+                    >
+                        <Row>
+                            <Col span={24} style={{ padding: "2rem" }}>
+                                <Row justify="space-between">
+                                    <Col>
+                                        <Title level={4}>
+                                            {proposal.beneficiary_company_name}
+                                        </Title>
+                                    </Col>
+                                    <Col>
+                                        <Typography.Text type="secondary">
+                                            Status :
+                                        </Typography.Text>
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_assessment ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
+                                        >
+                                            {proposal.is_rejected
+                                                ? EApprovalState.Rejected
+                                                : `${
+                                                      proposal.status_assessment ||
+                                                      "Proses"
+                                                  } ${toCapitalCase(
+                                                      proposal.phase,
+                                                  )}`}
+                                        </Tag>
                                     </Col>
                                 </Row>
-                                <Row
-                                    style={{ marginTop: "0.5rem" }}
-                                    gutter={24}
+                                <Row style={{ marginTop: "0.875rem" }}>
+                                    <Col flex="110px">
+                                        <Typography.Text type="secondary">
+                                            Sektor
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col flex="auto">
+                                        <Typography.Text>
+                                            {proposal.sector_name}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+                                <Row style={{ marginTop: "0.5rem" }}>
+                                    <Col flex="110px">
+                                        <Typography.Text type="secondary">
+                                            Judul Proposal
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col flex="auto">
+                                        <Typography.Text>
+                                            {proposal.title}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+                                <Row style={{ marginTop: "0.5rem" }}>
+                                    <Col flex="110px">
+                                        <Typography.Text type="secondary">
+                                            Alamat
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col flex="auto">
+                                        <Typography.Text>
+                                            {proposal.beneficiary_address}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+                                <Row style={{ marginTop: "0.5rem" }}>
+                                    <Col flex="110px">
+                                        <Typography.Text type="secondary">
+                                            Anggaran Usulan
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col flex="auto">
+                                        <Typography.Text>
+                                            {toCurrency(
+                                                proposal.proposed_budget,
+                                            )}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+
+                                <Form
+                                    form={form}
+                                    labelAlign="left"
+                                    colon={false}
+                                    style={{ width: "100%" }}
+                                    onFinish={onSubmit}
+                                    disabled={!isHasPermissionProcess}
+                                    layout="vertical"
                                 >
-                                    <Col span={12} className="gutter-row">
-                                        <Form.Item
-                                            rules={[yupSync("handover_type")]}
-                                            name="handover_type"
-                                            label={
-                                                <Typography.Text
-                                                    style={{
-                                                        fontSize: "12px",
-                                                    }}
-                                                >
-                                                    Tipe Penyerahan
-                                                </Typography.Text>
-                                            }
-                                        >
-                                            <Select
-                                                placeholder="PIlih tipe penyerahan"
-                                                options={assessmentTypeOption}
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                    <Col span={12} className="gutter-row">
-                                        <Form.Item
-                                            rules={[yupSync("approved_budget")]}
-                                            name="approved_budget"
-                                            label={
-                                                <Typography.Text
-                                                    style={{
-                                                        fontSize: "12px",
-                                                    }}
-                                                >
-                                                    Anggaran Disetujui
-                                                </Typography.Text>
-                                            }
-                                        >
-                                            <InputNumber
-                                                placeholder="Anggaran Disetujui"
-                                                formatter={(value) =>
-                                                    `${value}`?.replace(
-                                                        each3Digits,
-                                                        ".",
-                                                    )
-                                                }
-                                                parser={(value) =>
-                                                    value?.replace(anyComma, "")
-                                                }
-                                                style={{ width: "100%" }}
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                </Row>
-                                {watchHandoverType ===
-                                    EAssessmentType.Termin && (
-                                    <Row>
-                                        <Col span={24}>
-                                            <Title level={5}>
-                                                Prosentase Tahapan
-                                            </Title>
+                                    <Row style={{ marginTop: "1.5rem" }}>
+                                        <Col span={16}>
+                                            <Title level={5}>Penyerahan</Title>
+                                        </Col>
+                                    </Row>
+                                    <Row
+                                        style={{ marginTop: "0.5rem" }}
+                                        gutter={24}
+                                    >
+                                        <Col span={12} className="gutter-row">
                                             <Form.Item
                                                 rules={[
-                                                    yupSync("stage_percentage"),
+                                                    yupSync("handover_type"),
                                                 ]}
-                                                name="stage_percentage"
+                                                name="handover_type"
+                                                label={
+                                                    <Typography.Text
+                                                        style={{
+                                                            fontSize: "12px",
+                                                        }}
+                                                    >
+                                                        Tipe Penyerahan
+                                                    </Typography.Text>
+                                                }
                                             >
-                                                <PercentageCheckbox
-                                                    onlyChecked
+                                                <Select
+                                                    placeholder="PIlih tipe penyerahan"
+                                                    options={
+                                                        assessmentTypeOption
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={12} className="gutter-row">
+                                            <Form.Item
+                                                rules={[
+                                                    yupSync("approved_budget"),
+                                                ]}
+                                                name="approved_budget"
+                                                label={
+                                                    <Typography.Text
+                                                        style={{
+                                                            fontSize: "12px",
+                                                        }}
+                                                    >
+                                                        Anggaran Disetujui
+                                                    </Typography.Text>
+                                                }
+                                            >
+                                                <InputNumber
+                                                    placeholder="Anggaran Disetujui"
+                                                    formatter={(value) =>
+                                                        `${value}`?.replace(
+                                                            each3Digits,
+                                                            ".",
+                                                        )
+                                                    }
+                                                    parser={(value) =>
+                                                        value?.replace(
+                                                            anyComma,
+                                                            "",
+                                                        )
+                                                    }
+                                                    style={{ width: "100%" }}
                                                 />
                                             </Form.Item>
                                         </Col>
                                     </Row>
-                                )}
-                                <Row style={{ marginTop: "2rem" }}>
-                                    <Col span={24}>
-                                        <Form.Item
-                                            rules={[yupSync("upload_file")]}
-                                            name="upload_file"
-                                            label={
-                                                <Typography.Text
-                                                    style={{
-                                                        fontSize: "16px",
-                                                        marginTop: "2px",
-                                                        marginRight: "1rem",
-                                                    }}
+                                    {watchHandoverType ===
+                                        EAssessmentType.Termin && (
+                                        <Row>
+                                            <Col span={24}>
+                                                <Title level={5}>
+                                                    Prosentase Tahapan
+                                                </Title>
+                                                <Form.Item
+                                                    rules={[
+                                                        yupSync(
+                                                            "stage_percentage",
+                                                        ),
+                                                    ]}
+                                                    name="stage_percentage"
                                                 >
-                                                    File Assessment
-                                                </Typography.Text>
-                                            }
-                                            style={{
-                                                flexDirection: "row",
-                                            }}
-                                        >
-                                            <UploadTemplateInput
-                                                accept={docFileType}
-                                                module="assessments"
-                                                placeholder="Upload File Assessment"
-                                                templateUrl={
-                                                    download_template_assessment
+                                                    <PercentageCheckbox
+                                                        onlyChecked
+                                                    />
+                                                </Form.Item>
+                                            </Col>
+                                        </Row>
+                                    )}
+                                    <Row style={{ marginTop: "2rem" }}>
+                                        <Col span={24}>
+                                            <Form.Item
+                                                rules={[yupSync("upload_file")]}
+                                                name="upload_file"
+                                                label={
+                                                    <Typography.Text
+                                                        style={{
+                                                            fontSize: "16px",
+                                                            marginTop: "2px",
+                                                            marginRight: "1rem",
+                                                        }}
+                                                    >
+                                                        File Assessment
+                                                    </Typography.Text>
                                                 }
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                </Row>
-                            </Form>
-                        </Col>
-                    </Row>
-                </Card>
+                                                style={{
+                                                    flexDirection: "row",
+                                                }}
+                                            >
+                                                <UploadTemplateInput
+                                                    accept={docFileType}
+                                                    module="assessments"
+                                                    placeholder="Upload File Assessment"
+                                                    templateUrl={
+                                                        download_template_assessment
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                </Form>
+                            </Col>
+                        </Row>
+                    </Card>
+                </MainContent>
             </Main>
         </>
     );

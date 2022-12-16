@@ -10,6 +10,7 @@ import CardItemRole from "@/Modules/Role/Components/CardItemRole";
 import type { PaginationProps } from "antd";
 import { Modal } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
+import MainContent from "@/Components/Container/MainContent";
 
 type TPropsRole = {
     data: IPaginateResponse<TDataRole>;
@@ -65,34 +66,38 @@ const IndexPage = (propsRole: TPropsRole): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Peran & Akses"
-            breadcrumbs={[
-                { label: "Data Pengguna", href: null },
-                { label: "Daftar Peran & Akses", href: Route.RolePermission },
-            ]}
-        >
-            <DataGrid
-                data={data}
-                filters={{
-                    handleSearch,
-                }}
-                handlePageChange={handlePageChange}
-                actions={{
-                    hideFilter: true,
-                    createDataLink: Route.CreateRolePermission,
-                    createDataText: "Tambah Peran & Akses",
-                }}
-                renderItem={(item: TDataRole) => (
-                    <CardItemRole
-                        detailHandler={detailHandler}
-                        deleteHandler={deleteRoleHandler}
-                        editHandler={editRoleHandler}
-                        key={item.id}
-                        data={item}
-                    />
-                )}
-            />
+        <Main title="Peran & Akses">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Data Pengguna", href: null },
+                    {
+                        label: "Daftar Peran & Akses",
+                        href: Route.RolePermission,
+                    },
+                ]}
+            >
+                <DataGrid
+                    data={data}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handlePageChange={handlePageChange}
+                    actions={{
+                        hideFilter: true,
+                        createDataLink: Route.CreateRolePermission,
+                        createDataText: "Tambah Peran & Akses",
+                    }}
+                    renderItem={(item: TDataRole) => (
+                        <CardItemRole
+                            detailHandler={detailHandler}
+                            deleteHandler={deleteRoleHandler}
+                            editHandler={editRoleHandler}
+                            key={item.id}
+                            data={item}
+                        />
+                    )}
+                />
+            </MainContent>
         </Main>
     );
 };

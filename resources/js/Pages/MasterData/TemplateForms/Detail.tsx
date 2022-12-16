@@ -14,11 +14,11 @@ import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
 import Container from "@/Components/Container/Container";
 import DetailText from "@/Components/Detail/DetailText";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
 import { Inertia } from "@inertiajs/inertia";
+import MainContent from "@/Components/Container/MainContent";
 
 type TPropsTemplateForm = {
     data: TTemplateFormDetail;
@@ -50,7 +50,11 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
             },
             {
                 title: "Lampiran",
-                render: (row) => <Typography.Link href={row.upload_file_url} target="_blank">{row.upload_file}</Typography.Link>
+                render: (row) => (
+                    <Typography.Link href={row.upload_file_url} target="_blank">
+                        {row.upload_file}
+                    </Typography.Link>
+                ),
             },
         ],
         [],
@@ -71,74 +75,83 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Detail Template Form"
-            breadcrumbs={[
-                {
-                    label: "Master Data",
-                    href: null,
-                },
-                {
-                    label: "Daftar Template Form",
-                    href: `${Route.TemplateForm}`,
-                },
-                {
-                    label: "Detail Template Form",
-                    href: `${Route.TemplateForm}/${id}`,
-                },
-            ]}
-        >
-            <Row
-                justify="end"
-                style={{
-                    width: "100%",
-                }}
+        <Main title="Detail Template Form">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Master Data",
+                        href: null,
+                    },
+                    {
+                        label: "Daftar Template Form",
+                        href: `${Route.TemplateForm}`,
+                    },
+                    {
+                        label: "Detail Template Form",
+                        href: `${Route.TemplateForm}/${id}`,
+                    },
+                ]}
             >
-                <Space direction="horizontal" size={10}>
-                    <Button type="ghost">
-                        <Link href={`${Route.UpdateTemplateForm}/${data.id}`}>
-                            Edit
-                        </Link>
-                    </Button>
-                    <Button danger onClick={deleteHandler} type="primary">
-                        Hapus
-                    </Button>
-                </Space>
-            </Row>
-            <Container>
-                <Space
-                    size="large"
-                    direction="vertical"
-                    style={{ width: "100%" }}
+                <Row
+                    justify="end"
+                    style={{
+                        width: "100%",
+                    }}
                 >
-                    <DetailText title="Nama Template" value={data.name} />
-                    <DetailText
-                        title="Lampiran"
-                        value={<a href={`/commons/attachment/show/${data.last_revision_file}`}>{data.last_revision_file}</a>}
-                        isItalic
-                    />
-                    <DetailText
-                        title="Status"
-                        value={
-                            <Tag color={data.is_active ? "green" : "red"}>
-                                {data.is_active ? "Aktif" : "Tidak Aktif"}
-                            </Tag>
-                        }
-                    />
-                </Space>
-            </Container>
+                    <Space direction="horizontal" size={10}>
+                        <Button type="ghost">
+                            <Link
+                                href={`${Route.UpdateTemplateForm}/${data.id}`}
+                            >
+                                Edit
+                            </Link>
+                        </Button>
+                        <Button danger onClick={deleteHandler} type="primary">
+                            Hapus
+                        </Button>
+                    </Space>
+                </Row>
+                <Container>
+                    <Space
+                        size="large"
+                        direction="vertical"
+                        style={{ width: "100%" }}
+                    >
+                        <DetailText title="Nama Template" value={data.name} />
+                        <DetailText
+                            title="Lampiran"
+                            value={
+                                <a
+                                    href={`/commons/attachment/show/${data.last_revision_file}`}
+                                >
+                                    {data.last_revision_file}
+                                </a>
+                            }
+                            isItalic
+                        />
+                        <DetailText
+                            title="Status"
+                            value={
+                                <Tag color={data.is_active ? "green" : "red"}>
+                                    {data.is_active ? "Aktif" : "Tidak Aktif"}
+                                </Tag>
+                            }
+                        />
+                    </Space>
+                </Container>
 
-            <Typography.Title level={5} style={{ marginTop: "60px" }}>
-                Log History File Detail Template Form
-            </Typography.Title>
-            <Table
-                scroll={{ x: 400 }}
-                columns={columns}
-                rowKey={(record) => record.version.toString()}
-                dataSource={data.attachments}
-                size="large"
-                style={{ marginTop: 24 }}
-            />
+                <Typography.Title level={5} style={{ marginTop: "60px" }}>
+                    Log History File Detail Template Form
+                </Typography.Title>
+                <Table
+                    scroll={{ x: 400 }}
+                    columns={columns}
+                    rowKey={(record) => record.version.toString()}
+                    dataSource={data.attachments}
+                    size="large"
+                    style={{ marginTop: 24 }}
+                />
+            </MainContent>
         </Main>
     );
 };

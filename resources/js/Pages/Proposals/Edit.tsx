@@ -27,7 +27,7 @@ import {
 } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
-import { values } from "lodash";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -216,262 +216,268 @@ const Edit = (props: TPropsCreatePage) => {
 
     return (
         <>
-            <Main
-                title="Edit Proposal"
-                breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    { label: "Edit Proposal", href: null },
-                ]}
-            >
-                <Container title="Edit Proposal">
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        disabled={isLoading}
-                        initialValues={{
-                            proposal_number: data.proposal_number,
-                            sector_id: data.sector_id,
-                            region: data.region,
-                            location_id: data.location_id,
-                            stakeholder_id: data.stakeholder_id,
-                            beneficiary_id: data.beneficiary_id,
-                            stakeholder_department:
-                                data.stakeholder_institution,
-                            title: data.title,
-                            type: data.type,
-                            description: data.description,
-                            number_of_beneficiary: data.number_of_beneficiary,
-                            proposed_budget: data.proposed_budget,
-                            need_a_survey: data.need_a_survey,
-                        }}
-                        onFinish={onSubmit}
-                        layout="vertical"
-                    >
-                        <Form.Item
-                            rules={[yupSync("proposal_number")]}
-                            name="proposal_number"
-                            label="No Proposal"
-                            required
+            <Main title="Edit Proposal">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar Proposal", href: Route.Proposals },
+                        { label: "Edit Proposal", href: null },
+                    ]}
+                >
+                    <Container title="Edit Proposal">
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            disabled={isLoading}
+                            initialValues={{
+                                proposal_number: data.proposal_number,
+                                sector_id: data.sector_id,
+                                region: data.region,
+                                location_id: data.location_id,
+                                stakeholder_id: data.stakeholder_id,
+                                beneficiary_id: data.beneficiary_id,
+                                stakeholder_department:
+                                    data.stakeholder_institution,
+                                title: data.title,
+                                type: data.type,
+                                description: data.description,
+                                number_of_beneficiary:
+                                    data.number_of_beneficiary,
+                                proposed_budget: data.proposed_budget,
+                                need_a_survey: data.need_a_survey,
+                            }}
+                            onFinish={onSubmit}
+                            layout="vertical"
                         >
-                            <Input placeholder="Nomor Proposal" />
-                        </Form.Item>
-
-                        <Row gutter={[16, 24]}>
-                            <Col className="gutter-row" span={12}>
-                                <Form.Item
-                                    rules={[yupSync("sector_id")]}
-                                    name="sector_id"
-                                    label="Pilih Sektor"
-                                    required
-                                >
-                                    <Select
-                                        placeholder="Pilih Sektor"
-                                        options={sectorOptions}
-                                        onSearch={handleSectorOptions}
-                                        showSearch
-                                        notFoundContent={null}
-                                        defaultActiveFirstOption={false}
-                                        filterOption={false}
-                                    />
-                                </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                                <Form.Item
-                                    rules={[yupSync("beneficiary_id")]}
-                                    name="beneficiary_id"
-                                    label="Penerima Bantuan"
-                                    required
-                                >
-                                    <Select
-                                        placeholder="Pilih Penerima Bantuan"
-                                        options={beneficiaryOptions}
-                                        onSearch={handleBeneficiaryOptions}
-                                        showSearch
-                                        notFoundContent={null}
-                                        defaultActiveFirstOption={false}
-                                        filterOption={false}
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-
-                        <Row gutter={[16, 24]}>
-                            <Col className="gutter-row" span={12}>
-                                <Form.Item
-                                    rules={[yupSync("stakeholder_department")]}
-                                    name="stakeholder_department"
-                                    label="Stakeholder"
-                                >
-                                    <Select
-                                        placeholder="Pilih Stakeholder"
-                                        onSearch={
-                                            handleStakeholderInstitutionOptions
-                                        }
-                                        onSelect={() => {
-                                            form.setFieldsValue({
-                                                stakeholder_id: undefined,
-                                            });
-                                            setProposerOptions([]);
-                                            handleStakeholderProposerOptions(
-                                                "",
-                                            );
-                                        }}
-                                        options={departmentOptions}
-                                        showSearch
-                                        notFoundContent={null}
-                                        defaultActiveFirstOption={false}
-                                        filterOption={false}
-                                    />
-                                </Form.Item>
-                            </Col>
-                            <Col className="gutter-row" span={12}>
-                                <Form.Item
-                                    rules={[yupSync("stakeholder_id")]}
-                                    name="stakeholder_id"
-                                    label="Nama Pengusul"
-                                >
-                                    <Select
-                                        placeholder="Pilih Nama Pengusul"
-                                        onSearch={
-                                            handleStakeholderProposerOptions
-                                        }
-                                        options={proposerOptions}
-                                        showSearch
-                                        notFoundContent={null}
-                                        defaultActiveFirstOption={false}
-                                        filterOption={false}
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-
-                        <Form.Item
-                            rules={[yupSync("title")]}
-                            name="title"
-                            label="Judul Proposal"
-                            required
-                        >
-                            <Input placeholder="Judul Proposal" />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("type")]}
-                            name="type"
-                            label="Tipe Proposal"
-                            required
-                        >
-                            <Select
-                                placeholder="Tipe Proposal"
-                                options={proposal_types}
-                                defaultActiveFirstOption={false}
-                            />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("description")]}
-                            name="description"
-                            label="Rincian Kegiatan"
-                            required
-                        >
-                            <Input.TextArea placeholder="Rincian Kegiatan" />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("number_of_beneficiary")]}
-                            name="number_of_beneficiary"
-                            label="Jumlah Penerima Manfaat"
-                            required
-                        >
-                            <InputNumber
-                                placeholder="Jumlah Penerima Manfaat"
-                                style={{ width: "100%" }}
-                            />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("location_id")]}
-                            name="location_id"
-                            label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
-                            required
-                        >
-                            <Select
-                                placeholder="Wilayah"
-                                options={locationOptions}
-                                onSearch={handleLocationOptions}
-                                showSearch
-                                notFoundContent={null}
-                                defaultActiveFirstOption={false}
-                                filterOption={false}
-                                onChange={(values) => {
-                                    handleGetRegionByLocation(values);
-                                }}
-                            />
-                        </Form.Item>
-
-                        <Form.Item label="Wilayah Bagian">
-                            <Input
-                                readOnly
-                                value={locationRegion}
-                                placeholder="Wilayah bagian"
-                            />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("proposed_budget")]}
-                            name="proposed_budget"
-                            label="Anggaran Usulan"
-                            required
-                        >
-                            <InputNumber
-                                style={{ width: "100%" }}
-                                placeholder="Anggaran Usulan"
-                                formatter={(value) =>
-                                    `${value}`?.replace(each3Digits, ".")
-                                }
-                                parser={(value) => value?.replace(anyComma, "")}
-                            />
-                        </Form.Item>
-
-                        {watchType === "TJSL" && (
                             <Form.Item
-                                rules={[yupSync("need_a_survey")]}
-                                name="need_a_survey"
-                                valuePropName="checked"
+                                rules={[yupSync("proposal_number")]}
+                                name="proposal_number"
+                                label="No Proposal"
+                                required
                             >
-                                <Checkbox>Memerlukan survey</Checkbox>
+                                <Input placeholder="Nomor Proposal" />
                             </Form.Item>
-                        )}
 
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                                {isHasPermissionEdit && (
-                                    <>
-                                        <Button
-                                            type="dashed"
-                                            htmlType="button"
-                                            loading={isLoading}
-                                            onClick={handleDraft}
-                                        >
-                                            Draft
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            htmlType="submit"
-                                            loading={isLoading}
-                                        >
-                                            Kirim
-                                        </Button>
-                                    </>
-                                )}
-                            </Space>
-                        </Row>
-                    </Form>
-                </Container>
+                            <Row gutter={[16, 24]}>
+                                <Col className="gutter-row" span={12}>
+                                    <Form.Item
+                                        rules={[yupSync("sector_id")]}
+                                        name="sector_id"
+                                        label="Pilih Sektor"
+                                        required
+                                    >
+                                        <Select
+                                            placeholder="Pilih Sektor"
+                                            options={sectorOptions}
+                                            onSearch={handleSectorOptions}
+                                            showSearch
+                                            notFoundContent={null}
+                                            defaultActiveFirstOption={false}
+                                            filterOption={false}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col className="gutter-row" span={12}>
+                                    <Form.Item
+                                        rules={[yupSync("beneficiary_id")]}
+                                        name="beneficiary_id"
+                                        label="Penerima Bantuan"
+                                        required
+                                    >
+                                        <Select
+                                            placeholder="Pilih Penerima Bantuan"
+                                            options={beneficiaryOptions}
+                                            onSearch={handleBeneficiaryOptions}
+                                            showSearch
+                                            notFoundContent={null}
+                                            defaultActiveFirstOption={false}
+                                            filterOption={false}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+
+                            <Row gutter={[16, 24]}>
+                                <Col className="gutter-row" span={12}>
+                                    <Form.Item
+                                        rules={[
+                                            yupSync("stakeholder_department"),
+                                        ]}
+                                        name="stakeholder_department"
+                                        label="Stakeholder"
+                                    >
+                                        <Select
+                                            placeholder="Pilih Stakeholder"
+                                            onSearch={
+                                                handleStakeholderInstitutionOptions
+                                            }
+                                            onSelect={() => {
+                                                form.setFieldsValue({
+                                                    stakeholder_id: undefined,
+                                                });
+                                                setProposerOptions([]);
+                                                handleStakeholderProposerOptions(
+                                                    "",
+                                                );
+                                            }}
+                                            options={departmentOptions}
+                                            showSearch
+                                            notFoundContent={null}
+                                            defaultActiveFirstOption={false}
+                                            filterOption={false}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                                <Col className="gutter-row" span={12}>
+                                    <Form.Item
+                                        rules={[yupSync("stakeholder_id")]}
+                                        name="stakeholder_id"
+                                        label="Nama Pengusul"
+                                    >
+                                        <Select
+                                            placeholder="Pilih Nama Pengusul"
+                                            onSearch={
+                                                handleStakeholderProposerOptions
+                                            }
+                                            options={proposerOptions}
+                                            showSearch
+                                            notFoundContent={null}
+                                            defaultActiveFirstOption={false}
+                                            filterOption={false}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+
+                            <Form.Item
+                                rules={[yupSync("title")]}
+                                name="title"
+                                label="Judul Proposal"
+                                required
+                            >
+                                <Input placeholder="Judul Proposal" />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("type")]}
+                                name="type"
+                                label="Tipe Proposal"
+                                required
+                            >
+                                <Select
+                                    placeholder="Tipe Proposal"
+                                    options={proposal_types}
+                                    defaultActiveFirstOption={false}
+                                />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("description")]}
+                                name="description"
+                                label="Rincian Kegiatan"
+                                required
+                            >
+                                <Input.TextArea placeholder="Rincian Kegiatan" />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("number_of_beneficiary")]}
+                                name="number_of_beneficiary"
+                                label="Jumlah Penerima Manfaat"
+                                required
+                            >
+                                <InputNumber
+                                    placeholder="Jumlah Penerima Manfaat"
+                                    style={{ width: "100%" }}
+                                />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("location_id")]}
+                                name="location_id"
+                                label="Wilayah (Provinsi/Desa/Kecamatan/Kota/Kode Pos)"
+                                required
+                            >
+                                <Select
+                                    placeholder="Wilayah"
+                                    options={locationOptions}
+                                    onSearch={handleLocationOptions}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
+                                    onChange={(values) => {
+                                        handleGetRegionByLocation(values);
+                                    }}
+                                />
+                            </Form.Item>
+
+                            <Form.Item label="Wilayah Bagian">
+                                <Input
+                                    readOnly
+                                    value={locationRegion}
+                                    placeholder="Wilayah bagian"
+                                />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("proposed_budget")]}
+                                name="proposed_budget"
+                                label="Anggaran Usulan"
+                                required
+                            >
+                                <InputNumber
+                                    style={{ width: "100%" }}
+                                    placeholder="Anggaran Usulan"
+                                    formatter={(value) =>
+                                        `${value}`?.replace(each3Digits, ".")
+                                    }
+                                    parser={(value) =>
+                                        value?.replace(anyComma, "")
+                                    }
+                                />
+                            </Form.Item>
+
+                            {watchType === "TJSL" && (
+                                <Form.Item
+                                    rules={[yupSync("need_a_survey")]}
+                                    name="need_a_survey"
+                                    valuePropName="checked"
+                                >
+                                    <Checkbox>Memerlukan survey</Checkbox>
+                                </Form.Item>
+                            )}
+
+                            <Row justify="start">
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Batalkan
+                                    </Button>
+                                    {isHasPermissionEdit && (
+                                        <>
+                                            <Button
+                                                type="dashed"
+                                                htmlType="button"
+                                                loading={isLoading}
+                                                onClick={handleDraft}
+                                            >
+                                                Draft
+                                            </Button>
+                                            <Button
+                                                type="primary"
+                                                htmlType="submit"
+                                                loading={isLoading}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        </>
+                                    )}
+                                </Space>
+                            </Row>
+                        </Form>
+                    </Container>
+                </MainContent>
             </Main>
         </>
     );

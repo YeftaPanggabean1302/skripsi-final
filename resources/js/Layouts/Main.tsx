@@ -62,15 +62,9 @@ function getItem(
     };
 }
 
-type BreadcrumbItem = {
-    label: string;
-    href: string;
-};
-
 type MainProps = {
     children: React.ReactNode;
     title: string;
-    breadcrumbs?: BreadcrumbItem[];
 };
 
 const MenuIcon = ({
@@ -100,11 +94,7 @@ const SubMenuLabel = ({ label }: { label: string }) => (
     <span style={{ fontSize: "12px" }}>{label}</span>
 );
 
-export const Main: React.FC<MainProps> = ({
-    children,
-    title,
-    breadcrumbs,
-}) => {
+export const Main: React.FC<MainProps> = ({ children, title }) => {
     const { success } = usePage().props;
 
     // User & Permission
@@ -580,7 +570,7 @@ export const Main: React.FC<MainProps> = ({
                                 <Avatar
                                     size={50}
                                     style={{ background: "#00A0DE" }}
-                                    icon={<UserOutlined color="white" />}
+                                    icon={<img src="/images/avatar.png" />}
                                 />
                                 <Space
                                     className="profile-navigation__identity"
@@ -609,43 +599,9 @@ export const Main: React.FC<MainProps> = ({
                         </Dropdown>
                     </Space>
                 </Header>
-                <Content
-                    style={{
-                        margin: "0 24px",
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    {!!breadcrumbs?.length && (
-                        <Breadcrumb
-                            separator="&#8226;"
-                            style={{
-                                marginTop: "16px",
-                            }}
-                        >
-                            {breadcrumbs.map(({ label, href }, index) => (
-                                <Breadcrumb.Item key={index}>
-                                    {href ? (
-                                        <InertiaLink href={href}>
-                                            {label}
-                                        </InertiaLink>
-                                    ) : (
-                                        label
-                                    )}
-                                </Breadcrumb.Item>
-                            ))}
-                        </Breadcrumb>
-                    )}
-                    <div
-                        style={{
-                            paddingBottom: "16px",
-                            paddingTop: "16px",
-                            flexGrow: 1,
-                        }}
-                    >
-                        {children}
-                    </div>
-                </Content>
+                <Layout hasSider>
+                    <div style={{ display: "flex", flex: "1" }}>{children}</div>
+                </Layout>
             </Layout>
         </Layout>
     );

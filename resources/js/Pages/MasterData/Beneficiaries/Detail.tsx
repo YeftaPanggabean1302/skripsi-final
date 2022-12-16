@@ -1,6 +1,6 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
+import MainContent from "@/Components/Container/MainContent";
 import TextInfo from "@/Components/Text/TextInfo";
-import { TDataSupportDocument } from "@/Modules/SupportDocument";
 import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -134,127 +134,137 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
     const dataSource = beneficiaryDocuments?.data;
 
     return (
-        <Main
-            title="Detail Penerima Bantuan"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                {
-                    label: "Daftar Penerima Bantuan",
-                    href: `${Route.Beneficiary}`,
-                },
-                {
-                    label: "Detail Penerima Bantuan",
-                    href: `${Route.Beneficiary}/${data?.id}`,
-                },
-            ]}
-        >
-            <Row
-                justify="space-between"
-                style={{
-                    width: "100%",
-                }}
+        <Main title="Detail Penerima Bantuan">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Penerima Bantuan",
+                        href: `${Route.Beneficiary}`,
+                    },
+                    {
+                        label: "Detail Penerima Bantuan",
+                        href: `${Route.Beneficiary}/${data?.id}`,
+                    },
+                ]}
             >
-                <HeaderTitle title={data?.company_name} />
+                <Row
+                    justify="space-between"
+                    style={{
+                        width: "100%",
+                    }}
+                >
+                    <HeaderTitle title={data?.company_name} />
 
-                <Space direction="horizontal" size={10}>
-                    <Button type="ghost">
-                        <Link href={`${Route.UpdateBeneficiary}/${data?.id}`}>
-                            Edit
-                        </Link>
-                    </Button>
-                    <Button danger onClick={handleDelete} type="primary">
-                        Hapus
-                    </Button>
-                </Space>
-            </Row>
-
-            <BoxContainer>
-                <Row>
-                    <Col md={{ span: 12 }}>
-                        <Space
-                            direction="vertical"
-                            size={20}
-                            style={{ width: "100%" }}
-                        >
-                            <TextInfo
-                                title="No"
-                                value={data?.beneficiary_number}
-                            />
-                            <TextInfo title="Alamat" value={data?.address} />
-                            <TextInfo
-                                title="Nama PIC 1"
-                                value={data?.pic_name1}
-                            />
-                            <TextInfo
-                                title="Jabatan PIC 1"
-                                value={data?.position1}
-                            />
-                            <TextInfo
-                                title="Nama PIC 2"
-                                value={data?.pic_name2}
-                            />
-                            <TextInfo
-                                title="Jabatan PIC 2"
-                                value={data?.position2}
-                            />
-                        </Space>
-                    </Col>
-
-                    <Col md={{ span: 12 }}>
-                        <Space
-                            direction="vertical"
-                            size={20}
-                            style={{ width: "100%" }}
-                        >
-                            <TextInfo
-                                title="Nama Akun Yayasan"
-                                value={data?.bank_ref_name}
-                            />
-                            <TextInfo
-                                title="Nama Bank"
-                                value={data?.bank_name}
-                            />
-                            <TextInfo
-                                title="No Rekening"
-                                value={data?.bank_account_number}
-                            />
-                            <TextInfo
-                                title="Kantor Cabang"
-                                value={data?.bank_branch_office}
-                            />
-                        </Space>
-                    </Col>
-                </Row>
-            </BoxContainer>
-
-            <BoxContainer
-                title={
-                    <Row justify="space-between" align="middle">
-                        <Col>
-                            <Typography.Title
-                                level={5}
-                                style={{ marginBottom: 0 }}
+                    <Space direction="horizontal" size={10}>
+                        <Button type="ghost">
+                            <Link
+                                href={`${Route.UpdateBeneficiary}/${data?.id}`}
                             >
-                                Daftar Dokumen Pendukung
-                            </Typography.Title>
+                                Edit
+                            </Link>
+                        </Button>
+                        <Button danger onClick={handleDelete} type="primary">
+                            Hapus
+                        </Button>
+                    </Space>
+                </Row>
+
+                <BoxContainer>
+                    <Row>
+                        <Col md={{ span: 12 }}>
+                            <Space
+                                direction="vertical"
+                                size={20}
+                                style={{ width: "100%" }}
+                            >
+                                <TextInfo
+                                    title="No"
+                                    value={data?.beneficiary_number}
+                                />
+                                <TextInfo
+                                    title="Alamat"
+                                    value={data?.address}
+                                />
+                                <TextInfo
+                                    title="Nama PIC 1"
+                                    value={data?.pic_name1}
+                                />
+                                <TextInfo
+                                    title="Jabatan PIC 1"
+                                    value={data?.position1}
+                                />
+                                <TextInfo
+                                    title="Nama PIC 2"
+                                    value={data?.pic_name2}
+                                />
+                                <TextInfo
+                                    title="Jabatan PIC 2"
+                                    value={data?.position2}
+                                />
+                            </Space>
                         </Col>
-                        <Col>
-                            <Button type="primary" className="btn-primary">
-                                <Link
-                                    href={`${Route.Beneficiary}/${data.id}/add_document`}
-                                >
-                                    <PlusOutlined className="data-table-menu__add-button__icon" />
-                                    Tambah Dokumen
-                                </Link>
-                            </Button>
+
+                        <Col md={{ span: 12 }}>
+                            <Space
+                                direction="vertical"
+                                size={20}
+                                style={{ width: "100%" }}
+                            >
+                                <TextInfo
+                                    title="Nama Akun Yayasan"
+                                    value={data?.bank_ref_name}
+                                />
+                                <TextInfo
+                                    title="Nama Bank"
+                                    value={data?.bank_name}
+                                />
+                                <TextInfo
+                                    title="No Rekening"
+                                    value={data?.bank_account_number}
+                                />
+                                <TextInfo
+                                    title="Kantor Cabang"
+                                    value={data?.bank_branch_office}
+                                />
+                            </Space>
                         </Col>
                     </Row>
-                }
-                style={{ marginTop: "20px" }}
-                className="support-document-list"
-            >
-                <Table columns={columns} dataSource={dataSource} rowKey="id" />
-            </BoxContainer>
+                </BoxContainer>
+
+                <BoxContainer
+                    title={
+                        <Row justify="space-between" align="middle">
+                            <Col>
+                                <Typography.Title
+                                    level={5}
+                                    style={{ marginBottom: 0, color: "white" }}
+                                >
+                                    Daftar Dokumen Pendukung
+                                </Typography.Title>
+                            </Col>
+                            <Col>
+                                <Button type="primary" className="btn-primary">
+                                    <Link
+                                        href={`${Route.Beneficiary}/${data.id}/add_document`}
+                                    >
+                                        <PlusOutlined className="data-table-menu__add-button__icon" />
+                                        Tambah Dokumen
+                                    </Link>
+                                </Button>
+                            </Col>
+                        </Row>
+                    }
+                    style={{ marginTop: "20px" }}
+                    className="support-document-list"
+                >
+                    <Table
+                        columns={columns}
+                        dataSource={dataSource}
+                        rowKey="id"
+                    />
+                </BoxContainer>
+            </MainContent>
         </Main>
     );
 };

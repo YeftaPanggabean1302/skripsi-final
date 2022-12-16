@@ -1,3 +1,4 @@
+import MainContent from "@/Components/Container/MainContent";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -111,115 +112,121 @@ const Edit = (props: EditBastProps) => {
 
     return (
         <>
-            <Main
-                title={isDraft ? "Edit BAST" : "Revisi BAST"}
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Daftar BAST", href: Route.BAST },
-                    {
-                        label: isDraft ? "Edit BAST" : "Revisi BAST",
-                        href: null,
-                    },
-                ]}
-            >
-                <Container title={isDraft ? "Edit BAST" : "Revisi BAST"}>
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        initialValues={{
-                            attachment: bast.attachment.upload_file,
-                            company_name: bast.company_name,
-                            proposal_id: bast.proposal_id,
-                            secondary_party: bast.secondary_party,
-                            upload_file: bast.attachment.upload_file,
-                            status: bast.status,
-                            bast_number: bast.bast_number,
-                        }}
-                        onFinish={onSubmit}
-                        layout="vertical"
-                    >
-                        <Form.Item
-                            name="bast_number"
-                            label="No"
-                            rules={[yupSync("bast_number")]}
+            <Main title={isDraft ? "Edit BAST" : "Revisi BAST"}>
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        { label: "Daftar BAST", href: Route.BAST },
+                        {
+                            label: isDraft ? "Edit BAST" : "Revisi BAST",
+                            href: null,
+                        },
+                    ]}
+                >
+                    <Container title={isDraft ? "Edit BAST" : "Revisi BAST"}>
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            initialValues={{
+                                attachment: bast.attachment.upload_file,
+                                company_name: bast.company_name,
+                                proposal_id: bast.proposal_id,
+                                secondary_party: bast.secondary_party,
+                                upload_file: bast.attachment.upload_file,
+                                status: bast.status,
+                                bast_number: bast.bast_number,
+                            }}
+                            onFinish={onSubmit}
+                            layout="vertical"
                         >
-                            <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
-                        </Form.Item>
-                        <Form.Item
-                            name="proposal_id"
-                            label="Nomor / Judul Proposal"
-                            rules={[yupSync("proposal_id")]}
-                        >
-                            <Select
-                                options={proposalOptions}
-                                optionFilterProp="children"
-                                placeholder="Nomor / Judul Proposal"
-                                disabled={bast.status !== EBastStatus.Draft}
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            name="company_name"
-                            label="Penerima Bantuan"
-                            rules={[yupSync("company_name")]}
-                            shouldUpdate
-                        >
-                            <Input placeholder="Penerima Bantuan" disabled />
-                        </Form.Item>
-                        <Form.Item
-                            name="secondary_party"
-                            label="Pihak Kedua"
-                            rules={[yupSync("secondary_party")]}
-                            shouldUpdate
-                        >
-                            <Input placeholder="Pihak Kedua" disabled />
-                        </Form.Item>
+                            <Form.Item
+                                name="bast_number"
+                                label="No"
+                                rules={[yupSync("bast_number")]}
+                            >
+                                <Input placeholder="Nomor, Contoh: 12/SMI/TJSL/2022" />
+                            </Form.Item>
+                            <Form.Item
+                                name="proposal_id"
+                                label="Nomor / Judul Proposal"
+                                rules={[yupSync("proposal_id")]}
+                            >
+                                <Select
+                                    options={proposalOptions}
+                                    optionFilterProp="children"
+                                    placeholder="Nomor / Judul Proposal"
+                                    disabled={bast.status !== EBastStatus.Draft}
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="company_name"
+                                label="Penerima Bantuan"
+                                rules={[yupSync("company_name")]}
+                                shouldUpdate
+                            >
+                                <Input
+                                    placeholder="Penerima Bantuan"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="secondary_party"
+                                label="Pihak Kedua"
+                                rules={[yupSync("secondary_party")]}
+                                shouldUpdate
+                            >
+                                <Input placeholder="Pihak Kedua" disabled />
+                            </Form.Item>
 
-                        <Form.Item
-                            name="upload_file"
-                            label="Lampiran BAST"
-                            rules={[yupSync("upload_file")]}
-                        >
-                            <UploadTemplateInput
-                                placeholder="Tambah File"
-                                module="basts"
-                                accept={docFileType}
-                                templateUrl={props.download_bast_template}
-                                defaultFileList={[
-                                    {
-                                        uid: bast?.id.toString(),
-                                        name: bast?.attachment?.upload_file,
-                                        fileName: bast?.attachment?.upload_file,
-                                        status: "done",
-                                        url: bast?.attachment?.upload_file_url,
-                                    },
-                                ]}
-                            />
-                        </Form.Item>
+                            <Form.Item
+                                name="upload_file"
+                                label="Lampiran BAST"
+                                rules={[yupSync("upload_file")]}
+                            >
+                                <UploadTemplateInput
+                                    placeholder="Tambah File"
+                                    module="basts"
+                                    accept={docFileType}
+                                    templateUrl={props.download_bast_template}
+                                    defaultFileList={[
+                                        {
+                                            uid: bast?.id.toString(),
+                                            name: bast?.attachment?.upload_file,
+                                            fileName:
+                                                bast?.attachment?.upload_file,
+                                            status: "done",
+                                            url: bast?.attachment
+                                                ?.upload_file_url,
+                                        },
+                                    ]}
+                                />
+                            </Form.Item>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="ghost"
-                                    loading={isLoading}
-                                    onClick={
-                                        isDraft ? handleDraft : handleCancel
-                                    }
-                                >
-                                    {isDraft ? "Simpan" : "Kembali"}
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </Container>
+                            <Row justify="start">
+                                <Space>
+                                    <Button
+                                        type="ghost"
+                                        loading={isLoading}
+                                        onClick={
+                                            isDraft ? handleDraft : handleCancel
+                                        }
+                                    >
+                                        {isDraft ? "Simpan" : "Kembali"}
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </Container>
+                </MainContent>
             </Main>
         </>
     );

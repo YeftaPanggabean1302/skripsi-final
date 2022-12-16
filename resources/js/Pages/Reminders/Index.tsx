@@ -6,6 +6,7 @@ import { TableColumnsType, Tag } from "antd";
 import { useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import MainContent from "@/Components/Container/MainContent";
 
 type TIndexDataReminder = {
     id: number;
@@ -113,30 +114,31 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Daftar Reminder"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Reminder", href: Route.Reminder },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Status",
-                    optionsFilter: statusFilterOptions,
-                    onChangeFilter: handleFilterByStatus,
-                    createDataLink: Route.CreateReminder,
-                    createDataText: "Tambah Reminder",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Daftar Reminder">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Reminder", href: Route.Reminder },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Status",
+                        optionsFilter: statusFilterOptions,
+                        onChangeFilter: handleFilterByStatus,
+                        createDataLink: Route.CreateReminder,
+                        createDataText: "Tambah Reminder",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };
