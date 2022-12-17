@@ -62,7 +62,7 @@ const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
                                 <Typography.Title
                                     level={2}
                                     style={{
-                                        color: "#01048A",
+                                        color: "#007AA9",
                                     }}
                                 ></Typography.Title>
                                 <Space direction="horizontal" size={10}>

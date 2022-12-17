@@ -18,6 +18,7 @@ import {
     Badge,
     Breadcrumb,
     Dropdown,
+    Empty,
     Layout,
     Menu,
     MenuProps,
@@ -484,33 +485,46 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         <Dropdown
                             trigger={["click"]}
                             overlay={
-                                <Menu
-                                    className="card-scroll"
-                                    style={{
-                                        maxHeight: "400px",
-                                    }}
-                                    items={filteredNotifications?.map(
-                                        (notification) => {
-                                            return {
-                                                label: (
-                                                    <div
-                                                        style={{
-                                                            width: "400px",
-                                                        }}
-                                                    >
-                                                        {notification.message}
-                                                    </div>
-                                                ),
-                                                key: notification.id,
-                                                onClick: () =>
-                                                    handleReadNotification(
-                                                        notification.id,
-                                                        notification.link_original,
+                                filteredNotifications?.length ? (
+                                    <Menu
+                                        className="card-scroll"
+                                        style={{
+                                            maxHeight: "400px",
+                                        }}
+                                        items={filteredNotifications?.map(
+                                            (notification) => {
+                                                return {
+                                                    label: (
+                                                        <div
+                                                            style={{
+                                                                width: "400px",
+                                                            }}
+                                                        >
+                                                            {
+                                                                notification.message
+                                                            }
+                                                        </div>
                                                     ),
-                                            };
-                                        },
-                                    )}
-                                />
+                                                    key: notification.id,
+                                                    onClick: () =>
+                                                        handleReadNotification(
+                                                            notification.id,
+                                                            notification.link_original,
+                                                        ),
+                                                };
+                                            },
+                                        )}
+                                    />
+                                ) : (
+                                    <div
+                                        style={{
+                                            padding: "16px",
+                                            background: "white",
+                                        }}
+                                    >
+                                        <Empty />
+                                    </div>
+                                )
                             }
                         >
                             <Space
@@ -525,9 +539,10 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             >
                                 <Badge
                                     style={{
-                                        backgroundColor: "#01058A",
+                                        backgroundColor: "#0B3C55",
                                         fontSize: "9px",
                                         fontWeight: "bold",
+                                        boxShadow: "unset",
                                     }}
                                     count={filteredNotifications?.length || 0}
                                 >

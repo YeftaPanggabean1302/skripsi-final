@@ -85,7 +85,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                             }}
                         >
                             <Col span={24}>
-                                <Row>
+                                <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
                                             Status BAST :
@@ -251,7 +251,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         <Typography.Text
                                                             italic
                                                             style={{
-                                                                color: "#01058A",
+                                                                color: "#007AA9",
                                                             }}
                                                         >
                                                             {
@@ -283,7 +283,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         <Typography.Text
                                                             italic
                                                             style={{
-                                                                color: "#01058A",
+                                                                color: "#007AA9",
                                                             }}
                                                         >
                                                             {
@@ -317,7 +317,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         <Typography.Text
                                                             italic
                                                             style={{
-                                                                color: "#01058A",
+                                                                color: "#007AA9",
                                                             }}
                                                         >
                                                             {
@@ -351,7 +351,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         <Typography.Text
                                                             italic
                                                             style={{
-                                                                color: "#01058A",
+                                                                color: "#007AA9",
                                                             }}
                                                         >
                                                             {
@@ -389,7 +389,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                             <Typography.Text
                                                                 italic
                                                                 style={{
-                                                                    color: "#01058A",
+                                                                    color: "#007AA9",
                                                                 }}
                                                             >
                                                                 {

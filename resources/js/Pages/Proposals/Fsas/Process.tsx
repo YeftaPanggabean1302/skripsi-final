@@ -18,6 +18,7 @@ import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
+import DownloadIcon from "@/Components/Icon/DownloadIcon";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -219,16 +220,17 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             <Button
                                                 target="_blank"
                                                 icon={
-                                                    <img
-                                                        src="/images/download.svg"
+                                                    <DownloadIcon
                                                         style={{
-                                                            marginRight: "10px",
+                                                            verticalAlign:
+                                                                "text-bottom",
+                                                            marginRight: "4px",
                                                         }}
                                                     />
                                                 }
                                                 style={{
-                                                    color: "#01048A",
-                                                    borderColor: "#01048A",
+                                                    color: "#007AA9",
+                                                    borderColor: "#007AA9",
                                                 }}
                                                 href={download_template_fsa}
                                             >

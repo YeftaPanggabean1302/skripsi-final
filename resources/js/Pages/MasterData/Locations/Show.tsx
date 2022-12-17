@@ -45,7 +45,7 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                     <Typography.Title
                         level={2}
                         style={{
-                            color: "#01048A",
+                            color: "#007AA9",
                         }}
                     >
                         {/* {data.village} */}

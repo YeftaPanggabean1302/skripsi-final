@@ -4,6 +4,7 @@ import MainContent from "@/Components/Container/MainContent";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
+import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { docFileType, useLoading } from "@/Modules/Common";
@@ -134,7 +135,7 @@ const Edit = (props: TPropsEditSPM) => {
                             type="secondary"
                             italic
                             style={{
-                                color: "#01058A",
+                                color: "var(--blue-primary-5)",
                             }}
                         >
                             {record.document_attachment?.upload_file || "-"}
@@ -262,7 +263,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 <Typography.Link
                                                     italic
                                                     style={{
-                                                        color: "#01058A",
+                                                        color: "var(--blue-primary-5)",
                                                     }}
                                                     target="_blank"
                                                     href={
@@ -290,7 +291,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 <Typography.Link
                                                     italic
                                                     style={{
-                                                        color: "#01058A",
+                                                        color: "var(--blue-primary-5)",
                                                     }}
                                                     target="_blank"
                                                     href={
@@ -320,7 +321,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                     <Typography.Link
                                                         italic
                                                         style={{
-                                                            color: "#01058A",
+                                                            color: "var(--blue-primary-5)",
                                                         }}
                                                         target="_blank"
                                                         href={
@@ -388,17 +389,18 @@ const Edit = (props: TPropsEditSPM) => {
                                                         props.spmAttachmentTemplate
                                                     }
                                                     icon={
-                                                        <img
-                                                            src="/images/download.svg"
+                                                        <DownloadIcon
                                                             style={{
+                                                                verticalAlign:
+                                                                    "text-bottom",
                                                                 marginRight:
-                                                                    "10px",
+                                                                    "4px",
                                                             }}
                                                         />
                                                     }
                                                     style={{
-                                                        color: "#01048A",
-                                                        borderColor: "#01048A",
+                                                        color: "#007AA9",
+                                                        borderColor: "#007AA9",
                                                     }}
                                                 >
                                                     Download Template SPM
@@ -436,7 +438,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 <Typography.Link
                                                     italic
                                                     style={{
-                                                        color: "#01058A",
+                                                        color: "var(--blue-primary-5)",
                                                     }}
                                                     target="_blank"
                                                     href={
@@ -463,7 +465,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                 <Typography.Link
                                                     italic
                                                     style={{
-                                                        color: "#01058A",
+                                                        color: "var(--blue-primary-5)",
                                                     }}
                                                     target="_blank"
                                                     href={

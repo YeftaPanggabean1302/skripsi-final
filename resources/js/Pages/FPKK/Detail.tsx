@@ -163,7 +163,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                     <Container>
                         <Row gutter={[16, 24]}>
                             <Col span={24}>
-                                <Row>
+                                <Row align="middle">
                                     <Col span={8}>
                                         <Typography.Text type="secondary">
                                             Status FPKK :
@@ -204,7 +204,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     type="primary"
                                                     style={{
                                                         backgroundColor:
-                                                            "#01048A",
+                                                            "#007AA9",
                                                     }}
                                                     onClick={
                                                         handleHeadcountApproval
@@ -219,7 +219,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     type="primary"
                                                     style={{
                                                         backgroundColor:
-                                                            "#01048A",
+                                                            "#007AA9",
                                                     }}
                                                     onClick={handleFPKKApproval}
                                                 >
@@ -231,7 +231,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     type="primary"
                                                     style={{
                                                         backgroundColor:
-                                                            "#01048A",
+                                                            "#007AA9",
                                                     }}
                                                     onClick={handleUploadFPKK}
                                                 >

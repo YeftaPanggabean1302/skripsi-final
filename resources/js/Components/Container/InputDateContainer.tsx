@@ -24,7 +24,7 @@ const InputDateWrapper = ({ children }) => {
                     <CalendarOutlined
                         style={{
                             fontSize: "20px",
-                            color: "#01058A",
+                            color: "#007AA9",
                             padding: "10px 12px 10px 14px",
                         }}
                     />

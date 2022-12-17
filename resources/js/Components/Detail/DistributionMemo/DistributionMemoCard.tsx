@@ -70,7 +70,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                                 target="_blank"
                                 italic
                                 style={{
-                                    color: "#01058A",
+                                    color: "var(--blue-primary-5)",
                                 }}
                             >
                                 {memo?.attachment}

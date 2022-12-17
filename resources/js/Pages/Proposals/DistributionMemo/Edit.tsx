@@ -191,7 +191,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 isRevision ? onCancel : onDraft
                                             }
                                             style={{
-                                                border: "1px solid #01048A",
+                                                border: "1px solid #007AA9",
                                             }}
                                         >
                                             {isRevision ? "Kembali" : "Simpan"}
@@ -291,34 +291,28 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                             </Container>
                         </BoxContainer>
 
-                        <BoxContainer
-                            title={
-                                <Row justify="space-between" align="middle">
-                                    <Col>
-                                        <Typography.Title
-                                            level={5}
-                                            style={{
-                                                marginBottom: 0,
-                                                color: "white",
-                                            }}
-                                        >
-                                            Daftar Proposal (Status Approve
-                                            Proposal)
-                                        </Typography.Title>
-                                    </Col>
-                                    <Col>
-                                        <Input.Search
-                                            placeholder="Cari"
-                                            onChange={(e) => {
-                                                onSearch(e.target.value);
-                                            }}
-                                            style={{ width: 200 }}
-                                            size="large"
-                                        />
-                                    </Col>
-                                </Row>
-                            }
-                        >
+                        <div>
+                            <Row justify="space-between" align="middle">
+                                <Col>
+                                    <Typography.Title
+                                        level={5}
+                                        style={{ marginTop: "20px" }}
+                                    >
+                                        Daftar Proposal (Status Approve
+                                        Proposal)
+                                    </Typography.Title>
+                                </Col>
+                                <Col>
+                                    <Input.Search
+                                        placeholder="Cari"
+                                        onChange={(e) => {
+                                            onSearch(e.target.value);
+                                        }}
+                                        style={{ width: 200 }}
+                                        size="large"
+                                    />
+                                </Col>
+                            </Row>
                             <Form.Item
                                 rules={[yupSync("proposalArray")]}
                                 name="proposalArray"
@@ -327,7 +321,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     proposalMemo={props?.proposalMemo}
                                 />
                             </Form.Item>
-                        </BoxContainer>
+                        </div>
 
                         <DistributionMemoProposalRecap
                             proposalMemo={{

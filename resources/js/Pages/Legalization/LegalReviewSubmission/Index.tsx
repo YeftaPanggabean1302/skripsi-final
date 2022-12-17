@@ -56,7 +56,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                                     <Typography.Text
                                         italic
                                         style={{
-                                            color: "#01058A",
+                                            color: "#007AA9",
                                         }}
                                     >
                                         {record.attachment_final?.upload_file ??

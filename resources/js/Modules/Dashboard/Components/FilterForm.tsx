@@ -51,7 +51,7 @@ const FilterForm = () => {
                             label={
                                 <Typography.Text
                                     style={{
-                                        color: "#01058A",
+                                        color: "#007AA9",
                                         fontWeight: 500,
                                     }}
                                 >
@@ -86,7 +86,7 @@ const FilterForm = () => {
                             label={
                                 <Typography.Text
                                     style={{
-                                        color: "#01058A",
+                                        color: "#007AA9",
                                         fontWeight: 500,
                                     }}
                                 >
@@ -122,7 +122,7 @@ const FilterForm = () => {
                             label={
                                 <Typography.Text
                                     style={{
-                                        color: "#01058A",
+                                        color: "#007AA9",
                                         fontWeight: 500,
                                     }}
                                 >

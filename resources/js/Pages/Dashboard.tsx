@@ -261,7 +261,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             },
                                                         ]}
                                                         color={[
-                                                            "#01058A",
+                                                            "#007AA9",
                                                             "#1AA8E9",
                                                         ]}
                                                         meta={{
@@ -386,7 +386,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         ],
                                                     ),
                                                 }))}
-                                                color="#01058A"
+                                                color="#007AA9"
                                                 xField="value"
                                                 yField="type"
                                                 xAxis={{
@@ -452,7 +452,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                             },
                                                         ]}
                                                         color={[
-                                                            "#01058A",
+                                                            "#007AA9",
                                                             "#1AA8E9",
                                                         ]}
                                                         meta={{
@@ -589,7 +589,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         ],
                                                     ),
                                                 }))}
-                                                color="#01058A"
+                                                color="#007AA9"
                                                 xField="value"
                                                 yField="type"
                                                 xAxis={{

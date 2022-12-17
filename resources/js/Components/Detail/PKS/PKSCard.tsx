@@ -88,7 +88,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                                 }
                                 italic
                                 style={{
-                                    color: "#01058A",
+                                    color: "var(--blue-primary-5)",
                                 }}
                             >
                                 {!isApproved
@@ -115,7 +115,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                                     }
                                     italic
                                     style={{
-                                        color: "#01058A",
+                                        color: "var(--blue-primary-5)",
                                     }}
                                 >
                                     {pks?.attachment_verbals[0]?.upload_file}
