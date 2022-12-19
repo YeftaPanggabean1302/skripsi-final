@@ -17,7 +17,6 @@ import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Form/Components/Container";
 import Axios from "axios";
 import { TDataUser } from "@/Modules/User";
 import {
@@ -28,6 +27,7 @@ import {
 } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -208,16 +208,16 @@ const Create = (props: TPropsCreatePage) => {
                         { label: "Tambah Proposal", href: null },
                     ]}
                 >
-                    <Container title="Tambah Proposal">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            disabled={!isHasPermissionCreate || isLoading}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        disabled={!isHasPermissionCreate || isLoading}
+                        style={{ width: "100%" }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Tambah Proposal">
                             <Form.Item
                                 rules={[yupSync("proposal_number")]}
                                 name="proposal_number"
@@ -447,8 +447,8 @@ const Create = (props: TPropsCreatePage) => {
                                     )}
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

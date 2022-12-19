@@ -1,7 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import {
@@ -28,6 +28,7 @@ import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/Controll
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -127,21 +128,9 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                         { label: "Detail Survey", href: null },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Survey"
+                        footerActions={[
                             <Row
                                 justify="end"
                                 style={{ padding: "0.5rem 1.5rem" }}
@@ -190,7 +179,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -492,7 +481,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                 </Form>
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

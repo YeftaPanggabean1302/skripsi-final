@@ -15,6 +15,7 @@ import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataUploadFinal> = yup.object().shape({
     upload_file: yup.string().required("File Wajib Diisi"),
@@ -76,16 +77,17 @@ const DistributionMemoFinalUpload = (
                     },
                 ]}
             >
-                <ContainerForm title="Upload Memo Penyaluran Final">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadFinal}
-                        layout="vertical"
-                        disabled={isLoading}
-                    >
+                {" "}
+                <Form
+                    labelCol={{ span: 24 }}
+                    labelAlign="left"
+                    colon={false}
+                    style={{ width: "100%" }}
+                    onFinish={handleUploadFinal}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload Memo Penyaluran Final">
                         <Row gutter={20}>
                             <Col>
                                 <div>
@@ -132,8 +134,8 @@ const DistributionMemoFinalUpload = (
                                 </Button>
                             </Space>
                         </Row>
-                    </Form>
-                </ContainerForm>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

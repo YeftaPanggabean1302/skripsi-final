@@ -30,6 +30,7 @@ import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTe
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -141,21 +142,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         { label: "Detail Assessment", href: null },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Assessment"
+                        footerActions={[
                             <Row
                                 justify="end"
                                 style={{ padding: "0.5rem 1.5rem" }}
@@ -234,7 +223,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -679,7 +668,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                     )}
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

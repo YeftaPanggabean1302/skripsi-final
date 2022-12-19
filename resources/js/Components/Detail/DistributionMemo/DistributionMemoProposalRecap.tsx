@@ -80,12 +80,9 @@ const DistributionMemoProposalRecap: React.FC<
 
     return (
         <>
-            <Typography.Title level={5} style={{ marginTop: "20px" }}>
-                Rekap per Sektor (Proposal yang Dipilih)
-            </Typography.Title>
-
             <Table
                 {...rest}
+                className="card-table"
                 columns={columns as unknown as TProposalRecap["proposals"]}
                 rowKey={(record) => record.sector}
                 expandable={{

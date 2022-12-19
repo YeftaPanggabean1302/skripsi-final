@@ -17,7 +17,6 @@ import { TSelectOption, useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useServerFormError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Form/Components/Container";
 import Axios from "axios";
 import {
     anyComma,
@@ -28,6 +27,7 @@ import {
 import { Permission } from "@/Enums/Permission";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFormProposal> = yup.object().shape({
     proposal_number: yup.string().required("Field nomor proposal wajib diisi"),
@@ -223,33 +223,32 @@ const Edit = (props: TPropsCreatePage) => {
                         { label: "Edit Proposal", href: null },
                     ]}
                 >
-                    <Container title="Edit Proposal">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            disabled={isLoading}
-                            initialValues={{
-                                proposal_number: data.proposal_number,
-                                sector_id: data.sector_id,
-                                region: data.region,
-                                location_id: data.location_id,
-                                stakeholder_id: data.stakeholder_id,
-                                beneficiary_id: data.beneficiary_id,
-                                stakeholder_department:
-                                    data.stakeholder_institution,
-                                title: data.title,
-                                type: data.type,
-                                description: data.description,
-                                number_of_beneficiary:
-                                    data.number_of_beneficiary,
-                                proposed_budget: data.proposed_budget,
-                                need_a_survey: data.need_a_survey,
-                            }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        disabled={isLoading}
+                        initialValues={{
+                            proposal_number: data.proposal_number,
+                            sector_id: data.sector_id,
+                            region: data.region,
+                            location_id: data.location_id,
+                            stakeholder_id: data.stakeholder_id,
+                            beneficiary_id: data.beneficiary_id,
+                            stakeholder_department:
+                                data.stakeholder_institution,
+                            title: data.title,
+                            type: data.type,
+                            description: data.description,
+                            number_of_beneficiary: data.number_of_beneficiary,
+                            proposed_budget: data.proposed_budget,
+                            need_a_survey: data.need_a_survey,
+                        }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Edit Proposal">
                             <Form.Item
                                 rules={[yupSync("proposal_number")]}
                                 name="proposal_number"
@@ -475,8 +474,8 @@ const Edit = (props: TPropsCreatePage) => {
                                     )}
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>
