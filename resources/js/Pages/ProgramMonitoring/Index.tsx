@@ -12,6 +12,7 @@ import {
     TPropsProgramMonitoring,
 } from "@/Modules/ProgramMonitoring";
 import { checkPermission } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
     const { data } = props;
@@ -52,7 +53,7 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                             wordBreak: "break-all",
                         }}
                     >
@@ -86,30 +87,31 @@ const IndexPage = (props: TPropsProgramMonitoring): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Pemantauan Program"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Daftar Pemantauan Program TJSL", href: null },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    ...(isHasPermissionCreateProgramMonitoring && {
-                        createDataText: "Tambah Pemantauan Program",
-                        createDataLink: Route.CreateProgramMonitoring,
-                    }),
-                    hideFilter: true,
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Pemantauan Program">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar Pemantauan Program TJSL", href: null },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        ...(isHasPermissionCreateProgramMonitoring && {
+                            createDataText: "Tambah Pemantauan Program",
+                            createDataLink: Route.CreateProgramMonitoring,
+                        }),
+                        hideFilter: true,
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

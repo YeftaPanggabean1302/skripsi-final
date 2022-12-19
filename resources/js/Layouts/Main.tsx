@@ -18,6 +18,7 @@ import {
     Badge,
     Breadcrumb,
     Dropdown,
+    Empty,
     Layout,
     Menu,
     MenuProps,
@@ -62,15 +63,9 @@ function getItem(
     };
 }
 
-type BreadcrumbItem = {
-    label: string;
-    href: string;
-};
-
 type MainProps = {
     children: React.ReactNode;
     title: string;
-    breadcrumbs?: BreadcrumbItem[];
 };
 
 const MenuIcon = ({
@@ -100,11 +95,7 @@ const SubMenuLabel = ({ label }: { label: string }) => (
     <span style={{ fontSize: "12px" }}>{label}</span>
 );
 
-export const Main: React.FC<MainProps> = ({
-    children,
-    title,
-    breadcrumbs,
-}) => {
+export const Main: React.FC<MainProps> = ({ children, title }) => {
     const { success } = usePage().props;
 
     // User & Permission
@@ -494,33 +485,46 @@ export const Main: React.FC<MainProps> = ({
                         <Dropdown
                             trigger={["click"]}
                             overlay={
-                                <Menu
-                                    className="card-scroll"
-                                    style={{
-                                        maxHeight: "400px",
-                                    }}
-                                    items={filteredNotifications?.map(
-                                        (notification) => {
-                                            return {
-                                                label: (
-                                                    <div
-                                                        style={{
-                                                            width: "400px",
-                                                        }}
-                                                    >
-                                                        {notification.message}
-                                                    </div>
-                                                ),
-                                                key: notification.id,
-                                                onClick: () =>
-                                                    handleReadNotification(
-                                                        notification.id,
-                                                        notification.link_original,
+                                filteredNotifications?.length ? (
+                                    <Menu
+                                        className="card-scroll"
+                                        style={{
+                                            maxHeight: "400px",
+                                        }}
+                                        items={filteredNotifications?.map(
+                                            (notification) => {
+                                                return {
+                                                    label: (
+                                                        <div
+                                                            style={{
+                                                                width: "400px",
+                                                            }}
+                                                        >
+                                                            {
+                                                                notification.message
+                                                            }
+                                                        </div>
                                                     ),
-                                            };
-                                        },
-                                    )}
-                                />
+                                                    key: notification.id,
+                                                    onClick: () =>
+                                                        handleReadNotification(
+                                                            notification.id,
+                                                            notification.link_original,
+                                                        ),
+                                                };
+                                            },
+                                        )}
+                                    />
+                                ) : (
+                                    <div
+                                        style={{
+                                            padding: "16px",
+                                            background: "white",
+                                        }}
+                                    >
+                                        <Empty />
+                                    </div>
+                                )
                             }
                         >
                             <Space
@@ -535,9 +539,10 @@ export const Main: React.FC<MainProps> = ({
                             >
                                 <Badge
                                     style={{
-                                        backgroundColor: "#01058A",
+                                        backgroundColor: "#0B3C55",
                                         fontSize: "9px",
                                         fontWeight: "bold",
+                                        boxShadow: "unset",
                                     }}
                                     count={filteredNotifications?.length || 0}
                                 >
@@ -580,7 +585,7 @@ export const Main: React.FC<MainProps> = ({
                                 <Avatar
                                     size={50}
                                     style={{ background: "#00A0DE" }}
-                                    icon={<UserOutlined color="white" />}
+                                    icon={<img src="/images/avatar.png" />}
                                 />
                                 <Space
                                     className="profile-navigation__identity"
@@ -609,43 +614,9 @@ export const Main: React.FC<MainProps> = ({
                         </Dropdown>
                     </Space>
                 </Header>
-                <Content
-                    style={{
-                        margin: "0 24px",
-                        display: "flex",
-                        flexDirection: "column",
-                    }}
-                >
-                    {!!breadcrumbs?.length && (
-                        <Breadcrumb
-                            separator="&#8226;"
-                            style={{
-                                marginTop: "16px",
-                            }}
-                        >
-                            {breadcrumbs.map(({ label, href }, index) => (
-                                <Breadcrumb.Item key={index}>
-                                    {href ? (
-                                        <InertiaLink href={href}>
-                                            {label}
-                                        </InertiaLink>
-                                    ) : (
-                                        label
-                                    )}
-                                </Breadcrumb.Item>
-                            ))}
-                        </Breadcrumb>
-                    )}
-                    <div
-                        style={{
-                            paddingBottom: "16px",
-                            paddingTop: "16px",
-                            flexGrow: 1,
-                        }}
-                    >
-                        {children}
-                    </div>
-                </Content>
+                <Layout hasSider style={{ display: "flex", flex: "1" }}>
+                    {children}
+                </Layout>
             </Layout>
         </Layout>
     );

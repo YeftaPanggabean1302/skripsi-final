@@ -13,6 +13,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
     .object()
@@ -84,71 +85,75 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
     }, []);
 
     return (
-        <Main
-            title="Formulir Persetujuan Kegiatan Kesekretariatan"
-            breadcrumbs={[
-                { label: "Daftar FPKK", href: Route.FPKK },
-                { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
-                {
-                    label: "Keputusan Headcount",
-                    href: null,
-                },
-            ]}
-        >
-            <Form
-                form={form}
-                labelCol={{ offset: 6, span: 12 }}
-                wrapperCol={{ offset: 6, span: 12 }}
-                colon={false}
-                onFinish={onSubmit}
-                disabled={isLoading}
-                layout="vertical"
+        <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Daftar FPKK", href: Route.FPKK },
+                    {
+                        label: "Detail FPKK",
+                        href: `${Route.FPKK}/${props?.id}`,
+                    },
+                    {
+                        label: "Keputusan Headcount",
+                        href: null,
+                    },
+                ]}
             >
-                <Container>
-                    <Form.Item
-                        name="role_id"
-                        hidden
-                        initialValue={props.user.info.role.id}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item
-                        name="is_approve"
-                        label="Keputusan"
-                        rules={[yupSync("is_approve")]}
-                    >
-                        <Select
-                            placeholder="Pilih Keputusan"
-                            options={isApproveOption}
-                        />
-                    </Form.Item>
-                    {watchIsApprove === 0 && (
-                        <Form.Item
-                            name="notes"
-                            label="Masukan"
-                            rules={[yupSync("notes")]}
-                        >
-                            <Input.TextArea placeholder="Masukan" />
-                        </Form.Item>
-                    )}
-                </Container>
-
-                <Row
-                    align="middle"
-                    justify="center"
-                    style={{ marginTop: "2rem" }}
+                <Form
+                    form={form}
+                    labelCol={{ offset: 6, span: 12 }}
+                    wrapperCol={{ offset: 6, span: 12 }}
+                    colon={false}
+                    onFinish={onSubmit}
+                    disabled={isLoading}
+                    layout="vertical"
                 >
-                    <Col xl={12}>
-                        <Space direction="horizontal">
-                            <Button onClick={cancelHandler}>Batal</Button>
+                    <Container>
+                        <Form.Item
+                            name="role_id"
+                            hidden
+                            initialValue={props.user.info.role.id}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            name="is_approve"
+                            label="Keputusan"
+                            rules={[yupSync("is_approve")]}
+                        >
+                            <Select
+                                placeholder="Pilih Keputusan"
+                                options={isApproveOption}
+                            />
+                        </Form.Item>
+                        {watchIsApprove === 0 && (
+                            <Form.Item
+                                name="notes"
+                                label="Masukan"
+                                rules={[yupSync("notes")]}
+                            >
+                                <Input.TextArea placeholder="Masukan" />
+                            </Form.Item>
+                        )}
+                    </Container>
 
-                            <Button type="primary" htmlType="submit">
-                                Simpan
-                            </Button>
-                        </Space>
-                    </Col>
-                </Row>
-            </Form>
+                    <Row
+                        align="middle"
+                        justify="center"
+                        style={{ marginTop: "2rem" }}
+                    >
+                        <Col xl={12}>
+                            <Space direction="horizontal">
+                                <Button onClick={cancelHandler}>Batal</Button>
+
+                                <Button type="primary" htmlType="submit">
+                                    Simpan
+                                </Button>
+                            </Space>
+                        </Col>
+                    </Row>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

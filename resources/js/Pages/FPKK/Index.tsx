@@ -10,6 +10,7 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { statusFPKKColors, TDataFPKK, TPropsFPKKs } from "@/Modules/FPKK";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import MainContent from "@/Components/Container/MainContent";
 
 const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
@@ -52,7 +53,7 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                         }}
                     >
                         {record.attachment?.upload_file}
@@ -87,34 +88,35 @@ const FPKKPage = ({ data, fpkkStatuses, user }: TPropsFPKKs): JSX.Element => {
         Permission.tambahFpkk,
     );
     return (
-        <Main
-            title="Daftar Formulir Persetujuan Kegiatan Kesekretariatan"
-            breadcrumbs={[
-                {
-                    label: "Daftar FPKK",
-                    href: Route.FPKK,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By",
-                    optionsFilter: fpkkStatusesFilterOptions,
-                    onChangeFilter: handleFilter,
-                    ...(isHasPermissionCreateFPKK && {
-                        createDataText: "Tambah FPKK",
-                        createDataLink: Route.CreateFPKK,
-                    }),
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Daftar Formulir Persetujuan Kegiatan Kesekretariatan">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Daftar FPKK",
+                        href: Route.FPKK,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By",
+                        optionsFilter: fpkkStatusesFilterOptions,
+                        onChangeFilter: handleFilter,
+                        ...(isHasPermissionCreateFPKK && {
+                            createDataText: "Tambah FPKK",
+                            createDataLink: Route.CreateFPKK,
+                        }),
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

@@ -13,6 +13,7 @@ import {
 } from "@/Modules/LegalReview";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 type TPropsLegalReviewDecision = {
     id: number;
@@ -61,69 +62,70 @@ const Decision = (props: TPropsLegalReviewDecision) => {
 
     return (
         <>
-            <Main
-                title="Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    {
-                        label: "Detail Legal Review",
-                        href: `${Route.LegalReview}/${props.id}`,
-                    },
-                    { label: "Decision", href: null },
-                ]}
-            >
-                <Container title="Keputusan Legal Review">
-                    <Form
-                        form={form}
-                        labelCol={{ span: 3 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={onSubmit}
-                    >
-                        <Form.Item
-                            label="Keputusan"
-                            name="approve"
-                            rules={[yupSync("approve")]}
+            <Main title="Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        { label: "Legal Review", href: Route.LegalReview },
+                        {
+                            label: "Detail Legal Review",
+                            href: `${Route.LegalReview}/${props.id}`,
+                        },
+                        { label: "Decision", href: null },
+                    ]}
+                >
+                    <Container title="Keputusan Legal Review">
+                        <Form
+                            form={form}
+                            labelCol={{ span: 3 }}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            onFinish={onSubmit}
                         >
-                            <Select
-                                placeholder="Pilih"
-                                options={decisions.map((decision) => ({
-                                    value: decision,
-                                    label: decision,
-                                }))}
-                            />
-                        </Form.Item>
-                        {decision === EDecision.Feedback && (
                             <Form.Item
-                                label="Masukan"
-                                name="notes"
-                                rules={[yupSync("notes")]}
+                                label="Keputusan"
+                                name="approve"
+                                rules={[yupSync("approve")]}
                             >
-                                <Input.TextArea />
+                                <Select
+                                    placeholder="Pilih"
+                                    options={decisions.map((decision) => ({
+                                        value: decision,
+                                        label: decision,
+                                    }))}
+                                />
                             </Form.Item>
-                        )}
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="ghost"
-                                    disabled={isLoading}
-                                    onClick={handleCancel}
+                            {decision === EDecision.Feedback && (
+                                <Form.Item
+                                    label="Masukan"
+                                    name="notes"
+                                    rules={[yupSync("notes")]}
                                 >
-                                    Batalkan
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </Container>
+                                    <Input.TextArea />
+                                </Form.Item>
+                            )}
+                            <Row justify="start">
+                                <Space>
+                                    <Button
+                                        type="ghost"
+                                        disabled={isLoading}
+                                        onClick={handleCancel}
+                                    >
+                                        Batalkan
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </Container>
+                </MainContent>
             </Main>
         </>
     );

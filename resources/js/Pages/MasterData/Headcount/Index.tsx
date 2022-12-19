@@ -10,6 +10,7 @@ import {
     TableColumn,
 } from "@/Modules/Headcount";
 import { toCurrency } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { data } = props;
@@ -55,28 +56,29 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Headcount"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Headcount", href: Route.Headcounts },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                handleTableChange={implementFilterTable}
-                actions={{
-                    createDataLink: Route.CreateHeadcount,
-                    createDataText: "Tambah Headcount",
-                    hideFilter: true,
-                }}
-            />
+        <Main title="Headcount">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Headcount", href: Route.Headcounts },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    actions={{
+                        createDataLink: Route.CreateHeadcount,
+                        createDataText: "Tambah Headcount",
+                        hideFilter: true,
+                    }}
+                />
+            </MainContent>
         </Main>
     );
 };

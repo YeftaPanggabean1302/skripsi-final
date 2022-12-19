@@ -13,6 +13,7 @@ import {
 import { Route } from "@/Enums/Route";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
     // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -55,7 +56,7 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
                                     <Typography.Text
                                         italic
                                         style={{
-                                            color: "#01058A",
+                                            color: "#007AA9",
                                         }}
                                     >
                                         {record.attachment_final?.upload_file ??
@@ -84,35 +85,36 @@ const IndexPage = (props: TPropsLegalReviewSubmission): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Pengajuan Legal Review"
-            breadcrumbs={[
-                { label: "Legal Review", href: null },
-                {
-                    label: "Daftar Pengajuan Legal Review",
-                    href: Route.LegalReviewSubmission,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter By Status",
-                    optionsFilter: status_options,
-                    onChangeFilter: handleStatusFilter,
-                    createDataLink:
-                        isAuthorized && Route.LegalReviewSubmissionCreate,
-                    createDataText:
-                        isAuthorized && "Tambah Pengajuan Legal Review",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Pengajuan Legal Review">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Legal Review", href: null },
+                    {
+                        label: "Daftar Pengajuan Legal Review",
+                        href: Route.LegalReviewSubmission,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter By Status",
+                        optionsFilter: status_options,
+                        onChangeFilter: handleStatusFilter,
+                        createDataLink:
+                            isAuthorized && Route.LegalReviewSubmissionCreate,
+                        createDataText:
+                            isAuthorized && "Tambah Pengajuan Legal Review",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

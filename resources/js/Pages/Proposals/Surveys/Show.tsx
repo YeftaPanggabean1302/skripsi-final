@@ -16,7 +16,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -27,6 +27,7 @@ import { Permission } from "@/Enums/Permission";
 import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
     approve: yup.string().required("Field Keputusan wajib diisi"),
@@ -115,158 +116,317 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
 
     return (
         <>
-            <Main
-                title="Detail Survey"
-                breadcrumbs={[
-                    { label: "Daftar Proposal", href: Route.Proposals },
-                    {
-                        label: "Detail Proposal",
-                        href: `${Route.Proposals}/${proposal.id}`,
-                    },
-                    { label: "Detail Survey", href: null },
-                ]}
-            >
-                <Card
-                    style={{
-                        borderRadius: "5px",
-                        border: " 1px solid #DADADA",
-                        width: "100%",
-                        marginTop: "1.5rem",
-                    }}
-                    bodyStyle={{
-                        padding: "0",
-                        background: "#FBFBFB",
-                    }}
-                    headStyle={{
-                        borderBottom: "1.5px solid #dadada",
-                    }}
-                    actions={[
-                        <Row justify="end" style={{ padding: "0.5rem 1.5rem" }}>
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Kembali
-                                </Button>
+            <Main title="Detail Survey">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar Proposal", href: Route.Proposals },
+                        {
+                            label: "Detail Proposal",
+                            href: `${Route.Proposals}/${proposal.id}`,
+                        },
+                        { label: "Detail Survey", href: null },
+                    ]}
+                >
+                    <Card
+                        style={{
+                            borderRadius: "5px",
+                            border: " 1px solid #DADADA",
+                            width: "100%",
+                            marginTop: "1.5rem",
+                        }}
+                        bodyStyle={{
+                            padding: "0",
+                            background: "#FBFBFB",
+                        }}
+                        headStyle={{
+                            borderBottom: "1.5px solid #dadada",
+                        }}
+                        actions={[
+                            <Row
+                                justify="end"
+                                style={{ padding: "0.5rem 1.5rem" }}
+                            >
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Kembali
+                                    </Button>
 
-                                {(!proposal.is_rejected &&
-                                    survey.data.status ===
-                                        EProposalStatus.Approval &&
-                                    checkPermission(
-                                        permissions,
-                                        Permission.keputusanSurveyLapangan,
-                                    ) && (
-                                        <Button
-                                            type="primary"
-                                            htmlType="button"
-                                            loading={isLoading}
-                                            onClick={onSubmitApproval}
+                                    {(!proposal.is_rejected &&
+                                        survey.data.status ===
+                                            EProposalStatus.Approval &&
+                                        checkPermission(
+                                            permissions,
+                                            Permission.keputusanSurveyLapangan,
+                                        ) && (
+                                            <Button
+                                                type="primary"
+                                                htmlType="button"
+                                                loading={isLoading}
+                                                onClick={onSubmitApproval}
+                                            >
+                                                Kirim
+                                            </Button>
+                                        )) ||
+                                        (!proposal.is_rejected &&
+                                            survey.data.status ===
+                                                EProposalStatus.UploadFinal &&
+                                            checkPermission(
+                                                permissions,
+                                                Permission.uploadSurveyLapanganFinal,
+                                            ) && (
+                                                <Button
+                                                    type="primary"
+                                                    htmlType="button"
+                                                    loading={isLoading}
+                                                    onClick={
+                                                        onSubmitFinalUpload
+                                                    }
+                                                >
+                                                    Kirim
+                                                </Button>
+                                            ))}
+                                </Space>
+                            </Row>,
+                        ]}
+                    >
+                        <Row>
+                            <Col span={24} style={{ padding: "2rem" }}>
+                                <Row justify="space-between">
+                                    <Col>
+                                        <Title level={4}>
+                                            {proposal.title}
+                                        </Title>
+                                    </Col>
+                                    <Col>
+                                        <Typography.Text type="secondary">
+                                            Status :
+                                        </Typography.Text>
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_survey ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
                                         >
-                                            Kirim
-                                        </Button>
-                                    )) ||
-                                    (!proposal.is_rejected &&
+                                            {proposal.is_rejected
+                                                ? EProposalStatus.Rejected
+                                                : `${
+                                                      proposal.status_survey ||
+                                                      "Proses"
+                                                  } ${toCapitalCase(
+                                                      proposal.phase,
+                                                  )}`}
+                                        </Tag>
+                                    </Col>
+                                </Row>
+                                <Row style={{ marginTop: "0.875rem" }}>
+                                    <Col span={3}>
+                                        <Typography.Text type="secondary">
+                                            Sektor
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col span={21}>
+                                        <Typography.Text>
+                                            {proposal.sector_name}
+                                        </Typography.Text>
+                                    </Col>
+                                </Row>
+                                <Form
+                                    form={form}
+                                    labelCol={{ span: 3 }}
+                                    labelAlign="left"
+                                    colon={false}
+                                    style={{ width: "100%" }}
+                                    layout="vertical"
+                                    disabled={isLoading}
+                                >
+                                    <Row style={{ marginTop: "2rem" }}>
+                                        <Col
+                                            span={24}
+                                            style={{ marginBottom: "0.5rem" }}
+                                        >
+                                            <b>Tahapan</b>
+                                        </Col>
+                                        <Col span={24}>
+                                            {survey.data.condition}
+                                        </Col>
+                                    </Row>
+
+                                    {!proposal.is_rejected &&
+                                        survey.data.status ===
+                                            EProposalStatus.Approval &&
+                                        checkPermission(
+                                            permissions,
+                                            Permission.keputusanSurveyLapangan,
+                                        ) && (
+                                            <Row
+                                                style={{
+                                                    marginTop: "1.5rem",
+                                                    backgroundColor: "#F5F6FF",
+                                                    padding: "1.5rem 1.5rem 0",
+                                                }}
+                                            >
+                                                <Col
+                                                    span={12}
+                                                    style={{
+                                                        display: "inline-flex",
+                                                    }}
+                                                >
+                                                    <Row
+                                                        style={{
+                                                            width: "100%",
+                                                        }}
+                                                    >
+                                                        <Col
+                                                            span={24}
+                                                            style={{
+                                                                marginRight:
+                                                                    "12px",
+                                                            }}
+                                                        >
+                                                            <Typography.Text
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "5px",
+                                                                }}
+                                                            >
+                                                                Kesimpulan
+                                                                Survey
+                                                            </Typography.Text>
+                                                            <ControlledSelectInput
+                                                                name="approve"
+                                                                label=""
+                                                                control={
+                                                                    control
+                                                                }
+                                                                placeholder="Pilih Keputusan Survey"
+                                                                options={
+                                                                    approval_state_options
+                                                                }
+                                                                disabled={
+                                                                    isLoading
+                                                                }
+                                                                defaultActiveFirstOption={
+                                                                    false
+                                                                }
+                                                                onSelect={(e) =>
+                                                                    handleOnChangeApprove(
+                                                                        e,
+                                                                    )
+                                                                }
+                                                            />
+                                                        </Col>
+                                                        {!isApprove && (
+                                                            <>
+                                                                <Col span={24}>
+                                                                    <ControlledCheckboxInput
+                                                                        control={
+                                                                            control
+                                                                        }
+                                                                        name="is_generate"
+                                                                        label="Generate Surat Penolakan"
+                                                                    />
+                                                                </Col>
+                                                                {watch(
+                                                                    "is_generate",
+                                                                ) && (
+                                                                    <Col
+                                                                        span={
+                                                                            24
+                                                                        }
+                                                                    >
+                                                                        <ControlledTextInput
+                                                                            control={
+                                                                                control
+                                                                            }
+                                                                            labelCol={{
+                                                                                xs: 24,
+                                                                            }}
+                                                                            name="rejected_number"
+                                                                            label="Nomor Surat"
+                                                                            placeholder="Nomor Surat"
+                                                                        />
+                                                                    </Col>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </Row>
+                                                </Col>
+                                            </Row>
+                                        )}
+
+                                    {proposal.is_rejected && (
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#FEF1F1",
+                                                padding: "1.5rem 1.5rem",
+                                            }}
+                                        >
+                                            <Col
+                                                span={24}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
+                                            >
+                                                <Space size="large">
+                                                    <Typography.Text>
+                                                        Kesimpulan :
+                                                    </Typography.Text>
+                                                    <Typography.Text
+                                                        style={{
+                                                            color: "#BD5B52",
+                                                        }}
+                                                    >
+                                                        Survey Tidak Dilanjutkan
+                                                    </Typography.Text>
+                                                    <a
+                                                        href={
+                                                            survey.data
+                                                                .approvals[0]
+                                                                ?.attachment
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        <Typography.Text
+                                                            style={{
+                                                                color: "#1890FF",
+                                                            }}
+                                                        >
+                                                            Download Surat
+                                                            Penolakan
+                                                        </Typography.Text>
+                                                    </a>
+                                                </Space>
+                                            </Col>
+                                        </Row>
+                                    )}
+
+                                    {!proposal.is_rejected &&
                                         survey.data.status ===
                                             EProposalStatus.UploadFinal &&
                                         checkPermission(
                                             permissions,
                                             Permission.uploadSurveyLapanganFinal,
                                         ) && (
-                                            <Button
-                                                type="primary"
-                                                htmlType="button"
-                                                loading={isLoading}
-                                                onClick={onSubmitFinalUpload}
-                                            >
-                                                Kirim
-                                            </Button>
-                                        ))}
-                            </Space>
-                        </Row>,
-                    ]}
-                >
-                    <Row>
-                        <Col span={24} style={{ padding: "2rem" }}>
-                            <Row justify="space-between">
-                                <Col>
-                                    <Title level={4}>{proposal.title}</Title>
-                                </Col>
-                                <Col>
-                                    <Typography.Text type="secondary">
-                                        Status :
-                                    </Typography.Text>
-                                    <Tag
-                                        color={
-                                            statusProposalColors[
-                                                proposal.status_survey ||
-                                                    "Proses"
-                                            ]
-                                        }
-                                        style={{ marginLeft: "0.75rem" }}
-                                    >
-                                        {proposal.is_rejected
-                                            ? EProposalStatus.Rejected
-                                            : `${
-                                                  proposal.status_survey ||
-                                                  "Proses"
-                                              } ${toCapitalCase(
-                                                  proposal.phase,
-                                              )}`}
-                                    </Tag>
-                                </Col>
-                            </Row>
-                            <Row style={{ marginTop: "0.875rem" }}>
-                                <Col span={3}>
-                                    <Typography.Text type="secondary">
-                                        Sektor
-                                    </Typography.Text>
-                                </Col>
-                                <Col span={21}>
-                                    <Typography.Text>
-                                        {proposal.sector_name}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Form
-                                form={form}
-                                labelCol={{ span: 3 }}
-                                labelAlign="left"
-                                colon={false}
-                                style={{ width: "100%" }}
-                                layout="vertical"
-                                disabled={isLoading}
-                            >
-                                <Row style={{ marginTop: "2rem" }}>
-                                    <Col
-                                        span={24}
-                                        style={{ marginBottom: "0.5rem" }}
-                                    >
-                                        <b>Tahapan</b>
-                                    </Col>
-                                    <Col span={24}>{survey.data.condition}</Col>
-                                </Row>
-
-                                {!proposal.is_rejected &&
-                                    survey.data.status ===
-                                        EProposalStatus.Approval &&
-                                    checkPermission(
-                                        permissions,
-                                        Permission.keputusanSurveyLapangan,
-                                    ) && (
-                                        <Row
-                                            style={{
-                                                marginTop: "1.5rem",
-                                                backgroundColor: "#F5F6FF",
-                                                padding: "1.5rem 1.5rem 0",
-                                            }}
-                                        >
-                                            <Col
-                                                span={12}
+                                            <Row
                                                 style={{
-                                                    display: "inline-flex",
+                                                    marginTop: "1.5rem",
+                                                    backgroundColor: "#E4F8DD",
+                                                    padding: "1.5rem 1.5rem 0",
                                                 }}
                                             >
-                                                <Row style={{ width: "100%" }}>
+                                                <Col
+                                                    span={24}
+                                                    style={{
+                                                        display: "inline-flex",
+                                                    }}
+                                                >
                                                     <Col
-                                                        span={24}
+                                                        span={12}
                                                         style={{
                                                             marginRight: "12px",
                                                         }}
@@ -277,190 +437,63 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                     "5px",
                                                             }}
                                                         >
-                                                            Kesimpulan Survey
+                                                            Survey Final Upload
                                                         </Typography.Text>
-                                                        <ControlledSelectInput
-                                                            name="approve"
+                                                        <ControlledFileInput
+                                                            accept={pdfFileType}
+                                                            placeholder="Upload"
                                                             label=""
                                                             control={control}
-                                                            placeholder="Pilih Keputusan Survey"
-                                                            options={
-                                                                approval_state_options
-                                                            }
-                                                            disabled={isLoading}
-                                                            defaultActiveFirstOption={
-                                                                false
-                                                            }
-                                                            onSelect={(e) =>
-                                                                handleOnChangeApprove(
-                                                                    e,
-                                                                )
-                                                            }
+                                                            name="upload_file"
+                                                            labelCol={{
+                                                                xs: 24,
+                                                            }}
+                                                            module="surveys"
                                                         />
                                                     </Col>
-                                                    {!isApprove && (
-                                                        <>
-                                                            <Col span={24}>
-                                                                <ControlledCheckboxInput
-                                                                    control={
-                                                                        control
-                                                                    }
-                                                                    name="is_generate"
-                                                                    label="Generate Surat Penolakan"
-                                                                />
-                                                            </Col>
-                                                            {watch(
-                                                                "is_generate",
-                                                            ) && (
-                                                                <Col span={24}>
-                                                                    <ControlledTextInput
-                                                                        control={
-                                                                            control
-                                                                        }
-                                                                        labelCol={{
-                                                                            xs: 24,
-                                                                        }}
-                                                                        name="rejected_number"
-                                                                        label="Nomor Surat"
-                                                                        placeholder="Nomor Surat"
-                                                                    />
-                                                                </Col>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </Row>
-                                            </Col>
-                                        </Row>
-                                    )}
+                                                </Col>
+                                            </Row>
+                                        )}
 
-                                {proposal.is_rejected && (
-                                    <Row
-                                        style={{
-                                            marginTop: "1.5rem",
-                                            backgroundColor: "#FEF1F1",
-                                            padding: "1.5rem 1.5rem",
-                                        }}
-                                    >
-                                        <Col
-                                            span={24}
-                                            style={{
-                                                display: "inline-flex",
-                                            }}
-                                        >
-                                            <Space size="large">
-                                                <Typography.Text>
-                                                    Kesimpulan :
-                                                </Typography.Text>
-                                                <Typography.Text
-                                                    style={{
-                                                        color: "#BD5B52",
-                                                    }}
-                                                >
-                                                    Survey Tidak Dilanjutkan
-                                                </Typography.Text>
-                                                <a
-                                                    href={
-                                                        survey.data.approvals[0]
-                                                            ?.attachment
+                                    {survey.data.status ===
+                                        EProposalStatus.Approval && (
+                                        <Row style={{ marginTop: "3rem" }}>
+                                            <Col span={24}>
+                                                <FileInfo
+                                                    label="Link File Survey"
+                                                    title={
+                                                        survey.data
+                                                            .attachments[0]
+                                                            ?.upload_file
+                                                    }
+                                                    link={
+                                                        survey.data
+                                                            .attachments[0]
                                                             ?.upload_file_url
                                                     }
-                                                    target="_blank"
-                                                >
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#1890FF",
-                                                        }}
-                                                    >
-                                                        Download Surat Penolakan
-                                                    </Typography.Text>
-                                                </a>
-                                            </Space>
-                                        </Col>
-                                    </Row>
-                                )}
-
-                                {!proposal.is_rejected &&
-                                    survey.data.status ===
-                                        EProposalStatus.UploadFinal &&
-                                    checkPermission(
-                                        permissions,
-                                        Permission.uploadSurveyLapanganFinal,
-                                    ) && (
-                                        <Row
-                                            style={{
-                                                marginTop: "1.5rem",
-                                                backgroundColor: "#E4F8DD",
-                                                padding: "1.5rem 1.5rem 0",
-                                            }}
-                                        >
-                                            <Col
-                                                span={24}
-                                                style={{
-                                                    display: "inline-flex",
-                                                }}
-                                            >
-                                                <Col
-                                                    span={12}
-                                                    style={{
-                                                        marginRight: "12px",
-                                                    }}
-                                                >
-                                                    <Typography.Text
-                                                        style={{
-                                                            marginBottom: "5px",
-                                                        }}
-                                                    >
-                                                        Survey Final Upload
-                                                    </Typography.Text>
-                                                    <ControlledFileInput
-                                                        accept={pdfFileType}
-                                                        placeholder="Upload"
-                                                        label=""
-                                                        control={control}
-                                                        name="upload_file"
-                                                        labelCol={{ xs: 24 }}
-                                                        module="surveys"
-                                                    />
-                                                </Col>
+                                                />
                                             </Col>
                                         </Row>
                                     )}
 
-                                {survey.data.status ===
-                                    EProposalStatus.Approval && (
-                                    <Row style={{ marginTop: "3rem" }}>
-                                        <Col span={24}>
+                                    {survey.data.status ===
+                                        EProposalStatus.Rejected && (
+                                        <div style={{ marginTop: "3rem" }}>
                                             <FileInfo
                                                 label="Link File Survey"
                                                 title={
-                                                    survey.data.attachments[0]
+                                                    survey.data.approvals[0]
+                                                        ?.attachment
                                                         ?.upload_file
                                                 }
-                                                link={
-                                                    survey.data.attachments[0]
-                                                        ?.upload_file_url
-                                                }
                                             />
-                                        </Col>
-                                    </Row>
-                                )}
-
-                                {survey.data.status ===
-                                    EProposalStatus.Rejected && (
-                                    <div style={{ marginTop: "3rem" }}>
-                                        <FileInfo
-                                            label="Link File Survey"
-                                            title={
-                                                survey.data.approvals[0]
-                                                    ?.attachment?.upload_file
-                                            }
-                                        />
-                                    </div>
-                                )}
-                            </Form>
-                        </Col>
-                    </Row>
-                </Card>
+                                        </div>
+                                    )}
+                                </Form>
+                            </Col>
+                        </Row>
+                    </Card>
+                </MainContent>
             </Main>
         </>
     );

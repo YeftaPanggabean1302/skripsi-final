@@ -6,6 +6,7 @@ import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import { TPropsSectors, TDataSector, TableColumn } from "@/Modules/Sectors";
 import { toCurrency } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
     const { data, year_options } = props;
@@ -50,30 +51,31 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Sektor"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Sektor", href: Route.Sectors },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                handleTableChange={implementFilterTable}
-                actions={{
-                    filterText: "Tahun",
-                    optionsFilter: year_options,
-                    onChangeFilter: handleFilterByYear,
-                    createDataLink: Route.CreateSector,
-                    createDataText: "Tambah Sektor",
-                }}
-            />
+        <Main title="Sektor">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Sektor", href: Route.Sectors },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    actions={{
+                        filterText: "Tahun",
+                        optionsFilter: year_options,
+                        onChangeFilter: handleFilterByYear,
+                        createDataLink: Route.CreateSector,
+                        createDataText: "Tambah Sektor",
+                    }}
+                />
+            </MainContent>
         </Main>
     );
 };

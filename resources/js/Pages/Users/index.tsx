@@ -10,6 +10,7 @@ import { Link } from "@inertiajs/inertia-react";
 import DataTable from "@/Components/DataTable/DataTable";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
+import MainContent from "@/Components/Container/MainContent";
 
 type TDataUserTable = TDataUser & {
     role_id: number;
@@ -134,32 +135,34 @@ const IndexPage = (propsUser: TPropsUser): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Daftar Pengguna"
-            breadcrumbs={[
-                { label: "Data Pengguna", href: null },
-                { label: "Daftar Pengguna", href: Route.User },
-            ]}
-        >
-            <DataTable
-                loading={loading}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                handleTableChange={implementFilterTable}
-                actions={{
-                    filterText: "Peran",
-                    optionsFilter: role_options,
-                    createDataLink: isHasPermissionCreate && Route.CreateUser,
-                    onChangeFilter: handleFilterByRole,
-                    sync: isHasPermissionCreate,
-                    syncHandler: syncDataHandler,
-                    createDataText: "Tambah Pengguna",
-                }}
-            />
+        <Main title="Daftar Pengguna">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Data Pengguna", href: null },
+                    { label: "Daftar Pengguna", href: Route.User },
+                ]}
+            >
+                <DataTable
+                    loading={loading}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    actions={{
+                        filterText: "Peran",
+                        optionsFilter: role_options,
+                        createDataLink:
+                            isHasPermissionCreate && Route.CreateUser,
+                        onChangeFilter: handleFilterByRole,
+                        sync: isHasPermissionCreate,
+                        syncHandler: syncDataHandler,
+                        createDataText: "Tambah Pengguna",
+                    }}
+                />
+            </MainContent>
         </Main>
     );
 };

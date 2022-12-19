@@ -11,6 +11,7 @@
         font-size: 12px;
         line-height:  1.5;
         margin: 6% 13% 6% 10%;
+        text-align: justify;
     }
     blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
       margin: 0
@@ -101,28 +102,19 @@
           <strong>Tentang PT Sarana Multi Infrastruktur (Persero)</strong>
       </p>
       <p> </p>
-      <p>PT Sarana Multi Infrastruktur (Persero) (“PT SMI”) yang didirikan pada tanggal 26 Februari2009 adalah Badan Usaha Milik Negera di bawah koordinasi Kementerian Keuangan berbentukLembaga Keuangan Bukan Bank (LKBB) yang berperan dan memiliki mandat sebagai katalispercepatan pembangunan infrastruktur nasional.</p>
+      <p>PT Sarana Multi Infrastruktur (Persero) (“PT SMI”) yang didirikan pada tanggal 26 Februari 2009 adalah Badan Usaha Milik Negera di bawah koordinasi Kementerian Keuangan berbentuk Lembaga Keuangan Bukan Bank (LKBB) yang berperan dan memiliki mandat sebagai katalis percepatan pembangunan infrastruktur nasional.</p>
       <p> </p>
-      <p>PT SMI memiliki berbagai fungsi dan produk/fitur unik untuk mendukung percepatanpembangunan infrasruktur yang tidak hanya berfungsi sebagai pembiayaan infrastruktur, tetapijuga sebagai <em>enabler</em>
-           melalui pelaksanaan skema Kerjasama Pemerintah dan Badan Usaha (KPBU) yang mengikutsertakan berbagai institusi keuangan baik swasta maupun multilateral.Selain itu, PT SMI aktif mendukung pelaksanaan KPBU dan mendorong percepatanpembangunan infrastruktur di berbagai daerah melalui produk Pinjaman Daerah.</p>
+      <p>PT SMI memiliki berbagai fungsi dan produk/fitur unik untuk mendukung percepatan pembangunan infrasruktur yang tidak hanya berfungsi sebagai pembiayaan infrastruktur, tetapi juga sebagai <em>enabler</em>
+           melalui pelaksanaan skema Kerjasama Pemerintah dan Badan Usaha (KPBU) yang mengikutsertakan berbagai institusi keuangan baik swasta maupun multilateral. Selain itu, PT SMI aktif mendukung pelaksanaan KPBU dan mendorong percepatan pembangunan infrastruktur di berbagai daerah melalui produk Pinjaman Daerah.</p>
       <p> </p>
-      <p>PT SMI memiliki tiga pilar bisnis: (1) Pembiayaan dan Investasi, yaitu program pembiayaan terhadap proyek-proyek infrastruktur; (2) Jasa Konsultasi, yaitu penyediaan solusi atas kebutuhan tenaga profesional dan ahli di bidang pembangunan infrastruktur; serta (3) Pengembangan Proyek, yaitu membantu Penanggung Jawab Proyek Kerjasama (PJPK) untuk menyiapkan proyek infrastruktur.</p>
+      <p>PT SMI memiliki tiga pilar bisnis: (1) Pembiayaan dan Investasi, yaitu program pembiayaan terhadap proyek-proyek infrastruktur; (2) Jasa Konsultasi, yaitu penyediaan solusi atas kebutuhan tenaga profesional dan ahli di bidang pembangunan infrastruktur; serta (3) Pengembangan Proyek, yaitu membantu Penanggung Jawab Proyek Kerjasama (PJPK) untuk menyiapkan proyek infrastruktur.</p>
       <p> </p>
       <p> </p>
       <p>Informasi lebih lanjut:</p>
       <p> </p>
-      <p>
-          <strong>Ramona Harimurti</strong>
-      </p>
-      <p>
-          <em>Head of Corporate Secretary</em>
-      </p>
-      <p>
-          <strong>Aldy Nugraha Sigit</strong>
-      </p>
-      <p>
-          <em>Team Leader </em>
-          TJSL</p>
+      <p><strong>Ramona Harimurti</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>Aldy Nugraha Sigit</strong></p><p><em>Head of Corporate Secretary</em>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<em>Team Leader&nbsp;</em>TJSL</p><p><br></p>
+      <p> </p>
+      <p> </p>
       <p> </p>
       <p>
           <strong>PT Sarana Multi Infrastruktur (Persero)</strong>

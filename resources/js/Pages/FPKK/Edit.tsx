@@ -15,6 +15,7 @@ import { EProposalStatus } from "@/Modules/Proposals";
 import { TDataUser } from "@/Modules/User";
 import moment from "moment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -114,178 +115,187 @@ const EditPage = (props: IFPKKEditProps) => {
 
     return (
         <>
-            <Main
-                title="Update Formulir Persetujuan Kegiatan Kesekretariatan"
-                breadcrumbs={[
-                    { label: "Daftar FPKK", href: Route.FPKK },
-                    {
-                        label: "Detail FPKK",
-                        href: `${Route.FPKK}/${data.data.id}`,
-                    },
-                    { label: "Update FPKK", href: null },
-                ]}
-            >
-                <ContainerForm title="Update FPKK">
-                    <Form
-                        form={form}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        initialValues={{
-                            ...data.data,
-                            attachment: data.data.attachment.upload_file,
-                            implementation_end_date:
-                                data.data.implementation_end_date &&
-                                moment(
-                                    data.data.implementation_end_date,
-                                    "YYYY-MM-DD",
-                                ),
-                            implementation_start_date:
-                                data.data.implementation_end_date &&
-                                moment(
-                                    data.data.implementation_start_date,
-                                    "YYYY-MM-DD",
-                                ),
-                        }}
-                        onFinish={handleSubmit}
-                        disabled={isLoading}
-                        layout="vertical"
-                    >
-                        <Form.Item
-                            rules={[yupSync("fpkk_number")]}
-                            label="Nomor"
-                            name="fpkk_number"
+            <Main title="Update Formulir Persetujuan Kegiatan Kesekretariatan">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar FPKK", href: Route.FPKK },
+                        {
+                            label: "Detail FPKK",
+                            href: `${Route.FPKK}/${data.data.id}`,
+                        },
+                        { label: "Update FPKK", href: null },
+                    ]}
+                >
+                    <ContainerForm title="Update FPKK">
+                        <Form
+                            form={form}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            initialValues={{
+                                ...data.data,
+                                attachment: data.data.attachment.upload_file,
+                                implementation_end_date:
+                                    data.data.implementation_end_date &&
+                                    moment(
+                                        data.data.implementation_end_date,
+                                        "YYYY-MM-DD",
+                                    ),
+                                implementation_start_date:
+                                    data.data.implementation_end_date &&
+                                    moment(
+                                        data.data.implementation_start_date,
+                                        "YYYY-MM-DD",
+                                    ),
+                            }}
+                            onFinish={handleSubmit}
+                            disabled={isLoading}
+                            layout="vertical"
                         >
-                            <Input placeholder="Masukkan Nomor" />
-                        </Form.Item>
-                        <Form.Item
-                            rules={[yupSync("proposal_id")]}
-                            label="Nomor Proposal"
-                            name="proposal_id"
-                        >
-                            <Select
-                                options={proposals.map((proposal) => ({
-                                    value: proposal.id,
-                                    label: proposal.name,
-                                }))}
-                                placeholder="Pilih"
-                            />
-                        </Form.Item>
-                        {selectedProposal && (
+                            <Form.Item
+                                rules={[yupSync("fpkk_number")]}
+                                label="Nomor"
+                                name="fpkk_number"
+                            >
+                                <Input placeholder="Masukkan Nomor" />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("proposal_id")]}
+                                label="Nomor Proposal"
+                                name="proposal_id"
+                            >
+                                <Select
+                                    options={proposals.map((proposal) => ({
+                                        value: proposal.id,
+                                        label: proposal.name,
+                                    }))}
+                                    placeholder="Pilih"
+                                />
+                            </Form.Item>
+                            {selectedProposal && (
+                                <Row gutter={10}>
+                                    <Col span={12}>
+                                        <FileInfo
+                                            label="Lampiran Assessment"
+                                            title={
+                                                selectedProposal
+                                                    .assessmentAttachment
+                                                    ?.upload_file
+                                            }
+                                            link={
+                                                selectedProposal
+                                                    .assessmentAttachment
+                                                    ?.upload_file_url
+                                            }
+                                        />
+                                    </Col>
+
+                                    <Col span={12}>
+                                        <FileInfo
+                                            label="Lampiran Memo Penyaluran"
+                                            title={
+                                                selectedProposal.memoAttachment
+                                                    ?.upload_file
+                                            }
+                                            link={
+                                                selectedProposal.memoAttachment
+                                                    ?.upload_file_url
+                                            }
+                                        />
+                                    </Col>
+                                </Row>
+                            )}
+
+                            <Form.Item
+                                rules={[yupSync("activity_name")]}
+                                name="activity_name"
+                                label="Nama Kegiatan"
+                            >
+                                <Input placeholder="Masukkan Nama Kegiatan" />
+                            </Form.Item>
+
+                            <Form.Item
+                                rules={[yupSync("activity_description")]}
+                                name="activity_description"
+                                label="Uraian Kegiatan"
+                            >
+                                <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
+                            </Form.Item>
+
                             <Row gutter={10}>
                                 <Col span={12}>
-                                    <FileInfo
-                                        label="Lampiran Assessment"
-                                        title={
-                                            selectedProposal
-                                                .assessmentAttachment
-                                                ?.upload_file
-                                        }
-                                        link={
-                                            selectedProposal
-                                                .assessmentAttachment
-                                                ?.upload_file_url
-                                        }
-                                    />
+                                    <Form.Item
+                                        rules={[
+                                            yupSync(
+                                                "implementation_start_date",
+                                            ),
+                                        ]}
+                                        name="implementation_start_date"
+                                        label="Mulai Pelaksanaan Program"
+                                    >
+                                        <DatePicker
+                                            style={{ width: "100%" }}
+                                            placeholder="Mulai Pelaksanaan Program"
+                                        />
+                                    </Form.Item>
                                 </Col>
 
                                 <Col span={12}>
-                                    <FileInfo
-                                        label="Lampiran Memo Penyaluran"
-                                        title={
-                                            selectedProposal.memoAttachment
-                                                ?.upload_file
-                                        }
-                                        link={
-                                            selectedProposal.memoAttachment
-                                                ?.upload_file_url
-                                        }
-                                    />
+                                    <Form.Item
+                                        rules={[
+                                            yupSync("implementation_end_date"),
+                                        ]}
+                                        name="implementation_end_date"
+                                        label="Selesai Pelaksanaan Program"
+                                        dependencies={[
+                                            "implementation_start_date",
+                                        ]}
+                                    >
+                                        <DatePicker
+                                            style={{ width: "100%" }}
+                                            placeholder="Selesai Pelaksanaan Program"
+                                        />
+                                    </Form.Item>
                                 </Col>
                             </Row>
-                        )}
 
-                        <Form.Item
-                            rules={[yupSync("activity_name")]}
-                            name="activity_name"
-                            label="Nama Kegiatan"
-                        >
-                            <Input placeholder="Masukkan Nama Kegiatan" />
-                        </Form.Item>
-
-                        <Form.Item
-                            rules={[yupSync("activity_description")]}
-                            name="activity_description"
-                            label="Uraian Kegiatan"
-                        >
-                            <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
-                        </Form.Item>
-
-                        <Row gutter={10}>
-                            <Col span={12}>
-                                <Form.Item
-                                    rules={[
-                                        yupSync("implementation_start_date"),
+                            <Form.Item
+                                rules={[yupSync("attachment")]}
+                                label="Lampiran FPKK"
+                                name="attachment"
+                            >
+                                <UploadTemplateInput
+                                    placeholder="Tambah File"
+                                    accept={docFileType}
+                                    module="fpkk"
+                                    prefix="fpkk"
+                                    defaultFileList={[
+                                        {
+                                            name: data.data.attachment
+                                                .upload_file,
+                                            url: data.data.attachment
+                                                .upload_file_url,
+                                            uid: data.data.attachment
+                                                .upload_file,
+                                        },
                                     ]}
-                                    name="implementation_start_date"
-                                    label="Mulai Pelaksanaan Program"
-                                >
-                                    <DatePicker
-                                        style={{ width: "100%" }}
-                                        placeholder="Mulai Pelaksanaan Program"
-                                    />
-                                </Form.Item>
-                            </Col>
+                                    templateUrl={props.fpkkAttachmentTemplate}
+                                />
+                            </Form.Item>
 
-                            <Col span={12}>
-                                <Form.Item
-                                    rules={[yupSync("implementation_end_date")]}
-                                    name="implementation_end_date"
-                                    label="Selesai Pelaksanaan Program"
-                                    dependencies={["implementation_start_date"]}
-                                >
-                                    <DatePicker
-                                        style={{ width: "100%" }}
-                                        placeholder="Selesai Pelaksanaan Program"
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-
-                        <Form.Item
-                            rules={[yupSync("attachment")]}
-                            label="Lampiran FPKK"
-                            name="attachment"
-                        >
-                            <UploadTemplateInput
-                                placeholder="Tambah File"
-                                accept={docFileType}
-                                module="fpkk"
-                                prefix="fpkk"
-                                defaultFileList={[
-                                    {
-                                        name: data.data.attachment.upload_file,
-                                        url: data.data.attachment
-                                            .upload_file_url,
-                                        uid: data.data.attachment.upload_file,
-                                    },
-                                ]}
-                                templateUrl={props.fpkkAttachmentTemplate}
-                            />
-                        </Form.Item>
-
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleDraft}>
-                                    Simpan
-                                </Button>
-                                <Button type="primary" htmlType="submit">
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                            <Row justify="start">
+                                <Space>
+                                    <Button type="ghost" onClick={handleDraft}>
+                                        Simpan
+                                    </Button>
+                                    <Button type="primary" htmlType="submit">
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );

@@ -10,14 +10,16 @@ import {
     statusLegalReviewColors,
     TDataLegalReviewDetail,
 } from "@/Modules/LegalReview";
-import BoxContainer from "@/Components/Container/BoxContainer";
 import { checkPermission } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import { Permission } from "@/Enums/Permission";
 import { Role } from "@/Enums/Role";
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
+import MainContent from "@/Components/Container/MainContent";
+import LogSidebar from "@/Components/Sidebar/LogSidebar";
+import LogCollapse from "@/Components/Collapse/LogCollapse";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogReminderList from "@/Components/List/LogReminder";
+import LogActivityList from "@/Components/List/LogActivity";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewDetail;
@@ -46,356 +48,379 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
 
     return (
         <>
-            <Main
-                title="Detail Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    { label: "Detail Legal Review", href: null },
-                ]}
-            >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={18}>
-                            <Row>
-                                <Col span={12}>
-                                    <Typography.Text type="secondary">
-                                        Status Legal Review :
-                                    </Typography.Text>
-                                    <Tag
-                                        color={
-                                            statusLegalReviewColors[data.status]
-                                        }
-                                        style={{ marginLeft: "0.75rem" }}
-                                    >
-                                        {data.status}
-                                    </Tag>
-                                </Col>
-                                <Col span={12} style={{ textAlign: "end" }}>
-                                    <Space>
-                                        {data.status ===
-                                            ELegalReviewStatus.DRAFT && (
-                                            <>
-                                                <Button
-                                                    type="ghost"
-                                                    href={`${Route.LegalReviewUpdate}/${data.id}`}
-                                                >
-                                                    Edit
-                                                </Button>
+            <Main title="Detail Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        { label: "Legal Review", href: Route.LegalReview },
+                        { label: "Detail Legal Review", href: null },
+                    ]}
+                >
+                    <Container>
+                        <Row gutter={[16, 24]}>
+                            <Col span={24}>
+                                <Row align="middle">
+                                    <Col span={12}>
+                                        <Typography.Text type="secondary">
+                                            Status Legal Review :
+                                        </Typography.Text>
+                                        <Tag
+                                            color={
+                                                statusLegalReviewColors[
+                                                    data.status
+                                                ]
+                                            }
+                                            style={{ marginLeft: "0.75rem" }}
+                                        >
+                                            {data.status}
+                                        </Tag>
+                                    </Col>
+                                    <Col span={12} style={{ textAlign: "end" }}>
+                                        <Space>
+                                            {data.status ===
+                                                ELegalReviewStatus.DRAFT && (
+                                                <>
+                                                    <Button
+                                                        type="ghost"
+                                                        href={`${Route.LegalReviewUpdate}/${data.id}`}
+                                                    >
+                                                        Edit
+                                                    </Button>
 
-                                                {checkPermission(
+                                                    {checkPermission(
+                                                        permissions,
+                                                        Permission.hapusLegalReview,
+                                                    ) && (
+                                                        <Button
+                                                            danger
+                                                            onClick={
+                                                                handleDelete
+                                                            }
+                                                            type="primary"
+                                                        >
+                                                            Hapus
+                                                        </Button>
+                                                    )}
+                                                </>
+                                            )}
+                                            {data.status ===
+                                                ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW &&
+                                                checkPermission(
                                                     permissions,
-                                                    Permission.hapusLegalReview,
+                                                    Permission.editLegalReview,
                                                 ) && (
                                                     <Button
-                                                        danger
-                                                        onClick={handleDelete}
-                                                        type="primary"
+                                                        type="ghost"
+                                                        href={`${Route.LegalReviewRevision}/${data.id}`}
                                                     >
-                                                        Hapus
+                                                        Revisi
                                                     </Button>
                                                 )}
-                                            </>
-                                        )}
-                                        {data.status ===
-                                            ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.editLegalReview,
-                                            ) && (
-                                                <Button
-                                                    type="ghost"
-                                                    href={`${Route.LegalReviewRevision}/${data.id}`}
-                                                >
-                                                    Revisi
-                                                </Button>
-                                            )}
-                                        {data.status ===
-                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
-                                            props.user.info.role.id ===
-                                                Number(data.phases?.role_id) &&
-                                            props.user.info.role.name ===
-                                                Role.DH_DIVISION_HEAD && (
-                                                <Button
-                                                    type="primary"
-                                                    href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
-                                                >
-                                                    Keputusan Kepala DH
-                                                </Button>
-                                            )}
-                                        {data.status ===
-                                            ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
-                                            props.user.info.role.id ===
-                                                Number(data.phases?.role_id) &&
-                                            props.user.info.role.name ===
-                                                Role.TJSL_STAFF && (
-                                                <Button
-                                                    type="ghost"
-                                                    href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
-                                                >
-                                                    Keputusan Staff TJSL
-                                                </Button>
-                                            )}
-                                        {data.status ===
-                                            ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL &&
-                                            checkPermission(
-                                                permissions,
-                                                Permission.uploadLegalReviewFinal,
-                                            ) && (
-                                                <Button
-                                                    type="ghost"
-                                                    href={`${Route.LegalReviewFinal}/${data.id}`}
-                                                >
-                                                    Upload Final
-                                                </Button>
-                                            )}
-                                    </Space>
-                                </Col>
-                            </Row>
-                            <Card
-                                style={{
-                                    border: "1px solid #dadada",
-                                    marginTop: "2rem",
-                                }}
-                            >
-                                <Row>
-                                    <Col span={24}>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Nomor Legal Review
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.legal_review_number}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Nomor Memo DSP
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {
-                                                        data
-                                                            .legal_review_submission
-                                                            .submission_number
-                                                    }
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Nomor Proposal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.pks.proposal_label}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Penerima Bantuan
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {
-                                                        data.pks
-                                                            .beneficiary_company_name
-                                                    }
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Perihal
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Text>
-                                                    {data.description}
-                                                </Typography.Text>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Lampiran Draft PKS
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    target="_blank"
-                                                    href={
-                                                        data
-                                                            .attachment_final_submissions
-                                                            ?.length > 0 &&
-                                                        data
-                                                            .attachment_final_submissions[0]
-                                                            .upload_file_url
-                                                    }
-                                                    style={{
-                                                        color: "#01048A",
-                                                        cursor: "pointer",
-                                                    }}
-                                                    italic
-                                                >
-                                                    {data
-                                                        .attachment_final_submissions
-                                                        ?.length > 0 &&
-                                                        data
-                                                            .attachment_final_submissions[0]
-                                                            .upload_file}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Lampiran Legal Review
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Typography.Link
-                                                    style={{
-                                                        color: "#01048A",
-                                                        cursor: "pointer",
-                                                    }}
-                                                    target="_blank"
-                                                    href={
-                                                        data.attachment_finals
-                                                            ?.length
-                                                            ? data
-                                                                  .attachment_finals[0]
-                                                                  .upload_file_url
-                                                            : data
-                                                                  .attachment_sheets[0]
-                                                                  .upload_file_url
-                                                    }
-                                                    italic
-                                                >
-                                                    {data.attachment_finals
-                                                        ?.length
-                                                        ? data
-                                                              .attachment_finals[0]
-                                                              .upload_file
-                                                        : data
-                                                              .attachment_sheets[0]
-                                                              .upload_file}
-                                                </Typography.Link>
-                                            </Col>
-                                        </Row>
-                                        <Row
-                                            gutter={[16, 24]}
-                                            style={{ marginBottom: "1rem" }}
-                                        >
-                                            <Col span={9}>
-                                                <Typography.Text type="secondary">
-                                                    Lampiran Pendukung
-                                                </Typography.Text>
-                                            </Col>
-                                            <Col span={15}>
-                                                <Space direction="vertical">
-                                                    {data.additional_files.map(
-                                                        (file, i) => (
-                                                            <Space>
-                                                                <Typography.Link
-                                                                    style={{
-                                                                        color: "#01048A",
-                                                                        cursor: "pointer",
-                                                                    }}
-                                                                    target="_blank"
-                                                                    href={
-                                                                        file.upload_file_url
-                                                                    }
-                                                                    italic
-                                                                >
-                                                                    {
-                                                                        file.upload_file
-                                                                    }
-                                                                </Typography.Link>
-                                                                <Typography.Text>
-                                                                    ({i + 1})
-                                                                </Typography.Text>
-                                                            </Space>
-                                                        ),
-                                                    )}
-                                                </Space>
-                                            </Col>
-                                        </Row>
-                                        {data.status ===
-                                            ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
+                                            {data.status ===
+                                                ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
+                                                props.user.info.role.id ===
+                                                    Number(
+                                                        data.phases?.role_id,
+                                                    ) &&
+                                                props.user.info.role.name ===
+                                                    Role.DH_DIVISION_HEAD && (
+                                                    <Button
+                                                        type="primary"
+                                                        href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
+                                                    >
+                                                        Keputusan Kepala DH
+                                                    </Button>
+                                                )}
+                                            {data.status ===
+                                                ELegalReviewStatus.APPROVAL_LEGAL_REVIEW &&
+                                                props.user.info.role.id ===
+                                                    Number(
+                                                        data.phases?.role_id,
+                                                    ) &&
+                                                props.user.info.role.name ===
+                                                    Role.TJSL_STAFF && (
+                                                    <Button
+                                                        type="ghost"
+                                                        href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
+                                                    >
+                                                        Keputusan Staff TJSL
+                                                    </Button>
+                                                )}
+                                            {data.status ===
+                                                ELegalReviewStatus.LEGAL_REVIEW_UPLOAD_FINAL &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.uploadLegalReviewFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="ghost"
+                                                        href={`${Route.LegalReviewFinal}/${data.id}`}
+                                                    >
+                                                        Upload Final
+                                                    </Button>
+                                                )}
+                                        </Space>
+                                    </Col>
+                                </Row>
+                                <Card
+                                    style={{
+                                        border: "1px solid #dadada",
+                                        marginTop: "2rem",
+                                    }}
+                                >
+                                    <Row>
+                                        <Col span={24}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
                                             >
                                                 <Col span={9}>
                                                     <Typography.Text type="secondary">
-                                                        Masukan
+                                                        Nomor Legal Review
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
                                                     <Typography.Text>
                                                         {
-                                                            data.approvals?.[0]
-                                                                .notes
+                                                            data.legal_review_number
                                                         }
                                                     </Typography.Text>
                                                 </Col>
                                             </Row>
-                                        )}
-                                    </Col>
-                                </Row>
-                            </Card>
-                        </Col>
-                        <Col span={6}>
-                            <LogActivityCard
-                                title="Workflow/Log Masukan Legal Review"
-                                height="22rem"
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Nomor Memo DSP
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data
+                                                                .legal_review_submission
+                                                                .submission_number
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Nomor Proposal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.pks
+                                                                .proposal_label
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Penerima Bantuan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.pks
+                                                                .beneficiary_company_name
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Perihal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.description}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Lampiran Draft PKS
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Link
+                                                        target="_blank"
+                                                        href={
+                                                            data
+                                                                .attachment_final_submissions
+                                                                ?.length > 0 &&
+                                                            data
+                                                                .attachment_final_submissions[0]
+                                                                .upload_file_url
+                                                        }
+                                                        style={{
+                                                            color: "var(--blue-primary-5)",
+                                                            cursor: "pointer",
+                                                        }}
+                                                        italic
+                                                    >
+                                                        {data
+                                                            .attachment_final_submissions
+                                                            ?.length > 0 &&
+                                                            data
+                                                                .attachment_final_submissions[0]
+                                                                .upload_file}
+                                                    </Typography.Link>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Lampiran Legal Review
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Link
+                                                        style={{
+                                                            color: "var(--blue-primary-5)",
+                                                            cursor: "pointer",
+                                                        }}
+                                                        target="_blank"
+                                                        href={
+                                                            data
+                                                                .attachment_finals
+                                                                ?.length
+                                                                ? data
+                                                                      .attachment_finals[0]
+                                                                      .upload_file_url
+                                                                : data
+                                                                      .attachment_sheets[0]
+                                                                      .upload_file_url
+                                                        }
+                                                        italic
+                                                    >
+                                                        {data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file}
+                                                    </Typography.Link>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{ marginBottom: "1rem" }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Lampiran Pendukung
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Space direction="vertical">
+                                                        {data.additional_files.map(
+                                                            (file, i) => (
+                                                                <Space>
+                                                                    <Typography.Link
+                                                                        style={{
+                                                                            color: "var(--blue-primary-5)",
+                                                                            cursor: "pointer",
+                                                                        }}
+                                                                        target="_blank"
+                                                                        href={
+                                                                            file.upload_file_url
+                                                                        }
+                                                                        italic
+                                                                    >
+                                                                        {
+                                                                            file.upload_file
+                                                                        }
+                                                                    </Typography.Link>
+                                                                    <Typography.Text>
+                                                                        ({i + 1}
+                                                                        )
+                                                                    </Typography.Text>
+                                                                </Space>
+                                                            ),
+                                                        )}
+                                                    </Space>
+                                                </Col>
+                                            </Row>
+                                            {data.status ===
+                                                ELegalReviewStatus.FEEDBACK_LEGAL_REVIEW && (
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Masukan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {
+                                                                data
+                                                                    .approvals?.[0]
+                                                                    .notes
+                                                            }
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                            )}
+                                        </Col>
+                                    </Row>
+                                </Card>
+                            </Col>
+                        </Row>
+                    </Container>
+                </MainContent>
+                <LogSidebar>
+                    <LogCollapse>
+                        <LogCollapse.Panel
+                            header="Workflow/Log Masukan Legal Review"
+                            key="1"
+                        >
+                            <LogActivityList
                                 logs={data.activities.map((activity) => ({
                                     causer_name: activity.causer_name,
                                     description: activity.description,
                                     created_at: activity.created_at,
                                 }))}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
                             />
-                            <LogFileCard
-                                title="Log History File Legal Review"
-                                height="22rem"
+                        </LogCollapse.Panel>
+                        <LogCollapse.Panel
+                            header="Log History File Legal Review"
+                            key="2"
+                        >
+                            <LoghistoryFile
                                 logs={data.attachments.map((attachment) => ({
                                     causer_name: attachment.causer_name,
                                     attachment: {
@@ -405,22 +430,16 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                     },
                                     created_at: attachment.created_at,
                                 }))}
-                                style={{
-                                    borderBottom: "0px",
-                                    borderRadius: "2px 2px 0 0",
-                                }}
                             />
-                            <LogReminderCard
-                                title="Log Reminder Legal Review"
-                                logs={data.reminder_logs}
-                                height="22rem"
-                                style={{
-                                    borderRadius: "0 0 2px 2px",
-                                }}
-                            />
-                        </Col>
-                    </Row>
-                </Container>
+                        </LogCollapse.Panel>
+                        <LogCollapse.Panel
+                            header="Log Reminder Legal Review"
+                            key="3"
+                        >
+                            <LogReminderList logs={data.reminder_logs} />
+                        </LogCollapse.Panel>
+                    </LogCollapse>
+                </LogSidebar>
             </Main>
         </>
     );

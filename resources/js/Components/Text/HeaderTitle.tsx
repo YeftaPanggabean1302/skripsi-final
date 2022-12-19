@@ -10,7 +10,7 @@ const HeaderTitle: React.FC<HeaderTitleProps> = ({ title }) => {
         <Typography.Title
             level={2}
             style={{
-                color: "#01058A",
+                color: "#007AA9",
                 whiteSpace: "nowrap",
                 marginTop: "18px",
                 fontSize: "20px",

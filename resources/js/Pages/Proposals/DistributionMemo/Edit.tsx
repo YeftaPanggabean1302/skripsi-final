@@ -27,6 +27,7 @@ import React from "react";
 import { useServerFormError } from "@/Utils/error";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Component/DistributionMemoProposalListInput";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -146,151 +147,156 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
 
     return (
         <>
-            <Main
-                title={title}
-                breadcrumbs={[
-                    {
-                        label: "Daftar Memo penyaluran",
-                        href: Route.DistributionMemo,
-                    },
-                    {
-                        label: "Detail Memo Penyaluran",
-                        href: `${Route.DistributionMemo}/${props.memo?.data?.id}`,
-                    },
-                    currentBreadcrumb,
-                ]}
-            >
-                <Form
-                    form={form}
-                    colon={false}
-                    style={{ width: "100%", marginTop: "2rem" }}
-                    layout="vertical"
-                    initialValues={{
-                        ...props?.memo?.data,
-                        description: props?.memo?.data.description,
-                        upload_file: props?.memo?.data?.attachment,
-                    }}
-                    disabled={isAddLoading || isDraftLoading}
+            <Main title={title}>
+                <MainContent
+                    breadcrumbs={[
+                        {
+                            label: "Daftar Memo penyaluran",
+                            href: Route.DistributionMemo,
+                        },
+                        {
+                            label: "Detail Memo Penyaluran",
+                            href: `${Route.DistributionMemo}/${props.memo?.data?.id}`,
+                        },
+                        currentBreadcrumb,
+                    ]}
                 >
-                    <BoxContainer
-                        title={
-                            <Row align="middle" justify="space-between">
-                                <Typography.Title level={5}>
-                                    {title}
-                                </Typography.Title>
-
-                                <Space direction="horizontal">
-                                    <Button
-                                        loading={isDraftLoading}
-                                        type="default"
-                                        onClick={
-                                            isRevision ? onCancel : onDraft
-                                        }
-                                        style={{ border: "1px solid #01048A" }}
-                                    >
-                                        {isRevision ? "Kembali" : "Simpan"}
-                                    </Button>
-                                    <Button
-                                        loading={isAddLoading}
-                                        type="primary"
-                                        onClick={onSubmit}
-                                    >
-                                        Kirim
-                                    </Button>
-                                </Space>
-                            </Row>
-                        }
+                    <Form
+                        form={form}
+                        colon={false}
+                        style={{ width: "100%", marginTop: "2rem" }}
+                        layout="vertical"
+                        initialValues={{
+                            ...props?.memo?.data,
+                            description: props?.memo?.data.description,
+                            upload_file: props?.memo?.data?.attachment,
+                        }}
+                        disabled={isAddLoading || isDraftLoading}
                     >
-                        <Container>
-                            <Row gutter={30}>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("memo_number")]}
-                                        name="memo_number"
-                                        label="Nomor"
+                        <BoxContainer
+                            title={
+                                <Row align="middle" justify="space-between">
+                                    <Typography.Title
+                                        style={{ color: "white" }}
+                                        level={5}
                                     >
-                                        <Input placeholder="Nomor" />
-                                    </Form.Item>
-                                </Col>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("batch")]}
-                                        name="batch"
-                                        label="Tahapan"
-                                    >
-                                        <Input placeholder="Tahapan" />
-                                    </Form.Item>
-                                </Col>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("year")]}
-                                        name="year"
-                                        label="Tahun"
-                                    >
-                                        <InputNumber
-                                            placeholder="Tahun"
-                                            style={{ width: "100%" }}
-                                        />
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row gutter={30}>
-                                <Col span={24}>
-                                    <Form.Item
-                                        rules={[yupSync("description")]}
-                                        name="description"
-                                        label="Perihal"
-                                    >
-                                        <Input.TextArea
-                                            rows={3}
-                                            placeholder="Perihal"
-                                        />
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row gutter={30}>
-                                <Col span={24}>
-                                    <div style={{ display: "flex" }}>
-                                        <Typography.Text
+                                        {title}
+                                    </Typography.Title>
+
+                                    <Space direction="horizontal">
+                                        <Button
+                                            loading={isDraftLoading}
+                                            type="default"
+                                            onClick={
+                                                isRevision ? onCancel : onDraft
+                                            }
                                             style={{
-                                                margin: "5px 1rem 5px 0",
-                                                whiteSpace: "nowrap",
+                                                border: "1px solid #007AA9",
                                             }}
                                         >
-                                            Lampiran Memo
-                                        </Typography.Text>
-                                        <Form.Item
-                                            rules={[yupSync("upload_file")]}
-                                            name="upload_file"
+                                            {isRevision ? "Kembali" : "Simpan"}
+                                        </Button>
+                                        <Button
+                                            loading={isAddLoading}
+                                            type="primary"
+                                            onClick={onSubmit}
                                         >
-                                            <UploadTemplateInput
-                                                module="distribution-memos"
-                                                prefix={watchBatch}
-                                                fileVersion={1}
-                                                placeholder="Tambah File"
-                                                accept={docFileType}
-                                                defaultFileList={[
-                                                    {
-                                                        uid: props?.memo?.data?.id?.toFixed(),
-                                                        name: props?.memo?.data
-                                                            ?.attachment,
-                                                    },
-                                                ]}
+                                            Kirim
+                                        </Button>
+                                    </Space>
+                                </Row>
+                            }
+                        >
+                            <Container>
+                                <Row gutter={30}>
+                                    <Col span={8}>
+                                        <Form.Item
+                                            rules={[yupSync("memo_number")]}
+                                            name="memo_number"
+                                            label="Nomor"
+                                        >
+                                            <Input placeholder="Nomor" />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span={8}>
+                                        <Form.Item
+                                            rules={[yupSync("batch")]}
+                                            name="batch"
+                                            label="Tahapan"
+                                        >
+                                            <Input placeholder="Tahapan" />
+                                        </Form.Item>
+                                    </Col>
+                                    <Col span={8}>
+                                        <Form.Item
+                                            rules={[yupSync("year")]}
+                                            name="year"
+                                            label="Tahun"
+                                        >
+                                            <InputNumber
+                                                placeholder="Tahun"
+                                                style={{ width: "100%" }}
                                             />
                                         </Form.Item>
-                                    </div>
-                                </Col>
-                            </Row>
-                        </Container>
-                    </BoxContainer>
+                                    </Col>
+                                </Row>
+                                <Row gutter={30}>
+                                    <Col span={24}>
+                                        <Form.Item
+                                            rules={[yupSync("description")]}
+                                            name="description"
+                                            label="Perihal"
+                                        >
+                                            <Input.TextArea
+                                                rows={3}
+                                                placeholder="Perihal"
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                                <Row gutter={30}>
+                                    <Col span={24}>
+                                        <div style={{ display: "flex" }}>
+                                            <Typography.Text
+                                                style={{
+                                                    margin: "5px 1rem 5px 0",
+                                                    whiteSpace: "nowrap",
+                                                }}
+                                            >
+                                                Lampiran Memo
+                                            </Typography.Text>
+                                            <Form.Item
+                                                rules={[yupSync("upload_file")]}
+                                                name="upload_file"
+                                            >
+                                                <UploadTemplateInput
+                                                    module="distribution-memos"
+                                                    prefix={watchBatch}
+                                                    fileVersion={1}
+                                                    placeholder="Tambah File"
+                                                    accept={docFileType}
+                                                    defaultFileList={[
+                                                        {
+                                                            uid: props?.memo?.data?.id?.toFixed(),
+                                                            name: props?.memo
+                                                                ?.data
+                                                                ?.attachment,
+                                                        },
+                                                    ]}
+                                                />
+                                            </Form.Item>
+                                        </div>
+                                    </Col>
+                                </Row>
+                            </Container>
+                        </BoxContainer>
 
-                    <BoxContainer
-                        title={
+                        <div>
                             <Row justify="space-between" align="middle">
                                 <Col>
                                     <Typography.Title
                                         level={5}
-                                        style={{ marginBottom: 0 }}
+                                        style={{ marginTop: "20px" }}
                                     >
                                         Daftar Proposal (Status Approve
                                         Proposal)
@@ -307,24 +313,23 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     />
                                 </Col>
                             </Row>
-                        }
-                    >
-                        <Form.Item
-                            rules={[yupSync("proposalArray")]}
-                            name="proposalArray"
-                        >
-                            <DistributionMemoProposalListInput
-                                proposalMemo={props?.proposalMemo}
-                            />
-                        </Form.Item>
-                    </BoxContainer>
+                            <Form.Item
+                                rules={[yupSync("proposalArray")]}
+                                name="proposalArray"
+                            >
+                                <DistributionMemoProposalListInput
+                                    proposalMemo={props?.proposalMemo}
+                                />
+                            </Form.Item>
+                        </div>
 
-                    <DistributionMemoProposalRecap
-                        proposalMemo={{
-                            items: watchProposalArray || [],
-                        }}
-                    />
-                </Form>
+                        <DistributionMemoProposalRecap
+                            proposalMemo={{
+                                items: watchProposalArray || [],
+                            }}
+                        />
+                    </Form>
+                </MainContent>
             </Main>
         </>
     );

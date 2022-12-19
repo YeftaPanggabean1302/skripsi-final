@@ -1,3 +1,4 @@
+import FilterIcon from "@/Components/Icon/FilterIcon";
 import { DownOutlined } from "@ant-design/icons";
 import { Button, Card, Dropdown } from "antd";
 import React, { useState } from "react";
@@ -30,15 +31,10 @@ const DropdownInput = ({ children, label }) => {
                         display: "flex",
                         justifyContent: "center",
                         alignItems: "center",
+                        color: "#007AA9",
                     }}
                 >
-                    <img
-                        src="/images/filter-icon-blue.svg"
-                        style={{
-                            height: "24px",
-                            width: "24px",
-                        }}
-                    />
+                    <FilterIcon />
                 </div>
                 <div
                     className={[

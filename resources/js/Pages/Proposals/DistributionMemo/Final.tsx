@@ -10,11 +10,11 @@ import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFi
 import { Route } from "@/Enums/Route";
 import { pdfFileType, useLoading } from "@/Modules/Common";
 import { TDataUploadFinal } from "@/Modules/DistributionMemo";
-import { TDataFinalUploadSPMForm } from "@/Modules/SPM";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
+import MainContent from "@/Components/Container/MainContent";
 
 const schema: yup.SchemaOf<TDataUploadFinal> = yup.object().shape({
     upload_file: yup.string().required("File Wajib Diisi"),
@@ -30,12 +30,7 @@ const DistributionMemoFinalUpload = (
     const { isLoading, setIsLoading } = useLoading();
     const { id } = props;
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        watch,
-    } = useForm<TDataUploadFinal>({
+    const { handleSubmit, control, setError } = useForm<TDataUploadFinal>({
         mode: "onChange",
         resolver: yupResolver(schema),
     });
@@ -64,81 +59,82 @@ const DistributionMemoFinalUpload = (
     };
 
     return (
-        <Main
-            title="Upload Memo Penyaluran Final"
-            breadcrumbs={[
-                {
-                    label: "Daftar Memo penyaluran",
-                    href: Route.DistributionMemo,
-                },
-                {
-                    label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${id}`,
-                },
-                {
-                    label: "Upload Memo Penyaluran Final",
-                    href: `${Route.DistributionMemo}/${id}/final-upload`,
-                },
-            ]}
-        >
-            <ContainerForm title="Upload Memo Penyaluran Final">
-                <Form
-                    labelCol={{ span: 24 }}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={handleUploadFinal}
-                    layout="vertical"
-                    disabled={isLoading}
-                >
-                    <Row gutter={20}>
-                        <Col>
-                            <div>
-                                <Typography.Text>
-                                    Upload Memo Penyaluran Final{" "}
-                                    <Typography.Text type="danger">
-                                        *
-                                    </Typography.Text>
-                                </Typography.Text>
+        <Main title="Upload Memo Penyaluran Final">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Daftar Memo penyaluran",
+                        href: Route.DistributionMemo,
+                    },
+                    {
+                        label: "Detail Memo Penyaluran",
+                        href: `${Route.DistributionMemo}/${id}`,
+                    },
+                    {
+                        label: "Upload Memo Penyaluran Final",
+                        href: `${Route.DistributionMemo}/${id}/final-upload`,
+                    },
+                ]}
+            >
+                <ContainerForm title="Upload Memo Penyaluran Final">
+                    <Form
+                        labelCol={{ span: 24 }}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        onFinish={handleUploadFinal}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <Row gutter={20}>
+                            <Col>
                                 <div>
-                                    <Typography.Text type="secondary">
-                                        (Sudah ditandatangani)
+                                    <Typography.Text>
+                                        Upload Memo Penyaluran Final{" "}
+                                        <Typography.Text type="danger">
+                                            *
+                                        </Typography.Text>
                                     </Typography.Text>
+                                    <div>
+                                        <Typography.Text type="secondary">
+                                            (Sudah ditandatangani)
+                                        </Typography.Text>
+                                    </div>
                                 </div>
-                            </div>
-                        </Col>
+                            </Col>
 
-                        <Col>
-                            <ControlledFileInput
-                                placeholder="Tambah File"
-                                label=""
-                                control={control}
-                                name="upload_file"
-                                labelCol={{ xs: 24 }}
-                                module="distribution-memos"
-                                prefix="distributionMemo"
-                                fileVersion={1}
-                                accept={pdfFileType}
-                            />
-                        </Col>
-                    </Row>
+                            <Col>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="distribution-memos"
+                                    prefix="distributionMemo"
+                                    fileVersion={1}
+                                    accept={pdfFileType}
+                                />
+                            </Col>
+                        </Row>
 
-                    <Row justify="start">
-                        <Space>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                loading={isLoading}
-                            >
-                                Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
-                            </Button>
-                        </Space>
-                    </Row>
-                </Form>
-            </ContainerForm>
+                        <Row justify="start">
+                            <Space>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Simpan
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                            </Space>
+                        </Row>
+                    </Form>
+                </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

@@ -2,19 +2,61 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
 :root {
-  --blue-primary-1: @blue-primary-1;
-  --blue-primary-2: @blue-primary-2;
-  --blue-primary-3: @blue-primary-3;
-  --blue-primary-4: @blue-primary-4;
-  --blue-primary-5: @blue-primary-5;
+    --blue-primary-1: @blue-primary-1;
+    --blue-primary-2: @blue-primary-2;
+    --blue-primary-3: @blue-primary-3;
+    --blue-primary-4: @blue-primary-4;
+    --blue-primary-5: @blue-primary-5;
 }
 
 * {
     font-family: "Inter", sans-serif;
 }
 
-a, a.ant-typography, .ant-typography a {
-   color: var(--blue-primary-5);
+a,
+a.ant-typography,
+.ant-typography a {
+    color: var(--blue-primary-5);
+}
+.ant-timeline.log-timeline .ant-timeline-item-content {
+    margin: 0 0 0 20px;
+}
+.ant-collapse.log-collapse {
+    background-color: white;
+}
+
+.ant-collapse-item.log-collapse-panel .ant-collapse-header {
+    border-bottom: 1px solid #cccccc;
+}
+.ant-collapse-item.log-collapse-panel > .ant-collapse-header {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 1rem;
+}
+.ant-collapse-item.log-collapse-panel
+    > .ant-collapse-header
+    .ant-collapse-arrow {
+    color: #a7a9c0;
+}
+.ant-collapse-item.log-collapse-panel
+    .ant-collapse-header
+    .ant-collapse-header-text {
+    font-weight: 600;
+    color: black;
+}
+.ant-collapse > .ant-collapse-item.log-collapse-panel {
+    border-bottom: 0;
+}
+.ant-collapse > .ant-collapse-item.log-collapse-panel:not(:first-child) {
+    border-top: 1px solid #cccccc;
+    margin-top: -1px;
+}
+.ant-collapse
+    > .ant-collapse-item
+    > .ant-collapse-content
+    > .ant-collapse-content-box {
+    padding: 1rem;
+    padding-bottom: 2.75rem;
 }
 
 .ant-menu-item,
@@ -72,17 +114,17 @@ a, a.ant-typography, .ant-typography a {
     font-weight: 600;
 }
 .ant-table-thead th.ant-table-column-has-sorters:hover {
-    background-color: #EAF1F4
+    background-color: #eaf1f4;
 }
 .ant-table-thead th.ant-table-column-sort {
-    background-color: #EAF1F4
+    background-color: #eaf1f4;
 }
 .ant-table-thead > tr > th {
-    background-color: #DAE8EF
+    background-color: #dae8ef;
 }
 .ant-table-tbody > tr.ant-table-row:hover > td,
 .ant-table-tbody > tr > td.ant-table-cell-row-hover {
-    background: #EAF1F4;
+    background: #eaf1f4;
 }
 
 .ant-table-thead > tr > th::before {
@@ -138,7 +180,6 @@ a, a.ant-typography, .ant-typography a {
 .detail-card {
     background: #ffffff;
     border-radius: 10px;
-    padding: 1.5rem;
     border: 1px solid #e6e6e6;
     overflow: auto;
     margin-top: 16px;
@@ -176,6 +217,10 @@ a, a.ant-typography, .ant-typography a {
 
 .sider {
     background-color: var(--blue-primary-1);
+}
+
+.ant-layout-sider.log-sidebar {
+    border-left: 1px solid #dadada;
 }
 
 .sider__container {
@@ -301,14 +346,14 @@ a, a.ant-typography, .ant-typography a {
 .container-form {
     border-radius: 5px;
     border: 1px solid #dadada;
+    background-color: white;
     width: 100%;
 }
 
 .container-form-title {
+    background-color: #dae8ef;
     border-bottom: 1px solid #dadada;
-    padding-left: 1rem;
-    padding-top: 11.5px;
-    padding-bottom: 6.5px;
+    padding: 1rem;
 }
 
 .roles-grid {
@@ -327,6 +372,17 @@ a, a.ant-typography, .ant-typography a {
 .btn-danger:hover {
     background-color: #ff0000;
     border: none;
+}
+.ant-btn-ghost {
+    background: white;
+}
+.ant-btn-ghost:hover,
+.ant-btn-ghost:focus {
+    background: white;
+}
+.ant-btn-ghost:hover,
+.ant-btn-ghost:focus {
+    background: white;
 }
 
 .btn-secondary,
