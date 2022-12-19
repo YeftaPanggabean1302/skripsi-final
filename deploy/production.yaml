@@ -1,0 +1,39 @@
+---
+- name: Production deployment
+  hosts: production
+  remote_user: usersmi
+  gather_facts: no
+  vars:
+    deploy_path: D:\www\smi-tjsl-fullstack
+  tasks:
+    - name: "Update source code from git remote"
+      ansible.windows.win_shell: |
+        git fetch origin
+        git pull origin main
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running npm install"
+      ansible.windows.win_shell: npm ci
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running npm scripts"
+      ansible.windows.win_shell: "npm run {{ item }}"
+      args:
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - prod
+
+    - name: "Running composer install"
+      ansible.windows.win_shell: composer install
+      args:
+        chdir: "{{ deploy_path }}"
+
+    - name: "Running php artisan commands"
+      ansible.windows.win_shell: "php artisan {{ item }}"
+      args:
+        chdir: "{{ deploy_path }}"
+      with_items:
+        - optimize
+        - migrate --force
