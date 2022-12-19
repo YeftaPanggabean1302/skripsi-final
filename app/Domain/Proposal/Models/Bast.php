@@ -4,10 +4,9 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\Notification\Models\Trait\ReminderLog;
+use App\Domain\Notification\Models\Traits\ReminderLog;
 use App\Domain\Proposal\Models\BastAdditionalFile;
 use App\Shareds\Traits\HasByUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,7 +15,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
 
 class Bast extends Model
 {
-    use HasFactory;
     use HasByUser;
     use LogsActivity;
     use ReminderLog;
