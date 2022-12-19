@@ -10,7 +10,7 @@
         font-family: 'Times New Roman', sans-serif;
         font-size: 12px;
         line-height:  1.5;
-        margin: 6% 13% 6% 10%;
+        margin: 12% 13% 6% 10%;
         text-align: justify;
     }
     blockquote, dd, dl, figure, h1, h2, h3, h4, h5, h6, hr, p, pre {
@@ -32,16 +32,20 @@
       text-align: right;
       margin-bottom: 40px;
     }
-    #logo {
-      height: 80px;
-      margin-top:-35px;
-      margin-left:-30px;
-    }
     .page-break {
       page-break-after: always;
     }
     .ql-align-center {
       text-align: center;
+    }
+    header .logo {
+      height: 80px;
+      margin-left:-30px;
+    }
+    header {
+      position: fixed;
+      height: 80px;
+      margin-top:-85px;
     }
     footer {
       position: fixed; 
@@ -53,7 +57,9 @@
 </style>
 <body>
     <div>
-      <img id="logo" src="https://seremonia.id/wp-content/uploads/2018/03/smi-logo.png" alt="">
+      <header>
+        <img class="logo" src="https://seremonia.id/wp-content/uploads/2018/03/smi-logo.png" alt="">
+      </header>
       <div id="head">
           <table>
               <tr>
@@ -119,6 +125,9 @@
     </div>
     <div class="page-break"></div>
     <div>
+      <header>
+        <img class="logo" src="https://seremonia.id/wp-content/uploads/2018/03/smi-logo.png" alt="">
+      </header>
       <p>“Keterangan: Dokumen ini ditandatangani secara elektronik”</p>
       <p> </p>
       <p> </p>
