@@ -187,7 +187,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                             border: "1px solid #007AA9",
                                         }}
                                     >
-                                        {isRevision ? "Kembali" : "Simpan"}
+                                        {isRevision ? "Batal" : "Draft"}
                                     </Button>
                                     <Button
                                         loading={isAddLoading}

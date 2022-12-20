@@ -3,7 +3,6 @@ import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
 import React, { useMemo } from "react";
 import * as yup from "yup";
 
-import ContainerForm from "@/Components/Form/Components/Container";
 import FileInfo from "@/Components/Text/FileInfo";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -15,6 +14,7 @@ import { EProposalStatus } from "@/Modules/Proposals";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import moment from "moment";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface IFPKKCreateProps {
     proposals: TDataFPKKProposal[];
@@ -69,6 +69,10 @@ const CreatePage = (props: IFPKKCreateProps) => {
 
         data.allocated_budget = selectedProposal.budget;
         data.status = EProposalStatus.Process;
+        data.implementation_end_date =
+            data.implementation_end_date.format("YYYY-MM-DD");
+        data.implementation_start_date =
+            data.implementation_start_date.format("YYYY-MM-DD");
 
         Inertia.post(EndpointRoute.CreateFPKK, data, {
             onFinish: () => {
@@ -113,16 +117,16 @@ const CreatePage = (props: IFPKKCreateProps) => {
                         { label: "Tambah FPKK", href: Route.CreateFPKK },
                     ]}
                 >
-                    <ContainerForm title="Tambah FPKK">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={handleSubmit}
-                            disabled={isLoading}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        onFinish={handleSubmit}
+                        disabled={isLoading}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Tambah FPKK">
                             <Form.Item
                                 rules={[yupSync("fpkk_number")]}
                                 label="Nomor"
@@ -247,15 +251,15 @@ const CreatePage = (props: IFPKKCreateProps) => {
                             <Row justify="start">
                                 <Space>
                                     <Button type="ghost" onClick={handleDraft}>
-                                        Simpan
+                                        Draft
                                     </Button>
                                     <Button type="primary" htmlType="submit">
                                         Kirim
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

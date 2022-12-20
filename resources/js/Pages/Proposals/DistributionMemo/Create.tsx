@@ -161,7 +161,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                         }}
                                         size="large"
                                     >
-                                        Simpan
+                                        Draft
                                     </Button>
                                     <Button
                                         loading={isAddLoading}

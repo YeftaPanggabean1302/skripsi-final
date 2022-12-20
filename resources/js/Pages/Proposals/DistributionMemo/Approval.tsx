@@ -99,10 +99,7 @@ const DistributionMemoApproval = (
             >
                 <Form
                     form={form}
-                    labelCol={{ span: 6 }}
-                    labelAlign="right"
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={onSubmit}
                     layout="vertical"
                     disabled={isLoading}

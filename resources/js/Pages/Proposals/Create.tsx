@@ -422,7 +422,7 @@ const Create = (props: TPropsCreatePage) => {
                             <Row justify="start">
                                 <Space>
                                     <Button type="ghost" onClick={handleCancel}>
-                                        Batalkan
+                                        Batal
                                     </Button>
                                     {isHasPermissionCreate && (
                                         <>
