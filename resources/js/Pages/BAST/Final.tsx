@@ -216,15 +216,15 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                             </Row>
 
                             <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
                                 >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kirim
                                 </Button>
                             </Space>
                         </Space>

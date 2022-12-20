@@ -2,6 +2,7 @@ import LogActivityCard from "@/Components/Card/LogActivityCard";
 import LogFileCard from "@/Components/Card/LogFileCard";
 import LogReminderCard from "@/Components/Card/LogReminderCard";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import LogActivityList from "@/Components/List/LogActivity";
@@ -64,9 +65,13 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                         { label: "Detail Pemantauan Program TJSL", href: null },
                     ]}
                 >
-                    <Container>
-                        <Row gutter={[16, 24]}>
-                            <Col span={18}>
+                    <Row gutter={[16, 24]}>
+                        <Col span={24}>
+                            <Space
+                                direction="vertical"
+                                size={16}
+                                style={{ width: "100%" }}
+                            >
                                 <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
@@ -106,11 +111,10 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                         </Space>
                                     </Col>
                                 </Row>
-                                <Card
-                                    style={{
-                                        border: "1px solid #dadada",
-                                        marginTop: "2rem",
-                                    }}
+
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Program Monitoring"
                                 >
                                     <Row>
                                         <Col span={24}>
@@ -237,10 +241,10 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                                             </Row>
                                         </Col>
                                     </Row>
-                                </Card>
-                            </Col>
-                        </Row>
-                    </Container>
+                                </BorderedContainer>
+                            </Space>
+                        </Col>
+                    </Row>
                 </MainContent>
                 <LogSidebar>
                     <LogCollapse>

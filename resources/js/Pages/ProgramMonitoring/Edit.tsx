@@ -1,6 +1,7 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -140,7 +141,6 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                 >
                     <Form
                         colon={false}
-                        style={{ width: "100%", marginTop: "20px" }}
                         layout="vertical"
                         onFinish={onSubmit}
                         initialValues={{
@@ -154,139 +154,121 @@ const Edit = (props: TPropsEditProgramMonitoring) => {
                         }}
                         form={form}
                     >
-                        <BoxContainer
-                            title={
-                                <Typography.Title
-                                    level={5}
-                                    style={{
-                                        color: "white",
-                                    }}
+                        <ZenContainer title="Edit Pemantauan Program TJSL">
+                            <Form.Item
+                                rules={[yupSync("proposal_id")]}
+                                name="proposal_id"
+                                label="No Proposal"
+                            >
+                                <Select
+                                    placeholder="Pilih"
+                                    onSearch={handleSearchProposal}
+                                    showSearch
+                                    options={proposals}
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("proposal_title")]}
+                                name="proposal_title"
+                                label="Judul Proposal"
+                            >
+                                <Input
+                                    placeholder="Masukkan Judul Proposal"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("company_name")]}
+                                name="company_name"
+                                label="Penerima Bantuan"
+                            >
+                                <Input
+                                    placeholder="Masukkan Penerima Bantuan"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("user_name")]}
+                                name="user_name"
+                                label="Pembuat Laporan"
+                            >
+                                <Input
+                                    placeholder="Masukkan Pembuat Laporan"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("location")]}
+                                name="location"
+                                label="Lokasi Bantuan"
+                            >
+                                <Input.TextArea
+                                    placeholder="Masukkan Lokasi Bantuan"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("progress")]}
+                                name="progress"
+                                label="Persentase Progres Program TJSL"
+                            >
+                                <InputNumber
+                                    min={0}
+                                    max={100}
+                                    style={{ width: "100%" }}
+                                    placeholder="Masukkan Persentase Progres Program TJSL *"
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("upload_file")]}
+                                label="Lampiran Laporan Pemantauan"
+                                name="upload_file"
+                            >
+                                <UploadTemplateInput
+                                    placeholder="Tambah File"
+                                    module="program-monitoring"
+                                    prefix="programMonitoring"
+                                    fileVersion={1}
+                                    accept={docFileType}
+                                    templateUrl={
+                                        download_template_program_monioring
+                                    }
+                                    defaultFileList={[
+                                        {
+                                            uid: data?.proposal_id.toString(),
+                                            name: data?.attachments
+                                                ?.upload_file,
+                                            fileName:
+                                                data?.attachments?.upload_file,
+                                            status: "done",
+                                            url: data?.attachments
+                                                ?.upload_file_url,
+                                        },
+                                    ]}
+                                />
+                            </Form.Item>
+
+                            <Space
+                                direction="horizontal"
+                                style={{ marginTop: "12px" }}
+                            >
+                                <Button
+                                    type="ghost"
+                                    disabled={isLoading}
+                                    onClick={handleCancel}
                                 >
-                                    Edit Pemantauan Program TJSL
-                                </Typography.Title>
-                            }
-                        >
-                            <Container>
-                                <Row gutter={30} justify="start">
-                                    <Col md={{ span: 20 }}>
-                                        <Form.Item
-                                            rules={[yupSync("proposal_id")]}
-                                            name="proposal_id"
-                                            label="No Proposal"
-                                        >
-                                            <Select
-                                                placeholder="Pilih"
-                                                onSearch={handleSearchProposal}
-                                                showSearch
-                                                options={proposals}
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("proposal_title")]}
-                                            name="proposal_title"
-                                            label="Judul Proposal"
-                                        >
-                                            <Input
-                                                placeholder="Masukkan Judul Proposal"
-                                                disabled
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("company_name")]}
-                                            name="company_name"
-                                            label="Penerima Bantuan"
-                                        >
-                                            <Input
-                                                placeholder="Masukkan Penerima Bantuan"
-                                                disabled
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("user_name")]}
-                                            name="user_name"
-                                            label="Pembuat Laporan"
-                                        >
-                                            <Input
-                                                placeholder="Masukkan Pembuat Laporan"
-                                                disabled
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("location")]}
-                                            name="location"
-                                            label="Lokasi Bantuan"
-                                        >
-                                            <Input.TextArea
-                                                placeholder="Masukkan Lokasi Bantuan"
-                                                disabled
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("progress")]}
-                                            name="progress"
-                                            label="Persentase Progres Program TJSL"
-                                        >
-                                            <InputNumber
-                                                min={0}
-                                                max={100}
-                                                style={{ width: "100%" }}
-                                                placeholder="Masukkan Persentase Progres Program TJSL *"
-                                            />
-                                        </Form.Item>
-                                        <Form.Item
-                                            rules={[yupSync("upload_file")]}
-                                            label="Lampiran Laporan Pemantauan"
-                                            name="upload_file"
-                                        >
-                                            <UploadTemplateInput
-                                                placeholder="Tambah File"
-                                                module="program-monitoring"
-                                                prefix="programMonitoring"
-                                                fileVersion={1}
-                                                accept={docFileType}
-                                                templateUrl={
-                                                    download_template_program_monioring
-                                                }
-                                                defaultFileList={[
-                                                    {
-                                                        uid: data?.proposal_id.toString(),
-                                                        name: data?.attachments
-                                                            ?.upload_file,
-                                                        fileName:
-                                                            data?.attachments
-                                                                ?.upload_file,
-                                                        status: "done",
-                                                        url: data?.attachments
-                                                            ?.upload_file_url,
-                                                    },
-                                                ]}
-                                            />
-                                        </Form.Item>
+                                    Kembali
+                                </Button>
 
-                                        <Space
-                                            direction="horizontal"
-                                            style={{ marginTop: "12px" }}
-                                        >
-                                            <Button
-                                                type="ghost"
-                                                disabled={isLoading}
-                                                onClick={handleCancel}
-                                            >
-                                                Kembali
-                                            </Button>
-
-                                            <Button
-                                                loading={isLoading}
-                                                type="primary"
-                                                htmlType="submit"
-                                            >
-                                                Kirim
-                                            </Button>
-                                        </Space>
-                                    </Col>
-                                </Row>
-                            </Container>
-                        </BoxContainer>
+                                <Button
+                                    loading={isLoading}
+                                    type="primary"
+                                    htmlType="submit"
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
                     </Form>
                 </MainContent>
             </Main>
