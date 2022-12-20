@@ -164,7 +164,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                     <Form
                         form={form}
                         colon={false}
-                        style={{ width: "100%", marginTop: "-16px" }}
+                        style={{ marginTop: "-16px" }}
                         layout="vertical"
                         initialValues={{
                             ...props?.memo?.data,

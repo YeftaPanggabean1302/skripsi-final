@@ -274,11 +274,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     <Typography.Link
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                .attachment_final_submissions
+                                                            data.pks
+                                                                .attachment_sheets
                                                                 ?.length > 0 &&
-                                                            data
-                                                                .attachment_final_submissions[0]
+                                                            data.pks
+                                                                .attachment_sheets[0]
                                                                 .upload_file_url
                                                         }
                                                         style={{
@@ -287,11 +287,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         }}
                                                         italic
                                                     >
-                                                        {data
-                                                            .attachment_final_submissions
+                                                        {data.pks
+                                                            .attachment_sheets
                                                             ?.length > 0 &&
-                                                            data
-                                                                .attachment_final_submissions[0]
+                                                            data.pks
+                                                                .attachment_sheets[0]
                                                                 .upload_file}
                                                     </Typography.Link>
                                                 </Col>

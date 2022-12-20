@@ -154,11 +154,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                 <Space direction="horizontal">
                                     <Button
                                         loading={isDraftLoading}
-                                        type="default"
+                                        type="dashed"
                                         onClick={onDraft}
-                                        style={{
-                                            border: "1px solid #007AA9",
-                                        }}
                                         size="large"
                                     >
                                         Draft

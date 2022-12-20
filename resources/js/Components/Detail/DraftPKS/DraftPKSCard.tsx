@@ -1,3 +1,4 @@
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { TDataDetailDraftPKS } from "@/Modules/DraftPKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
@@ -9,12 +10,7 @@ interface IDraftPKSCardProps {
 const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
     const pksAttachment = pks.attachment_final ?? pks.attachment_sheet;
     return (
-        <Card
-            style={{
-                border: "1px solid #dadada",
-                marginTop: "2rem",
-            }}
-        >
+        <BorderedContainer type="inner" title="Detail Draft PKS">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -88,7 +84,7 @@ const DraftPKSCard: React.FC<IDraftPKSCardProps> = ({ pks }) => {
                     </Row>
                 </Col>
             </Row>
-        </Card>
+        </BorderedContainer>
     );
 };
 
