@@ -4,7 +4,6 @@ import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
@@ -15,6 +14,7 @@ import Axios, { AxiosResponse } from "axios";
 import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -136,15 +136,13 @@ const Create = (props: ICreateLegalReviewProps) => {
                         },
                     ]}
                 >
-                    <Container title="Tambah Legal Review">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Tambah Legal Review">
                             <Form.Item
                                 name="legal_review_number"
                                 label="Nomor"
@@ -233,8 +231,8 @@ const Create = (props: ICreateLegalReviewProps) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

@@ -4,7 +4,6 @@ import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
@@ -18,6 +17,7 @@ import { TDataUser } from "@/Modules/User";
 import { useFetch } from "@/Utils/hooks";
 import Axios, { AxiosResponse } from "axios";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface IEditLegalReviewProps {
     data: TDataLegalReviewDetail;
@@ -141,25 +141,22 @@ const Edit = (props: IEditLegalReviewProps) => {
                         { label: "Edit Legal Review", href: null },
                     ]}
                 >
-                    <Container title="Edit Legal Review">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            initialValues={{
-                                legal_review_number:
-                                    props.data.legal_review_number,
-                                pks_id: Number(props.data.pks_id),
-                                legal_review_submission_id: Number(
-                                    props.data.legal_review_submission_id,
-                                ),
-                                description: props.data.description,
-                                upload_file: null,
-                            }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        initialValues={{
+                            legal_review_number: props.data.legal_review_number,
+                            pks_id: Number(props.data.pks_id),
+                            legal_review_submission_id: Number(
+                                props.data.legal_review_submission_id,
+                            ),
+                            description: props.data.description,
+                            upload_file: null,
+                        }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Edit Legal Review">
                             <Form.Item
                                 name="legal_review_number"
                                 label="Nomor"
@@ -257,8 +254,8 @@ const Edit = (props: IEditLegalReviewProps) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>
