@@ -120,21 +120,21 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                                 placeholder="Masukan"
                             />
                         )}
+
+                        <Space direction="horizontal">
+                            <Button type="ghost" onClick={cancelHandler}>
+                                Batal
+                            </Button>
+
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
                     </ZenContainer>
-
-                    <Space direction="horizontal">
-                        <Button type="ghost" onClick={cancelHandler}>
-                            Batal
-                        </Button>
-
-                        <Button
-                            loading={isLoading}
-                            type="primary"
-                            htmlType="submit"
-                        >
-                            Kirim
-                        </Button>
-                    </Space>
                 </Form>
             </MainContent>
         </Main>

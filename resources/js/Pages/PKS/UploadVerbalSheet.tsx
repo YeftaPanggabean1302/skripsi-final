@@ -16,9 +16,10 @@ import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("File Wajib Diisi"),
 });
 
 type UploadVerbalSheetProps = {
@@ -77,16 +78,13 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                     },
                 ]}
             >
-                <ContainerForm title="Upload Lembar Verbal">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadVerbalSheet}
-                        layout="vertical"
-                        disabled={isLoading}
-                    >
+                <Form
+                    colon={false}
+                    onFinish={handleUploadVerbalSheet}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload Lembar Verbal">
                         <Row gutter={20}>
                             <Col>
                                 <Form.Item
@@ -121,22 +119,20 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                             </Col>
                         </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                        <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={isLoading}
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

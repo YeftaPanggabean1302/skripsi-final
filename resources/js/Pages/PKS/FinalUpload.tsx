@@ -18,7 +18,7 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("File Wajib Diisi"),
 });
 
 type PKSFinalUploadProps = {
@@ -120,14 +120,14 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                 className="btn-outline"
                                 onClick={handleCancel}
                             >
-                                Kembali
+                                Batal
                             </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 loading={isLoading}
                             >
-                                Simpan
+                                Kirim
                             </Button>
                         </Space>
                     </ZenContainer>
