@@ -130,6 +130,27 @@ a.ant-typography,
 .ant-table-thead > tr > th::before {
     display: none;
 }
+.ant-table-wrapper.card-table .ant-table {
+    border-radius: 0;
+    border: 0;
+}
+.ant-table-wrapper.card-table
+    .ant-table-container
+    table
+    > thead
+    > tr:first-child
+    th:first-child,
+.ant-table-wrapper.card-table
+    .ant-table-container
+    table
+    > thead
+    > tr:last-child
+    th:last-child {
+    border-radius: 0;
+}
+.ant-table-wrapper.card-table .ant-table-pagination {
+    margin: 16px;
+}
 
 .ant-pagination-item-active {
     border: unset;
@@ -404,6 +425,93 @@ a.ant-typography,
     border-color: #0051cc;
 }
 
+.ant-card.zen-container > .ant-card-head .ant-card-head-wrapper .ant-card-extra,
+.ant-card.ghost-container
+    > .ant-card-head
+    .ant-card-head-wrapper
+    .ant-card-extra,
+.ant-card.bordered-container
+    > .ant-card-head
+    .ant-card-head-wrapper
+    .ant-card-extra {
+    padding: 0;
+}
+.ant-card.zen-container {
+    border-radius: 4px;
+}
+.ant-card.zen-container > .ant-card-body {
+    border: 1px solid #dadada;
+    border-radius: 0 0 4px 4px;
+    padding: 40px 24px 80px 24px;
+}
+.ant-card.zen-container > .ant-card-head {
+    border-radius: 4px 4px 0 0;
+    background-color: #dae8ef;
+}
+.ant-card.zen-container > .ant-card-head .ant-card-head-title {
+    color: var(--blue-primary-1);
+    font-size: 16px;
+    padding: 16px 0;
+    line-height: 19px;
+}
+
+.ant-card.ghost-container {
+    background-color: transparent;
+}
+.ant-card.ghost-container > .ant-card-body {
+    background-color: transparent;
+    padding: 0;
+}
+.ant-card.ghost-container > .ant-card-head {
+    background-color: transparent;
+    border-bottom: 0;
+    padding: 0 0 16px 0;
+}
+.ant-card.ghost-container > .ant-card-head .ant-card-head-title {
+    color: var(--blue-primary-1);
+    font-size: 20px;
+    padding: 19px 0 23px 0;
+    line-height: 20px;
+}
+
+.ant-card.bordered-container {
+    border: 1px solid #dadada;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.ant-card.bordered-container.inner-container > .ant-card-body {
+    padding: 32px;
+    background: white;
+}
+.ant-card.bordered-container > .ant-card-body {
+    padding: 32px;
+    background: #fbfbfb;
+}
+.ant-card.bordered-container > .ant-card-head {
+    background: white;
+    border-bottom: 1px solid #dadada;
+    margin-bottom: 0;
+}
+.ant-card.bordered-container.inner-container
+    > .ant-card-head
+    .ant-card-head-title {
+    color: #25233a;
+    font-size: 18px;
+    padding: 16px 0 18px 0;
+    font-weight: 500;
+    line-height: 18px;
+}
+.ant-card.bordered-container > .ant-card-head .ant-card-head-title {
+    color: var(--blue-primary-1);
+    font-size: 20px;
+    padding: 16px 0 18px 0;
+    font-weight: 600;
+    line-height: 20px;
+}
+.ant-card.bordered-container > .ant-card-actions {
+    border-top: 1px solid #dadada;
+}
+
 .ant-card-head {
     color: white;
     background-color: var(--blue-primary-4);
@@ -540,7 +648,7 @@ a.ant-typography,
 }
 
 .ant-input-number-input {
-    height: 40px;
+    height: 38px;
 }
 .ant-input-number:not(.ant-input-number-disabled) .ant-input-number-input {
     background-color: #fafbfc;

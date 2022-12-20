@@ -1,4 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -123,23 +124,23 @@ const Edit = (props: EditBastProps) => {
                         },
                     ]}
                 >
-                    <Container title={isDraft ? "Edit BAST" : "Revisi BAST"}>
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            initialValues={{
-                                attachment: bast.attachment.upload_file,
-                                company_name: bast.company_name,
-                                proposal_id: bast.proposal_id,
-                                secondary_party: bast.secondary_party,
-                                upload_file: bast.attachment.upload_file,
-                                status: bast.status,
-                                bast_number: bast.bast_number,
-                            }}
-                            onFinish={onSubmit}
-                            layout="vertical"
+                    <Form
+                        form={form}
+                        colon={false}
+                        initialValues={{
+                            attachment: bast.attachment.upload_file,
+                            company_name: bast.company_name,
+                            proposal_id: bast.proposal_id,
+                            secondary_party: bast.secondary_party,
+                            upload_file: bast.attachment.upload_file,
+                            status: bast.status,
+                            bast_number: bast.bast_number,
+                        }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer
+                            title={isDraft ? "Edit BAST" : "Revisi BAST"}
                         >
                             <Form.Item
                                 name="bast_number"
@@ -213,7 +214,7 @@ const Edit = (props: EditBastProps) => {
                                             isDraft ? handleDraft : handleCancel
                                         }
                                     >
-                                        {isDraft ? "Simpan" : "Kembali"}
+                                        {isDraft ? "Draft" : "Batal"}
                                     </Button>
                                     <Button
                                         type="primary"
@@ -224,8 +225,8 @@ const Edit = (props: EditBastProps) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

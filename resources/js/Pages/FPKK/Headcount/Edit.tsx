@@ -3,13 +3,13 @@ import { Button, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 
-import ContainerForm from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { anyComma, each3Digits } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
@@ -59,15 +59,15 @@ const EditHeadcountPage = (props) => {
                         { label: "Edit Headcount", href: null },
                     ]}
                 >
-                    <ContainerForm title="Edit Headcount">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        style={{ width: "100%" }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Edit Headcount">
                             <Form.Item name="fpkk_id" hidden initialValue="1">
                                 <Input />
                             </Form.Item>
@@ -158,8 +158,8 @@ const EditHeadcountPage = (props) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

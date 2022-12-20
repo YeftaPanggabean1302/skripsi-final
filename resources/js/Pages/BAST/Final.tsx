@@ -14,6 +14,7 @@ import { TDataFinalUploadBastForm } from "@/Modules/BAST";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadBastForm> = yup.object().shape({
     attachment: yup.string().required("File Wajib Diisi"),
@@ -63,15 +64,13 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                     { label: "Upload BAST Final", href: null },
                 ]}
             >
-                <ContainerForm title="Upload BAST Final">
-                    <Form
-                        form={form}
-                        labelCol={{ span: 24 }}
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadFormBastFinal}
-                        disabled={isLoading}
-                    >
+                <Form
+                    form={form}
+                    colon={false}
+                    onFinish={handleUploadFormBastFinal}
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload BAST Final">
                         <Space direction="vertical">
                             <Row gutter={20}>
                                 <Col>
@@ -215,23 +214,22 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                     </Form.Item>
                                 </Col>
                             </Row>
-                        </Space>
-                        <Row justify="start">
+
                             <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
                                 >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kirim
                                 </Button>
                             </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                        </Space>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

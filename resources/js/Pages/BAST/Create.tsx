@@ -1,4 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -96,15 +97,13 @@ const Create = (props) => {
                         { label: "Tambah BAST", href: null },
                     ]}
                 >
-                    <Container title="Tambah BAST">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Tambah BAST">
                             <Form.Item
                                 name="bast_number"
                                 label="No"
@@ -163,7 +162,7 @@ const Create = (props) => {
                                         loading={isLoading}
                                         onClick={handleDraft}
                                     >
-                                        Simpan
+                                        Draft
                                     </Button>
                                     <Button
                                         type="primary"
@@ -174,8 +173,8 @@ const Create = (props) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

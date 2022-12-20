@@ -1,7 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormFsa } from "@/Modules/Proposals";
@@ -19,6 +19,7 @@ import { Permission } from "@/Enums/Permission";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -86,21 +87,9 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                         { label: "Form Screening Awal (FSA)", href: null },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Screening Awal (FSA)"
+                        footerActions={[
                             <Row
                                 justify="end"
                                 style={{ padding: "0.5rem 1.5rem" }}
@@ -124,7 +113,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -241,7 +230,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                 </Form>
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

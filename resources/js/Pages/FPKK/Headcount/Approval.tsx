@@ -14,6 +14,7 @@ import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
     .object()
@@ -101,14 +102,12 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
             >
                 <Form
                     form={form}
-                    labelCol={{ offset: 6, span: 12 }}
-                    wrapperCol={{ offset: 6, span: 12 }}
                     colon={false}
                     onFinish={onSubmit}
                     disabled={isLoading}
                     layout="vertical"
                 >
-                    <Container>
+                    <ZenContainer title="Keputusan Headcount FPKK">
                         <Form.Item
                             name="role_id"
                             hidden
@@ -126,6 +125,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                                 options={isApproveOption}
                             />
                         </Form.Item>
+
                         {watchIsApprove === 0 && (
                             <Form.Item
                                 name="notes"
@@ -135,23 +135,15 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                                 <Input.TextArea placeholder="Masukan" />
                             </Form.Item>
                         )}
-                    </Container>
 
-                    <Row
-                        align="middle"
-                        justify="center"
-                        style={{ marginTop: "2rem" }}
-                    >
-                        <Col xl={12}>
-                            <Space direction="horizontal">
-                                <Button onClick={cancelHandler}>Batal</Button>
+                        <Space direction="horizontal">
+                            <Button onClick={cancelHandler}>Batal</Button>
 
-                                <Button type="primary" htmlType="submit">
-                                    Simpan
-                                </Button>
-                            </Space>
-                        </Col>
-                    </Row>
+                            <Button type="primary" htmlType="submit">
+                                Simpan
+                            </Button>
+                        </Space>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>

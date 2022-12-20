@@ -14,6 +14,7 @@ import {
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TPropsLegalReviewDecisionProps = {
     id: number;
@@ -73,15 +74,14 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         { label: "Keputusan", href: null },
                     ]}
                 >
-                    <Container title="Keputusan Pengajuan Legal Review">
-                        <Form
-                            form={form}
-                            labelCol={{ span: 3 }}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={true}
+                    >
+                        <ZenContainer title="Keputusan Pengajuan Legal Review">
                             <Form.Item
                                 label="Keputusan"
                                 name="approve"
@@ -104,26 +104,25 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                                     <Input.TextArea />
                                 </Form.Item>
                             )}
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="ghost"
-                                        disabled={isLoading}
-                                        onClick={handleCancel}
-                                    >
-                                        Batalkan
-                                    </Button>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isLoading}
-                                    >
-                                        Kirim
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </Container>
+
+                            <Space>
+                                <Button
+                                    type="ghost"
+                                    disabled={isLoading}
+                                    onClick={handleCancel}
+                                >
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

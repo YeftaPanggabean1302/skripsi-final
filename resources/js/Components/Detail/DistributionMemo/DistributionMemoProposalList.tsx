@@ -53,14 +53,9 @@ const DistributionMemoProposalList: React.FC<
 
     return (
         <>
-            {showTitle && (
-                <Typography.Title level={5} style={{ marginTop: "20px" }}>
-                    Daftar Proposal (Status Approve Proposal)
-                </Typography.Title>
-            )}
-
             <Table
                 {...rest}
+                className="card-table"
                 columns={columns}
                 dataSource={proposalMemo.items}
                 rowKey={(record) => record.id.toString()}

@@ -16,6 +16,7 @@ import { TDataUser } from "@/Modules/User";
 import moment from "moment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -74,6 +75,10 @@ const RevisionPage = (props: IPropsEditFPKK) => {
 
         payload.allocated_budget = data.data.allocated_budget;
         payload.status = EProposalStatus.Process;
+        payload.implementation_end_date =
+            payload.implementation_end_date.format("YYYY-MM-DD");
+        payload.implementation_start_date =
+            payload.implementation_start_date.format("YYYY-MM-DD");
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -111,36 +116,34 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                         { label: "Revisi FPKK", href: null },
                     ]}
                 >
-                    <ContainerForm title="Revisi FPKK">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            initialValues={{
-                                ...data.data,
-                                attachment: data.data.attachment.upload_file,
-                                implementation_end_date:
-                                    data.data.implementation_end_date &&
-                                    moment(
-                                        new Date(
-                                            data.data.implementation_end_date,
-                                        ),
-                                        "YYYY-MM-DD",
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        initialValues={{
+                            ...data.data,
+                            attachment: data.data.attachment.upload_file,
+                            implementation_end_date:
+                                data.data.implementation_end_date &&
+                                moment(
+                                    new Date(data.data.implementation_end_date),
+                                    "YYYY-MM-DD",
+                                ),
+                            implementation_start_date:
+                                data.data.implementation_end_date &&
+                                moment(
+                                    new Date(
+                                        data.data.implementation_start_date,
                                     ),
-                                implementation_start_date:
-                                    data.data.implementation_end_date &&
-                                    moment(
-                                        new Date(
-                                            data.data.implementation_start_date,
-                                        ),
-                                        "YYYY-MM-DD",
-                                    ),
-                            }}
-                            onFinish={handleSubmit}
-                            disabled={isLoading}
-                            layout="vertical"
-                        >
+                                    "YYYY-MM-DD",
+                                ),
+                        }}
+                        onFinish={handleSubmit}
+                        disabled={isLoading}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Revisi FPKK">
                             <Form.Item
                                 rules={[yupSync("fpkk_number")]}
                                 label="Nomor"
@@ -281,8 +284,8 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>
