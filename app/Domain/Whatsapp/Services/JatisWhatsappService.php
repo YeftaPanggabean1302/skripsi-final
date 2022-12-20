@@ -2,10 +2,12 @@
 
 namespace App\Domain\Whatsapp\Services;
 
+use App\Domain\Notification\Enums\LogChannel;
 use App\Domain\Whatsapp\Models\WhatsappAuth;
 use App\Domain\Whatsapp\Models\WhatsappContact;
 use App\Domain\Whatsapp\Models\WhatsappMessage;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class JatisWhatsappService
 {
@@ -34,6 +36,7 @@ class JatisWhatsappService
      * Auth connected to jatis whatsapp
      *
      * @return self
+     * @throws \Illuminate\Http\Client\RequestException
      */
     public function connect(): self
     {
@@ -57,7 +60,9 @@ class JatisWhatsappService
                     'token' => $this->token,
                     'expired_at' => $users[0]['expires_after'],
                 ]);
+
             }
+            Log::channel(LogChannel::WHATSAPP)->info("Jatis Connect : " . (!$response->json('errors') ? "Success" : "Failed"));
         }
 
         return $this;
@@ -68,6 +73,7 @@ class JatisWhatsappService
      *
      * @param array $receivers
      * @return self
+     * @throws \Illuminate\Http\Client\RequestException
      */
     public function contacts(array $receivers): self
     {
@@ -101,6 +107,8 @@ class JatisWhatsappService
                     ]);
                 }
             }
+
+            Log::channel(LogChannel::WHATSAPP)->info("Jatis Contact : " . (!$response->json('errors') ? "Success" : "Failed"));
         }
 
         return $this;
@@ -111,6 +119,7 @@ class JatisWhatsappService
      *
      * @param WhatsappTemplate $whatsappTemplate
      * @return void
+     * @throws \Illuminate\Http\Client\RequestException
      */
     public function messages(WhatsappTemplate $whatsappTemplate): void
     {
@@ -141,6 +150,8 @@ class JatisWhatsappService
                         'whatsapp_contact_id' => $whatsapp_contact->id,
                         'whatsapp_auth_id' => $whatsapp_auth->id,
                     ]);
+
+                    Log::channel(LogChannel::WHATSAPP)->info("Jatis Message : " . (!$response->json('errors') ? "Success" : "Failed"));
                 }
             }
         }

@@ -99,6 +99,24 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+
+        \App\Domain\Notification\Enums\LogChannel::WHATSAPP => [
+            'driver' => 'single',
+            'path' => storage_path('logs/whatsapp/whatsapp-' . date('Y-m-d') . '.log'),
+            'level' => 'info',
+        ],
+
+        \App\Domain\Notification\Enums\LogChannel::EMAIL => [
+            'driver' => 'single',
+            'path' => storage_path('logs/email/email-' . date('Y-m-d') . '.log'),
+            'level' => 'info',
+        ],
+
+        \App\Domain\Notification\Enums\LogChannel::REMINDER => [
+            'driver' => 'single',
+            'path' => storage_path('logs/reminder/reminder-' . date('Y-m-d') . '.log'),
+            'level' => 'info',
+        ],
     ],
 
 ];

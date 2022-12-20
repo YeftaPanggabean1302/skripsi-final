@@ -2,10 +2,12 @@
 
 namespace App\Notifications;
 
+use App\Domain\Notification\Enums\LogChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
 
 class ViaEmailNotification extends Notification implements ShouldQueue
 {
@@ -46,6 +48,10 @@ class ViaEmailNotification extends Notification implements ShouldQueue
             'user_name' => $notifiable->name,
             ...$this->data,
         ];
+
+        Log::channel(LogChannel::EMAIL)->info("========> {$this->class} <========");
+        Log::channel(LogChannel::EMAIL)->info("To : {$notifiable->email}");
+        Log::channel(LogChannel::EMAIL)->info("Request Data : " . print_r($data, true));
 
         return (new $this->class($data, $this->notificationSetting))->to($notifiable->email);
     }
