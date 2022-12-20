@@ -120,20 +120,18 @@ const DistributionMemoFinalUpload = (
                             </Col>
                         </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batal
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
+                        <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={isLoading}
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
                     </ZenContainer>
                 </Form>
             </MainContent>
