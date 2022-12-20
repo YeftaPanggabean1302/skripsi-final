@@ -220,7 +220,7 @@ class BastCrudApplication
             ];
         }
 
-        return $datas;
+        return collect($datas)->unique()->toArray();
     }
 
     /**
