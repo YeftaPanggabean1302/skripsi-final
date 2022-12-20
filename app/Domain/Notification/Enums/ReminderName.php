@@ -42,15 +42,17 @@ class ReminderName extends Enum
         $roles = [];
 
         switch ($module) {
-            case self::PENYELESAIAN_MEMO_PENYALURAN:
+            case self::PENYELESAIAN_FPKK:
+            case self::PENYELESAIAN_BAST:
+            case self::PENYELESAIAN_SPM_PUM:
             case self::PENYELESAIAN_FSA || self::PENYELESAIAN_SURVEY_LAPANGAN || self::PENYELESAIAN_ASSESSMENT:
                 $roles[] = RoleList::TJSL_COORDINATOR;
                 break;
-            case self::PENYELESAIAN_FPKK:
+            case self::PENYELESAIAN_MEMO_PENYALURAN:
                 $roles = [
-                    RoleList::DAA_STAFF,
-                    RoleList::DAA_DIVISION_HEAD,
                     RoleList::TJSL_COORDINATOR,
+                    RoleList::TJSL_FUNCTION_HEAD,
+                    RoleList::MEMO_STAFF,
                 ];
                 break;
             case self::PENYELESAIAN_MEMO_PERMINTAAN_LEGAL_REVIEW:
@@ -60,16 +62,9 @@ class ReminderName extends Enum
                 $roles = LegalReviewRolePhase::getValues();
                 break;
             case self::PENYELESAIAN_PKS:
-                $roles = PksRolePhase::getValues();
-                break;
-            case self::PENYELESAIAN_BAST:
-                $roles[] = RoleList::TJSL_FUNCTION_HEAD;
-                break;
-            case self::PENYELESAIAN_SPM_PUM:
                 $roles = [
-                    RoleList::TJSL_COORDINATOR,
-                    RoleList::TJSL_FUNCTION_HEAD,
-                    RoleList::DIRECTOR,
+                    ...PksRolePhase::getValues(),
+                    RoleList::TJSL_COORDINATOR
                 ];
                 break;
         }
