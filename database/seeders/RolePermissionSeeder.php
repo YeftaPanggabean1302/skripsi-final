@@ -17,7 +17,7 @@ class RolePermissionSeeder extends Seeder
     public function run()
     {
         $filename = __DIR__ . '/../dummies/role-permissions.csv';
-        $headers = ['module', 'name', 'role_0', 'role_1', 'role_2', 'role_3', 'role_4', 'role_5', 'role_6', 'role_7', 'role_8', 'role_9', 'role_10', 'role_11', 'role_12'];
+        $headers = ['module', 'name', 'role_0', 'role_1', 'role_2', 'role_3', 'role_4', 'role_5', 'role_6', 'role_7', 'role_8', 'role_9', 'role_10', 'role_11', 'role_12', 'role_13'];
 
         $data = csvToArray($headers, $filename, ',');
         $roles = Role::get();

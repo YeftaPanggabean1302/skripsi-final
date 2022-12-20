@@ -37,8 +37,14 @@ class ScheduleReminderService
                 if ($reminder && $approval_data && $approval_duration_day >= $reminder->remind_day) {
                     if ($reminder->is_repeat) {
                         $intervals = ReminderEvery::getIntervals($reminder->every);
-                        $start_date = $reminder->remind_day > 0 ? $approval->updated_at->addDays($reminder->remind_day) : $approval->updated_at;
-                        $end_date = $approval->updated_at->addDays($reminder->duration_day);
+                        if (config('smi.enable_minutes_schedule')) {
+                            $start_date = now()->subDay();
+                            $end_date = now()->addDay();
+                        } else {
+                            $start_date = $reminder->remind_day > 0 ? $approval->updated_at->addDays($reminder->remind_day) : $approval->updated_at;
+                            $end_date = $approval->updated_at->addDays($reminder->duration_day + $approval_duration_day)->toDateTimeString();
+                        }
+
                         $period = CarbonPeriod::create($start_date, implode(' ', $intervals), $end_date)
                             ->filter(fn (Carbon $date) => $date->timestamp >= now()->timestamp)
                             ->map(fn (Carbon $date) => $date->format('i H d m *'))

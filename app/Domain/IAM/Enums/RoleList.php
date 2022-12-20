@@ -20,4 +20,5 @@ class RoleList extends Enum
     const DSP_DIRECTOR = 'Direktur DSP';
     const OPERATIONAL_DIRECTOR = 'Direktur Operasional';
     const OTHER_DIRECTOR = 'Direktur Lainnya';
+    const MEMO_STAFF = 'Staff Memo';
 }

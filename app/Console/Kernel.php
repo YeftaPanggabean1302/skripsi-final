@@ -31,7 +31,7 @@ class Kernel extends ConsoleKernel
         $scheduleReminderService = (new ScheduleReminderService())->generatePeriods();
         if (config('smi.send_reminder_on') && count($scheduleReminderService->results) > 0) {
             foreach ($scheduleReminderService->results as $result) {
-                if (!empty($result['approval_data']) && !empty($result['reminder_name'])) {
+                if (!empty($result['approval_data']) && !empty($result['reminder_name']) && !empty($result['period'])) {
                     $schedule->call(function () use ($result) {
                         event(new ApprovalEvent(
                             $result['approval_data'],
