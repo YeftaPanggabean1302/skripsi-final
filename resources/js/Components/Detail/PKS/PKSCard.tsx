@@ -1,3 +1,4 @@
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { PKSStatus, TDataPKS } from "@/Modules/PKS";
 import { Card, Col, Row, Typography } from "antd";
 import React from "react";
@@ -12,12 +13,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
     const isAttachmentFinalExist = pks?.attachment_finals?.length > 0;
 
     return (
-        <Card
-            style={{
-                border: "1px solid #dadada",
-                marginTop: "2rem",
-            }}
-        >
+        <BorderedContainer type="inner" title="Detail PKS">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -141,7 +137,7 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                     )}
                 </Col>
             </Row>
-        </Card>
+        </BorderedContainer>
     );
 };
 
