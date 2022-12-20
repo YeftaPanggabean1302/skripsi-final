@@ -14,7 +14,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
     stateMemo,
 }) => {
     return (
-        <BorderedContainer type="inner" title="Detail Pengajuan Legal Review">
+        <BorderedContainer type="inner" title="Detail Memo Penyaluran">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>

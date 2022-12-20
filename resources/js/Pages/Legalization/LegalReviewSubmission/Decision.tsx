@@ -14,6 +14,7 @@ import {
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TPropsLegalReviewDecisionProps = {
     id: number;
@@ -73,15 +74,14 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         { label: "Keputusan", href: null },
                     ]}
                 >
-                    <Container title="Keputusan Pengajuan Legal Review">
-                        <Form
-                            form={form}
-                            labelCol={{ span: 3 }}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Keputusan Pengajuan Legal Review">
                             <Form.Item
                                 label="Keputusan"
                                 name="approve"
@@ -122,8 +122,8 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </Container>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

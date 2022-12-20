@@ -1,4 +1,5 @@
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 import Container from "@/Components/Form/Components/Container";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -7,7 +8,7 @@ import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { createYupSync } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Form, Row, Space, Typography } from "antd";
+import { Button, Col, Form, Row, Space, Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 
@@ -67,62 +68,61 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                         },
                     ]}
                 >
-                    <Container title="Upload Pengajuan Legal Review Final">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            onFinish={onSubmit}
-                        >
+                    <Form form={form} colon={false} onFinish={onSubmit}>
+                        <ZenContainer title="Upload Pengajuan Legal Review Final">
                             <Form.Item>
-                                <Space size="large" style={{ width: "100%" }}>
-                                    <div>
-                                        <Typography.Text>
-                                            Upload Pengajuan Legal Review Final{" "}
-                                            <Typography.Text type="danger">
-                                                *
-                                            </Typography.Text>
-                                        </Typography.Text>
+                                <Row gutter={20}>
+                                    <Col>
                                         <div>
-                                            <Typography.Text type="secondary">
-                                                (Sudah ditandatangani)
+                                            <Typography.Text>
+                                                Upload Pengajuan Legal Review
+                                                Final{" "}
+                                                <Typography.Text type="danger">
+                                                    *
+                                                </Typography.Text>
                                             </Typography.Text>
+                                            <div>
+                                                <Typography.Text type="secondary">
+                                                    (Sudah ditandatangani)
+                                                </Typography.Text>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <Form.Item
-                                        name="upload_file"
-                                        noStyle
-                                        rules={[yupSync("upload_file")]}
-                                    >
-                                        <UploadTemplateInput
-                                            prefix="legal-review-submission"
-                                            module="legal-review-submission"
-                                            placeholder="Tambah File"
-                                            accept=".pdf"
-                                        />
-                                    </Form.Item>
-                                </Space>
+                                    </Col>
+                                    <Col>
+                                        <Form.Item
+                                            name="upload_file"
+                                            noStyle
+                                            rules={[yupSync("upload_file")]}
+                                        >
+                                            <UploadTemplateInput
+                                                prefix="legal-review-submission"
+                                                module="legal-review-submission"
+                                                placeholder="Tambah File"
+                                                accept=".pdf"
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
                             </Form.Item>
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="ghost"
-                                        disabled={isLoading}
-                                        onClick={handleCancel}
-                                    >
-                                        Kembali
-                                    </Button>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isLoading}
-                                    >
-                                        Kirim
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </Container>
+
+                            <Space>
+                                <Button
+                                    type="ghost"
+                                    disabled={isLoading}
+                                    onClick={handleCancel}
+                                >
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>
