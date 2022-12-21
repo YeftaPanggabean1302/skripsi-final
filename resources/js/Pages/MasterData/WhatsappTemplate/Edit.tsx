@@ -14,6 +14,7 @@ import {
 } from "@/Modules/WhatsappTemplate";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormWhatsappTemplate> = yup.object().shape({
     name: yup.string().required("Field Nama wajib diisi"),
@@ -68,18 +69,17 @@ const EditPage = ({ data }: TPropsWhatsappTemplate) => {
                         { label: "Edit Whatsapp Template", href: null },
                     ]}
                 >
-                    <ContainerForm title="Edit Whatsapp Template">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            onFinish={onSubmit}
-                            initialValues={{
-                                name: data.data.name,
-                                namespace: data.data.namespace,
-                            }}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        initialValues={{
+                            name: data.data.name,
+                            namespace: data.data.namespace,
+                        }}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Edit Whatsapp Template">
                             <Form.Item
                                 rules={[yupSync("name")]}
                                 label="Nama"
@@ -109,8 +109,8 @@ const EditPage = ({ data }: TPropsWhatsappTemplate) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

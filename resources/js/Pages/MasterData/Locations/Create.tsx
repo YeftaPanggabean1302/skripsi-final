@@ -15,6 +15,7 @@ import { TFormLocation } from "@/Modules/Locations";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface IProps {
     region_options: SelectOption[];
@@ -109,18 +110,15 @@ const CreatePage = (props: IProps) => {
                         { label: "Tambah Wilayah", href: Route.CreateLocation },
                     ]}
                 >
-                    <ContainerForm title="Tambah Wilayah">
-                        <Form
-                            form={form}
-                            labelCol={{ span: 3 }}
-                            labelAlign="left"
-                            name="form"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isAddMoreLoading || isAddLoading}
-                        >
+                    <Form
+                        form={form}
+                        name="form"
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isAddMoreLoading || isAddLoading}
+                    >
+                        <ZenContainer title="Tambah Wilayah">
                             <ControlledTextInput
                                 control={control}
                                 name="village"
@@ -171,31 +169,29 @@ const CreatePage = (props: IProps) => {
                                 type="number"
                             />
 
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        onClick={createMoreHandler}
-                                        type="primary"
-                                        htmlType="button"
-                                        loading={isAddMoreLoading}
-                                    >
-                                        Tambahkan Data Lain
-                                    </Button>
+                            <Space>
+                                <Button
+                                    onClick={createMoreHandler}
+                                    type="primary"
+                                    htmlType="button"
+                                    loading={isAddMoreLoading}
+                                >
+                                    Tambahkan Data Lain
+                                </Button>
 
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isAddLoading}
-                                    >
-                                        Simpan
-                                    </Button>
-                                    <Button type="ghost" onClick={handleCancel}>
-                                        Batalkan
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </ContainerForm>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isAddLoading}
+                                >
+                                    Simpan
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

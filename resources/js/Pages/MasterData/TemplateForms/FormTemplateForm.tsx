@@ -18,6 +18,7 @@ import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -107,99 +108,79 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
             >
                 <Form
                     form={form}
-                    labelCol={{ span: 6 }}
-                    labelAlign="right"
                     colon={false}
-                    style={{ width: "100%", marginTop: "2rem" }}
                     onFinish={onSubmit}
+                    layout="vertical"
                     disabled={isLoading}
                 >
-                    <Container>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                {!isUpdate ? (
-                                    <ControlledSelectInput
-                                        name="name"
-                                        label="Nama Template"
-                                        placeholder="Pilih Template Form"
-                                        control={control}
-                                        options={template_form_options}
-                                        labelCol={{ xs: 6 }}
-                                    />
-                                ) : (
-                                    <ControlledTextInput
-                                        control={control}
-                                        name="name"
-                                        label="Nama Template"
-                                        placeholder="Nama Template"
-                                        disabled={true}
-                                        value={data.name}
-                                        initialValue={data.name}
-                                        labelCol={{ xs: 6 }}
-                                    />
-                                )}
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                <ControlledFileInput
-                                    name="attachment"
-                                    label="Lampiran"
-                                    placeholder="Tambah File"
-                                    control={control}
-                                    labelCol={{ xs: 6 }}
-                                    module="template-forms"
-                                    maxCount={1}
-                                    prefix={watch("name")}
-                                    fileVersion={file_version}
-                                    accept=".docx,.doc"
-                                    defaultFileList={[
-                                        {
-                                            uid: data?.id.toString(),
-                                            name: data?.attachments,
-                                            fileName: data?.attachments,
-                                            status: "done",
-                                            url: `/commons/attachment/show/${data?.attachments}`,
-                                        },
-                                    ]}
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                <ControlledSwitchInput
-                                    control={control}
-                                    name="isActive"
-                                    label="Status"
-                                    onChange={isActiveOnChange}
-                                />
-                            </Col>
-                        </Row>
-                    </Container>
-
-                    <Row
-                        align="middle"
-                        justify="end"
-                        style={{ marginTop: "2rem" }}
+                    <ZenContainer
+                        title={`${!isUpdate ? "Tambah" : "Edit"} Template Form`}
                     >
+                        {!isUpdate ? (
+                            <ControlledSelectInput
+                                name="name"
+                                label="Nama Template"
+                                placeholder="Pilih Template Form"
+                                control={control}
+                                options={template_form_options}
+                                labelCol={{ xs: 24 }}
+                            />
+                        ) : (
+                            <ControlledTextInput
+                                control={control}
+                                name="name"
+                                label="Nama Template"
+                                placeholder="Nama Template"
+                                disabled={true}
+                                value={data.name}
+                                initialValue={data.name}
+                                labelCol={{ xs: 24 }}
+                            />
+                        )}
+                        <ControlledFileInput
+                            name="attachment"
+                            label="Lampiran"
+                            placeholder="Tambah File"
+                            control={control}
+                            labelCol={{ xs: 24 }}
+                            module="template-forms"
+                            maxCount={1}
+                            prefix={watch("name")}
+                            fileVersion={file_version}
+                            accept=".docx,.doc"
+                            defaultFileList={
+                                data
+                                    ? [
+                                          {
+                                              uid: data?.id.toString(),
+                                              name: data?.attachments,
+                                              fileName: data?.attachments,
+                                              status: "done",
+                                              url: `/commons/attachment/show/${data?.attachments}`,
+                                          },
+                                      ]
+                                    : []
+                            }
+                        />
+                        <ControlledSwitchInput
+                            control={control}
+                            name="isActive"
+                            label="Status"
+                            onChange={isActiveOnChange}
+                        />
                         <Space direction="horizontal">
+                            <Button type="ghost" onClick={cancelHandler}>
+                                Batal
+                            </Button>
                             <Button
                                 loading={isLoading}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
                                 Kirim
                             </Button>
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
-                                Kembali
-                            </Button>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>
