@@ -26,8 +26,10 @@ return [
 
     'sherma_sync_on' => env('SHERMA_SYNC_ON', false),
 
-    /**
+    /*
      * List Dashboard charts:
+     * ===============================
+     *
      * total_proposal
      * total_program_realization
      * budget_realization_percentage
@@ -43,5 +45,18 @@ return [
 
     'enable_minutes_schedule' => env('ENABLE_MINUTES_SCHEDULE', false),
     'minutes_schedule' => env('MINUTES_SCHEDULE', 5),
+
+    /*
+     * Order lists generate body whatsapp:
+     * ===================================
+     *
+     * user_name
+     * request_number
+     * request_type
+     * request_status
+     * request_name
+     * link_original
+     */
+    'order_lists_whatsapp_body' => env('ORDER_LISTS_WHATSAPP_BODY', 'request_number,request_type,request_status,request_name,link_original')
 
 ];
