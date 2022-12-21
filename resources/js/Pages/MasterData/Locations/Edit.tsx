@@ -14,6 +14,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormLocation, TPropsLocation } from "@/Modules/Locations";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormLocation> = yup.object().shape({
     village: yup.string().required("Field desa wajib diisi"),
@@ -74,17 +75,14 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                         },
                     ]}
                 >
-                    <ContainerForm title="Edit Wilayah">
-                        <Form
-                            form={form}
-                            labelCol={{ span: 3 }}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Edit Wilayah">
                             <ControlledTextInput
                                 control={control}
                                 name="village"
@@ -140,22 +138,20 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 initialValue={data.postal_code}
                             />
 
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isLoading}
-                                    >
-                                        Ubah
-                                    </Button>
-                                    <Button type="ghost" onClick={handleCancel}>
-                                        Batalkan
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </ContainerForm>
+                            <Space>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Ubah
+                                </Button>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batalkan
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

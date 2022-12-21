@@ -6,11 +6,11 @@ import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
-import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts } from "@/Modules/Headcount";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field nama headcount wajib diisi"),
@@ -65,15 +65,14 @@ const CreatePage = () => {
                         },
                     ]}
                 >
-                    <ContainerForm title="Tambah Headcount">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Tambah Headcount">
                             <Form.Item
                                 rules={[yupSync("headcount_load")]}
                                 label="Nama Headcount"
@@ -116,22 +115,20 @@ const CreatePage = () => {
                                 />
                             </Form.Item>
 
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        disabled={isLoading}
-                                    >
-                                        Simpan
-                                    </Button>
-                                    <Button type="ghost" onClick={handleCancel}>
-                                        Batalkan
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </ContainerForm>
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

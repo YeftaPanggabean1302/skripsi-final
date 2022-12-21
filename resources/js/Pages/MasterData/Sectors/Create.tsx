@@ -20,6 +20,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormSectors } from "@/Modules/Sectors";
 import { createYupSync, each3Digits, anyComma } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const DummyYears = [
     {
@@ -79,16 +80,14 @@ const CreatePage = () => {
                         { label: "Tambah Sektor", href: Route.CreateSector },
                     ]}
                 >
-                    <ContainerForm title="Tambah Sektor">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            disabled={isLoading}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        disabled={isLoading}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Tambah Sektor">
                             <Form.Item
                                 name="name"
                                 label="Nama Sektor"
@@ -157,8 +156,8 @@ const CreatePage = () => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>
