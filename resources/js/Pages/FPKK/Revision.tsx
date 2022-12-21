@@ -258,7 +258,7 @@ const RevisionPage = (props: IPropsEditFPKK) => {
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
                                     module="fpkk"
-                                    prefix="fpkk"
+                                    prefix="attachment"
                                     accept=".docx,.doc"
                                     defaultFileList={[
                                         {

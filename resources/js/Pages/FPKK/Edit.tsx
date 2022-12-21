@@ -273,7 +273,7 @@ const EditPage = (props: IFPKKEditProps) => {
                                     placeholder="Tambah File"
                                     accept={docFileType}
                                     module="fpkk"
-                                    prefix="fpkk"
+                                    prefix="attachment"
                                     defaultFileList={[
                                         {
                                             name: data.data.attachment

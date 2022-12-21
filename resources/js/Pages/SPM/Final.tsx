@@ -101,7 +101,7 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
                                     module="spm"
-                                    prefix="spm"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept={pdfFileType}
                                 />

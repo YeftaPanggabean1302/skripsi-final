@@ -218,6 +218,7 @@ const CreateLegalReviewSubmissions = (
                                                 <UploadTemplateInput
                                                     accept={docFileType}
                                                     module="legal-review-submission"
+                                                    prefix="attachment"
                                                     error=""
                                                     label=""
                                                     placeholder="Upload File"

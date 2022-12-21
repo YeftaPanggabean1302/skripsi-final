@@ -172,7 +172,7 @@ const Create = (props: TPropsCreateProgramMonitoring) => {
                                 <UploadTemplateInput
                                     placeholder="Tambah File"
                                     module="program-monitoring"
-                                    prefix="programMonitoring"
+                                    prefix="attachment"
                                     fileVersion={1}
                                     accept={pdfFileType}
                                     templateUrl={props.template}

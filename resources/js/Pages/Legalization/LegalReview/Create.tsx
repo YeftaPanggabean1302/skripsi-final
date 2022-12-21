@@ -210,6 +210,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                                 <UploadTemplateInput
                                     accept={docFileType}
                                     module="legal-review"
+                                    prefix="attachment"
                                     placeholder="Upload File"
                                     templateUrl={
                                         props.download_template_legal_review

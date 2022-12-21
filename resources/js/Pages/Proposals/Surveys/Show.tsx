@@ -281,8 +281,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan
-                                                                Survey
+                                                                Keputusan Survey
                                                             </Typography.Text>
                                                             <ControlledSelectInput
                                                                 name="approve"
@@ -426,7 +425,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                     "5px",
                                                             }}
                                                         >
-                                                            Survey Final Upload
+                                                            Upload Final Survey
                                                         </Typography.Text>
                                                         <ControlledFileInput
                                                             accept={pdfFileType}
@@ -437,7 +436,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="surveys"
+                                                            module="proposal-survey"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>

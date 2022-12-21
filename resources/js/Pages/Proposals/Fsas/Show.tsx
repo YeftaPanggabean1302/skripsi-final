@@ -347,7 +347,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan FSA
+                                                                Keputusan FSA
                                                             </Typography.Text>
                                                             <ControlledSelectInput
                                                                 name="approve"
@@ -444,7 +444,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                     "5px",
                                                             }}
                                                         >
-                                                            FSA Final Upload
+                                                            Upload Final FSA
                                                         </Typography.Text>
                                                         <ControlledFileInput
                                                             accept={pdfFileType}
@@ -455,7 +455,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="fsas"
+                                                            module="proposal-fsa"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>

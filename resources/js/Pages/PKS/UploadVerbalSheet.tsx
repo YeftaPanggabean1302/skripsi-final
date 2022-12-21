@@ -112,7 +112,7 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
                                     module="pks"
-                                    prefix="pks"
+                                    prefix="verbal"
                                     accept={docFileType}
                                     fileVersion={1}
                                 />

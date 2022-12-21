@@ -206,6 +206,7 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                                 <UploadTemplateInput
                                     accept={docFileType}
                                     module="legal-review"
+                                    prefix="attachment"
                                     placeholder="Upload File"
                                     defaultFileList={[
                                         {

@@ -244,8 +244,8 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                     name="upload_file"
                                                 >
                                                     <UploadTemplateInput
-                                                        module="distribution-memos"
-                                                        prefix={watchBatch}
+                                                        module="distribution-memo"
+                                                        prefix="attachment"
                                                         fileVersion={1}
                                                         placeholder="Tambah File"
                                                         accept={docFileType}

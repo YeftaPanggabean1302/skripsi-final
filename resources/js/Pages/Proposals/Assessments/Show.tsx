@@ -418,7 +418,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan
+                                                                Keputusan
                                                                 Assessment
                                                             </Typography.Text>
                                                             <ControlledSelectInput
@@ -597,7 +597,8 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="fsas"
+                                                            module="proposal-assessment"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>

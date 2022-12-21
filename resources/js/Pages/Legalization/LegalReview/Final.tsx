@@ -122,6 +122,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                         >
                                             <UploadTemplateInput
                                                 module="legal-review"
+                                                prefix="final"
                                                 placeholder="Tambah File"
                                                 accept=".pdf"
                                             />
@@ -188,6 +189,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                                     >
                                                                         <UploadTemplateInput
                                                                             module="legal-review"
+                                                                            prefix="final-files"
                                                                             placeholder="Tambah File"
                                                                             accept=".pdf"
                                                                         />

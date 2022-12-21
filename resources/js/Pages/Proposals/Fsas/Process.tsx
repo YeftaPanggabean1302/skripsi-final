@@ -199,7 +199,8 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="fsas"
+                                                module="proposal-fsa"
+                                                prefix="attachment"
                                             />
                                         </Col>
                                         <Col

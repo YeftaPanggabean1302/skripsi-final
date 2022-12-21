@@ -222,6 +222,7 @@ const Edit = (props: IEditLegalReviewProps) => {
                                 <UploadTemplateInput
                                     accept={docFileType}
                                     module="legal-review"
+                                    prefix="attachment"
                                     placeholder="Upload File"
                                     defaultFileList={[
                                         {

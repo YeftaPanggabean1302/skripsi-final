@@ -95,7 +95,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                             rules={[yupSync("upload_file")]}
                                         >
                                             <UploadTemplateInput
-                                                prefix="legal-review-submission"
+                                                prefix="final"
                                                 module="legal-review-submission"
                                                 placeholder="Tambah File"
                                                 accept=".pdf"

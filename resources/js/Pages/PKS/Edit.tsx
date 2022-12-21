@@ -306,6 +306,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                             <UploadTemplateInput
                                                 accept={docFileType}
                                                 module="pks"
+                                                prefix="attachment"
                                                 error=""
                                                 label=""
                                                 placeholder="Upload File"

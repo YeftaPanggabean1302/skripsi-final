@@ -361,7 +361,8 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                             >
                                                 <UploadTemplateInput
                                                     accept={docFileType}
-                                                    module="assessments"
+                                                    module="proposal-assessment"
+                                                    prefix="attachment"
                                                     placeholder="Upload File Assessment"
                                                     templateUrl={
                                                         download_template_assessment

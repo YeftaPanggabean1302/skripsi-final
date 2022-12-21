@@ -150,6 +150,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 }
                             >
                                 <Table
+                                    className="card-table"
                                     columns={columns}
                                     dataSource={
                                         list_beneficiary_documents.items

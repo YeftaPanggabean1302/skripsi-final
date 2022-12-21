@@ -202,7 +202,8 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="surveys"
+                                                module="proposal-survey"
+                                                prefix="attachment"
                                             />
                                         </Col>
                                         <Col

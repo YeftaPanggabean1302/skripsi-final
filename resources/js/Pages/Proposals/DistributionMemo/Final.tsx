@@ -112,8 +112,8 @@ const DistributionMemoFinalUpload = (
                                     control={control}
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
-                                    module="distribution-memos"
-                                    prefix="distributionMemo"
+                                    module="distribution-memo"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept={pdfFileType}
                                 />

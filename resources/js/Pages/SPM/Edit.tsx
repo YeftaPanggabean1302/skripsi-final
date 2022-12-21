@@ -371,7 +371,7 @@ const Edit = (props: TPropsEditSPM) => {
                                                         name="upload_file"
                                                         labelCol={{ xs: 24 }}
                                                         module="spm"
-                                                        prefix="spm"
+                                                        prefix="attachment"
                                                         fileVersion={1}
                                                         accept={docFileType}
                                                         defaultFileList={[

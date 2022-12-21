@@ -107,7 +107,7 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
                                     module="pks"
-                                    prefix="pks"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept=".pdf"
                                 />
