@@ -80,7 +80,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.TJSL_STAFF && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan Staff TJSL
+                            Persetujuan Staff TJSL
                         </Button>
                     </Space>
                 )}
@@ -89,7 +89,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                     roleName === Role.TJSL_FUNCTION_HEAD && (
                         <Space>
                             <Button onClick={handleApprovalPKS} type="primary">
-                                Keputusan Kepala Fungsi TJSL
+                                Persetujuan Kepala Fungsi TJSL
                             </Button>
                         </Space>
                     )}
@@ -97,7 +97,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.DH_PIC && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan PIC DH
+                            Persetujuan PIC DH
                         </Button>
                     </Space>
                 )}
@@ -105,7 +105,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.DSP_DIRECTOR && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan Direktur
+                            Persetujuan Direktur
                         </Button>
                     </Space>
                 )}

@@ -194,7 +194,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             </Title>
                                             <ControlledFileInput
                                                 accept={docFileType}
-                                                placeholder="File"
+                                                placeholder="Tambah File"
                                                 label=""
                                                 control={control}
                                                 name="upload_file"

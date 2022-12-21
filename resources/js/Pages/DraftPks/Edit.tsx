@@ -299,7 +299,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                                 prefix="attachment"
                                                 error=""
                                                 label=""
-                                                placeholder="Upload File"
+                                                placeholder="Tambah File"
                                                 defaultFileList={[
                                                     {
                                                         name:

@@ -128,7 +128,7 @@ class SpmCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @param SpmFinalUploadRequest $request
      * @param int $id

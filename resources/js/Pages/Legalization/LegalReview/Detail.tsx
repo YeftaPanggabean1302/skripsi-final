@@ -133,7 +133,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         type="primary"
                                                         href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                     >
-                                                        Keputusan Kepala DH
+                                                        Persetujuan Kepala DH
                                                     </Button>
                                                 )}
                                             {data.status ===
@@ -148,7 +148,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         type="ghost"
                                                         href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                     >
-                                                        Keputusan Staff TJSL
+                                                        Persetujuan Staff TJSL
                                                     </Button>
                                                 )}
                                             {data.status ===

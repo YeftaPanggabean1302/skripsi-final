@@ -23,7 +23,7 @@ type TPropsLegalReviewDecisionProps = {
 const schema: yup.SchemaOf<TDataApprovalLegalReviewSubmission> = yup
     .object()
     .shape({
-        approve: yup.string().required("Field Keputusan wajib diisi"),
+        approve: yup.string().required("Field Persetujuan wajib diisi"),
         upload_file: yup.string().required("Field Lampiran wajib diisi"),
         notes: yup.string().required("Field Masukan wajib diisi"),
     });
@@ -59,7 +59,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
 
     return (
         <>
-            <Main title="Keputusan Pengajuan Legal Review">
+            <Main title="Persetujuan Pengajuan Legal Review">
                 <MainContent
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
@@ -71,7 +71,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                             label: "Detail Pengajuan Legal Review",
                             href: `${Route.LegalReviewSubmission}/${props.id}`,
                         },
-                        { label: "Keputusan", href: null },
+                        { label: "Persetujuan", href: null },
                     ]}
                 >
                     <Form
@@ -81,9 +81,9 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         layout="vertical"
                         disabled={true}
                     >
-                        <ZenContainer title="Keputusan Pengajuan Legal Review">
+                        <ZenContainer title="Persetujuan Pengajuan Legal Review">
                             <Form.Item
-                                label="Keputusan"
+                                label="Persetujuan"
                                 name="approve"
                                 rules={[yupSync("approve")]}
                             >

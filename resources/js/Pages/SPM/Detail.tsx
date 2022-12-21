@@ -178,7 +178,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                             )
                                                         }
                                                     >
-                                                        Keputusan SPM
+                                                        Persetujuan SPM
                                                     </Button>
                                                 )}
 
@@ -191,7 +191,7 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                             )
                                                         }
                                                     >
-                                                        Upload SPM Final
+                                                        Upload Final SPM
                                                     </Button>
                                                 )}
 

@@ -47,7 +47,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         attachment: yup.string().required(),
         role_id: yup.number(),
         user_id: yup.number(),
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().required("Field Masukan wajib diisi"),
     });
 
@@ -122,7 +122,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         href: `${Route.FPKK}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan FPKK",
+                        label: "Persetujuan FPKK",
                         href: null,
                     },
                 ]}
@@ -134,7 +134,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     disabled={isLoading}
                     layout="vertical"
                 >
-                    <ZenContainer title="Keputusan FPKK">
+                    <ZenContainer title="Persetujuan FPKK">
                         <Form.Item
                             name="role_id"
                             hidden
@@ -151,11 +151,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                         <Form.Item
                             name="is_approve"
-                            label="Keputusan"
+                            label="Persetujuan"
                             rules={[yupSync("is_approve")]}
                         >
                             <Select
-                                placeholder="Pilih Keputusan"
+                                placeholder="Pilih Persetujuan"
                                 options={isApproveOption}
                             />
                         </Form.Item>

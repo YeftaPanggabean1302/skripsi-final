@@ -237,7 +237,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                     prefix="attachment"
                                                     error=""
                                                     label=""
-                                                    placeholder="Upload File"
+                                                    placeholder="Tambah File"
                                                     defaultFileList={[
                                                         {
                                                             name: props.data

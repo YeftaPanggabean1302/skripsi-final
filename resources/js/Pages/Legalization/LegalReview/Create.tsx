@@ -211,7 +211,7 @@ const Create = (props: ICreateLegalReviewProps) => {
                                     accept={docFileType}
                                     module="legal-review"
                                     prefix="attachment"
-                                    placeholder="Upload File"
+                                    placeholder="Tambah File"
                                     templateUrl={
                                         props.download_template_legal_review
                                     }

@@ -94,7 +94,6 @@ const DistributionMemoProposalRecap: React.FC<
                                     key={proposal?.id}
                                 >
                                     <Typography.Text
-                                        type="secondary"
                                         style={{
                                             width: "285px",
                                             marginLeft: "60px",
@@ -104,7 +103,6 @@ const DistributionMemoProposalRecap: React.FC<
                                         {index + 1} . {proposal.title}
                                     </Typography.Text>
                                     <Typography.Text
-                                        type="secondary"
                                         style={{
                                             width: "200px",
                                         }}

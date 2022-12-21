@@ -270,6 +270,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                         yupSync("upload_file"),
                                                     ]}
                                                     name="upload_file"
+                                                    style={{ flexGrow: 1 }}
                                                 >
                                                     <UploadTemplateInput
                                                         module="distribution-memo"

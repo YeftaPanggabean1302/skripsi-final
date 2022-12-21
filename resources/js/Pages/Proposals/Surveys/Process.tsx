@@ -197,7 +197,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             </Title>
                                             <ControlledFileInput
                                                 accept={docFileType}
-                                                placeholder="File"
+                                                placeholder="Tambah File"
                                                 label=""
                                                 control={control}
                                                 name="upload_file"

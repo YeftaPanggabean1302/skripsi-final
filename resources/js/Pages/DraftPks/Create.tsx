@@ -290,7 +290,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                                 prefix="attachment"
                                                 error=""
                                                 label=""
-                                                placeholder="Upload File"
+                                                placeholder="Tambah File"
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
