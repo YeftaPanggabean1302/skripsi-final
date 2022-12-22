@@ -258,12 +258,14 @@ a.ant-typography,
         height: 100vh;
     }
     .ant-layout.custom-layout.ant-layout-has-sider {
-        display: block;
+        display: flex;
+        flex-direction: column;
         min-height: unset;
     }
     .ant-layout.custom-layout.ant-layout-has-sider
         > .ant-layout-content.main-content {
         width: 100%;
+        min-height: fit-content;
     }
     .ant-layout.ant-layout-has-sider {
         height: 100% !important;
@@ -273,6 +275,9 @@ a.ant-typography,
         flex: 1;
         max-width: 100%;
         width: 100%;
+    }
+    .ant-layout-sider.log-sidebar .ant-layout-sider-children {
+        overflow-y: visible;
     }
 }
 
