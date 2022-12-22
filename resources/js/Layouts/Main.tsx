@@ -38,6 +38,7 @@ import PksIcon from "@/Components/Icon/PksIcon";
 import SpmIcon from "@/Components/Icon/SpmIcon";
 import MonitoringIcon from "@/Components/Icon/MonitoringIcon";
 import ReportIcon from "@/Components/Icon/ReportIcon";
+import { debounce } from "lodash";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -327,7 +328,18 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
           })
         : [];
 
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(window.innerWidth < 992);
+    useEffect(() => {
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
+
+    const handleResize = debounce(() => {
+        setCollapsed(window.innerWidth < 992);
+    }, 1000);
 
     // Flash Message
     useEffect(() => {
@@ -391,7 +403,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
     );
 
     return (
-        <Layout>
+        <Layout className="main-layout">
             <InertiaHead title={`${title} - ${process.env.MIX_APP_NAME}`} />
 
             <Sider
@@ -401,7 +413,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 trigger={null}
                 onCollapse={(value) => setCollapsed(value)}
                 width="270px"
-                className="sider"
+                className="sider main-sider"
             >
                 <Space size={14} className="sider__container">
                     <img
@@ -437,7 +449,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         padding: 0,
                         height: "70px",
                         background: "#007AA9",
-                        borderBottom: "1px solid #E7E8F2",
+                        borderBottom: "0",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "space-between",
@@ -614,7 +626,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         </Dropdown>
                     </Space>
                 </Header>
-                <Layout hasSider style={{ display: "flex", flex: "1" }}>
+                <Layout className="custom-layout" hasSider>
                     {children}
                 </Layout>
             </Layout>

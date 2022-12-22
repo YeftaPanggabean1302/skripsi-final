@@ -227,6 +227,55 @@ a.ant-typography,
     }
 }
 
+.ant-layout-sider.log-sidebar {
+    border-left: 1px solid #dadada;
+    flex: 0 0 270px;
+    max-width: 270px;
+    min-width: 270px;
+    width: 270px;
+}
+.ant-layout.custom-layout.ant-layout-has-sider {
+    display: flex;
+    flex: 1;
+}
+.ant-layout.ant-layout-has-sider > .ant-layout-content.main-content {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+@media (max-width: @screen-md-max) {
+    .sider__container {
+        background-color: var(--blue-primary-4);
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout-sider {
+        z-index: 1;
+        position: fixed;
+        height: 100vh;
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout {
+        margin-left: 80px;
+        height: 100vh;
+    }
+    .ant-layout.custom-layout.ant-layout-has-sider {
+        display: block;
+        min-height: unset;
+    }
+    .ant-layout.custom-layout.ant-layout-has-sider
+        > .ant-layout-content.main-content {
+        width: 100%;
+    }
+    .ant-layout.ant-layout-has-sider {
+        height: 100% !important;
+        min-height: 100vh;
+    }
+    .ant-layout-sider.log-sidebar {
+        flex: 1;
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
 .action-button__icon {
     font-size: 20px;
     color: initial;
@@ -240,14 +289,10 @@ a.ant-typography,
     background-color: var(--blue-primary-1);
 }
 
-.ant-layout-sider.log-sidebar {
-    border-left: 1px solid #dadada;
-}
-
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid var(--blue-primary-1);
+    border-bottom: 0;
     width: 100%;
 }
 
