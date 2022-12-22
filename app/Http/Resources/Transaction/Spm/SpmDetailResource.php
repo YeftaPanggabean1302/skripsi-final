@@ -69,9 +69,9 @@ class SpmDetailResource extends JsonResource
         ];
     }
 
-    /** 
+    /**
      * Method ini digunakan untuk mendapatkan data dari beneficiary document yang dipilih
-     * 
+     *
      * @return array
      * @throws \Throwable
      */
@@ -154,7 +154,7 @@ class SpmDetailResource extends JsonResource
                 ),
                 'pks_attachment' => attachmentResource(
                     $correctPksData
-                        ->attachmentSheets()
+                        ->attachmentFinals()
                         ->first()
                         ->upload_file
                 ),
