@@ -115,8 +115,12 @@ const UploadFileInput = forwardRef(
                     accept={accept}
                     fileList={fileList}
                     showUploadList={showUploadList}
+                    disabled={rest?.disabled}
                 >
-                    <Button style={{ color: "#42526E" }}>
+                    <Button
+                        disabled={rest?.disabled}
+                        style={{ color: "#42526E" }}
+                    >
                         {placeholder} <DownOutlined />
                     </Button>
                 </Upload>

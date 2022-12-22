@@ -59,6 +59,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
         checkPermission(permissions, Permission.editPks) &&
         (pks?.status === PKSStatus.ProcessUpdatePKS ||
             pks?.status === PKSStatus.FeedbackPKS ||
+            pks?.status === PKSStatus.ApprovedPKS ||
             pks?.status === PKSStatus.DraftPKS);
 
     const isHasPermissionDownload =
