@@ -18,7 +18,7 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalPKSForm> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
         then: yup.string().required("Field Masukan wajib diisi"),
@@ -89,7 +89,7 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                         href: `${Route.PKS}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan",
+                        label: "Persetujuan",
                         href: `${Route.PKS}/${props?.id}/approval`,
                     },
                 ]}
@@ -101,11 +101,11 @@ const PKSApproval = (props: TPKSApprovalProps): JSX.Element => {
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <ZenContainer title="Keputusan PKS">
+                    <ZenContainer title="Persetujuan PKS">
                         <ControlledSelectInput
                             name="approve"
-                            label="Keputusan"
-                            placeholder="Pilih Keputusan"
+                            label="Persetujuan"
+                            placeholder="Pilih Persetujuan"
                             control={control}
                             options={isApproveOption}
                             labelCol={{ xs: 24 }}

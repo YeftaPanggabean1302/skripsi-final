@@ -197,12 +197,13 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             </Title>
                                             <ControlledFileInput
                                                 accept={docFileType}
-                                                placeholder="File"
+                                                placeholder="Tambah File"
                                                 label=""
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="surveys"
+                                                module="proposal-survey"
+                                                prefix="attachment"
                                             />
                                         </Col>
                                         <Col

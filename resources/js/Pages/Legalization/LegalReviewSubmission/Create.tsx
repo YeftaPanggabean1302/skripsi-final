@@ -218,9 +218,10 @@ const CreateLegalReviewSubmissions = (
                                                 <UploadTemplateInput
                                                     accept={docFileType}
                                                     module="legal-review-submission"
+                                                    prefix="attachment"
                                                     error=""
                                                     label=""
-                                                    placeholder="Upload File"
+                                                    placeholder="Tambah File"
                                                     help={undefined}
                                                     style={{ margin: 0 }}
                                                     templateUrl={

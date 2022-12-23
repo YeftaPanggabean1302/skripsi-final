@@ -139,7 +139,7 @@ const CreatePage = () => {
                                 rules={[yupSync("is_active")]}
                                 valuePropName="checked"
                             >
-                                <Checkbox>Status</Checkbox>
+                                <Checkbox>Aktif</Checkbox>
                             </Form.Item>
 
                             <Row justify="start">

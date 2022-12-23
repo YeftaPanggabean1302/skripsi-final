@@ -43,7 +43,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const wathcUserIds = Form.useWatch("user_ids", form);
 
     const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
             then: yup.string().required("Field Masukan wajib diisi"),
@@ -131,7 +131,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         label: "Detail SPM",
                         href: `${Route.SPM}/${id}`,
                     },
-                    { label: "Keputusan", href: null },
+                    { label: "Persetujuan", href: null },
                 ]}
             >
                 <Form
@@ -145,7 +145,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                     }}
                     layout="vertical"
                 >
-                    <ZenContainer title="Keputusan SPM">
+                    <ZenContainer title="Persetujuan SPM">
                         <Form.Item name="role_id" hidden>
                             <Input />
                         </Form.Item>
@@ -156,10 +156,10 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         <Form.Item
                             rules={[yupSync("is_approve")]}
                             name="is_approve"
-                            label="Keputusan"
+                            label="Persetujuan"
                         >
                             <Select
-                                placeholder="Pilih Keputusan"
+                                placeholder="Pilih Persetujuan"
                                 options={isApproveOption}
                             />
                         </Form.Item>

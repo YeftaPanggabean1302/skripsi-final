@@ -19,7 +19,7 @@ import ZenContainer from "@/Components/Container/ZenContainer";
 const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
     .object()
     .shape({
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
             then: yup.string().required("Field Masukan wajib diisi"),
@@ -95,7 +95,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         href: `${Route.FPKK}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan Headcount",
+                        label: "Persetujuan Headcount",
                         href: null,
                     },
                 ]}
@@ -107,7 +107,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                     disabled={isLoading}
                     layout="vertical"
                 >
-                    <ZenContainer title="Keputusan Headcount FPKK">
+                    <ZenContainer title="Persetujuan Headcount FPKK">
                         <Form.Item
                             name="role_id"
                             hidden
@@ -117,11 +117,11 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                         <Form.Item
                             name="is_approve"
-                            label="Keputusan"
+                            label="Persetujuan"
                             rules={[yupSync("is_approve")]}
                         >
                             <Select
-                                placeholder="Pilih Keputusan"
+                                placeholder="Pilih Persetujuan"
                                 options={isApproveOption}
                             />
                         </Form.Item>

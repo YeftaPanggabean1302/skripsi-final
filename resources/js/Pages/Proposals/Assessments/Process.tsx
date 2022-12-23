@@ -407,8 +407,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             >
                                                 <UploadTemplateInput
                                                     accept={docFileType}
-                                                    module="assessments"
-                                                    placeholder="Upload File Assessment"
+                                                    module="proposal-assessment"
+                                                    prefix="attachment"
+                                                    placeholder="Tambah File"
                                                     templateUrl={
                                                         download_template_assessment
                                                     }

@@ -33,7 +33,7 @@ import MainContent from "@/Components/Container/MainContent";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormApprovalAssessment> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     notes: yup.string().when("approve", {
         is: EApprovalState.Feedback,
         then: yup.string().required("Field catatan wajib diisi"),
@@ -418,7 +418,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan
+                                                                Persetujuan
                                                                 Assessment
                                                             </Typography.Text>
                                                             <ControlledSelectInput
@@ -427,7 +427,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                                 control={
                                                                     control
                                                                 }
-                                                                placeholder="Pilih Keputusan Assessment"
+                                                                placeholder="Pilih Persetujuan Assessment"
                                                                 options={
                                                                     approval_state_options
                                                                 }
@@ -450,7 +450,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                                             control
                                                                         }
                                                                         name="is_generate"
-                                                                        label="Generate Surat Penolakan"
+                                                                        label="Surat Penolakan"
                                                                     />
                                                                 </Col>
                                                                 {watch(
@@ -590,14 +590,15 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                         </Typography.Text>
                                                         <ControlledFileInput
                                                             accept={pdfFileType}
-                                                            placeholder="Final Upload"
+                                                            placeholder="Tambah File"
                                                             label=""
                                                             control={control}
                                                             name="upload_file"
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="fsas"
+                                                            module="proposal-assessment"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>
@@ -609,7 +610,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                         <Row style={{ marginTop: "3rem" }}>
                                             <Col span={24}>
                                                 <FileInfo
-                                                    label="Link File Assessment"
+                                                    label="Lampiran Assessment"
                                                     title={
                                                         assessment
                                                             .attachments[0]

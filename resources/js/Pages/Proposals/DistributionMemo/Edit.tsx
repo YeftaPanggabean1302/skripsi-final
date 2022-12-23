@@ -270,10 +270,11 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                         yupSync("upload_file"),
                                                     ]}
                                                     name="upload_file"
+                                                    style={{ flexGrow: 1 }}
                                                 >
                                                     <UploadTemplateInput
-                                                        module="distribution-memos"
-                                                        prefix={watchBatch}
+                                                        module="distribution-memo"
+                                                        prefix="attachment"
                                                         fileVersion={1}
                                                         placeholder="Tambah File"
                                                         accept={docFileType}

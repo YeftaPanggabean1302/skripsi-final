@@ -68,6 +68,9 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
 
     const isFeedback = props.data.status === PKSStatus.FeedbackPKS;
+    const isDraft = props.data.status === PKSStatus.DraftPKS;
+    const isProcess = props.data.status === PKSStatus.ProcessUpdatePKS;
+    const isStrictEdit = !isFeedback && !isDraft && !isProcess;
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
@@ -228,14 +231,16 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         }`}
                         extra={
                             <Space direction="horizontal">
-                                <Button
-                                    loading={isLoading}
-                                    onClick={handleDraft}
-                                    type="dashed"
-                                    size="large"
-                                >
-                                    Draft
-                                </Button>
+                                {!isStrictEdit && (
+                                    <Button
+                                        loading={isLoading}
+                                        onClick={handleDraft}
+                                        type="dashed"
+                                        size="large"
+                                    >
+                                        Draft
+                                    </Button>
+                                )}
                                 <Button
                                     loading={isLoading}
                                     type="primary"
@@ -277,6 +282,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                 onSearch={handleSearchProposal}
                                                 onSelect={handleSelectProposal}
                                                 options={proposals}
+                                                disabled={isStrictEdit}
                                             />
                                         </Form.Item>
                                         <Form.Item label="Penerima Bantuan">
@@ -296,7 +302,9 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                             label="Tentang"
                                             rules={[yupSync("description")]}
                                         >
-                                            <Input.TextArea />
+                                            <Input.TextArea
+                                                disabled={isStrictEdit}
+                                            />
                                         </Form.Item>
                                         <Form.Item
                                             name="upload_file"
@@ -306,9 +314,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                             <UploadTemplateInput
                                                 accept={docFileType}
                                                 module="pks"
+                                                prefix="attachment"
                                                 error=""
                                                 label=""
-                                                placeholder="Upload File"
+                                                placeholder="Tambah File"
                                                 defaultFileList={[
                                                     {
                                                         name:
@@ -336,6 +345,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                                 templateUrl={
                                                     props.download_template_pks
                                                 }
+                                                disabled={isStrictEdit}
                                             />
                                         </Form.Item>
                                     </Col>
@@ -346,7 +356,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 title="Daftar Dokumen Pendukung"
                                 bodyStyle={{ padding: 0 }}
                                 extra={
-                                    <Button type="primary">
+                                    <Button
+                                        type="primary"
+                                        disabled={isStrictEdit}
+                                    >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
                                         >
@@ -361,6 +374,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                     rules={[yupSync("support_document_ids")]}
                                 >
                                     <SelectTable
+                                        disabled={isStrictEdit}
                                         className="card-table"
                                         columns={columns}
                                         dataSource={props.list_beneficiary_documents.items.map(

@@ -33,6 +33,7 @@ const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
                 {templateUrl && (
                     <Col>
                         <Button
+                            disabled={rest?.disabled}
                             target="_blank"
                             icon={
                                 <DownloadIcon

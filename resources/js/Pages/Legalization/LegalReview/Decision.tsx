@@ -21,7 +21,7 @@ type TPropsLegalReviewDecision = {
 };
 
 const schema: yup.SchemaOf<TFormApprovalLegalReview> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     notes: yup.string().required("Field Masukan wajib diisi"),
 });
 
@@ -82,9 +82,9 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <ZenContainer title="Keputusan Legal Review">
+                        <ZenContainer title="Persetujuan Legal Review">
                             <Form.Item
-                                label="Keputusan"
+                                label="Persetujuan"
                                 name="approve"
                                 rules={[yupSync("approve")]}
                             >

@@ -220,7 +220,7 @@ class DistributionMemoController extends Controller
     }
 
     /**
-     * Aksi approval penyaluran memo
+     * Aksi approval memo penyaluran
      *
      * @param DistributionMemoApprovalRequest $request
      * @param int $id
@@ -239,7 +239,7 @@ class DistributionMemoController extends Controller
 
         $label = $request->input('is_approve') ? 'disetujui' : 'dikembalikan';
 
-        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Penyaluran memo berhasil {$label}");
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Memo penyaluran berhasil {$label}");
     }
 
     /**
@@ -256,6 +256,6 @@ class DistributionMemoController extends Controller
 
         $this->distributionMemoCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$id}", "Final upload memo penyaluran berhasil");
     }
 }

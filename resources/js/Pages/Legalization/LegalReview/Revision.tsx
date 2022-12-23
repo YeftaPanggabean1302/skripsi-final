@@ -206,7 +206,8 @@ const Revision = (props: IRevisionLegalReviewProps) => {
                                 <UploadTemplateInput
                                     accept={docFileType}
                                     module="legal-review"
-                                    placeholder="Upload File"
+                                    prefix="attachment"
+                                    placeholder="Tambah File"
                                     defaultFileList={[
                                         {
                                             name: props.data

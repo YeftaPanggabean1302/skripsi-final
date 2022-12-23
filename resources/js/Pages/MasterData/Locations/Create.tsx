@@ -156,7 +156,7 @@ const CreatePage = (props: IProps) => {
                                 name="region"
                                 label="Region"
                                 labelCol={{ xs: 24 }}
-                                placeholder="Masukkan Provinsi"
+                                placeholder="Masukkan Region"
                                 options={props.region_options}
                             />
 

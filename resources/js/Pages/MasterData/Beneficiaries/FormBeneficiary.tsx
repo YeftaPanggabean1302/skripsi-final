@@ -138,7 +138,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="beneficiary_number"
-                            label="No"
+                            label="Nomor Penerima Bantuan"
                             placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
                         />
 

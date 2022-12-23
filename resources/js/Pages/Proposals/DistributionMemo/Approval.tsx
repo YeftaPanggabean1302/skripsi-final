@@ -19,7 +19,7 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+    is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
         then: yup.string().required("Field Masukan wajib diisi"),
@@ -69,7 +69,7 @@ const DistributionMemoApproval = (
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
@@ -92,7 +92,7 @@ const DistributionMemoApproval = (
                         href: `${Route.DistributionMemo}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan Memo Penyaluran",
+                        label: "Persetujuan Memo Penyaluran",
                         href: `${Route.DistributionMemo}/${props?.id}/approval`,
                     },
                 ]}
@@ -104,11 +104,11 @@ const DistributionMemoApproval = (
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <ZenContainer title="Keputusan Memo">
+                    <ZenContainer title="Persetujuan Memo">
                         <ControlledSelectInput
                             name="is_approve"
-                            label="Keputusan"
-                            placeholder="Pilih Keputusan"
+                            label="Persetujuan"
+                            placeholder="Pilih Persetujuan"
                             control={control}
                             options={isApproveOption}
                             labelCol={{ xs: 24 }}

@@ -31,7 +31,7 @@ import MainContent from "@/Components/Container/MainContent";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schemaApproval: yup.SchemaOf<TApprovalSurvey> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     is_generate: yup.boolean(),
     rejected_number: yup.string().when("is_generate", {
         is: 1,
@@ -281,7 +281,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan
+                                                                Persetujuan
                                                                 Survey
                                                             </Typography.Text>
                                                             <ControlledSelectInput
@@ -290,7 +290,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                 control={
                                                                     control
                                                                 }
-                                                                placeholder="Pilih Keputusan Survey"
+                                                                placeholder="Pilih Persetujuan Survey"
                                                                 options={
                                                                     approval_state_options
                                                                 }
@@ -315,7 +315,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                             control
                                                                         }
                                                                         name="is_generate"
-                                                                        label="Generate Surat Penolakan"
+                                                                        label="Surat Penolakan"
                                                                     />
                                                                 </Col>
                                                                 {watch(
@@ -426,18 +426,19 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                                     "5px",
                                                             }}
                                                         >
-                                                            Survey Final Upload
+                                                            Upload Final Survey
                                                         </Typography.Text>
                                                         <ControlledFileInput
                                                             accept={pdfFileType}
-                                                            placeholder="Upload"
+                                                            placeholder="Tambah File"
                                                             label=""
                                                             control={control}
                                                             name="upload_file"
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="surveys"
+                                                            module="proposal-survey"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>
@@ -449,7 +450,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         <Row style={{ marginTop: "3rem" }}>
                                             <Col span={24}>
                                                 <FileInfo
-                                                    label="Link File Survey"
+                                                    label="Lampiran Survey"
                                                     title={
                                                         survey.data
                                                             .attachments[0]
@@ -469,7 +470,7 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         EProposalStatus.Rejected && (
                                         <div style={{ marginTop: "3rem" }}>
                                             <FileInfo
-                                                label="Link File Survey"
+                                                label="Lampiran Survey"
                                                 title={
                                                     survey.data.approvals[0]
                                                         ?.attachment

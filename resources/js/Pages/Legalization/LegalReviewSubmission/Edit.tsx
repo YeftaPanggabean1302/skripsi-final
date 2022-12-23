@@ -234,9 +234,10 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 <UploadTemplateInput
                                                     accept={docFileType}
                                                     module="legal-review-submission"
+                                                    prefix="attachment"
                                                     error=""
                                                     label=""
-                                                    placeholder="Upload File"
+                                                    placeholder="Tambah File"
                                                     defaultFileList={[
                                                         {
                                                             name: props.data

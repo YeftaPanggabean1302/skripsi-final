@@ -124,7 +124,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 name="region"
                                 label="Region"
                                 labelCol={{ xs: 24 }}
-                                placeholder="Masukkan Provinsi"
+                                placeholder="Masukkan Region"
                                 options={region_options}
                             />
 

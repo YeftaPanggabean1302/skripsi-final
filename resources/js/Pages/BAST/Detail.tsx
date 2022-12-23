@@ -110,7 +110,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         )
                                                     }
                                                 >
-                                                    Keputusan BAST
+                                                    Persetujuan BAST
                                                 </Button>
                                             )}
 
@@ -123,7 +123,7 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                         )
                                                     }
                                                 >
-                                                    Upload BAST Final
+                                                    Upload Final BAST
                                                 </Button>
                                             )}
 

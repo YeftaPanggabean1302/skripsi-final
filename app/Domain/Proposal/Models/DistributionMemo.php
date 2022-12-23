@@ -77,6 +77,6 @@ class DistributionMemo extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Penyaluran Memo');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Memo Penyaluran');
     }
 }

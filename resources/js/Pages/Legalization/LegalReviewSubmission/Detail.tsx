@@ -298,8 +298,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                 )
                                                             }
                                                         >
-                                                            Keputusan Pengajuan
-                                                            Legal Review
+                                                            Persetujuan
+                                                            Pengajuan Legal
+                                                            Review
                                                         </Button>
                                                     )}
                                                     {hasPermissionEdit && (
@@ -337,7 +338,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                 handleButtonFinalUpload
                                                             }
                                                         >
-                                                            Final Upload
+                                                            Upload Final
                                                         </Button>
                                                     )}
                                                 </Space>

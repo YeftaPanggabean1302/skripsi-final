@@ -296,9 +296,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                             <UploadTemplateInput
                                                 accept={docFileType}
                                                 module="draft-pks"
+                                                prefix="attachment"
                                                 error=""
                                                 label=""
-                                                placeholder="Upload File"
+                                                placeholder="Tambah File"
                                                 defaultFileList={[
                                                     {
                                                         name:

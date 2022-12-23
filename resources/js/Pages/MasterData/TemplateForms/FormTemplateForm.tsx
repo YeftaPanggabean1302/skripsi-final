@@ -1,12 +1,11 @@
 import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Button, Col, Form, Row, Space } from "antd";
+import { Button, Form, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import Container from "@/Components/Container/Container";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
@@ -143,9 +142,9 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                             placeholder="Tambah File"
                             control={control}
                             labelCol={{ xs: 24 }}
-                            module="template-forms"
+                            module="template-form"
                             maxCount={1}
-                            prefix={watch("name")}
+                            prefix="attachment"
                             fileVersion={file_version}
                             accept=".docx,.doc"
                             defaultFileList={
