@@ -227,6 +227,61 @@ a.ant-typography,
     }
 }
 
+.ant-layout-sider.log-sidebar {
+    border-left: 1px solid #dadada;
+    flex: 0 0 270px;
+    max-width: 270px;
+    min-width: 270px;
+    width: 270px;
+}
+.ant-layout.custom-layout.ant-layout-has-sider {
+    display: flex;
+    flex: 1;
+}
+.ant-layout.ant-layout-has-sider > .ant-layout-content.main-content {
+    padding: 0 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+}
+@media (max-width: @screen-md-max) {
+    .sider__container {
+        background-color: var(--blue-primary-4);
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout-sider {
+        z-index: 1;
+        position: fixed;
+        height: 100vh;
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout {
+        margin-left: 80px;
+        height: 100vh;
+    }
+    .ant-layout.custom-layout.ant-layout-has-sider {
+        display: flex;
+        flex-direction: column;
+        min-height: unset;
+    }
+    .ant-layout.custom-layout.ant-layout-has-sider
+        > .ant-layout-content.main-content {
+        width: 100%;
+        min-height: fit-content;
+        // overflow: visible;
+    }
+    .ant-layout.ant-layout-has-sider {
+        height: 100% !important;
+        min-height: 100vh;
+    }
+    .ant-layout-sider.log-sidebar {
+        flex: 1;
+        max-width: 100%;
+        width: 100%;
+    }
+    .ant-layout-sider.log-sidebar .ant-layout-sider-children {
+        overflow-y: visible;
+    }
+}
+
 .action-button__icon {
     font-size: 20px;
     color: initial;
@@ -240,14 +295,10 @@ a.ant-typography,
     background-color: var(--blue-primary-1);
 }
 
-.ant-layout-sider.log-sidebar {
-    border-left: 1px solid #dadada;
-}
-
 .sider__container {
     padding: 1.5rem;
     height: 70px;
-    border-bottom: 1px solid var(--blue-primary-1);
+    border-bottom: 0;
     width: 100%;
 }
 
@@ -776,3 +827,122 @@ a.ant-typography,
     background-color: #253858;
     color: #ffffff;
 }
+
+/** utilities **/
+@media (min-width: @screen-sm-min) {
+    .visible-sm {
+        display: block !important;
+    }
+    .row.visible-sm {
+        display: flex !important;
+        display: -webkit-flex !important;
+        display: -ms-flexbox !important;
+        display: -webkit-box !important;
+        display: flex !important;
+    }
+    table.visible-sm {
+        display: table !important;
+    }
+    tr.visible-sm {
+        display: table-row !important;
+    }
+    th.visible-sm,
+    td.visible-sm {
+        display: table-cell !important;
+    }
+    .flex-column-sm {
+        flex-direction: column;
+    }
+}
+@media (min-width: @screen-md-min) {
+    .visible-md {
+        display: block !important;
+    }
+    .row.visible-md {
+        display: flex !important;
+        display: -webkit-flex !important;
+        display: -ms-flexbox !important;
+        display: -webkit-box !important;
+        display: flex !important;
+    }
+    table.visible-md {
+        display: table !important;
+    }
+    tr.visible-md {
+        display: table-row !important;
+    }
+    th.visible-md,
+    td.visible-md {
+        display: table-cell !important;
+    }
+    .flex-column-md {
+        flex-direction: column;
+    }
+}
+@media (min-width: @screen-lg-min) {
+    .visible-lg {
+        display: block !important;
+    }
+    .row.visible-lg {
+        display: flex !important;
+        display: -webkit-flex !important;
+        display: -ms-flexbox !important;
+        display: -webkit-box !important;
+        display: flex !important;
+    }
+    table.visible-lg {
+        display: table !important;
+    }
+    tr.visible-lg {
+        display: table-row !important;
+    }
+    th.visible-lg,
+    td.visible-lg {
+        display: table-cell !important;
+    }
+    .flex-column-lg {
+        flex-direction: column;
+    }
+}
+@media (min-width: @screen-xl-min) {
+    .visible-xl {
+        display: block !important;
+    }
+    .row.visible-xl {
+        display: flex !important;
+        display: -webkit-flex !important;
+        display: -ms-flexbox !important;
+        display: -webkit-box !important;
+        display: flex !important;
+    }
+    table.visible-xl {
+        display: table !important;
+    }
+    tr.visible-xl {
+        display: table-row !important;
+    }
+    th.visible-xl,
+    td.visible-xl {
+        display: table-cell !important;
+    }
+    .flex-column-xl {
+        flex-direction: column;
+    }
+}
+
+@media (min-width: @screen-md-min) {
+    .hidden-md {
+        display: none !important;
+    }
+}
+@media (min-width: @screen-lg-min) {
+    .hidden-lg {
+        display: none !important;
+    }
+}
+@media (min-width: @screen-xl-min) {
+    .hidden-xl {
+        display: none !important;
+    }
+}
+/** utilities **/

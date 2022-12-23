@@ -7,7 +7,7 @@ const LogSidebar = ({ children }: { children?: React.ReactNode }) => {
         <Sider
             theme="light"
             collapsible
-            width="270px"
+            width="initial"
             className="log-sidebar"
             trigger={null}
         >
