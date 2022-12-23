@@ -3,6 +3,11 @@ import { InertiaProgress } from "@inertiajs/progress";
 import React from "react";
 import { render } from "react-dom";
 import "../css/app.less";
+import LogRocket from "logrocket";
+import setupLogRocketReact from "logrocket-react";
+
+LogRocket.init("yedpoi/nmx");
+setupLogRocketReact(LogRocket);
 
 const app = document.getElementById("app");
 
