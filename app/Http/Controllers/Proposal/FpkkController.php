@@ -64,7 +64,6 @@ class FpkkController extends Controller
     public function create(): Response
     {
         return Inertia::render('FPKK/Create', [
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
             'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ]);
     }
