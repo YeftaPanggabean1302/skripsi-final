@@ -188,7 +188,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 label="Username"
                             >
                                 {isUpdate ? (
-                                    <Input />
+                                    <Input readOnly />
                                 ) : (
                                     <Select
                                         showSearch
