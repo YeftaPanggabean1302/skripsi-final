@@ -19,6 +19,7 @@ class IndexResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
+            'proposal_number' => $this->proposal_number,
             'stakeholder_institution' => $this->stakeholder_institution,
             'stakeholder_proposer' => $this->stakeholder_proposer,
             'beneficiary_company_name' => $this->beneficiary_company_name,

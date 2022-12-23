@@ -13,6 +13,7 @@ class ProposalIndexApplication
 {
     const ALLOW_TO_SORT_AND_SEARCH = [
         'title',
+        'proposal_number',
     ];
 
     public function __construct(private readonly Proposal $proposal)
@@ -55,6 +56,7 @@ class ProposalIndexApplication
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%")
+                    ->where('proposals.proposal_number', 'like', "%{$search}%")
                     ->orWhere('stakeholders.institution', 'like', "%{$search}%")
                     ->orWhere('stakeholders.proposer', 'like', "%{$search}%")
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")
