@@ -263,10 +263,13 @@ class LegalReviewService extends BaseService
                         $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
                     }
 
-                    if ($key !== 'upload_file' && !empty($value)) {
-                        $legalReview->attachmentAdditionals()->create([
-                            'upload_file' => $value,
-                        ]);
+                    if ($key === 'additional_files') {
+                        foreach ($value as $item) {
+                            $legalReview->attachmentAdditionals()->create([
+                                'upload_file' => $item['file'],
+                                'description' => $item['label'],
+                            ]);
+                        }
                     }
                 }
             });

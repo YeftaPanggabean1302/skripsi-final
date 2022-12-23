@@ -244,7 +244,7 @@ class SelectOptionController extends Controller
 
         $data = $query->map(function ($row) {
             return [
-                'label' => $row->proposal->proposal_number,
+                'label' => $row->proposal->proposal_number . ' - ' . $row->proposal->title,
                 'value' => $row->id,
             ];
         })->toArray();

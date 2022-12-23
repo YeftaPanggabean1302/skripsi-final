@@ -25,16 +25,9 @@ class FormUploadFinalRequest extends FormRequest
     {
         return [
             'upload_file' => ['required'],
-            'additional_file_1' => ['nullable'],
-            'additional_file_2' => ['nullable'],
-            'additional_file_3' => ['nullable'],
-            'additional_file_4' => ['nullable'],
-            'additional_file_5' => ['nullable'],
-            'additional_file_6' => ['nullable'],
-            'additional_file_7' => ['nullable'],
-            'additional_file_8' => ['nullable'],
-            'additional_file_9' => ['nullable'],
-            'additional_file_10' => ['nullable'],
+            'additional_files' => ['array'],
+            'additional_files.*.file' => ['nullable'],
+            'additional_files.*.label' => ['nullable'],
         ];
     }
 }

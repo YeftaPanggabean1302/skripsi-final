@@ -18,6 +18,7 @@ class Attachment extends Model
      */
     protected $fillable = [
         'upload_file',
+        'description',
     ];
 
     /**
