@@ -1,6 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
@@ -16,6 +16,8 @@ import { TDataUser } from "@/Modules/User";
 import moment from "moment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import MainContent from "@/Components/Container/MainContent";
+import { useFetch } from "@/Utils/hooks";
+import Axios from "axios";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -62,16 +64,27 @@ interface IFPKKEditProps {
 }
 
 const EditPage = (props: IFPKKEditProps) => {
-    const { proposals, data } = props;
+    const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
+    const proposals = useFetch(["proposals", proposalKeyword], () =>
+        Axios.post(EndpointRoute.SelectOptionsFpkkProposals),
+    );
     const yupSync = createYupSync(schema);
 
     const watchProposalId = Form.useWatch("proposal_id", form);
     const selectedProposal = useMemo(
-        () => proposals.find((proposal) => proposal.id === watchProposalId),
+        () =>
+            proposals?.data.data.find(
+                (proposal) => proposal.id === watchProposalId,
+            ),
         [watchProposalId],
     );
+
+    const handleProposalOptions = (keyword) => {
+        setProposalKeyword(keyword);
+    };
 
     const handleSubmit = (payload) => {
         setIsLoading(true);
@@ -165,10 +178,12 @@ const EditPage = (props: IFPKKEditProps) => {
                                 name="proposal_id"
                             >
                                 <Select
-                                    options={proposals.map((proposal) => ({
-                                        value: proposal.id,
-                                        label: proposal.name,
-                                    }))}
+                                    options={proposals?.data?.data}
+                                    onSearch={handleProposalOptions}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
                                     placeholder="Pilih"
                                 />
                             </Form.Item>

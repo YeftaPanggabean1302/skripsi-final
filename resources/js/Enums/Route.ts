@@ -219,6 +219,7 @@ export const EndpointRoute = {
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
     SelectOptionsStakeholders: "/components/select-options/stakeholders",
+    SelectOptionsFpkkProposals: "/components/select-options/fpkk-get-proposals",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
     SelectOptionsPKSFromSubmission:
