@@ -1,3 +1,4 @@
+import ButtonFilter from "@/Components/Button/ButtonFilter";
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
 import DropdownInput from "@/Components/Form/Inputs/DropdownInput";
 import FilterIcon from "@/Components/Icon/FilterIcon";
@@ -54,20 +55,7 @@ const FilterForm = () => {
                 }}
             >
                 <Row className="hidden-lg" justify="end">
-                    <Button
-                        style={{ display: "flex" }}
-                        type="ghost"
-                        icon={
-                            <Icon
-                                component={FilterIcon}
-                                style={{ fontSize: "1.6rem" }}
-                            />
-                        }
-                        onClick={showDrawer}
-                        size="large"
-                    >
-                        Pilih Filter
-                    </Button>
+                    <ButtonFilter size="large">Pilih Filter</ButtonFilter>
                 </Row>
 
                 <Row
