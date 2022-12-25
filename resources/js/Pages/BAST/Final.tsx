@@ -127,7 +127,6 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                             prefix="rab"
                                             placeholder="Tambah File"
                                             fileVersion={1}
-                                            accept={pdfFileType}
                                             noStyle
                                         />
                                     </Form.Item>
@@ -155,7 +154,6 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                             prefix="account-book"
                                             placeholder="Tambah File"
                                             fileVersion={1}
-                                            accept={pdfFileType}
                                             noStyle
                                         />
                                     </Form.Item>
@@ -183,7 +181,6 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                             prefix="receipt"
                                             placeholder="Tambah File"
                                             fileVersion={1}
-                                            accept={pdfFileType}
                                             noStyle
                                         />
                                     </Form.Item>
@@ -208,7 +205,6 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                             prefix="invoice"
                                             placeholder="Tambah File"
                                             fileVersion={1}
-                                            accept={pdfFileType}
                                             noStyle
                                         />
                                     </Form.Item>
