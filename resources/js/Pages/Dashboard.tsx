@@ -79,11 +79,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
         <Main title="Dashboard">
             <MainContent>
                 <Row gutter={[24, 24]}>
-                    <Col span={24}>
+                    <Col span={24} lg={{ span: 24 }}>
                         <FilterForm />
                     </Col>
                     {props?.total_proposal != null && (
-                        <Col span={8}>
+                        <Col span={24} lg={{ span: 8 }}>
                             <TinyCard
                                 data={props.total_proposal}
                                 title="Jumlah Proposal"
@@ -98,7 +98,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
                     {props?.total_program_realization != null && (
-                        <Col span={8}>
+                        <Col span={24} lg={{ span: 8 }}>
                             <TinyCard
                                 data={props.total_program_realization}
                                 title="Jumlah Realisasi Program"
@@ -110,7 +110,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
                     {props?.budget_realization_percentage != null && (
-                        <Col span={8} style={{ height: "auto" }}>
+                        <Col
+                            span={24}
+                            lg={{ span: 8 }}
+                            style={{ height: "auto" }}
+                        >
                             <TinyCard
                                 data={`${props.budget_realization_percentage}%`}
                                 title="Presentase Realisasi Anggaran"
@@ -125,12 +129,12 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
                     {props?.proposal_progress_percentages != null && (
-                        <Col span={24}>
+                        <Col span={24} lg={{ span: 24 }}>
                             <Card title="Rekap Progres Program">
-                                <Row gutter={24} style={{ height: "216px" }}>
-                                    <Col span={8}>
+                                <Row gutter={24}>
+                                    <Col span={24} lg={{ span: 8 }}>
                                         <Row>
-                                            <Col span={24}>
+                                            <Col span={24} lg={{ span: 24 }}>
                                                 <DonutChart
                                                     data={Object.keys(
                                                         props.proposal_progress_percentages,
@@ -166,6 +170,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                             <Col
                                                 span={24}
+                                                lg={{ span: 24 }}
                                                 style={{ textAlign: "center" }}
                                             >
                                                 <Typography.Text>
@@ -175,7 +180,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                         </Row>
                                     </Col>
-                                    <Col span={16}>
+                                    <Col span={24} lg={{ span: 16 }}>
                                         <BarHorizontalChart
                                             data={Object.keys(
                                                 props.proposal_progress_percentages,
@@ -230,15 +235,19 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
 
                     {props?.commitment_budget != null && (
                         <>
-                            <Col span={12}>
+                            <Col span={24} lg={{ span: 12 }}>
                                 <Card title="Presentase Anggaran Alokasi : Komitmen">
                                     <Row>
                                         <Col
-                                            span={12}
+                                            span={24}
+                                            lg={{ span: 12 }}
                                             style={{ height: "216px" }}
                                         >
                                             <Row>
-                                                <Col span={24}>
+                                                <Col
+                                                    span={24}
+                                                    lg={{ span: 24 }}
+                                                >
                                                     <PieChart
                                                         data={[
                                                             {
@@ -313,7 +322,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                         appendPadding={0}
                                                     />
                                                 </Col>
-                                                <Col span={24}>
+                                                <Col
+                                                    span={24}
+                                                    lg={{ span: 24 }}
+                                                >
                                                     <Row
                                                         gutter={24}
                                                         justify="center"
@@ -372,7 +384,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                 </Col>
                                             </Row>
                                         </Col>
-                                        <Col span={12}>
+                                        <Col span={24} lg={{ span: 12 }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
                                                     props.commitment_budget
@@ -421,15 +433,19 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                 </Card>
                             </Col>
 
-                            <Col span={12}>
+                            <Col span={24} lg={{ span: 12 }}>
                                 <Card title="Presentase Anggaran Komitmen : Realisasi">
                                     <Row>
                                         <Col
-                                            span={12}
+                                            span={24}
+                                            lg={{ span: 12 }}
                                             style={{ width: "216px" }}
                                         >
                                             <Row>
-                                                <Col span={24}>
+                                                <Col
+                                                    span={24}
+                                                    lg={{ span: 24 }}
+                                                >
                                                     <PieChart
                                                         data={[
                                                             {
@@ -515,7 +531,10 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                                     />
                                                 </Col>
 
-                                                <Col span={24}>
+                                                <Col
+                                                    span={24}
+                                                    lg={{ span: 24 }}
+                                                >
                                                     <Row
                                                         gutter={24}
                                                         justify="center"
@@ -575,7 +594,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Row>
                                         </Col>
 
-                                        <Col span={12}>
+                                        <Col span={24} lg={{ span: 12 }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
                                                     props.commitment_budget
@@ -626,12 +645,16 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </>
                     )}
                     {props?.paid_proposal_by_stakeholder != null && (
-                        <Col span={16}>
+                        <Col span={24} lg={{ span: 16 }}>
                             <Card title="Program Berdasarkan Stakeholder">
                                 <Row gutter={24}>
-                                    <Col span={8} style={{ height: "216px" }}>
+                                    <Col
+                                        span={24}
+                                        lg={{ span: 8 }}
+                                        style={{ height: "216px" }}
+                                    >
                                         <Row>
-                                            <Col span={24}>
+                                            <Col span={24} lg={{ span: 24 }}>
                                                 <DonutChart
                                                     data={Object.keys(
                                                         props.paid_proposal_by_stakeholder,
@@ -667,6 +690,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                             <Col
                                                 span={24}
+                                                lg={{ span: 24 }}
                                                 style={{
                                                     textAlign: "center",
                                                 }}
@@ -677,7 +701,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                         </Row>
                                     </Col>
-                                    <Col span={16}>
+                                    <Col span={24} lg={{ span: 16 }}>
                                         <div style={{ height: "216px" }}>
                                             <BarHorizontalChart
                                                 data={Object.keys(
@@ -767,7 +791,11 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
                     {props?.paid_proposal_by_region != null && (
-                        <Col span={8} style={{ height: "auto" }}>
+                        <Col
+                            span={24}
+                            lg={{ span: 8 }}
+                            style={{ height: "auto" }}
+                        >
                             <Card title="Anggaran Per Wilayah">
                                 <div
                                     style={{
@@ -850,12 +878,20 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         </Col>
                     )}
                     {props?.distribution_memo_commitment_percentage != null && (
-                        <Col span={24} style={{ height: "auto" }}>
+                        <Col
+                            span={24}
+                            lg={{ span: 24 }}
+                            style={{ height: "auto" }}
+                        >
                             <Card title="Sebaran Wilayah Bantuan">
                                 <Row>
-                                    <Col span={8} style={{ height: "216px" }}>
+                                    <Col
+                                        span={24}
+                                        lg={{ span: 8 }}
+                                        style={{ height: "216px" }}
+                                    >
                                         <Row>
-                                            <Col span={24}>
+                                            <Col span={24} lg={{ span: 24 }}>
                                                 <PieChart
                                                     data={Object.keys(
                                                         props.distribution_memo_commitment_percentage,
@@ -899,6 +935,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                             <Col
                                                 span={24}
+                                                lg={{ span: 24 }}
                                                 style={{
                                                     textAlign: "center",
                                                 }}
@@ -910,7 +947,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                                             </Col>
                                         </Row>
                                     </Col>
-                                    <Col span={16}>
+                                    <Col span={24} lg={{ span: 16 }}>
                                         <Table
                                             columns={distributionMemoColumns}
                                             dataSource={

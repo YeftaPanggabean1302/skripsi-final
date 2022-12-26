@@ -15,6 +15,7 @@ interface ISelectTableProps<T> extends TableProps<T> {
     ) => void;
     onChange?: (value) => void;
     value?: number[] | string[];
+    disabled?: boolean;
     dataSource: readonly T[];
 }
 
@@ -22,6 +23,7 @@ const SelectTable = ({
     onChange,
     onTableChange,
     value,
+    disabled,
     ...rest
 }: ISelectTableProps<IHasId>) => {
     const rowSelection = {
@@ -30,6 +32,7 @@ const SelectTable = ({
         getCheckboxProps: (record) => ({
             name: record.name,
             value: record.id,
+            disabled,
         }),
     };
 

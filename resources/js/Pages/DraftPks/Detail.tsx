@@ -1,9 +1,5 @@
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import MainContent from "@/Components/Container/MainContent";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
@@ -27,6 +23,7 @@ import {
     Card,
     Col,
     Row,
+    Space,
     Table,
     TableColumnsType,
     TablePaginationConfig,
@@ -119,33 +116,31 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     },
                 ]}
             >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={24}>
-                            <DraftPKSHeader pks={data} permissions={[]} />
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Space
+                            direction="vertical"
+                            size="large"
+                            style={{ width: "100%" }}
+                        >
+                            <Space
+                                direction="vertical"
+                                size={16}
+                                style={{ width: "100%" }}
+                            >
+                                <DraftPKSHeader pks={data} permissions={[]} />
 
-                            <DraftPKSCard pks={data} />
-
-                            <BoxContainer
-                                title={
-                                    <Row justify="space-between" align="middle">
-                                        <Col>
-                                            <Typography.Title
-                                                level={5}
-                                                style={{
-                                                    marginBottom: 0,
-                                                    color: "white",
-                                                }}
-                                            >
-                                                Daftar Dokumen Pendukung
-                                            </Typography.Title>
-                                        </Col>
-                                    </Row>
-                                }
-                                style={{ marginTop: "20px" }}
-                                className="support-document-list"
+                                <DraftPKSCard pks={data} />
+                            </Space>
+                            <BorderedContainer
+                                type="inner"
+                                title="Daftar Dokumen Pendukung"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
                             >
                                 <Table
+                                    className="card-table"
                                     columns={columns}
                                     dataSource={props.list_beneficiary_documents.items.map(
                                         (doc) => ({
@@ -182,10 +177,10 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                                         showSizeChanger: true,
                                     }}
                                 />
-                            </BoxContainer>
-                        </Col>
-                    </Row>
-                </Container>
+                            </BorderedContainer>
+                        </Space>
+                    </Col>
+                </Row>
             </MainContent>
             <LogSidebar>
                 <LogCollapse>

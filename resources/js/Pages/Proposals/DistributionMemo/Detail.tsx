@@ -1,4 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
@@ -23,7 +24,7 @@ import {
     TStateMemo,
 } from "@/Modules/DistributionMemo";
 import { TUserInfo } from "@/Modules/User";
-import { Col, Row } from "antd";
+import { Col, Row, Space } from "antd";
 import React from "react";
 
 type TDataMemosProps = {
@@ -55,31 +56,57 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     },
                 ]}
             >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={24}>
-                            <DistributionMemoHeader
-                                memo={memo?.data}
-                                permissions={
-                                    props.user?.info?.role?.permissions || []
-                                }
-                            />
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Space
+                            direction="vertical"
+                            size="large"
+                            style={{ width: "100%" }}
+                        >
+                            <Space
+                                direction="vertical"
+                                size={16}
+                                style={{ width: "100%" }}
+                            >
+                                <DistributionMemoHeader
+                                    memo={memo?.data}
+                                    permissions={
+                                        props.user?.info?.role?.permissions ||
+                                        []
+                                    }
+                                />
 
-                            <DistributionMemoCard
-                                memo={memo?.data}
-                                stateMemo={stateMemo}
-                            />
+                                <DistributionMemoCard
+                                    memo={memo?.data}
+                                    stateMemo={stateMemo}
+                                />
+                            </Space>
+                            <BorderedContainer
+                                type="inner"
+                                title="Daftar Proposal (Status Approve Proposal)"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
+                            >
+                                <DistributionMemoProposalList
+                                    proposalMemo={proposalMemo}
+                                />
+                            </BorderedContainer>
 
-                            <DistributionMemoProposalList
-                                proposalMemo={proposalMemo}
-                            />
-
-                            <DistributionMemoProposalRecap
-                                proposalMemo={proposalMemo}
-                            />
-                        </Col>
-                    </Row>
-                </Container>
+                            <BorderedContainer
+                                type="inner"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
+                                title="Daftar Proposal (Status Approve Proposal)"
+                            >
+                                <DistributionMemoProposalRecap
+                                    proposalMemo={proposalMemo}
+                                />
+                            </BorderedContainer>
+                        </Space>
+                    </Col>
+                </Row>
             </MainContent>
             <LogSidebar>
                 <LogCollapse>

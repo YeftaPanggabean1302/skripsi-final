@@ -8,7 +8,6 @@ const LogCollapse: LogCollapseInterface = ({ className, ...rest }) => {
     return (
         <Collapse
             bordered={false}
-            defaultActiveKey={["1"]}
             expandIconPosition="end"
             {...rest}
             className={classNames("log-collapse", className)}

@@ -42,14 +42,14 @@ class DistributionMemoLogService
             if (array_key_exists('status', $properties['attributes'])) {
                 if ($properties['attributes']['status'] == ProposalStatus::DONE) {
                     $activities[] = insertLogArray(
-                        'Data Penyaluran Memo done',
+                        'Data Memo Penyaluran done',
                         $item->created_at,
                         $user
                     );
                     continue;
                 } elseif ($properties['attributes']['status'] == ProposalStatus::FEEDBACK) {
                     $activities[] = insertLogArray(
-                        'Data Penyaluran Memo perlu adanya revisi',
+                        'Data Memo Penyaluran perlu adanya revisi',
                         $item->created_at,
                         $user
                     );
@@ -58,14 +58,14 @@ class DistributionMemoLogService
 
                 if (array_key_exists('old', $properties) && $properties['old']['status'] == ProposalStatus::APPROVAL) {
                     $activities[] = insertLogArray(
-                        'Data Penyaluran Memo di approve',
+                        'Data Memo Penyaluran di approve',
                         $item->created_at,
                         $user
                     );
                     continue;
                 }
                 $activities[] = insertLogArray(
-                    'Data Penyaluran Memo berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
+                    'Data Memo Penyaluran berubah status menjadi ' . ucwords(strtolower($properties['attributes']['status'])),
                     $item->created_at,
                     $user
                 );

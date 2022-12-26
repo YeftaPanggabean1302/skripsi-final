@@ -20,6 +20,7 @@ import LogCollapse from "@/Components/Collapse/LogCollapse";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import LogActivityList from "@/Components/List/LogActivity";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewDetail;
@@ -56,9 +57,13 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         { label: "Detail Legal Review", href: null },
                     ]}
                 >
-                    <Container>
-                        <Row gutter={[16, 24]}>
-                            <Col span={24}>
+                    <Row gutter={[16, 24]}>
+                        <Col span={24}>
+                            <Space
+                                direction="vertical"
+                                size="large"
+                                style={{ width: "100%" }}
+                            >
                                 <Row align="middle">
                                     <Col span={12}>
                                         <Typography.Text type="secondary">
@@ -128,7 +133,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         type="primary"
                                                         href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                     >
-                                                        Keputusan Kepala DH
+                                                        Persetujuan Kepala DH
                                                     </Button>
                                                 )}
                                             {data.status ===
@@ -143,7 +148,7 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         type="ghost"
                                                         href={`${Route.LegalReview}/${data.id}${Route.LegalReviewApproval}`}
                                                     >
-                                                        Keputusan Staff TJSL
+                                                        Persetujuan Staff TJSL
                                                     </Button>
                                                 )}
                                             {data.status ===
@@ -162,13 +167,12 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         </Space>
                                     </Col>
                                 </Row>
-                                <Card
-                                    style={{
-                                        border: "1px solid #dadada",
-                                        marginTop: "2rem",
-                                    }}
+
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Legal Review"
                                 >
-                                    <Row>
+                                    <Row gutter={[24, 24]}>
                                         <Col span={24}>
                                             <Row
                                                 gutter={[16, 24]}
@@ -270,11 +274,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     <Typography.Link
                                                         target="_blank"
                                                         href={
-                                                            data
-                                                                .attachment_final_submissions
+                                                            data.pks
+                                                                .attachment_sheets
                                                                 ?.length > 0 &&
-                                                            data
-                                                                .attachment_final_submissions[0]
+                                                            data.pks
+                                                                .attachment_sheets[0]
                                                                 .upload_file_url
                                                         }
                                                         style={{
@@ -283,11 +287,11 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                         }}
                                                         italic
                                                     >
-                                                        {data
-                                                            .attachment_final_submissions
+                                                        {data.pks
+                                                            .attachment_sheets
                                                             ?.length > 0 &&
-                                                            data
-                                                                .attachment_final_submissions[0]
+                                                            data.pks
+                                                                .attachment_sheets[0]
                                                                 .upload_file}
                                                     </Typography.Link>
                                                 </Col>
@@ -397,10 +401,10 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                             )}
                                         </Col>
                                     </Row>
-                                </Card>
-                            </Col>
-                        </Row>
-                    </Container>
+                                </BorderedContainer>
+                            </Space>
+                        </Col>
+                    </Row>
                 </MainContent>
                 <LogSidebar>
                     <LogCollapse>

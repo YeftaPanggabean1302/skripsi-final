@@ -210,7 +210,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                         handleHeadcountApproval
                                                     }
                                                 >
-                                                    Keputusan Headcount
+                                                    Persetujuan Headcount
                                                 </Button>
                                             )}
 
@@ -223,7 +223,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     }}
                                                     onClick={handleFPKKApproval}
                                                 >
-                                                    Keputusan FPKK
+                                                    Persetujuan FPKK
                                                 </Button>
                                             )}
                                             {isHasPermissionUploadFinalFPKK && (
@@ -235,7 +235,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     }}
                                                     onClick={handleUploadFPKK}
                                                 >
-                                                    Upload FPKK
+                                                    Upload Final FPKK
                                                 </Button>
                                             )}
 

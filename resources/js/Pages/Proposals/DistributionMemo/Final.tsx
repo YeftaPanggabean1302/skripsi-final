@@ -15,6 +15,7 @@ import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataUploadFinal> = yup.object().shape({
     upload_file: yup.string().required("File Wajib Diisi"),
@@ -76,16 +77,17 @@ const DistributionMemoFinalUpload = (
                     },
                 ]}
             >
-                <ContainerForm title="Upload Memo Penyaluran Final">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadFinal}
-                        layout="vertical"
-                        disabled={isLoading}
-                    >
+                {" "}
+                <Form
+                    labelCol={{ span: 24 }}
+                    labelAlign="left"
+                    colon={false}
+                    style={{ width: "100%" }}
+                    onFinish={handleUploadFinal}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload Memo Penyaluran Final">
                         <Row gutter={20}>
                             <Col>
                                 <div>
@@ -110,30 +112,28 @@ const DistributionMemoFinalUpload = (
                                     control={control}
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
-                                    module="distribution-memos"
-                                    prefix="distributionMemo"
+                                    module="distribution-memo"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept={pdfFileType}
                                 />
                             </Col>
                         </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                        <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={isLoading}
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

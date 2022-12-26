@@ -11,6 +11,7 @@ import { TFormWhatsappTemplate } from "@/Modules/WhatsappTemplate";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormWhatsappTemplate> = yup.object().shape({
     name: yup.string().required("Field Nama wajib diisi"),
@@ -64,15 +65,14 @@ const CreatePage = () => {
                         },
                     ]}
                 >
-                    <ContainerForm title="Tambah Whatsapp Template">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Tambah Whatsapp Template">
                             <Form.Item
                                 rules={[yupSync("name")]}
                                 label="Nama"
@@ -103,8 +103,8 @@ const CreatePage = () => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

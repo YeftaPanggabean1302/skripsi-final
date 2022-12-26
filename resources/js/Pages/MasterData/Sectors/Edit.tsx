@@ -20,6 +20,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormSectors, TPropsSector } from "@/Modules/Sectors";
 import { createYupSync, MoneyFormatter } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const DummyYears = [
     {
@@ -83,22 +84,20 @@ const CreatePage = ({ data }: TPropsSector) => {
                         },
                     ]}
                 >
-                    <ContainerForm title="Edit Sektor">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            initialValues={{
-                                name: data.name,
-                                description: data.description,
-                                year: data.year,
-                                budget_amount: data.budget_amount,
-                                is_active: data.is_active,
-                            }}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        initialValues={{
+                            name: data.name,
+                            description: data.description,
+                            year: data.year,
+                            budget_amount: data.budget_amount,
+                            is_active: data.is_active,
+                        }}
+                    >
+                        <ZenContainer title="Edit Sektor">
                             <Form.Item
                                 name="name"
                                 label="Nama Sektor"
@@ -152,7 +151,7 @@ const CreatePage = ({ data }: TPropsSector) => {
                                 rules={[yupSync("is_active")]}
                                 valuePropName="checked"
                             >
-                                <Checkbox>Status</Checkbox>
+                                <Checkbox>Aktif</Checkbox>
                             </Form.Item>
 
                             <Row justify="start">
@@ -169,8 +168,8 @@ const CreatePage = ({ data }: TPropsSector) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

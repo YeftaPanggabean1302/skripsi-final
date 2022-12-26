@@ -16,9 +16,10 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import { useLoading } from "@/Modules/Common";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+    is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
         then: yup.string().required("Field Masukan wajib diisi"),
@@ -68,7 +69,7 @@ const DistributionMemoApproval = (
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
@@ -91,71 +92,52 @@ const DistributionMemoApproval = (
                         href: `${Route.DistributionMemo}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan Memo Penyaluran",
+                        label: "Persetujuan Memo Penyaluran",
                         href: `${Route.DistributionMemo}/${props?.id}/approval`,
                     },
                 ]}
             >
                 <Form
                     form={form}
-                    labelCol={{ span: 6 }}
-                    labelAlign="right"
                     colon={false}
-                    style={{ width: "100%", marginTop: "2rem" }}
                     onFinish={onSubmit}
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <Container>
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <ControlledSelectInput
-                                    name="is_approve"
-                                    label="Keputusan"
-                                    placeholder="Pilih Keputusan"
-                                    control={control}
-                                    options={isApproveOption}
-                                    labelCol={{ xs: 24 }}
-                                />
-                            </Col>
-                        </Row>
+                    <ZenContainer title="Persetujuan Memo">
+                        <ControlledSelectInput
+                            name="is_approve"
+                            label="Persetujuan"
+                            placeholder="Pilih Persetujuan"
+                            control={control}
+                            options={isApproveOption}
+                            labelCol={{ xs: 24 }}
+                        />
 
                         {watch("is_approve") === 0 && (
-                            <Row justify="center">
-                                <Col xl={12}>
-                                    <ControlledTextAreaInput
-                                        control={control}
-                                        name="notes"
-                                        label="Masukan"
-                                        labelCol={{ xs: 24 }}
-                                        placeholder="Masukan"
-                                    />
-                                </Col>
-                            </Row>
+                            <ControlledTextAreaInput
+                                control={control}
+                                name="notes"
+                                label="Masukan"
+                                labelCol={{ xs: 24 }}
+                                placeholder="Masukan"
+                            />
                         )}
-                    </Container>
 
-                    <Row
-                        align="middle"
-                        justify="center"
-                        style={{ marginTop: "2rem" }}
-                    >
-                        <Col xl={12}>
-                            <Space direction="horizontal">
-                                <Button type="ghost" onClick={cancelHandler}>
-                                    Batal
-                                </Button>
+                        <Space direction="horizontal">
+                            <Button type="ghost" onClick={cancelHandler}>
+                                Batal
+                            </Button>
 
-                                <Button
-                                    loading={isLoading}
-                                    type="primary"
-                                    htmlType="submit"
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Col>
-                    </Row>
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>

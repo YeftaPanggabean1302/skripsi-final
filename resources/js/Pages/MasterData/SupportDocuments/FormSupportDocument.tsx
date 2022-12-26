@@ -20,6 +20,7 @@ import {
 } from "@/Modules/SupportDocument";
 import { setServerError, useServerError } from "@/Utils/error";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormSupportDocument> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -53,6 +54,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                       name: data.name,
                   }
                 : {
+                      document_types: [],
                       is_active: false,
                   },
         });
@@ -135,168 +137,148 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                 ]}
             >
                 <Form
-                    labelCol={{ span: 6 }}
-                    labelAlign="right"
                     colon={false}
-                    style={{ width: "100%", marginTop: "2rem" }}
+                    layout="vertical"
                     onFinish={onSubmit}
                     disabled={isLoading}
                 >
-                    <Container>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                <ControlledTextInput
-                                    control={control}
-                                    name="name"
-                                    label="Nama Dokumen"
-                                    placeholder="Nama Dokumen"
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                <ControlledSelectInput
-                                    name="module"
-                                    label="Module"
-                                    placeholder="Pilih Module"
-                                    control={control}
-                                    options={moduleOptions}
-                                    labelCol={{ xs: 6 }}
-                                />
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={12}>
-                                <ControlledSwitchInput
-                                    control={control}
-                                    name="is_active"
-                                    label="Status"
-                                />
-                            </Col>
-                        </Row>
+                    <ZenContainer title="Tambah Document Pendukung">
+                        <ControlledTextInput
+                            control={control}
+                            name="name"
+                            label="Nama Dokumen"
+                            placeholder="Nama Dokumen"
+                        />
+                        <ControlledSelectInput
+                            name="module"
+                            label="Module"
+                            placeholder="Pilih Module"
+                            control={control}
+                            options={moduleOptions}
+                        />
+                        <ControlledSwitchInput
+                            control={control}
+                            name="is_active"
+                            label="Status"
+                        />
 
-                        <Row justify="start" align="top">
-                            <Col xl={3}>
-                                <p className="label">Tipe Dokumen</p>
-                            </Col>
+                        <Form.Item label="Tipe Dokumen">
+                            <Row justify="start" align="top">
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="PDF"
+                                        title="PDF"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
 
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="PDF"
-                                    title="PDF"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="XLS"
+                                        title="XLS"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
 
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="XLS"
-                                    title="XLS"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="JPG/JPEG"
+                                        title="JPG/JPEG"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
+                            </Row>
+                            <Row justify="start" align="top">
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="DOCX"
+                                        title="DOCX"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
 
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="JPG/JPEG"
-                                    title="JPG/JPEG"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
-                        </Row>
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="XLSX"
+                                        title="XLSX"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
+                            </Row>
+                            <Row justify="start" align="top">
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="DOC"
+                                        title="DOC"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
 
-                        <Row justify="start" align="top">
-                            <Col xl={3}></Col>
+                                <Col xl={8}>
+                                    <ControlledMultipleCheckbox
+                                        currentValue={getValues(
+                                            "document_types",
+                                        )}
+                                        control={control}
+                                        name="document_types"
+                                        value="PNG"
+                                        title="PNG"
+                                        label="Tipe Dokumen"
+                                        showLabel={false}
+                                    />
+                                </Col>
+                            </Row>
+                        </Form.Item>
 
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="DOCX"
-                                    title="DOCX"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
-
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="XLSX"
-                                    title="XLSX"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
-                        </Row>
-
-                        <Row justify="start" align="top">
-                            <Col xl={3}></Col>
-
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="DOC"
-                                    title="DOC"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
-
-                            <Col xl={3}>
-                                <ControlledMultipleCheckbox
-                                    currentValue={getValues("document_types")}
-                                    control={control}
-                                    name="document_types"
-                                    value="PNG"
-                                    title="PNG"
-                                    label="Tipe Dokumen"
-                                    showLabel={false}
-                                />
-                            </Col>
-                        </Row>
-                    </Container>
-
-                    <Row
-                        align="middle"
-                        justify="end"
-                        style={{ marginTop: "2rem" }}
-                    >
                         <Space direction="horizontal">
+                            <Button type="ghost" onClick={cancelHandler}>
+                                Batal
+                            </Button>
                             <Button
                                 loading={isLoading}
                                 type="primary"
-                                className="btn-success"
                                 htmlType="submit"
                             >
                                 Kirim
                             </Button>
-                            <Button
-                                type="primary"
-                                className="btn-danger"
-                                onClick={cancelHandler}
-                            >
-                                Kembali
-                            </Button>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>

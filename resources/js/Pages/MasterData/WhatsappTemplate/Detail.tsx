@@ -21,67 +21,65 @@ const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
                     { label: "Detail Whatsapp Template", href: null },
                 ]}
             >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={24}>
-                            <Row
-                                justify="space-between"
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Row
+                            justify="space-between"
+                            style={{
+                                width: "100%",
+                            }}
+                        >
+                            <Typography.Title
+                                level={2}
                                 style={{
-                                    width: "100%",
+                                    color: "#007AA9",
                                 }}
-                            >
-                                <Typography.Title
-                                    level={2}
-                                    style={{
-                                        color: "#007AA9",
-                                    }}
-                                ></Typography.Title>
-                                <Space direction="horizontal" size={10}>
-                                    <Button type="ghost">
-                                        <Link
-                                            href={`${Route.UpdateWhatsappTemplate}/${data.data.id}`}
-                                        >
-                                            Edit
-                                        </Link>
-                                    </Button>
-                                </Space>
-                            </Row>
-                            <Row className="detail-card">
-                                <Col span={24}>
-                                    <Descriptions
-                                        title=""
-                                        column={{
-                                            xxl: 1,
-                                            xl: 1,
-                                            lg: 1,
-                                            md: 1,
-                                            sm: 1,
-                                            xs: 1,
-                                        }}
-                                        colon={false}
-                                        labelStyle={{
-                                            color: "#919EAB",
-                                            width: 200,
-                                        }}
-                                        bordered
+                            ></Typography.Title>
+                            <Space direction="horizontal" size={10}>
+                                <Button type="ghost">
+                                    <Link
+                                        href={`${Route.UpdateWhatsappTemplate}/${data.data.id}`}
                                     >
-                                        <Descriptions.Item label="Nama">
-                                            {data.data.name}
-                                        </Descriptions.Item>
-                                        <Descriptions.Item label="Namespace">
-                                            {data.data.namespace}
-                                        </Descriptions.Item>
-                                        <Descriptions.Item label="Status">
-                                            {data.data.is_active
-                                                ? "Aktif"
-                                                : "Tidak Aktif"}
-                                        </Descriptions.Item>
-                                    </Descriptions>
-                                </Col>
-                            </Row>
-                        </Col>
-                    </Row>
-                </Container>
+                                        Edit
+                                    </Link>
+                                </Button>
+                            </Space>
+                        </Row>
+                        <Row className="detail-card">
+                            <Col span={24}>
+                                <Descriptions
+                                    title=""
+                                    column={{
+                                        xxl: 1,
+                                        xl: 1,
+                                        lg: 1,
+                                        md: 1,
+                                        sm: 1,
+                                        xs: 1,
+                                    }}
+                                    colon={false}
+                                    labelStyle={{
+                                        color: "#919EAB",
+                                        width: 200,
+                                    }}
+                                    bordered
+                                >
+                                    <Descriptions.Item label="Nama">
+                                        {data.data.name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Namespace">
+                                        {data.data.namespace}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
+                                        {data.data.is_active
+                                            ? "Aktif"
+                                            : "Tidak Aktif"}
+                                    </Descriptions.Item>
+                                </Descriptions>
+                            </Col>
+                        </Row>
+                    </Col>
+                </Row>
             </MainContent>
         </Main>
     );

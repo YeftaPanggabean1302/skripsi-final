@@ -1,6 +1,15 @@
 import { Link } from "@inertiajs/inertia-react";
 import { TDataSupportDocument } from "../../../Modules/SupportDocument";
-import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Descriptions,
+    Modal,
+    Row,
+    Space,
+    Tag,
+    Typography,
+} from "antd";
 import React from "react";
 import Container from "../../../Components/Container/Container";
 import { EndpointRoute, Route } from "../../../Enums/Route";
@@ -52,73 +61,69 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
                     },
                 ]}
             >
-                <Row
-                    justify="end"
-                    style={{
-                        width: "100%",
-                    }}
-                >
-                    <Space direction="horizontal" size={10}>
-                        <Button type="ghost">
-                            <Link
-                                href={`${Route.UpdateSupportDocument}/${data?.id}`}
-                            >
-                                Edit
-                            </Link>
-                        </Button>
-                        <Button danger onClick={handleDelete} type="primary">
-                            Hapus
-                        </Button>
-                    </Space>
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Row
+                            justify="end"
+                            style={{
+                                width: "100%",
+                            }}
+                        >
+                            <Space direction="horizontal" size={10}>
+                                <Button type="ghost">
+                                    <Link
+                                        href={`${Route.UpdateSupportDocument}/${data?.id}`}
+                                    >
+                                        Edit
+                                    </Link>
+                                </Button>
+                                <Button
+                                    danger
+                                    onClick={handleDelete}
+                                    type="primary"
+                                >
+                                    Hapus
+                                </Button>
+                            </Space>
+                        </Row>
+                        <Row className="detail-card">
+                            <Col span={24}>
+                                <Descriptions
+                                    title=""
+                                    column={{
+                                        xxl: 1,
+                                        xl: 1,
+                                        lg: 1,
+                                        md: 1,
+                                        sm: 1,
+                                        xs: 1,
+                                    }}
+                                    colon={false}
+                                    labelStyle={{
+                                        color: "#919EAB",
+                                        width: 200,
+                                    }}
+                                    bordered
+                                >
+                                    <Descriptions.Item label="Nama Dokumen">
+                                        {data?.name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Modul">
+                                        {data?.module}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
+                                        {data?.is_active
+                                            ? "Aktif"
+                                            : "Tidak Aktif"}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Tipe Dokumen">
+                                        {data?.document_types}
+                                    </Descriptions.Item>
+                                </Descriptions>
+                            </Col>
+                        </Row>
+                    </Col>
                 </Row>
-                <Container>
-                    <Space
-                        size="large"
-                        direction="vertical"
-                        style={{ width: "100%" }}
-                    >
-                        <Row justify="start">
-                            <Col xl={3}>
-                                <p className="label">Nama Dokumen</p>
-                            </Col>
-                            <Col xl={6}>
-                                <Typography.Text type="secondary">
-                                    {data?.name}
-                                </Typography.Text>
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={3}>
-                                <p className="label">Modul</p>
-                            </Col>
-                            <Col xl={6}>
-                                <Typography.Text type="secondary">
-                                    {data?.module}
-                                </Typography.Text>
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={3}>
-                                <p className="label">Status</p>
-                            </Col>
-                            <Col xl={6}>
-                                <Tag color={data?.is_active ? "green" : "red"}>
-                                    {data?.is_active ? "Active" : "Not Active"}
-                                </Tag>
-                            </Col>
-                        </Row>
-                        <Row justify="start">
-                            <Col xl={3}>
-                                <p className="label">Tipe Dokumen</p>
-                            </Col>
-                            <Col xl={6}>
-                                <Typography.Text type="secondary">
-                                    {data?.document_types}
-                                </Typography.Text>
-                            </Col>
-                        </Row>
-                    </Space>
-                </Container>
             </MainContent>
         </Main>
     );

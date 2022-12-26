@@ -15,6 +15,7 @@ import React from "react";
 import * as yup from "yup";
 import { TDataFinalUploadSPMForm } from "@/Modules/SPM";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadSPMForm> = yup.object().shape({
     upload_file: yup.string().required("File Wajib Diisi"),
@@ -68,16 +69,13 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                     { label: "Upload SPM Final", href: null },
                 ]}
             >
-                <ContainerForm title="Upload SPM Final">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadFormBastFinal}
-                        layout="vertical"
-                        disabled={isLoading}
-                    >
+                <Form
+                    colon={false}
+                    onFinish={handleUploadFormBastFinal}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload SPM Final">
                         <Row gutter={20}>
                             <Col>
                                 <div>
@@ -103,29 +101,27 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
                                     module="spm"
-                                    prefix="spm"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept={pdfFileType}
                                 />
                             </Col>
                         </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={isLoading}
-                                >
-                                    Simpan
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                        <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                disabled={isLoading}
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

@@ -251,7 +251,7 @@ class FpkkCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @param FpkkFinalUploadRequest $request
      * @param int $id

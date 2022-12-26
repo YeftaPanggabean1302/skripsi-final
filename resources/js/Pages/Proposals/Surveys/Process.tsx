@@ -1,7 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormSurvey } from "@/Modules/Proposals";
@@ -21,6 +21,7 @@ import { Permission } from "@/Enums/Permission";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormSurvey> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
@@ -87,21 +88,9 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                         { label: "Survey Lapangan", href: null },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Survey"
+                        footerActions={[
                             <Row
                                 justify="end"
                                 style={{ padding: "0.5rem 1.5rem" }}
@@ -125,7 +114,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -208,12 +197,13 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                             </Title>
                                             <ControlledFileInput
                                                 accept={docFileType}
-                                                placeholder="File"
+                                                placeholder="Tambah File"
                                                 label=""
                                                 control={control}
                                                 name="upload_file"
                                                 labelCol={{ xs: 24 }}
-                                                module="surveys"
+                                                module="proposal-survey"
+                                                prefix="attachment"
                                             />
                                         </Col>
                                         <Col
@@ -244,7 +234,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                 </Form>
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

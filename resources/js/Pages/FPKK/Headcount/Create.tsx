@@ -11,7 +11,6 @@ import {
 import React, { useMemo } from "react";
 import * as yup from "yup";
 
-import ContainerForm from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
@@ -20,6 +19,7 @@ import { TFormHeadcountFPKK } from "@/Modules/FPKK";
 import { TDataHeadcount } from "@/Modules/Headcount";
 import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface IPropsCreateHeadcount {
     headcountsData: TDataHeadcount[];
@@ -95,15 +95,15 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                         { label: "Tambah Headcount", href: null },
                     ]}
                 >
-                    <ContainerForm title="Tambah Headcount">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        style={{ width: "100%" }}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Tambah Headcount">
                             <Form.Item
                                 name="headcount_id"
                                 label="Beban Headcount"
@@ -206,8 +206,8 @@ const CreateHeadcountPage = (props: IPropsCreateHeadcount) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

@@ -1,3 +1,4 @@
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import { Route } from "@/Enums/Route";
 import { MemoStatus, TDataMemo, TStateMemo } from "@/Modules/DistributionMemo";
 import { Card, Col, Row, Typography } from "antd";
@@ -13,12 +14,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
     stateMemo,
 }) => {
     return (
-        <Card
-            style={{
-                border: "1px solid #dadada",
-                marginTop: "2rem",
-            }}
-        >
+        <BorderedContainer type="inner" title="Detail Memo Penyaluran">
             <Row gutter={[24, 24]}>
                 <Col span={24}>
                     <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
@@ -94,7 +90,7 @@ const DistributionMemoCard: React.FC<IDistributionMemoCardProps> = ({
                     )}
                 </Col>
             </Row>
-        </Card>
+        </BorderedContainer>
     );
 };
 

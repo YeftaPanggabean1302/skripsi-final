@@ -3,7 +3,6 @@ import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import {
     Button,
-    Card,
     Col,
     Form,
     InputNumber,
@@ -40,6 +39,7 @@ import { assessmentTypeOption } from "@/Modules/Proposals/Data/Assessment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 type TPropsAssessment = {
     download_template_assessment: string;
@@ -168,21 +168,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         { label: "Form Proses Assessment", href: null },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Assessment"
+                        footerActions={[
                             <Row
                                 justify="end"
                                 style={{ padding: "0.5rem 1.5rem" }}
@@ -216,7 +204,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -419,8 +407,9 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                             >
                                                 <UploadTemplateInput
                                                     accept={docFileType}
-                                                    module="assessments"
-                                                    placeholder="Upload File Assessment"
+                                                    module="proposal-assessment"
+                                                    prefix="attachment"
+                                                    placeholder="Tambah File"
                                                     templateUrl={
                                                         download_template_assessment
                                                     }
@@ -431,7 +420,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                 </Form>
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

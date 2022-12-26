@@ -1,5 +1,7 @@
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import GhostContainer from "@/Components/Container/GhostContainer";
 import MainContent from "@/Components/Container/MainContent";
 import RichTextInput from "@/Components/Form/Inputs/RichTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
@@ -63,10 +65,13 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
     body: yup.string().required("Field body wajib diisi"),
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
-    subject: yup.string().when("send_via", {
-        is: "email",
-        then: yup.string().required("Field judul wajib diisi"),
-    }),
+    subject: yup
+        .string()
+        .required()
+        .when("send_via", {
+            is: "email",
+            then: yup.string().required("Field judul wajib diisi"),
+        }),
     whatsapp_template_id: yup
         .number()
         .required()
@@ -147,305 +152,262 @@ const Create = (props: TProps): JSX.Element => {
                 <Form
                     form={form}
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={handleSubmit}
                     layout="vertical"
                     initialValues={{
                         send_via: "email",
                     }}
                 >
-                    <Space
-                        direction="vertical"
-                        size="middle"
-                        style={{ display: "flex" }}
+                    <BorderedContainer
+                        type="inner"
+                        title="Tambah Reminder"
+                        extra={
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        }
                     >
-                        <Row align="middle" justify="space-between">
-                            <HeaderTitle title="" />
-
-                            <Space direction="horizontal">
-                                <Button
-                                    loading={isLoading}
-                                    type="primary"
-                                    htmlType="submit"
+                        <Row gutter={30}>
+                            <Col md={{ span: 12 }}>
+                                <Form.Item
+                                    name="name"
+                                    label="Nama Reminder"
+                                    rules={[yupSync("name")]}
                                 >
-                                    Simpan
-                                </Button>
-                            </Space>
+                                    <Select
+                                        placeholder="Pilih Reminder"
+                                        options={reminder_name_options}
+                                    />
+                                </Form.Item>
+
+                                <Form.Item
+                                    name="duration_day"
+                                    label="Durasi (Hari)"
+                                    rules={[yupSync("duration_day")]}
+                                >
+                                    <Input
+                                        type="number"
+                                        placeholder="Jumlah hari penyelesaian tiap langkah"
+                                    />
+                                </Form.Item>
+
+                                <Form.Item
+                                    name="remind_day"
+                                    label="Reminder (Hari)"
+                                    rules={[yupSync("remind_day")]}
+                                >
+                                    <Input
+                                        type="number"
+                                        placeholder="Jumlah hari sebelum hari H"
+                                    />
+                                </Form.Item>
+
+                                <Form.Item
+                                    name="is_repeat"
+                                    label="Repeat"
+                                    rules={[yupSync("is_repeat")]}
+                                    valuePropName="checked"
+                                >
+                                    <Switch />
+                                </Form.Item>
+
+                                {watchIsRepeat && (
+                                    <Form.Item
+                                        name="every"
+                                        label="Every"
+                                        rules={[yupSync("every")]}
+                                    >
+                                        <Select
+                                            placeholder="Reminder diulang tiap?"
+                                            options={reminder_every_options}
+                                        />
+                                    </Form.Item>
+                                )}
+
+                                <Form.Item
+                                    name="is_active"
+                                    label="Status"
+                                    rules={[yupSync("is_active")]}
+                                    valuePropName="checked"
+                                >
+                                    <Switch />
+                                </Form.Item>
+
+                                <Form.Item
+                                    name="send_via"
+                                    label="Send via"
+                                    rules={[yupSync("send_via")]}
+                                >
+                                    <Radio.Group buttonStyle="solid">
+                                        <Radio.Button value="email">
+                                            Email
+                                        </Radio.Button>
+                                        <Radio.Button value="whatsapp">
+                                            WhatsApp
+                                        </Radio.Button>
+                                    </Radio.Group>
+                                </Form.Item>
+
+                                <Form.Item
+                                    name="to_id"
+                                    label="To"
+                                    rules={[yupSync("to_id")]}
+                                >
+                                    <Select
+                                        placeholder="Kepada"
+                                        options={TosData?.data.data}
+                                        optionFilterProp="label"
+                                        showSearch
+                                        virtual
+                                        allowClear
+                                    />
+                                </Form.Item>
+
+                                {watchSendVia === "email" && (
+                                    <>
+                                        <Form.Item
+                                            name="cc"
+                                            label="Cc"
+                                            rules={[yupSync("cc")]}
+                                            normalize={(value) => {
+                                                if (value.length) {
+                                                    return value.join(",");
+                                                } else {
+                                                    return;
+                                                }
+                                            }}
+                                        >
+                                            <TagInput placeholder="Cc" />
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            name="bcc"
+                                            label="Bcc"
+                                            rules={[yupSync("bcc")]}
+                                            normalize={(value) => {
+                                                if (value.length) {
+                                                    return value.join(",");
+                                                } else {
+                                                    return;
+                                                }
+                                            }}
+                                        >
+                                            <TagInput placeholder="Bcc" />
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            name="subject"
+                                            label="Judul"
+                                            rules={[yupSync("subject")]}
+                                        >
+                                            <Input placeholder="Judul" />
+                                        </Form.Item>
+                                    </>
+                                )}
+                                {watchSendVia === "whatsapp" && (
+                                    <>
+                                        <Form.Item
+                                            name="whatsapp_template_id"
+                                            label="Template Name"
+                                            rules={[
+                                                yupSync("whatsapp_template_id"),
+                                            ]}
+                                        >
+                                            <Select
+                                                options={
+                                                    props.whatsapp_template_options
+                                                }
+                                                placeholder="Template Name dari jatis"
+                                            />
+                                        </Form.Item>
+                                    </>
+                                )}
+                            </Col>
                         </Row>
 
-                        <BoxContainer
-                            title={
-                                <Typography.Title
-                                    style={{ color: "white" }}
-                                    level={5}
+                        <Row gutter={30}>
+                            <Col span={12}>
+                                <Form.Item
+                                    name="body"
+                                    label={
+                                        watchSendVia === "email"
+                                            ? "Body"
+                                            : "Keterangan"
+                                    }
+                                    rules={[yupSync("body")]}
                                 >
-                                    Tambah Reminder
-                                </Typography.Title>
-                            }
-                        >
-                            <Container>
-                                <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
-                                        <Form.Item
-                                            name="name"
-                                            label="Nama Reminder"
-                                            rules={[yupSync("name")]}
+                                    <RichTextInput
+                                        ref={inputBodyRef}
+                                        placeholder="Body"
+                                    />
+                                </Form.Item>
+                            </Col>
+                            {watchSendVia === "email" && (
+                                <Col span={12}>
+                                    <Form.Item label="Variable Templates">
+                                        <div
+                                            style={{
+                                                height: 350,
+                                                overflow: "auto",
+                                            }}
                                         >
-                                            <Select
-                                                placeholder="Pilih Reminder"
-                                                options={reminder_name_options}
-                                            />
-                                        </Form.Item>
-
-                                        <Form.Item
-                                            name="duration_day"
-                                            label="Durasi (Hari)"
-                                            rules={[yupSync("duration_day")]}
-                                        >
-                                            <Input
-                                                type="number"
-                                                placeholder="Jumlah hari penyelesaian tiap langkah"
-                                            />
-                                        </Form.Item>
-
-                                        <Form.Item
-                                            name="remind_day"
-                                            label="Reminder (Hari)"
-                                            rules={[yupSync("remind_day")]}
-                                        >
-                                            <Input
-                                                type="number"
-                                                placeholder="Jumlah hari sebelum hari H"
-                                            />
-                                        </Form.Item>
-
-                                        <Form.Item
-                                            name="is_repeat"
-                                            label="Repeat"
-                                            rules={[yupSync("is_repeat")]}
-                                            valuePropName="checked"
-                                        >
-                                            <Switch />
-                                        </Form.Item>
-
-                                        {watchIsRepeat && (
-                                            <Form.Item
-                                                name="every"
-                                                label="Every"
-                                                rules={[yupSync("every")]}
-                                            >
-                                                <Select
-                                                    placeholder="Reminder diulang tiap?"
-                                                    options={
-                                                        reminder_every_options
-                                                    }
-                                                />
-                                            </Form.Item>
-                                        )}
-
-                                        <Form.Item
-                                            name="is_active"
-                                            label="Status"
-                                            rules={[yupSync("is_active")]}
-                                            valuePropName="checked"
-                                        >
-                                            <Switch />
-                                        </Form.Item>
-
-                                        <Form.Item
-                                            name="send_via"
-                                            label="Send via"
-                                            rules={[yupSync("send_via")]}
-                                        >
-                                            <Radio.Group buttonStyle="solid">
-                                                <Radio.Button value="email">
-                                                    Email
-                                                </Radio.Button>
-                                                <Radio.Button value="whatsapp">
-                                                    WhatsApp
-                                                </Radio.Button>
-                                            </Radio.Group>
-                                        </Form.Item>
-
-                                        <Form.Item
-                                            name="to_id"
-                                            label="To"
-                                            rules={[yupSync("to_id")]}
-                                        >
-                                            <Select
-                                                placeholder="Kepada"
-                                                options={TosData?.data.data}
-                                                optionFilterProp="label"
-                                                showSearch
-                                                virtual
-                                                allowClear
-                                            />
-                                        </Form.Item>
-
-                                        {watchSendVia === "email" && (
-                                            <>
-                                                <Form.Item
-                                                    name="cc"
-                                                    label="Cc"
-                                                    rules={[yupSync("cc")]}
-                                                    normalize={(value) => {
-                                                        if (value.length) {
-                                                            return value.join(
-                                                                ",",
-                                                            );
-                                                        } else {
-                                                            return;
-                                                        }
-                                                    }}
-                                                >
-                                                    <TagInput placeholder="Cc" />
-                                                </Form.Item>
-
-                                                <Form.Item
-                                                    name="bcc"
-                                                    label="Bcc"
-                                                    rules={[yupSync("bcc")]}
-                                                    normalize={(value) => {
-                                                        if (value.length) {
-                                                            return value.join(
-                                                                ",",
-                                                            );
-                                                        } else {
-                                                            return;
-                                                        }
-                                                    }}
-                                                >
-                                                    <TagInput placeholder="Bcc" />
-                                                </Form.Item>
-
-                                                <Form.Item
-                                                    name="subject"
-                                                    label="Judul"
-                                                    rules={[yupSync("subject")]}
-                                                >
-                                                    <Input placeholder="Judul" />
-                                                </Form.Item>
-                                            </>
-                                        )}
-                                        {watchSendVia === "whatsapp" && (
-                                            <>
-                                                <Form.Item
-                                                    name="whatsapp_template_id"
-                                                    label="Template Name"
-                                                    rules={[
-                                                        yupSync(
-                                                            "whatsapp_template_id",
-                                                        ),
-                                                    ]}
-                                                >
-                                                    <Select
-                                                        options={
-                                                            props.whatsapp_template_options
-                                                        }
-                                                        placeholder="Template Name dari jatis"
-                                                    />
-                                                </Form.Item>
-                                            </>
-                                        )}
-                                    </Col>
-                                </Row>
-
-                                <Row gutter={30}>
-                                    <Col span={12}>
-                                        <Form.Item
-                                            name="body"
-                                            label={
-                                                watchSendVia === "email"
-                                                    ? "Body"
-                                                    : "Keterangan"
-                                            }
-                                            rules={[yupSync("body")]}
-                                        >
-                                            <RichTextInput
-                                                ref={inputBodyRef}
-                                                placeholder="Body"
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                    {watchSendVia === "email" && (
-                                        <Col span={12}>
-                                            <Form.Item label="Variable Templates">
-                                                <div
-                                                    style={{
-                                                        height: 350,
-                                                        overflow: "auto",
-                                                    }}
-                                                >
-                                                    <List
-                                                        dataSource={
-                                                            (watchSendVia ===
-                                                                "whatsapp" &&
-                                                                templateVariables.filter(
-                                                                    (
-                                                                        variable,
-                                                                    ) =>
-                                                                        !excludeWhatsappVariables.includes(
-                                                                            variable.name,
-                                                                        ),
-                                                                )) ||
-                                                            (watchSendVia ===
-                                                                "email" &&
-                                                                templateVariables) ||
-                                                            []
-                                                        }
-                                                        renderItem={(item) => (
-                                                            <List.Item
-                                                                key={item.name}
-                                                            >
-                                                                <Row
-                                                                    gutter={12}
-                                                                    align="middle"
-                                                                    style={{
-                                                                        width: "100%",
-                                                                    }}
+                                            <List
+                                                dataSource={
+                                                    (watchSendVia ===
+                                                        "whatsapp" &&
+                                                        templateVariables.filter(
+                                                            (variable) =>
+                                                                !excludeWhatsappVariables.includes(
+                                                                    variable.name,
+                                                                ),
+                                                        )) ||
+                                                    (watchSendVia === "email" &&
+                                                        templateVariables) ||
+                                                    []
+                                                }
+                                                renderItem={(item) => (
+                                                    <List.Item key={item.name}>
+                                                        <Row
+                                                            gutter={12}
+                                                            align="middle"
+                                                            style={{
+                                                                width: "100%",
+                                                            }}
+                                                        >
+                                                            <Col span={12}>
+                                                                <Button
+                                                                    type="dashed"
+                                                                    block
+                                                                    onClick={() =>
+                                                                        handleBodyTemplate(
+                                                                            item.name,
+                                                                        )
+                                                                    }
                                                                 >
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        <Button
-                                                                            type="dashed"
-                                                                            block
-                                                                            onClick={() =>
-                                                                                handleBodyTemplate(
-                                                                                    item.name,
-                                                                                )
-                                                                            }
-                                                                        >
-                                                                            {
-                                                                                item.name
-                                                                            }
-                                                                        </Button>
-                                                                    </Col>
-                                                                    <Col
-                                                                        span={
-                                                                            12
-                                                                        }
-                                                                    >
-                                                                        <Typography.Text type="secondary">
-                                                                            {
-                                                                                item.description
-                                                                            }
-                                                                        </Typography.Text>
-                                                                    </Col>
-                                                                </Row>
-                                                            </List.Item>
-                                                        )}
-                                                    />
-                                                </div>
-                                            </Form.Item>
-                                        </Col>
-                                    )}
-                                </Row>
-                            </Container>
-                        </BoxContainer>
-                    </Space>
+                                                                    {item.name}
+                                                                </Button>
+                                                            </Col>
+                                                            <Col span={12}>
+                                                                <Typography.Text type="secondary">
+                                                                    {
+                                                                        item.description
+                                                                    }
+                                                                </Typography.Text>
+                                                            </Col>
+                                                        </Row>
+                                                    </List.Item>
+                                                )}
+                                            />
+                                        </div>
+                                    </Form.Item>
+                                </Col>
+                            )}
+                        </Row>
+                    </BorderedContainer>
                 </Form>
             </MainContent>
         </Main>
