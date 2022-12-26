@@ -1,6 +1,6 @@
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, DatePicker, Form, Input, Row, Select, Space } from "antd";
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import * as yup from "yup";
 
 import ContainerForm from "@/Components/Form/Components/Container";
@@ -16,6 +16,9 @@ import { TDataUser } from "@/Modules/User";
 import moment from "moment";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import MainContent from "@/Components/Container/MainContent";
+import { useFetch } from "@/Utils/hooks";
+import Axios from "axios";
+import { debounce } from "lodash";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
@@ -63,16 +66,30 @@ interface IFPKKEditProps {
 }
 
 const EditPage = (props: IFPKKEditProps) => {
-    const { proposals, data } = props;
+    const { data } = props;
     const { isLoading, setIsLoading } = useLoading();
+    const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
+    const watchProposalId = Form.useWatch("proposal_id", form);
+    const proposals = useFetch(["proposals", proposalKeyword], () =>
+        Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
+            proposal_id: proposalKeyword ? undefined : data.data.proposal_id,
+            search: proposalKeyword,
+        }),
+    );
     const yupSync = createYupSync(schema);
 
-    const watchProposalId = Form.useWatch("proposal_id", form);
     const selectedProposal = useMemo(
-        () => proposals.find((proposal) => proposal.id === watchProposalId),
+        () =>
+            proposals.data?.data?.data?.find(
+                (proposal) => proposal.id === watchProposalId,
+            ),
         [watchProposalId],
     );
+
+    const handleProposalOptions = debounce((keyword) => {
+        setProposalKeyword(keyword);
+    }, 300);
 
     const handleSubmit = (payload) => {
         setIsLoading(true);
@@ -170,10 +187,18 @@ const EditPage = (props: IFPKKEditProps) => {
                                 name="proposal_id"
                             >
                                 <Select
-                                    options={proposals.map((proposal) => ({
-                                        value: proposal.id,
-                                        label: proposal.name,
-                                    }))}
+                                    options={proposals?.data?.data?.data?.map(
+                                        (proposal) => ({
+                                            label: proposal.name,
+                                            value: proposal.id,
+                                        }),
+                                    )}
+                                    onSearch={handleProposalOptions}
+                                    loading={proposals.isLoading}
+                                    showSearch
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
                                     placeholder="Pilih"
                                 />
                             </Form.Item>
