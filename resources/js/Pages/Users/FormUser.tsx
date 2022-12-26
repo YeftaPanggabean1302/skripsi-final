@@ -14,6 +14,7 @@ import { useServerFormError } from "../../Utils/error";
 import ContainerForm from "../../Components/Form/Components/Container";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
@@ -166,21 +167,19 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         },
                     ]}
                 >
-                    <ContainerForm
-                        title={(isUpdate ? `Edit` : `Tambah`) + ` Pengguna`}
+                    <Form
+                        form={form}
+                        colon={false}
+                        layout="vertical"
+                        disabled={isAddLoading}
+                        initialValues={{
+                            ...data,
+                            roleId: data?.role?.id,
+                            isActive: !!data?.is_active,
+                        }}
                     >
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            layout="vertical"
-                            disabled={isAddLoading}
-                            initialValues={{
-                                ...data,
-                                roleId: data?.role?.id,
-                                isActive: !!data?.is_active,
-                            }}
+                        <ZenContainer
+                            title={(isUpdate ? `Edit` : `Tambah`) + ` Pengguna`}
                         >
                             <Form.Item
                                 rules={[yupSync]}
@@ -311,8 +310,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

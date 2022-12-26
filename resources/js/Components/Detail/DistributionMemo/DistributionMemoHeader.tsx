@@ -103,7 +103,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                 {isHasPermissionApprovalDistributionMemo && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
-                            Keputusan Memo
+                            Persetujuan Memo
                         </Button>
                     </Space>
                 )}
@@ -111,7 +111,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                 {isHasPermissionUploadFinalDistributionMemo && (
                     <Space>
                         <Button onClick={handleUploadFinal} type="primary">
-                            Upload Final
+                            Upload Final Memo
                         </Button>
                     </Space>
                 )}

@@ -14,11 +14,12 @@ import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalHeadcountFPKKForm> = yup
     .object()
     .shape({
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
             then: yup.string().required("Field Masukan wajib diisi"),
@@ -94,21 +95,19 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         href: `${Route.FPKK}/${props?.id}`,
                     },
                     {
-                        label: "Keputusan Headcount",
+                        label: "Persetujuan Headcount",
                         href: null,
                     },
                 ]}
             >
                 <Form
                     form={form}
-                    labelCol={{ offset: 6, span: 12 }}
-                    wrapperCol={{ offset: 6, span: 12 }}
                     colon={false}
                     onFinish={onSubmit}
                     disabled={isLoading}
                     layout="vertical"
                 >
-                    <Container>
+                    <ZenContainer title="Persetujuan Headcount FPKK">
                         <Form.Item
                             name="role_id"
                             hidden
@@ -118,14 +117,15 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                         </Form.Item>
                         <Form.Item
                             name="is_approve"
-                            label="Keputusan"
+                            label="Persetujuan"
                             rules={[yupSync("is_approve")]}
                         >
                             <Select
-                                placeholder="Pilih Keputusan"
+                                placeholder="Pilih Persetujuan"
                                 options={isApproveOption}
                             />
                         </Form.Item>
+
                         {watchIsApprove === 0 && (
                             <Form.Item
                                 name="notes"
@@ -135,23 +135,15 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                                 <Input.TextArea placeholder="Masukan" />
                             </Form.Item>
                         )}
-                    </Container>
 
-                    <Row
-                        align="middle"
-                        justify="center"
-                        style={{ marginTop: "2rem" }}
-                    >
-                        <Col xl={12}>
-                            <Space direction="horizontal">
-                                <Button onClick={cancelHandler}>Batal</Button>
+                        <Space direction="horizontal">
+                            <Button onClick={cancelHandler}>Batal</Button>
 
-                                <Button type="primary" htmlType="submit">
-                                    Simpan
-                                </Button>
-                            </Space>
-                        </Col>
-                    </Row>
+                            <Button type="primary" htmlType="submit">
+                                Simpan
+                            </Button>
+                        </Space>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>

@@ -29,6 +29,8 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { createYupSync, toCurrency } from "@/Utils/utils";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
+import GhostContainer from "@/Components/Container/GhostContainer";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -148,9 +150,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                 >
                     <Form
                         form={form}
-                        labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={onSubmit}
                         initialValues={{
                             submission_number: props.data.submission_number,
@@ -160,22 +160,29 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                         }}
                         layout="vertical"
                     >
-                        <Row align="middle" justify="space-between">
-                            <HeaderTitle title="Revisi Pengajuan Legal Review" />
-
-                            <Space direction="horizontal">
-                                <Button
-                                    loading={isLoading}
-                                    type="primary"
-                                    htmlType="submit"
+                        <GhostContainer
+                            title="Revisi Pengajuan Legal Review"
+                            extra={
+                                <Space direction="horizontal">
+                                    <Button
+                                        loading={isLoading}
+                                        type="primary"
+                                        htmlType="submit"
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            }
+                        >
+                            <Space
+                                direction="vertical"
+                                size="large"
+                                style={{ display: "flex", width: "100%" }}
+                            >
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Pengajuan Legal Review"
                                 >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                        <Space direction="vertical" style={{ width: "100%" }}>
-                            <BoxContainer>
-                                <Container>
                                     <Row gutter={30}>
                                         <Col md={{ span: 12 }}>
                                             <Form.Item
@@ -204,9 +211,10 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                                 <UploadTemplateInput
                                                     accept={docFileType}
                                                     module="legal-review-submission"
+                                                    prefix="attachment"
                                                     error=""
                                                     label=""
-                                                    placeholder="Upload File"
+                                                    placeholder="Tambah File"
                                                     defaultFileList={[
                                                         {
                                                             name: props.data
@@ -229,49 +237,52 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                             </Form.Item>
                                         </Col>
                                     </Row>
-                                </Container>
-                            </BoxContainer>
-                            <BoxContainer
-                                title={
-                                    <Typography.Title
-                                        style={{ color: "white" }}
-                                        level={5}
+                                </BorderedContainer>
+
+                                <Form.Item style={{ margin: 0 }}>
+                                    <BorderedContainer
+                                        type="inner"
+                                        bodyStyle={{ padding: 0 }}
+                                        title="Daftar Proposal (Status Draft PKS)"
                                     >
-                                        Daftar Proposal (Status Draft PKS)
-                                    </Typography.Title>
-                                }
-                            >
-                                <Form.Item
-                                    name="pks_ids"
-                                    rules={[yupSync("pks_ids")]}
-                                >
-                                    <SelectTable
-                                        columns={columns}
-                                        dataSource={props.list_draft_pks.items.map(
-                                            (draftPKS) => ({
-                                                key: draftPKS.id,
-                                                ...draftPKS,
-                                            }),
-                                        )}
-                                        onTableChange={handleTableChange}
-                                        pagination={{
-                                            current:
-                                                props.list_draft_pks.meta.page,
-                                            pageSize:
-                                                props.list_draft_pks.meta
-                                                    .perPage,
-                                            total: props.list_draft_pks.meta
-                                                .total,
-                                            pageSizeOptions: [
-                                                props.list_draft_pks.meta
-                                                    .perPage,
-                                            ],
-                                            showSizeChanger: true,
-                                        }}
-                                    />
+                                        <Form.Item
+                                            noStyle
+                                            name="pks_ids"
+                                            rules={[yupSync("pks_ids")]}
+                                        >
+                                            <SelectTable
+                                                className="card-table"
+                                                columns={columns}
+                                                dataSource={props.list_draft_pks.items.map(
+                                                    (draftPKS) => ({
+                                                        key: draftPKS.id,
+                                                        ...draftPKS,
+                                                    }),
+                                                )}
+                                                onTableChange={
+                                                    handleTableChange
+                                                }
+                                                pagination={{
+                                                    current:
+                                                        props.list_draft_pks
+                                                            .meta.page,
+                                                    pageSize:
+                                                        props.list_draft_pks
+                                                            .meta.perPage,
+                                                    total: props.list_draft_pks
+                                                        .meta.total,
+                                                    pageSizeOptions: [
+                                                        props.list_draft_pks
+                                                            .meta.perPage,
+                                                    ],
+                                                    showSizeChanger: true,
+                                                }}
+                                            />
+                                        </Form.Item>
+                                    </BorderedContainer>
                                 </Form.Item>
-                            </BoxContainer>
-                        </Space>
+                            </Space>
+                        </GhostContainer>
                     </Form>
                 </MainContent>
             </Main>

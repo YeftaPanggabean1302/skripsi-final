@@ -11,6 +11,7 @@ import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts, TPropsHeadcount } from "@/Modules/Headcount";
 import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field nama headcount wajib diisi"),
@@ -66,19 +67,18 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                         { label: "Edit Headcount", href: null },
                     ]}
                 >
-                    <ContainerForm title="Edit Headcount">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            onFinish={onSubmit}
-                            initialValues={{
-                                headcount_load: data.data.name,
-                                available_budget: data.data.budget,
-                                year: data.data.year,
-                            }}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        initialValues={{
+                            headcount_load: data.data.name,
+                            available_budget: data.data.budget,
+                            year: data.data.year,
+                        }}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Edit Headcount">
                             <Form.Item
                                 rules={[yupSync("headcount_load")]}
                                 label="Nama Headcount"
@@ -121,22 +121,20 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                                 />
                             </Form.Item>
 
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isLoading}
-                                    >
-                                        Ubah
-                                    </Button>
-                                    <Button type="ghost" onClick={handleCancel}>
-                                        Batalkan
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </ContainerForm>
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

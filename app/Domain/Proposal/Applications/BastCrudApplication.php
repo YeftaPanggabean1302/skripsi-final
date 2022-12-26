@@ -121,7 +121,7 @@ class BastCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @param BastFinalUploadRequest $request
      * @param int $id
@@ -158,7 +158,7 @@ class BastCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @return array
      * @throws \Throwable
@@ -220,7 +220,7 @@ class BastCrudApplication
             ];
         }
 
-        return collect($datas)->unique()->toArray();
+        return collect($datas)->unique()->values()->toArray();
     }
 
     /**

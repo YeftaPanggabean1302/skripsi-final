@@ -19,6 +19,7 @@ import MainContent from "@/Components/Container/MainContent";
 import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
 import { debounce } from "lodash";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),
@@ -95,6 +96,10 @@ const EditPage = (props: IFPKKEditProps) => {
 
         payload.allocated_budget = selectedProposal.budget;
         payload.status = EProposalStatus.Process;
+        payload.implementation_end_date =
+            payload.implementation_end_date.format("YYYY-MM-DD");
+        payload.implementation_start_date =
+            payload.implementation_start_date.format("YYYY-MM-DD");
 
         Inertia.put(`${EndpointRoute.UpdateFPKK}/${data.data.id}`, payload, {
             onFinish: () => {
@@ -143,32 +148,32 @@ const EditPage = (props: IFPKKEditProps) => {
                         { label: "Update FPKK", href: null },
                     ]}
                 >
-                    <ContainerForm title="Update FPKK">
-                        <Form
-                            form={form}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            initialValues={{
-                                ...data.data,
-                                attachment: data.data.attachment.upload_file,
-                                implementation_end_date:
-                                    data.data.implementation_end_date &&
-                                    moment(
-                                        data.data.implementation_end_date,
-                                        "YYYY-MM-DD",
-                                    ),
-                                implementation_start_date:
-                                    data.data.implementation_end_date &&
-                                    moment(
-                                        data.data.implementation_start_date,
-                                        "YYYY-MM-DD",
-                                    ),
-                            }}
-                            onFinish={handleSubmit}
-                            disabled={isLoading}
-                            layout="vertical"
-                        >
+                    <Form
+                        form={form}
+                        labelAlign="left"
+                        colon={false}
+                        style={{ width: "100%" }}
+                        initialValues={{
+                            ...data.data,
+                            attachment: data.data.attachment.upload_file,
+                            implementation_end_date:
+                                data.data.implementation_end_date &&
+                                moment(
+                                    data.data.implementation_end_date,
+                                    "YYYY-MM-DD",
+                                ),
+                            implementation_start_date:
+                                data.data.implementation_end_date &&
+                                moment(
+                                    data.data.implementation_start_date,
+                                    "YYYY-MM-DD",
+                                ),
+                        }}
+                        onFinish={handleSubmit}
+                        disabled={isLoading}
+                        layout="vertical"
+                    >
+                        <ZenContainer title="Update FPKK">
                             <Form.Item
                                 rules={[yupSync("fpkk_number")]}
                                 label="Nomor"
@@ -293,7 +298,7 @@ const EditPage = (props: IFPKKEditProps) => {
                                     placeholder="Tambah File"
                                     accept={docFileType}
                                     module="fpkk"
-                                    prefix="fpkk"
+                                    prefix="attachment"
                                     defaultFileList={[
                                         {
                                             name: data.data.attachment
@@ -311,15 +316,15 @@ const EditPage = (props: IFPKKEditProps) => {
                             <Row justify="start">
                                 <Space>
                                     <Button type="ghost" onClick={handleDraft}>
-                                        Simpan
+                                        Draft
                                     </Button>
                                     <Button type="primary" htmlType="submit">
                                         Kirim
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

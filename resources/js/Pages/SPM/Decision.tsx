@@ -1,10 +1,9 @@
 import { Main } from "@/Layouts/Main";
-import { Button, Col, Form, Input, Row, Select, Space } from "antd";
+import { Button, Form, Input, Select, Space } from "antd";
 import React from "react";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import Container from "@/Components/Container/Container";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
@@ -14,6 +13,7 @@ import { useServerFormError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TDecisionProps = {
     id: string;
@@ -43,7 +43,7 @@ const Decision = (props: TDecisionProps): JSX.Element => {
     const wathcUserIds = Form.useWatch("user_ids", form);
 
     const schema: yup.SchemaOf<TDataDecisionSPMForm> = yup.object().shape({
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().when("is_approve", {
             is: 0,
             then: yup.string().required("Field Masukan wajib diisi"),
@@ -131,16 +131,13 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                         label: "Detail SPM",
                         href: `${Route.SPM}/${id}`,
                     },
-                    { label: "Keputusan", href: null },
+                    { label: "Persetujuan", href: null },
                 ]}
             >
                 <Form
                     form={form}
-                    labelCol={{ span: 6 }}
-                    labelAlign="right"
                     colon={false}
                     disabled={isLoading}
-                    style={{ width: "100%", marginTop: "2rem" }}
                     onFinish={onSubmit}
                     initialValues={{
                         role_id: +props.currentPhase?.data?.role_id,
@@ -148,85 +145,65 @@ const Decision = (props: TDecisionProps): JSX.Element => {
                     }}
                     layout="vertical"
                 >
-                    <Form.Item name="role_id" hidden>
-                        <Input />
-                    </Form.Item>
-                    <Form.Item name="user_id" hidden>
-                        <Input />
-                    </Form.Item>
+                    <ZenContainer title="Persetujuan SPM">
+                        <Form.Item name="role_id" hidden>
+                            <Input />
+                        </Form.Item>
+                        <Form.Item name="user_id" hidden>
+                            <Input />
+                        </Form.Item>
 
-                    <Container>
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <Form.Item
-                                    rules={[yupSync("is_approve")]}
-                                    name="is_approve"
-                                    label="Keputusan"
-                                >
-                                    <Select
-                                        placeholder="Pilih Keputusan"
-                                        options={isApproveOption}
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                        <Form.Item
+                            rules={[yupSync("is_approve")]}
+                            name="is_approve"
+                            label="Persetujuan"
+                        >
+                            <Select
+                                placeholder="Pilih Persetujuan"
+                                options={isApproveOption}
+                            />
+                        </Form.Item>
 
                         {wathcIsApprove === 1 && (
                             <>
                                 {isShowDirectorInput && (
-                                    <Row justify="center">
-                                        <Col xl={12}>
-                                            <Form.Item
-                                                rules={[yupSync("user_ids")]}
-                                                name="user_ids"
-                                                label="Direktur"
-                                            >
-                                                <Select
-                                                    placeholder="Pilih Direktur"
-                                                    options={directorOptions}
-                                                    disabled={
-                                                        isSelectedDirectorDisabled
-                                                    }
-                                                    mode="multiple"
-                                                    allowClear
-                                                />
-                                            </Form.Item>
-                                        </Col>
-                                    </Row>
+                                    <Form.Item
+                                        rules={[yupSync("user_ids")]}
+                                        name="user_ids"
+                                        label="Direktur"
+                                    >
+                                        <Select
+                                            placeholder="Pilih Direktur"
+                                            options={directorOptions}
+                                            disabled={
+                                                isSelectedDirectorDisabled
+                                            }
+                                            mode="multiple"
+                                            allowClear
+                                        />
+                                    </Form.Item>
                                 )}
                             </>
                         )}
 
                         {wathcIsApprove === 0 && (
-                            <Row justify="center">
-                                <Col xl={12}>
-                                    <Form.Item
-                                        rules={[yupSync("notes")]}
-                                        name="notes"
-                                        label="Masukan"
-                                    >
-                                        <Input.TextArea placeholder="Masukan" />
-                                    </Form.Item>
-                                </Col>
-                            </Row>
+                            <Form.Item
+                                rules={[yupSync("notes")]}
+                                name="notes"
+                                label="Masukan"
+                            >
+                                <Input.TextArea placeholder="Masukan" />
+                            </Form.Item>
                         )}
-                    </Container>
 
-                    <Row
-                        align="middle"
-                        justify="center"
-                        style={{ marginTop: "2rem" }}
-                    >
-                        <Col xl={12}>
-                            <Space direction="horizontal">
-                                <Button onClick={cancelHandler}>Batal</Button>
+                        <Space direction="horizontal">
+                            <Button onClick={cancelHandler}>Batal</Button>
 
-                                <Button type="primary" htmlType="submit">
-                                    Simpan
-                                </Button>
-                            </Space>
-                        </Col>
-                    </Row>
+                            <Button type="primary" htmlType="submit">
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
                 </Form>
             </MainContent>
         </Main>
