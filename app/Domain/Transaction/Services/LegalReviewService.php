@@ -225,13 +225,14 @@ class LegalReviewService extends BaseService
     public function getStatusByPhases(LegalReview $legalReview): string|null
     {
         $phase = $legalReview->phases()->notApproved()->first();
+        $totalPhase = $legalReview->phases()->notApproved()->count();
         if (!$phase) {
             return $legalReview->status;
         }
 
-        if ($phase->role->name === LegalReviewRolePhase::DH_DIVISION_HEAD) {
+        if ($totalPhase > 1 && $phase->role->name === LegalReviewRolePhase::TJSL_STAFF_1) {
             return LegalReviewStatus::APPROVAL_LEGAL_REVIEW;
-        } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
+        } elseif ($totalPhase == 1 && $phase->role->name === LegalReviewRolePhase::TJSL_STAFF_2) {
             return LegalReviewStatus::LEGAL_REVIEW_UPLOAD_FINAL;
         }
 

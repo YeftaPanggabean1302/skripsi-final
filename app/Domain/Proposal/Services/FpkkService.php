@@ -396,7 +396,7 @@ class FpkkService extends BaseService
                 'status' => PhaseStatus::APPROVED,
             ]);
 
-        $roles = [RoleList::DAA_STAFF, RoleList::DAA_DIVISION_HEAD, RoleList::TJSL_COORDINATOR];
+        $roles = [RoleList::DAA_STAFF, RoleList::TJSL_COORDINATOR];
 
         foreach ($roles as $role) {
             $fpkk->phases()->create([
