@@ -129,7 +129,7 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                                 <Button
                                     type="primary"
                                     icon={<DownloadOutlined />}
-                                    href={`${location.pathname}/download${location.search}`}
+                                    href={`${Route.ReportStakeholderDownload}${location.search}`}
                                     style={{
                                         height: "40px",
                                         lineHeight: "40px",
