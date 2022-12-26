@@ -95,6 +95,26 @@ const PKSCard: React.FC<IPKSCardProps> = ({ pks }) => {
                         </Col>
                     </Row>
 
+                    <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
+                        <Col span={9}>
+                            <Typography.Text type="secondary">
+                                Lampiran Memo
+                            </Typography.Text>
+                        </Col>
+                        <Col span={15}>
+                            <Typography.Link
+                                target="_blank"
+                                href={pks?.attachment_memo?.upload_file_url}
+                                italic
+                                style={{
+                                    color: "var(--blue-primary-5)",
+                                }}
+                            >
+                                {pks?.attachment_memo?.upload_file}
+                            </Typography.Link>
+                        </Col>
+                    </Row>
+
                     {pks?.attachment_verbals?.length > 0 && (
                         <Row gutter={[16, 24]} style={{ marginBottom: "1rem" }}>
                             <Col span={9}>
