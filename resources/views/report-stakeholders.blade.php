@@ -93,7 +93,6 @@
                 <td>{{ $item['batch'] }}</td>
                 <td>{{ $item['stakeholder_name'] }}</td>
                 <td>{{ $item['stakeholder_proposer'] }}</td>
-                <td>{{ $item['stakeholder_proposer'] }}</td>
                 <td>{{ $item['stakeholder_department'] }}</td>
                 <td>{{ $item['proposed_budget'] }}</td>
                 <td>{{ $item['proposal_status'] }}</td>
