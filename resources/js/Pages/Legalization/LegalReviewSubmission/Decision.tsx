@@ -79,7 +79,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                         colon={false}
                         onFinish={onSubmit}
                         layout="vertical"
-                        disabled={true}
+                        disabled={isLoading}
                     >
                         <ZenContainer title="Persetujuan Pengajuan Legal Review">
                             <Form.Item
