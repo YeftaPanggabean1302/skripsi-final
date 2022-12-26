@@ -43,10 +43,10 @@ class SpmDetailResource extends JsonResource
             'proposal_id' => $this->id,
             'proposal_name' => $this->proposal_number . ' - ' . $this->title,
             'beneficiary' => [
-                'bank_ref_name' => $this->beneficiary->bank_ref_name,
-                'bank_name' => $this->beneficiary->bank_name,
-                'bank_account_number' => $this->beneficiary->bank_account_number,
-                'bank_branch_office' => $this->beneficiary->bank_branch_office
+                'bank_ref_name' => $this->beneficiary?->bank_ref_name ?? '-',
+                'bank_name' => $this->beneficiary?->bank_name ?? '-',
+                'bank_account_number' => $this->beneficiary?->bank_account_number ?? '-',
+                'bank_branch_office' => $this->beneficiary?->bank_branch_office ?? '-',
             ],
 
             'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
@@ -81,8 +81,8 @@ class SpmDetailResource extends JsonResource
         return collect($spm->beneficiaryDocuments()->get())->map(function ($item) {
             return [
                 'document_id' => $item->id,
-                'beneficiary_id' => $item->beneficiary->id,
-                'document_name' => $item->supportDocument->name,
+                'beneficiary_id' => $item->beneficiary?->id ?? '-',
+                'document_name' => $item->supportDocument?->name ?? '-',
                 'document_attachment' => attachmentResource($item->attachments()->first()->upload_file)
             ];
         })->toArray();

@@ -12,7 +12,7 @@ class PaidProposalByStakeholderChartService
 {
     /**
      * This function is used to get the data for the paid stakeholder proposal chart
-     * 
+     *
      * @param float $commitmentSum
      * @param Carbon $startDate, $endDate
      * @return array
@@ -21,7 +21,7 @@ class PaidProposalByStakeholderChartService
     public function getChartData(Carbon $startDate, Carbon $endDate): array
     {
         $data = [];
-  
+
         $stakeholderNames = Stakeholder::where('is_active', 1)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->pluck('is_active', 'proposer')
@@ -41,13 +41,13 @@ class PaidProposalByStakeholderChartService
         }
 
         foreach ($spmDoneProposalIds as $item) {
-            
-            $proposal = Proposal::with('stakeholder')->find($item);
-            if (!array_key_exists($proposal->stakeholder->proposer, $data)) {
-                $data[$proposal->stakeholder->proposer] = 0;
+            if ($proposal = Proposal::with('stakeholder')->has('stakeholder')->find($item)) {
+                if (!array_key_exists($proposal->stakeholder->proposer, $data)) {
+                    $data[$proposal->stakeholder->proposer] = 0;
+                }
+
+                $data[$proposal->stakeholder->proposer] += 1;
             }
-        
-            $data[$proposal->stakeholder->proposer] += 1;
         }
 
         $data = array_merge($stakeholderNames, $data);
@@ -59,7 +59,7 @@ class PaidProposalByStakeholderChartService
             $percentage = ($value / count($spmDoneProposalIds)) * 100;
             $data[$key] =  number_format((float)$percentage, 1, '.', '');
         }
-        
+
         return collect($data)->sortByDesc(function ($value, $key) {
             return $value;
         })->toArray();

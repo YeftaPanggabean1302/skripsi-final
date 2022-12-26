@@ -6,7 +6,9 @@ use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\Proposal\Enums\ProposalPhaseType;
 use App\Domain\Proposal\Models\Proposal;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
+use App\Domain\Transaction\Enums\LegalReviewStatus;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionStatus;
+use App\Domain\Transaction\Models\LegalReview;
 use App\Domain\Transaction\Models\Pks;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
@@ -19,6 +21,7 @@ class DraftPksIndexApplication
     public function __construct(
         private readonly Pks      $pks,
         private readonly Proposal $proposal,
+        private readonly LegalReview $legalReview,
     ) {
     }
 
@@ -147,6 +150,26 @@ class DraftPksIndexApplication
             ->orWhereDoesntHave('legalReviewSubmissionPksUser')
             ->where('status', DraftPksStatusEnum::LEGAL_REVIEW_REQUEST)
             ->orderByDesc('id');
+
+        return Paginator::paginate($queryData, $request->page, $request->per_page);
+    }
+
+    /**
+     * Menampilkan tabel list legal review attachment additional files di halaman detail pks
+     *
+     * @param DataTableRequest $request
+     * @param int $pks_id
+     * @return Paginator
+     */
+    public function fetchLegalReviewAdditionalFiles(DataTableRequest $request, int $pks_id): Paginator
+    {
+        $legalReview = $this->legalReview
+            ->with('attachmentAdditionals')
+            ->where('pks_id', $pks_id)
+            ->where('status', LegalReviewStatus::PROCESS_UPDATE_PKS)
+            ->first();
+
+        $queryData = $legalReview->attachmentAdditionals();
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

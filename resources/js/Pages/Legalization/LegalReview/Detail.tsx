@@ -366,8 +366,9 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                         }
                                                                     </Typography.Link>
                                                                     <Typography.Text>
-                                                                        ({i + 1}
-                                                                        )
+                                                                        ({
+                                                                            file.description
+                                                                        })
                                                                     </Typography.Text>
                                                                 </Space>
                                                             ),

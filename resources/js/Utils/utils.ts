@@ -187,10 +187,7 @@ export const createYupSync = (schema) => {
             return {
                 // field using any type to avoid issue type from ant design
                 async validator({ field }: any) {
-                    await schema.validateSyncAt(
-                        field.split(".")[0],
-                        getFieldsValue(),
-                    );
+                    await schema.validateSyncAt(field, getFieldsValue());
                 },
                 required: schema.fields[fieldName]?.exclusiveTests?.required,
             };

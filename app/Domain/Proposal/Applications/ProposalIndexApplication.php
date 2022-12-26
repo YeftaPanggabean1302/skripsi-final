@@ -56,7 +56,7 @@ class ProposalIndexApplication
             ->when($request->search, function ($query, $search) {
                 return $query
                     ->where('proposals.title', 'like', "%{$search}%")
-                    ->where('proposals.proposal_number', 'like', "%{$search}%")
+                    ->orWhere('proposals.proposal_number', 'like', "%{$search}%")
                     ->orWhere('stakeholders.institution', 'like', "%{$search}%")
                     ->orWhere('stakeholders.proposer', 'like', "%{$search}%")
                     ->orWhere('beneficiaries.company_name', 'like', "%{$search}%")

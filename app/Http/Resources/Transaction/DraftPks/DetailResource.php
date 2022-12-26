@@ -32,7 +32,7 @@ class DetailResource extends JsonResource
             'pks_number' => $this->pks_number,
             'proposal_value' => $this->proposal_id,
             'proposal_label' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
-            'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
+            'beneficiary_company_name' => $this->proposal->beneficiary?->company_name ?? '-',
             'description' => $this->description,
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),
             'attachment_sheets' => new AttachmentCollection($this->attachmentSheets()->latest()->get()),
