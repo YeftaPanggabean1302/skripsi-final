@@ -28,44 +28,42 @@ const DetailPage = (props: TPropsRolePermission): JSX.Element => {
                     },
                 ]}
             >
-                <Main title="Detail Peran & Akses">
-                    <Row className="detail-card">
-                        <Col span={24}>
-                            <Descriptions
-                                title=""
-                                column={{
-                                    xxl: 1,
-                                    xl: 1,
-                                    lg: 1,
-                                    md: 1,
-                                    sm: 1,
-                                    xs: 1,
-                                }}
-                                colon={false}
-                                labelStyle={{ color: "#919EAB", width: 150 }}
-                                bordered
-                            >
-                                <Descriptions.Item label="Nama">
-                                    {data.name}
-                                </Descriptions.Item>
-                                <Descriptions.Item label="Akses">
-                                    <Row gutter={[16, 16]}>
-                                        {data.permissions.map(
-                                            (permission, index) => (
-                                                <Col span={12} key={index}>
-                                                    <Badge
-                                                        color={"black"}
-                                                        text={permission}
-                                                    />
-                                                </Col>
-                                            ),
-                                        )}
-                                    </Row>
-                                </Descriptions.Item>
-                            </Descriptions>
-                        </Col>
-                    </Row>
-                </Main>
+                <Row className="detail-card">
+                    <Col span={24}>
+                        <Descriptions
+                            title=""
+                            column={{
+                                xxl: 1,
+                                xl: 1,
+                                lg: 1,
+                                md: 1,
+                                sm: 1,
+                                xs: 1,
+                            }}
+                            colon={false}
+                            labelStyle={{ color: "#919EAB", width: 150 }}
+                            bordered
+                        >
+                            <Descriptions.Item label="Nama">
+                                {data.name}
+                            </Descriptions.Item>
+                            <Descriptions.Item label="Akses">
+                                <Row gutter={[16, 16]}>
+                                    {data.permissions.map(
+                                        (permission, index) => (
+                                            <Col span={12} key={index}>
+                                                <Badge
+                                                    color={"black"}
+                                                    text={permission}
+                                                />
+                                            </Col>
+                                        ),
+                                    )}
+                                </Row>
+                            </Descriptions.Item>
+                        </Descriptions>
+                    </Col>
+                </Row>
             </MainContent>
         </Main>
     );
