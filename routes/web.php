@@ -319,6 +319,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/budget', 'ReportController@stakeholderBudgetIndex');
 
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector/download', 'ReportController@downloadReport');
+        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/download', 'ReportController@downloadStakeholder');
     });
 
     Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {
