@@ -14,6 +14,7 @@ import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 // TODO change data
 const schema: yup.SchemaOf<any> = yup.object().shape({
@@ -75,17 +76,14 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                         { label: "Upload Final", href: null },
                     ]}
                 >
-                    <ContainerForm title="Upload FPKK Final">
-                        <Form
-                            labelCol={{ span: 24 }}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={handleSubmit}
-                            form={form}
-                            layout="vertical"
-                            disabled={isLoading}
-                        >
+                    <Form
+                        colon={false}
+                        onFinish={handleSubmit}
+                        form={form}
+                        layout="vertical"
+                        disabled={isLoading}
+                    >
+                        <ZenContainer title="Upload FPKK Final">
                             <Row gutter={20}>
                                 <Col>
                                     <div>
@@ -123,7 +121,7 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                             <Row justify="start">
                                 <Space>
                                     <Button type="ghost" onClick={handleCancel}>
-                                        Kembali
+                                        Batal
                                     </Button>
                                     <Button
                                         type="primary"
@@ -134,8 +132,8 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
                                     </Button>
                                 </Space>
                             </Row>
-                        </Form>
-                    </ContainerForm>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

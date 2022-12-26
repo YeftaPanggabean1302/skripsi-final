@@ -11,18 +11,12 @@ type BreadcrumbItem = {
 type MainContentProps = {
     children: React.ReactNode;
     breadcrumbs?: BreadcrumbItem[];
+    style?: React.CSSProperties;
 };
 
-const MainContent = ({ children, breadcrumbs }: MainContentProps) => {
+const MainContent = ({ children, breadcrumbs, ...rest }: MainContentProps) => {
     return (
-        <Content
-            style={{
-                padding: "0 24px",
-                display: "flex",
-                flexDirection: "column",
-                overflow: "auto",
-            }}
-        >
+        <Content {...rest} className="main-content">
             {!!breadcrumbs?.length && (
                 <Breadcrumb
                     separator="&#8226;"

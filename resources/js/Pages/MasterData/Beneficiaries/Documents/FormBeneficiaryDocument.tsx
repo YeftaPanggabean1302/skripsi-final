@@ -223,7 +223,8 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                         control={control}
                                                         name="attachment"
                                                         labelCol={{ xs: 24 }}
-                                                        module="attachment"
+                                                        module="beneficiary"
+                                                        prefix="attachment"
                                                         showUploadList={
                                                             showUpload
                                                         }

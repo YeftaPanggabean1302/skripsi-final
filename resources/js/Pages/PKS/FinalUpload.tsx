@@ -15,9 +15,10 @@ import React from "react";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("File Wajib Diisi"),
 });
 
 type PKSFinalUploadProps = {
@@ -75,16 +76,13 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                     },
                 ]}
             >
-                <ContainerForm title="Upload PKS Final">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleUploadFormPKSFinal}
-                        layout="vertical"
-                        disabled={isLoading}
-                    >
+                <Form
+                    colon={false}
+                    onFinish={handleUploadFormPKSFinal}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer title="Upload PKS Final">
                         <Row gutter={20}>
                             <Col>
                                 <Form.Item label="Upload PKS Final" required>
@@ -109,33 +107,31 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
                                     name="upload_file"
                                     labelCol={{ xs: 24 }}
                                     module="pks"
-                                    prefix="pks"
+                                    prefix="final"
                                     fileVersion={1}
                                     accept=".pdf"
                                 />
                             </Col>
                         </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button
-                                    type="ghost"
-                                    className="btn-outline"
-                                    onClick={handleCancel}
-                                >
-                                    Kembali
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Simpan
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                        <Space>
+                            <Button
+                                type="ghost"
+                                className="btn-outline"
+                                onClick={handleCancel}
+                            >
+                                Batal
+                            </Button>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={isLoading}
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
+                </Form>
             </MainContent>
         </Main>
     );

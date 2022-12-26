@@ -1,5 +1,3 @@
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import PKSCard from "@/Components/Detail/PKS/PKSCard";
 import PKSHeader from "@/Components/Detail/PKS/PKSHeader";
 import { Route } from "@/Enums/Route";
@@ -7,7 +5,15 @@ import { Main } from "@/Layouts/Main";
 import { TDataPKS, TPKSDocument } from "@/Modules/PKS";
 import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
-import { Button, Col, Row, Table, TableColumnsType, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Row,
+    Space,
+    Table,
+    TableColumnsType,
+    Typography,
+} from "antd";
 import React from "react";
 import {
     IPaginateResponse,
@@ -16,15 +22,13 @@ import {
     TLogAttachment,
 } from "@/Modules/Common";
 import { TDataUser } from "@/Modules/User";
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
 import MainContent from "@/Components/Container/MainContent";
 import LogSidebar from "@/Components/Sidebar/LogSidebar";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 type TPropsPKS = {
     data: TDataPKS;
@@ -99,65 +103,64 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     },
                 ]}
             >
-                <Container>
-                    <Row gutter={[16, 24]}>
-                        <Col span={24}>
-                            <PKSHeader
-                                pks={data}
-                                permissions={permissions}
-                                roleId={roleId}
-                                rolePhaseId={rolePhaseId}
-                                roleName={roleName}
-                                templateVerbalLink={
-                                    props.download_template_verbal
-                                }
-                            />
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Space
+                            direction="vertical"
+                            size="large"
+                            style={{ width: "100%" }}
+                        >
+                            <Space
+                                direction="vertical"
+                                size={16}
+                                style={{ width: "100%" }}
+                            >
+                                <PKSHeader
+                                    pks={data}
+                                    permissions={permissions}
+                                    roleId={roleId}
+                                    rolePhaseId={rolePhaseId}
+                                    roleName={roleName}
+                                    templateVerbalLink={
+                                        props.download_template_verbal
+                                    }
+                                />
 
-                            <PKSCard pks={data} />
+                                <PKSCard pks={data} />
+                            </Space>
 
-                            <BoxContainer
-                                title={
-                                    <Row justify="space-between" align="middle">
-                                        <Col>
-                                            <Typography.Title
-                                                level={5}
-                                                style={{
-                                                    marginBottom: 0,
-                                                    color: "white",
-                                                }}
-                                            >
-                                                Daftar Dokumen Pendukung
-                                            </Typography.Title>
-                                        </Col>
-                                        <Col>
-                                            <Button
-                                                type="primary"
-                                                className="btn-primary"
-                                            >
-                                                <Link
-                                                    href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
-                                                >
-                                                    <PlusOutlined className="data-table-menu__add-button__icon" />
-                                                    Tambah Dokumen
-                                                </Link>
-                                            </Button>
-                                        </Col>
-                                    </Row>
+                            <BorderedContainer
+                                type="inner"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
+                                title="Daftar Dokumen Pendukung"
+                                extra={
+                                    <Button
+                                        type="primary"
+                                        className="btn-primary"
+                                    >
+                                        <Link
+                                            href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}
+                                        >
+                                            <PlusOutlined className="data-table-menu__add-button__icon" />
+                                            Tambah Dokumen
+                                        </Link>
+                                    </Button>
                                 }
-                                style={{ marginTop: "20px" }}
-                                className="support-document-list"
                             >
                                 <Table
+                                    className="card-table"
                                     columns={columns}
                                     dataSource={
                                         list_beneficiary_documents.items
                                     }
                                     rowKey="id"
                                 />
-                            </BoxContainer>
-                        </Col>
-                    </Row>
-                </Container>
+                            </BorderedContainer>
+                        </Space>
+                    </Col>
+                </Row>
             </MainContent>
             <LogSidebar>
                 <LogCollapse>

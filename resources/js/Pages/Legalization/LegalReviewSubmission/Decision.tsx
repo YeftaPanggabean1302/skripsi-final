@@ -14,6 +14,7 @@ import {
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TPropsLegalReviewDecisionProps = {
     id: number;
@@ -22,7 +23,7 @@ type TPropsLegalReviewDecisionProps = {
 const schema: yup.SchemaOf<TDataApprovalLegalReviewSubmission> = yup
     .object()
     .shape({
-        approve: yup.string().required("Field Keputusan wajib diisi"),
+        approve: yup.string().required("Field Persetujuan wajib diisi"),
         upload_file: yup.string().required("Field Lampiran wajib diisi"),
         notes: yup.string().required("Field Masukan wajib diisi"),
     });
@@ -58,7 +59,7 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
 
     return (
         <>
-            <Main title="Keputusan Pengajuan Legal Review">
+            <Main title="Persetujuan Pengajuan Legal Review">
                 <MainContent
                     breadcrumbs={[
                         { label: "Dashboard", href: Route.Dashboard },
@@ -70,20 +71,19 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                             label: "Detail Pengajuan Legal Review",
                             href: `${Route.LegalReviewSubmission}/${props.id}`,
                         },
-                        { label: "Keputusan", href: null },
+                        { label: "Persetujuan", href: null },
                     ]}
                 >
-                    <Container title="Keputusan Pengajuan Legal Review">
-                        <Form
-                            form={form}
-                            labelCol={{ span: 3 }}
-                            labelAlign="left"
-                            colon={false}
-                            style={{ width: "100%" }}
-                            onFinish={onSubmit}
-                        >
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={true}
+                    >
+                        <ZenContainer title="Persetujuan Pengajuan Legal Review">
                             <Form.Item
-                                label="Keputusan"
+                                label="Persetujuan"
                                 name="approve"
                                 rules={[yupSync("approve")]}
                             >
@@ -104,26 +104,25 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                                     <Input.TextArea />
                                 </Form.Item>
                             )}
-                            <Row justify="start">
-                                <Space>
-                                    <Button
-                                        type="ghost"
-                                        disabled={isLoading}
-                                        onClick={handleCancel}
-                                    >
-                                        Batalkan
-                                    </Button>
-                                    <Button
-                                        type="primary"
-                                        htmlType="submit"
-                                        loading={isLoading}
-                                    >
-                                        Kirim
-                                    </Button>
-                                </Space>
-                            </Row>
-                        </Form>
-                    </Container>
+
+                            <Space>
+                                <Button
+                                    type="ghost"
+                                    disabled={isLoading}
+                                    onClick={handleCancel}
+                                >
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
+                                >
+                                    Kirim
+                                </Button>
+                            </Space>
+                        </ZenContainer>
+                    </Form>
                 </MainContent>
             </Main>
         </>

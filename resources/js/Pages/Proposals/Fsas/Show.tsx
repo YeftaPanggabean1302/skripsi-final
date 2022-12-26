@@ -1,7 +1,7 @@
 import { Main } from "@/Layouts/Main";
 import React from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Card, Col, Form, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import {
@@ -27,9 +27,10 @@ import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/Controll
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schemaApproval: yup.SchemaOf<TApprovalFSA> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     is_generate: yup.boolean(),
     rejected_number: yup.string().when("is_generate", {
         is: 1,
@@ -131,21 +132,9 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                         },
                     ]}
                 >
-                    <Card
-                        style={{
-                            borderRadius: "5px",
-                            border: " 1px solid #DADADA",
-                            width: "100%",
-                            marginTop: "1.5rem",
-                        }}
-                        bodyStyle={{
-                            padding: "0",
-                            background: "#FBFBFB",
-                        }}
-                        headStyle={{
-                            borderBottom: "1.5px solid #dadada",
-                        }}
-                        actions={[
+                    <BorderedContainer
+                        title="Form Screening Awal (FSA)"
+                        footerActions={[
                             (!proposal.is_rejected &&
                                 fsa.data.status ===
                                     EProposalStatus.Approval && (
@@ -211,7 +200,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                         ]}
                     >
                         <Row>
-                            <Col span={24} style={{ padding: "2rem" }}>
+                            <Col span={24}>
                                 <Row justify="space-between">
                                     <Col>
                                         <Title level={4}>
@@ -358,7 +347,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                         "5px",
                                                                 }}
                                                             >
-                                                                Kesimpulan FSA
+                                                                Persetujuan FSA
                                                             </Typography.Text>
                                                             <ControlledSelectInput
                                                                 name="approve"
@@ -366,7 +355,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                 control={
                                                                     control
                                                                 }
-                                                                placeholder="Pilih Keputusan FSA"
+                                                                placeholder="Pilih Persetujuan FSA"
                                                                 options={
                                                                     approval_state_options
                                                                 }
@@ -392,7 +381,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                             control
                                                                         }
                                                                         name="is_generate"
-                                                                        label="Generate Surat Penolakan"
+                                                                        label="Surat Penolakan"
                                                                     />
                                                                 </Col>
                                                                 {watch(
@@ -455,18 +444,19 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                                     "5px",
                                                             }}
                                                         >
-                                                            FSA Final Upload
+                                                            Upload Final FSA
                                                         </Typography.Text>
                                                         <ControlledFileInput
                                                             accept={pdfFileType}
-                                                            placeholder="Upload"
+                                                            placeholder="Tambah File"
                                                             label=""
                                                             control={control}
                                                             name="upload_file"
                                                             labelCol={{
                                                                 xs: 24,
                                                             }}
-                                                            module="fsas"
+                                                            module="proposal-fsa"
+                                                            prefix="final"
                                                         />
                                                     </Col>
                                                 </Col>
@@ -477,7 +467,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         <Row style={{ marginTop: "3rem" }}>
                                             <Col span={24}>
                                                 <FileInfo
-                                                    label="Link File FSA"
+                                                    label="Lampiran FSA"
                                                     title={
                                                         fsa.data.attachments[0]
                                                             ?.upload_file
@@ -494,7 +484,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         EProposalStatus.Rejected && (
                                         <div style={{ marginTop: "3rem" }}>
                                             <FileInfo
-                                                label="Link File FSA"
+                                                label="Lampiran FSA"
                                                 title={
                                                     fsa.data.approvals[0]
                                                         ?.attachment
@@ -510,7 +500,7 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                 </Form>
                             </Col>
                         </Row>
-                    </Card>
+                    </BorderedContainer>
                 </MainContent>
             </Main>
         </>

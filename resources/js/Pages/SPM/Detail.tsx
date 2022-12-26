@@ -1,4 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
@@ -135,372 +136,110 @@ const DetailPage = (props: TPropsSPMDetail) => {
                         },
                     ]}
                 >
-                    <Container>
-                        <Row gutter={[16, 24]}>
-                            <Col span={24}>
-                                <Row align="middle">
-                                    <Col span={12}>
-                                        <Typography.Text type="secondary">
-                                            Status SPM :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={statusSPMColors[data.status]}
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {data.status} SPM
-                                        </Tag>
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        <Space>
-                                            {isShowDecision && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${Route.DecisionSPM}/${data.spm_data?.spm_id}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Keputusan SPM
-                                                </Button>
-                                            )}
-
-                                            {isShowUploadFinal && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${Route.SPM}/${data.spm_data?.spm_id}/upload-final`,
-                                                        )
-                                                    }
-                                                >
-                                                    Upload SPM Final
-                                                </Button>
-                                            )}
-
-                                            {isShowRevision && (
-                                                <Button
-                                                    type="ghost"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${Route.RevisionSPM}/${data.spm_data?.spm_id}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Revisi
-                                                </Button>
-                                            )}
-
-                                            {isShowEdit && (
-                                                <Button
-                                                    type="ghost"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Edit
-                                                </Button>
-                                            )}
-
-                                            {isShowDelete && (
-                                                <Button
-                                                    danger
-                                                    onClick={handleDelete}
-                                                    type="primary"
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
-                                        </Space>
-                                    </Col>
-                                </Row>
-                                <Card
-                                    style={{
-                                        border: "1px solid #dadada",
-                                        marginTop: "2rem",
-                                    }}
+                    <Row gutter={[16, 24]}>
+                        <Col span={24}>
+                            <Space
+                                direction="vertical"
+                                size="large"
+                                style={{ width: "100%" }}
+                            >
+                                <Space
+                                    direction="vertical"
+                                    size={16}
+                                    style={{ width: "100%" }}
                                 >
-                                    <Row>
-                                        <Col span={24}>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
+                                    <Row align="middle">
+                                        <Col span={12}>
+                                            <Typography.Text type="secondary">
+                                                Status SPM :
+                                            </Typography.Text>
+                                            <Tag
+                                                color={
+                                                    statusSPMColors[data.status]
+                                                }
+                                                style={{
+                                                    marginLeft: "0.75rem",
+                                                }}
                                             >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Nomor SPM
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.spm_data
-                                                            ?.spm_number || "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Nomor / Judul Proposal
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.proposal_name ||
-                                                            "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Penerima Bantuan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.spm_data
-                                                            ?.beneficiary_name ||
-                                                            "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Assessment
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data
-                                                                ?.assessment_attachment
-                                                                ?.upload_file_url
+                                                {data.status} SPM
+                                            </Tag>
+                                        </Col>
+                                        <Col
+                                            span={12}
+                                            style={{ textAlign: "end" }}
+                                        >
+                                            <Space>
+                                                {isShowDecision && (
+                                                    <Button
+                                                        type="primary"
+                                                        onClick={() =>
+                                                            Inertia.visit(
+                                                                `${Route.DecisionSPM}/${data.spm_data?.spm_id}`,
+                                                            )
                                                         }
                                                     >
-                                                        {data
-                                                            ?.assessment_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
+                                                        Persetujuan SPM
+                                                    </Button>
+                                                )}
 
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Memo Penyaluran
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data
-                                                                ?.distribution_memo_attachment
-                                                                ?.upload_file_url
+                                                {isShowUploadFinal && (
+                                                    <Button
+                                                        type="primary"
+                                                        onClick={() =>
+                                                            Inertia.visit(
+                                                                `${Route.SPM}/${data.spm_data?.spm_id}/upload-final`,
+                                                            )
                                                         }
                                                     >
-                                                        {data
-                                                            ?.distribution_memo_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
+                                                        Upload Final SPM
+                                                    </Button>
+                                                )}
 
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        PKS
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data?.pks_attachment
-                                                                ?.upload_file_url
+                                                {isShowRevision && (
+                                                    <Button
+                                                        type="ghost"
+                                                        onClick={() =>
+                                                            Inertia.visit(
+                                                                `${Route.RevisionSPM}/${data.spm_data?.spm_id}`,
+                                                            )
                                                         }
                                                     >
-                                                        {data?.pks_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
+                                                        Revisi
+                                                    </Button>
+                                                )}
 
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        FPKK
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data
-                                                                ?.fpkk_attachment
-                                                                ?.upload_file_url
+                                                {isShowEdit && (
+                                                    <Button
+                                                        type="ghost"
+                                                        onClick={() =>
+                                                            Inertia.visit(
+                                                                `${Route.UpdateSPM}/${data.spm_data?.spm_id}`,
+                                                            )
                                                         }
                                                     >
-                                                        {data?.fpkk_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        BAST
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data
-                                                                ?.bast_attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                    >
-                                                        {data?.bast_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Jumlah Bantuan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {toCurrency(
-                                                            data.payment_amount,
-                                                        )}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Metode Pembayaran
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data?.spm_data
-                                                                ?.payment_type
-                                                        }{" "}
-                                                        -{" "}
-                                                        {
-                                                            data?.spm_data
-                                                                ?.beneficiary_name
-                                                        }{" "}
-                                                        {
-                                                            data?.beneficiary
-                                                                ?.bank_name
-                                                        }{" "}
-                                                        {
-                                                            data?.beneficiary
-                                                                ?.bank_branch_office
-                                                        }{" "}
-                                                        NoRek:{" "}
-                                                        {
-                                                            data?.beneficiary
-                                                                ?.bank_account_number
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
+                                                        Edit
+                                                    </Button>
+                                                )}
 
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Lampiran SPM
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                        italic
-                                                        target="_blank"
-                                                        href={
-                                                            data?.spm_attachment
-                                                                ?.upload_file_url
-                                                        }
+                                                {isShowDelete && (
+                                                    <Button
+                                                        danger
+                                                        onClick={handleDelete}
+                                                        type="primary"
                                                     >
-                                                        {data?.spm_attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
+                                                        Hapus
+                                                    </Button>
+                                                )}
+                                            </Space>
+                                        </Col>
+                                    </Row>
 
-                                            {data?.status ===
-                                                SPMStatus.Feedback && (
+                                    <BorderedContainer
+                                        type="inner"
+                                        title="Detail Surat Perintah Membayar"
+                                    >
+                                        <Row gutter={[24, 24]}>
+                                            <Col span={24}>
                                                 <Row
                                                     gutter={[16, 24]}
                                                     style={{
@@ -509,53 +248,351 @@ const DetailPage = (props: TPropsSPMDetail) => {
                                                 >
                                                     <Col span={9}>
                                                         <Typography.Text type="secondary">
-                                                            Masukan
+                                                            Nomor SPM
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {data?.spm_data
+                                                                ?.spm_number ||
+                                                                "-"}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Nomor / Judul
+                                                            Proposal
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {data?.proposal_name ||
+                                                                "-"}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Penerima Bantuan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {data?.spm_data
+                                                                ?.beneficiary_name ||
+                                                                "-"}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Assessment
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.assessment_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.assessment_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Memo Penyaluran
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.distribution_memo_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.distribution_memo_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            PKS
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.pks_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.pks_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            FPKK
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.fpkk_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.fpkk_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            BAST
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.bast_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.bast_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Jumlah Bantuan
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {toCurrency(
+                                                                data.payment_amount,
+                                                            )}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Metode Pembayaran
                                                         </Typography.Text>
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
                                                             {
-                                                                data?.feedback_note
+                                                                data?.spm_data
+                                                                    ?.payment_type
+                                                            }{" "}
+                                                            -{" "}
+                                                            {
+                                                                data?.spm_data
+                                                                    ?.beneficiary_name
+                                                            }{" "}
+                                                            {
+                                                                data
+                                                                    ?.beneficiary
+                                                                    ?.bank_name
+                                                            }{" "}
+                                                            {
+                                                                data
+                                                                    ?.beneficiary
+                                                                    ?.bank_branch_office
+                                                            }{" "}
+                                                            NoRek:{" "}
+                                                            {
+                                                                data
+                                                                    ?.beneficiary
+                                                                    ?.bank_account_number
                                                             }
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
-                                            )}
-                                        </Col>
-                                    </Row>
-                                </Card>
 
-                                <BoxContainer
-                                    title={
-                                        <Row
-                                            justify="space-between"
-                                            align="middle"
-                                        >
-                                            <Col>
-                                                <Typography.Title
-                                                    level={5}
+                                                <Row
+                                                    gutter={[16, 24]}
                                                     style={{
-                                                        marginBottom: 0,
-                                                        color: "white",
+                                                        marginBottom: "1rem",
                                                     }}
                                                 >
-                                                    Daftar Dokumen Pendukung
-                                                </Typography.Title>
+                                                    <Col span={9}>
+                                                        <Typography.Text type="secondary">
+                                                            Lampiran SPM
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Link
+                                                            style={{
+                                                                color: "var(--blue-primary-5)",
+                                                            }}
+                                                            italic
+                                                            target="_blank"
+                                                            href={
+                                                                data
+                                                                    ?.spm_attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                        >
+                                                            {data
+                                                                ?.spm_attachment
+                                                                ?.upload_file ||
+                                                                "-"}
+                                                        </Typography.Link>
+                                                    </Col>
+                                                </Row>
+
+                                                {data?.status ===
+                                                    SPMStatus.Feedback && (
+                                                    <Row
+                                                        gutter={[16, 24]}
+                                                        style={{
+                                                            marginBottom:
+                                                                "1rem",
+                                                        }}
+                                                    >
+                                                        <Col span={9}>
+                                                            <Typography.Text type="secondary">
+                                                                Masukan
+                                                            </Typography.Text>
+                                                        </Col>
+                                                        <Col span={15}>
+                                                            <Typography.Text>
+                                                                {
+                                                                    data?.feedback_note
+                                                                }
+                                                            </Typography.Text>
+                                                        </Col>
+                                                    </Row>
+                                                )}
                                             </Col>
                                         </Row>
-                                    }
-                                    style={{ marginTop: "20px" }}
-                                    className="support-document-list"
+                                    </BorderedContainer>
+                                </Space>
+
+                                <BorderedContainer
+                                    type="inner"
+                                    bodyStyle={{
+                                        padding: "0",
+                                    }}
+                                    title="Daftar Dokumen Pendukung"
                                 >
                                     <Table
+                                        className="card-table"
                                         columns={columns}
                                         dataSource={dataSource}
                                         rowKey="id"
                                     />
-                                </BoxContainer>
-                            </Col>
-                        </Row>
-                    </Container>
+                                </BorderedContainer>
+                            </Space>
+                        </Col>
+                    </Row>
                 </MainContent>
                 <LogSidebar>
                     <LogCollapse>
