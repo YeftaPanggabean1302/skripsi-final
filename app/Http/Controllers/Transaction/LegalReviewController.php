@@ -151,7 +151,6 @@ class LegalReviewController extends Controller
     public function final($id)
     {
         $legalReview = $this->legalReviewCrudApplication->find((int) $id);
-        abort_if($legalReview->status !== LegalReviewStatus::LEGAL_REVIEW_UPLOAD_FINAL, 404);
 
         return Inertia::render('Legalization/LegalReview/Final', [
             'id' => $legalReview->id
