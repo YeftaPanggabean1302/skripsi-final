@@ -437,7 +437,7 @@ class SelectOptionController extends Controller
             })->toArray();
         }
 
-        $getProposals = collect($getProposals)->take(10)->values()->toArray();
+        $getProposals = collect($getProposals)->unique()->take(10)->values()->toArray();
 
         return ApplicationLayer::responseJsonSuccess($getProposals);
     }
