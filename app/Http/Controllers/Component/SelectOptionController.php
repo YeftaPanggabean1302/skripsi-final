@@ -430,7 +430,16 @@ class SelectOptionController extends Controller
      */
     public function fpkkGetProposals(SelectOptionRequest $request): JsonResponse
     {
-        $data = convertToSelectOptions($this->fpkkService->getProposalsData($request->proposal_id), 'id', 'name');
+        $getProposals = $this->fpkkService->getProposalsData($request->proposal_id);
+        if ($request->has('search') && !empty($request->search)) {
+            $getProposals = collect($getProposals)->filter(function ($row) use ($request) {
+                return stripos($row['name'], $request->search) !== false;
+            })->toArray();
+        }
+
+        $getProposals = collect($getProposals)->take(10)->toArray();
+
+        $data = convertToSelectOptions($getProposals, 'id', 'name');
 
         return ApplicationLayer::responseJsonSuccess($data);
     }
