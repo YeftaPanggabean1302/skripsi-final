@@ -4,6 +4,7 @@ namespace App\Domain\Proposal\Applications;
 
 use App\Domain\IAM\Models\Role;
 use App\Domain\IAM\Enums\RoleList;
+use App\Domain\MasterData\Models\Headcount;
 use Illuminate\Support\Facades\DB;
 use App\Events\FPKKHeadcountApproved;
 use App\Domain\Common\Enums\PhaseStatus;
@@ -82,14 +83,14 @@ class FpkkCrudApplication
      * Input new headcount_id data into selected fpkk model
      *
      * @param addHeadcountRequest $request
-     * @param int $id
+     * @param int $fpkkId
      * @return void
+     * @throws \Throwable
      */
     public function addHeadcount(AddHeadcountRequest $request, int $fpkkId): void
     {
-        $fpkk = $this->find($fpkkId);
-
-        $fpkk = DB::transaction(function () use ($request, $fpkk) {
+        DB::transaction(function () use ($request, $fpkkId) {
+            $fpkk = $this->find($fpkkId);
             if ($fpkk->approvals()->first()) {
                 $fpkk->approvals()->first()->update([
                     'notes' => null
@@ -108,15 +109,16 @@ class FpkkCrudApplication
                     'status' => PhaseStatus::APPROVED,
                 ]);
 
+            $headcount = $fpkk->headcount()->first();
             event(new ApprovalEvent($fpkk, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
+            event(new FPKKHeadcountApproved($headcount, $fpkk->allocated_budget));
 
-            return $fpkk;
+            $fpkk->headcount()->update([
+                'available_budget' => $headcount->available_budget - $fpkk->allocated_budget,
+            ]);
         });
 
-        event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
-        $fpkk->headcount()->update([
-            'available_budget' => $fpkk->headcount->available_budget - $fpkk->allocated_budget,
-        ]);
+
     }
 
     /**

@@ -21,8 +21,8 @@ class ProposalMemoIndexResource extends JsonResource
             'id' => $this->id,
             'title' => $this->proposal_number .' - '. $this->title,
             'type' => $this->type,
-            'sector' => $this->sector?->name,
-            'proposer' => $this->stakeholder->proposer,
+            'sector' => $this->sector?->name ?? '-',
+            'proposer' => $this->stakeholder?->proposer ?? '-',
             'total_budget' => $proposalMemoService->calculateRealizationBudget(
                 $this->approved_budget,
                 $this->assessment->handover_type,

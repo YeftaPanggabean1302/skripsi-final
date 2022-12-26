@@ -6,7 +6,6 @@ use App\Shareds\Traits\HasByUser;
 use Spatie\Activitylog\LogOptions;
 use App\Domain\Proposal\Models\Fpkk;
 use Illuminate\Database\Eloquent\Model;
-use App\Domain\Approval\Models\Approval;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
