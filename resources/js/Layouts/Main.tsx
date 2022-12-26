@@ -245,12 +245,6 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                       Route.FPKK,
                       <MenuIcon icon={<FpkkIcon />} />,
                   ),
-              permissionKeys.includes(Permission.daftarBast.toString()) &&
-                  getItem(
-                      <MenuLabel label="BAST" />,
-                      Route.BAST,
-                      <MenuIcon icon={<BastIcon />} />,
-                  ),
               legalReviewChildItems.length &&
                   getItem(
                       <MenuLabel label="Legal Review" />,
@@ -270,6 +264,12 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                           ),
                           getItem(<SubMenuLabel label="PKS" />, Route.PKS),
                       ],
+                  ),
+              permissionKeys.includes(Permission.daftarBast.toString()) &&
+                  getItem(
+                      <MenuLabel label="BAST" />,
+                      Route.BAST,
+                      <MenuIcon icon={<BastIcon />} />,
                   ),
               permissionKeys.includes(Permission.daftarSpmpum.toString()) &&
                   getItem(
