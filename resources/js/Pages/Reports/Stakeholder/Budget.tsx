@@ -1,5 +1,5 @@
 import React from "react";
-import { Select, TableColumnsType, Tag, Typography } from "antd";
+import { Button, Select, TableColumnsType, Tag, Typography } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -13,6 +13,7 @@ import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import { usePage } from "@inertiajs/inertia-react";
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
 import MainContent from "@/Components/Container/MainContent";
+import { DownloadOutlined } from "@ant-design/icons";
 
 const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     const { data } = props;
@@ -125,6 +126,17 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
                                         }}
                                     />
                                 </InputDateWrapper>
+                                <Button
+                                    type="primary"
+                                    icon={<DownloadOutlined />}
+                                    href={`${Route.ReportStakeholderDownload}${location.search}`}
+                                    style={{
+                                        height: "40px",
+                                        lineHeight: "40px",
+                                    }}
+                                >
+                                    Download
+                                </Button>
                             </>
                         }
                     />

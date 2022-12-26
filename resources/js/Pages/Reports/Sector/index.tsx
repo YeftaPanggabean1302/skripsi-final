@@ -116,7 +116,7 @@ const IndexPage = (props: TPropsReportSector): JSX.Element => {
                                 <Button
                                     type="primary"
                                     icon={<DownloadOutlined />}
-                                    href={`${Route.ReportDownload}${location.search}`}
+                                    href={`${Route.ReportSectorDownload}${location.search}`}
                                     style={{
                                         height: "40px",
                                         lineHeight: "40px",
