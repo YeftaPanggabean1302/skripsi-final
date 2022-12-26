@@ -13,7 +13,7 @@ import * as yup from "yup";
 
 type FormFinalLegalReview = {
     upload_file: string;
-    additional_file?: string[];
+    additional_files?: string[];
 };
 type ErrorResponse = {
     errors: Partial<FormFinalLegalReview>;
@@ -25,7 +25,7 @@ type TPropsLegalReviewFinalProps = {
 
 const schema: yup.SchemaOf<FormFinalLegalReview> = yup.object().shape({
     upload_file: yup.string().required("Field Upload Final wajib diisi"),
-    additional_file: yup.array(
+    additional_files: yup.array(
         yup
             .object()
             .shape({
@@ -132,7 +132,7 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                             </Form.Item>
                             <Form.Item>
                                 <Form.Item>
-                                    <Form.List name="additional_file">
+                                    <Form.List name="additional_files">
                                         {(fields, { add, remove }) => (
                                             <>
                                                 <Row>

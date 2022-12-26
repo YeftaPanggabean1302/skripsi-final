@@ -17,6 +17,7 @@ import {
 import React from "react";
 import {
     IPaginateResponse,
+    IPaginationMeta,
     LogActivity,
     LogReminder,
     TLogAttachment,
@@ -29,10 +30,17 @@ import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import { TLegalReviewAttachment } from "@/Modules/LegalReview";
+
+interface IPaginateFilesResponse {
+    meta: IPaginationMeta;
+    data: Array<TLegalReviewAttachment>;
+}
 
 type TPropsPKS = {
     data: TDataPKS;
     list_beneficiary_documents: IPaginateResponse<TPKSDocument>;
+    list_legal_review_additional_files: IPaginateFilesResponse;
     user: {
         info: TDataUser;
     };
@@ -43,13 +51,17 @@ type TPropsPKS = {
 };
 
 const DetailPage = (props: TPropsPKS): JSX.Element => {
-    const { data, list_beneficiary_documents } = props;
+    const {
+        data,
+        list_beneficiary_documents,
+        list_legal_review_additional_files,
+    } = props;
     const { permissions } = props.user.info.role;
     const roleId = props.user.info.role.id;
     const roleName = props.user.info.role.name;
     const rolePhaseId = data.phases?.role_id;
 
-    const columns: TableColumnsType<TPKSDocument> = React.useMemo(
+    const beneficiaryColumns: TableColumnsType<TPKSDocument> = React.useMemo(
         () => [
             {
                 title: "Dokumen Pendukung",
@@ -84,6 +96,42 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
         ],
         [],
     );
+
+    const legalReviewAttachmentColumns: TableColumnsType<TLegalReviewAttachment> =
+        React.useMemo(
+            () => [
+                {
+                    title: "Nama Dokumen",
+                    dataIndex: "description",
+                    key: "description",
+                    render: (value) => (
+                        <Typography.Text type="secondary">
+                            {value}
+                        </Typography.Text>
+                    ),
+                },
+                {
+                    title: "Lampiran Dokumen",
+                    key: "attachment",
+                    render: (value, record, i) => (
+                        <Typography.Link
+                            key={i}
+                            italic
+                            style={{
+                                color: "var(--blue-primary-5)",
+                            }}
+                            target="_blank"
+                            {...(record.upload_file_url && {
+                                href: record.upload_file_url,
+                            })}
+                        >
+                            {record.upload_file}
+                        </Typography.Link>
+                    ),
+                },
+            ],
+            [],
+        );
 
     return (
         <Main title="Perjanjian Kerjasama">
@@ -134,7 +182,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 bodyStyle={{
                                     padding: "0",
                                 }}
-                                title="Daftar Dokumen Pendukung"
+                                title="Daftar Dokumen Pendukung - Penerima Bantuan"
                                 extra={
                                     <Button
                                         type="primary"
@@ -151,9 +199,26 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                             >
                                 <Table
                                     className="card-table"
-                                    columns={columns}
+                                    columns={beneficiaryColumns}
                                     dataSource={
                                         list_beneficiary_documents.items
+                                    }
+                                    rowKey="id"
+                                />
+                            </BorderedContainer>
+
+                            <BorderedContainer
+                                type="inner"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
+                                title="Daftar Dokumen Pendukung - Legal Review"
+                            >
+                                <Table
+                                    className="card-table"
+                                    columns={legalReviewAttachmentColumns}
+                                    dataSource={
+                                        list_legal_review_additional_files.data
                                     }
                                     rowKey="id"
                                 />
