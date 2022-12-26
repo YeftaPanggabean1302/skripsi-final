@@ -17,6 +17,7 @@ import moment from "moment";
 import MainContent from "@/Components/Container/MainContent";
 import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
+import { debounce } from "lodash";
 
 interface IFPKKCreateProps {
     proposals: TDataFPKKProposal[];
@@ -60,21 +61,23 @@ const CreatePage = (props: IFPKKCreateProps) => {
     const [proposalKeyword, setProposalKeyword] = useState();
     const [form] = Form.useForm();
     const proposals = useFetch(["proposals", proposalKeyword], () =>
-        Axios.post(EndpointRoute.SelectOptionsFpkkProposals),
+        Axios.post(EndpointRoute.SelectOptionsFpkkProposals, {
+            search: proposalKeyword,
+        }),
     );
 
     const watchProposalId = Form.useWatch("proposal_id", form);
     const selectedProposal = useMemo(
         () =>
-            proposals?.data?.data?.find(
+            proposals?.data?.data?.data?.find(
                 (proposal) => proposal.id === watchProposalId,
             ),
         [watchProposalId],
     );
 
-    const handleProposalOptions = (keyword) => {
+    const handleProposalOptions = debounce((keyword) => {
         setProposalKeyword(keyword);
-    };
+    }, 300);
 
     const handleSubmit = (data) => {
         setIsLoading(true);
@@ -148,12 +151,13 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 name="proposal_id"
                             >
                                 <Select
-                                    options={proposals?.data?.data?.map(
+                                    options={proposals?.data?.data?.data?.map(
                                         (proposal) => ({
-                                            value: proposal.id,
                                             label: proposal.name,
+                                            value: proposal.id,
                                         }),
                                     )}
+                                    loading={proposals.isLoading}
                                     onSearch={handleProposalOptions}
                                     showSearch
                                     notFoundContent={null}

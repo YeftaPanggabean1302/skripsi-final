@@ -437,10 +437,8 @@ class SelectOptionController extends Controller
             })->toArray();
         }
 
-        $getProposals = collect($getProposals)->take(10)->toArray();
+        $getProposals = collect($getProposals)->take(10)->values()->toArray();
 
-        $data = convertToSelectOptions($getProposals, 'id', 'name');
-
-        return ApplicationLayer::responseJsonSuccess($data);
+        return ApplicationLayer::responseJsonSuccess($getProposals);
     }
 }
