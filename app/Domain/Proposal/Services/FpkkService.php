@@ -56,18 +56,20 @@ class FpkkService extends BaseService
     {
         DB::transaction(function () use ($attributes, $attrAttchment, $status) {
             $proposal = Proposal::where('id', $attributes['proposal_id'])->first();
-            if ($proposal->type == ProposalType::TJSL) {
-                updateProposalSelectability(
-                    ['is_assigned_to_fpkk' => true],
-                    ProposalDistributionMemo::class,
-                    $proposal->id,
-                );
-            } else {
-                updateProposalSelectability(
-                    ['is_proposal_selectable' => false],
-                    Assessment::class,
-                    $proposal->id,
-                );
+            if ($status == ProposalStatus::PROCESS) {
+                if ($proposal->type == ProposalType::TJSL) {
+                    updateProposalSelectability(
+                        ['is_assigned_to_fpkk' => true],
+                        ProposalDistributionMemo::class,
+                        $proposal->id,
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Assessment::class,
+                        $proposal->id,
+                    );
+                }
             }
 
             $this->fpkk->fill($attributes)->saveOrFail();
@@ -102,7 +104,7 @@ class FpkkService extends BaseService
             $oldFpkk = $fpkk->replicate();
             $fpkk->fill($attributes)->updateOrFail();
 
-            if ($oldFpkk->proposal_id != $attributes['proposal_id']) {
+            if ($oldFpkk->proposal_id != $attributes['proposal_id'] && $status == ProposalStatus::PROCESS) {
                 if ($oldFpkk->proposal->type == ProposalType::TJSL) {
                     updateProposalSelectability(
                         ['is_assigned_to_fpkk' => false],
@@ -438,18 +440,20 @@ class FpkkService extends BaseService
      * Fungsi ini mencari fpkk tipe berapa
      *
      * @param float $budget
-     * @param return int
-     * @throws \Throwable
+     * @return int int
      */
     public function determineFpkkType(float $budget): int
     {
+        $result = 0;
         if ($budget > FpkkBudgetThreshold::FIVE_HUNDRED_MILLION) {
-            return 4;
+            $result = 4;
         } elseif ($budget <= FpkkBudgetThreshold::FIVE_HUNDRED_MILLION && $budget > FpkkBudgetThreshold::TWO_HUNDRED_MILLION) {
-            return 3;
+            $result = 3;
         } elseif ($budget > FpkkBudgetThreshold::FIFTY_MILLION && $budget <= FpkkBudgetThreshold::TWO_HUNDRED_MILLION) {
-            return 2;
+            $result = 2;
         }
+
+        return $result;
     }
 
     /**
