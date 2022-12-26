@@ -6,7 +6,6 @@ use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
-use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\PksRolePhase;
 use BenSampo\Enum\Enum;
@@ -48,7 +47,7 @@ class ModuleName extends Enum
                 $roles = LegalReviewSubmissionRolePhase::getValues();
                 break;
             case self::LEGAL_REVIEW:
-                $roles = LegalReviewRolePhase::getValues();
+                $roles[] = RoleList::TJSL_STAFF;
                 break;
             case self::PKS:
                 $roles = [

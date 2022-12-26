@@ -87,9 +87,9 @@ class FpkkCrudApplication
      */
     public function addHeadcount(AddHeadcountRequest $request, int $fpkkId): void
     {
-        DB::transaction(function () use ($request, $fpkkId) {
-            $fpkk = $this->find($fpkkId);
+        $fpkk = $this->find($fpkkId);
 
+        $fpkk = DB::transaction(function () use ($request, $fpkk) {
             if ($fpkk->approvals()->first()) {
                 $fpkk->approvals()->first()->update([
                     'notes' => null
@@ -98,24 +98,25 @@ class FpkkCrudApplication
 
             $fpkk->update([
                 'headcount_id' => $request->headcount_id,
-                'headcount_status' => ProposalStatus::APPROVAL
+                'headcount_status' => ProposalStatus::DONE,
+                'status' => ProposalStatus::APPROVAL,
             ]);
+
             $fpkk->phases()
                 ->where('role_id', Role::where('name', RoleList::DAA_STAFF)->value('id'))
                 ->update([
                     'status' => PhaseStatus::APPROVED,
                 ]);
 
-            if ($fpkk->headcount_status == ProposalStatus::FEEDBACK) {
-                $fpkk->phases()
-                ->where('role_id', Role::where('name', RoleList::DAA_DIVISION_HEAD)->value('id'))
-                ->update([
-                    'status' => PhaseStatus::PENDING,
-                ]);
-            }
+            event(new ApprovalEvent($fpkk, RoleList::TJSL_COORDINATOR, TriggerModuleName::APPROVAL));
 
-            event(new ApprovalEvent($fpkk, RoleList::DAA_DIVISION_HEAD, TriggerModuleName::APPROVAL));
+            return $fpkk;
         });
+
+        event(new FPKKHeadcountApproved($fpkk->headcount, $fpkk->allocated_budget));
+        $fpkk->headcount()->update([
+            'available_budget' => $fpkk->headcount->available_budget - $fpkk->allocated_budget,
+        ]);
     }
 
     /**

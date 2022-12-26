@@ -9,7 +9,6 @@ use App\Domain\Proposal\Models\DistributionMemo;
 use App\Domain\Proposal\Models\Fpkk;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
-use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\PksRolePhase;
 use App\Domain\Transaction\Models\LegalReview;
@@ -59,7 +58,7 @@ class ReminderName extends Enum
                 $roles = LegalReviewSubmissionRolePhase::getValues();
                 break;
             case self::PENYELESAIAN_LEGAL_REVIEW:
-                $roles = LegalReviewRolePhase::getValues();
+                $roles[] = RoleList::TJSL_STAFF;
                 break;
             case self::PENYELESAIAN_PKS:
                 $roles = [
