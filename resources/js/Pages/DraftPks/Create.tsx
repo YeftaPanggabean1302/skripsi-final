@@ -307,7 +307,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        className="btn-primary"
+                                        disabled={!props.beneficiary_id}
                                     >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}

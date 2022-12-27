@@ -337,7 +337,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 title="Daftar Dokumen Pendukung"
                                 bodyStyle={{ padding: 0 }}
                                 extra={
-                                    <Button type="primary">
+                                    <Button
+                                        type="primary"
+                                        disabled={!props.beneficiary_id}
+                                    >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
                                         >
