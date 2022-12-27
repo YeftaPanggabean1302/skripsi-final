@@ -434,8 +434,8 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                         marginTop: "2rem",
                                     }}
                                 >
-                                    <Row gutter={[24, 24]}>
-                                        <Col span={12}>
+                                    <Row gutter={[24, 0]}>
+                                        <Col span={24} lg={12}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
@@ -561,7 +561,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Col>
                                             </Row>
                                         </Col>
-                                        <Col span={12}>
+                                        <Col span={24} lg={12}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
