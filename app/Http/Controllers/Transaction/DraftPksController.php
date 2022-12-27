@@ -61,8 +61,8 @@ class DraftPksController extends Controller
 
         return Inertia::render('DraftPks/Create', [
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $proposal?->beneficiary->company_name,
-            'beneficiary_id' => $proposal?->beneficiary->id,
+            'beneficiary_company_name' => $proposal?->beneficiary?->company_name,
+            'beneficiary_id' => $proposal?->beneficiary?->id,
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
@@ -113,8 +113,8 @@ class DraftPksController extends Controller
             'data' => new EditResource($draftPks),
             'list_beneficiary_documents' => (new BeneficiaryDocumentCollection($list_beneficiary_documents->items))
                 ->additional(['meta' => $list_beneficiary_documents->meta]),
-            'beneficiary_company_name' => $proposal->beneficiary->company_name,
-            'beneficiary_id' => $proposal->beneficiary->id,
+            'beneficiary_company_name' => $proposal->beneficiary?->company_name,
+            'beneficiary_id' => $proposal->beneficiary?->id,
             'download_template_pks' => getFileLinkTemplateForm(TemplateFormNameType::PKS),
         ]);
     }
