@@ -183,8 +183,8 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number . ' - ' . $data->title,
-                'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $data->beneficiary->pic_name1,
+                'beneficiary' => $data->beneficiary?->company_name,
+                'secondary_party' => $data->beneficiary?->pic_name1,
             ];
         }
 
@@ -202,8 +202,8 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number . ' - ' . $data->title,
-                'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $data->beneficiary->pic_name1,
+                'beneficiary' => $data->beneficiary?->company_name,
+                'secondary_party' => $data->beneficiary?->pic_name1,
             ];
         }
 
@@ -215,8 +215,8 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $proposalData->id,
                 'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
-                'beneficiary' => $proposalData->beneficiary->company_name,
-                'secondary_party' => $proposalData->beneficiary->pic_name1,
+                'beneficiary' => $proposalData->beneficiary?->company_name,
+                'secondary_party' => $proposalData->beneficiary?->pic_name1,
             ];
         }
 

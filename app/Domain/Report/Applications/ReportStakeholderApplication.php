@@ -24,7 +24,6 @@ class ReportStakeholderApplication
         $sort = getValueOrDefault($request->sort, ['title'], 'id');
 
         $queryData = $this->proposal
-            ->distinct()
             ->select([
                 'proposals.id as id',
                 'proposals.title',
@@ -75,6 +74,26 @@ class ReportStakeholderApplication
             ->when($request->year, function ($query, $year) {
                 return $query->whereYear('proposals.created_at', '=', $year);
             })
+            ->groupBy(
+                'proposals.id',
+                'proposals.title',
+                'proposals.proposed_budget',
+                'proposals.is_rejected',
+                'proposals.type',
+                'stakeholders.name',
+                'stakeholders.proposer',
+                'stakeholders.department',
+                'distribution_memos.batch',
+                'proposals.phase',
+                'fsas.status',
+                'surveys.status',
+                'assessments.status',
+                'distribution_memos.status',
+                'fpkks.status',
+                'pks.status',
+                'basts.status',
+                'spms.status',
+            )
             ->orderBy($sort, $order)
             ->get();
 

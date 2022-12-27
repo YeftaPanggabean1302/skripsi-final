@@ -32,7 +32,7 @@ class ReportStakeholderIndexBudgetApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
-            ->distinct()
+            ->newQuery()
             ->select([
                 'proposals.id as id',
                 'proposals.title',
@@ -83,6 +83,26 @@ class ReportStakeholderIndexBudgetApplication
             ->when($request->year, function ($query, $year) {
                 return $query->whereYear('proposals.created_at', '=', $year);
             })
+            ->groupBy(
+                'proposals.id',
+                'proposals.title',
+                'proposals.proposed_budget',
+                'proposals.is_rejected',
+                'proposals.type',
+                'stakeholders.name',
+                'stakeholders.proposer',
+                'stakeholders.department',
+                'distribution_memos.batch',
+                'proposals.phase',
+                'fsas.status',
+                'surveys.status',
+                'assessments.status',
+                'distribution_memos.status',
+                'fpkks.status',
+                'pks.status',
+                'basts.status',
+                'spms.status',
+            )
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

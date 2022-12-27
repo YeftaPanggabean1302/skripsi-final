@@ -7,6 +7,5 @@ use BenSampo\Enum\Enum;
 
 class LegalReviewRolePhase extends Enum
 {
-    const TJSL_STAFF_1 = RoleList::TJSL_STAFF;
-    const TJSL_STAFF_2 = RoleList::TJSL_STAFF;
+    const TJSL_STAFF = RoleList::TJSL_STAFF;
 }

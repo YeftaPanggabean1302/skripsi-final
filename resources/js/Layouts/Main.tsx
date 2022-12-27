@@ -474,16 +474,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                 onClick: () => setCollapsed(!collapsed),
                             },
                         )}
-                        <Text
-                            style={{
-                                fontWeight: "600",
-                                lineHeight: "64px",
-                                fontSize: "20px",
-                                color: "inherit",
-                            }}
-                        >
-                            {title}
-                        </Text>
+                        <Text className="header__title">{title}</Text>
                     </Space>
 
                     <Space
