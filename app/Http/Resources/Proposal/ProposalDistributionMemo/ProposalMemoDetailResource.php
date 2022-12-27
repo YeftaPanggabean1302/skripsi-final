@@ -19,8 +19,8 @@ class ProposalMemoDetailResource extends JsonResource
             'id' => $this->id,
             'title' => $this->proposal->proposal_number .' - '. $this->proposal->title,
             'type' => $this->proposal->type,
-            'sector' => $this->proposal->sector?->name,
-            'proposer' => $this->proposal->stakeholder->proposer,
+            'sector' => $this->proposal->sector?->name ?? '-',
+            'proposer' => $this->proposal->stakeholder?->proposer ?? '-',
             'total_budget' => (int) $this->budget_realization,
             'location_region' => $this->proposal->location->region,
         ];
