@@ -186,7 +186,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        className="btn-primary"
+                                        disabled={!data.beneficiary_id}
                                     >
                                         <Link
                                             href={`${Route.Beneficiary}/${data.beneficiary_id}/add_document`}

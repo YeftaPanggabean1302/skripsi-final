@@ -358,7 +358,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        disabled={isStrictEdit}
+                                        disabled={
+                                            isStrictEdit ||
+                                            !props.data?.beneficiary_id
+                                        }
                                     >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
