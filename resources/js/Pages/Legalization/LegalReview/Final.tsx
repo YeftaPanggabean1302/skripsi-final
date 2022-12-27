@@ -190,7 +190,6 @@ const Final = (props: TPropsLegalReviewFinalProps) => {
                                                                                 module="legal-review"
                                                                                 prefix="final-files"
                                                                                 placeholder="Tambah File"
-                                                                                accept=".pdf"
                                                                             />
                                                                         </Form.Item>
                                                                     </Form.Item>
