@@ -2,12 +2,14 @@
 
 namespace App\Console;
 
+use App\Domain\Notification\Enums\LogChannel;
 use App\Domain\Notification\Enums\ReminderName;
 use App\Domain\Notification\Enums\TriggerModuleName;
 use App\Domain\Notification\Services\ScheduleReminderService;
 use App\Events\ApprovalEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Log;
 
 class Kernel extends ConsoleKernel
 {
@@ -28,18 +30,21 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        $schduleReminderService = (new ScheduleReminderService())->generatePeriods();
-        if (config('smi.send_reminder_on') && count($schduleReminderService->results) > 0) {
-            foreach ($schduleReminderService->results as $result) {
-                $schedule->call(function () use ($result) {
-                    event(new ApprovalEvent(
-                        $result['approval_data'],
-                        ReminderName::getRolesByModule($result['reminder_name']),
-                        TriggerModuleName::APPROVAL,
-                        $result['reminder_name'],
-                        true
-                    ));
-                })->cron($result['period']);
+        $scheduleReminderService = (new ScheduleReminderService())->generatePeriods();
+        if (config('smi.send_reminder_on') && count($scheduleReminderService->results) > 0) {
+            foreach ($scheduleReminderService->results as $result) {
+                if (!empty($result['approval_data']) && !empty($result['reminder_name']) && !empty($result['period'])) {
+                    Log::channel(LogChannel::REMINDER)->info("Reminder Approval ID : {$result['approval_data']['id']}");
+                    $schedule->call(function () use ($result) {
+                        event(new ApprovalEvent(
+                            $result['approval_data'],
+                            ReminderName::getRolesByModule($result['reminder_name']),
+                            TriggerModuleName::APPROVAL,
+                            $result['reminder_name'],
+                            true
+                        ));
+                    })->cron($result['period']);
+                }
             }
         }
     }

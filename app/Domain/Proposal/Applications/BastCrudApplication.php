@@ -121,7 +121,7 @@ class BastCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @param BastFinalUploadRequest $request
      * @param int $id
@@ -158,7 +158,7 @@ class BastCrudApplication
     }
 
     /**
-     * Fungsi ini untuk upload dokumen final penyaluran memo yang dipilih
+     * Fungsi ini untuk upload dokumen final memo penyaluran yang dipilih
      *
      * @return array
      * @throws \Throwable
@@ -183,8 +183,8 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number . ' - ' . $data->title,
-                'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $data->beneficiary->pic_name1,
+                'beneficiary' => $data->beneficiary?->company_name,
+                'secondary_party' => $data->beneficiary?->pic_name1,
             ];
         }
 
@@ -202,8 +202,8 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $data->id,
                 'name' => $data->proposal_number . ' - ' . $data->title,
-                'beneficiary' => $data->beneficiary->company_name,
-                'secondary_party' => $data->beneficiary->pic_name1,
+                'beneficiary' => $data->beneficiary?->company_name,
+                'secondary_party' => $data->beneficiary?->pic_name1,
             ];
         }
 
@@ -215,12 +215,12 @@ class BastCrudApplication
             $datas[] = [
                 'id' => $proposalData->id,
                 'name' => $proposalData->proposal_number . ' - ' . $proposalData->title,
-                'beneficiary' => $proposalData->beneficiary->company_name,
-                'secondary_party' => $proposalData->beneficiary->pic_name1,
+                'beneficiary' => $proposalData->beneficiary?->company_name,
+                'secondary_party' => $proposalData->beneficiary?->pic_name1,
             ];
         }
 
-        return $datas;
+        return collect($datas)->unique()->values()->toArray();
     }
 
     /**

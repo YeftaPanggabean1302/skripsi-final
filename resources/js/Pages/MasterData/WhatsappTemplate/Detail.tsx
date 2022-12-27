@@ -1,28 +1,26 @@
 import React from "react";
-import { Row, Descriptions, Typography, Space, Button, Col, Modal } from "antd";
-import ExclamationCircleFilled from "@ant-design/icons/ExclamationCircleFilled";
+import { Row, Descriptions, Typography, Space, Button, Col } from "antd";
 import { Link } from "@inertiajs/inertia-react";
-import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { TPropsWhatsappTemplate } from "@/Modules/WhatsappTemplate";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
+import MainContent from "@/Components/Container/MainContent";
 
 const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
     return (
-        <Main
-            title="Detail Whatsapp Template"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                {
-                    label: "Daftar Whatsapp Template",
-                    href: Route.WhatsappTemplate,
-                },
-                { label: "Detail Whatsapp Template", href: null },
-            ]}
-        >
-            <Container>
+        <Main title="Detail Whatsapp Template">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Whatsapp Template",
+                        href: Route.WhatsappTemplate,
+                    },
+                    { label: "Detail Whatsapp Template", href: null },
+                ]}
+            >
                 <Row gutter={[16, 24]}>
                     <Col span={24}>
                         <Row
@@ -34,7 +32,7 @@ const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
                             <Typography.Title
                                 level={2}
                                 style={{
-                                    color: "#01048A",
+                                    color: "#007AA9",
                                 }}
                             ></Typography.Title>
                             <Space direction="horizontal" size={10}>
@@ -82,7 +80,7 @@ const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
                         </Row>
                     </Col>
                 </Row>
-            </Container>
+            </MainContent>
         </Main>
     );
 };

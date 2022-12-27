@@ -20,6 +20,7 @@ import { Permission } from "@/Enums/Permission";
 import { checkPermission } from "@/Utils/utils";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsProposals): JSX.Element => {
     const { data } = props;
@@ -124,50 +125,51 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Proposal"
-            breadcrumbs={[{ label: "Daftar Proposal", href: null }]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Status",
-                    ...(isHasPermissionCreate
-                        ? {
-                              createDataLink: Route.CreateProposal,
-                              createDataText: "Tambah Proposal",
-                          }
-                        : {}),
-                    hideFilter: true,
-                }}
-                handleTableChange={implementFilterTable}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Tahap"
-                            allowClear={true}
-                            value={filters.phase}
-                            onChange={handlePhaseFilter}
-                            options={filterPhaseOptions}
-                        />
+        <Main title="Proposal">
+            <MainContent
+                breadcrumbs={[{ label: "Daftar Proposal", href: null }]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Status",
+                        ...(isHasPermissionCreate
+                            ? {
+                                  createDataLink: Route.CreateProposal,
+                                  createDataText: "Tambah Proposal",
+                              }
+                            : {}),
+                        hideFilter: true,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Tahap"
+                                allowClear={true}
+                                value={filters.phase}
+                                onChange={handlePhaseFilter}
+                                options={filterPhaseOptions}
+                            />
 
-                        <SelectFilter
-                            filterText="Status"
-                            disabled={!filters.phase}
-                            value={filters.status}
-                            allowClear={true}
-                            onChange={handleStatusFilter}
-                            options={proposalStatusOptions}
-                        />
-                    </>
-                }
-            />
+                            <SelectFilter
+                                filterText="Status"
+                                disabled={!filters.phase}
+                                value={filters.status}
+                                allowClear={true}
+                                onChange={handleStatusFilter}
+                                options={proposalStatusOptions}
+                            />
+                        </>
+                    }
+                />
+            </MainContent>
         </Main>
     );
 };

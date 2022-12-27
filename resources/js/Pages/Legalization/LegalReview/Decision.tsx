@@ -13,13 +13,15 @@ import {
 } from "@/Modules/LegalReview";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TPropsLegalReviewDecision = {
     id: number;
 };
 
 const schema: yup.SchemaOf<TFormApprovalLegalReview> = yup.object().shape({
-    approve: yup.string().required("Field Keputusan wajib diisi"),
+    approve: yup.string().required("Field Persetujuan wajib diisi"),
     notes: yup.string().required("Field Masukan wajib diisi"),
 });
 
@@ -61,57 +63,56 @@ const Decision = (props: TPropsLegalReviewDecision) => {
 
     return (
         <>
-            <Main
-                title="Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    { label: "Legal Review", href: Route.LegalReview },
-                    {
-                        label: "Detail Legal Review",
-                        href: `${Route.LegalReview}/${props.id}`,
-                    },
-                    { label: "Decision", href: null },
-                ]}
-            >
-                <Container title="Keputusan Legal Review">
+            <Main title="Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        { label: "Legal Review", href: Route.LegalReview },
+                        {
+                            label: "Detail Legal Review",
+                            href: `${Route.LegalReview}/${props.id}`,
+                        },
+                        { label: "Decision", href: null },
+                    ]}
+                >
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
-                        labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
                     >
-                        <Form.Item
-                            label="Keputusan"
-                            name="approve"
-                            rules={[yupSync("approve")]}
-                        >
-                            <Select
-                                placeholder="Pilih"
-                                options={decisions.map((decision) => ({
-                                    value: decision,
-                                    label: decision,
-                                }))}
-                            />
-                        </Form.Item>
-                        {decision === EDecision.Feedback && (
+                        <ZenContainer title="Persetujuan Legal Review">
                             <Form.Item
-                                label="Masukan"
-                                name="notes"
-                                rules={[yupSync("notes")]}
+                                label="Persetujuan"
+                                name="approve"
+                                rules={[yupSync("approve")]}
                             >
-                                <Input.TextArea />
+                                <Select
+                                    placeholder="Pilih"
+                                    options={decisions.map((decision) => ({
+                                        value: decision,
+                                        label: decision,
+                                    }))}
+                                />
                             </Form.Item>
-                        )}
-                        <Row justify="start">
+                            {decision === EDecision.Feedback && (
+                                <Form.Item
+                                    label="Masukan"
+                                    name="notes"
+                                    rules={[yupSync("notes")]}
+                                >
+                                    <Input.TextArea />
+                                </Form.Item>
+                            )}
+
                             <Space>
                                 <Button
                                     type="ghost"
                                     disabled={isLoading}
                                     onClick={handleCancel}
                                 >
-                                    Batalkan
+                                    Batal
                                 </Button>
                                 <Button
                                     type="primary"
@@ -121,9 +122,9 @@ const Decision = (props: TPropsLegalReviewDecision) => {
                                     Kirim
                                 </Button>
                             </Space>
-                        </Row>
+                        </ZenContainer>
                     </Form>
-                </Container>
+                </MainContent>
             </Main>
         </>
     );

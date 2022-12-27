@@ -3,12 +3,13 @@ import { Button, Form, Input, InputNumber, Row, Space, Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 
-import ContainerForm from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { anyComma, each3Digits } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 // TODO change type and add validation
 const schema: yup.SchemaOf<any> = yup.object().shape({});
@@ -47,18 +48,17 @@ const EditHeadcountPage = (props) => {
 
     return (
         <>
-            <Main
-                title="Formulir Persetujuan Kegiatan Kesekretariatan"
-                breadcrumbs={[
-                    { label: "Daftar FPKK", href: Route.FPKK },
-                    {
-                        label: "Detail FPKK",
-                        href: `${Route.FPKK}/${props?.id}`,
-                    },
-                    { label: "Edit Headcount", href: null },
-                ]}
-            >
-                <ContainerForm title="Edit Headcount">
+            <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar FPKK", href: Route.FPKK },
+                        {
+                            label: "Detail FPKK",
+                            href: `${Route.FPKK}/${props?.id}`,
+                        },
+                        { label: "Edit Headcount", href: null },
+                    ]}
+                >
                     <Form
                         form={form}
                         labelAlign="left"
@@ -67,87 +67,100 @@ const EditHeadcountPage = (props) => {
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <Form.Item name="fpkk_id" hidden initialValue="1">
-                            <Input />
-                        </Form.Item>
-                        <Form.Item
-                            name="headcount_load"
-                            label="Beban Headcount"
-                        >
-                            <Input placeholder="DSP (310) - Beban Bina Lingkungan (509030107)" />
-                        </Form.Item>
-                        <Form.Item name="available_budget" label="Jumlah (Rp)">
-                            <InputNumber
-                                max={String(allocatedBudget)}
-                                formatter={(value) =>
-                                    value?.replace(each3Digits, ".")
-                                }
-                                parser={(value) => value?.replace(anyComma, "")}
-                                style={{ width: "100%" }}
-                                prefix={
-                                    <Typography.Text
-                                        style={{ marginRight: "-4px" }}
-                                    >
-                                        Rp
-                                    </Typography.Text>
-                                }
-                                placeholder="8,950,081,192.00"
-                            />
-                        </Form.Item>
+                        <ZenContainer title="Edit Headcount">
+                            <Form.Item name="fpkk_id" hidden initialValue="1">
+                                <Input />
+                            </Form.Item>
+                            <Form.Item
+                                name="headcount_load"
+                                label="Beban Headcount"
+                            >
+                                <Input placeholder="DSP (310) - Beban Bina Lingkungan (509030107)" />
+                            </Form.Item>
+                            <Form.Item
+                                name="available_budget"
+                                label="Jumlah (Rp)"
+                            >
+                                <InputNumber
+                                    max={String(allocatedBudget)}
+                                    formatter={(value) =>
+                                        value?.replace(each3Digits, ".")
+                                    }
+                                    parser={(value) =>
+                                        value?.replace(anyComma, "")
+                                    }
+                                    style={{ width: "100%" }}
+                                    prefix={
+                                        <Typography.Text
+                                            style={{ marginRight: "-4px" }}
+                                        >
+                                            Rp
+                                        </Typography.Text>
+                                    }
+                                    placeholder="8,950,081,192.00"
+                                />
+                            </Form.Item>
 
-                        <Form.Item label="Terpakai">
-                            <InputNumber
-                                prefix={
-                                    <Typography.Text
-                                        style={{ marginRight: "-4px" }}
+                            <Form.Item label="Terpakai">
+                                <InputNumber
+                                    prefix={
+                                        <Typography.Text
+                                            style={{ marginRight: "-4px" }}
+                                        >
+                                            Rp
+                                        </Typography.Text>
+                                    }
+                                    value={String(allocatedBudget)}
+                                    formatter={(value) =>
+                                        value?.replace(each3Digits, ".")
+                                    }
+                                    parser={(value) =>
+                                        value?.replace(anyComma, "")
+                                    }
+                                    style={{ width: "100%" }}
+                                    readOnly
+                                />
+                            </Form.Item>
+                            <Form.Item label="Sisa">
+                                <InputNumber
+                                    prefix={
+                                        <Typography.Text
+                                            style={{ marginRight: "-4px" }}
+                                        >
+                                            Rp
+                                        </Typography.Text>
+                                    }
+                                    value={String(
+                                        allocatedBudget -
+                                            (Number(watchAvailableBudget) || 0),
+                                    )}
+                                    formatter={(value) =>
+                                        value?.replace(each3Digits, ".")
+                                    }
+                                    parser={(value) =>
+                                        value?.replace(anyComma, "")
+                                    }
+                                    style={{ width: "100%" }}
+                                    readOnly
+                                />
+                            </Form.Item>
+                            <Row justify="start">
+                                <Space>
+                                    <Button onClick={handleCancel}>
+                                        Batal
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
                                     >
-                                        Rp
-                                    </Typography.Text>
-                                }
-                                value={String(allocatedBudget)}
-                                formatter={(value) =>
-                                    value?.replace(each3Digits, ".")
-                                }
-                                parser={(value) => value?.replace(anyComma, "")}
-                                style={{ width: "100%" }}
-                                readOnly
-                            />
-                        </Form.Item>
-                        <Form.Item label="Sisa">
-                            <InputNumber
-                                prefix={
-                                    <Typography.Text
-                                        style={{ marginRight: "-4px" }}
-                                    >
-                                        Rp
-                                    </Typography.Text>
-                                }
-                                value={String(
-                                    allocatedBudget -
-                                        (Number(watchAvailableBudget) || 0),
-                                )}
-                                formatter={(value) =>
-                                    value?.replace(each3Digits, ".")
-                                }
-                                parser={(value) => value?.replace(anyComma, "")}
-                                style={{ width: "100%" }}
-                                readOnly
-                            />
-                        </Form.Item>
-                        <Row justify="start">
-                            <Space>
-                                <Button onClick={handleCancel}>Batal</Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Simpan
-                                </Button>
-                            </Space>
-                        </Row>
+                                        Simpan
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </ZenContainer>
                     </Form>
-                </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );

@@ -1,11 +1,12 @@
 import Container from "@/Components/Container/Container";
+import MainContent from "@/Components/Container/MainContent";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataStakeholder } from "@/Modules/Stakeholders";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
-import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
+import { Button, Col, Descriptions, Modal, Row, Space, Typography } from "antd";
 import React from "react";
 
 type TPropsStakeholder = {
@@ -34,237 +35,157 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Detail Stakeholder"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Stakeholder", href: Route.Stakeholders },
-                {
-                    label: "Detail Stakeholder",
-                    href: `${Route.Stakeholders}/${data.id}`,
-                },
-            ]}
-        >
-            <Row
-                justify="end"
-                style={{
-                    width: "100%",
-                }}
+        <Main title="Detail Stakeholder">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Stakeholder", href: Route.Stakeholders },
+                    {
+                        label: "Detail Stakeholder",
+                        href: `${Route.Stakeholders}/${data.id}`,
+                    },
+                ]}
             >
-                <Space direction="horizontal" size={10}>
-                    <Button type="ghost">
-                        <Link href={`${Route.UpdateStakeholder}/${data?.id}`}>
-                            Edit
-                        </Link>
-                    </Button>
-                    <Button danger onClick={handleDelete} type="primary">
-                        Hapus
-                    </Button>
-                </Space>
-            </Row>
-            <Container>
-                <Row>
-                    <Col xl={12}>
-                        <Space
-                            size="large"
-                            direction="vertical"
-                            style={{ width: "100%" }}
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Row
+                            justify="end"
+                            style={{
+                                width: "100%",
+                            }}
                         >
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Nama Pengusul</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {`${data.title} ${data.proposer}`}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Jabatan</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.department}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">SCR</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.scr}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Institusi</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.institution}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Direktorat</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.directorate}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Alamat</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.address}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Divisi SCR</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.scr_division}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Group Stakeholder</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.stakeholder_group}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">CP Stakeholder</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
-                                        {data.name}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Status</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Tag
-                                        color={data.is_active ? "green" : "red"}
+                            <Space direction="horizontal" size={10}>
+                                <Button type="ghost">
+                                    <Link
+                                        href={`${Route.UpdateStakeholder}/${data?.id}`}
                                     >
+                                        Edit
+                                    </Link>
+                                </Button>
+                                <Button
+                                    danger
+                                    onClick={handleDelete}
+                                    type="primary"
+                                >
+                                    Hapus
+                                </Button>
+                            </Space>
+                        </Row>
+                        <Row className="detail-card">
+                            <Col span={24}>
+                                <Descriptions
+                                    title=""
+                                    column={{
+                                        xxl: 1,
+                                        xl: 1,
+                                        lg: 1,
+                                        md: 1,
+                                        sm: 1,
+                                        xs: 1,
+                                    }}
+                                    colon={false}
+                                    labelStyle={{
+                                        color: "#919EAB",
+                                        width: 200,
+                                    }}
+                                    bordered
+                                >
+                                    <Descriptions.Item label="Nama Pengusul">
+                                        {`${data.title} ${data.proposer}`}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Jabatan">
+                                        {data.department}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="SCR">
+                                        {data.scr}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Institusi">
+                                        {data.institution}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Direktorat">
+                                        {data.directorate}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Alamat">
+                                        {data.address}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Divisi SCR">
+                                        {data.scr_division}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Group Stakeholder">
+                                        {data.stakeholder_group}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="CP Stakeholder">
+                                        {data.name}
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Status">
                                         {data.is_active ? "Active" : "Inactive"}
-                                    </Tag>
-                                </Col>
-                            </Row>
-                        </Space>
-                    </Col>
-                    <Col xl={12}>
-                        <Space
-                            size="large"
-                            direction="vertical"
-                            style={{ width: "100%" }}
-                        >
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">No Tlp</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Space direction="vertical">
-                                        <Typography.Text type="secondary">
-                                            {data.phone1}
-                                        </Typography.Text>
-                                        {data.phone2 && (
+                                    </Descriptions.Item>
+
+                                    <Descriptions.Item label="No Tlp">
+                                        <Space direction="vertical">
                                             <Typography.Text type="secondary">
-                                                {data.phone2}
+                                                {data.phone1}
                                             </Typography.Text>
-                                        )}
-                                        {data.phone3 && (
-                                            <Typography.Text type="secondary">
-                                                {data.phone3}
-                                            </Typography.Text>
-                                        )}
-                                        {data.phone4 && (
-                                            <Typography.Text type="secondary">
-                                                {data.phone4}
-                                            </Typography.Text>
-                                        )}
-                                    </Space>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Mobile</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Typography.Text type="secondary">
+                                            {data.phone2 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.phone2}
+                                                </Typography.Text>
+                                            )}
+                                            {data.phone3 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.phone3}
+                                                </Typography.Text>
+                                            )}
+                                            {data.phone4 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.phone4}
+                                                </Typography.Text>
+                                            )}
+                                        </Space>
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Mobile">
                                         {data.mobile}
-                                    </Typography.Text>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Fax</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Space direction="vertical">
-                                        <Typography.Text type="secondary">
-                                            {data.fax1 || "-"}
-                                        </Typography.Text>
-                                        {data.fax2 && (
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Fax">
+                                        <Space direction="vertical">
                                             <Typography.Text type="secondary">
-                                                {data.fax2}
+                                                {data.fax1 || "-"}
                                             </Typography.Text>
-                                        )}
-                                    </Space>
-                                </Col>
-                            </Row>
-                            <Row justify="start">
-                                <Col xl={6}>
-                                    <p className="label">Email</p>
-                                </Col>
-                                <Col xl={18}>
-                                    <Space direction="vertical">
-                                        <Typography.Text type="secondary">
-                                            {data.email1}
-                                        </Typography.Text>
-                                        {data.email2 && (
+                                            {data.fax2 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.fax2}
+                                                </Typography.Text>
+                                            )}
+                                        </Space>
+                                    </Descriptions.Item>
+                                    <Descriptions.Item label="Email">
+                                        <Space direction="vertical">
                                             <Typography.Text type="secondary">
-                                                {data.email2}
+                                                {data.email1}
                                             </Typography.Text>
-                                        )}
-                                        {data.email3 && (
-                                            <Typography.Text type="secondary">
-                                                {data.email3}
-                                            </Typography.Text>
-                                        )}
-                                        {data.email4 && (
-                                            <Typography.Text type="secondary">
-                                                {data.email4}
-                                            </Typography.Text>
-                                        )}
-                                    </Space>
-                                </Col>
-                            </Row>
-                        </Space>
+                                            {data.email2 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.email2}
+                                                </Typography.Text>
+                                            )}
+                                            {data.email3 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.email3}
+                                                </Typography.Text>
+                                            )}
+                                            {data.email4 && (
+                                                <Typography.Text type="secondary">
+                                                    {data.email4}
+                                                </Typography.Text>
+                                            )}
+                                        </Space>
+                                    </Descriptions.Item>
+                                </Descriptions>
+                            </Col>
+                        </Row>
                     </Col>
                 </Row>
-            </Container>
+            </MainContent>
         </Main>
     );
 };

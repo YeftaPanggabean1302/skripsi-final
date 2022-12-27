@@ -12,6 +12,7 @@ import { pdfFileType, useLoading } from "@/Modules/Common";
 import { useServerFormError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
 
 interface IFormDocumentCompletion {
     attachment: string;
@@ -53,76 +54,77 @@ const FPKKDocumentCompletion = (props: FPKKDocumentCompletionProps) => {
 
     return (
         <>
-            <Main
-                title="Formulir Persetujuan Kegiatan Kesekretariatan"
-                breadcrumbs={[
-                    { label: "Daftar FPKK", href: Route.FPKK },
-                    {
-                        label: "Detail FPKK",
-                        href: `${Route.FPKK}/${props?.id}`,
-                    },
-                    { label: "Upload Final", href: null },
-                ]}
-            >
-                <ContainerForm title="Upload FPKK Document Hasil Persetujuan">
-                    <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
-                        colon={false}
-                        style={{ width: "100%" }}
-                        onFinish={handleSubmit}
-                        form={form}
-                        layout="vertical"
-                    >
-                        <Row gutter={20} align="middle">
-                            <Col>
-                                <Form.Item label="Document Hasil Persetujuan">
-                                    <Typography.Text
-                                        type="secondary"
-                                        style={{
-                                            marginBottom: "10px",
-                                            marginTop: "-3px",
-                                            display: "block",
-                                        }}
+            <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar FPKK", href: Route.FPKK },
+                        {
+                            label: "Detail FPKK",
+                            href: `${Route.FPKK}/${props?.id}`,
+                        },
+                        { label: "Upload Final", href: null },
+                    ]}
+                >
+                    <ContainerForm title="Upload FPKK Document Hasil Persetujuan">
+                        <Form
+                            labelCol={{ span: 24 }}
+                            labelAlign="left"
+                            colon={false}
+                            style={{ width: "100%" }}
+                            onFinish={handleSubmit}
+                            form={form}
+                            layout="vertical"
+                        >
+                            <Row gutter={20} align="middle">
+                                <Col>
+                                    <Form.Item label="Document Hasil Persetujuan">
+                                        <Typography.Text
+                                            type="secondary"
+                                            style={{
+                                                marginBottom: "10px",
+                                                marginTop: "-3px",
+                                                display: "block",
+                                            }}
+                                        >
+                                            (Sudah Ditandatangani)
+                                        </Typography.Text>
+                                    </Form.Item>
+                                </Col>
+
+                                <Col>
+                                    <Form.Item
+                                        name="attachment"
+                                        rules={[yupSync("attachment")]}
                                     >
-                                        (Sudah Ditandatangani)
-                                    </Typography.Text>
-                                </Form.Item>
-                            </Col>
+                                        <UploadFileInput
+                                            placeholder="Tambah File"
+                                            label=""
+                                            module="fpkk"
+                                            prefix="document-completion"
+                                            error=""
+                                            accept={pdfFileType}
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                            <Col>
-                                <Form.Item
-                                    name="attachment"
-                                    rules={[yupSync("attachment")]}
-                                >
-                                    <UploadFileInput
-                                        placeholder="Tambah File"
-                                        label=""
-                                        module="fpkk"
-                                        prefix="document-completion"
-                                        error=""
-                                        accept={pdfFileType}
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Kembali
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
-                    </Form>
-                </ContainerForm>
+                            <Row justify="start">
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Kembali
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        disabled={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </Form>
+                    </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );

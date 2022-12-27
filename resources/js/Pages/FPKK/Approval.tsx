@@ -4,7 +4,6 @@ import React from "react";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import Container from "@/Components/Container/Container";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { useLoading } from "@/Modules/Common";
@@ -12,7 +11,8 @@ import { FPKKPhase, TDataApprovalFPKKForm, TDataFPKK } from "@/Modules/FPKK";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
-import { Role } from "@/Enums/Role";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TDataUser = {
     id: number;
@@ -47,7 +47,7 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         attachment: yup.string().required(),
         role_id: yup.number(),
         user_id: yup.number(),
-        is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+        is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
         notes: yup.string().required("Field Masukan wajib diisi"),
     });
 
@@ -112,75 +112,64 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
         ];
     }, []);
 
-    const direkturOptions = props.directorUsers?.map((user) => ({
-        value: user.id,
-        label: `${user.name} - ${user.role}`,
-    }));
-
     return (
-        <Main
-            title="Formulir Persetujuan Kegiatan Kesekretariatan"
-            breadcrumbs={[
-                { label: "Daftar FPKK", href: Route.FPKK },
-                { label: "Detail FPKK", href: `${Route.FPKK}/${props?.id}` },
-                {
-                    label: "Keputusan FPKK",
-                    href: null,
-                },
-            ]}
-        >
-            <Form
-                form={form}
-                labelCol={{ offset: 6, span: 12 }}
-                wrapperCol={{ offset: 6, span: 12 }}
-                labelAlign="right"
-                colon={false}
-                onFinish={onSubmit}
-                disabled={isLoading}
-                layout="vertical"
+        <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Daftar FPKK", href: Route.FPKK },
+                    {
+                        label: "Detail FPKK",
+                        href: `${Route.FPKK}/${props?.id}`,
+                    },
+                    {
+                        label: "Persetujuan FPKK",
+                        href: null,
+                    },
+                ]}
             >
-                <Container>
-                    <Form.Item
-                        name="role_id"
-                        hidden
-                        initialValue={props.currentPhase.data.role_id}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item
-                        name="user_id"
-                        hidden
-                        initialValue={props.currentPhase.data.user_id}
-                    >
-                        <Input />
-                    </Form.Item>
-                    <Form.Item
-                        name="is_approve"
-                        label="Keputusan"
-                        rules={[yupSync("is_approve")]}
-                    >
-                        <Select
-                            placeholder="Pilih Keputusan"
-                            options={isApproveOption}
-                        />
-                    </Form.Item>
-                    {watchIsApprove === 0 && (
-                        <Form.Item
-                            name="notes"
-                            label="Masukan"
-                            rules={[yupSync("notes")]}
-                        >
-                            <Input.TextArea placeholder="Masukan" />
-                        </Form.Item>
-                    )}
-                </Container>
-
-                <Row
-                    align="middle"
-                    justify="center"
-                    style={{ marginTop: "2rem" }}
+                <Form
+                    form={form}
+                    colon={false}
+                    onFinish={onSubmit}
+                    disabled={isLoading}
+                    layout="vertical"
                 >
-                    <Col xl={12}>
+                    <ZenContainer title="Persetujuan FPKK">
+                        <Form.Item
+                            name="role_id"
+                            hidden
+                            initialValue={props.currentPhase.data.role_id}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            name="user_id"
+                            hidden
+                            initialValue={props.currentPhase.data.user_id}
+                        >
+                            <Input />
+                        </Form.Item>
+                        <Form.Item
+                            name="is_approve"
+                            label="Persetujuan"
+                            rules={[yupSync("is_approve")]}
+                        >
+                            <Select
+                                placeholder="Pilih Persetujuan"
+                                options={isApproveOption}
+                            />
+                        </Form.Item>
+
+                        {watchIsApprove === 0 && (
+                            <Form.Item
+                                name="notes"
+                                label="Masukan"
+                                rules={[yupSync("notes")]}
+                            >
+                                <Input.TextArea placeholder="Masukan" />
+                            </Form.Item>
+                        )}
+
                         <Space direction="horizontal">
                             <Button onClick={cancelHandler}>Batal</Button>
 
@@ -188,9 +177,9 @@ const FPKKApproval = (props: FPKKApprovalProps): JSX.Element => {
                                 Simpan
                             </Button>
                         </Space>
-                    </Col>
-                </Row>
-            </Form>
+                    </ZenContainer>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

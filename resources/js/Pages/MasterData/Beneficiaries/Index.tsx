@@ -5,6 +5,7 @@ import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import { TDataBeneficiary, TPropsBeneficieries } from "@/Modules/Beneficiary";
+import MainContent from "@/Components/Container/MainContent";
 
 const BeneficieriesPage = ({
     data,
@@ -67,30 +68,34 @@ const BeneficieriesPage = ({
     );
 
     return (
-        <Main
-            title="Penerima Bantuan"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Penerima Bantuan", href: Route.Beneficiary },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                handleTableChange={implementFilterTable}
-                actions={{
-                    filterText: "Filter: Nama Perusahaan",
-                    optionsFilter: company_name_options,
-                    onChangeFilter: handleFilterByCompanyName,
-                    createDataLink: Route.CreateBeneficiary,
-                    createDataText: "Tambah Penerima Bantuan",
-                }}
-            />
+        <Main title="Penerima Bantuan">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Penerima Bantuan",
+                        href: Route.Beneficiary,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    actions={{
+                        filterText: "Filter: Nama Perusahaan",
+                        optionsFilter: company_name_options,
+                        onChangeFilter: handleFilterByCompanyName,
+                        createDataLink: Route.CreateBeneficiary,
+                        createDataText: "Tambah Penerima Bantuan",
+                    }}
+                />
+            </MainContent>
         </Main>
     );
 };

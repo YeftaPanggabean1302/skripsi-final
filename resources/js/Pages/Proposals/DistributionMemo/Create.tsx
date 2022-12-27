@@ -1,5 +1,3 @@
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import DistributionMemoProposalRecap from "@/Components/Detail/DistributionMemo/DistributionMemoProposalRecap";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -27,6 +25,9 @@ import { useServerFormError } from "@/Utils/error";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import DistributionMemoProposalListInput from "@/Modules/DistributionMemo/Component/DistributionMemoProposalListInput";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import GhostContainer from "@/Components/Container/GhostContainer";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TDataFormMemo> = yup.object().shape({
     memo_number: yup.string().required("Field nomor wajib diisi"),
@@ -126,174 +127,195 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
     return (
         <>
-            <Main
-                title="Tambah Memo Penyaluran"
-                breadcrumbs={[
-                    {
-                        label: "Daftar Memo penyaluran",
-                        href: Route.DistributionMemo,
-                    },
-                    {
-                        label: "Tambah Memo Penyaluran",
-                        href: Route.CreateDistributionMemo,
-                    },
-                ]}
-            >
-                <Form
-                    form={form}
-                    colon={false}
-                    style={{ width: "100%", marginTop: "2rem" }}
-                    layout="vertical"
-                    onFinish={onSubmit}
-                    disabled={isAddLoading || isDraftLoading}
+            <Main title="Tambah Memo Penyaluran">
+                <MainContent
+                    breadcrumbs={[
+                        {
+                            label: "Daftar Memo penyaluran",
+                            href: Route.DistributionMemo,
+                        },
+                        {
+                            label: "Tambah Memo Penyaluran",
+                            href: Route.CreateDistributionMemo,
+                        },
+                    ]}
                 >
-                    <BoxContainer
-                        title={
-                            <Row align="middle" justify="space-between">
-                                <Typography.Title level={5}>
-                                    Tambah Memo Penyaluran
-                                </Typography.Title>
-
+                    <Form
+                        form={form}
+                        colon={false}
+                        style={{ width: "100%", marginTop: "-16px" }}
+                        layout="vertical"
+                        onFinish={onSubmit}
+                        disabled={isAddLoading || isDraftLoading}
+                    >
+                        <GhostContainer
+                            title="Tambah Memo Penyaluran"
+                            extra={
                                 <Space direction="horizontal">
                                     <Button
                                         loading={isDraftLoading}
-                                        type="default"
+                                        type="dashed"
                                         onClick={onDraft}
-                                        style={{ border: "1px solid #01048A" }}
+                                        size="large"
                                     >
-                                        Simpan
+                                        Draft
                                     </Button>
                                     <Button
                                         loading={isAddLoading}
                                         type="primary"
                                         onClick={onSubmit}
+                                        size="large"
                                     >
                                         Kirim
                                     </Button>
                                 </Space>
-                            </Row>
-                        }
-                    >
-                        <Container>
-                            <Row gutter={30}>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("memo_number")]}
-                                        name="memo_number"
-                                        label="Nomor"
+                            }
+                        >
+                            <Space
+                                direction="vertical"
+                                size="large"
+                                style={{ display: "flex", width: "100%" }}
+                            >
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Pengajuan Legal Review"
+                                >
+                                    <Row gutter={30}>
+                                        <Col span={8}>
+                                            <Form.Item
+                                                rules={[yupSync("memo_number")]}
+                                                name="memo_number"
+                                                label="Nomor"
+                                            >
+                                                <Input placeholder="Nomor" />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={8}>
+                                            <Form.Item
+                                                rules={[yupSync("batch")]}
+                                                name="batch"
+                                                label="Tahapan"
+                                            >
+                                                <Input placeholder="Tahapan" />
+                                            </Form.Item>
+                                        </Col>
+                                        <Col span={8}>
+                                            <Form.Item
+                                                rules={[yupSync("year")]}
+                                                name="year"
+                                                label="Tahun"
+                                            >
+                                                <InputNumber
+                                                    placeholder="Tahun"
+                                                    style={{ width: "100%" }}
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={30}>
+                                        <Col span={24}>
+                                            <Form.Item
+                                                rules={[yupSync("description")]}
+                                                name="description"
+                                                label="Perihal"
+                                            >
+                                                <Input.TextArea
+                                                    rows={3}
+                                                    placeholder="Perihal"
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                    <Row gutter={30}>
+                                        <Col span={24}>
+                                            <div style={{ display: "flex" }}>
+                                                <Typography.Text
+                                                    style={{
+                                                        margin: "5px 1rem 5px 0",
+                                                        whiteSpace: "nowrap",
+                                                    }}
+                                                >
+                                                    Lampiran Memo
+                                                </Typography.Text>
+                                                <Form.Item
+                                                    rules={[
+                                                        yupSync("upload_file"),
+                                                    ]}
+                                                    name="upload_file"
+                                                    style={{ flexGrow: 1 }}
+                                                >
+                                                    <UploadTemplateInput
+                                                        module="distribution-memo"
+                                                        prefix="attachment"
+                                                        fileVersion={1}
+                                                        placeholder="Tambah File"
+                                                        accept={docFileType}
+                                                        templateUrl={
+                                                            props?.templateForm
+                                                        }
+                                                    />
+                                                </Form.Item>
+                                            </div>
+                                        </Col>
+                                    </Row>
+                                </BorderedContainer>
+
+                                <Form.Item style={{ margin: 0 }}>
+                                    <BorderedContainer
+                                        type="inner"
+                                        title="Daftar Proposal (Status Approve Proposal)"
+                                        bodyStyle={{
+                                            padding: "0",
+                                        }}
+                                        extra={
+                                            <Form.Item
+                                                validateStatus="success"
+                                                style={{ margin: 0 }}
+                                            >
+                                                <Input.Search
+                                                    placeholder="Cari"
+                                                    onChange={(e) => {
+                                                        onSearch(
+                                                            e.target.value,
+                                                        );
+                                                    }}
+                                                    style={{ width: 200 }}
+                                                    size="large"
+                                                />
+                                            </Form.Item>
+                                        }
                                     >
-                                        <Input placeholder="Nomor" />
-                                    </Form.Item>
-                                </Col>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("batch")]}
-                                        name="batch"
-                                        label="Tahapan"
-                                    >
-                                        <Input placeholder="Tahapan" />
-                                    </Form.Item>
-                                </Col>
-                                <Col span={8}>
-                                    <Form.Item
-                                        rules={[yupSync("year")]}
-                                        name="year"
-                                        label="Tahun"
-                                    >
-                                        <InputNumber
-                                            placeholder="Tahun"
-                                            style={{ width: "100%" }}
-                                        />
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row gutter={30}>
-                                <Col span={24}>
-                                    <Form.Item
-                                        rules={[yupSync("description")]}
-                                        name="description"
-                                        label="Perihal"
-                                    >
-                                        <Input.TextArea
-                                            rows={3}
-                                            placeholder="Perihal"
-                                        />
-                                    </Form.Item>
-                                </Col>
-                            </Row>
-                            <Row gutter={30}>
-                                <Col span={24}>
-                                    <div style={{ display: "flex" }}>
-                                        <Typography.Text
-                                            style={{
-                                                margin: "5px 1rem 5px 0",
-                                                whiteSpace: "nowrap",
-                                            }}
-                                        >
-                                            Lampiran Memo
-                                        </Typography.Text>
                                         <Form.Item
-                                            rules={[yupSync("upload_file")]}
-                                            name="upload_file"
+                                            noStyle
+                                            rules={[yupSync("proposalArray")]}
+                                            name="proposalArray"
                                         >
-                                            <UploadTemplateInput
-                                                module="distribution-memos"
-                                                prefix={watchBatch}
-                                                fileVersion={1}
-                                                placeholder="Tambah File"
-                                                accept={docFileType}
-                                                templateUrl={
-                                                    props?.templateForm
+                                            <DistributionMemoProposalListInput
+                                                proposalMemo={
+                                                    props?.proposalMemo
                                                 }
                                             />
                                         </Form.Item>
-                                    </div>
-                                </Col>
-                            </Row>
-                        </Container>
-                    </BoxContainer>
+                                    </BorderedContainer>
+                                </Form.Item>
 
-                    <BoxContainer
-                        title={
-                            <Row justify="space-between" align="middle">
-                                <Col>
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ marginBottom: 0 }}
-                                    >
-                                        Daftar Proposal (Status Approve
-                                        Proposal)
-                                    </Typography.Title>
-                                </Col>
-                                <Col>
-                                    <Input.Search
-                                        placeholder="Cari"
-                                        onChange={(e) => {
-                                            onSearch(e.target.value);
+                                <BorderedContainer
+                                    type="inner"
+                                    bodyStyle={{
+                                        padding: "0",
+                                    }}
+                                    title="Daftar Proposal (Status Approve Proposal)"
+                                >
+                                    <DistributionMemoProposalRecap
+                                        proposalMemo={{
+                                            items: watchProposalArray || [],
                                         }}
-                                        style={{ width: 200 }}
-                                        size="large"
                                     />
-                                </Col>
-                            </Row>
-                        }
-                    >
-                        <Form.Item
-                            rules={[yupSync("proposalArray")]}
-                            name="proposalArray"
-                        >
-                            <DistributionMemoProposalListInput
-                                proposalMemo={props?.proposalMemo}
-                            />
-                        </Form.Item>
-                    </BoxContainer>
-
-                    <DistributionMemoProposalRecap
-                        proposalMemo={{
-                            items: watchProposalArray || [],
-                        }}
-                    />
-                </Form>
+                                </BorderedContainer>
+                            </Space>
+                        </GhostContainer>
+                    </Form>
+                </MainContent>
             </Main>
         </>
     );

@@ -33,6 +33,7 @@ class AttachmentResource extends JsonResource
             'updated_at' => $this->updated_at->translatedFormat('d F Y'),
             'causer_name' => $this->createdBy?->name,
             'causer_role' => $this->createdBy?->role?->name,
+            'description' => $this->description,
         ];
     }
 }

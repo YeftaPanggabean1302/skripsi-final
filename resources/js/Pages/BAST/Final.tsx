@@ -13,6 +13,8 @@ import * as yup from "yup";
 import { TDataFinalUploadBastForm } from "@/Modules/BAST";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadBastForm> = yup.object().shape({
     attachment: yup.string().required("File Wajib Diisi"),
@@ -50,182 +52,181 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Berita Acara Serah Terima"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Daftar BAST", href: Route.BAST },
-                {
-                    label: "Detail BAST",
-                    href: `${Route.BAST}/${props.id}`,
-                },
-                { label: "Upload BAST Final", href: null },
-            ]}
-        >
-            <ContainerForm title="Upload BAST Final">
+        <Main title="Berita Acara Serah Terima">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar BAST", href: Route.BAST },
+                    {
+                        label: "Detail BAST",
+                        href: `${Route.BAST}/${props.id}`,
+                    },
+                    { label: "Upload BAST Final", href: null },
+                ]}
+            >
                 <Form
                     form={form}
-                    labelCol={{ span: 24 }}
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={handleUploadFormBastFinal}
                     disabled={isLoading}
                 >
-                    <Space direction="vertical">
-                        <Row gutter={20}>
-                            <Col>
-                                <div style={{ width: "160px" }}>
-                                    <Typography.Text>
-                                        Upload BAST Final{" "}
-                                        <Typography.Text type="danger">
-                                            *
+                    <ZenContainer title="Upload BAST Final">
+                        <Space direction="vertical">
+                            <Row gutter={20}>
+                                <Col>
+                                    <div style={{ width: "160px" }}>
+                                        <Typography.Text>
+                                            Upload BAST Final{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
-                                    </Typography.Text>
-                                    <div>
-                                        <Typography.Text type="secondary">
-                                            (Sudah ditandatangani)
+                                        <div>
+                                            <Typography.Text type="secondary">
+                                                (Sudah ditandatangani)
+                                            </Typography.Text>
+                                        </div>
+                                    </div>
+                                </Col>
+
+                                <Col style={{ width: "210px" }}>
+                                    <Form.Item
+                                        name="attachment"
+                                        rules={[yupSync("attachment")]}
+                                    >
+                                        <UploadFileInput
+                                            module="basts"
+                                            prefix="basts"
+                                            placeholder="Tambah File"
+                                            fileVersion={1}
+                                            accept={pdfFileType}
+                                            noStyle
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+
+                            <Row gutter={20}>
+                                <Col>
+                                    <div style={{ width: "160px" }}>
+                                        <Typography.Text>
+                                            RAB{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
                                     </div>
-                                </div>
-                            </Col>
+                                </Col>
+                                <Col style={{ width: "210px" }}>
+                                    <Form.Item
+                                        name="rab"
+                                        rules={[yupSync("rab")]}
+                                    >
+                                        <UploadFileInput
+                                            module="basts"
+                                            prefix="rab"
+                                            placeholder="Tambah File"
+                                            fileVersion={1}
+                                            noStyle
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                            <Col style={{ width: "210px" }}>
-                                <Form.Item
-                                    name="attachment"
-                                    rules={[yupSync("attachment")]}
-                                >
-                                    <UploadFileInput
-                                        module="basts"
-                                        prefix="basts"
-                                        placeholder="Tambah File"
-                                        fileVersion={1}
-                                        accept={pdfFileType}
-                                        noStyle
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-
-                        <Row gutter={20}>
-                            <Col>
-                                <div style={{ width: "160px" }}>
-                                    <Typography.Text>
-                                        RAB{" "}
-                                        <Typography.Text type="danger">
-                                            *
+                            <Row gutter={20}>
+                                <Col>
+                                    <div style={{ width: "160px" }}>
+                                        <Typography.Text>
+                                            Buku Rekening{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
-                                    </Typography.Text>
-                                </div>
-                            </Col>
-                            <Col style={{ width: "210px" }}>
-                                <Form.Item name="rab" rules={[yupSync("rab")]}>
-                                    <UploadFileInput
-                                        module="basts"
-                                        prefix="rab"
-                                        placeholder="Tambah File"
-                                        fileVersion={1}
-                                        accept={pdfFileType}
-                                        noStyle
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                                    </div>
+                                </Col>
+                                <Col style={{ width: "210px" }}>
+                                    <Form.Item
+                                        name="accountBook"
+                                        rules={[yupSync("accountBook")]}
+                                    >
+                                        <UploadFileInput
+                                            module="basts"
+                                            prefix="account-book"
+                                            placeholder="Tambah File"
+                                            fileVersion={1}
+                                            noStyle
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                        <Row gutter={20}>
-                            <Col>
-                                <div style={{ width: "160px" }}>
-                                    <Typography.Text>
-                                        Buku Rekening{" "}
-                                        <Typography.Text type="danger">
-                                            *
+                            <Row gutter={20}>
+                                <Col>
+                                    <div style={{ width: "160px" }}>
+                                        <Typography.Text>
+                                            Kuitansi{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
-                                    </Typography.Text>
-                                </div>
-                            </Col>
-                            <Col style={{ width: "210px" }}>
-                                <Form.Item
-                                    name="accountBook"
-                                    rules={[yupSync("accountBook")]}
-                                >
-                                    <UploadFileInput
-                                        module="basts"
-                                        prefix="account-book"
-                                        placeholder="Tambah File"
-                                        fileVersion={1}
-                                        accept={pdfFileType}
-                                        noStyle
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                                    </div>
+                                </Col>
+                                <Col style={{ width: "210px" }}>
+                                    <Form.Item
+                                        name="receipt"
+                                        rules={[yupSync("receipt")]}
+                                    >
+                                        <UploadFileInput
+                                            module="basts"
+                                            prefix="receipt"
+                                            placeholder="Tambah File"
+                                            fileVersion={1}
+                                            noStyle
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                        <Row gutter={20}>
-                            <Col>
-                                <div style={{ width: "160px" }}>
-                                    <Typography.Text>
-                                        Kuitansi{" "}
-                                        <Typography.Text type="danger">
-                                            *
+                            <Row gutter={20}>
+                                <Col>
+                                    <div style={{ width: "160px" }}>
+                                        <Typography.Text>
+                                            Invoice
                                         </Typography.Text>
-                                    </Typography.Text>
-                                </div>
-                            </Col>
-                            <Col style={{ width: "210px" }}>
-                                <Form.Item
-                                    name="receipt"
-                                    rules={[yupSync("receipt")]}
-                                >
-                                    <UploadFileInput
-                                        module="basts"
-                                        prefix="receipt"
-                                        placeholder="Tambah File"
-                                        fileVersion={1}
-                                        accept={pdfFileType}
-                                        noStyle
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                                    </div>
+                                </Col>
+                                <Col style={{ width: "210px" }}>
+                                    <Form.Item
+                                        name="invoice"
+                                        rules={[yupSync("invoice")]}
+                                    >
+                                        <UploadFileInput
+                                            module="basts"
+                                            prefix="invoice"
+                                            placeholder="Tambah File"
+                                            fileVersion={1}
+                                            noStyle
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                        <Row gutter={20}>
-                            <Col>
-                                <div style={{ width: "160px" }}>
-                                    <Typography.Text>Invoice</Typography.Text>
-                                </div>
-                            </Col>
-                            <Col style={{ width: "210px" }}>
-                                <Form.Item
-                                    name="invoice"
-                                    rules={[yupSync("invoice")]}
+                            <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
+                                <Button
+                                    type="primary"
+                                    htmlType="submit"
+                                    loading={isLoading}
                                 >
-                                    <UploadFileInput
-                                        module="basts"
-                                        prefix="invoice"
-                                        placeholder="Tambah File"
-                                        fileVersion={1}
-                                        accept={pdfFileType}
-                                        noStyle
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    </Space>
-                    <Row justify="start">
-                        <Space>
-                            <Button
-                                type="primary"
-                                htmlType="submit"
-                                loading={isLoading}
-                            >
-                                Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
-                            </Button>
+                                    Kirim
+                                </Button>
+                            </Space>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
-            </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

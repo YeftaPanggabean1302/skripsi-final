@@ -15,9 +15,11 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("File Wajib Diisi"),
 });
 
 type UploadVerbalSheetProps = {
@@ -55,84 +57,83 @@ const UploadVerbalSheet = (props: UploadVerbalSheetProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar PKS",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${props?.id}`,
-                },
-                {
-                    label: "Upload Lembar Verbal",
-                    href: null,
-                },
-            ]}
-        >
-            <ContainerForm title="Upload Lembar Verbal">
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar PKS",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props?.id}`,
+                    },
+                    {
+                        label: "Upload Lembar Verbal",
+                        href: null,
+                    },
+                ]}
+            >
                 <Form
-                    labelCol={{ span: 24 }}
-                    labelAlign="left"
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={handleUploadVerbalSheet}
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <Row gutter={20}>
-                        <Col>
-                            <Form.Item label="Upload Lembar Verbal" required>
-                                <Typography.Text
-                                    type="secondary"
-                                    style={{
-                                        marginBottom: "10px",
-                                        marginTop: "-3px",
-                                        display: "block",
-                                    }}
+                    <ZenContainer title="Upload Lembar Verbal">
+                        <Row gutter={20}>
+                            <Col>
+                                <Form.Item
+                                    label="Upload Lembar Verbal"
+                                    required
                                 >
-                                    (Sudah Ditandatangani)
-                                </Typography.Text>
-                            </Form.Item>
-                        </Col>
+                                    <Typography.Text
+                                        type="secondary"
+                                        style={{
+                                            marginBottom: "10px",
+                                            marginTop: "-3px",
+                                            display: "block",
+                                        }}
+                                    >
+                                        (Sudah Ditandatangani)
+                                    </Typography.Text>
+                                </Form.Item>
+                            </Col>
 
-                        <Col>
-                            <ControlledFileInput
-                                placeholder="Tambah File"
-                                label=""
-                                control={control}
-                                name="upload_file"
-                                labelCol={{ xs: 24 }}
-                                module="pks"
-                                prefix="pks"
-                                accept={docFileType}
-                                fileVersion={1}
-                            />
-                        </Col>
-                    </Row>
+                            <Col>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="pks"
+                                    prefix="verbal"
+                                    accept={docFileType}
+                                    fileVersion={1}
+                                />
+                            </Col>
+                        </Row>
 
-                    <Row justify="start">
                         <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 loading={isLoading}
                             >
-                                Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
+                                Kirim
                             </Button>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
-            </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

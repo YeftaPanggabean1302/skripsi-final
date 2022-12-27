@@ -1,5 +1,6 @@
 import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
+import MainContent from "@/Components/Container/MainContent";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -27,40 +28,33 @@ const Detail = (props: TProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Detail Reminder"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Reminder", href: Route.Reminder },
-                { label: "Detail Reminder", href: null },
-            ]}
-        >
-            <Space
-                direction="vertical"
-                size="middle"
-                style={{ display: "flex" }}
+        <Main title="Detail Reminder">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Reminder", href: Route.Reminder },
+                    { label: "Detail Reminder", href: null },
+                ]}
             >
-                <Row align="middle" justify="space-between">
-                    <HeaderTitle title="" />
-
-                    <Space direction="horizontal" size={10}>
-                        <Button type="primary">
-                            <Link href={`${Route.UpdateReminder}/${data.id}`}>
-                                Edit
-                            </Link>
-                        </Button>
-                    </Space>
-                </Row>
-
-                <BoxContainer
-                    title={
-                        <Typography.Title level={5}>
-                            Detail Reminder
-                        </Typography.Title>
-                    }
-                >
-                    <Container>
-                        <Row gutter={30}>
+                <Row gutter={[16, 24]}>
+                    <Col span={24}>
+                        <Row
+                            justify="end"
+                            style={{
+                                width: "100%",
+                            }}
+                        >
+                            <Space direction="horizontal" size={10}>
+                                <Button type="primary">
+                                    <Link
+                                        href={`${Route.UpdateReminder}/${data.id}`}
+                                    >
+                                        Edit
+                                    </Link>
+                                </Button>
+                            </Space>
+                        </Row>
+                        <Row className="detail-card">
                             <Col span={24}>
                                 <Descriptions layout="horizontal" bordered>
                                     <Descriptions.Item
@@ -202,9 +196,9 @@ const Detail = (props: TProps): JSX.Element => {
                                 </Descriptions>
                             </Col>
                         </Row>
-                    </Container>
-                </BoxContainer>
-            </Space>
+                    </Col>
+                </Row>
+            </MainContent>
         </Main>
     );
 };

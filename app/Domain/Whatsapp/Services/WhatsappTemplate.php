@@ -95,7 +95,13 @@ class WhatsappTemplate
      */
     public function setBody(array $body): self
     {
-        $this->body = collect($body)->values()->map(fn ($value) => [
+        $newBody = [];
+        $orderLists = explode(',', config('smi.order_lists_whatsapp_body'));
+        foreach ($orderLists as $list) {
+            $newBody[$list] = $body[$list];
+        }
+
+        $this->body = collect($newBody)->values()->map(fn ($value) => [
             'type' => 'text',
             'text' => $value,
         ])->toArray();

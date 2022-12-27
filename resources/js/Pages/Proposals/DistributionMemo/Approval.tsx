@@ -7,18 +7,19 @@ import { useForm } from "react-hook-form";
 import { Inertia } from "@inertiajs/inertia";
 
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { EndpointRoute, Route } from "@/Enums/Route";
+import { Route } from "@/Enums/Route";
 import { TDataApprovalMemoForm } from "@/Modules/DistributionMemo";
-import { TDataTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import Container from "@/Components/Container/Container";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { useLoading } from "@/Modules/Common";
 import ControlledTextAreaInput from "@/Components/Form/ControlledInputs/ControlledTextAreaInput";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataApprovalMemoForm> = yup.object().shape({
-    is_approve: yup.boolean().required("Field Keputusan wajib diisi"),
+    is_approve: yup.boolean().required("Field Persetujuan wajib diisi"),
     notes: yup.string().when("is_approve", {
         is: 0,
         then: yup.string().required("Field Masukan wajib diisi"),
@@ -68,7 +69,7 @@ const DistributionMemoApproval = (
     const isApproveOption = React.useMemo<SelectOption[]>(() => {
         return [
             {
-                label: "Diterima",
+                label: "Disetujui",
                 value: 1,
             },
             {
@@ -79,68 +80,50 @@ const DistributionMemoApproval = (
     }, []);
 
     return (
-        <Main
-            title="Memo Penyaluran"
-            breadcrumbs={[
-                {
-                    label: "Daftar Memo penyaluran",
-                    href: Route.DistributionMemo,
-                },
-                {
-                    label: "Detail Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${props?.id}`,
-                },
-                {
-                    label: "Keputusan Memo Penyaluran",
-                    href: `${Route.DistributionMemo}/${props?.id}/approval`,
-                },
-            ]}
-        >
-            <Form
-                form={form}
-                labelCol={{ span: 6 }}
-                labelAlign="right"
-                colon={false}
-                style={{ width: "100%", marginTop: "2rem" }}
-                onFinish={onSubmit}
-                layout="vertical"
-                disabled={isLoading}
+        <Main title="Memo Penyaluran">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Daftar Memo penyaluran",
+                        href: Route.DistributionMemo,
+                    },
+                    {
+                        label: "Detail Memo Penyaluran",
+                        href: `${Route.DistributionMemo}/${props?.id}`,
+                    },
+                    {
+                        label: "Persetujuan Memo Penyaluran",
+                        href: `${Route.DistributionMemo}/${props?.id}/approval`,
+                    },
+                ]}
             >
-                <Container>
-                    <Row justify="center">
-                        <Col xl={12}>
-                            <ControlledSelectInput
-                                name="is_approve"
-                                label="Keputusan"
-                                placeholder="Pilih Keputusan"
-                                control={control}
-                                options={isApproveOption}
-                                labelCol={{ xs: 24 }}
-                            />
-                        </Col>
-                    </Row>
-
-                    {watch("is_approve") === 0 && (
-                        <Row justify="center">
-                            <Col xl={12}>
-                                <ControlledTextAreaInput
-                                    control={control}
-                                    name="notes"
-                                    label="Masukan"
-                                    labelCol={{ xs: 24 }}
-                                    placeholder="Masukan"
-                                />
-                            </Col>
-                        </Row>
-                    )}
-                </Container>
-
-                <Row
-                    align="middle"
-                    justify="center"
-                    style={{ marginTop: "2rem" }}
+                <Form
+                    form={form}
+                    colon={false}
+                    onFinish={onSubmit}
+                    layout="vertical"
+                    disabled={isLoading}
                 >
-                    <Col xl={12}>
+                    <ZenContainer title="Persetujuan Memo">
+                        <ControlledSelectInput
+                            name="is_approve"
+                            label="Persetujuan"
+                            placeholder="Pilih Persetujuan"
+                            control={control}
+                            options={isApproveOption}
+                            labelCol={{ xs: 24 }}
+                        />
+
+                        {watch("is_approve") === 0 && (
+                            <ControlledTextAreaInput
+                                control={control}
+                                name="notes"
+                                label="Masukan"
+                                labelCol={{ xs: 24 }}
+                                placeholder="Masukan"
+                            />
+                        )}
+
                         <Space direction="horizontal">
                             <Button type="ghost" onClick={cancelHandler}>
                                 Batal
@@ -154,9 +137,9 @@ const DistributionMemoApproval = (
                                 Kirim
                             </Button>
                         </Space>
-                    </Col>
-                </Row>
-            </Form>
+                    </ZenContainer>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

@@ -36,6 +36,9 @@ import { PlusOutlined } from "@ant-design/icons";
 import { Link } from "@inertiajs/inertia-react";
 import Axios from "axios";
 import { PKSStatus } from "@/Modules/PKS";
+import MainContent from "@/Components/Container/MainContent";
+import GhostContainer from "@/Components/Container/GhostContainer";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TCreateDraftPKS> = yup.object().shape({
     pks_status: yup.string(),
@@ -65,6 +68,9 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
     const queryParams = new URLSearchParams(window.location.search);
 
     const isFeedback = props.data.status === PKSStatus.FeedbackPKS;
+    const isDraft = props.data.status === PKSStatus.DraftPKS;
+    const isProcess = props.data.status === PKSStatus.ProcessUpdatePKS;
+    const isStrictEdit = !isFeedback && !isDraft && !isProcess;
 
     const [form] = Form.useForm();
     const [proposals, setProposals] = useState([
@@ -115,7 +121,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                         }}
                     >
                         {record.attachment}
@@ -186,205 +192,226 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: `${isFeedback ? "Revisi PKS" : "Edit PKS"}`,
-                    href: null,
-                },
-            ]}
-        >
-            <Form
-                colon={false}
-                style={{ width: "100%" }}
-                form={form}
-                onFinish={handleSubmit}
-                initialValues={{
-                    pks_number: props.data.pks_number,
-                    description: props.data.description,
-                    proposal_id: props.data.proposal_value,
-                    upload_file: null,
-                    support_document_ids: props.data.beneficiary_document_ids,
-                    beneficiary_company_name:
-                        props.data.beneficiary_company_name,
-                    pks_status: props.data.status,
-                }}
-                layout="vertical"
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: `${isFeedback ? "Revisi PKS" : "Edit PKS"}`,
+                        href: null,
+                    },
+                ]}
             >
-                <Row align="middle" justify="space-between">
-                    <HeaderTitle
+                <Form
+                    colon={false}
+                    style={{ marginTop: "-16px" }}
+                    form={form}
+                    onFinish={handleSubmit}
+                    initialValues={{
+                        pks_number: props.data.pks_number,
+                        description: props.data.description,
+                        proposal_id: props.data.proposal_value,
+                        upload_file: null,
+                        support_document_ids:
+                            props.data.beneficiary_document_ids,
+                        beneficiary_company_name:
+                            props.data.beneficiary_company_name,
+                        pks_status: props.data.status,
+                    }}
+                    layout="vertical"
+                >
+                    <GhostContainer
                         title={`${
                             isFeedback
                                 ? "Revisi Perjanjian Kerjasama (PKS)"
                                 : "Edit Perjanjian Kerjasama (PKS)"
                         }`}
-                    />
-
-                    <Space direction="horizontal">
-                        <Button loading={isLoading} onClick={handleDraft}>
-                            Simpan
-                        </Button>
-                        <Button
-                            loading={isLoading}
-                            type="primary"
-                            htmlType="submit"
-                        >
-                            Kirim
-                        </Button>
-                    </Space>
-                </Row>
-                <BoxContainer>
-                    <Container>
-                        <Row gutter={30}>
-                            <Col md={{ span: 12 }}>
-                                <Form.Item name="pks_status" hidden>
-                                    <Input />
-                                </Form.Item>
-                                <Form.Item
-                                    name="pks_number"
-                                    label="Nomor"
-                                    rules={[yupSync("pks_number")]}
-                                >
-                                    <Input placeholder="436/PKS/WR III/UI/2021" />
-                                </Form.Item>
-                                <Form.Item
-                                    name="proposal_id"
-                                    label="Nomor/Judul Proposal"
-                                    rules={[yupSync("proposal_id")]}
-                                >
-                                    <Select
-                                        showSearch
-                                        placeholder="Pilih proposal"
-                                        optionFilterProp="label"
-                                        onSearch={handleSearchProposal}
-                                        onSelect={handleSelectProposal}
-                                        options={proposals}
-                                    />
-                                </Form.Item>
-                                <Form.Item label="Penerima Bantuan">
-                                    <Input
-                                        value={
-                                            props.data?.beneficiary_company_name
-                                        }
-                                        disabled
-                                    />
-                                </Form.Item>
-                            </Col>
-
-                            <Col md={{ span: 12 }}>
-                                <Form.Item
-                                    name="description"
-                                    label="Tentang"
-                                    rules={[yupSync("description")]}
-                                >
-                                    <Input.TextArea />
-                                </Form.Item>
-                                <Form.Item
-                                    name="upload_file"
-                                    label="Lampiran PKS"
-                                    rules={[yupSync("upload_file")]}
-                                >
-                                    <UploadTemplateInput
-                                        accept={docFileType}
-                                        module="pks"
-                                        error=""
-                                        label=""
-                                        placeholder="Upload File"
-                                        defaultFileList={[
-                                            {
-                                                name:
-                                                    props.data.attachment_sheets
-                                                        ?.length &&
-                                                    props.data
-                                                        .attachment_sheets[
-                                                        props.data
-                                                            .attachment_sheets
-                                                            ?.length - 1
-                                                    ]?.upload_file,
-                                                uid:
-                                                    props.data.attachment_sheets
-                                                        ?.length &&
-                                                    props.data
-                                                        .attachment_sheets[
-                                                        props.data
-                                                            .attachment_sheets
-                                                            ?.length - 1
-                                                    ]?.upload_file,
-                                            },
-                                        ]}
-                                        templateUrl={
-                                            props.download_template_pks
-                                        }
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
-                    </Container>
-                </BoxContainer>
-
-                <BoxContainer
-                    title={
-                        <Row justify="space-between" align="middle">
-                            <Col>
-                                <Typography.Title
-                                    level={5}
-                                    style={{ marginBottom: 0 }}
-                                >
-                                    Daftar Dokumen Pendukung
-                                </Typography.Title>
-                            </Col>
-                            <Col>
-                                <Button type="primary" className="btn-primary">
-                                    <Link
-                                        href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
+                        extra={
+                            <Space direction="horizontal">
+                                {!isStrictEdit && (
+                                    <Button
+                                        loading={isLoading}
+                                        onClick={handleDraft}
+                                        type="dashed"
+                                        size="large"
                                     >
-                                        <PlusOutlined className="data-table-menu__add-button__icon" />
-                                        Tambah Dokumen
-                                    </Link>
+                                        Draft
+                                    </Button>
+                                )}
+                                <Button
+                                    loading={isLoading}
+                                    type="primary"
+                                    htmlType="submit"
+                                    size="large"
+                                >
+                                    Kirim
                                 </Button>
-                            </Col>
-                        </Row>
-                    }
-                    style={{ marginTop: "20px" }}
-                    className="support-document-list"
-                >
-                    <Form.Item
-                        name="support_document_ids"
-                        rules={[yupSync("support_document_ids")]}
+                            </Space>
+                        }
                     >
-                        <SelectTable
-                            columns={columns}
-                            dataSource={props.list_beneficiary_documents.items.map(
-                                (doc) => ({
-                                    key: doc.beneficiary_documents_id,
-                                    name: doc.support_documents_name,
-                                    attachment: doc.attachment.upload_file,
-                                }),
-                            )}
-                            onTableChange={handleTableChange}
-                            pagination={{
-                                current:
-                                    props.list_beneficiary_documents.meta.page,
-                                pageSize:
-                                    props.list_beneficiary_documents.meta
-                                        .perPage,
-                                total: props.list_beneficiary_documents.meta
-                                    .total,
-                                pageSizeOptions: [
-                                    props.list_beneficiary_documents.meta
-                                        .perPage,
-                                ],
-                                showSizeChanger: true,
-                            }}
-                        />
-                    </Form.Item>
-                </BoxContainer>
-            </Form>
+                        <Space
+                            direction="vertical"
+                            size="large"
+                            style={{ display: "flex", width: "100%" }}
+                        >
+                            <BorderedContainer type="inner" title="Detail PKS">
+                                <Row gutter={30}>
+                                    <Col md={{ span: 12 }}>
+                                        <Form.Item name="pks_status" hidden>
+                                            <Input />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="pks_number"
+                                            label="Nomor"
+                                            rules={[yupSync("pks_number")]}
+                                        >
+                                            <Input placeholder="436/PKS/WR III/UI/2021" />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="proposal_id"
+                                            label="Nomor/Judul Proposal"
+                                            rules={[yupSync("proposal_id")]}
+                                        >
+                                            <Select
+                                                showSearch
+                                                placeholder="Pilih proposal"
+                                                optionFilterProp="label"
+                                                onSearch={handleSearchProposal}
+                                                onSelect={handleSelectProposal}
+                                                options={proposals}
+                                                disabled={isStrictEdit}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item label="Penerima Bantuan">
+                                            <Input
+                                                value={
+                                                    props.data
+                                                        ?.beneficiary_company_name
+                                                }
+                                                disabled
+                                            />
+                                        </Form.Item>
+                                    </Col>
+
+                                    <Col md={{ span: 12 }}>
+                                        <Form.Item
+                                            name="description"
+                                            label="Tentang"
+                                            rules={[yupSync("description")]}
+                                        >
+                                            <Input.TextArea
+                                                disabled={isStrictEdit}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item
+                                            name="upload_file"
+                                            label="Lampiran PKS"
+                                            rules={[yupSync("upload_file")]}
+                                        >
+                                            <UploadTemplateInput
+                                                accept={docFileType}
+                                                module="pks"
+                                                prefix="attachment"
+                                                error=""
+                                                label=""
+                                                placeholder="Tambah File"
+                                                defaultFileList={[
+                                                    {
+                                                        name:
+                                                            props.data
+                                                                .attachment_sheets
+                                                                ?.length &&
+                                                            props.data
+                                                                .attachment_sheets[
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length - 1
+                                                            ]?.upload_file,
+                                                        uid:
+                                                            props.data
+                                                                .attachment_sheets
+                                                                ?.length &&
+                                                            props.data
+                                                                .attachment_sheets[
+                                                                props.data
+                                                                    .attachment_sheets
+                                                                    ?.length - 1
+                                                            ]?.upload_file,
+                                                    },
+                                                ]}
+                                                templateUrl={
+                                                    props.download_template_pks
+                                                }
+                                                disabled={isStrictEdit}
+                                            />
+                                        </Form.Item>
+                                    </Col>
+                                </Row>
+                            </BorderedContainer>
+                            <BorderedContainer
+                                type="inner"
+                                title="Daftar Dokumen Pendukung"
+                                bodyStyle={{ padding: 0 }}
+                                extra={
+                                    <Button
+                                        type="primary"
+                                        disabled={
+                                            isStrictEdit ||
+                                            !props.data?.beneficiary_id
+                                        }
+                                    >
+                                        <Link
+                                            href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}
+                                        >
+                                            <PlusOutlined className="data-table-menu__add-button__icon" />
+                                            Tambah Dokumen
+                                        </Link>
+                                    </Button>
+                                }
+                            >
+                                <Form.Item
+                                    name="support_document_ids"
+                                    rules={[yupSync("support_document_ids")]}
+                                >
+                                    <SelectTable
+                                        disabled={isStrictEdit}
+                                        className="card-table"
+                                        columns={columns}
+                                        dataSource={props.list_beneficiary_documents.items.map(
+                                            (doc) => ({
+                                                key: doc.beneficiary_documents_id,
+                                                name: doc.support_documents_name,
+                                                attachment:
+                                                    doc.attachment.upload_file,
+                                            }),
+                                        )}
+                                        onTableChange={handleTableChange}
+                                        pagination={{
+                                            current:
+                                                props.list_beneficiary_documents
+                                                    .meta.page,
+                                            pageSize:
+                                                props.list_beneficiary_documents
+                                                    .meta.perPage,
+                                            total: props
+                                                .list_beneficiary_documents.meta
+                                                .total,
+                                            pageSizeOptions: [
+                                                props.list_beneficiary_documents
+                                                    .meta.perPage,
+                                            ],
+                                            showSizeChanger: true,
+                                        }}
+                                    />
+                                </Form.Item>
+                            </BorderedContainer>
+                        </Space>
+                    </GhostContainer>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

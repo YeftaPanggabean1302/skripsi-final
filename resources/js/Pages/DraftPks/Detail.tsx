@@ -1,10 +1,12 @@
-import LogActivityCard from "@/Components/Card/LogActivityCard";
-import LogFileCard from "@/Components/Card/LogFileCard";
-import LogReminderCard from "@/Components/Card/LogReminderCard";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
+import LogCollapse from "@/Components/Collapse/LogCollapse";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
+import MainContent from "@/Components/Container/MainContent";
 import DraftPKSCard from "@/Components/Detail/DraftPKS/DraftPKSCard";
 import DraftPKSHeader from "@/Components/Detail/DraftPKS/DraftPKSHeader";
+import LogActivityList from "@/Components/List/LogActivity";
+import LoghistoryFile from "@/Components/List/LogHistoryFile";
+import LogReminderList from "@/Components/List/LogReminder";
+import LogSidebar from "@/Components/Sidebar/LogSidebar";
 
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
@@ -21,6 +23,7 @@ import {
     Card,
     Col,
     Row,
+    Space,
     Table,
     TableColumnsType,
     TablePaginationConfig,
@@ -84,7 +87,7 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                         }}
                     >
                         {record.attachment}
@@ -96,113 +99,108 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Draft Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar Draft PKS",
-                    href: Route.DraftPKS,
-                },
-                {
-                    label: "Detail Draft PKS",
-                    href: null,
-                },
-            ]}
-        >
-            <Container>
+        <Main title="Draft Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar Draft PKS",
+                        href: Route.DraftPKS,
+                    },
+                    {
+                        label: "Detail Draft PKS",
+                        href: null,
+                    },
+                ]}
+            >
                 <Row gutter={[16, 24]}>
-                    <Col span={18}>
-                        <DraftPKSHeader pks={data} permissions={[]} />
-
-                        <DraftPKSCard pks={data} />
-
-                        <BoxContainer
-                            title={
-                                <Row justify="space-between" align="middle">
-                                    <Col>
-                                        <Typography.Title
-                                            level={5}
-                                            style={{ marginBottom: 0 }}
-                                        >
-                                            Daftar Dokumen Pendukung
-                                        </Typography.Title>
-                                    </Col>
-                                </Row>
-                            }
-                            style={{ marginTop: "20px" }}
-                            className="support-document-list"
+                    <Col span={24}>
+                        <Space
+                            direction="vertical"
+                            size="large"
+                            style={{ width: "100%" }}
                         >
-                            <Table
-                                columns={columns}
-                                dataSource={props.list_beneficiary_documents.items.map(
-                                    (doc) => ({
-                                        name: doc.support_documents_name,
-                                        attachment: doc.attachment.upload_file,
-                                        attachmentUrl:
-                                            doc.attachment.upload_file_url,
-                                    }),
-                                )}
-                                onRow={(record) => {
-                                    return {
-                                        onClick: () =>
-                                            window.open(record.attachmentUrl),
-                                    };
-                                }}
-                                rowKey="id"
-                                onChange={handleTableChange}
-                                pagination={{
-                                    current:
-                                        props.list_beneficiary_documents.meta
-                                            .page,
-                                    pageSize:
-                                        props.list_beneficiary_documents.meta
-                                            .perPage,
-                                    total: props.list_beneficiary_documents.meta
-                                        .total,
-                                    pageSizeOptions: [
-                                        props.list_beneficiary_documents.meta
-                                            .perPage,
-                                    ],
-                                    showSizeChanger: true,
-                                }}
-                            />
-                        </BoxContainer>
-                    </Col>
+                            <Space
+                                direction="vertical"
+                                size={16}
+                                style={{ width: "100%" }}
+                            >
+                                <DraftPKSHeader pks={data} permissions={[]} />
 
-                    <Col span={6}>
-                        <LogActivityCard
-                            title="Workflow / Log Masukan Draft PKS"
-                            height="22rem"
-                            logs={props.logs}
-                            style={{
-                                borderBottom: "0px",
-                                borderRadius: "2px 2px 0 0",
-                            }}
-                        />
-                        <LogFileCard
-                            title="Log History File Draft PKS"
-                            height="22rem"
-                            logs={props.attachmentLogs}
-                            style={{
-                                borderBottom: "0px",
-                                borderRadius: "2px 2px 0 0",
-                            }}
-                        />
-                        <LogReminderCard
-                            title="Log Reminder Draft PKS"
-                            logs={props.reminder_logs}
-                            height="22rem"
-                            style={{
-                                borderRadius: "0 0 2px 2px",
-                            }}
-                        />
+                                <DraftPKSCard pks={data} />
+                            </Space>
+                            <BorderedContainer
+                                type="inner"
+                                title="Daftar Dokumen Pendukung"
+                                bodyStyle={{
+                                    padding: "0",
+                                }}
+                            >
+                                <Table
+                                    className="card-table"
+                                    columns={columns}
+                                    dataSource={props.list_beneficiary_documents.items.map(
+                                        (doc) => ({
+                                            name: doc.support_documents_name,
+                                            attachment:
+                                                doc.attachment.upload_file,
+                                            attachmentUrl:
+                                                doc.attachment.upload_file_url,
+                                        }),
+                                    )}
+                                    onRow={(record) => {
+                                        return {
+                                            onClick: () =>
+                                                window.open(
+                                                    record.attachmentUrl,
+                                                ),
+                                        };
+                                    }}
+                                    rowKey="id"
+                                    onChange={handleTableChange}
+                                    pagination={{
+                                        current:
+                                            props.list_beneficiary_documents
+                                                .meta.page,
+                                        pageSize:
+                                            props.list_beneficiary_documents
+                                                .meta.perPage,
+                                        total: props.list_beneficiary_documents
+                                            .meta.total,
+                                        pageSizeOptions: [
+                                            props.list_beneficiary_documents
+                                                .meta.perPage,
+                                        ],
+                                        showSizeChanger: true,
+                                    }}
+                                />
+                            </BorderedContainer>
+                        </Space>
                     </Col>
                 </Row>
-            </Container>
+            </MainContent>
+            <LogSidebar>
+                <LogCollapse>
+                    <LogCollapse.Panel
+                        header="Workflow / Log Masukan Draft PKS"
+                        key="1"
+                    >
+                        <LogActivityList logs={props.logs} />
+                    </LogCollapse.Panel>
+                    <LogCollapse.Panel
+                        header="Log History File Draft PKS"
+                        key="2"
+                    >
+                        <LoghistoryFile logs={props.attachmentLogs} />
+                    </LogCollapse.Panel>
+                    <LogCollapse.Panel header="Log Reminder Draft PKS" key="3">
+                        <LogReminderList logs={props.reminder_logs} />
+                    </LogCollapse.Panel>
+                </LogCollapse>
+            </LogSidebar>
         </Main>
     );
 };

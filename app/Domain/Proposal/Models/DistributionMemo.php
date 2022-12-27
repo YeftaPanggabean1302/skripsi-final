@@ -4,7 +4,7 @@ namespace App\Domain\Proposal\Models;
 
 use App\Domain\Approval\Models\Approval;
 use App\Domain\Common\Models\Attachment;
-use App\Domain\Notification\Models\Trait\ReminderLog;
+use App\Domain\Notification\Models\Traits\ReminderLog;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -77,6 +77,6 @@ class DistributionMemo extends Model
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
-            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Penyaluran Memo');
+            ->setDescriptionForEvent(fn (string $eventName) => trans("generals.event.{$eventName}") . ' data Memo Penyaluran');
     }
 }

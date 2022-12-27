@@ -7,9 +7,10 @@ import { useTableFilter } from "@/Utils/hooks";
 import { Route } from "@/Enums/Route";
 
 import { TDataSPM, TPropsSPM } from "@/Modules/SPM";
-import { checkPermission, MoneyFormatter, toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import { statusSPMColors } from "@/Modules/SPM/Data/Status";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsSPM): JSX.Element => {
     const { data } = props;
@@ -56,7 +57,7 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                         }}
                     >
                         {record.attachment || "-"}
@@ -101,29 +102,30 @@ const IndexPage = (props: TPropsSPM): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Surat Perintah Membayar"
-            breadcrumbs={[{ label: "Daftar SPM", href: Route.SPM }]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Filter",
-                    optionsFilter: filterOptions,
-                    onChangeFilter: handleFilter,
-                    ...(isHasPermissionCreateSpm && {
-                        createDataText: "Tambah SPM",
-                        createDataLink: Route.CreateSPM,
-                    }),
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Surat Perintah Membayar">
+            <MainContent
+                breadcrumbs={[{ label: "Daftar SPM", href: Route.SPM }]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Filter",
+                        optionsFilter: filterOptions,
+                        onChangeFilter: handleFilter,
+                        ...(isHasPermissionCreateSpm && {
+                            createDataText: "Tambah SPM",
+                            createDataLink: Route.CreateSPM,
+                        }),
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

@@ -13,8 +13,9 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
-import { TDataFinalUploadBastForm } from "@/Modules/BAST";
 import { TDataFinalUploadSPMForm } from "@/Modules/SPM";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadSPMForm> = yup.object().shape({
     upload_file: yup.string().required("File Wajib Diisi"),
@@ -29,14 +30,11 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const { id } = props;
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-    } = useForm<TDataFinalUploadSPMForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-    });
+    const { handleSubmit, control, setError } =
+        useForm<TDataFinalUploadSPMForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+        });
 
     const handleUploadFormBastFinal = handleSubmit((spm) => {
         setIsLoading(true);
@@ -59,76 +57,72 @@ const BastFinalUpload = (props: SPMFinalUploadProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Surat Perintah Membayar"
-            breadcrumbs={[
-                { label: "Dashboard", href: Route.Dashboard },
-                { label: "Daftar SPM", href: Route.SPM },
-                {
-                    label: "Detail SPM",
-                    href: `${Route.SPM}/${id}`,
-                },
-                { label: "Upload SPM Final", href: null },
-            ]}
-        >
-            <ContainerForm title="Upload SPM Final">
+        <Main title="Surat Perintah Membayar">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Dashboard", href: Route.Dashboard },
+                    { label: "Daftar SPM", href: Route.SPM },
+                    {
+                        label: "Detail SPM",
+                        href: `${Route.SPM}/${id}`,
+                    },
+                    { label: "Upload SPM Final", href: null },
+                ]}
+            >
                 <Form
-                    labelCol={{ span: 24 }}
-                    labelAlign="left"
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={handleUploadFormBastFinal}
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <Row gutter={20}>
-                        <Col>
-                            <div>
-                                <Typography.Text>
-                                    Upload SPM Final{" "}
-                                    <Typography.Text type="danger">
-                                        *
-                                    </Typography.Text>
-                                </Typography.Text>
+                    <ZenContainer title="Upload SPM Final">
+                        <Row gutter={20}>
+                            <Col>
                                 <div>
-                                    <Typography.Text type="secondary">
-                                        (Sudah ditandatangani)
+                                    <Typography.Text>
+                                        Upload SPM Final{" "}
+                                        <Typography.Text type="danger">
+                                            *
+                                        </Typography.Text>
                                     </Typography.Text>
+                                    <div>
+                                        <Typography.Text type="secondary">
+                                            (Sudah ditandatangani)
+                                        </Typography.Text>
+                                    </div>
                                 </div>
-                            </div>
-                        </Col>
+                            </Col>
 
-                        <Col>
-                            <ControlledFileInput
-                                placeholder="Tambah File"
-                                label=""
-                                control={control}
-                                name="upload_file"
-                                labelCol={{ xs: 24 }}
-                                module="spm"
-                                prefix="spm"
-                                fileVersion={1}
-                                accept={pdfFileType}
-                            />
-                        </Col>
-                    </Row>
+                            <Col>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="spm"
+                                    prefix="final"
+                                    fileVersion={1}
+                                    accept={pdfFileType}
+                                />
+                            </Col>
+                        </Row>
 
-                    <Row justify="start">
                         <Space>
+                            <Button type="ghost" onClick={handleCancel}>
+                                Batal
+                            </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 disabled={isLoading}
                             >
-                                Simpan
-                            </Button>
-                            <Button type="ghost" onClick={handleCancel}>
-                                Batalkan
+                                Kirim
                             </Button>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
-            </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

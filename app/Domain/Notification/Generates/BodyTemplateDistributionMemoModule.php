@@ -23,7 +23,7 @@ class BodyTemplateDistributionMemoModule extends BaseGenerateBodyNotification
      */
     protected function requestType(): string
     {
-        return 'Penyaluran Memo';
+        return 'Memo Penyaluran';
     }
 
     /**

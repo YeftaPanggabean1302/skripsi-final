@@ -1,3 +1,4 @@
+import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import { Permission } from "@/Enums/Permission";
 import { Role } from "@/Enums/Role";
 import { Route } from "@/Enums/Route";
@@ -58,6 +59,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
         checkPermission(permissions, Permission.editPks) &&
         (pks?.status === PKSStatus.ProcessUpdatePKS ||
             pks?.status === PKSStatus.FeedbackPKS ||
+            pks?.status === PKSStatus.ApprovedPKS ||
             pks?.status === PKSStatus.DraftPKS);
 
     const isHasPermissionDownload =
@@ -65,7 +67,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
         roleName === Role.TJSL_STAFF;
 
     return (
-        <Row>
+        <Row align="middle">
             <Col span={12}>
                 <Typography.Text type="secondary">Status PKS :</Typography.Text>
                 <Tag
@@ -79,7 +81,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.TJSL_STAFF && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan Staff TJSL
+                            Persetujuan Staff TJSL
                         </Button>
                     </Space>
                 )}
@@ -88,7 +90,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                     roleName === Role.TJSL_FUNCTION_HEAD && (
                         <Space>
                             <Button onClick={handleApprovalPKS} type="primary">
-                                Keputusan Kepala Fungsi TJSL
+                                Persetujuan Kepala Fungsi TJSL
                             </Button>
                         </Space>
                     )}
@@ -96,7 +98,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.DH_PIC && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan PIC DH
+                            Persetujuan PIC DH
                         </Button>
                     </Space>
                 )}
@@ -104,7 +106,7 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                 {isHasPermissionApproval && roleName === Role.DSP_DIRECTOR && (
                     <Space>
                         <Button onClick={handleApprovalPKS} type="primary">
-                            Keputusan Direktur
+                            Persetujuan Direktur
                         </Button>
                     </Space>
                 )}
@@ -115,16 +117,16 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                             target="_blank"
                             href={templateVerbalLink}
                             icon={
-                                <img
-                                    src="/images/download.svg"
+                                <DownloadIcon
                                     style={{
-                                        marginRight: "10px",
+                                        verticalAlign: "text-bottom",
+                                        marginRight: "4px",
                                     }}
                                 />
                             }
                             style={{
-                                color: "#01048A",
-                                borderColor: "#01048A",
+                                color: "#007AA9",
+                                borderColor: "#007AA9",
                             }}
                         >
                             Download Template LV

@@ -9,6 +9,7 @@ import {
     TDataWhatsappTemplate,
     TPropsWhatsappTemplates,
 } from "@/Modules/WhatsappTemplate";
+import MainContent from "@/Components/Container/MainContent";
 
 const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { data } = props;
@@ -42,31 +43,32 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Whatsapp Template"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                {
-                    label: "Daftar Whatsapp Template",
-                    href: Route.WhatsappTemplate,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                handleTableChange={implementFilterTable}
-                actions={{
-                    createDataLink: Route.CreateWhatsappTemplate,
-                    createDataText: "Tambah Whatsapp Template",
-                    hideFilter: true,
-                }}
-            />
+        <Main title="Whatsapp Template">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    {
+                        label: "Daftar Whatsapp Template",
+                        href: Route.WhatsappTemplate,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    handleTableChange={implementFilterTable}
+                    actions={{
+                        createDataLink: Route.CreateWhatsappTemplate,
+                        createDataText: "Tambah Whatsapp Template",
+                        hideFilter: true,
+                    }}
+                />
+            </MainContent>
         </Main>
     );
 };

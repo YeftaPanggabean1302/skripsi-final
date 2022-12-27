@@ -14,9 +14,11 @@ import { Typography } from "antd";
 import React from "react";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TDataFinalUploadPKSForm> = yup.object().shape({
-    upload_file: yup.string(),
+    upload_file: yup.string().required("File Wajib Diisi"),
 });
 
 type PKSFinalUploadProps = {
@@ -53,88 +55,84 @@ const PKSFinalUpload = (props: PKSFinalUploadProps): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Perjanjian Kerjasama"
-            breadcrumbs={[
-                {
-                    label: "Dashboard",
-                    href: Route.Dashboard,
-                },
-                {
-                    label: "Daftar PKS",
-                    href: Route.PKS,
-                },
-                {
-                    label: "Detail PKS",
-                    href: `${Route.PKS}/${props?.id}`,
-                },
-                {
-                    label: "Upload PKS Final",
-                    href: `${Route.PKS}/${props?.id}/upload-final`,
-                },
-            ]}
-        >
-            <ContainerForm title="Upload PKS Final">
+        <Main title="Perjanjian Kerjasama">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Dashboard",
+                        href: Route.Dashboard,
+                    },
+                    {
+                        label: "Daftar PKS",
+                        href: Route.PKS,
+                    },
+                    {
+                        label: "Detail PKS",
+                        href: `${Route.PKS}/${props?.id}`,
+                    },
+                    {
+                        label: "Upload PKS Final",
+                        href: `${Route.PKS}/${props?.id}/upload-final`,
+                    },
+                ]}
+            >
                 <Form
-                    labelCol={{ span: 24 }}
-                    labelAlign="left"
                     colon={false}
-                    style={{ width: "100%" }}
                     onFinish={handleUploadFormPKSFinal}
                     layout="vertical"
                     disabled={isLoading}
                 >
-                    <Row gutter={20}>
-                        <Col>
-                            <Form.Item label="Upload PKS Final" required>
-                                <Typography.Text
-                                    type="secondary"
-                                    style={{
-                                        marginBottom: "10px",
-                                        marginTop: "-3px",
-                                        display: "block",
-                                    }}
-                                >
-                                    (Sudah Ditandatangani)
-                                </Typography.Text>
-                            </Form.Item>
-                        </Col>
+                    <ZenContainer title="Upload PKS Final">
+                        <Row gutter={20}>
+                            <Col>
+                                <Form.Item label="Upload PKS Final" required>
+                                    <Typography.Text
+                                        type="secondary"
+                                        style={{
+                                            marginBottom: "10px",
+                                            marginTop: "-3px",
+                                            display: "block",
+                                        }}
+                                    >
+                                        (Sudah Ditandatangani)
+                                    </Typography.Text>
+                                </Form.Item>
+                            </Col>
 
-                        <Col>
-                            <ControlledFileInput
-                                placeholder="Tambah File"
-                                label=""
-                                control={control}
-                                name="upload_file"
-                                labelCol={{ xs: 24 }}
-                                module="pks"
-                                prefix="pks"
-                                fileVersion={1}
-                                accept=".pdf"
-                            />
-                        </Col>
-                    </Row>
+                            <Col>
+                                <ControlledFileInput
+                                    placeholder="Tambah File"
+                                    label=""
+                                    control={control}
+                                    name="upload_file"
+                                    labelCol={{ xs: 24 }}
+                                    module="pks"
+                                    prefix="final"
+                                    fileVersion={1}
+                                    accept=".pdf"
+                                />
+                            </Col>
+                        </Row>
 
-                    <Row justify="start">
                         <Space>
                             <Button
                                 type="ghost"
                                 className="btn-outline"
                                 onClick={handleCancel}
                             >
-                                Kembali
+                                Batal
                             </Button>
                             <Button
                                 type="primary"
                                 htmlType="submit"
                                 loading={isLoading}
                             >
-                                Simpan
+                                Kirim
                             </Button>
                         </Space>
-                    </Row>
+                    </ZenContainer>
                 </Form>
-            </ContainerForm>
+            </MainContent>
         </Main>
     );
 };

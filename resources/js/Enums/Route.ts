@@ -123,7 +123,8 @@ export const Route = {
     ReportSectorBudget: "/reports/sector/budget",
     ReportSectorRecap: "/reports/sector/recap",
     ReportStakeholderBudget: "/reports/stakeholders/budget",
-    ReportDownload: "/reports/sector/download",
+    ReportSectorDownload: "/reports/sector/download",
+    ReportStakeholderDownload: "/reports/stakeholders/download",
 
     ProgramMonitoring: "/program-monitorings",
     CreateProgramMonitoring: "/program-monitorings/create",
@@ -219,6 +220,7 @@ export const EndpointRoute = {
     SelectOptionsLocation: "/components/select-options/locations",
     SelectOptionsBeneficiary: "/components/select-options/beneficiaries",
     SelectOptionsStakeholders: "/components/select-options/stakeholders",
+    SelectOptionsFpkkProposals: "/components/select-options/fpkk-get-proposals",
     SelectOptionsStakeholderProposers:
         "/components/select-options/stakeholder-proposers",
     SelectOptionsPKSFromSubmission:

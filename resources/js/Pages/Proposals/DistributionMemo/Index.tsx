@@ -20,6 +20,7 @@ import { useDidUpdateEffect } from "@/Utils/hooks";
 import { checkPermission } from "@/Utils/utils";
 import { Permission } from "@/Enums/Permission";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
+import MainContent from "@/Components/Container/MainContent";
 
 const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     const { data } = props;
@@ -106,7 +107,7 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
                     <Typography.Text
                         italic
                         style={{
-                            color: "#01058A",
+                            color: "#007AA9",
                         }}
                     >
                         {record.attachment || "-"}
@@ -175,63 +176,64 @@ const DistributionMemo = (props: TPropsMemo): JSX.Element => {
     );
 
     return (
-        <Main
-            title="Memo Penyaluran"
-            breadcrumbs={[
-                {
-                    label: "Daftar Memo penyaluran",
-                    href: Route.DistributionMemo,
-                },
-            ]}
-        >
-            <DataTable
-                loading={false}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    hideFilter: true,
-                    ...(isHasPermissionCreateDistributionMemo && {
-                        createDataText: "Tambah Memo Penyaluran",
-                        createDataLink: Route.CreateDistributionMemo,
-                    }),
-                }}
-                handleTableChange={handleTableChange}
-                extra={
-                    <>
-                        <SelectFilter
-                            filterText="Tahun"
-                            allowClear={true}
-                            value={filters.year}
-                            onChange={handleFilterByYear}
-                            options={props.yearList}
-                            onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
-                                    year: null,
-                                }));
-                            }}
-                        />
+        <Main title="Memo Penyaluran">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Daftar Memo penyaluran",
+                        href: Route.DistributionMemo,
+                    },
+                ]}
+            >
+                <DataTable
+                    loading={false}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        hideFilter: true,
+                        ...(isHasPermissionCreateDistributionMemo && {
+                            createDataText: "Tambah Memo Penyaluran",
+                            createDataLink: Route.CreateDistributionMemo,
+                        }),
+                    }}
+                    handleTableChange={handleTableChange}
+                    extra={
+                        <>
+                            <SelectFilter
+                                filterText="Tahun"
+                                allowClear={true}
+                                value={filters.year}
+                                onChange={handleFilterByYear}
+                                options={props.yearList}
+                                onClear={() => {
+                                    setFilters((oldFilter) => ({
+                                        ...oldFilter,
+                                        year: null,
+                                    }));
+                                }}
+                            />
 
-                        <SelectFilter
-                            filterText="Status"
-                            allowClear={true}
-                            value={filters.status}
-                            onChange={handleFilterByStatus}
-                            options={statusFilterOptions}
-                            onClear={() => {
-                                setFilters((oldFilter) => ({
-                                    ...oldFilter,
-                                    status: null,
-                                }));
-                            }}
-                        />
-                    </>
-                }
-            />
+                            <SelectFilter
+                                filterText="Status"
+                                allowClear={true}
+                                value={filters.status}
+                                onChange={handleFilterByStatus}
+                                options={statusFilterOptions}
+                                onClear={() => {
+                                    setFilters((oldFilter) => ({
+                                        ...oldFilter,
+                                        status: null,
+                                    }));
+                                }}
+                            />
+                        </>
+                    }
+                />
+            </MainContent>
         </Main>
     );
 };

@@ -1,12 +1,11 @@
 import { Main } from "@/Layouts/Main";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Button, Col, Form, Row, Space } from "antd";
+import { Button, Form, Space } from "antd";
 import React from "react";
 import { useForm } from "react-hook-form";
 
 import { Inertia } from "@inertiajs/inertia";
 
-import Container from "@/Components/Container/Container";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
@@ -17,6 +16,8 @@ import { useLoading } from "@/Modules/Common";
 import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -41,21 +42,16 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const {
-        handleSubmit,
-        control,
-        setError,
-        setValue,
-        watch,
-    } = useForm<TFormTemplateForm>({
-        mode: "onChange",
-        resolver: yupResolver(schema),
-        defaultValues: {
-            name: isUpdate ? data.name : null,
-            attachment: isUpdate ? data.attachments : null,
-            isActive: isUpdate ? data.is_active : true,
-        },
-    });
+    const { handleSubmit, control, setError, setValue, watch } =
+        useForm<TFormTemplateForm>({
+            mode: "onChange",
+            resolver: yupResolver(schema),
+            defaultValues: {
+                name: isUpdate ? data.name : null,
+                attachment: isUpdate ? data.attachments : null,
+                isActive: isUpdate ? data.is_active : true,
+            },
+        });
 
     const onSubmit = handleSubmit((templateForm) => {
         setIsLoading(true);
@@ -93,111 +89,99 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
 
     return (
         <Main
-            title={`${isUpdate ? "Edit Template Form" : "Tambah Template Form"
-                }`}
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Template Form", href: Route.TemplateForm },
-                {
-                    label: isUpdate ? "Edit Template" : "Tambah Template",
-                    href: isUpdate
-                        ? `${Route.UpdateTemplateForm}/${data.id}`
-                        : `${Route.CreateTemplateForm}`,
-                },
-            ]}
+            title={`${
+                isUpdate ? "Edit Template Form" : "Tambah Template Form"
+            }`}
         >
-            <Form
-                form={form}
-                labelCol={{ span: 6 }}
-                labelAlign="right"
-                colon={false}
-                style={{ width: "100%", marginTop: "2rem" }}
-                onFinish={onSubmit}
-                disabled={isLoading}
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Template Form", href: Route.TemplateForm },
+                    {
+                        label: isUpdate ? "Edit Template" : "Tambah Template",
+                        href: isUpdate
+                            ? `${Route.UpdateTemplateForm}/${data.id}`
+                            : `${Route.CreateTemplateForm}`,
+                    },
+                ]}
             >
-                <Container>
-                    <Row justify="start">
-                        <Col xl={12}>
-                            {!isUpdate ? (
-                                <ControlledSelectInput
-                                    name="name"
-                                    label="Nama Template"
-                                    placeholder="Pilih Template Form"
-                                    control={control}
-                                    options={template_form_options}
-                                    labelCol={{ xs: 6 }}
-                                />
-                            ) : (
-                                <ControlledTextInput
-                                    control={control}
-                                    name="name"
-                                    label="Nama Template"
-                                    placeholder="Nama Template"
-                                    disabled={true}
-                                    value={data.name}
-                                    initialValue={data.name}
-                                    labelCol={{ xs: 6 }}
-                                />
-                            )}
-                        </Col>
-                    </Row>
-                    <Row justify="start">
-                        <Col xl={12}>
-                            <ControlledFileInput
-                                name="attachment"
-                                label="Lampiran"
-                                placeholder="Tambah File"
+                <Form
+                    form={form}
+                    colon={false}
+                    onFinish={onSubmit}
+                    layout="vertical"
+                    disabled={isLoading}
+                >
+                    <ZenContainer
+                        title={`${!isUpdate ? "Tambah" : "Edit"} Template Form`}
+                    >
+                        {!isUpdate ? (
+                            <ControlledSelectInput
+                                name="name"
+                                label="Nama Template"
+                                placeholder="Pilih Template Form"
                                 control={control}
-                                labelCol={{ xs: 6 }}
-                                module="template-forms"
-                                maxCount={1}
-                                prefix={watch("name")}
-                                fileVersion={file_version}
-                                accept=".docx,.doc"
-                                defaultFileList={[
-                                    {
-                                        uid: data?.id.toString(),
-                                        name: data?.attachments,
-                                        fileName: data?.attachments,
-                                        status: "done",
-                                        url: `/commons/attachment/show/${data?.attachments}`,
-                                    },
-                                ]}
+                                options={template_form_options}
+                                labelCol={{ xs: 24 }}
                             />
-                        </Col>
-                    </Row>
-                    <Row justify="start">
-                        <Col xl={12}>
-                            <ControlledSwitchInput
+                        ) : (
+                            <ControlledTextInput
                                 control={control}
-                                name="isActive"
-                                label="Status"
-                                onChange={isActiveOnChange}
+                                name="name"
+                                label="Nama Template"
+                                placeholder="Nama Template"
+                                disabled={true}
+                                value={data.name}
+                                initialValue={data.name}
+                                labelCol={{ xs: 24 }}
                             />
-                        </Col>
-                    </Row>
-                </Container>
-
-                <Row align="middle" justify="end" style={{ marginTop: "2rem" }}>
-                    <Space direction="horizontal">
-                        <Button
-                            loading={isLoading}
-                            type="primary"
-                            className="btn-success"
-                            htmlType="submit"
-                        >
-                            Kirim
-                        </Button>
-                        <Button
-                            type="primary"
-                            className="btn-danger"
-                            onClick={cancelHandler}
-                        >
-                            Kembali
-                        </Button>
-                    </Space>
-                </Row>
-            </Form>
+                        )}
+                        <ControlledFileInput
+                            name="attachment"
+                            label="Lampiran"
+                            placeholder="Tambah File"
+                            control={control}
+                            labelCol={{ xs: 24 }}
+                            module="template-form"
+                            maxCount={1}
+                            prefix="attachment"
+                            fileVersion={file_version}
+                            accept=".docx,.doc"
+                            defaultFileList={
+                                data
+                                    ? [
+                                          {
+                                              uid: data?.id.toString(),
+                                              name: data?.attachments,
+                                              fileName: data?.attachments,
+                                              status: "done",
+                                              url: `/commons/attachment/show/${data?.attachments}`,
+                                          },
+                                      ]
+                                    : []
+                            }
+                        />
+                        <ControlledSwitchInput
+                            control={control}
+                            name="isActive"
+                            label="Status"
+                            onChange={isActiveOnChange}
+                        />
+                        <Space direction="horizontal">
+                            <Button type="ghost" onClick={cancelHandler}>
+                                Batal
+                            </Button>
+                            <Button
+                                loading={isLoading}
+                                type="primary"
+                                htmlType="submit"
+                            >
+                                Kirim
+                            </Button>
+                        </Space>
+                    </ZenContainer>
+                </Form>
+            </MainContent>
         </Main>
     );
 };

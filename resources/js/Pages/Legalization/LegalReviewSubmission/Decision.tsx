@@ -1,7 +1,7 @@
 import React from "react";
 import { Button, Row, Form, Space, Select, Input } from "antd";
 import { Inertia } from "@inertiajs/inertia";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { useLoading } from "@/Modules/Common";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
@@ -13,6 +13,8 @@ import {
 } from "@/Modules/LegalReviewSubmission";
 import * as yup from "yup";
 import { createYupSync } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 type TPropsLegalReviewDecisionProps = {
     id: number;
@@ -21,7 +23,7 @@ type TPropsLegalReviewDecisionProps = {
 const schema: yup.SchemaOf<TDataApprovalLegalReviewSubmission> = yup
     .object()
     .shape({
-        approve: yup.string().required("Field Keputusan wajib diisi"),
+        approve: yup.string().required("Field Persetujuan wajib diisi"),
         upload_file: yup.string().required("Field Lampiran wajib diisi"),
         notes: yup.string().required("Field Masukan wajib diisi"),
     });
@@ -57,60 +59,59 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
 
     return (
         <>
-            <Main
-                title="Keputusan Pengajuan Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    {
-                        label: "Daftar Pengajuan Legal Review",
-                        href: Route.LegalReviewSubmission,
-                    },
-                    {
-                        label: "Detail Pengajuan Legal Review",
-                        href: `${Route.LegalReviewSubmission}/${props.id}`,
-                    },
-                    { label: "Keputusan", href: null },
-                ]}
-            >
-                <Container title="Keputusan Pengajuan Legal Review">
+            <Main title="Persetujuan Pengajuan Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        {
+                            label: "Daftar Pengajuan Legal Review",
+                            href: Route.LegalReviewSubmission,
+                        },
+                        {
+                            label: "Detail Pengajuan Legal Review",
+                            href: `${Route.LegalReviewSubmission}/${props.id}`,
+                        },
+                        { label: "Persetujuan", href: null },
+                    ]}
+                >
                     <Form
                         form={form}
-                        labelCol={{ span: 3 }}
-                        labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={onSubmit}
+                        layout="vertical"
+                        disabled={isLoading}
                     >
-                        <Form.Item
-                            label="Keputusan"
-                            name="approve"
-                            rules={[yupSync("approve")]}
-                        >
-                            <Select
-                                placeholder="Pilih"
-                                options={decisions.map((decision) => ({
-                                    value: decision,
-                                    label: decision,
-                                }))}
-                            />
-                        </Form.Item>
-                        {decision === EDecision.Feedback && (
+                        <ZenContainer title="Persetujuan Pengajuan Legal Review">
                             <Form.Item
-                                label="Masukan"
-                                name="notes"
-                                rules={[yupSync("notes")]}
+                                label="Persetujuan"
+                                name="approve"
+                                rules={[yupSync("approve")]}
                             >
-                                <Input.TextArea />
+                                <Select
+                                    placeholder="Pilih"
+                                    options={decisions.map((decision) => ({
+                                        value: decision,
+                                        label: decision,
+                                    }))}
+                                />
                             </Form.Item>
-                        )}
-                        <Row justify="start">
+                            {decision === EDecision.Feedback && (
+                                <Form.Item
+                                    label="Masukan"
+                                    name="notes"
+                                    rules={[yupSync("notes")]}
+                                >
+                                    <Input.TextArea />
+                                </Form.Item>
+                            )}
+
                             <Space>
                                 <Button
                                     type="ghost"
                                     disabled={isLoading}
                                     onClick={handleCancel}
                                 >
-                                    Batalkan
+                                    Batal
                                 </Button>
                                 <Button
                                     type="primary"
@@ -120,9 +121,9 @@ const Decision = (props: TPropsLegalReviewDecisionProps) => {
                                     Kirim
                                 </Button>
                             </Space>
-                        </Row>
+                        </ZenContainer>
                     </Form>
-                </Container>
+                </MainContent>
             </Main>
         </>
     );

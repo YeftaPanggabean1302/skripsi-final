@@ -64,7 +64,6 @@ class FpkkController extends Controller
     public function create(): Response
     {
         return Inertia::render('FPKK/Create', [
-            'proposals' => $this->fpkkCrudApplication->getProcessedProposals(),
             'fpkkAttachmentTemplate' => $this->fpkkCrudApplication->getFileLinkTemplateForm()
         ]);
     }
@@ -335,7 +334,7 @@ class FpkkController extends Controller
     }
 
     /**
-     * Aksi approval penyaluran memo
+     * Aksi approval memo penyaluran
      *
      * @param HeadcountApprovalRequest $request
      * @param int $id
@@ -371,6 +370,6 @@ class FpkkController extends Controller
 
         $this->fpkkCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/fpkks/{$id}", "Final upload memo penyaluran berhasil");
     }
 }

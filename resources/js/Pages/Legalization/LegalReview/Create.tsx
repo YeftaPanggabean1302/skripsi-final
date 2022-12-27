@@ -4,7 +4,6 @@ import { Inertia } from "@inertiajs/inertia";
 import { docFileType, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Form/Components/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
@@ -14,6 +13,8 @@ import { createYupSync } from "@/Utils/utils";
 import Axios, { AxiosResponse } from "axios";
 import { useFetch } from "@/Utils/hooks";
 import { TDataUser } from "@/Modules/User";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 interface ICreateLegalReviewProps {
     user: {
@@ -121,113 +122,119 @@ const Create = (props: ICreateLegalReviewProps) => {
 
     return (
         <>
-            <Main
-                title="Tambah Legal Review"
-                breadcrumbs={[
-                    { label: "Legal Review", href: null },
-                    { label: "Daftar Legal Review", href: Route.LegalReview },
-                    {
-                        label: "Tambah Legal Review",
-                        href: Route.LegalReviewCreate,
-                    },
-                ]}
-            >
-                <Container title="Tambah Legal Review">
+            <Main title="Tambah Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Legal Review", href: null },
+                        {
+                            label: "Daftar Legal Review",
+                            href: Route.LegalReview,
+                        },
+                        {
+                            label: "Tambah Legal Review",
+                            href: Route.LegalReviewCreate,
+                        },
+                    ]}
+                >
                     <Form
                         form={form}
-                        labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={onSubmit}
                         layout="vertical"
                     >
-                        <Form.Item
-                            name="legal_review_number"
-                            label="Nomor"
-                            rules={[yupSync("legal_review_number")]}
-                        >
-                            <Input />
-                        </Form.Item>
-                        <Form.Item
-                            name="legal_review_submission_id"
-                            label="No Memo DSP "
-                            rules={[yupSync("legal_review_submission_id")]}
-                        >
-                            <Select
-                                onChange={() =>
-                                    form.setFields([
-                                        { name: "pks_id", value: undefined },
-                                    ])
-                                }
-                                options={
-                                    props.select_option_legal_review_submissions
-                                }
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            name="pks_id"
-                            label="Nomor / Judul Proposal"
-                            rules={[yupSync("pks_id")]}
-                        >
-                            <Select options={draftPksData?.data.data} />
-                        </Form.Item>
-                        <Form.Item
-                            name="description"
-                            label="Perihal"
-                            rules={[yupSync("description")]}
-                        >
-                            <Input.TextArea rows={4} />
-                        </Form.Item>
-                        {detailPksData && (
-                            <Form.Item label="Lampiran Draft PKS">
-                                <Anchor>
-                                    <Anchor.Link
-                                        title={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file || "-"
-                                        }
-                                        href={
-                                            detailPksData?.data.data
-                                                .attachment_sheets[0]
-                                                ?.upload_file_url
-                                        }
-                                        target="blank"
-                                    />
-                                </Anchor>
+                        <ZenContainer title="Tambah Legal Review">
+                            <Form.Item
+                                name="legal_review_number"
+                                label="Nomor"
+                                rules={[yupSync("legal_review_number")]}
+                            >
+                                <Input />
                             </Form.Item>
-                        )}
-                        <Form.Item
-                            name="upload_file"
-                            label="Lampiran Legal Review"
-                            rules={[yupSync("upload_file")]}
-                        >
-                            <UploadTemplateInput
-                                accept={docFileType}
-                                module="legal-review"
-                                placeholder="Upload File"
-                                templateUrl={
-                                    props.download_template_legal_review
-                                }
-                            />
-                        </Form.Item>
+                            <Form.Item
+                                name="legal_review_submission_id"
+                                label="No Memo DSP "
+                                rules={[yupSync("legal_review_submission_id")]}
+                            >
+                                <Select
+                                    onChange={() =>
+                                        form.setFields([
+                                            {
+                                                name: "pks_id",
+                                                value: undefined,
+                                            },
+                                        ])
+                                    }
+                                    options={
+                                        props.select_option_legal_review_submissions
+                                    }
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                name="pks_id"
+                                label="Nomor / Judul Proposal"
+                                rules={[yupSync("pks_id")]}
+                            >
+                                <Select options={draftPksData?.data.data} />
+                            </Form.Item>
+                            <Form.Item
+                                name="description"
+                                label="Perihal"
+                                rules={[yupSync("description")]}
+                            >
+                                <Input.TextArea rows={4} />
+                            </Form.Item>
+                            {detailPksData && (
+                                <Form.Item label="Lampiran Draft PKS">
+                                    <Anchor>
+                                        <Anchor.Link
+                                            title={
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file || "-"
+                                            }
+                                            href={
+                                                detailPksData?.data.data
+                                                    .attachment_sheets[0]
+                                                    ?.upload_file_url
+                                            }
+                                            target="blank"
+                                        />
+                                    </Anchor>
+                                </Form.Item>
+                            )}
+                            <Form.Item
+                                name="upload_file"
+                                label="Lampiran Legal Review"
+                                rules={[yupSync("upload_file")]}
+                            >
+                                <UploadTemplateInput
+                                    accept={docFileType}
+                                    module="legal-review"
+                                    prefix="attachment"
+                                    placeholder="Tambah File"
+                                    templateUrl={
+                                        props.download_template_legal_review
+                                    }
+                                />
+                            </Form.Item>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleDraft}>
-                                    Simpan
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    loading={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
+                            <Row justify="start">
+                                <Space>
+                                    <Button type="ghost" onClick={handleDraft}>
+                                        Simpan
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        loading={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </ZenContainer>
                     </Form>
-                </Container>
+                </MainContent>
             </Main>
         </>
     );

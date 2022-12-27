@@ -5,7 +5,6 @@ import {
     Form,
     Space,
     Input,
-    Typography,
     Col,
     TableColumnsType,
     TablePaginationConfig,
@@ -14,10 +13,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { docFileType, IPaginateResponse, useLoading } from "@/Modules/Common";
 import { setServerError, useServerError } from "@/Utils/error";
 import { Main } from "@/Layouts/Main";
-import Container from "@/Components/Container/Container";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import HeaderTitle from "@/Components/Text/HeaderTitle";
 import SelectTable from "@/Components/Form/Inputs/SelectTable";
 import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import * as yup from "yup";
@@ -25,6 +21,9 @@ import { TFormLegalReviewSubmission } from "@/Modules/LegalReviewSubmission";
 import { createYupSync, toCurrency } from "@/Utils/utils";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { TDataDraftPKS } from "@/Modules/DraftPKS";
+import MainContent from "@/Components/Container/MainContent";
+import GhostContainer from "@/Components/Container/GhostContainer";
+import BorderedContainer from "@/Components/Container/BorderedContainer";
 
 const schema: yup.SchemaOf<TFormLegalReviewSubmission> = yup.object().shape({
     submission_number: yup
@@ -145,119 +144,143 @@ const CreateLegalReviewSubmissions = (
 
     return (
         <>
-            <Main
-                title="Tambah Pengajuan Legal Review"
-                breadcrumbs={[
-                    { label: "Dashboard", href: Route.Dashboard },
-                    {
-                        label: "Pengajuan Legal Review",
-                        href: Route.LegalReviewSubmission,
-                    },
-                    { label: "Tambah Pengajuan Legal Review", href: null },
-                ]}
-            >
-                <Form
-                    form={form}
-                    labelAlign="left"
-                    colon={false}
-                    style={{ width: "100%" }}
-                    onFinish={onSubmit}
-                    layout="vertical"
+            <Main title="Tambah Pengajuan Legal Review">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Dashboard", href: Route.Dashboard },
+                        {
+                            label: "Pengajuan Legal Review",
+                            href: Route.LegalReviewSubmission,
+                        },
+                        { label: "Tambah Pengajuan Legal Review", href: null },
+                    ]}
                 >
-                    <Row align="middle" justify="space-between">
-                        <HeaderTitle title="Tambah Pengajuan Legal Review" />
-
-                        <Space direction="horizontal">
-                            <Button loading={isLoading} onClick={handleDraft}>
-                                Draft
-                            </Button>
-                            <Button
-                                loading={isLoading}
-                                type="primary"
-                                htmlType="submit"
-                            >
-                                Kirim
-                            </Button>
-                        </Space>
-                    </Row>
-                    <Space direction="vertical" style={{ width: "100%" }}>
-                        <BoxContainer>
-                            <Container>
-                                <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
-                                        <Form.Item
-                                            name="submission_number"
-                                            label="No. Pengajuan LR"
-                                            rules={[
-                                                yupSync("submission_number"),
-                                            ]}
-                                        >
-                                            <Input />
-                                        </Form.Item>
-                                        <Form.Item
-                                            name="description"
-                                            label="Perihal"
-                                            rules={[yupSync("description")]}
-                                        >
-                                            <Input.TextArea rows={4} />
-                                        </Form.Item>
-                                        <Form.Item
-                                            name="upload_file"
-                                            label="Lampiran Pengajuan Legal Review"
-                                            rules={[yupSync("upload_file")]}
-                                        >
-                                            <UploadTemplateInput
-                                                accept={docFileType}
-                                                module="legal-review-submission"
-                                                error=""
-                                                label=""
-                                                placeholder="Upload File"
-                                                help={undefined}
-                                                style={{ margin: 0 }}
-                                                templateUrl={
-                                                    props.download_template_legal_review_submission
-                                                }
-                                            />
-                                        </Form.Item>
-                                    </Col>
-                                </Row>
-                            </Container>
-                        </BoxContainer>
-                        <BoxContainer
-                            title={
-                                <Typography.Title level={5}>
-                                    Daftar Proposal (Status Draft PKS)
-                                </Typography.Title>
+                    <Form
+                        form={form}
+                        colon={false}
+                        onFinish={onSubmit}
+                        layout="vertical"
+                    >
+                        <GhostContainer
+                            title="Tambah Pengajuan Legal Review"
+                            extra={
+                                <Space direction="horizontal">
+                                    <Button
+                                        loading={isLoading}
+                                        onClick={handleDraft}
+                                    >
+                                        Draft
+                                    </Button>
+                                    <Button
+                                        loading={isLoading}
+                                        type="primary"
+                                        htmlType="submit"
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
                             }
                         >
-                            <Form.Item
-                                name="pks_ids"
-                                rules={[yupSync("pks_ids")]}
+                            <Space
+                                direction="vertical"
+                                size="large"
+                                style={{ display: "flex", width: "100%" }}
                             >
-                                <SelectTable
-                                    columns={columns}
-                                    dataSource={props.list_draft_pks.items.map(
-                                        (draftPKS) => ({
-                                            key: draftPKS.id,
-                                            ...draftPKS,
-                                        }),
-                                    )}
-                                    onTableChange={handleTableChange}
-                                    pagination={{
-                                        current: props.list_draft_pks.meta.page,
-                                        pageSize:
-                                            props.list_draft_pks.meta.perPage,
-                                        total: props.list_draft_pks.meta.total,
-                                        pageSizeOptions: [
-                                            props.list_draft_pks.meta.perPage,
-                                        ],
-                                        showSizeChanger: true,
-                                    }}
-                                />
-                            </Form.Item>
-                        </BoxContainer>
-                    </Space>
-                </Form>
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Pengajuan Legal Review"
+                                >
+                                    <Row gutter={30}>
+                                        <Col md={{ span: 12 }}>
+                                            <Form.Item
+                                                name="submission_number"
+                                                label="No. Pengajuan LR"
+                                                rules={[
+                                                    yupSync(
+                                                        "submission_number",
+                                                    ),
+                                                ]}
+                                            >
+                                                <Input />
+                                            </Form.Item>
+                                            <Form.Item
+                                                name="description"
+                                                label="Perihal"
+                                                rules={[yupSync("description")]}
+                                            >
+                                                <Input.TextArea rows={4} />
+                                            </Form.Item>
+                                            <Form.Item
+                                                name="upload_file"
+                                                label="Lampiran Pengajuan Legal Review"
+                                                rules={[yupSync("upload_file")]}
+                                            >
+                                                <UploadTemplateInput
+                                                    accept={docFileType}
+                                                    module="legal-review-submission"
+                                                    prefix="attachment"
+                                                    error=""
+                                                    label=""
+                                                    placeholder="Tambah File"
+                                                    help={undefined}
+                                                    style={{ margin: 0 }}
+                                                    templateUrl={
+                                                        props.download_template_legal_review_submission
+                                                    }
+                                                />
+                                            </Form.Item>
+                                        </Col>
+                                    </Row>
+                                </BorderedContainer>
+
+                                <Form.Item style={{ margin: 0 }}>
+                                    <BorderedContainer
+                                        type="inner"
+                                        bodyStyle={{
+                                            padding: "0",
+                                        }}
+                                        title="Daftar Proposal (Status Draft PKS)"
+                                    >
+                                        <Form.Item
+                                            noStyle
+                                            name="pks_ids"
+                                            rules={[yupSync("pks_ids")]}
+                                        >
+                                            <SelectTable
+                                                className="card-table"
+                                                columns={columns}
+                                                dataSource={props.list_draft_pks.items.map(
+                                                    (draftPKS) => ({
+                                                        key: draftPKS.id,
+                                                        ...draftPKS,
+                                                    }),
+                                                )}
+                                                onTableChange={
+                                                    handleTableChange
+                                                }
+                                                pagination={{
+                                                    current:
+                                                        props.list_draft_pks
+                                                            .meta.page,
+                                                    pageSize:
+                                                        props.list_draft_pks
+                                                            .meta.perPage,
+                                                    total: props.list_draft_pks
+                                                        .meta.total,
+                                                    pageSizeOptions: [
+                                                        props.list_draft_pks
+                                                            .meta.perPage,
+                                                    ],
+                                                    showSizeChanger: true,
+                                                }}
+                                            />
+                                        </Form.Item>
+                                    </BorderedContainer>
+                                </Form.Item>
+                            </Space>
+                        </GhostContainer>
+                    </Form>
+                </MainContent>
             </Main>
         </>
     );

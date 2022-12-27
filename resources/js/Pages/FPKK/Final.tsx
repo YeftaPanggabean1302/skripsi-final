@@ -13,6 +13,8 @@ import { setServerError, useServerError } from "@/Utils/error";
 import UploadFileInput from "@/Components/Form/Inputs/UploadFileInput";
 import { createYupSync } from "@/Utils/utils";
 import { TDataUser } from "@/Modules/User";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 // TODO change data
 const schema: yup.SchemaOf<any> = yup.object().shape({
@@ -63,78 +65,76 @@ const UploadFinalPage = (props: FPKKUploadFinalProps) => {
 
     return (
         <>
-            <Main
-                title="Formulir Persetujuan Kegiatan Kesekretariatan"
-                breadcrumbs={[
-                    { label: "Daftar FPKK", href: Route.FPKK },
-                    {
-                        label: "Detail FPKK",
-                        href: `${Route.FPKK}/${props?.id}`,
-                    },
-                    { label: "Upload Final", href: null },
-                ]}
-            >
-                <ContainerForm title="Upload FPKK Final">
+            <Main title="Formulir Persetujuan Kegiatan Kesekretariatan">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Daftar FPKK", href: Route.FPKK },
+                        {
+                            label: "Detail FPKK",
+                            href: `${Route.FPKK}/${props?.id}`,
+                        },
+                        { label: "Upload Final", href: null },
+                    ]}
+                >
                     <Form
-                        labelCol={{ span: 24 }}
-                        labelAlign="left"
                         colon={false}
-                        style={{ width: "100%" }}
                         onFinish={handleSubmit}
                         form={form}
                         layout="vertical"
                         disabled={isLoading}
                     >
-                        <Row gutter={20}>
-                            <Col>
-                                <div>
-                                    <Typography.Text>
-                                        Upload FPKK Final{" "}
-                                        <Typography.Text type="danger">
-                                            *
-                                        </Typography.Text>
-                                    </Typography.Text>
+                        <ZenContainer title="Upload FPKK Final">
+                            <Row gutter={20}>
+                                <Col>
                                     <div>
-                                        <Typography.Text type="secondary">
-                                            (Sudah ditandatangani)
+                                        <Typography.Text>
+                                            Upload FPKK Final{" "}
+                                            <Typography.Text type="danger">
+                                                *
+                                            </Typography.Text>
                                         </Typography.Text>
+                                        <div>
+                                            <Typography.Text type="secondary">
+                                                (Sudah ditandatangani)
+                                            </Typography.Text>
+                                        </div>
                                     </div>
-                                </div>
-                            </Col>
+                                </Col>
 
-                            <Col>
-                                <Form.Item
-                                    name="attachment"
-                                    rules={[yupSync("attachment")]}
-                                >
-                                    <UploadFileInput
-                                        placeholder="Tambah File"
-                                        label=""
-                                        module="fpkk"
-                                        prefix="fpkk"
-                                        error=""
-                                        accept=".pdf"
-                                    />
-                                </Form.Item>
-                            </Col>
-                        </Row>
+                                <Col>
+                                    <Form.Item
+                                        name="attachment"
+                                        rules={[yupSync("attachment")]}
+                                    >
+                                        <UploadFileInput
+                                            placeholder="Tambah File"
+                                            label=""
+                                            module="fpkk"
+                                            prefix="fpkk"
+                                            error=""
+                                            accept=".pdf"
+                                        />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
 
-                        <Row justify="start">
-                            <Space>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Kembali
-                                </Button>
-                                <Button
-                                    type="primary"
-                                    htmlType="submit"
-                                    disabled={isLoading}
-                                >
-                                    Kirim
-                                </Button>
-                            </Space>
-                        </Row>
+                            <Row justify="start">
+                                <Space>
+                                    <Button type="ghost" onClick={handleCancel}>
+                                        Batal
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        disabled={isLoading}
+                                    >
+                                        Kirim
+                                    </Button>
+                                </Space>
+                            </Row>
+                        </ZenContainer>
                     </Form>
-                </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );

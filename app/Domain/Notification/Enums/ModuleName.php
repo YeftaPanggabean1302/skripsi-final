@@ -6,7 +6,6 @@ use App\Domain\IAM\Enums\RoleList;
 use App\Domain\Proposal\Models\Assessment;
 use App\Domain\Proposal\Models\Fsa;
 use App\Domain\Proposal\Models\Survey;
-use App\Domain\Transaction\Enums\LegalReviewRolePhase;
 use App\Domain\Transaction\Enums\LegalReviewSubmissionRolePhase;
 use App\Domain\Transaction\Enums\PksRolePhase;
 use BenSampo\Enum\Enum;
@@ -39,36 +38,21 @@ class ModuleName extends Enum
             case self::FSA:
             case self::SURVEY:
             case self::DISTRIBUTION_MEMO:
-                $roles[] = RoleList::TJSL_COORDINATOR;
-                break;
             case self::FPKK:
-                $roles = [
-                    RoleList::DAA_STAFF,
-                    RoleList::DAA_DIVISION_HEAD,
-                    RoleList::TJSL_COORDINATOR,
-                    RoleList::TJSL_FUNCTION_HEAD,
-                    RoleList::DSP_DIRECTOR,
-                    RoleList::OPERATIONAL_DIRECTOR,
-                    RoleList::OTHER_DIRECTOR,
-                ];
+            case self::BAST:
+            case self::SPM_PUM:
+                $roles[] = RoleList::TJSL_COORDINATOR;
                 break;
             case self::LEGAL_REVIEW_SUBMISSION:
                 $roles = LegalReviewSubmissionRolePhase::getValues();
                 break;
             case self::LEGAL_REVIEW:
-                $roles = LegalReviewRolePhase::getValues();
+                $roles[] = RoleList::TJSL_STAFF;
                 break;
             case self::PKS:
-                $roles = PksRolePhase::getValues();
-                break;
-            case self::BAST:
-                $roles[] = RoleList::TJSL_FUNCTION_HEAD;
-                break;
-            case self::SPM_PUM:
                 $roles = [
-                    RoleList::TJSL_COORDINATOR,
-                    RoleList::TJSL_FUNCTION_HEAD,
-                    RoleList::DIRECTOR,
+                    ...PksRolePhase::getValues(),
+                    RoleList::TJSL_COORDINATOR
                 ];
                 break;
         }
@@ -113,9 +97,9 @@ class ModuleName extends Enum
      * Get module name from data model.
      *
      * @param mixed $data
-     * @return void
+     * @return string|null
      */
-    public static function getModuleByClassModel(mixed $data)
+    public static function getModuleByClassModel(mixed $data): ?string
     {
         $module = null;
 

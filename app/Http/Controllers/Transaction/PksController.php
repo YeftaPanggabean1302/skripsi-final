@@ -16,6 +16,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Approval\FormApprovalRequest;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\Pks\FormUpdateRequest;
+use App\Http\Resources\Common\Attachment\AttachmentCollection;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Http\Resources\Transaction\Pks\DetailResource;
@@ -72,6 +73,7 @@ class PksController extends Controller
             $pks->proposal_id,
             $pks->beneficiaryDocuments()->pluck('beneficiary_document_id')->toArray()
         );
+        $listLegalReviewAdditionalFiles = $this->draftPksIndexApplication->fetchLegalReviewAdditionalFiles($request, $pks->id);
 
         return Inertia::render('PKS/Detail', [
             'data' => new DetailResource($pks),
@@ -80,6 +82,8 @@ class PksController extends Controller
             'logs' => $this->pksLogService->getPksLogs($pks->id),
             'attachmentLogs' => $this->pksLogService->getPksAttachmentsHistory($pks->id),
             'download_template_verbal' => getFileLinkTemplateForm(TemplateFormNameType::VERBAL_SHEET),
+            'list_legal_review_additional_files' => (new AttachmentCollection($listLegalReviewAdditionalFiles->items))
+                ->additional(['meta' => $listLegalReviewAdditionalFiles->meta]),
         ]);
     }
 

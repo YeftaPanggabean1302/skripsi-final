@@ -10,6 +10,8 @@ import { useServerError, setServerError } from "@/Utils/error";
 import ContainerForm from "@/Components/Form/Components/Container";
 import { TFormHeadcounts, TPropsHeadcount } from "@/Modules/Headcount";
 import { anyComma, createYupSync, each3Digits } from "@/Utils/utils";
+import MainContent from "@/Components/Container/MainContent";
+import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormHeadcounts> = yup.object().shape({
     headcount_load: yup.string().required("Field nama headcount wajib diisi"),
@@ -57,18 +59,16 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
 
     return (
         <>
-            <Main
-                title="Edit Headcount"
-                breadcrumbs={[
-                    { label: "Master Data", href: null },
-                    { label: "Daftar Headcount", href: Route.Headcounts },
-                    { label: "Edit Headcount", href: null },
-                ]}
-            >
-                <ContainerForm title="Edit Headcount">
+            <Main title="Edit Headcount">
+                <MainContent
+                    breadcrumbs={[
+                        { label: "Master Data", href: null },
+                        { label: "Daftar Headcount", href: Route.Headcounts },
+                        { label: "Edit Headcount", href: null },
+                    ]}
+                >
                     <Form
                         form={form}
-                        labelAlign="left"
                         colon={false}
                         onFinish={onSubmit}
                         initialValues={{
@@ -78,64 +78,64 @@ const CreatePage = ({ data }: TPropsHeadcount) => {
                         }}
                         layout="vertical"
                     >
-                        <Form.Item
-                            rules={[yupSync("headcount_load")]}
-                            label="Nama Headcount"
-                            name="headcount_load"
-                        >
-                            <Input placeholder="Masukkan Nama Headcount" />
-                        </Form.Item>
-                        <Form.Item
-                            rules={[yupSync("year")]}
-                            label="Pilih Tahun"
-                            name="year"
-                        >
-                            <InputNumber
-                                style={{ width: "100%" }}
-                                placeholder="Masukkan tahun"
-                                disabled
-                            />
-                        </Form.Item>
-                        <Form.Item
-                            rules={[yupSync("available_budget")]}
-                            label="Jumlah Anggaran"
-                            name="available_budget"
-                        >
-                            <InputNumber
-                                style={{ width: "100%" }}
-                                formatter={(value) =>
-                                    `${value}`.replace(each3Digits, ".")
-                                }
-                                parser={(value) =>
-                                    `${value}`.replace(anyComma, "")
-                                }
-                                prefix={
-                                    <Typography.Text
-                                        style={{ marginRight: "-4px" }}
-                                    >
-                                        Rp
-                                    </Typography.Text>
-                                }
-                                placeholder="Masukkan Jumlah Anggaran"
-                            />
-                        </Form.Item>
+                        <ZenContainer title="Edit Headcount">
+                            <Form.Item
+                                rules={[yupSync("headcount_load")]}
+                                label="Nama Headcount"
+                                name="headcount_load"
+                            >
+                                <Input placeholder="Masukkan Nama Headcount" />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("year")]}
+                                label="Pilih Tahun"
+                                name="year"
+                            >
+                                <InputNumber
+                                    style={{ width: "100%" }}
+                                    placeholder="Masukkan tahun"
+                                    disabled
+                                />
+                            </Form.Item>
+                            <Form.Item
+                                rules={[yupSync("available_budget")]}
+                                label="Jumlah Anggaran"
+                                name="available_budget"
+                            >
+                                <InputNumber
+                                    style={{ width: "100%" }}
+                                    formatter={(value) =>
+                                        `${value}`.replace(each3Digits, ".")
+                                    }
+                                    parser={(value) =>
+                                        `${value}`.replace(anyComma, "")
+                                    }
+                                    prefix={
+                                        <Typography.Text
+                                            style={{ marginRight: "-4px" }}
+                                        >
+                                            Rp
+                                        </Typography.Text>
+                                    }
+                                    placeholder="Masukkan Jumlah Anggaran"
+                                />
+                            </Form.Item>
 
-                        <Row justify="start">
                             <Space>
+                                <Button type="ghost" onClick={handleCancel}>
+                                    Batal
+                                </Button>
                                 <Button
                                     type="primary"
                                     htmlType="submit"
                                     loading={isLoading}
                                 >
-                                    Ubah
-                                </Button>
-                                <Button type="ghost" onClick={handleCancel}>
-                                    Batalkan
+                                    Kirim
                                 </Button>
                             </Space>
-                        </Row>
+                        </ZenContainer>
                     </Form>
-                </ContainerForm>
+                </MainContent>
             </Main>
         </>
     );

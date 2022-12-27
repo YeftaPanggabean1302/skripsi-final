@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Notification\Models\Trait;
+namespace App\Domain\Notification\Models\Traits;
 
 use App\Domain\Notification\Models\ReminderLog as ReminderLogModel;
 

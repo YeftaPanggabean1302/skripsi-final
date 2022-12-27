@@ -2,6 +2,7 @@ import { InertiaApp } from "@inertiajs/inertia-react";
 import { InertiaProgress } from "@inertiajs/progress";
 import React from "react";
 import { render } from "react-dom";
+import "moment/locale/id";
 import "../css/app.less";
 
 const app = document.getElementById("app");

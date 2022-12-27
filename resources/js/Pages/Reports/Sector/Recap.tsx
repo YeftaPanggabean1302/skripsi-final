@@ -17,6 +17,7 @@ import {
 } from "@/Modules/Reports/Sector";
 import { Route } from "@/Enums/Route";
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
+import MainContent from "@/Components/Container/MainContent";
 
 const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     const { data } = props;
@@ -86,63 +87,67 @@ const BudgetPage = (props: TPropsReportSectorRecap): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Alokasi - Komitmen - Realisasi Berdasarkan Sektor"
-            breadcrumbs={[
-                {
-                    label: "Laporan",
-                    href: null,
-                },
-                {
-                    label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor",
-                    href: Route.ReportSectorRecap,
-                },
-            ]}
-        >
-            <div className="report">
-                <DataTable
-                    loading={false}
-                    columns={columns}
-                    data={data}
-                    enableRowSelection={false}
-                    filters={{
-                        handleSearch,
-                    }}
-                    actions={{
-                        hideFilter: true,
-                    }}
-                    hideAction
-                    handleTableChange={handleTableChange}
-                    extra={
-                        <>
-                            <InputDateWrapper>
-                                <Select
-                                    placeholder="Tahun"
-                                    allowClear={true}
-                                    value={filters.year}
-                                    onChange={handleFilterByYear}
-                                    options={props.yearList}
-                                    onClear={() => {
-                                        setFilters((oldFilter) => ({
-                                            ...oldFilter,
-                                            year: null,
-                                        }));
-                                    }}
-                                />
-                            </InputDateWrapper>
+        <Main title="Alokasi - Komitmen - Realisasi Berdasarkan Sektor">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Laporan",
+                        href: null,
+                    },
+                    {
+                        label: "Laporan Alokasi - Komitmen - Realisasi Berdasarkan Sektor",
+                        href: Route.ReportSectorRecap,
+                    },
+                ]}
+            >
+                <div className="report">
+                    <DataTable
+                        loading={false}
+                        columns={columns}
+                        data={data}
+                        enableRowSelection={false}
+                        filters={{
+                            handleSearch,
+                        }}
+                        actions={{
+                            hideFilter: true,
+                        }}
+                        hideAction
+                        handleTableChange={handleTableChange}
+                        extra={
+                            <>
+                                <InputDateWrapper>
+                                    <Select
+                                        placeholder="Tahun"
+                                        allowClear={true}
+                                        value={filters.year}
+                                        onChange={handleFilterByYear}
+                                        options={props.yearList}
+                                        onClear={() => {
+                                            setFilters((oldFilter) => ({
+                                                ...oldFilter,
+                                                year: null,
+                                            }));
+                                        }}
+                                    />
+                                </InputDateWrapper>
 
-                            <Button
-                                type="primary"
-                                icon={<DownloadOutlined />}
-                                href={`${Route.ReportDownload}${location.search}`}
-                                style={{ height: "40px", lineHeight: "40px" }}
-                            >
-                                Download
-                            </Button>
-                        </>
-                    }
-                />
-            </div>
+                                <Button
+                                    type="primary"
+                                    icon={<DownloadOutlined />}
+                                    href={`${Route.ReportSectorDownload}${location.search}`}
+                                    style={{
+                                        height: "40px",
+                                        lineHeight: "40px",
+                                    }}
+                                >
+                                    Download
+                                </Button>
+                            </>
+                        }
+                    />
+                </div>
+            </MainContent>
         </Main>
     );
 };

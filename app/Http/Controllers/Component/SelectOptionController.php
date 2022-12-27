@@ -11,6 +11,7 @@ use App\Domain\Notification\Enums\ModuleName;
 use App\Domain\Notification\Enums\ReminderName;
 use App\Domain\Proposal\Enums\FpkkBudgetThreshold;
 use App\Domain\Proposal\Enums\ProposalStatus;
+use App\Domain\Proposal\Services\FpkkService;
 use App\Domain\Proposal\Services\ProposalService;
 use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Domain\Transaction\Enums\LegalReviewStatus;
@@ -38,7 +39,9 @@ class SelectOptionController extends Controller
         private readonly ProposalService    $proposalService,
         private readonly UserService        $userService,
         private readonly DraftPksService    $draftPksService,
-    ) {
+        private readonly FpkkService        $fpkkService,
+    )
+    {
     }
 
     /**
@@ -56,7 +59,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->condition_column && $request->condition_value, fn ($query) => $query->where($request->condition_column, $request->condition_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->where('year', date('Y'))
             ->take(10)
             ->get();
@@ -81,7 +84,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->condition_column && $request->condition_value, fn ($query) => $query->where($request->condition_column, $request->condition_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -105,7 +108,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->condition_column && $request->condition_value, fn ($query) => $query->where($request->condition_column, $request->condition_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -130,7 +133,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->condition_column && $request->condition_value, fn ($query) => $query->where($request->condition_column, $request->condition_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->distinct()
             ->take(10)
             ->get();
@@ -156,7 +159,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->condition_column && $request->condition_value, fn ($query) => $query->where($request->condition_column, $request->condition_value))
+            ->when($request->condition_column && $request->condition_value, fn($query) => $query->where($request->condition_column, $request->condition_value))
             ->take(10)
             ->get();
 
@@ -180,7 +183,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->where([['phase', ProposalStatus::DONE], ['is_usable', true]])
             ->take(10)
             ->get();
@@ -205,7 +208,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->take(10)
             ->get();
 
@@ -234,7 +237,7 @@ class SelectOptionController extends Controller
                     ->with(['legalReviews' => function ($query) {
                         $query->where('status', LegalReviewStatus::DRAFT);
                     }])
-                    ->when($request->has('is_create') && $request->is_create, fn ($query) => $query->doesntHave('legalReviews'))
+                    ->when($request->has('is_create') && $request->is_create, fn($query) => $query->doesntHave('legalReviews'))
                     ->where('legal_review_submission_id', $request->legal_review_submission_id)
                     ->where('user_id', $request->user_id);
             })
@@ -244,7 +247,7 @@ class SelectOptionController extends Controller
 
         $data = $query->map(function ($row) {
             return [
-                'label' => $row->proposal->proposal_number,
+                'label' => $row->proposal->proposal_number . ' - ' . $row->proposal->title,
                 'value' => $row->id,
             ];
         })->toArray();
@@ -268,7 +271,7 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
             ->where('phase', ProposalStatus::DONE)
             ->take(10)
             ->get();
@@ -295,8 +298,8 @@ class SelectOptionController extends Controller
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
-            ->whereHas('spm', fn ($query) => $query->where('status', ProposalStatus::DONE))
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->whereHas('spm', fn($query) => $query->where('status', ProposalStatus::DONE))
             ->whereDoesntHave('programMonitoring')
             ->take(10)
             ->get();
@@ -323,12 +326,12 @@ class SelectOptionController extends Controller
                 'pks',
             ])
             ->has('fpkk')
-            ->doesntHave('pks', 'and', fn ($query) => $query->whereIn('status', DraftPksStatusEnum::getValues()))
+            ->doesntHave('pks', 'and', fn($query) => $query->whereIn('status', DraftPksStatusEnum::getValues()))
             ->when($keyword, function ($query) use ($keyword, $concat) {
                 return $query->whereRaw("{$concat} like '%{$keyword}%'");
             })
-            ->when($request->conditional_column && $request->conditional_value, fn ($query) => $query->where($request->conditional_column, $request->conditional_value))
-            ->whereHas('fpkk', fn ($query) => $query->where('status', ProposalStatus::DONE))
+            ->when($request->conditional_column && $request->conditional_value, fn($query) => $query->where($request->conditional_column, $request->conditional_value))
+            ->whereHas('fpkk', fn($query) => $query->where('status', ProposalStatus::DONE))
             ->where('approved_budget', '>', FpkkBudgetThreshold::ONE_HUNDRED_MILLION)
             ->take(10)
             ->get();
@@ -381,6 +384,7 @@ class SelectOptionController extends Controller
     public function triggersByModule(SelectOptionRequest $request): JsonResponse
     {
         $data = convertToSelectOptions(ModuleName::getTriggerByModule($request->module));
+
         return ApplicationLayer::responseJsonSuccess($data);
     }
 
@@ -416,5 +420,25 @@ class SelectOptionController extends Controller
         $data = convertToSelectOptions($query->toArray(), 'id', ['name', 'role_name']);
 
         return ApplicationLayer::responseJsonSuccess($data);
+    }
+
+    /**
+     * Component select options get proposals in fpkk
+     *
+     * @param SelectOptionRequest $request
+     * @return JsonResponse
+     */
+    public function fpkkGetProposals(SelectOptionRequest $request): JsonResponse
+    {
+        $getProposals = $this->fpkkService->getProposalsData($request->proposal_id);
+        if ($request->has('search') && !empty($request->search)) {
+            $getProposals = collect($getProposals)->filter(function ($row) use ($request) {
+                return stripos($row['name'], $request->search) !== false;
+            })->toArray();
+        }
+
+        $getProposals = collect($getProposals)->unique()->take(10)->values()->toArray();
+
+        return ApplicationLayer::responseJsonSuccess($getProposals);
     }
 }

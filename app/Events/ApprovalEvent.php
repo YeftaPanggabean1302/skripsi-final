@@ -18,6 +18,8 @@ class ApprovalEvent
      * @param mixed $data
      * @param string|array $role
      * @param string $trigger
+     * @param string|null $reminder_name
+     * @param bool $is_reminder
      */
     public function __construct(
         public mixed $data,

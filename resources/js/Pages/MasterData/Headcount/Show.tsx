@@ -19,8 +19,12 @@ import { TPropsHeadcount } from "@/Modules/Headcount";
 import { toCurrency } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
+import MainContent from "@/Components/Container/MainContent";
+import LogSidebar from "@/Components/Sidebar/LogSidebar";
+import LogCollapse from "@/Components/Collapse/LogCollapse";
+import LogActivityList from "@/Components/List/LogActivity";
 
-const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
+const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
     const handleDelete = () => {
         Modal.confirm({
             title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
@@ -38,146 +42,103 @@ const ShowPage = ({ data }: TPropsHeadcount): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Detail Headcount"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Headcount", href: Route.Headcounts },
-                { label: "Detail Headcount", href: null },
-            ]}
-        >
-            <Container>
-                <Row gutter={[16, 24]}>
-                    <Col span={18}>
-                        <Row
-                            justify="space-between"
-                            style={{
-                                width: "100%",
-                            }}
-                        >
-                            <Typography.Title
-                                level={2}
+        <Main title="Detail Headcount">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Headcount", href: Route.Headcounts },
+                    { label: "Detail Headcount", href: null },
+                ]}
+            >
+                <Container>
+                    <Row gutter={[16, 24]}>
+                        <Col span={24}>
+                            <Row
+                                justify="space-between"
                                 style={{
-                                    color: "#01048A",
+                                    width: "100%",
                                 }}
-                            ></Typography.Title>
-                            <Space direction="horizontal" size={10}>
-                                <Button type="ghost">
-                                    <Link
-                                        href={`${Route.UpdateHeadcount}/${data.data.id}`}
-                                    >
-                                        Edit
-                                    </Link>
-                                </Button>
-                                <Button
-                                    danger
-                                    onClick={handleDelete}
-                                    type="primary"
-                                >
-                                    Hapus
-                                </Button>
-                            </Space>
-                        </Row>
-                        <Row className="detail-card">
-                            <Col span={24}>
-                                <Descriptions
-                                    title=""
-                                    column={{
-                                        xxl: 1,
-                                        xl: 1,
-                                        lg: 1,
-                                        md: 1,
-                                        sm: 1,
-                                        xs: 1,
+                            >
+                                <Typography.Title
+                                    level={2}
+                                    style={{
+                                        color: "#007AA9",
                                     }}
-                                    colon={false}
-                                    labelStyle={{
-                                        color: "#919EAB",
-                                        width: 200,
-                                    }}
-                                    bordered
-                                >
-                                    <Descriptions.Item label="Nama Status">
-                                        {data.data.name}
-                                    </Descriptions.Item>
-                                    <Descriptions.Item label="Tahun">
-                                        {data.data.year}
-                                    </Descriptions.Item>
-                                    <Descriptions.Item label="Anggaran">
-                                        {toCurrency(data.data.budget)}
-                                    </Descriptions.Item>
-                                    <Descriptions.Item label="Status">
-                                        <Tag
-                                            color={
-                                                +data.data.year ===
-                                                new Date().getFullYear()
-                                                    ? "green"
-                                                    : "red"
-                                            }
+                                ></Typography.Title>
+                                <Space direction="horizontal" size={10}>
+                                    <Button type="ghost">
+                                        <Link
+                                            href={`${Route.UpdateHeadcount}/${data.data.id}`}
                                         >
-                                            {+data.data.year ===
-                                            new Date().getFullYear()
-                                                ? "Aktif"
-                                                : "Tidak Aktif"}
-                                        </Tag>
-                                    </Descriptions.Item>
-                                </Descriptions>
-                            </Col>
-                        </Row>
-                    </Col>
-                    <Col span={6}>
-                        <Card
-                            style={{
-                                border: "1px solid #dadada",
-                                minHeight: "42rem",
-                                // height: "48rem",
-                            }}
-                            headStyle={{
-                                borderBottom: "1.5px solid #dadada",
-                            }}
-                            title="Log aktifitas"
-                        >
-                            <Space direction="vertical" size="middle">
-                                {[
-                                    {
-                                        id: 1,
-                                        type: "Create",
-                                        description:
-                                            "Membuat beban biaya 1,000,000",
-                                        date: "14 April 2022",
-                                    },
-                                    {
-                                        id: 2,
-                                        type: "Proposal",
-                                        description: "Mengambil dana 1,000,000",
-                                        date: "13 April 2022",
-                                    },
-                                ].map((log) => (
-                                    <Row key={log.id}>
-                                        <Col span={7}>
-                                            <Typography.Text
-                                                style={{ color: "#01048A" }}
+                                            Edit
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        danger
+                                        onClick={handleDelete}
+                                        type="primary"
+                                    >
+                                        Hapus
+                                    </Button>
+                                </Space>
+                            </Row>
+                            <Row className="detail-card">
+                                <Col span={24}>
+                                    <Descriptions
+                                        title=""
+                                        column={{
+                                            xxl: 1,
+                                            xl: 1,
+                                            lg: 1,
+                                            md: 1,
+                                            sm: 1,
+                                            xs: 1,
+                                        }}
+                                        colon={false}
+                                        labelStyle={{
+                                            color: "#919EAB",
+                                            width: 200,
+                                        }}
+                                        bordered
+                                    >
+                                        <Descriptions.Item label="Nama Status">
+                                            {data.data.name}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Tahun">
+                                            {data.data.year}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Anggaran">
+                                            {toCurrency(data.data.budget)}
+                                        </Descriptions.Item>
+                                        <Descriptions.Item label="Status">
+                                            <Tag
+                                                color={
+                                                    +data.data.year ===
+                                                    new Date().getFullYear()
+                                                        ? "green"
+                                                        : "red"
+                                                }
                                             >
-                                                {log.type}
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col span={10}>
-                                            <Typography.Text type="secondary">
-                                                {log.description}
-                                            </Typography.Text>
-                                        </Col>
-                                        <Col span={7}>
-                                            <Typography.Text type="secondary">
-                                                {log.date}
-                                            </Typography.Text>
-                                        </Col>
-                                    </Row>
-                                ))}
-                            </Space>
-                        </Card>
-                    </Col>
-                </Row>
-            </Container>
+                                                {+data.data.year ===
+                                                new Date().getFullYear()
+                                                    ? "Aktif"
+                                                    : "Tidak Aktif"}
+                                            </Tag>
+                                        </Descriptions.Item>
+                                    </Descriptions>
+                                </Col>
+                            </Row>
+                        </Col>
+                    </Row>
+                </Container>
+            </MainContent>
+            <LogSidebar>
+                <LogCollapse>
+                    <LogCollapse.Panel header="Log aktifitas" key="1">
+                        <LogActivityList logs={logs} />
+                    </LogCollapse.Panel>
+                </LogCollapse>
+            </LogSidebar>
         </Main>
     );
 };

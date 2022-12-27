@@ -242,7 +242,7 @@ class SpmController extends Controller
 
         $this->spmCrudApplication->finalUpload($request, $id);
 
-        return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload penyaluran memo berhasil");
+        return ApplicationLayer::responseSuccess("/spm/{$id}", "Final upload memo penyaluran berhasil");
     }
 
     /**

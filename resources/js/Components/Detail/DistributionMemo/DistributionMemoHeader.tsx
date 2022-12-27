@@ -72,7 +72,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
         memo?.status === MemoStatus.DraftMemo;
 
     return (
-        <Row>
+        <Row align="middle">
             <Col span={12}>
                 <Typography.Text type="secondary">Status Memo:</Typography.Text>
                 <Tag
@@ -103,7 +103,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                 {isHasPermissionApprovalDistributionMemo && (
                     <Space>
                         <Button onClick={handleApproval} type="primary">
-                            Keputusan Memo
+                            Persetujuan Memo
                         </Button>
                     </Space>
                 )}
@@ -111,7 +111,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                 {isHasPermissionUploadFinalDistributionMemo && (
                     <Space>
                         <Button onClick={handleUploadFinal} type="primary">
-                            Upload Final
+                            Upload Final Memo
                         </Button>
                     </Space>
                 )}

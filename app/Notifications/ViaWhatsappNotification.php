@@ -2,11 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Domain\Notification\Enums\LogChannel;
 use App\Domain\Whatsapp\Services\WhatsappTemplate;
 use App\Notifications\Channels\Whatsapp;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
 
 class ViaWhatsappNotification extends Notification implements ShouldQueue
 {
@@ -49,6 +51,10 @@ class ViaWhatsappNotification extends Notification implements ShouldQueue
             'user_name' => $notifiable->name,
             ...$this->data,
         ])->forget('link')->toArray();
+
+        Log::channel(LogChannel::WHATSAPP)->info("========> {$notifiable->whatsapp_number} <========");
+        Log::channel(LogChannel::WHATSAPP)->info("To : {$notifiable->email}");
+        Log::channel(LogChannel::WHATSAPP)->info("Request Data : " . print_r($data, true));
 
         return (new WhatsappTemplate())
             ->setReceivers([$notifiable->whatsapp_number])

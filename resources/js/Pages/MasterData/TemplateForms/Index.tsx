@@ -9,6 +9,7 @@ import { useTableFilter } from "@/Utils/hooks";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
+import MainContent from "@/Components/Container/MainContent";
 
 const Index = (props: TPropsTemplateForms): JSX.Element => {
     const { data } = props;
@@ -77,30 +78,31 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Template Form"
-            breadcrumbs={[
-                { label: "Master Data", href: null },
-                { label: "Daftar Template Form", href: Route.TemplateForm },
-            ]}
-        >
-            <DataTable
-                loading={status.isFetching}
-                columns={columns}
-                data={data}
-                enableRowSelection={false}
-                filters={{
-                    handleSearch,
-                }}
-                actions={{
-                    filterText: "Status",
-                    optionsFilter: statusFilterOptions,
-                    onChangeFilter: handleFilterByStatus,
-                    createDataLink: Route.CreateTemplateForm,
-                    createDataText: "Tambah Template Form",
-                }}
-                handleTableChange={implementFilterTable}
-            />
+        <Main title="Template Form">
+            <MainContent
+                breadcrumbs={[
+                    { label: "Master Data", href: null },
+                    { label: "Daftar Template Form", href: Route.TemplateForm },
+                ]}
+            >
+                <DataTable
+                    loading={status.isFetching}
+                    columns={columns}
+                    data={data}
+                    enableRowSelection={false}
+                    filters={{
+                        handleSearch,
+                    }}
+                    actions={{
+                        filterText: "Status",
+                        optionsFilter: statusFilterOptions,
+                        onChangeFilter: handleFilterByStatus,
+                        createDataLink: Route.CreateTemplateForm,
+                        createDataText: "Tambah Template Form",
+                    }}
+                    handleTableChange={implementFilterTable}
+                />
+            </MainContent>
         </Main>
     );
 };

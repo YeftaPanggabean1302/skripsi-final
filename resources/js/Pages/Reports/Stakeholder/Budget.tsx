@@ -1,5 +1,5 @@
 import React from "react";
-import { Select, TableColumnsType, Tag, Typography } from "antd";
+import { Button, Select, TableColumnsType, Tag, Typography } from "antd";
 import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
@@ -12,6 +12,8 @@ import { Route } from "@/Enums/Route";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import { usePage } from "@inertiajs/inertia-react";
 import InputDateWrapper from "@/Components/Container/InputDateContainer";
+import MainContent from "@/Components/Container/MainContent";
+import { DownloadOutlined } from "@ant-design/icons";
 
 const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     const { data } = props;
@@ -69,65 +71,77 @@ const BudgetPage = (props: TPropsReportStakeholderBudget): JSX.Element => {
     };
 
     return (
-        <Main
-            title="Laporan Anggaran Berdasarkan Stakeholder"
-            breadcrumbs={[
-                {
-                    label: "Laporan",
-                    href: null,
-                },
-                {
-                    label: "Laporan Anggaran Berdasarkan Stakeholder",
-                    href: Route.ReportStakeholderBudget,
-                },
-            ]}
-        >
-            <div className="report">
-                <DataTable
-                    loading={false}
-                    columns={columns}
-                    data={data}
-                    enableRowSelection={false}
-                    filters={{
-                        handleSearch,
-                    }}
-                    actions={{
-                        hideFilter: true,
-                    }}
-                    hideAction
-                    handleTableChange={implementFilterTable}
-                    extra={
-                        <>
-                            <SelectFilter
-                                filterText="Tahap"
-                                allowClear={true}
-                                value={filters.batch}
-                                onChange={handleFilterByBatch}
-                                options={props.batchList}
-                                onClear={() => {
-                                    setQueryParams({
-                                        batch: null,
-                                    });
-                                }}
-                            />
-                            <InputDateWrapper>
-                                <Select
-                                    placeholder="Tahun"
+        <Main title="Laporan Anggaran Berdasarkan Stakeholder">
+            <MainContent
+                breadcrumbs={[
+                    {
+                        label: "Laporan",
+                        href: null,
+                    },
+                    {
+                        label: "Laporan Anggaran Berdasarkan Stakeholder",
+                        href: Route.ReportStakeholderBudget,
+                    },
+                ]}
+            >
+                <div className="report">
+                    <DataTable
+                        loading={false}
+                        columns={columns}
+                        data={data}
+                        enableRowSelection={false}
+                        filters={{
+                            handleSearch,
+                        }}
+                        actions={{
+                            hideFilter: true,
+                        }}
+                        hideAction
+                        handleTableChange={implementFilterTable}
+                        extra={
+                            <>
+                                <SelectFilter
+                                    filterText="Tahap"
                                     allowClear={true}
-                                    value={filters.year}
-                                    onChange={handleFilterByYear}
-                                    options={props.yearList}
+                                    value={filters.batch}
+                                    onChange={handleFilterByBatch}
+                                    options={props.batchList}
                                     onClear={() => {
                                         setQueryParams({
-                                            year: null,
+                                            batch: null,
                                         });
                                     }}
                                 />
-                            </InputDateWrapper>
-                        </>
-                    }
-                />
-            </div>
+                                <InputDateWrapper>
+                                    <Select
+                                        placeholder="Tahun"
+                                        allowClear={true}
+                                        value={filters.year}
+                                        onChange={handleFilterByYear}
+                                        options={props.yearList}
+                                        onClear={() => {
+                                            setQueryParams({
+                                                year: null,
+                                            });
+                                        }}
+                                    />
+                                </InputDateWrapper>
+                                <Button
+                                    type="primary"
+                                    icon={<DownloadOutlined />}
+                                    href={`${Route.ReportStakeholderDownload}${location.search}`}
+                                    style={{
+                                        height: "40px",
+                                        lineHeight: "40px",
+                                    }}
+                                >
+                                    Download
+                                </Button>
+                            </>
+                        }
+                    />
+                </div>
+            </MainContent>
         </Main>
     );
 };
