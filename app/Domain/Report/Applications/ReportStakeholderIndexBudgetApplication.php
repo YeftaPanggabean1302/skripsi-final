@@ -32,7 +32,6 @@ class ReportStakeholderIndexBudgetApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposal
-            ->distinct()
             ->select([
                 'proposals.id as id',
                 'proposals.title',

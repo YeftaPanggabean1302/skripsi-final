@@ -24,7 +24,6 @@ class ReportStakeholderApplication
         $sort = getValueOrDefault($request->sort, ['title'], 'id');
 
         $queryData = $this->proposal
-            ->distinct()
             ->select([
                 'proposals.id as id',
                 'proposals.title',
