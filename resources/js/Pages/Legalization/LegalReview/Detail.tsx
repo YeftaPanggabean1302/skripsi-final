@@ -346,25 +346,16 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                     </Typography.Text>
                                                 </Col>
                                                 <Col span={15}>
-                                                    <Space direction="vertical">
-                                                        {data.additional_files.map(
-                                                            (file, i) => (
-                                                                <Space>
-                                                                    <Typography.Link
-                                                                        style={{
-                                                                            color: "var(--blue-primary-5)",
-                                                                            cursor: "pointer",
-                                                                        }}
-                                                                        target="_blank"
-                                                                        href={
-                                                                            file.upload_file_url
-                                                                        }
-                                                                        italic
-                                                                    >
-                                                                        {
-                                                                            file.upload_file
-                                                                        }
-                                                                    </Typography.Link>
+                                                    {data.additional_files.map(
+                                                        (file, i) => (
+                                                            <div
+                                                                key={file.id}
+                                                                style={{
+                                                                    marginBottom:
+                                                                        "4px",
+                                                                }}
+                                                            >
+                                                                <div>
                                                                     <Typography.Text>
                                                                         (
                                                                         {
@@ -372,10 +363,26 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                                         }
                                                                         )
                                                                     </Typography.Text>
-                                                                </Space>
-                                                            ),
-                                                        )}
-                                                    </Space>
+                                                                </div>
+
+                                                                <Typography.Link
+                                                                    style={{
+                                                                        color: "var(--blue-primary-5)",
+                                                                        cursor: "pointer",
+                                                                    }}
+                                                                    target="_blank"
+                                                                    href={
+                                                                        file.upload_file_url
+                                                                    }
+                                                                    italic
+                                                                >
+                                                                    {
+                                                                        file.upload_file
+                                                                    }
+                                                                </Typography.Link>
+                                                            </div>
+                                                        ),
+                                                    )}
                                                 </Col>
                                             </Row>
                                             {data.status ===
