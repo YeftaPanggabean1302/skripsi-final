@@ -21,7 +21,8 @@ class AutoFieldController extends Controller
         private readonly DraftPksService $draftPksService,
         private readonly ProposalService $proposalService,
         private readonly LocationService $locationService,
-    ) {
+    )
+    {
     }
 
     /**
@@ -122,7 +123,7 @@ class AutoFieldController extends Controller
      * Get region by location id
      *
      * @param Request $request
-     * @return void
+     * @return JsonResponse
      */
     public function getRegionByLocation(Request $request)
     {

@@ -26,7 +26,7 @@ class DetailProposalMonitoringProgramResource extends JsonResource
         return [
             'proposal_id' => $this->id,
             'proposal_name' => $this->proposal_number .' - '. $this->title,
-            'beneficiary_company_name' => $this->beneficiary->company_name,
+            'beneficiary_company_name' => $this->beneficiary?->company_name,
             'locations' => [
                 'village' => $this->location->village,
                 'district' => $this->location->district,
