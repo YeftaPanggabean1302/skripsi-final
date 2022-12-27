@@ -14,6 +14,7 @@ class LocationIndexApplication
         'city',
         'province',
         'postal_code',
+        'region',
     ];
 
     public function __construct(public Location $location)
@@ -44,6 +45,9 @@ class LocationIndexApplication
             })
             ->when($request->created_by, function ($query, $search) {
                 return $query->where("created_by", "=", "$search");
+            })
+            ->when($request->region, function ($query, $search) {
+                return $query->where("region", "=", "$search");
             })
             ->orderBy($sort, $order);
 
