@@ -363,6 +363,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
             }
 
             // check if sub menu active
+            if (isMobile) return;
             item.children?.map((child) => {
                 const isActive = checkActiveUrl(child.key as string);
 
@@ -372,7 +373,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 }
             });
         });
-    }, []);
+    }, [isMobile]);
 
     const onOpenChange: MenuProps["onOpenChange"] = (keys) => {
         const latestOpenKey = keys.find((key) => openKeys?.indexOf(key) === -1);
