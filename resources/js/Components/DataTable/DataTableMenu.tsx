@@ -75,14 +75,16 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 Pilih filter
                             </ButtonFilter>
                         </Col>
-                        <Col>
-                            <Button type="primary" size="large">
-                                <Link href={createDataLink}>
-                                    <PlusOutlined className="data-table-menu__add-button__icon" />
-                                    {createDataText || "Add New"}
-                                </Link>
-                            </Button>
-                        </Col>
+                        {createDataLink && (
+                            <Col>
+                                <Button type="primary" size="large">
+                                    <Link href={createDataLink}>
+                                        <PlusOutlined className="data-table-menu__add-button__icon" />
+                                        {createDataText || "Add New"}
+                                    </Link>
+                                </Button>
+                            </Col>
+                        )}
                     </Row>
                 </Col>
 
