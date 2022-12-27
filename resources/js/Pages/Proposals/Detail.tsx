@@ -19,6 +19,7 @@ import {
     Space,
     Tag,
     Typography,
+    Collapse,
 } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";

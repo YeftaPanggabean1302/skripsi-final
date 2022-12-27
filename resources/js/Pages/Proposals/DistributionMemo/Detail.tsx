@@ -116,13 +116,9 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     >
                         <LogActivityList logs={props.logs} />
                     </LogCollapse.Panel>
-                </LogCollapse>
-                <LogCollapse>
                     <LogCollapse.Panel header="Log History File Memo" key="2">
                         <LoghistoryFile logs={props.attachmentLogs} />
                     </LogCollapse.Panel>
-                </LogCollapse>
-                <LogCollapse>
                     <LogCollapse.Panel header="Log Reminder Memo" key="3">
                         <LogReminderList logs={props.reminder_logs} />
                     </LogCollapse.Panel>
