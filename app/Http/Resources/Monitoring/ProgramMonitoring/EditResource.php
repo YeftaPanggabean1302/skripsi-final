@@ -34,7 +34,7 @@ class EditResource extends JsonResource
                 'proposal_id' => $this->proposal->id,
                 'proposal_number' => $this->proposal->proposal_number,
                 'proposal_title' => $this->proposal->title,
-                'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
+                'beneficiary_company_name' => $this->proposal->beneficiary?->company_name,
                 'locations' => [
                     'province' => $this->proposal->location->province,
                     'village' => $this->proposal->location->village,
