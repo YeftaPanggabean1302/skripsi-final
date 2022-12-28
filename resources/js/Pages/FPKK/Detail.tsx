@@ -393,7 +393,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                         >
                                             <Col span={7}>
                                                 <Typography.Text type="secondary">
-                                                    RIncian Kegiatan
+                                                    Rincian Kegiatan
                                                 </Typography.Text>
                                             </Col>
                                             <Col span={15}>
