@@ -1,6 +1,7 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
@@ -160,328 +161,343 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                         },
                     ]}
                 >
-                    <Container>
-                        <Row gutter={[16, 24]}>
-                            <Col span={24}>
-                                <Row align="middle">
-                                    <Col span={8}>
-                                        <Typography.Text type="secondary">
-                                            Status FPKK :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={
-                                                statusFPKKColors[
-                                                    data?.data.status
-                                                ]
-                                            }
-                                            style={{ marginLeft: "0.75rem" }}
+                    <Row gutter={[0, 16]}>
+                        <Col span={24}>
+                            <DetailHeader
+                                status="Status FPKK :"
+                                tagLabel={data.data.status}
+                                tagColor={statusFPKKColors[data?.data.status]}
+                                actions={
+                                    <>
+                                        {isHasPermissionAddHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                onClick={handleAddHeadcount}
+                                            >
+                                                Tambah Headcount
+                                            </Button>
+                                        )}
+
+                                        {isHasPermissionReviseHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                onClick={handleAddHeadcount}
+                                            >
+                                                Revisi Headcount
+                                            </Button>
+                                        )}
+                                        {isHasPermissionDecideHeadCount && (
+                                            <Button
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: "#007AA9",
+                                                }}
+                                                onClick={
+                                                    handleHeadcountApproval
+                                                }
+                                            >
+                                                Persetujuan Headcount
+                                            </Button>
+                                        )}
+
+                                        {isHasPermissionApproveFPKK && (
+                                            <Button
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: "#007AA9",
+                                                }}
+                                                onClick={handleFPKKApproval}
+                                            >
+                                                Persetujuan FPKK
+                                            </Button>
+                                        )}
+                                        {isHasPermissionUploadFinalFPKK && (
+                                            <Button
+                                                type="primary"
+                                                style={{
+                                                    backgroundColor: "#007AA9",
+                                                }}
+                                                onClick={handleUploadFPKK}
+                                            >
+                                                Upload Final FPKK
+                                            </Button>
+                                        )}
+
+                                        {isHasPermissionEditFPKK && (
+                                            <Button onClick={handleEdit}>
+                                                Edit
+                                            </Button>
+                                        )}
+                                        {isHasPermissionReviseFPKK && (
+                                            <Button onClick={handleRevision}>
+                                                Revisi
+                                            </Button>
+                                        )}
+
+                                        {isHasPermissionDeleteFPKK && (
+                                            <Button
+                                                danger
+                                                type="primary"
+                                                onClick={handleDeleteFPKK}
+                                            >
+                                                Hapus
+                                            </Button>
+                                        )}
+                                    </>
+                                }
+                            />
+                        </Col>
+                        <Col span={24}>
+                            <Card
+                                style={{
+                                    border: "1px solid #dadada",
+                                }}
+                            >
+                                <Row gutter={[24, 24]}>
+                                    <Col span={24}>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
                                         >
-                                            {data.data.status}
-                                        </Tag>
-                                    </Col>
-
-                                    <Col span={16} style={{ textAlign: "end" }}>
-                                        <Space>
-                                            {isHasPermissionAddHeadCount && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={handleAddHeadcount}
-                                                >
-                                                    Tambah Headcount
-                                                </Button>
-                                            )}
-
-                                            {isHasPermissionReviseHeadCount && (
-                                                <Button
-                                                    type="primary"
-                                                    onClick={handleAddHeadcount}
-                                                >
-                                                    Revisi Headcount
-                                                </Button>
-                                            )}
-                                            {isHasPermissionDecideHeadCount && (
-                                                <Button
-                                                    type="primary"
-                                                    style={{
-                                                        backgroundColor:
-                                                            "#007AA9",
-                                                    }}
-                                                    onClick={
-                                                        handleHeadcountApproval
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Nomor FPKK
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.fpkk_number}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Nomor / Judul Proposal
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.proposal_name}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Assessment
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    href={
+                                                        data.data
+                                                            .assessment_attachment
+                                                            ?.upload_file_url
                                                     }
+                                                    target="_blank"
+                                                    className="purple-text"
+                                                    italic
                                                 >
-                                                    Persetujuan Headcount
-                                                </Button>
-                                            )}
-
-                                            {isHasPermissionApproveFPKK && (
-                                                <Button
-                                                    type="primary"
-                                                    style={{
-                                                        backgroundColor:
-                                                            "#007AA9",
-                                                    }}
-                                                    onClick={handleFPKKApproval}
+                                                    {
+                                                        data.data
+                                                            .assessment_attachment
+                                                            ?.upload_file
+                                                    }
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Nomor Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.memo_number}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Memo Penyaluran
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    href={
+                                                        data.data
+                                                            .memo_attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                    className="purple-text"
+                                                    italic
                                                 >
-                                                    Persetujuan FPKK
-                                                </Button>
-                                            )}
-                                            {isHasPermissionUploadFinalFPKK && (
-                                                <Button
-                                                    type="primary"
-                                                    style={{
-                                                        backgroundColor:
-                                                            "#007AA9",
-                                                    }}
-                                                    onClick={handleUploadFPKK}
+                                                    {
+                                                        data.data
+                                                            .memo_attachment
+                                                            ?.upload_file
+                                                    }
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Tanggal Memo Penyaluran
+                                                    Disetujui
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.memo_updated_at}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Nama Kegiatan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data.data.activity_name}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    RIncian Kegiatan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {
+                                                        data.data
+                                                            .activity_description
+                                                    }
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Waktu Pelaksanaan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {
+                                                        data.data
+                                                            .implementation_start_date
+                                                    }{" "}
+                                                    -{" "}
+                                                    {
+                                                        data.data
+                                                            .implementation_end_date
+                                                    }
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={7}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran FPKK
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    href={
+                                                        data.data.attachment
+                                                            .upload_file_url
+                                                    }
+                                                    target="_blank"
+                                                    className="purple-text"
+                                                    italic
                                                 >
-                                                    Upload Final FPKK
-                                                </Button>
-                                            )}
-
-                                            {isHasPermissionEditFPKK && (
-                                                <Button onClick={handleEdit}>
-                                                    Edit
-                                                </Button>
-                                            )}
-                                            {isHasPermissionReviseFPKK && (
-                                                <Button
-                                                    onClick={handleRevision}
-                                                >
-                                                    Revisi
-                                                </Button>
-                                            )}
-
-                                            {isHasPermissionDeleteFPKK && (
-                                                <Button
-                                                    danger
-                                                    type="primary"
-                                                    onClick={handleDeleteFPKK}
-                                                >
-                                                    Hapus
-                                                </Button>
-                                            )}
-                                        </Space>
+                                                    {
+                                                        data.data.attachment
+                                                            .upload_file
+                                                    }
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
+                                        {data.data.status ===
+                                            EFPKKStatus.Feedback && (
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{
+                                                    marginBottom: "1rem",
+                                                }}
+                                            >
+                                                <Col span={7}>
+                                                    <Typography.Text type="secondary">
+                                                        Masukan
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {
+                                                            data.data
+                                                                .feedback_note
+                                                        }
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                        )}
                                     </Col>
                                 </Row>
-                                <Card
-                                    style={{
-                                        border: "1px solid #dadada",
-                                        marginTop: "2rem",
-                                    }}
-                                >
-                                    <Row gutter={[24, 24]}>
-                                        <Col span={24}>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Nomor FPKK
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data.data.fpkk_number}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Nomor / Judul Proposal
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .proposal_name
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Lampiran Assessment
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        href={
-                                                            data.data
-                                                                .assessment_attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                        className="purple-text"
-                                                        italic
-                                                    >
-                                                        {
-                                                            data.data
-                                                                .assessment_attachment
-                                                                ?.upload_file
-                                                        }
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Nomor Memo Penyaluran
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data.data.memo_number}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Lampiran Memo Penyaluran
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        href={
-                                                            data.data
-                                                                .memo_attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                        className="purple-text"
-                                                        italic
-                                                    >
-                                                        {
-                                                            data.data
-                                                                .memo_attachment
-                                                                ?.upload_file
-                                                        }
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Tanggal Memo Penyaluran
-                                                        Disetujui
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .memo_updated_at
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Nama Kegiatan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .activity_name
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        RIncian Kegiatan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .activity_description
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Waktu Pelaksanaan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {
-                                                            data.data
-                                                                .implementation_start_date
-                                                        }{" "}
-                                                        -{" "}
-                                                        {
-                                                            data.data
-                                                                .implementation_end_date
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={7}>
-                                                    <Typography.Text type="secondary">
-                                                        Lampiran FPKK
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        href={
-                                                            data.data.attachment
-                                                                .upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                        className="purple-text"
-                                                        italic
-                                                    >
-                                                        {
-                                                            data.data.attachment
-                                                                .upload_file
-                                                        }
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                            {data.data.status ===
-                                                EFPKKStatus.Feedback && (
+                            </Card>
+
+                            {headcountData && (
+                                <>
+                                    <Typography.Title
+                                        level={4}
+                                        style={{ marginTop: "30px" }}
+                                    >
+                                        Headcount
+                                    </Typography.Title>
+
+                                    <Card
+                                        style={{
+                                            border: "1px solid #dadada",
+                                            marginTop: "2rem",
+                                        }}
+                                    >
+                                        <Row gutter={[24, 24]}>
+                                            <Col span={24}>
                                                 <Row
                                                     gutter={[16, 24]}
                                                     style={{
@@ -490,40 +506,85 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                 >
                                                     <Col span={7}>
                                                         <Typography.Text type="secondary">
-                                                            Masukan
+                                                            Beban Headcount
                                                         </Typography.Text>
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
                                                             {
-                                                                data.data
-                                                                    .feedback_note
+                                                                headcountData
+                                                                    ?.data.name
                                                             }
                                                         </Typography.Text>
                                                     </Col>
                                                 </Row>
-                                            )}
-                                        </Col>
-                                    </Row>
-                                </Card>
 
-                                {headcountData && (
-                                    <>
-                                        <Typography.Title
-                                            level={4}
-                                            style={{ marginTop: "30px" }}
-                                        >
-                                            Headcount
-                                        </Typography.Title>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={7}>
+                                                        <Typography.Text type="secondary">
+                                                            Jumlah
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
+                                                            )}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
 
-                                        <Card
-                                            style={{
-                                                border: "1px solid #dadada",
-                                                marginTop: "2rem",
-                                            }}
-                                        >
-                                            <Row gutter={[24, 24]}>
-                                                <Col span={24}>
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={7}>
+                                                        <Typography.Text type="secondary">
+                                                            Terpakai
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {toCurrency(
+                                                                data.data
+                                                                    .allocated_budget,
+                                                            )}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+
+                                                <Row
+                                                    gutter={[16, 24]}
+                                                    style={{
+                                                        marginBottom: "1rem",
+                                                    }}
+                                                >
+                                                    <Col span={7}>
+                                                        <Typography.Text type="secondary">
+                                                            Sisa
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col span={15}>
+                                                        <Typography.Text>
+                                                            {toCurrency(
+                                                                headcountData
+                                                                    ?.data
+                                                                    .budget,
+                                                            )}
+                                                        </Typography.Text>
+                                                    </Col>
+                                                </Row>
+                                                {data.data.headcount_status ===
+                                                    EHeadcountStatus.FEEDBACK && (
                                                     <Row
                                                         gutter={[16, 24]}
                                                         style={{
@@ -533,122 +594,27 @@ const DetailPage = (props: IPropsDetailFPKK) => {
                                                     >
                                                         <Col span={7}>
                                                             <Typography.Text type="secondary">
-                                                                Beban Headcount
+                                                                Masukan
+                                                                Headcount
                                                             </Typography.Text>
                                                         </Col>
                                                         <Col span={15}>
                                                             <Typography.Text>
                                                                 {
-                                                                    headcountData
-                                                                        ?.data
-                                                                        .name
+                                                                    data.data
+                                                                        .feedback_note
                                                                 }
                                                             </Typography.Text>
                                                         </Col>
                                                     </Row>
-
-                                                    <Row
-                                                        gutter={[16, 24]}
-                                                        style={{
-                                                            marginBottom:
-                                                                "1rem",
-                                                        }}
-                                                    >
-                                                        <Col span={7}>
-                                                            <Typography.Text type="secondary">
-                                                                Jumlah
-                                                            </Typography.Text>
-                                                        </Col>
-                                                        <Col span={15}>
-                                                            <Typography.Text>
-                                                                {toCurrency(
-                                                                    headcountData
-                                                                        ?.data
-                                                                        .budget,
-                                                                )}
-                                                            </Typography.Text>
-                                                        </Col>
-                                                    </Row>
-
-                                                    <Row
-                                                        gutter={[16, 24]}
-                                                        style={{
-                                                            marginBottom:
-                                                                "1rem",
-                                                        }}
-                                                    >
-                                                        <Col span={7}>
-                                                            <Typography.Text type="secondary">
-                                                                Terpakai
-                                                            </Typography.Text>
-                                                        </Col>
-                                                        <Col span={15}>
-                                                            <Typography.Text>
-                                                                {toCurrency(
-                                                                    data.data
-                                                                        .allocated_budget,
-                                                                )}
-                                                            </Typography.Text>
-                                                        </Col>
-                                                    </Row>
-
-                                                    <Row
-                                                        gutter={[16, 24]}
-                                                        style={{
-                                                            marginBottom:
-                                                                "1rem",
-                                                        }}
-                                                    >
-                                                        <Col span={7}>
-                                                            <Typography.Text type="secondary">
-                                                                Sisa
-                                                            </Typography.Text>
-                                                        </Col>
-                                                        <Col span={15}>
-                                                            <Typography.Text>
-                                                                {toCurrency(
-                                                                    headcountData
-                                                                        ?.data
-                                                                        .budget,
-                                                                )}
-                                                            </Typography.Text>
-                                                        </Col>
-                                                    </Row>
-                                                    {data.data
-                                                        .headcount_status ===
-                                                        EHeadcountStatus.FEEDBACK && (
-                                                        <Row
-                                                            gutter={[16, 24]}
-                                                            style={{
-                                                                marginBottom:
-                                                                    "1rem",
-                                                            }}
-                                                        >
-                                                            <Col span={7}>
-                                                                <Typography.Text type="secondary">
-                                                                    Masukan
-                                                                    Headcount
-                                                                </Typography.Text>
-                                                            </Col>
-                                                            <Col span={15}>
-                                                                <Typography.Text>
-                                                                    {
-                                                                        data
-                                                                            .data
-                                                                            .feedback_note
-                                                                    }
-                                                                </Typography.Text>
-                                                            </Col>
-                                                        </Row>
-                                                    )}
-                                                </Col>
-                                            </Row>
-                                        </Card>
-                                    </>
-                                )}
-                            </Col>
-                        </Row>
-                    </Container>
+                                                )}
+                                            </Col>
+                                        </Row>
+                                    </Card>
+                                </>
+                            )}
+                        </Col>
+                    </Row>
                 </MainContent>
                 <LogSidebar>
                     <LogCollapse>

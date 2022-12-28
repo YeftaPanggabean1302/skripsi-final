@@ -886,7 +886,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 //     line-height: 1;
 //     content: "*";
 // }
-
+.html-data > * {
+    white-space: break-spaces !important;
+}
 .ant-select-item-option-active:hover {
     background-color: #253858;
     color: #ffffff;
@@ -894,6 +896,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 
 /** utilities **/
 @media (min-width: @screen-sm-min) {
+    .ant-col-sm-auto {
+        flex: 0 1 auto;
+    }
     .visible-sm {
         display: block !important;
     }
@@ -919,6 +924,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-md-min) {
+    .ant-col-md-auto {
+        flex: 0 1 auto;
+    }
     .visible-md {
         display: block !important;
     }
@@ -944,6 +952,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-lg-min) {
+    .ant-col-lg-auto {
+        flex: 0 1 auto;
+    }
     .visible-lg {
         display: block !important;
     }
@@ -969,6 +980,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-xl-min) {
+    .ant-col-xl-auto {
+        flex: 0 1 auto;
+    }
     .visible-xl {
         display: block !important;
     }
