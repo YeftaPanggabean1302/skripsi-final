@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,8 @@ class SupportDocument extends Model
 {
     use HasFactory,
         SoftDeletes,
-        HasByUser;
+        HasByUser,
+        ActivityLogs;
 
     /**
      * The attributes that are mass assignable.
@@ -36,7 +38,7 @@ class SupportDocument extends Model
 
     /**
      * Define an inverse one-to-many relationship.
-     * 
+     *
      * @return  \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\BelongsTo

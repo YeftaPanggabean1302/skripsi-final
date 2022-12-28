@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,8 @@ class Beneficiary extends Model
 {
     use HasFactory,
         SoftDeletes,
-        HasByUser;
+        HasByUser,
+        ActivityLogs;
 
     /**
      * The attributes that are mass assignable.
@@ -34,7 +36,7 @@ class Beneficiary extends Model
 
     /**
      * Define a one-to-many relationship.
-     * 
+     *
      * @return  \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\HasMany

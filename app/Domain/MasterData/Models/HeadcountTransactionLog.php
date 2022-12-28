@@ -5,12 +5,9 @@ namespace App\Domain\MasterData\Models;
 use App\Domain\IAM\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class HeadcountTransactionLog extends Model
 {
-    use HasFactory;
-
     /**
      * Set the model to only store created_at timestamp.
      *
