@@ -19,6 +19,7 @@ import {
     Space,
     Tag,
     Typography,
+    Collapse,
 } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { toCapitalCase } from "@/Utils/string";
@@ -33,6 +34,7 @@ import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
+import DetailHeader from "@/Components/Header/DetailHeader";
 
 type TPropsProposalDetail = {
     data: TDataProposalDetail;
@@ -231,210 +233,187 @@ const DetailPage = (props: TPropsProposalDetail) => {
                     ]}
                 >
                     <Container>
-                        <Row gutter={[16, 24]}>
+                        <Row gutter={[0, 16]}>
                             <Col span={24}>
-                                <Row justify="space-between" align="middle">
-                                    <Col>
-                                        <Space>
-                                            <Space size={0}>
-                                                <Typography.Text type="secondary">
-                                                    Status Proposal :
-                                                </Typography.Text>
-                                                <Tag
-                                                    color={
-                                                        statusProposalColors[
-                                                            getStatus(data)
-                                                        ]
-                                                    }
-                                                    style={{
-                                                        marginLeft: "0.75rem",
-                                                    }}
-                                                >
-                                                    {getStatus(data)}{" "}
-                                                    {getPhase(data)}
-                                                </Tag>
-                                            </Space>
-                                            <Space>
-                                                {data.url_file_fsa
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadFsaFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="ghost"
-                                                            icon={
-                                                                <DownloadIcon
-                                                                    style={{
-                                                                        verticalAlign:
-                                                                            "text-bottom",
-                                                                        marginRight:
-                                                                            "4px",
-                                                                    }}
-                                                                />
-                                                            }
-                                                            href={
-                                                                data
-                                                                    .url_file_fsa
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final FSA
-                                                        </Button>
-                                                    )}
-                                                {data.url_file_survey
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadSurveyFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="ghost"
-                                                            icon={
-                                                                <DownloadIcon
-                                                                    style={{
-                                                                        verticalAlign:
-                                                                            "text-bottom",
-                                                                        marginRight:
-                                                                            "4px",
-                                                                    }}
-                                                                />
-                                                            }
-                                                            href={
-                                                                data
-                                                                    .url_file_survey
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final Survey
-                                                        </Button>
-                                                    )}
-                                                {data.url_file_assessment
-                                                    ?.upload_file_url &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.downloadAssessmentFinal,
-                                                    ) && (
-                                                        <Button
-                                                            type="ghost"
-                                                            icon={
-                                                                <DownloadIcon
-                                                                    style={{
-                                                                        verticalAlign:
-                                                                            "text-bottom",
-                                                                        marginRight:
-                                                                            "4px",
-                                                                    }}
-                                                                />
-                                                            }
-                                                            href={
-                                                                data
-                                                                    .url_file_assessment
-                                                                    ?.upload_file_url
-                                                            }
-                                                            target="_blank"
-                                                        >
-                                                            Final Assessment
-                                                        </Button>
-                                                    )}
-                                            </Space>
+                                <DetailHeader
+                                    status="Status Proposal :"
+                                    tagLabel={`${getStatus(data)} ${getPhase(
+                                        data,
+                                    )}`}
+                                    tagColor={
+                                        statusProposalColors[getStatus(data)]
+                                    }
+                                    extra={
+                                        <Space wrap>
+                                            {data.url_file_fsa
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadFsaFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="ghost"
+                                                        icon={
+                                                            <DownloadIcon
+                                                                style={{
+                                                                    verticalAlign:
+                                                                        "text-bottom",
+                                                                    marginRight:
+                                                                        "4px",
+                                                                }}
+                                                            />
+                                                        }
+                                                        href={
+                                                            data.url_file_fsa
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final FSA
+                                                    </Button>
+                                                )}
+                                            {data.url_file_survey
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadSurveyFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="ghost"
+                                                        icon={
+                                                            <DownloadIcon
+                                                                style={{
+                                                                    verticalAlign:
+                                                                        "text-bottom",
+                                                                    marginRight:
+                                                                        "4px",
+                                                                }}
+                                                            />
+                                                        }
+                                                        href={
+                                                            data.url_file_survey
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final Survey
+                                                    </Button>
+                                                )}
+                                            {data.url_file_assessment
+                                                ?.upload_file_url &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.downloadAssessmentFinal,
+                                                ) && (
+                                                    <Button
+                                                        type="ghost"
+                                                        icon={
+                                                            <DownloadIcon
+                                                                style={{
+                                                                    verticalAlign:
+                                                                        "text-bottom",
+                                                                    marginRight:
+                                                                        "4px",
+                                                                }}
+                                                            />
+                                                        }
+                                                        href={
+                                                            data
+                                                                .url_file_assessment
+                                                                ?.upload_file_url
+                                                        }
+                                                        target="_blank"
+                                                    >
+                                                        Final Assessment
+                                                    </Button>
+                                                )}
                                         </Space>
-                                    </Col>
-                                    <Col
-                                        style={{
-                                            textAlign: "end",
-                                            display: "block",
-                                        }}
-                                    >
-                                        <Space direction="vertical">
-                                            <Space>
-                                                {!data.is_draft &&
-                                                    data.phase !==
-                                                        EProposalPhaseType.DONE && (
-                                                        <>
-                                                            {data.type ===
-                                                                EProposalType.TJSL &&
-                                                                currentActionLabel && (
-                                                                    <Button
-                                                                        type="primary"
-                                                                        onClick={() =>
-                                                                            Inertia.replace(
-                                                                                data.url_type_tjsl,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            currentActionLabel
-                                                                        }{" "}
-                                                                        {getPhase(
-                                                                            data,
-                                                                        )}
-                                                                    </Button>
-                                                                )}
+                                    }
+                                    actions={
+                                        <>
+                                            {!data.is_draft &&
+                                                data.phase !==
+                                                    EProposalPhaseType.DONE && (
+                                                    <>
+                                                        {data.type ===
+                                                            EProposalType.TJSL &&
+                                                            currentActionLabel && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_tjsl,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
 
-                                                            {data.type ===
-                                                                EProposalType.SMI_SHARE &&
-                                                                currentActionLabel && (
-                                                                    <Button
-                                                                        type="primary"
-                                                                        onClick={() =>
-                                                                            Inertia.replace(
-                                                                                data.url_type_smi_share,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            currentActionLabel
-                                                                        }{" "}
-                                                                        {getPhase(
-                                                                            data,
-                                                                        )}
-                                                                    </Button>
-                                                                )}
-                                                        </>
-                                                    )}
-                                                {data.is_draft &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.editProposal,
-                                                    ) && (
-                                                        <Button
-                                                            onClick={
-                                                                handleButtonEdit
-                                                            }
-                                                        >
-                                                            Edit
-                                                        </Button>
-                                                    )}
-                                                {data.is_draft &&
-                                                    checkPermission(
-                                                        permissions,
-                                                        Permission.hapusProposal,
-                                                    ) && (
-                                                        <Button
-                                                            type="primary"
-                                                            danger
-                                                            onClick={
-                                                                handleDelete
-                                                            }
-                                                        >
-                                                            Hapus
-                                                        </Button>
-                                                    )}
-                                            </Space>
-                                        </Space>
-                                    </Col>
-                                </Row>
+                                                        {data.type ===
+                                                            EProposalType.SMI_SHARE &&
+                                                            currentActionLabel && (
+                                                                <Button
+                                                                    type="primary"
+                                                                    onClick={() =>
+                                                                        Inertia.replace(
+                                                                            data.url_type_smi_share,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        currentActionLabel
+                                                                    }{" "}
+                                                                    {getPhase(
+                                                                        data,
+                                                                    )}
+                                                                </Button>
+                                                            )}
+                                                    </>
+                                                )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.editProposal,
+                                                ) && (
+                                                    <Button
+                                                        onClick={
+                                                            handleButtonEdit
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
+                                            {data.is_draft &&
+                                                checkPermission(
+                                                    permissions,
+                                                    Permission.hapusProposal,
+                                                ) && (
+                                                    <Button
+                                                        type="primary"
+                                                        danger
+                                                        onClick={handleDelete}
+                                                    >
+                                                        Hapus
+                                                    </Button>
+                                                )}
+                                        </>
+                                    }
+                                />
+                            </Col>
+                            <Col span={24}>
                                 <Card
                                     style={{
                                         border: "1px solid #dadada",
-                                        marginTop: "2rem",
                                     }}
                                 >
-                                    <Row gutter={[24, 24]}>
-                                        <Col span={12}>
+                                    <Row gutter={[24, 0]}>
+                                        <Col span={24} lg={12}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}
@@ -560,7 +539,7 @@ const DetailPage = (props: TPropsProposalDetail) => {
                                                 </Col>
                                             </Row>
                                         </Col>
-                                        <Col span={12}>
+                                        <Col span={24} lg={12}>
                                             <Row
                                                 gutter={[16, 24]}
                                                 style={{ marginBottom: "1rem" }}

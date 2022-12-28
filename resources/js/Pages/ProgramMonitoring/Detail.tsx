@@ -5,6 +5,7 @@ import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
@@ -65,184 +66,159 @@ const DetailPage = (props: TPropsProgramMonitoringDetail) => {
                         { label: "Detail Pemantauan Program TJSL", href: null },
                     ]}
                 >
-                    <Row gutter={[16, 24]}>
+                    <Row gutter={[0, 16]}>
                         <Col span={24}>
-                            <Space
-                                direction="vertical"
-                                size={16}
-                                style={{ width: "100%" }}
-                            >
-                                <Row align="middle">
-                                    <Col span={12}>
-                                        <Typography.Text type="secondary">
-                                            Progress Program TJSL :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={"yellow"}
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {data?.progress} %
-                                        </Tag>
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        <Space>
-                                            {isShowEdit && (
-                                                <Button
-                                                    type="ghost"
-                                                    onClick={() =>
-                                                        Inertia.visit(
-                                                            `${Route.UpdateProgramMonitoring}/${data?.id}`,
-                                                        )
-                                                    }
-                                                >
-                                                    Edit
-                                                </Button>
-                                            )}
+                            <DetailHeader
+                                status="Progress Program TJSL :"
+                                tagLabel={data?.progress}
+                                tagColor={"yellow"}
+                                actions={
+                                    <>
+                                        {isShowEdit && (
+                                            <Button
+                                                type="ghost"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.UpdateProgramMonitoring}/${data?.id}`,
+                                                    )
+                                                }
+                                            >
+                                                Edit
+                                            </Button>
+                                        )}
 
-                                            {isShowDelete && (
-                                                <Button
-                                                    danger
-                                                    onClick={handleDelete}
-                                                    type="primary"
+                                        {isShowDelete && (
+                                            <Button
+                                                danger
+                                                onClick={handleDelete}
+                                                type="primary"
+                                            >
+                                                Hapus
+                                            </Button>
+                                        )}
+                                    </>
+                                }
+                            />
+                        </Col>
+                        <Col span={24}>
+                            <BorderedContainer
+                                type="inner"
+                                title="Detail Program Monitoring"
+                            >
+                                <Row>
+                                    <Col span={24}>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    No Proposal
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data?.proposal_number ||
+                                                        "-"}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Judul
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data?.title || "-"}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Penerima Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data?.beneficiary_company_name ||
+                                                        "-"}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Pembuat Laporan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    {data?.user_name || "-"}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lokasi Bantuan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Text>
+                                                    Desa{" "}
+                                                    {data?.locations?.village}{" "}
+                                                    Kecamatan{" "}
+                                                    {data?.locations?.district},{" "}
+                                                    {data?.locations?.city},
+                                                    Provinsi{" "}
+                                                    {data?.locations?.province}
+                                                </Typography.Text>
+                                            </Col>
+                                        </Row>
+                                        <Row
+                                            gutter={[16, 24]}
+                                            style={{ marginBottom: "1rem" }}
+                                        >
+                                            <Col span={9}>
+                                                <Typography.Text type="secondary">
+                                                    Lampiran Laporan Pemantauan
+                                                </Typography.Text>
+                                            </Col>
+                                            <Col span={15}>
+                                                <Typography.Link
+                                                    target="_blank"
+                                                    href={
+                                                        data?.attachment
+                                                            ?.upload_file_url
+                                                    }
+                                                    italic
+                                                    style={{
+                                                        color: "var(--blue-primary-5)",
+                                                    }}
                                                 >
-                                                    Hapus
-                                                </Button>
-                                            )}
-                                        </Space>
+                                                    {data?.attachment
+                                                        ?.upload_file || "-"}
+                                                </Typography.Link>
+                                            </Col>
+                                        </Row>
                                     </Col>
                                 </Row>
-
-                                <BorderedContainer
-                                    type="inner"
-                                    title="Detail Program Monitoring"
-                                >
-                                    <Row>
-                                        <Col span={24}>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        No Proposal
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.proposal_number ||
-                                                            "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Judul
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.title || "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Penerima Bantuan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.beneficiary_company_name ||
-                                                            "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Pembuat Laporan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        {data?.user_name || "-"}
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Lokasi Bantuan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Text>
-                                                        Desa{" "}
-                                                        {
-                                                            data?.locations
-                                                                ?.village
-                                                        }{" "}
-                                                        Kecamatan{" "}
-                                                        {
-                                                            data?.locations
-                                                                ?.district
-                                                        }
-                                                        ,{" "}
-                                                        {data?.locations?.city},
-                                                        Provinsi{" "}
-                                                        {
-                                                            data?.locations
-                                                                ?.province
-                                                        }
-                                                    </Typography.Text>
-                                                </Col>
-                                            </Row>
-                                            <Row
-                                                gutter={[16, 24]}
-                                                style={{ marginBottom: "1rem" }}
-                                            >
-                                                <Col span={9}>
-                                                    <Typography.Text type="secondary">
-                                                        Lampiran Laporan
-                                                        Pemantauan
-                                                    </Typography.Text>
-                                                </Col>
-                                                <Col span={15}>
-                                                    <Typography.Link
-                                                        target="_blank"
-                                                        href={
-                                                            data?.attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                        italic
-                                                        style={{
-                                                            color: "var(--blue-primary-5)",
-                                                        }}
-                                                    >
-                                                        {data?.attachment
-                                                            ?.upload_file ||
-                                                            "-"}
-                                                    </Typography.Link>
-                                                </Col>
-                                            </Row>
-                                        </Col>
-                                    </Row>
-                                </BorderedContainer>
-                            </Space>
+                            </BorderedContainer>
                         </Col>
                     </Row>
                 </MainContent>

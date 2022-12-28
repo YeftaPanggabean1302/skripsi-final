@@ -1,3 +1,4 @@
+import DetailHeader from "@/Components/Header/DetailHeader";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import {
     DraftPKSStatus,
@@ -45,29 +46,27 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
     };
 
     return (
-        <Row align="middle">
-            <Col span={12}>
-                <Typography.Text type="secondary">
-                    Status Draft PKS :
-                </Typography.Text>
-                <Tag
-                    color={statusDraftPKSColors[pks?.status]}
-                    style={{ marginLeft: "0.75rem" }}
-                >
-                    {pks?.status}
-                </Tag>
-            </Col>
-            <Col span={12} style={{ textAlign: "end" }}>
-                {pks?.status === EProposalStatus.Draft && (
-                    <Space>
-                        <Button onClick={handleEdit}>Edit</Button>
-                        <Button type="primary" danger onClick={handleDelete}>
-                            Hapus
-                        </Button>
-                    </Space>
-                )}
-            </Col>
-        </Row>
+        <DetailHeader
+            status="Status Draft PKS :"
+            tagLabel={pks?.status}
+            tagColor={statusDraftPKSColors[pks?.status]}
+            actions={
+                <>
+                    {pks?.status === EProposalStatus.Draft && (
+                        <>
+                            <Button onClick={handleEdit}>Edit</Button>
+                            <Button
+                                type="primary"
+                                danger
+                                onClick={handleDelete}
+                            >
+                                Hapus
+                            </Button>
+                        </>
+                    )}
+                </>
+            }
+        />
     );
 };
 

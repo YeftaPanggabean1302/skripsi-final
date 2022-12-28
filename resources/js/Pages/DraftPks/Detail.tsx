@@ -116,22 +116,18 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
                     },
                 ]}
             >
-                <Row gutter={[16, 24]}>
+                <Row gutter={[0, 16]}>
+                    <Col span={24}>
+                        <DraftPKSHeader pks={data} permissions={[]} />
+                    </Col>
                     <Col span={24}>
                         <Space
                             direction="vertical"
                             size="large"
-                            style={{ width: "100%" }}
+                            style={{ width: "100%", display: "flex" }}
                         >
-                            <Space
-                                direction="vertical"
-                                size={16}
-                                style={{ width: "100%" }}
-                            >
-                                <DraftPKSHeader pks={data} permissions={[]} />
+                            <DraftPKSCard pks={data} />
 
-                                <DraftPKSCard pks={data} />
-                            </Space>
                             <BorderedContainer
                                 type="inner"
                                 title="Daftar Dokumen Pendukung"

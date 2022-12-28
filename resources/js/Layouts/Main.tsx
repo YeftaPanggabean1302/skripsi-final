@@ -329,6 +329,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
         : [];
 
     const [collapsed, setCollapsed] = useState(window.innerWidth < 992);
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
     useEffect(() => {
         handleResize();
         window.addEventListener("resize", handleResize);
@@ -338,7 +339,9 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
     }, []);
 
     const handleResize = debounce(() => {
-        setCollapsed(window.innerWidth < 992);
+        const isMobileTemp = window.innerWidth < 992;
+        setIsMobile(isMobileTemp);
+        setCollapsed(isMobileTemp);
     }, 1000);
 
     // Flash Message
@@ -360,6 +363,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
             }
 
             // check if sub menu active
+            if (isMobile) return;
             item.children?.map((child) => {
                 const isActive = checkActiveUrl(child.key as string);
 
@@ -369,7 +373,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 }
             });
         });
-    }, []);
+    }, [isMobile]);
 
     const onOpenChange: MenuProps["onOpenChange"] = (keys) => {
         const latestOpenKey = keys.find((key) => openKeys?.indexOf(key) === -1);
@@ -413,6 +417,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 trigger={null}
                 onCollapse={(value) => setCollapsed(value)}
                 width="270px"
+                collapsedWidth={isMobile ? 0 : 80}
                 className="sider main-sider"
             >
                 <Space size={14} className="sider__container">
@@ -467,6 +472,14 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             color: "white",
                         }}
                     >
+                        <img
+                            className="sider__logo hidden-lg"
+                            alt="logo"
+                            src="/images/smi-logo.svg"
+                            width="44px"
+                            height="44px"
+                            style={{ margin: "0 0 0 18px" }}
+                        />
                         {React.createElement(
                             collapsed ? MenuUnfoldOutlined : MenuFoldOutlined,
                             {
