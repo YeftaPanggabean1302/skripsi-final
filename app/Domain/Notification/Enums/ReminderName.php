@@ -44,15 +44,9 @@ class ReminderName extends Enum
             case self::PENYELESAIAN_FPKK:
             case self::PENYELESAIAN_BAST:
             case self::PENYELESAIAN_SPM_PUM:
+            case self::PENYELESAIAN_MEMO_PENYALURAN:
             case self::PENYELESAIAN_FSA || self::PENYELESAIAN_SURVEY_LAPANGAN || self::PENYELESAIAN_ASSESSMENT:
                 $roles[] = RoleList::TJSL_COORDINATOR;
-                break;
-            case self::PENYELESAIAN_MEMO_PENYALURAN:
-                $roles = [
-                    RoleList::TJSL_COORDINATOR,
-                    RoleList::TJSL_FUNCTION_HEAD,
-                    RoleList::MEMO_STAFF,
-                ];
                 break;
             case self::PENYELESAIAN_MEMO_PERMINTAAN_LEGAL_REVIEW:
                 $roles = LegalReviewSubmissionRolePhase::getValues();
