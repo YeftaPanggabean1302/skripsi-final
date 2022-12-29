@@ -209,7 +209,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     title="Detail Pengajuan Legal Review"
                                 >
                                     <Row gutter={30}>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("memo_number")]}
                                                 name="memo_number"
@@ -218,7 +218,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 <Input placeholder="Nomor" />
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("batch")]}
                                                 name="batch"
@@ -227,7 +227,7 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                                 <Input placeholder="Tahapan" />
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("year")]}
                                                 name="year"
@@ -256,39 +256,62 @@ const Edit = (props: TDistributionMemoUpdateProps) => {
                                     </Row>
                                     <Row gutter={30}>
                                         <Col span={24}>
-                                            <div style={{ display: "flex" }}>
-                                                <Typography.Text
-                                                    style={{
-                                                        margin: "5px 1rem 5px 0",
-                                                        whiteSpace: "nowrap",
-                                                    }}
+                                            <Row gutter={[0, 8]}>
+                                                <Col
+                                                    span={0}
+                                                    lg={{ span: "auto" }}
                                                 >
-                                                    Lampiran Memo
-                                                </Typography.Text>
-                                                <Form.Item
-                                                    rules={[
-                                                        yupSync("upload_file"),
-                                                    ]}
-                                                    name="upload_file"
-                                                    style={{ flexGrow: 1 }}
-                                                >
-                                                    <UploadTemplateInput
-                                                        module="distribution-memo"
-                                                        prefix="attachment"
-                                                        fileVersion={1}
-                                                        placeholder="Tambah File"
-                                                        accept={docFileType}
-                                                        defaultFileList={[
-                                                            {
-                                                                uid: props?.memo?.data?.id?.toFixed(),
-                                                                name: props
-                                                                    ?.memo?.data
-                                                                    ?.attachment,
-                                                            },
+                                                    <Typography.Text
+                                                        style={{
+                                                            margin: "5px 1rem 5px 0",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                            lineHeight: "40px",
+                                                        }}
+                                                    >
+                                                        Lampiran Memo
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={24} lg={{ span: 0 }}>
+                                                    <Typography.Text
+                                                        style={{
+                                                            margin: "5px 1rem 5px 0",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                        }}
+                                                    >
+                                                        Lampiran Memo
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col flex="auto">
+                                                    <Form.Item
+                                                        rules={[
+                                                            yupSync(
+                                                                "upload_file",
+                                                            ),
                                                         ]}
-                                                    />
-                                                </Form.Item>
-                                            </div>
+                                                        name="upload_file"
+                                                        style={{ flexGrow: 1 }}
+                                                    >
+                                                        <UploadTemplateInput
+                                                            module="distribution-memo"
+                                                            prefix="attachment"
+                                                            fileVersion={1}
+                                                            placeholder="Tambah File"
+                                                            accept={docFileType}
+                                                            defaultFileList={[
+                                                                {
+                                                                    uid: props?.memo?.data?.id?.toFixed(),
+                                                                    name: props
+                                                                        ?.memo
+                                                                        ?.data
+                                                                        ?.attachment,
+                                                                },
+                                                            ]}
+                                                        />
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
                                         </Col>
                                     </Row>
                                 </BorderedContainer>
