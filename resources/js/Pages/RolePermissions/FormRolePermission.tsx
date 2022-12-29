@@ -132,7 +132,7 @@ const FormRolePermission = (props: TPropsRolePermissions): JSX.Element => {
             render: (_, record) => (
                 <Row gutter={[16, 16]}>
                     {record.permissions.map((permission, index) => (
-                        <Col span={12} key={permission.key}>
+                        <Col span={24} lg={12} key={permission.key}>
                             <Controller
                                 control={control}
                                 name="groupPermissions"
