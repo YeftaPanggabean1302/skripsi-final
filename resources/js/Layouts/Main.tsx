@@ -516,9 +516,25 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                                                 width: "400px",
                                                             }}
                                                         >
-                                                            {
-                                                                notification.message
-                                                            }
+                                                            {notification.message
+                                                                .split("]")
+                                                                .map((msg, i) =>
+                                                                    i === 0 ? (
+                                                                        <span
+                                                                            style={{
+                                                                                color: "var(--blue-primary-5)",
+                                                                            }}
+                                                                        >
+                                                                            {`${msg}]`}
+                                                                        </span>
+                                                                    ) : (
+                                                                        <Typography.Text type="secondary">
+                                                                            {
+                                                                                msg
+                                                                            }
+                                                                        </Typography.Text>
+                                                                    ),
+                                                                )}
                                                         </div>
                                                     ),
                                                     key: notification.id,
