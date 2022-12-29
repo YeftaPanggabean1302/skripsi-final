@@ -1,6 +1,7 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import DetailHeader from "@/Components/Header/DetailHeader";
 import LogActivityList from "@/Components/List/LogActivity";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import LogReminderList from "@/Components/List/LogReminder";
@@ -77,30 +78,14 @@ const DetailPage = (props: TPropsBASTDetail) => {
                     ]}
                 >
                     <Container>
-                        <Row
-                            gutter={[16, 24]}
-                            style={{
-                                minHeight: "100%",
-                                flex: 1,
-                            }}
-                        >
+                        <Row gutter={[0, 16]}>
                             <Col span={24}>
-                                <Row align="middle">
-                                    <Col span={12}>
-                                        <Typography.Text type="secondary">
-                                            Status BAST :
-                                        </Typography.Text>
-                                        <Tag
-                                            color={
-                                                statusBASTColors[bast.status]
-                                            }
-                                            style={{ marginLeft: "0.75rem" }}
-                                        >
-                                            {bast.status} BAST
-                                        </Tag>
-                                    </Col>
-                                    <Col span={12} style={{ textAlign: "end" }}>
-                                        <Space>
+                                <DetailHeader
+                                    status="Status BAST :"
+                                    tagLabel={`${bast.status} BAST`}
+                                    tagColor={statusBASTColors[bast.status]}
+                                    actions={
+                                        <>
                                             {isShowDecision && (
                                                 <Button
                                                     type="primary"
@@ -161,13 +146,14 @@ const DetailPage = (props: TPropsBASTDetail) => {
                                                     Revisi
                                                 </Button>
                                             )}
-                                        </Space>
-                                    </Col>
-                                </Row>
+                                        </>
+                                    }
+                                />
+                            </Col>
+                            <Col span={24}>
                                 <Card
                                     style={{
                                         border: "1px solid #dadada",
-                                        marginTop: "2rem",
                                     }}
                                 >
                                     <Row>

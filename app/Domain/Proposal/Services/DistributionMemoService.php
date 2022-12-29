@@ -44,7 +44,7 @@ class DistributionMemoService extends BaseService
                 event(
                     new ApprovalEvent(
                         $this->distributionMemo,
-                        RoleList::TJSL_FUNCTION_HEAD,
+                        RoleList::TJSL_COORDINATOR,
                         TriggerModuleName::APPROVAL
                     )
                 );
@@ -73,7 +73,7 @@ class DistributionMemoService extends BaseService
                 event(
                     new ApprovalEvent(
                         $distributionMemo,
-                        RoleList::TJSL_FUNCTION_HEAD,
+                        RoleList::TJSL_COORDINATOR,
                         TriggerModuleName::APPROVAL
                     )
                 );

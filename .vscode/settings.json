@@ -6,11 +6,13 @@
         "typescriptreact"
     ],
     "diffEditor.ignoreTrimWhitespace": false,
-    "php-cs-fixer.onsave": true,
+    "php-cs-fixer.onsave": false,
     "php-cs-fixer.executablePath": "${extensionPath}/php-cs-fixer.phar",
     "php-cs-fixer.config": "~/.vscode/.php_cs;",
     "[typescriptreact]": {
         "editor.defaultFormatter": "vscode.typescript-language-features",
         "editor.formatOnSave": true
-    }
+    },
+    "php.version": "8.1",
+    "intelephense.environment.phpVersion": "8.1.13"
 }

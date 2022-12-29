@@ -71,8 +71,8 @@ class FpkkDetailResource extends JsonResource
             'headcount_status' => $this->headcount_status,
             'feedback_note' => $this->approvals()->first() ? $this->approvals()->first()->notes : null,
             'proposer_role_name' => User::with('role')->where('id', $this->created_by)->first()->role->name,
-            'memo_number' => $distributionMemo ? $distributionMemo->memo_number : null,
-            'memo_updated_at' => $distributionMemo ? $distributionMemo->updated_at->translatedFormat('d F Y') : null,
+            'memo_number' => $distributionMemo?->memo_number,
+            'memo_updated_at' => $distributionMemo?->updated_at->translatedFormat('d F Y'),
         ];
     }
 }

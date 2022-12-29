@@ -39,7 +39,7 @@ class DetailResource extends JsonResource
             $this->whenLoaded('proposal', [
                 'title' =>  $this->proposal->title,
                 'proposal_number' => $this->proposal->proposal_number,
-                'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
+                'beneficiary_company_name' => $this->proposal->beneficiary?->company_name ?? '-',
                 'locations' => [
                     'province' => $this->proposal->location->province,
                     'village' => $this->proposal->location->village,

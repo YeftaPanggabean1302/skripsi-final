@@ -259,7 +259,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                         >
                             <BorderedContainer type="inner" title="Detail PKS">
                                 <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item name="pks_status" hidden>
                                             <Input />
                                         </Form.Item>
@@ -296,7 +296,7 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                         </Form.Item>
                                     </Col>
 
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="description"
                                             label="Tentang"
@@ -358,7 +358,10 @@ const EditPKS = (props: IEditPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        disabled={isStrictEdit}
+                                        disabled={
+                                            isStrictEdit ||
+                                            !props.data?.beneficiary_id
+                                        }
                                     >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.data?.beneficiary_id}/add_document`}

@@ -239,7 +239,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 title="Detail Draft PKS"
                             >
                                 <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="pks_number"
                                             label="Nomor"
@@ -271,7 +271,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                         </Form.Item>
                                     </Col>
 
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="description"
                                             label="Tentang"
@@ -307,7 +307,7 @@ const CreateDraftPKS = (props: ICreateDraftPKS): JSX.Element => {
                                 extra={
                                     <Button
                                         type="primary"
-                                        className="btn-primary"
+                                        disabled={!props.beneficiary_id}
                                     >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}

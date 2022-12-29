@@ -3,6 +3,7 @@
 namespace App\Domain\MasterData\Models;
 
 use App\Domain\Proposal\Models\Proposal;
+use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,8 @@ class Sector extends Model
 {
     use HasFactory,
         SoftDeletes,
-        HasByUser;
+        HasByUser,
+        ActivityLogs;
 
     /**
      * The attributes that are mass assignable.

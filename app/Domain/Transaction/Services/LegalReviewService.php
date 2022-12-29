@@ -229,9 +229,7 @@ class LegalReviewService extends BaseService
             return $legalReview->status;
         }
 
-        if ($phase->role->name === LegalReviewRolePhase::DH_DIVISION_HEAD) {
-            return LegalReviewStatus::APPROVAL_LEGAL_REVIEW;
-        } elseif ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
+        if ($phase->role->name === LegalReviewRolePhase::TJSL_STAFF) {
             return LegalReviewStatus::LEGAL_REVIEW_UPLOAD_FINAL;
         }
 
@@ -263,10 +261,13 @@ class LegalReviewService extends BaseService
                         $legalReview->pks()->update(['status' => LegalReviewStatus::PROCESS_UPDATE_PKS]);
                     }
 
-                    if ($key !== 'upload_file' && !empty($value)) {
-                        $legalReview->attachmentAdditionals()->create([
-                            'upload_file' => $value,
-                        ]);
+                    if ($key === 'additional_files') {
+                        foreach ($value as $item) {
+                            $legalReview->attachmentAdditionals()->create([
+                                'upload_file' => $item['file'],
+                                'description' => $item['label'],
+                            ]);
+                        }
                     }
                 }
             });

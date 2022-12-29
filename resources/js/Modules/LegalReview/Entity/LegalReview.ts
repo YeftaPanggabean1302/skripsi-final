@@ -55,6 +55,7 @@ export type TLegalReviewAttachment = {
     id: number;
     causer_name: string;
     causer_role: string;
+    description?: string;
     upload_file: string;
     upload_file_url: string;
     version?: number;

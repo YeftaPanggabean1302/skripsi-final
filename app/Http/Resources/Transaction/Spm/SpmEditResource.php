@@ -21,8 +21,9 @@ class SpmEditResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request  $request
+     * @param Request $request
      * @return array|Arrayable|\JsonSerializable
+     * @throws \Throwable
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
@@ -40,24 +41,17 @@ class SpmEditResource extends JsonResource
             ],
             'proposal_id' => $this->id,
             'beneficiary' => [
-                'bank_ref_name' => $this->beneficiary->bank_ref_name,
-                'bank_name' => $this->beneficiary->bank_name,
-                'bank_account_number' => $this->beneficiary->bank_account_number,
-                'bank_branch_office' => $this->beneficiary->bank_branch_office
+                'bank_ref_name' => $this->beneficiary?->bank_ref_name,
+                'bank_name' => $this->beneficiary?->bank_name,
+                'bank_account_number' => $this->beneficiary?->bank_account_number,
+                'bank_branch_office' => $this->beneficiary?->bank_branch_office
             ],
-
             'assessment_attachment' => $this->whenLoaded('assessment', attachmentResource($this->assessment->attachments()->first()->upload_file)),
-
             'pks_attachment' => $this->whenLoaded('pks', $attachmentData['pks_attachment']),
-
             'fpkk_attachment' => $this->whenLoaded('fpkk', $attachmentData['fpkk_attachment']),
-
             'bast_attachment' => $this->whenLoaded('bast', $attachmentData['bast_attachment']),
-
             'spm_attachment' => attachmentResource($spmData->attachments()->first()->upload_file),
-
             'listBeneficiaryDocuments' => $this->whenLoaded('beneficiary', $this->getBeneficiaryDocumentResource()),
-
             'status' => $spmData->status
         ];
     }
@@ -69,29 +63,28 @@ class SpmEditResource extends JsonResource
      */
     private function getBeneficiaryDocumentResource(): array
     {
-        return collect($this->beneficiary->beneficiaryDocument()->get())->map(function ($item) {
+        return $this->beneficiary ? collect($this->beneficiary->beneficiaryDocument()->get())->map(function ($item) {
             $spm = Spm::find($this->current_spm_id);
             $selectedBeneficiaryDocumentIds = $spm->beneficiaryDocuments()->pluck('id')->toArray();
 
             return [
                 'document_id' => $item->id,
-                'beneficiary_id' => $item->beneficiary->id,
-                'document_name' => $item->supportDocument->name,
+                'beneficiary_id' => $item->beneficiary?->id,
+                'document_name' => $item->supportDocument?->name,
                 'document_attachment' => attachmentResource($item->attachments()->first()->upload_file),
                 'is_selected' => in_array($item->id, $selectedBeneficiaryDocumentIds),
             ];
-        })->toArray();
+        })->toArray() : [];
     }
 
     /**
      * Fungsi ini untuk mengambil data attachment sesuai dengan tahap relasi proposal
      *
+     * @param string $spmCreatedAt
      * @return array
-     * @throws \Throwable
      */
     public function getCorrectAttachmentData(string $spmCreatedAt): array
     {
-        $data = [];
         $fpkkData = $this->fpkk()->get();
         $bastData = $this->bast()->get();
         $pksData = $this->pks()->get();
@@ -104,19 +97,19 @@ class SpmEditResource extends JsonResource
             ->pluck('payment_amount', 'proposal_id')
             ->toArray();
 
-        $duplicateSpmProposalsCount = count($duplicateSpmProposals) - 1 < 0 ? 0 : count($duplicateSpmProposals) - 1;
+        $duplicateSpmProposalsCount = (count($duplicateSpmProposals) - 1) < 0 ? 0 : count($duplicateSpmProposals) - 1;
 
         if ($this->type == ProposalType::SMI_SHARE) {
             $data = [
-                'fpkk_attachment' => attachmentResource(
+                'fpkk_attachment' => isset($fpkkData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
-                ),
+                ) : null,
                 'bast_attachment' => null,
                 'pks_attachment' => null,
-                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+                'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
             ];
 
             return $data;
@@ -124,53 +117,53 @@ class SpmEditResource extends JsonResource
 
         $proposalHasPksCounter = 0;
         if ($duplicateSpmProposalsCount > 0) {
-            foreach ($duplicateSpmProposals as $item) {
-                if ($item['payment_amount'] > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+            foreach ($duplicateSpmProposals as $item => $value) {
+                if ((int)$value > FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
                     $proposalHasPksCounter++;
                 }
             }
         }
 
-        $proposalHasPksCounter - 1 < 0 ? 0 : $proposalHasPksCounter - 1;
+        $proposalHasPksCounter = ($proposalHasPksCounter - 1) < 0 ? 0 : $proposalHasPksCounter - 1;
         $correctPksData = $pksData[$proposalHasPksCounter] ?? null;
         if ($correctPksData) {
             $data = [
-                'fpkk_attachment' => attachmentResource(
+                'fpkk_attachment' => isset($fpkkData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
-                ),
-                'bast_attachment' => attachmentResource(
+                ) : null,
+                'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
-                ),
+                ) : null,
                 'pks_attachment' => attachmentResource(
                     $correctPksData
                         ->attachmentSheets()
                         ->first()
                         ->upload_file
                 ),
-                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+                'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
             ];
         } else {
             $data = [
-                'fpkk_attachment' => attachmentResource(
+                'fpkk_attachment' => isset($fpkkData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $fpkkData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
-                ),
-                'bast_attachment' => attachmentResource(
+                ) : null,
+                'bast_attachment' => isset($bastData[$duplicateSpmProposalsCount]) ? attachmentResource(
                     $bastData[$duplicateSpmProposalsCount]
                         ->attachments()
                         ->first()
                         ->upload_file
-                ),
+                ) : null,
                 'pks_attachment' => null,
-                'fpkk_allocated_budget' => $fpkkData[$duplicateSpmProposalsCount]->allocated_budget,
+                'fpkk_allocated_budget' => isset($fpkkData[$duplicateSpmProposalsCount]) ? $fpkkData[$duplicateSpmProposalsCount]->allocated_budget : null,
             ];
         }
 

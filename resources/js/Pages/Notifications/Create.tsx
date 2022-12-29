@@ -193,9 +193,9 @@ const Create = (props: TProps): JSX.Element => {
                         }
                     >
                         <Row gutter={30}>
-                            <Col md={{ span: 14 }}>
+                            <Col span={24} md={{ span: 14 }}>
                                 <Row gutter={30}>
-                                    <Col span={12}>
+                                    <Col span={24} lg={12}>
                                         <Form.Item
                                             name="module"
                                             label="Modul"
@@ -219,7 +219,7 @@ const Create = (props: TProps): JSX.Element => {
                                             />
                                         </Form.Item>
                                     </Col>
-                                    <Col span={12}>
+                                    <Col span={24} lg={12}>
                                         <Form.Item
                                             name="trigger"
                                             label="Trigger"
@@ -333,7 +333,7 @@ const Create = (props: TProps): JSX.Element => {
                         </Row>
 
                         <Row gutter={30}>
-                            <Col md={{ span: 14 }}>
+                            <Col span={24} md={{ span: 14 }}>
                                 <Form.Item
                                     name="body"
                                     label={
@@ -347,7 +347,7 @@ const Create = (props: TProps): JSX.Element => {
                                 </Form.Item>
                             </Col>
                             {watchSendVia === "email" && (
-                                <Col md={{ span: 10 }}>
+                                <Col span={24} md={{ span: 10 }}>
                                     <Form.Item label="Variable Templates">
                                         <div
                                             style={{
@@ -378,7 +378,10 @@ const Create = (props: TProps): JSX.Element => {
                                                                 width: "100%",
                                                             }}
                                                         >
-                                                            <Col span={12}>
+                                                            <Col
+                                                                span={24}
+                                                                lg={12}
+                                                            >
                                                                 <Button
                                                                     type="dashed"
                                                                     block
@@ -391,7 +394,10 @@ const Create = (props: TProps): JSX.Element => {
                                                                     {item.name}
                                                                 </Button>
                                                             </Col>
-                                                            <Col span={12}>
+                                                            <Col
+                                                                span={24}
+                                                                lg={12}
+                                                            >
                                                                 <Typography.Text type="secondary">
                                                                     {
                                                                         item.description
@@ -406,7 +412,7 @@ const Create = (props: TProps): JSX.Element => {
                                     </Form.Item>
                                 </Col>
                             )}
-                            <Col md={{ span: 14 }}>
+                            <Col span={24} md={{ span: 14 }}>
                                 <Form.Item
                                     name="is_active"
                                     label="Status"

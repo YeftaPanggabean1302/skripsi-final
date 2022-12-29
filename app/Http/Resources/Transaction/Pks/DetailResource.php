@@ -33,8 +33,8 @@ class DetailResource extends JsonResource
             'id' => $this->id,
             'pks_number' => $this->pks_number,
             'proposal_title' => $this->proposal->proposal_number . ' - ' . $this->proposal->title,
-            'beneficiary_id' => $this->proposal->beneficiary->id,
-            'beneficiary_company_name' => $this->proposal->beneficiary->company_name,
+            'beneficiary_id' => $this->proposal->beneficiary?->id ?? '-',
+            'beneficiary_company_name' => $this->proposal->beneficiary?->company_name ?? '-',
             'description' => $this->description,
             'attachment_sheet' => attachmentResource($this->attachmentSheets()->first()?->upload_file),
             'attachment_sheets' => $this->whenLoaded('attachmentSheets', new AttachmentCollection($this->attachmentSheets()->latest()->get())),
@@ -45,6 +45,7 @@ class DetailResource extends JsonResource
             'activities' => $this->whenLoaded('activities', $this->collectionActivites()),
             'phases' => $this->phases()->notApproved()->first(['status', 'description', 'role_id']),
             'reminder_logs' => ReminderLogResource::collection($this->reminderLogs()->get()),
+            'attachment_memo' => attachmentResource($this->proposal->proposalMemo()->first()->distributionMemo->attachments()->first()->upload_file),
         ];
     }
 }

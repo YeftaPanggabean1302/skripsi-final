@@ -144,7 +144,9 @@ class SpmService extends BaseService
                 $spm->attachments()->create($attrAttchment);
             }
 
-            $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
+            if (!empty($attributes['beneficiary_document_ids'])) {
+                $this->updateDocumentIds($spm, $attributes['beneficiary_document_ids']);
+            }
 
             if ($status == ProposalStatus::APPROVAL) {
                 if ($oldSpm->status == ProposalStatus::DRAFT) {

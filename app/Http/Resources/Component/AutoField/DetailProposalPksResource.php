@@ -24,8 +24,8 @@ class DetailProposalPksResource extends JsonResource
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
         return [
-            'beneficiary_id' => $this->beneficiary_id,
-            'beneficiary_company_name' => $this->whenLoaded('beneficiary', $this->beneficiary->company_name),
+            'beneficiary_id' => $this->beneficiary?->id,
+            'beneficiary_company_name' => $this->beneficiary?->company_name,
         ];
     }
 }

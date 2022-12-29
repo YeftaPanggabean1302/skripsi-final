@@ -248,7 +248,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 title="Detail Draft PKS"
                             >
                                 <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="pks_number"
                                             label="Nomor"
@@ -280,7 +280,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         </Form.Item>
                                     </Col>
 
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="description"
                                             label="Tentang"
@@ -337,7 +337,10 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 title="Daftar Dokumen Pendukung"
                                 bodyStyle={{ padding: 0 }}
                                 extra={
-                                    <Button type="primary">
+                                    <Button
+                                        type="primary"
+                                        disabled={!props.beneficiary_id}
+                                    >
                                         <Link
                                             href={`${Route.Beneficiary}/${props.beneficiary_id}/add_document`}
                                         >

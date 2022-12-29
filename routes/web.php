@@ -319,6 +319,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/budget', 'ReportController@stakeholderBudgetIndex');
 
         Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector/download', 'ReportController@downloadReport');
+        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/download', 'ReportController@downloadStakeholder');
     });
 
     Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {
@@ -378,6 +379,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/select-options/tos-by-module', 'SelectOptionController@tosByModule');
         Route::post('/select-options/triggers-by-module', 'SelectOptionController@triggersByModule');
         Route::post('/select-options/tos-by-reminder-name', 'SelectOptionController@tosByReminderName');
+        Route::post('/select-options/fpkk-get-proposals', 'SelectOptionController@fpkkGetProposals');
 
         Route::post('/auto-field/detail-pks', 'AutoFieldController@detailPks');
         Route::post('/auto-field/detail-proposal-pks', 'AutoFieldController@detailProposalPks');

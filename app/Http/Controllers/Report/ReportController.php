@@ -6,6 +6,7 @@ use App\Domain\Report\Applications\ReportSectorApplication;
 use App\Domain\Report\Applications\ReportSectorIndexApplication;
 use App\Domain\Report\Applications\ReportSectorIndexBudgetApplication;
 use App\Domain\Report\Applications\ReportSectorIndexRecapApplication;
+use App\Domain\Report\Applications\ReportStakeholderApplication;
 use App\Domain\Report\Applications\ReportStakeholderIndexBudgetApplication;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
@@ -22,12 +23,14 @@ use Inertia\Inertia;
 class ReportController extends Controller
 {
     public function __construct(
-        private ReportSectorIndexApplication $reportSectorIndexApplication,
-        private ReportSectorIndexRecapApplication $reportSectorIndexRecapApplication,
-        private ReportSectorIndexBudgetApplication $reportSectorIndexBudgetApplication,
-        private ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
-        private ReportSectorApplication $reportSectorApplication,
-    ) {
+        private readonly ReportSectorIndexApplication            $reportSectorIndexApplication,
+        private readonly ReportSectorIndexRecapApplication       $reportSectorIndexRecapApplication,
+        private readonly ReportSectorIndexBudgetApplication      $reportSectorIndexBudgetApplication,
+        private readonly ReportStakeholderIndexBudgetApplication $reportStakeholderIndexBudgetApplication,
+        private readonly ReportSectorApplication                 $reportSectorApplication,
+        private readonly ReportStakeholderApplication            $reportStakeholderApplication,
+    )
+    {
     }
 
     /**
@@ -123,8 +126,30 @@ class ReportController extends Controller
 
         $pdf = App::make('dompdf.wrapper');
         $pdf->loadView('report', ['data' => $data])->setPaper('a3', 'landscape');
-
         $now = Carbon::now()->format("d-m-Y_U");
-        return $pdf->stream("laporan_{$now}.pdf");
+
+        return $pdf->stream("laporan_sector_{$now}.pdf");
+    }
+
+    /**
+     * Download Report As PDF
+     *
+     * @param DataTableRequest $request
+     * @return mixed
+     */
+    public function downloadStakeholder(DataTableRequest $request)
+    {
+        $stakeholders = $this->reportStakeholderApplication->queryDownload($request);
+
+        $data = [
+            'year' => $request->year ?? '-',
+            'data' => $stakeholders,
+        ];
+
+        $pdf = App::make('dompdf.wrapper');
+        $pdf->loadView('report-stakeholders', ['data' => $data])->setPaper('a3', 'landscape');
+        $now = Carbon::now()->format("d-m-Y_U");
+
+        return $pdf->stream("laporan_stakeholder_{$now}.pdf");
     }
 }

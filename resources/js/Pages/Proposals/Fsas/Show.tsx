@@ -207,7 +207,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                             {proposal.beneficiary_company_name}
                                         </Title>
                                     </Col>
-                                    <Col>
+                                    <Col
+                                        style={{ display: "none" }}
+                                        className="visible-lg"
+                                    >
                                         <Typography.Text type="secondary">
                                             Status :
                                         </Typography.Text>
@@ -229,13 +232,42 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                         </Tag>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.875rem" }}>
-                                    <Col span={3}>
+                                <Row
+                                    gutter={[0, 8]}
+                                    style={{ marginTop: "0.875rem" }}
+                                >
+                                    <Col className="hidden-lg" span={7} lg={3}>
+                                        <Typography.Text type="secondary">
+                                            Status
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col
+                                        className="hidden-lg"
+                                        span={15}
+                                        lg={21}
+                                    >
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_fsa ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                        >
+                                            {proposal.is_rejected
+                                                ? `Ditolak`
+                                                : `${
+                                                      proposal.status_fsa ||
+                                                      "Proses"
+                                                  } ${proposal.phase}`}
+                                        </Tag>
+                                    </Col>
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Sektor
                                         </Typography.Text>
                                     </Col>
-                                    <Col span={21}>
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.sector_name}
                                         </Typography.Text>
@@ -276,36 +308,43 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                     display: "inline-flex",
                                                 }}
                                             >
-                                                <Space size="large">
-                                                    <Typography.Text>
-                                                        Kesimpulan :
-                                                    </Typography.Text>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#BD5B52",
-                                                        }}
-                                                    >
-                                                        FSA Tidak Dilanjutkan
-                                                    </Typography.Text>
-                                                    <a
-                                                        href={
-                                                            fsa.data
-                                                                .approvals[0]
-                                                                ?.attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                    >
+                                                <Row gutter={16}>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            Kesimpulan :
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col>
                                                         <Typography.Text
                                                             style={{
-                                                                color: "#1890FF",
+                                                                color: "#BD5B52",
                                                             }}
                                                         >
-                                                            Download Surat
-                                                            Penolakan
+                                                            FSA Tidak
+                                                            Dilanjutkan
                                                         </Typography.Text>
-                                                    </a>
-                                                </Space>
+                                                    </Col>
+                                                    <Col>
+                                                        <a
+                                                            href={
+                                                                fsa.data
+                                                                    .approvals[0]
+                                                                    ?.attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            <Typography.Text
+                                                                style={{
+                                                                    color: "#1890FF",
+                                                                }}
+                                                            >
+                                                                Download Surat
+                                                                Penolakan
+                                                            </Typography.Text>
+                                                        </a>
+                                                    </Col>
+                                                </Row>
                                             </Col>
                                         </Row>
                                     )}
@@ -324,7 +363,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                 }}
                                             >
                                                 <Col
-                                                    span={12}
+                                                    span={24}
+                                                    lg={12}
                                                     style={{
                                                         display: "inline-flex",
                                                     }}
@@ -433,10 +473,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                     }}
                                                 >
                                                     <Col
-                                                        span={12}
-                                                        style={{
-                                                            marginRight: "12px",
-                                                        }}
+                                                        span={24}
+                                                        md={{ span: "auto" }}
                                                     >
                                                         <Typography.Text
                                                             style={{
@@ -457,6 +495,10 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                             }}
                                                             module="proposal-fsa"
                                                             prefix="final"
+                                                            uploadProps={{
+                                                                className:
+                                                                    "upload-file-responsive",
+                                                            }}
                                                         />
                                                     </Col>
                                                 </Col>

@@ -207,7 +207,7 @@ const Update = (props: IUpdateLegalReviewSubmissionProps) => {
                                     title="Detail Pengajuan Legal Review"
                                 >
                                     <Row gutter={30}>
-                                        <Col md={{ span: 12 }}>
+                                        <Col span={24} md={{ span: 12 }}>
                                             <Form.Item
                                                 name="submission_number"
                                                 label="No. Pengajuan LR"
