@@ -163,8 +163,8 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                         />
 
                         <Form.Item label="Tipe Dokumen">
-                            <Row justify="start" align="top">
-                                <Col xl={8}>
+                            <Row gutter={16} justify="start" align="top">
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -178,7 +178,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
 
-                                <Col xl={8}>
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -192,7 +192,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
 
-                                <Col xl={8}>
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -206,8 +206,8 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
                             </Row>
-                            <Row justify="start" align="top">
-                                <Col xl={8}>
+                            <Row gutter={16} justify="start" align="top">
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -221,7 +221,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
 
-                                <Col xl={8}>
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -235,8 +235,8 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
                             </Row>
-                            <Row justify="start" align="top">
-                                <Col xl={8}>
+                            <Row gutter={16} justify="start" align="top">
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
@@ -250,7 +250,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                                     />
                                 </Col>
 
-                                <Col xl={8}>
+                                <Col span={8}>
                                     <ControlledMultipleCheckbox
                                         currentValue={getValues(
                                             "document_types",
