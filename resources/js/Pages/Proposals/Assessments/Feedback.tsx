@@ -373,8 +373,8 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                     </Row>
                                     {watchHandoverType ===
                                         EAssessmentType.Termin && (
-                                        <Row>
-                                            <Col span={24}>
+                                        <Row gutter={24}>
+                                            <Col span={24} lg={12}>
                                                 <Title level={5}>
                                                     Prosentase Tahapan
                                                 </Title>
@@ -385,6 +385,7 @@ const FeedbackAssessmentDetail = (props: TPropsAssessment) => {
                                                         ),
                                                     ]}
                                                     name="stage_percentage"
+                                                    extra="Tekan enter setelah memasukan angka prosentase"
                                                 >
                                                     <PercentageCheckbox
                                                         onlyChecked
