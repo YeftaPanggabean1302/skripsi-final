@@ -214,7 +214,10 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                             {proposal.beneficiary_company_name}
                                         </Title>
                                     </Col>
-                                    <Col>
+                                    <Col
+                                        style={{ display: "none" }}
+                                        className="visible-lg"
+                                    >
                                         <Typography.Text type="secondary">
                                             Status :
                                         </Typography.Text>
@@ -239,49 +242,83 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                         </Tag>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.875rem" }}>
-                                    <Col flex="110px">
+                                <Row
+                                    gutter={[0, 8]}
+                                    style={{ marginTop: "0.875rem" }}
+                                >
+                                    <Col className="hidden-lg" span={7} lg={3}>
+                                        <Typography.Text type="secondary">
+                                            Status
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col
+                                        className="hidden-lg"
+                                        span={15}
+                                        lg={21}
+                                    >
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_assessment ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                        >
+                                            {proposal.is_rejected
+                                                ? EApprovalState.Rejected
+                                                : `${
+                                                      proposal.status_assessment ||
+                                                      "Proses"
+                                                  } ${toCapitalCase(
+                                                      proposal.phase,
+                                                  )}`}
+                                        </Tag>
+                                    </Col>
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Sektor
                                         </Typography.Text>
                                     </Col>
-                                    <Col flex="auto">
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.sector_name}
                                         </Typography.Text>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.5rem" }}>
-                                    <Col flex="110px">
+                                <Row
+                                    gutter={[0, 8]}
+                                    style={{ marginTop: "0.5rem" }}
+                                >
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Judul Proposal
                                         </Typography.Text>
                                     </Col>
-                                    <Col flex="auto">
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.title}
                                         </Typography.Text>
                                     </Col>
                                 </Row>
                                 <Row style={{ marginTop: "0.5rem" }}>
-                                    <Col flex="110px">
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Alamat
                                         </Typography.Text>
                                     </Col>
-                                    <Col flex="auto">
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.beneficiary_address}
                                         </Typography.Text>
                                     </Col>
                                 </Row>
                                 <Row style={{ marginTop: "0.5rem" }}>
-                                    <Col flex="110px">
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Anggaran Usulan
                                         </Typography.Text>
                                     </Col>
-                                    <Col flex="auto">
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {toCurrency(
                                                 proposal.proposed_budget,
@@ -311,7 +348,7 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     }}
                                 >
                                     <Row style={{ marginTop: "1.5rem" }}>
-                                        <Col span={16}>
+                                        <Col span={24}>
                                             <Title level={5}>Penyerahan</Title>
                                         </Col>
                                     </Row>
@@ -320,7 +357,11 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                         style={{ marginTop: "0.5rem" }}
                                         gutter={24}
                                     >
-                                        <Col span={12} className="gutter-row">
+                                        <Col
+                                            span={24}
+                                            lg={12}
+                                            className="gutter-row"
+                                        >
                                             <Form.Item
                                                 rules={[
                                                     yupSync("handover_type"),
@@ -336,7 +377,11 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                                 />
                                             </Form.Item>
                                         </Col>
-                                        <Col span={12} className="gutter-row">
+                                        <Col
+                                            span={24}
+                                            lg={12}
+                                            className="gutter-row"
+                                        >
                                             <Form.Item
                                                 rules={[
                                                     yupSync("approved_budget"),
@@ -387,11 +432,25 @@ const EditAssessmentDetail = (props: TPropsAssessment) => {
                                     )}
 
                                     <Row style={{ marginTop: "2rem" }}>
-                                        <Col span={24}>
+                                        <Col span="24" lg={{ span: "auto" }}>
+                                            <Typography.Text
+                                                style={{
+                                                    fontSize: "16px",
+                                                    marginTop: "2px",
+                                                    marginRight: "1rem",
+                                                    lineHeight: "40px",
+                                                }}
+                                            >
+                                                File Assessment
+                                            </Typography.Text>
+                                        </Col>
+                                        <Col flex="auto">
                                             <Form.Item
                                                 rules={[yupSync("upload_file")]}
                                                 name="upload_file"
-                                                label="File Assessment"
+                                                style={{
+                                                    flexDirection: "row",
+                                                }}
                                             >
                                                 <UploadTemplateInput
                                                     accept={docFileType}

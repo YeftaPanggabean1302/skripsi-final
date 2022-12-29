@@ -258,8 +258,8 @@ const Edit = (props: TPropsCreatePage) => {
                                 <Input placeholder="Nomor Proposal" />
                             </Form.Item>
 
-                            <Row gutter={[16, 24]}>
-                                <Col className="gutter-row" span={12}>
+                            <Row gutter={16}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[yupSync("sector_id")]}
                                         name="sector_id"
@@ -277,7 +277,7 @@ const Edit = (props: TPropsCreatePage) => {
                                         />
                                     </Form.Item>
                                 </Col>
-                                <Col className="gutter-row" span={12}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[yupSync("beneficiary_id")]}
                                         name="beneficiary_id"
@@ -298,7 +298,7 @@ const Edit = (props: TPropsCreatePage) => {
                             </Row>
 
                             <Row gutter={[16, 24]}>
-                                <Col className="gutter-row" span={12}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[
                                             yupSync("stakeholder_department"),
@@ -328,7 +328,7 @@ const Edit = (props: TPropsCreatePage) => {
                                         />
                                     </Form.Item>
                                 </Col>
-                                <Col className="gutter-row" span={12}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[yupSync("stakeholder_id")]}
                                         name="stakeholder_id"

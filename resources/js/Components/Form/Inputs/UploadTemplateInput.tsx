@@ -21,17 +21,21 @@ const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
         return (
             <Row
                 justify="space-between"
+                gutter={[0, 8]}
                 style={{ width: "100%", columnGap: "24px" }}
             >
-                <Col>
+                <Col span={24} lg={{ span: "auto" }}>
                     <UploadFileInput
                         style={{ margin: 0 }}
                         ref={ref}
+                        uploadProps={{
+                            className: "upload-file-responsive",
+                        }}
                         {...rest}
                     />
                 </Col>
                 {templateUrl && (
-                    <Col>
+                    <Col span={24} lg={{ span: "auto" }}>
                         <Button
                             disabled={rest?.disabled}
                             target="_blank"
@@ -46,6 +50,7 @@ const UploadTemplateInput = forwardRef<HTMLInputElement, UploadFileInputProps>(
                             style={{
                                 color: "#007AA9",
                                 borderColor: "#007AA9",
+                                width: "100%",
                             }}
                             href={templateUrl}
                         >
