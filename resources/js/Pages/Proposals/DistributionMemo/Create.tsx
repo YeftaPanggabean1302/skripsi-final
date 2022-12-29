@@ -181,7 +181,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     title="Detail Pengajuan Legal Review"
                                 >
                                     <Row gutter={30}>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("memo_number")]}
                                                 name="memo_number"
@@ -190,7 +190,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <Input placeholder="Nomor" />
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("batch")]}
                                                 name="batch"
@@ -199,7 +199,7 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                                 <Input placeholder="Tahapan" />
                                             </Form.Item>
                                         </Col>
-                                        <Col span={8}>
+                                        <Col span={24} lg={8}>
                                             <Form.Item
                                                 rules={[yupSync("year")]}
                                                 name="year"
@@ -228,34 +228,56 @@ const Create = (props: TDistributionMemoCreateProps) => {
                                     </Row>
                                     <Row gutter={30}>
                                         <Col span={24}>
-                                            <div style={{ display: "flex" }}>
-                                                <Typography.Text
-                                                    style={{
-                                                        margin: "5px 1rem 5px 0",
-                                                        whiteSpace: "nowrap",
-                                                    }}
+                                            <Row gutter={[0, 8]}>
+                                                <Col
+                                                    span={0}
+                                                    lg={{ span: "auto" }}
                                                 >
-                                                    Lampiran Memo
-                                                </Typography.Text>
-                                                <Form.Item
-                                                    rules={[
-                                                        yupSync("upload_file"),
-                                                    ]}
-                                                    name="upload_file"
-                                                    style={{ flexGrow: 1 }}
-                                                >
-                                                    <UploadTemplateInput
-                                                        module="distribution-memo"
-                                                        prefix="attachment"
-                                                        fileVersion={1}
-                                                        placeholder="Tambah File"
-                                                        accept={docFileType}
-                                                        templateUrl={
-                                                            props?.templateForm
-                                                        }
-                                                    />
-                                                </Form.Item>
-                                            </div>
+                                                    <Typography.Text
+                                                        style={{
+                                                            margin: "5px 1rem 5px 0",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                            lineHeight: "40px",
+                                                        }}
+                                                    >
+                                                        Lampiran Memo
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={24} lg={{ span: 0 }}>
+                                                    <Typography.Text
+                                                        style={{
+                                                            margin: "5px 1rem 5px 0",
+                                                            whiteSpace:
+                                                                "nowrap",
+                                                        }}
+                                                    >
+                                                        Lampiran Memo
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col flex="auto">
+                                                    <Form.Item
+                                                        rules={[
+                                                            yupSync(
+                                                                "upload_file",
+                                                            ),
+                                                        ]}
+                                                        name="upload_file"
+                                                        style={{ flexGrow: 1 }}
+                                                    >
+                                                        <UploadTemplateInput
+                                                            module="distribution-memo"
+                                                            prefix="attachment"
+                                                            fileVersion={1}
+                                                            placeholder="Tambah File"
+                                                            accept={docFileType}
+                                                            templateUrl={
+                                                                props?.templateForm
+                                                            }
+                                                        />
+                                                    </Form.Item>
+                                                </Col>
+                                            </Row>
                                         </Col>
                                     </Row>
                                 </BorderedContainer>

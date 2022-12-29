@@ -172,7 +172,7 @@ const Create = (props: TProps): JSX.Element => {
                         }
                     >
                         <Row gutter={30}>
-                            <Col md={{ span: 12 }}>
+                            <Col span={24} md={{ span: 14 }}>
                                 <Form.Item
                                     name="name"
                                     label="Nama Reminder"
@@ -330,7 +330,7 @@ const Create = (props: TProps): JSX.Element => {
                         </Row>
 
                         <Row gutter={30}>
-                            <Col span={12}>
+                            <Col span={24} md={{ span: 14 }}>
                                 <Form.Item
                                     name="body"
                                     label={
@@ -347,7 +347,7 @@ const Create = (props: TProps): JSX.Element => {
                                 </Form.Item>
                             </Col>
                             {watchSendVia === "email" && (
-                                <Col span={12}>
+                                <Col span={24} lg={10}>
                                     <Form.Item label="Variable Templates">
                                         <div
                                             style={{
@@ -378,7 +378,10 @@ const Create = (props: TProps): JSX.Element => {
                                                                 width: "100%",
                                                             }}
                                                         >
-                                                            <Col span={12}>
+                                                            <Col
+                                                                span={24}
+                                                                lg={12}
+                                                            >
                                                                 <Button
                                                                     type="dashed"
                                                                     block
@@ -391,7 +394,10 @@ const Create = (props: TProps): JSX.Element => {
                                                                     {item.name}
                                                                 </Button>
                                                             </Col>
-                                                            <Col span={12}>
+                                                            <Col
+                                                                span={24}
+                                                                lg={12}
+                                                            >
                                                                 <Typography.Text type="secondary">
                                                                     {
                                                                         item.description

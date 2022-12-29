@@ -118,7 +118,6 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
                                 onClick={handleDelete}
                                 type="primary"
                                 danger
-                                style={{ marginLeft: "1rem" }}
                             >
                                 Hapus
                             </Button>

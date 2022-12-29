@@ -248,7 +248,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                 title="Detail Draft PKS"
                             >
                                 <Row gutter={30}>
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="pks_number"
                                             label="Nomor"
@@ -280,7 +280,7 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                         </Form.Item>
                                     </Col>
 
-                                    <Col md={{ span: 12 }}>
+                                    <Col span={24} md={{ span: 12 }}>
                                         <Form.Item
                                             name="description"
                                             label="Tentang"

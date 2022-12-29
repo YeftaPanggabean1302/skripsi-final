@@ -248,6 +248,12 @@ a.ant-typography,
     overflow: auto;
 }
 @media (max-width: @screen-md-max) {
+    .upload-file-responsive > .ant-upload-select {
+        width: 100%;
+    }
+    .upload-file-responsive > .ant-upload-select > .ant-upload > button {
+        width: 100%;
+    }
     .header__title {
         font-size: 14px !important;
         line-height: 1rem !important;
@@ -898,6 +904,7 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 @media (min-width: @screen-sm-min) {
     .ant-col-sm-auto {
         flex: 0 1 auto;
+        display: block;
     }
     .visible-sm {
         display: block !important;
@@ -926,6 +933,7 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 @media (min-width: @screen-md-min) {
     .ant-col-md-auto {
         flex: 0 1 auto;
+        display: block;
     }
     .visible-md {
         display: block !important;
@@ -954,6 +962,7 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 @media (min-width: @screen-lg-min) {
     .ant-col-lg-auto {
         flex: 0 1 auto;
+        display: block;
     }
     .visible-lg {
         display: block !important;
@@ -982,6 +991,7 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 @media (min-width: @screen-xl-min) {
     .ant-col-xl-auto {
         flex: 0 1 auto;
+        display: block;
     }
     .visible-xl {
         display: block !important;

@@ -22,6 +22,7 @@ type UploadFileInputProps = UploadProps &
         prefix?: string | null;
         fileVersion?: number | null;
         accept?: string;
+        uploadProps?: UploadProps;
     };
 
 const UploadFileInput = forwardRef(
@@ -38,13 +39,14 @@ const UploadFileInput = forwardRef(
             accept,
             defaultFileList,
             showUploadList,
+            uploadProps,
             ...rest
         }: UploadFileInputProps,
         ref: LegacyRef<HTMLInputElement>,
     ): JSX.Element => {
         const [fileList, setFileList] = React.useState(defaultFileList || []);
 
-        const uploadProps: UploadProps = {
+        const mergeUploadProps: UploadProps = {
             accept: accept,
             maxCount: 1,
             customRequest(options) {
@@ -99,6 +101,7 @@ const UploadFileInput = forwardRef(
                     setFileList([]);
                 });
             },
+            ...uploadProps,
         };
 
         return (
@@ -110,7 +113,7 @@ const UploadFileInput = forwardRef(
                 {...rest}
             >
                 <Upload
-                    {...uploadProps}
+                    {...mergeUploadProps}
                     defaultFileList={defaultFileList}
                     accept={accept}
                     fileList={fileList}
