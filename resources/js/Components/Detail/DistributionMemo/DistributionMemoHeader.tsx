@@ -11,6 +11,7 @@ import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Row, Space, Tag, Typography, Modal } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
+import DetailHeader from "@/Components/Header/DetailHeader";
 
 interface IDistributionMemoHeaderProps {
     memo: TDataMemo;
@@ -72,64 +73,59 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
         memo?.status === MemoStatus.DraftMemo;
 
     return (
-        <Row align="middle">
-            <Col span={12}>
-                <Typography.Text type="secondary">Status Memo:</Typography.Text>
-                <Tag
-                    color={statusMemoColors[memo?.status]}
-                    style={{ marginLeft: "0.75rem" }}
-                >
-                    {memo?.status} Memo
-                </Tag>
-            </Col>
-            <Col span={12} style={{ textAlign: "end" }}>
-                {isHasPermissionEditDistributionMemo && (
-                    <Space>
-                        <Button onClick={handleEdit}>Edit</Button>
-                    </Space>
-                )}
+        <DetailHeader
+            status="Status Memo :"
+            tagLabel={`${memo?.status} Memo`}
+            tagColor={statusMemoColors[memo?.status]}
+            actions={
+                <>
+                    {isHasPermissionEditDistributionMemo && (
+                        <Space>
+                            <Button onClick={handleEdit}>Edit</Button>
+                        </Space>
+                    )}
 
-                {isHasPermissionRevisionDistributionMemo && (
-                    <Space>
-                        <Button
-                            href={`${Route.UpdateDistributionMemo}/${memo.id}`}
-                            type="primary"
-                        >
-                            Revisi
-                        </Button>
-                    </Space>
-                )}
+                    {isHasPermissionRevisionDistributionMemo && (
+                        <Space>
+                            <Button
+                                href={`${Route.UpdateDistributionMemo}/${memo.id}`}
+                                type="primary"
+                            >
+                                Revisi
+                            </Button>
+                        </Space>
+                    )}
 
-                {isHasPermissionApprovalDistributionMemo && (
-                    <Space>
-                        <Button onClick={handleApproval} type="primary">
-                            Persetujuan Memo
-                        </Button>
-                    </Space>
-                )}
+                    {isHasPermissionApprovalDistributionMemo && (
+                        <Space>
+                            <Button onClick={handleApproval} type="primary">
+                                Persetujuan Memo
+                            </Button>
+                        </Space>
+                    )}
 
-                {isHasPermissionUploadFinalDistributionMemo && (
-                    <Space>
-                        <Button onClick={handleUploadFinal} type="primary">
-                            Upload Final Memo
-                        </Button>
-                    </Space>
-                )}
+                    {isHasPermissionUploadFinalDistributionMemo && (
+                        <Space>
+                            <Button onClick={handleUploadFinal} type="primary">
+                                Upload Final Memo
+                            </Button>
+                        </Space>
+                    )}
 
-                {isHasPermissionDeleteDistributionMemo && (
-                    <Space>
-                        <Button
-                            onClick={handleDelete}
-                            type="primary"
-                            danger
-                            style={{ marginLeft: "1rem" }}
-                        >
-                            Hapus
-                        </Button>
-                    </Space>
-                )}
-            </Col>
-        </Row>
+                    {isHasPermissionDeleteDistributionMemo && (
+                        <Space>
+                            <Button
+                                onClick={handleDelete}
+                                type="primary"
+                                danger
+                            >
+                                Hapus
+                            </Button>
+                        </Space>
+                    )}
+                </>
+            }
+        />
     );
 };
 

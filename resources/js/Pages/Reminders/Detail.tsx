@@ -163,6 +163,7 @@ const Detail = (props: TProps): JSX.Element => {
                                         span={spanCount}
                                     >
                                         <div
+                                            className="html-data"
                                             dangerouslySetInnerHTML={{
                                                 // eslint-disable-next-line @typescript-eslint/naming-convention
                                                 __html: sanitize(data.body),

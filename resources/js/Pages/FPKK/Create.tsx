@@ -171,8 +171,8 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 />
                             </Form.Item>
                             {selectedProposal && (
-                                <Row gutter={10}>
-                                    <Col span={12}>
+                                <Row gutter={16}>
+                                    <Col span={24} lg={12}>
                                         <FileInfo
                                             label="Lampiran Assessment"
                                             title={
@@ -188,7 +188,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                         />
                                     </Col>
 
-                                    <Col span={12}>
+                                    <Col span={24} lg={12}>
                                         <FileInfo
                                             label="Lampiran Memo Penyaluran"
                                             title={
@@ -220,8 +220,8 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                 <Input.TextArea placeholder="Masukkan Uraian Kegiatan" />
                             </Form.Item>
 
-                            <Row gutter={10}>
-                                <Col span={12}>
+                            <Row gutter={16}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[
                                             yupSync(
@@ -238,7 +238,7 @@ const CreatePage = (props: IFPKKCreateProps) => {
                                     </Form.Item>
                                 </Col>
 
-                                <Col span={12}>
+                                <Col span={24} lg={12}>
                                     <Form.Item
                                         rules={[
                                             yupSync("implementation_end_date"),

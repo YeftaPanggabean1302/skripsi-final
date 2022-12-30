@@ -13,7 +13,8 @@ const ZenContainer: React.FunctionComponent<ZenContainerProps> = ({
         <Card className="zen-container" title={title}>
             <Row>
                 <Col
-                    md={{ span: 24, offset: 0 }}
+                    span={24}
+                    offset={0}
                     lg={{ span: 18, offset: 3 }}
                     xl={{ span: 12, offset: 6 }}
                 >

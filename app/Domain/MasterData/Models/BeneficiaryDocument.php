@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Model;
 use App\Domain\Common\Models\Attachment;
@@ -12,7 +13,8 @@ class BeneficiaryDocument extends Model
 {
     use HasFactory,
         SoftDeletes,
-        HasByUser;
+        HasByUser,
+        ActivityLogs;
 
     /**
      * The attributes that are mass assignable.

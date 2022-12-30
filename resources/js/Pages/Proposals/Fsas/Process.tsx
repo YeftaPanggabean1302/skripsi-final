@@ -120,7 +120,10 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             {proposal.beneficiary_company_name}
                                         </Title>
                                     </Col>
-                                    <Col>
+                                    <Col
+                                        style={{ display: "none" }}
+                                        className="visible-lg"
+                                    >
                                         <Typography.Text type="secondary">
                                             Status :
                                         </Typography.Text>
@@ -142,13 +145,43 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                         </Tag>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.875rem" }}>
-                                    <Col span={3}>
+                                {/*1. add aditional status on mobile resolution*/}
+                                <Row
+                                    gutter={[0, 8]}
+                                    style={{ marginTop: "0.875rem" }}
+                                >
+                                    <Col className="hidden-lg" span={7} lg={3}>
+                                        <Typography.Text type="secondary">
+                                            Status
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col
+                                        className="hidden-lg"
+                                        span={15}
+                                        lg={21}
+                                    >
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_fsa ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                        >
+                                            {proposal.is_rejected
+                                                ? `Ditolak`
+                                                : `${
+                                                      proposal.status_fsa ||
+                                                      "Proses"
+                                                  } ${proposal.phase}`}
+                                        </Tag>
+                                    </Col>
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Sektor
                                         </Typography.Text>
                                     </Col>
-                                    <Col span={21}>
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.sector_name}
                                         </Typography.Text>
@@ -167,7 +200,13 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                     layout="vertical"
                                 >
                                     <Row style={{ marginTop: "2rem" }}>
-                                        <Col span={8} className="gutter-row">
+                                        {/*2. add another breakpoint*/}
+                                        <Col
+                                            span={24}
+                                            md={16}
+                                            lg={8}
+                                            className="gutter-row"
+                                        >
                                             <ControlledSelectInput
                                                 name="condition"
                                                 label="Tahapan"
@@ -178,54 +217,84 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                         </Col>
                                     </Row>
                                     <Row style={{ marginTop: "3.75rem" }}>
-                                        <Col
-                                            span={12}
-                                            style={{
-                                                display: "inline-flex",
-                                            }}
-                                        >
-                                            <Title
-                                                level={5}
-                                                style={{
-                                                    margin: "5px 1rem 5px 0",
-                                                }}
-                                            >
-                                                File FSA
-                                            </Title>
-                                            <ControlledFileInput
-                                                accept={docFileType}
-                                                placeholder="Tambah File"
-                                                label=""
-                                                control={control}
-                                                name="upload_file"
-                                                labelCol={{ xs: 24 }}
-                                                module="proposal-fsa"
-                                                prefix="attachment"
-                                            />
-                                        </Col>
-                                        <Col
-                                            span={12}
-                                            style={{ textAlign: "end" }}
-                                        >
-                                            <Button
-                                                target="_blank"
-                                                icon={
-                                                    <DownloadIcon
+                                        {/*3. add another children Row Col*/}
+                                        <Col span={24} lg={12}>
+                                            <Row>
+                                                <Col
+                                                    span={24}
+                                                    md={16}
+                                                    lg={{ span: "auto" }}
+                                                >
+                                                    <Title
+                                                        level={5}
                                                         style={{
-                                                            verticalAlign:
-                                                                "text-bottom",
-                                                            marginRight: "4px",
+                                                            margin: "5px 1rem 5px 0",
+                                                        }}
+                                                    >
+                                                        File FSA
+                                                    </Title>
+                                                </Col>
+                                                <Col
+                                                    span={24}
+                                                    md={16}
+                                                    lg={{ span: "auto" }}
+                                                >
+                                                    <ControlledFileInput
+                                                        accept={docFileType}
+                                                        placeholder="Tambah File"
+                                                        label=""
+                                                        control={control}
+                                                        name="upload_file"
+                                                        labelCol={{ xs: 24 }}
+                                                        module="proposal-fsa"
+                                                        prefix="attachment"
+                                                        uploadProps={{
+                                                            className:
+                                                                "upload-file-responsive",
                                                         }}
                                                     />
-                                                }
-                                                style={{
-                                                    color: "#007AA9",
-                                                    borderColor: "#007AA9",
-                                                }}
-                                                href={download_template_fsa}
-                                            >
-                                                Download Template FSA
-                                            </Button>
+                                                </Col>
+                                            </Row>
+                                        </Col>
+                                        {/*4. add another breakpoint*/}
+                                        <Col
+                                            span={24}
+                                            md={16}
+                                            lg={12}
+                                            style={{ textAlign: "end" }}
+                                        >
+                                            {/*5. add another Row Col and add style width 100% to the button*/}
+                                            <Row justify="end">
+                                                <Col
+                                                    span={24}
+                                                    lg={{ span: "auto" }}
+                                                >
+                                                    <Button
+                                                        target="_blank"
+                                                        icon={
+                                                            <DownloadIcon
+                                                                style={{
+                                                                    verticalAlign:
+                                                                        "text-bottom",
+                                                                    marginRight:
+                                                                        "4px",
+                                                                }}
+                                                            />
+                                                        }
+                                                        style={{
+                                                            color: "#007AA9",
+                                                            borderColor:
+                                                                "#007AA9",
+                                                            width: "100%",
+                                                        }}
+                                                        href={
+                                                            download_template_fsa
+                                                        }
+                                                    >
+                                                        Download Template FSA
+                                                    </Button>
+                                                </Col>
+                                            </Row>
                                         </Col>
                                     </Row>
                                 </Form>

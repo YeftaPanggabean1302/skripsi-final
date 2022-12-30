@@ -36,6 +36,7 @@ import LogActivityList from "@/Components/List/LogActivity";
 import LogReminderList from "@/Components/List/LogReminder";
 import LoghistoryFile from "@/Components/List/LogHistoryFile";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import DetailHeader from "@/Components/Header/DetailHeader";
 
 type TPropsLegalReviewDetail = {
     data: TDataLegalReviewSubmissionDetail;
@@ -249,109 +250,158 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                         { label: "Detail Pengajuan Legal Review", href: null },
                     ]}
                 >
-                    <Row gutter={[16, 24]}>
+                    <Row gutter={[0, 16]}>
+                        <Col span={24}>
+                            <DetailHeader
+                                status="Status Pengajuan Legal Review :"
+                                tagLabel={data.status}
+                                tagColor={
+                                    statusLegalReviewSubmissionColors[
+                                        data.status
+                                    ]
+                                }
+                                actions={
+                                    <>
+                                        {hasPermissionApprove && (
+                                            <Button
+                                                type="primary"
+                                                onClick={() =>
+                                                    Inertia.visit(
+                                                        `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
+                                                    )
+                                                }
+                                            >
+                                                Persetujuan Pengajuan Legal
+                                                Review
+                                            </Button>
+                                        )}
+                                        {hasPermissionEdit && (
+                                            <>
+                                                <Button
+                                                    onClick={handleButtonEdit}
+                                                >
+                                                    Edit
+                                                </Button>
+                                                <Button
+                                                    type="primary"
+                                                    danger
+                                                    onClick={handleButtonDelete}
+                                                >
+                                                    Hapus
+                                                </Button>
+                                            </>
+                                        )}
+                                        {hasPermissionRevision && (
+                                            <Button
+                                                onClick={handleButtonRevision}
+                                            >
+                                                Revisi
+                                            </Button>
+                                        )}
+                                        {hasPermissionFinalUpload && (
+                                            <Button
+                                                onClick={
+                                                    handleButtonFinalUpload
+                                                }
+                                            >
+                                                Upload Final
+                                            </Button>
+                                        )}
+                                    </>
+                                }
+                            />
+                        </Col>
                         <Col span={24}>
                             <Space
                                 direction="vertical"
                                 size="large"
-                                style={{ width: "100%" }}
+                                style={{ width: "100%", display: "flex" }}
                             >
-                                <Space
-                                    direction="vertical"
-                                    size="large"
-                                    style={{ width: "100%" }}
+                                <BorderedContainer
+                                    type="inner"
+                                    title="Detail Pengajuan Legal Review"
                                 >
-                                    <Row align="middle">
-                                        <Col
-                                            span={
-                                                hasActionsPermission ? 12 : 24
-                                            }
-                                        >
-                                            <Typography.Text type="secondary">
-                                                Status Pengajuan Legal Review :
-                                            </Typography.Text>
-                                            <Tag
-                                                color={
-                                                    statusLegalReviewSubmissionColors[
-                                                        data.status
-                                                    ]
-                                                }
+                                    <Row gutter={[24, 24]}>
+                                        <Col span={24}>
+                                            <Row
+                                                gutter={[16, 24]}
                                                 style={{
-                                                    marginLeft: "0.75rem",
+                                                    marginBottom: "1rem",
                                                 }}
                                             >
-                                                {data.status}
-                                            </Tag>
-                                        </Col>
-                                        {hasActionsPermission && (
-                                            <Col
-                                                span={12}
-                                                style={{ textAlign: "end" }}
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        No. Pengajuan Legal
+                                                        Review
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.submission_number}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{
+                                                    marginBottom: "1rem",
+                                                }}
                                             >
-                                                <Space>
-                                                    {hasPermissionApprove && (
-                                                        <Button
-                                                            type="primary"
-                                                            onClick={() =>
-                                                                Inertia.visit(
-                                                                    `${Route.LegalReviewSubmission}/${data.id}${Route.LegalReviewSubmissionApproval}`,
-                                                                )
-                                                            }
-                                                        >
-                                                            Persetujuan
-                                                            Pengajuan Legal
-                                                            Review
-                                                        </Button>
-                                                    )}
-                                                    {hasPermissionEdit && (
-                                                        <>
-                                                            <Button
-                                                                onClick={
-                                                                    handleButtonEdit
-                                                                }
-                                                            >
-                                                                Edit
-                                                            </Button>
-                                                            <Button
-                                                                type="primary"
-                                                                danger
-                                                                onClick={
-                                                                    handleButtonDelete
-                                                                }
-                                                            >
-                                                                Hapus
-                                                            </Button>
-                                                        </>
-                                                    )}
-                                                    {hasPermissionRevision && (
-                                                        <Button
-                                                            onClick={
-                                                                handleButtonRevision
-                                                            }
-                                                        >
-                                                            Revisi
-                                                        </Button>
-                                                    )}
-                                                    {hasPermissionFinalUpload && (
-                                                        <Button
-                                                            onClick={
-                                                                handleButtonFinalUpload
-                                                            }
-                                                        >
-                                                            Upload Final
-                                                        </Button>
-                                                    )}
-                                                </Space>
-                                            </Col>
-                                        )}
-                                    </Row>
-
-                                    <BorderedContainer
-                                        type="inner"
-                                        title="Detail Pengajuan Legal Review"
-                                    >
-                                        <Row gutter={[24, 24]}>
-                                            <Col span={24}>
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Perihal
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Text>
+                                                        {data.description}
+                                                    </Typography.Text>
+                                                </Col>
+                                            </Row>
+                                            <Row
+                                                gutter={[16, 24]}
+                                                style={{
+                                                    marginBottom: "1rem",
+                                                }}
+                                            >
+                                                <Col span={9}>
+                                                    <Typography.Text type="secondary">
+                                                        Lampiran
+                                                    </Typography.Text>
+                                                </Col>
+                                                <Col span={15}>
+                                                    <Typography.Link
+                                                        style={{
+                                                            color: "var(--blue-primary-5)",
+                                                            cursor: "pointer",
+                                                        }}
+                                                        target="_blank"
+                                                        href={
+                                                            data
+                                                                .attachment_finals
+                                                                ?.length
+                                                                ? data
+                                                                      .attachment_finals[0]
+                                                                      .upload_file_url
+                                                                : data
+                                                                      .attachment_sheets[0]
+                                                                      .upload_file_url
+                                                        }
+                                                        italic
+                                                    >
+                                                        {data.attachment_finals
+                                                            ?.length
+                                                            ? data
+                                                                  .attachment_finals[0]
+                                                                  .upload_file
+                                                            : data
+                                                                  .attachment_sheets[0]
+                                                                  .upload_file}
+                                                    </Typography.Link>
+                                                </Col>
+                                            </Row>
+                                            {data.status ===
+                                                ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
                                                 <Row
                                                     gutter={[16, 24]}
                                                     style={{
@@ -360,107 +410,23 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                                 >
                                                     <Col span={9}>
                                                         <Typography.Text type="secondary">
-                                                            No. Pengajuan Legal
-                                                            Review
+                                                            Masukan
                                                         </Typography.Text>
                                                     </Col>
                                                     <Col span={15}>
                                                         <Typography.Text>
                                                             {
-                                                                data.submission_number
-                                                            }
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{
-                                                        marginBottom: "1rem",
-                                                    }}
-                                                >
-                                                    <Col span={9}>
-                                                        <Typography.Text type="secondary">
-                                                            Perihal
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Text>
-                                                            {data.description}
-                                                        </Typography.Text>
-                                                    </Col>
-                                                </Row>
-                                                <Row
-                                                    gutter={[16, 24]}
-                                                    style={{
-                                                        marginBottom: "1rem",
-                                                    }}
-                                                >
-                                                    <Col span={9}>
-                                                        <Typography.Text type="secondary">
-                                                            Lampiran
-                                                        </Typography.Text>
-                                                    </Col>
-                                                    <Col span={15}>
-                                                        <Typography.Link
-                                                            style={{
-                                                                color: "var(--blue-primary-5)",
-                                                                cursor: "pointer",
-                                                            }}
-                                                            target="_blank"
-                                                            href={
                                                                 data
-                                                                    .attachment_finals
-                                                                    ?.length
-                                                                    ? data
-                                                                          .attachment_finals[0]
-                                                                          .upload_file_url
-                                                                    : data
-                                                                          .attachment_sheets[0]
-                                                                          .upload_file_url
+                                                                    .approvals?.[0]
+                                                                    .notes
                                                             }
-                                                            italic
-                                                        >
-                                                            {data
-                                                                .attachment_finals
-                                                                ?.length
-                                                                ? data
-                                                                      .attachment_finals[0]
-                                                                      .upload_file
-                                                                : data
-                                                                      .attachment_sheets[0]
-                                                                      .upload_file}
-                                                        </Typography.Link>
+                                                        </Typography.Text>
                                                     </Col>
                                                 </Row>
-                                                {data.status ===
-                                                    ELegalReviewSubmissionStatus.FEEDBACK_LEGAL_REVIEW_REQUEST && (
-                                                    <Row
-                                                        gutter={[16, 24]}
-                                                        style={{
-                                                            marginBottom:
-                                                                "1rem",
-                                                        }}
-                                                    >
-                                                        <Col span={9}>
-                                                            <Typography.Text type="secondary">
-                                                                Masukan
-                                                            </Typography.Text>
-                                                        </Col>
-                                                        <Col span={15}>
-                                                            <Typography.Text>
-                                                                {
-                                                                    data
-                                                                        .approvals?.[0]
-                                                                        .notes
-                                                                }
-                                                            </Typography.Text>
-                                                        </Col>
-                                                    </Row>
-                                                )}
-                                            </Col>
-                                        </Row>
-                                    </BorderedContainer>
-                                </Space>
+                                            )}
+                                        </Col>
+                                    </Row>
+                                </BorderedContainer>
 
                                 <Form
                                     disabled={isLoading}

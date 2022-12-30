@@ -1,16 +1,34 @@
 import { Collapse } from "antd";
 import classNames from "classnames";
-import React from "react";
+import { debounce } from "lodash";
+import React, { Children, useEffect, useState } from "react";
 
 type LogCollapseInterface = typeof Collapse;
 
 const LogCollapse: LogCollapseInterface = ({ className, ...rest }) => {
+    const [accordion, setAccordion] = useState(window.innerWidth < 992);
+    useEffect(() => {
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => {
+            window.removeEventListener("resize", handleResize);
+        };
+    }, []);
+
+    const handleResize = debounce(() => {
+        setAccordion(window.innerWidth < 992);
+    }, 1000);
     return (
         <Collapse
             bordered={false}
             expandIconPosition="end"
+            accordion={true}
             {...rest}
-            className={classNames("log-collapse", className)}
+            className={classNames(
+                "log-collapse",
+                `collapse-childrens-${Children.count(rest.children)}`,
+                className,
+            )}
         />
     );
 };

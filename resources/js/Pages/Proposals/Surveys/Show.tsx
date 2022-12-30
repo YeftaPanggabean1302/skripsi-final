@@ -186,7 +186,10 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                             {proposal.title}
                                         </Title>
                                     </Col>
-                                    <Col>
+                                    <Col
+                                        style={{ display: "none" }}
+                                        className="visible-lg"
+                                    >
                                         <Typography.Text type="secondary">
                                             Status :
                                         </Typography.Text>
@@ -210,13 +213,44 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                         </Tag>
                                     </Col>
                                 </Row>
-                                <Row style={{ marginTop: "0.875rem" }}>
-                                    <Col span={3}>
+                                <Row
+                                    gutter={[0, 8]}
+                                    style={{ marginTop: "0.875rem" }}
+                                >
+                                    <Col className="hidden-lg" span={7} lg={3}>
+                                        <Typography.Text type="secondary">
+                                            Status
+                                        </Typography.Text>
+                                    </Col>
+                                    <Col
+                                        className="hidden-lg"
+                                        span={15}
+                                        lg={21}
+                                    >
+                                        <Tag
+                                            color={
+                                                statusProposalColors[
+                                                    proposal.status_survey ||
+                                                        "Proses"
+                                                ]
+                                            }
+                                        >
+                                            {proposal.is_rejected
+                                                ? EProposalStatus.Rejected
+                                                : `${
+                                                      proposal.status_survey ||
+                                                      "Proses"
+                                                  } ${toCapitalCase(
+                                                      proposal.phase,
+                                                  )}`}
+                                        </Tag>
+                                    </Col>
+                                    <Col span={7} lg={3}>
                                         <Typography.Text type="secondary">
                                             Sektor
                                         </Typography.Text>
                                     </Col>
-                                    <Col span={21}>
+                                    <Col span={15} lg={21}>
                                         <Typography.Text>
                                             {proposal.sector_name}
                                         </Typography.Text>
@@ -258,7 +292,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                 }}
                                             >
                                                 <Col
-                                                    span={12}
+                                                    span={24}
+                                                    lg={12}
                                                     style={{
                                                         display: "inline-flex",
                                                     }}
@@ -360,36 +395,43 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                     display: "inline-flex",
                                                 }}
                                             >
-                                                <Space size="large">
-                                                    <Typography.Text>
-                                                        Kesimpulan :
-                                                    </Typography.Text>
-                                                    <Typography.Text
-                                                        style={{
-                                                            color: "#BD5B52",
-                                                        }}
-                                                    >
-                                                        Survey Tidak Dilanjutkan
-                                                    </Typography.Text>
-                                                    <a
-                                                        href={
-                                                            survey.data
-                                                                .approvals[0]
-                                                                ?.attachment
-                                                                ?.upload_file_url
-                                                        }
-                                                        target="_blank"
-                                                    >
+                                                <Row gutter={16}>
+                                                    <Col>
+                                                        <Typography.Text>
+                                                            Kesimpulan :
+                                                        </Typography.Text>
+                                                    </Col>
+                                                    <Col>
                                                         <Typography.Text
                                                             style={{
-                                                                color: "#1890FF",
+                                                                color: "#BD5B52",
                                                             }}
                                                         >
-                                                            Download Surat
-                                                            Penolakan
+                                                            Survey Tidak
+                                                            Dilanjutkan
                                                         </Typography.Text>
-                                                    </a>
-                                                </Space>
+                                                    </Col>
+                                                    <Col>
+                                                        <a
+                                                            href={
+                                                                survey.data
+                                                                    .approvals[0]
+                                                                    ?.attachment
+                                                                    ?.upload_file_url
+                                                            }
+                                                            target="_blank"
+                                                        >
+                                                            <Typography.Text
+                                                                style={{
+                                                                    color: "#1890FF",
+                                                                }}
+                                                            >
+                                                                Download Surat
+                                                                Penolakan
+                                                            </Typography.Text>
+                                                        </a>
+                                                    </Col>
+                                                </Row>
                                             </Col>
                                         </Row>
                                     )}
@@ -415,10 +457,8 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                     }}
                                                 >
                                                     <Col
-                                                        span={12}
-                                                        style={{
-                                                            marginRight: "12px",
-                                                        }}
+                                                        span={24}
+                                                        md={{ span: "auto" }}
                                                     >
                                                         <Typography.Text
                                                             style={{
@@ -439,6 +479,10 @@ const ApprovalSurveyDetail = (props: TPropsSurvey) => {
                                                             }}
                                                             module="proposal-survey"
                                                             prefix="final"
+                                                            uploadProps={{
+                                                                className:
+                                                                    "upload-file-responsive",
+                                                            }}
                                                         />
                                                     </Col>
                                                 </Col>

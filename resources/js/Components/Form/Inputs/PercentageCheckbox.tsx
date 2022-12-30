@@ -107,65 +107,55 @@ const PercentageCheckbox: React.FC<PercentageCheckboxInputProps> = forwardRef<
 
         return (
             <>
-                <Form.Item
-                    label={label}
-                    validateStatus={!!error ? "error" : ""}
-                    help={error && error}
-                    labelCol={labelCol}
-                >
-                    {listCheckbox.map((checkbox) => (
-                        <Form.Item
-                            required={false}
-                            key={checkbox.key}
-                            style={{
-                                marginBottom: "0.5rem",
-                            }}
-                        >
-                            <Form.Item noStyle>
-                                <Checkbox
-                                    checked={checkbox.isChecked}
-                                    onChange={() => handleOncheck(checkbox.key)}
-                                >
-                                    {checkbox.value}%
-                                </Checkbox>
-                            </Form.Item>
-                        </Form.Item>
-                    ))}
-                    <InputNumber
-                        ref={ref}
-                        prefix={
-                            <Checkbox
-                                style={{
-                                    marginRight: "7px",
-                                }}
-                                disabled
-                            />
-                        }
-                        addonAfter="%"
-                        max="100"
-                        min="0"
-                        value={prosentase}
-                        placeholder="Prosentase Contoh: 40"
-                        onChange={(val) => setProsentase(val)}
-                        onPressEnter={(e) => {
-                            const event = e.target as HTMLInputElement;
-                            const isExist = false;
-                            if (
-                                isNaN(Number(event.value)) ||
-                                Number(event.value) <= 0 ||
-                                Number(event.value) > 100 ||
-                                isExist
-                            )
-                                return;
-
-                            handleAdd(event.value);
-                            setProsentase("");
-                        }}
+                {listCheckbox.map((checkbox) => (
+                    <div
+                        key={checkbox.key}
                         style={{
-                            width: "100%",
+                            marginBottom: "0.5rem",
                         }}
-                    />
-                </Form.Item>
+                    >
+                        <Checkbox
+                            checked={checkbox.isChecked}
+                            onChange={() => handleOncheck(checkbox.key)}
+                        >
+                            {checkbox.value}%
+                        </Checkbox>
+                    </div>
+                ))}
+                <InputNumber
+                    ref={ref}
+                    prefix={
+                        <Checkbox
+                            style={{
+                                marginRight: "7px",
+                            }}
+                            disabled
+                        />
+                    }
+                    addonAfter="%"
+                    max="100"
+                    min="0"
+                    value={prosentase}
+                    placeholder="Prosentase Contoh: 40"
+                    onChange={(val) => setProsentase(val)}
+                    onPressEnter={(e) => {
+                        const event = e.target as HTMLInputElement;
+                        const isExist = false;
+                        if (
+                            isNaN(Number(event.value)) ||
+                            Number(event.value) <= 0 ||
+                            Number(event.value) > 100 ||
+                            isExist
+                        )
+                            return;
+
+                        handleAdd(event.value);
+                        setProsentase("");
+                    }}
+                    style={{
+                        width: "100%",
+                    }}
+                />
             </>
         );
     },

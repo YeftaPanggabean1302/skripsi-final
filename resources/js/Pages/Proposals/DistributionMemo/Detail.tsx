@@ -56,31 +56,25 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     },
                 ]}
             >
-                <Row gutter={[16, 24]}>
+                <Row gutter={[0, 16]}>
+                    <Col span={24}>
+                        <DistributionMemoHeader
+                            memo={memo?.data}
+                            permissions={
+                                props.user?.info?.role?.permissions || []
+                            }
+                        />
+                    </Col>
                     <Col span={24}>
                         <Space
                             direction="vertical"
                             size="large"
-                            style={{ width: "100%" }}
+                            style={{ width: "100%", display: "flex" }}
                         >
-                            <Space
-                                direction="vertical"
-                                size={16}
-                                style={{ width: "100%" }}
-                            >
-                                <DistributionMemoHeader
-                                    memo={memo?.data}
-                                    permissions={
-                                        props.user?.info?.role?.permissions ||
-                                        []
-                                    }
-                                />
-
-                                <DistributionMemoCard
-                                    memo={memo?.data}
-                                    stateMemo={stateMemo}
-                                />
-                            </Space>
+                            <DistributionMemoCard
+                                memo={memo?.data}
+                                stateMemo={stateMemo}
+                            />
                             <BorderedContainer
                                 type="inner"
                                 title="Daftar Proposal (Status Approve Proposal)"
@@ -116,13 +110,9 @@ const DetailPage = (props: TDataMemosProps): JSX.Element => {
                     >
                         <LogActivityList logs={props.logs} />
                     </LogCollapse.Panel>
-                </LogCollapse>
-                <LogCollapse>
                     <LogCollapse.Panel header="Log History File Memo" key="2">
                         <LoghistoryFile logs={props.attachmentLogs} />
                     </LogCollapse.Panel>
-                </LogCollapse>
-                <LogCollapse>
                     <LogCollapse.Panel header="Log Reminder Memo" key="3">
                         <LogReminderList logs={props.reminder_logs} />
                     </LogCollapse.Panel>

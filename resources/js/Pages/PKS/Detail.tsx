@@ -151,7 +151,7 @@ const DetailPage = (props: TPropsPKS): JSX.Element => {
                     },
                 ]}
             >
-                <Row gutter={[16, 24]}>
+                <Row gutter={[0, 16]}>
                     <Col span={24}>
                         <Space
                             direction="vertical"

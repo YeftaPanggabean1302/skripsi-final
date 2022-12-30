@@ -134,6 +134,9 @@ a.ant-typography,
     border-radius: 0;
     border: 0;
 }
+.ant-table-wrapper.card-table .ant-table-content {
+    overflow: auto;
+}
 .ant-table-wrapper.card-table
     .ant-table-container
     table
@@ -245,6 +248,12 @@ a.ant-typography,
     overflow: auto;
 }
 @media (max-width: @screen-md-max) {
+    .upload-file-responsive > .ant-upload-select {
+        width: 100%;
+    }
+    .upload-file-responsive > .ant-upload-select > .ant-upload > button {
+        width: 100%;
+    }
     .header__title {
         font-size: 14px !important;
         line-height: 1rem !important;
@@ -262,12 +271,11 @@ a.ant-typography,
         background-color: var(--blue-primary-4);
     }
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout-sider {
-        z-index: 1;
+        z-index: 2;
         position: fixed;
         height: 100vh;
     }
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout {
-        margin-left: 80px;
         height: 100vh;
     }
     .ant-layout.custom-layout.ant-layout-has-sider {
@@ -278,6 +286,7 @@ a.ant-typography,
     .ant-layout.custom-layout.ant-layout-has-sider
         > .ant-layout-content.main-content {
         width: 100%;
+        height: 100%;
         min-height: fit-content;
         // overflow: visible;
     }
@@ -292,6 +301,29 @@ a.ant-typography,
     }
     .ant-layout-sider.log-sidebar .ant-layout-sider-children {
         overflow-y: visible;
+    }
+    .ant-layout-sider.log-sidebar {
+        .ant-layout-sider-children {
+            .ant-collapse.log-collapse.collapse-childrens-1 {
+                .ant-collapse-content-box > *:first-child {
+                    min-height: calc(100vh - 55px - 130px);
+                }
+            }
+        }
+        .ant-layout-sider-children {
+            .ant-collapse.log-collapse.collapse-childrens-2 {
+                .ant-collapse-content-box > *:first-child {
+                    min-height: calc(100vh - 55px - 55px - 130px);
+                }
+            }
+        }
+        .ant-layout-sider-children {
+            .ant-collapse.log-collapse.collapse-childrens-3 {
+                .ant-collapse-content-box > *:first-child {
+                    min-height: calc(100vh - 55px - 55px - 55px - 130px);
+                }
+            }
+        }
     }
 }
 
@@ -860,7 +892,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 //     line-height: 1;
 //     content: "*";
 // }
-
+.html-data > * {
+    white-space: break-spaces !important;
+}
 .ant-select-item-option-active:hover {
     background-color: #253858;
     color: #ffffff;
@@ -868,6 +902,10 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
 
 /** utilities **/
 @media (min-width: @screen-sm-min) {
+    .ant-col-sm-auto {
+        flex: 0 1 auto;
+        display: block;
+    }
     .visible-sm {
         display: block !important;
     }
@@ -893,6 +931,10 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-md-min) {
+    .ant-col-md-auto {
+        flex: 0 1 auto;
+        display: block;
+    }
     .visible-md {
         display: block !important;
     }
@@ -918,6 +960,10 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-lg-min) {
+    .ant-col-lg-auto {
+        flex: 0 1 auto;
+        display: block;
+    }
     .visible-lg {
         display: block !important;
     }
@@ -943,6 +989,10 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     }
 }
 @media (min-width: @screen-xl-min) {
+    .ant-col-xl-auto {
+        flex: 0 1 auto;
+        display: block;
+    }
     .visible-xl {
         display: block !important;
     }
