@@ -142,6 +142,8 @@ const Create = (props: TPropsCreatePage) => {
     const handleSectorOptions = (keyword: string) => {
         Axios.post(`${EndpointRoute.SelectOptionsSector}`, {
             keyword: keyword,
+            condition_column: "is_active",
+            condition_value: "1",
         }).then((res) => {
             setSectorOptions(res.data.data);
         });
