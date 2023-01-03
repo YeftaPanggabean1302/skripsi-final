@@ -131,7 +131,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     {props?.proposal_progress_percentages != null && (
                         <Col span={24} lg={{ span: 24 }}>
                             <Card title="Rekap Progres Program">
-                                <Row gutter={24}>
+                                <Row gutter={[0, 8]}>
                                     <Col span={24} lg={{ span: 8 }}>
                                         <Row>
                                             <Col span={24} lg={{ span: 24 }}>
@@ -237,12 +237,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                         <>
                             <Col span={24} lg={{ span: 12 }}>
                                 <Card title="Presentase Anggaran Alokasi : Komitmen">
-                                    <Row>
-                                        <Col
-                                            span={24}
-                                            lg={{ span: 12 }}
-                                            style={{ height: "216px" }}
-                                        >
+                                    <Row gutter={[0, 8]}>
+                                        <Col span={24} lg={{ span: 12 }}>
                                             <Row>
                                                 <Col
                                                     span={24}
@@ -435,12 +431,8 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
 
                             <Col span={24} lg={{ span: 12 }}>
                                 <Card title="Presentase Anggaran Komitmen : Realisasi">
-                                    <Row>
-                                        <Col
-                                            span={24}
-                                            lg={{ span: 12 }}
-                                            style={{ width: "216px" }}
-                                        >
+                                    <Row gutter={[0, 8]}>
+                                        <Col span={24} lg={{ span: 12 }}>
                                             <Row>
                                                 <Col
                                                     span={24}
@@ -647,7 +639,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                     {props?.paid_proposal_by_stakeholder != null && (
                         <Col span={24} lg={{ span: 16 }}>
                             <Card title="Program Berdasarkan Stakeholder">
-                                <Row gutter={24}>
+                                <Row gutter={[0, 8]}>
                                     <Col
                                         span={24}
                                         lg={{ span: 8 }}
@@ -884,7 +876,7 @@ const Dashboard = (props: IDashboardProps): JSX.Element => {
                             style={{ height: "auto" }}
                         >
                             <Card title="Sebaran Wilayah Bantuan">
-                                <Row>
+                                <Row gutter={[0, 8]}>
                                     <Col
                                         span={24}
                                         lg={{ span: 8 }}
