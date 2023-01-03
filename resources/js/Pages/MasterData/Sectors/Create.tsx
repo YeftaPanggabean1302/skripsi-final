@@ -21,21 +21,7 @@ import { TFormSectors } from "@/Modules/Sectors";
 import { createYupSync, each3Digits, anyComma } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
-
-const DummyYears = [
-    {
-        label: "2020",
-        value: 2020,
-    },
-    {
-        label: "2021",
-        value: 2021,
-    },
-    {
-        label: "2022",
-        value: 2022,
-    },
-];
+import { getRangeYears } from "@/Utils/Date";
 
 const schema: yup.SchemaOf<TFormSectors> = yup.object().shape({
     name: yup.string().required("Field nama wajib diisi"),
@@ -113,7 +99,10 @@ const CreatePage = () => {
                                     showSearch
                                     placeholder="Pilih Tahun"
                                     optionFilterProp="children"
-                                    options={DummyYears}
+                                    options={getRangeYears(
+                                        2020,
+                                        new Date().getFullYear(),
+                                    )}
                                 />
                             </Form.Item>
 
