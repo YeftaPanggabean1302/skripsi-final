@@ -55,7 +55,9 @@ const FilterForm = () => {
                 }}
             >
                 <Row className="hidden-lg" justify="end">
-                    <ButtonFilter size="large">Pilih Filter</ButtonFilter>
+                    <ButtonFilter onClick={showDrawer} size="large">
+                        Pilih Filter
+                    </ButtonFilter>
                 </Row>
 
                 <Row
