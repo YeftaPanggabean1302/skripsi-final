@@ -15,23 +15,30 @@ type TPropsStakeholder = {
 
 const DetailPage = (props: TPropsStakeholder): JSX.Element => {
     const { data } = props;
+    const isUsed = data.inUsed;
 
     const onDelete = () => {
         Inertia.delete(`${EndpointRoute.DeleteStakeholder}/${data.id}`);
     };
 
     const handleDelete = () => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                onDelete();
-            },
-        });
+        if (isUsed) {
+            Modal.error({
+                title: "Maaf data tidak dapat dihapus karena digunakan pada master data lainnya.",
+            });
+        } else {
+            Modal.confirm({
+                title: "Anda yakin akan menghapus data ini?",
+                icon: <ExclamationCircleFilled />,
+                okText: "Yes",
+                okType: "primary",
+                cancelText: "No",
+                centered: true,
+                onOk() {
+                    onDelete();
+                },
+            });
+        }
     };
 
     return (

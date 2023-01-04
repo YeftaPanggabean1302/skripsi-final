@@ -11,18 +11,26 @@ import { toCurrency } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 
 const ShowPage = ({ data }: TPropsSector): JSX.Element => {
+    const isUsed = data.inUsed;
+
     const deleteHandler = () => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
-            },
-        });
+        if (isUsed) {
+            Modal.error({
+                title: "Maaf data tidak dapat dihapus karena digunakan pada master data lainnya.",
+            });
+        } else {
+            Modal.confirm({
+                title: "Anda yakin akan menghapus data ini?",
+                icon: <ExclamationCircleFilled />,
+                okText: "Yes",
+                okType: "primary",
+                cancelText: "No",
+                centered: true,
+                onOk() {
+                    Inertia.delete(`${EndpointRoute.DeleteSector}/${data.id}`);
+                },
+            });
+        }
     };
 
     return (

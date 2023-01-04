@@ -1,5 +1,5 @@
 import { CommonType, IPaginateResponse } from "../../Common";
-import {SelectOption} from "@/Components/Form/Inputs/SelectInput";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 export type TDataBeneficiary = CommonType & {
     beneficiary_number: string;
@@ -13,6 +13,7 @@ export type TDataBeneficiary = CommonType & {
     bank_name: string;
     bank_account_number: number | string;
     bank_branch_office: string;
+    inUsed: boolean;
 };
 
 export type TFormBeneficiary = {

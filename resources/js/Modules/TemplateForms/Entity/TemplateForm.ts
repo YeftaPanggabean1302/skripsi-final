@@ -22,4 +22,5 @@ export type TDataTemplateForm = {
 
 export type TTemplateFormDetail = TDataTemplateForm & {
     attachments: TTemplateFormAttachment[];
+    inUsed: boolean;
 };

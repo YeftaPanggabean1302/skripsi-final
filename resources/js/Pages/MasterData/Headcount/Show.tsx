@@ -25,20 +25,27 @@ import LogCollapse from "@/Components/Collapse/LogCollapse";
 import LogActivityList from "@/Components/List/LogActivity";
 
 const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
+    const isUsed = data.data.inUsed;
     const handleDelete = () => {
-        Modal.confirm({
-            title: "Anda yakin akan menghapus data ini?, data yang dihapus dapat mempengaruhi pada data lainnya, pastikan data ini tidak digunakan.",
-            icon: <ExclamationCircleFilled />,
-            okText: "Yes",
-            okType: "primary",
-            cancelText: "No",
-            centered: true,
-            onOk() {
-                Inertia.delete(
-                    `${EndpointRoute.DeleteHeadcount}/${data.data.id}`,
-                );
-            },
-        });
+        if (isUsed) {
+            Modal.error({
+                title: "Maaf data tidak dapat dihapus karena digunakan pada master data lainnya.",
+            });
+        } else {
+            Modal.confirm({
+                title: "Anda yakin akan menghapus data ini?",
+                icon: <ExclamationCircleFilled />,
+                okText: "Yes",
+                okType: "primary",
+                cancelText: "No",
+                centered: true,
+                onOk() {
+                    Inertia.delete(
+                        `${EndpointRoute.DeleteHeadcount}/${data.data.id}`,
+                    );
+                },
+            });
+        }
     };
 
     return (
