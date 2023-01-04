@@ -63,7 +63,7 @@ const schema: yup.SchemaOf<TFormReminder> = yup.object().shape({
         .string()
         .equals(["email", "whatsapp"])
         .required("Field send via wajib diisi"),
-    body: yup.string().required("Field body wajib diisi"),
+    body: yup.string(),
     cc: yup.string().nullable(),
     bcc: yup.string().nullable(),
     subject: yup
