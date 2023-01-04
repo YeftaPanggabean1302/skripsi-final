@@ -6,6 +6,12 @@ import PageErrorIcon from "@/Components/Icon/PageError";
 const ServerErrorPage = (): JSX.Element => {
     return (
         <Result
+            style={{
+                height: "100vh",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+            }}
             icon={<PageErrorIcon />}
             title="500"
             subTitle="Oops, Server Error!"

@@ -45,14 +45,10 @@ class Handler extends ExceptionHandler
 
         if (app()->environment(['staging', 'production'])) {
             $this->renderable(function (NotFoundHttpException $e, $request) {
-                if ($request->is('js/*') || $request->is('css/*')) {
-                    return inertia('NotFoundError', [
-                        'model' => $e->getPrevious()?->getModel(),
-                        'message' => $this->templateFormMessage($e->getPrevious()?->getModel())
-                    ]);
-                }
-
-                return redirect('/404');
+                return inertia('NotFoundError', [
+                    'model' => $e->getPrevious()?->getModel(),
+                    'message' => $this->templateFormMessage($e->getPrevious()?->getModel())
+                ]);
             });
 
             $this->renderable(function (ForbiddenException $e, $request) {
