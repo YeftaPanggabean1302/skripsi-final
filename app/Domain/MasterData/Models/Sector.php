@@ -7,6 +7,7 @@ use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\hasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Sector extends Model
@@ -43,9 +44,9 @@ class Sector extends Model
     /**
      * Define a one-to-many relationship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\hasMany
+     * @return hasMany
      */
-    public function proposals(): \Illuminate\Database\Eloquent\Relations\hasMany
+    public function proposals(): hasMany
     {
         return $this->hasMany(Proposal::class);
     }

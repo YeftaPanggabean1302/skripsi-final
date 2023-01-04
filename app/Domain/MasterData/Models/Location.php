@@ -2,9 +2,11 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Location extends Model
@@ -26,4 +28,14 @@ class Location extends Model
         'postal_code',
         'region'
     ];
+
+    /**
+     * Define a one-to-many relationship.
+     *
+     * @return HasMany
+     */
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(Proposal::class);
+    }
 }
