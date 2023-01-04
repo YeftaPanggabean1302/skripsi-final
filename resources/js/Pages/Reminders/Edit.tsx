@@ -360,13 +360,25 @@ const Edit = (props: TProps): JSX.Element => {
                         <Row gutter={30}>
                             <Col span={12}>
                                 <Form.Item
+                                    shouldUpdate
+                                    dependencies={["send_via"]}
                                     name="body"
                                     label={
                                         watchSendVia === "email"
                                             ? "Body"
                                             : "Keterangan"
                                     }
-                                    rules={[yupSync("body")]}
+                                    rules={[
+                                        yupSync("body"),
+                                        {
+                                            required: watchSendVia === "email",
+                                            message: `Input ${
+                                                watchSendVia === "email"
+                                                    ? "Body"
+                                                    : "Keterangan"
+                                            } wajib diisi`,
+                                        },
+                                    ]}
                                 >
                                     <RichTextInput
                                         ref={inputBodyRef}
