@@ -46,7 +46,10 @@ class Handler extends ExceptionHandler
         if (app()->environment(['staging', 'production'])) {
             $this->renderable(function (NotFoundHttpException $e, $request) {
                 if ($request->is('js/*') || $request->is('css/*')) {
-                    return response(null, 404);
+                    return inertia('NotFoundError', [
+                        'model' => $e->getPrevious()?->getModel(),
+                        'message' => $this->templateFormMessage($e->getPrevious()?->getModel())
+                    ]);
                 }
 
                 return redirect('/404');
@@ -60,5 +63,20 @@ class Handler extends ExceptionHandler
                 return redirect()->route('login');
             });
         }
+    }
+
+    /**
+     * detect template form exception not found
+     *
+     * @param string|null $class
+     * @return string|null
+     */
+    private function templateFormMessage(?string $class): ?string
+    {
+        $message = null;
+        if ($class == "App\Domain\MasterData\Models\TemplateForm") {
+            $message = 'Data template form tidak tersedia';
+        }
+        return $message;
     }
 }
