@@ -64,7 +64,7 @@ const schema: yup.SchemaOf<TFormNotificationSetting> = yup.object().shape({
     subject: yup.string().required("Input judul wajib diisi"),
     template_namespace: yup.string().nullable(),
     template_name: yup.string().nullable(),
-    body: yup.string().required("Input deskripsi wajib diisi"),
+    body: yup.string(),
     is_active: yup.boolean(),
     whatsapp_template_id: yup
         .number()
