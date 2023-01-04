@@ -14,6 +14,7 @@ export type TDataHeadcountDisplay = {
     name: string;
     budget: number | string;
     year: number;
+    inUsed: boolean;
     created_at: string;
 };
 
