@@ -64,7 +64,7 @@ const schema: yup.SchemaOf<TFormNotificationSetting> = yup.object().shape({
     subject: yup.string().required("Input judul wajib diisi"),
     template_namespace: yup.string().nullable(),
     template_name: yup.string().nullable(),
-    body: yup.string().required("Input deskripsi wajib diisi"),
+    body: yup.string(),
     is_active: yup.boolean(),
     whatsapp_template_id: yup
         .number()
@@ -356,13 +356,25 @@ const Edit = (props: TProps): JSX.Element => {
                         <Row gutter={30}>
                             <Col md={{ span: 14 }}>
                                 <Form.Item
+                                    shouldUpdate
+                                    dependencies={["send_via"]}
                                     name="body"
                                     label={
                                         watchSendVia === "email"
                                             ? "Deskripsi"
                                             : "Keterangan"
                                     }
-                                    rules={[yupSync("body")]}
+                                    rules={[
+                                        yupSync("body"),
+                                        {
+                                            required: watchSendVia === "email",
+                                            message: `Input ${
+                                                watchSendVia === "email"
+                                                    ? "Deskripsi"
+                                                    : "Keterangan"
+                                            } wajib diisi`,
+                                        },
+                                    ]}
                                 >
                                     <RichTextInput ref={inputBodyRef} />
                                 </Form.Item>
