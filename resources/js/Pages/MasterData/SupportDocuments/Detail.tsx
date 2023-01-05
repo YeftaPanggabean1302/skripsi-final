@@ -33,7 +33,7 @@ const DetailPage = (props: TPropsSupportDocument): JSX.Element => {
     const handleDelete = () => {
         if (isUsed) {
             Modal.error({
-                title: "Maaf data tidak dapat dihapus karena digunakan pada master data lainnya.",
+                title: "Maaf data tidak dapat dihapus karena digunakan pada process lainnya.",
             });
         } else {
             Modal.confirm({

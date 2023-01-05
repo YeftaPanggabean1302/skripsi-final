@@ -16,7 +16,7 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
     const deleteHandler = () => {
         if (isUsed) {
             Modal.error({
-                title: "Maaf data tidak dapat dihapus karena digunakan pada master data lainnya.",
+                title: "Maaf data tidak dapat dihapus karena digunakan pada process lainnya.",
             });
         } else {
             Modal.confirm({
