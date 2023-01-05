@@ -25,7 +25,8 @@ class HeadcountDetailResource extends JsonResource
             'id' => $this->id,
             'name' => $this->headcount_load,
             'budget' => $this->available_budget,
-            'year' => $this->year
+            'year' => $this->year,
+            'inUsed' => $this->fpkks()->exists()
         ];
     }
 }

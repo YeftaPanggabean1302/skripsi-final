@@ -24,7 +24,7 @@ class TemplateFormUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'attachment' => ['required', 'string', 'unique:template_forms,name,' . $this->id],
+            'attachment' => ['required', 'string', 'unique:template_forms,name,' . $this->id . ',id,deleted_at,NULL'],
             'isActive' => ['boolean'],
         ];
     }

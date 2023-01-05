@@ -84,7 +84,8 @@ class SupportDocumentController extends Controller
         $props = [
             'data' => [
                 ...$data->toArray(),
-                ...$this->supportDocumentService->formatUsers($data)
+                ...$this->supportDocumentService->formatUsers($data),
+                ...['inUsed' => $data->beneficiaryDocument()->exists()]
             ],
         ];
 
