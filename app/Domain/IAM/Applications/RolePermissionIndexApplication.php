@@ -25,7 +25,7 @@ class RolePermissionIndexApplication
     public function fetch(DataTableRequest $request): Paginator
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
-        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'updated_at');
+        $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
         $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
         $queryData = $this->role
