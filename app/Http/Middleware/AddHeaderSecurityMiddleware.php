@@ -21,7 +21,6 @@ class AddHeaderSecurityMiddleware
         $response->header('Strict-Transport-Security', 'max-age=' . Carbon::now()->subYears(1)->diffInSeconds());
         $response->header('X-Permitted-Cross-Domain-Policies', 'none');
         $response->header('Referrer-Policy', 'no-referrer-when-downgrade');
-        $response->header('Clear-Site-Data', "'cache', 'cookies'");
 
         return $response;
     }
