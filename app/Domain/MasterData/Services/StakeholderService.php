@@ -108,13 +108,14 @@ class StakeholderService
      *
      * @param Stakeholder $stakeholder
      * @param array $attributes
+     * @param bool $isUpdate
      * @return void
      * @throws \Throwable
      */
-    public function updateWithSync(Stakeholder $stakeholder, array $attributes): void
+    public function updateWithSync(Stakeholder $stakeholder, array $attributes, bool $isUpdate = false): void
     {
-        DB::transaction(function () use ($stakeholder, $attributes) {
-            return tap($stakeholder->update($attributes), fn () => $this->syncSingleToSherma($stakeholder));
+        DB::transaction(function () use ($stakeholder, $attributes, $isUpdate) {
+            return tap($stakeholder->update($attributes), fn () => $this->syncSingleToSherma($stakeholder, $isUpdate));
         });
     }
 
@@ -144,16 +145,17 @@ class StakeholderService
      * Fungsi ini untuk mengintegrasi single data stakeholder ke db sherma stakeholders
      *
      * @param Stakeholder $stakeholder
+     * @param bool $isUpdate
      * @return void
      * @throws \Throwable
      */
-    public function syncSingleToSherma(Stakeholder $stakeholder): void
+    public function syncSingleToSherma(Stakeholder $stakeholder, bool $isUpdate = false): void
     {
         if (!config('smi.sherma_sync_on')) {
             return;
         }
 
-        DB::transaction(function () use ($stakeholder) {
+        DB::transaction(function () use ($stakeholder, $isUpdate) {
             $shermaGroupStakeholder = ShermaGroupStakeholder::onyTjsl()->first();
             $sherma_stakeholder_id = $stakeholder->sherma_stakeholder_id;
             $arrays = [
@@ -175,8 +177,13 @@ class StakeholderService
 
             if ($shermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id)) {
                 $shermaStakeholder->fill($arrays);
-                if ($shermaStakeholder->isDirty()) {
-                    // update to local stakeholder
+
+                if ($shermaStakeholder->isDirty() && $isUpdate) {
+                    // update to local stakeholder & update to sherma stakeholder
+                    $stakeholder->update();
+                    $shermaStakeholder->update();
+                } elseif ($shermaStakeholder->isDirty() && !$isUpdate) {
+                    // update to local stakeholder from sherma
                     $newShermaStakeholder = ShermaStakeholder::find($sherma_stakeholder_id);
                     $stakeholder->update($this->reverceToKeys($newShermaStakeholder, $shermaStakeholder->getDirty()));
                 } else {
