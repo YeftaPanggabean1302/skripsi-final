@@ -506,6 +506,8 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                         className="card-scroll"
                                         style={{
                                             maxHeight: "400px",
+                                            maxWidth:
+                                                "clamp(300px, 400px, 100vw)",
                                         }}
                                         items={filteredNotifications?.map(
                                             (notification) => {
@@ -513,7 +515,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                                     label: (
                                                         <div
                                                             style={{
-                                                                width: "400px",
+                                                                width: "100%",
                                                             }}
                                                         >
                                                             {notification.message

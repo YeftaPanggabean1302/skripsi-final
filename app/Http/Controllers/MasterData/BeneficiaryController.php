@@ -99,7 +99,8 @@ class BeneficiaryController extends Controller
         $props = [
             'data' => [
                 ...$beneficiary->toArray(),
-                ...$this->beneficiaryService->formatUsers($beneficiary)
+                ...$this->beneficiaryService->formatUsers($beneficiary),
+                ...['inUsed' => $beneficiary->proposals()->exists()]
             ],
             'beneficiaryDocuments' => new BeneficiaryDocumentCollection($this->beneficiaryService->getDocuments($beneficiary->id)),
         ];

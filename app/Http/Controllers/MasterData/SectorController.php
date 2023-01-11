@@ -69,8 +69,13 @@ class SectorController extends Controller
      */
     public function show($id): Response
     {
+        $data = $this->sectorCrudApplication->find((int) $id);
+
         return Inertia::render('MasterData/Sectors/Show', [
-            'data' => $this->sectorCrudApplication->find((int) $id),
+            'data' => [
+                ...$data->toArray(),
+                ...['inUsed' => $data->proposals()->exists()]
+            ],
         ]);
     }
 

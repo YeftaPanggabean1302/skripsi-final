@@ -6,6 +6,7 @@ export type TDataSupportDocument = CommonType & {
     is_active: boolean;
     document_types: string;
     version?: string;
+    inUsed: boolean;
 };
 
 export type TFormSupportDocument = {

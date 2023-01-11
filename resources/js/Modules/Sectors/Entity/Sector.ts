@@ -12,11 +12,17 @@ export type TDataSector = {
     year: number;
     budget_amount: number;
     is_active: boolean;
+    inUsed: boolean;
 };
 
 export type TFormSectors = Omit<
     TDataSector,
-    "id" | "created_at" | "created_by" | "modified_at" | "modified_by"
+    | "id"
+    | "created_at"
+    | "created_by"
+    | "modified_at"
+    | "modified_by"
+    | "inUsed"
 >;
 
 export type TPropsSectors = {

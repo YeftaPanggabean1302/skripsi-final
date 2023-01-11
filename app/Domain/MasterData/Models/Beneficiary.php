@@ -2,10 +2,12 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Beneficiary extends Model
@@ -42,5 +44,15 @@ class Beneficiary extends Model
     public function beneficiaryDocument(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(BeneficiaryDocument::class, 'beneficiary_id');
+    }
+
+    /**
+     * Define a one-to-many relationship
+     *
+     * @return hasMany
+     */
+    public function proposals(): hasMany
+    {
+        return $this->hasMany(Proposal::class);
     }
 }

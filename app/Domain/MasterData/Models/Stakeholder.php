@@ -2,11 +2,13 @@
 
 namespace App\Domain\MasterData\Models;
 
+use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\Traits\ActivityLogs;
 use App\Shareds\Traits\HasByUser;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Stakeholder extends Model
@@ -66,5 +68,15 @@ class Stakeholder extends Model
     public function shermaStakeholder(): BelongsTo
     {
         return $this->belongsTo(ShermaStakeholder::class, 'sherma_stakeholder_id');
+    }
+
+    /**
+     * Define a one-to-many relationship.
+     *
+     * @return HasMany
+     */
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(Proposal::class);
     }
 }

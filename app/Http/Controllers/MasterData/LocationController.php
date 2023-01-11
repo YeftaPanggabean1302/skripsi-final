@@ -79,7 +79,8 @@ class LocationController extends Controller
         return Inertia::render('MasterData/Locations/Show', [
             'data' => [
                 ...$data->toArray(),
-                ...$this->locationService->formatUsers($data)
+                ...$this->locationService->formatUsers($data),
+                ...['inUsed' => $data->proposals()->exists()]
             ],
         ]);
     }
