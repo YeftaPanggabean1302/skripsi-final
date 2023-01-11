@@ -68,7 +68,6 @@ const FilterForm = () => {
                     <Col>
                         <Space size={27}>
                             <Form.Item
-                                name="year"
                                 label={
                                     <Typography.Text
                                         style={{
@@ -84,26 +83,28 @@ const FilterForm = () => {
                                 }}
                             >
                                 <InputDateWrapper>
-                                    <DatePicker
-                                        suffixIcon={
-                                            <DownOutlined
-                                                style={{ fontSize: "12px" }}
-                                            />
-                                        }
-                                        style={{
-                                            width: "100%",
-                                        }}
-                                        className="prefix-padding input-ghost"
-                                        picker="year"
-                                        allowClear={false}
-                                        onChange={(value) =>
-                                            handleFilter({ year: value.year() })
-                                        }
-                                    />
+                                    <Form.Item name="year" noStyle>
+                                        <DatePicker
+                                            suffixIcon={
+                                                <DownOutlined
+                                                    style={{ fontSize: "12px" }}
+                                                />
+                                            }
+                                            style={{
+                                                width: "100%",
+                                            }}
+                                            className="prefix-padding input-ghost"
+                                            picker="year"
+                                            onChange={(value) =>
+                                                handleFilter({
+                                                    year: value.year(),
+                                                })
+                                            }
+                                        />
+                                    </Form.Item>
                                 </InputDateWrapper>
                             </Form.Item>
                             <Form.Item
-                                name="subPeriod"
                                 label={
                                     <Typography.Text
                                         style={{
@@ -119,23 +120,27 @@ const FilterForm = () => {
                                 }}
                             >
                                 <InputDateWrapper>
-                                    <Select
-                                        options={triwulanSubPeriods.map(
-                                            (period) => ({
-                                                label: period,
-                                                value: period,
-                                            }),
-                                        )}
-                                        onChange={(value) =>
-                                            handleFilter({ sub_period: value })
-                                        }
-                                        style={{
-                                            width: "100%",
-                                        }}
-                                        className="prefix-padding input-ghost"
-                                        placeholder="Pilih sub periode"
-                                        allowClear={true}
-                                    />
+                                    <Form.Item name="subPeriod" noStyle>
+                                        <Select
+                                            options={triwulanSubPeriods.map(
+                                                (period) => ({
+                                                    label: period,
+                                                    value: period,
+                                                }),
+                                            )}
+                                            onChange={(value) =>
+                                                handleFilter({
+                                                    sub_period: value,
+                                                })
+                                            }
+                                            style={{
+                                                width: "100%",
+                                            }}
+                                            className="prefix-padding input-ghost"
+                                            placeholder="Pilih sub periode"
+                                            allowClear={true}
+                                        />
+                                    </Form.Item>
                                 </InputDateWrapper>
                             </Form.Item>
                             <Form.Item
@@ -247,7 +252,6 @@ const FilterForm = () => {
                     }}
                 >
                     <Form.Item
-                        name="year"
                         label={
                             <Typography.Text
                                 style={{
@@ -260,26 +264,26 @@ const FilterForm = () => {
                         }
                     >
                         <InputDateWrapper>
-                            <DatePicker
-                                suffixIcon={
-                                    <DownOutlined
-                                        style={{ fontSize: "12px" }}
-                                    />
-                                }
-                                style={{
-                                    width: "100%",
-                                }}
-                                className="prefix-padding input-ghost"
-                                picker="year"
-                                allowClear={false}
-                                onChange={(value) =>
-                                    handleFilter({ year: value.year() })
-                                }
-                            />
+                            <Form.Item name="year" noStyle>
+                                <DatePicker
+                                    suffixIcon={
+                                        <DownOutlined
+                                            style={{ fontSize: "12px" }}
+                                        />
+                                    }
+                                    style={{
+                                        width: "100%",
+                                    }}
+                                    className="prefix-padding input-ghost"
+                                    picker="year"
+                                    onChange={(value) =>
+                                        handleFilter({ year: value.year() })
+                                    }
+                                />
+                            </Form.Item>
                         </InputDateWrapper>
                     </Form.Item>
                     <Form.Item
-                        name="subPeriod"
                         label={
                             <Typography.Text
                                 style={{
@@ -292,21 +296,25 @@ const FilterForm = () => {
                         }
                     >
                         <InputDateWrapper>
-                            <Select
-                                options={triwulanSubPeriods.map((period) => ({
-                                    label: period,
-                                    value: period,
-                                }))}
-                                onChange={(value) =>
-                                    handleFilter({ sub_period: value })
-                                }
-                                style={{
-                                    width: "100%",
-                                }}
-                                className="prefix-padding input-ghost"
-                                placeholder="Pilih sub periode"
-                                allowClear={true}
-                            />
+                            <Form.Item name="subPeriod" noStyle>
+                                <Select
+                                    options={triwulanSubPeriods.map(
+                                        (period) => ({
+                                            label: period,
+                                            value: period,
+                                        }),
+                                    )}
+                                    onChange={(value) =>
+                                        handleFilter({ sub_period: value })
+                                    }
+                                    style={{
+                                        width: "100%",
+                                    }}
+                                    className="prefix-padding input-ghost"
+                                    placeholder="Pilih sub periode"
+                                    allowClear={true}
+                                />
+                            </Form.Item>
                         </InputDateWrapper>
                     </Form.Item>
                     <Form.Item

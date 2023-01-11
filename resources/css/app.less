@@ -248,7 +248,27 @@ a.ant-typography,
     flex-direction: column;
     overflow: auto;
 }
+.ant-layout.main-layout.ant-layout-has-sider > .ant-layout .main-header {
+    padding: 0;
+    height: 70px;
+    background: #007aa9;
+    border-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    line-height: inherit;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
 @media (max-width: @screen-md-max) {
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout .custom-layout {
+        margin-top: 70px;
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout .main-header {
+        position: fixed;
+        width: 100vw;
+    }
     .upload-file-responsive > .ant-upload-select {
         width: 100%;
     }
@@ -277,7 +297,7 @@ a.ant-typography,
         height: 100vh;
     }
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout {
-        height: 100vh;
+        min-height: 100vh;
     }
     .ant-layout.custom-layout.ant-layout-has-sider {
         display: flex;
@@ -907,6 +927,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
         flex: 0 1 auto;
         display: block;
     }
+    .ant-space.visible-sm {
+        display: inline-flex !important;
+    }
     .visible-sm {
         display: block !important;
     }
@@ -935,6 +958,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     .ant-col-md-auto {
         flex: 0 1 auto;
         display: block;
+    }
+    .ant-space.visible-md {
+        display: inline-flex !important;
     }
     .visible-md {
         display: block !important;
@@ -965,6 +991,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
         flex: 0 1 auto;
         display: block;
     }
+    .ant-space.visible-lg {
+        display: inline-flex !important;
+    }
     .visible-lg {
         display: block !important;
     }
@@ -993,6 +1022,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     .ant-col-xl-auto {
         flex: 0 1 auto;
         display: block;
+    }
+    .ant-space.visible-xl {
+        display: inline-flex !important;
     }
     .visible-xl {
         display: block !important;
