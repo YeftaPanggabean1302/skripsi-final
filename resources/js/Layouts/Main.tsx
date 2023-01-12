@@ -39,6 +39,7 @@ import SpmIcon from "@/Components/Icon/SpmIcon";
 import MonitoringIcon from "@/Components/Icon/MonitoringIcon";
 import ReportIcon from "@/Components/Icon/ReportIcon";
 import { debounce } from "lodash";
+import classNames from "classnames";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -424,7 +425,10 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                     <Space
                         size={14}
                         style={{ display: "none" }}
-                        className="sider__container visible-lg"
+                        className={classNames(
+                            "sider__container visible-lg",
+                            collapsed && "collapsed",
+                        )}
                     >
                         <img
                             className="sider__logo"
@@ -459,7 +463,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 <Header className="main-header">
                     <Space
                         direction="horizontal"
-                        size={12}
+                        size={8}
                         align="center"
                         style={{
                             color: "white",
@@ -469,8 +473,8 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             className="sider__logo hidden-lg"
                             alt="logo"
                             src="/images/smi-logo.svg"
-                            width="44px"
-                            height="44px"
+                            width="28px"
+                            height="28px"
                             style={{ margin: "0 0 0 18px" }}
                         />
                         {React.createElement(
@@ -484,12 +488,9 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                     </Space>
 
                     <Space
+                        className="header__profile"
                         direction="horizontal"
                         size={0}
-                        style={{
-                            height: "100%",
-                            padding: "0 1rem",
-                        }}
                     >
                         <Dropdown
                             trigger={["click"]}
@@ -555,14 +556,9 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             }
                         >
                             <Space
+                                className="header__notification"
                                 direction="horizontal"
                                 size={0}
-                                style={{
-                                    height: "100%",
-                                    padding: "0 1rem",
-                                    cursor: "pointer",
-                                    position: "relative",
-                                }}
                             >
                                 <Badge
                                     style={{
@@ -574,8 +570,23 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                     count={filteredNotifications?.length || 0}
                                 >
                                     <img
+                                        className="hidden-lg"
                                         src="/images/notification-icon.svg"
                                         alt=""
+                                        style={{
+                                            height: "20px",
+                                            width: "20px",
+                                        }}
+                                    />
+                                    <img
+                                        className="visible-lg"
+                                        src="/images/notification-icon.svg"
+                                        alt=""
+                                        style={{
+                                            height: "24px",
+                                            width: "24px",
+                                            display: "none",
+                                        }}
                                     />
                                 </Badge>
                             </Space>
@@ -601,17 +612,20 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                 />
                             }
                         >
-                            <Space
-                                style={{
-                                    height: "100%",
-                                    padding: "0 1rem",
-                                    cursor: "pointer",
-                                }}
-                                size={0}
-                            >
+                            <Space className="header__avatar" size={0}>
                                 <Avatar
-                                    size={50}
+                                    className="hidden-lg"
+                                    size={28}
                                     style={{ background: "#00A0DE" }}
+                                    icon={<img src="/images/avatar.png" />}
+                                />
+                                <Avatar
+                                    className="visible-lg"
+                                    size={50}
+                                    style={{
+                                        background: "#00A0DE",
+                                        display: "none",
+                                    }}
                                     icon={<img src="/images/avatar.png" />}
                                 />
                                 <Space
@@ -633,10 +647,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                         {userInfo?.role.name || "N/A"}
                                     </Text>
                                 </Space>
-                                <CaretDownOutlined
-                                    className="profile-navigation__icon"
-                                    style={{ color: "white" }}
-                                />
+                                <CaretDownOutlined className="profile-navigation__icon" />
                             </Space>
                         </Dropdown>
                     </Space>

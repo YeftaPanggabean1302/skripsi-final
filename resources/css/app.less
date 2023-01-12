@@ -218,15 +218,20 @@ a.ant-typography,
     margin-top: 10px;
 }
 
-.profile-navigation__identity,
-.profile-navigation__icon {
+.profile-navigation__identity {
     display: none;
     margin-left: 20px;
 }
+.profile-navigation__icon {
+    display: flex;
+    margin-left: 20px;
+    color: white;
+    height: 14px;
+    width: 14px;
+}
 
 @media (min-width: @screen-md-min) {
-    .profile-navigation__identity,
-    .profile-navigation__icon {
+    .profile-navigation__identity {
         display: flex;
     }
 }
@@ -261,7 +266,33 @@ a.ant-typography,
     top: 0;
     z-index: 10;
 }
+
+.sider__logo {
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+}
+.header__notification {
+    height: 100%;
+    padding: 0 1rem;
+    cursor: pointer;
+    position: relative;
+}
+.header__avatar {
+    height: 100%;
+    padding: 0 1rem;
+    cursor: pointer;
+}
+.header__profile {
+    height: 100%;
+    padding: 0 1rem;
+}
 @media (max-width: @screen-md-max) {
+    .sider__logo {
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+    }
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout .custom-layout {
         margin-top: 70px;
     }
@@ -276,23 +307,33 @@ a.ant-typography,
         width: 100%;
     }
     .header__title {
-        font-size: 14px !important;
+        font-size: 12px !important;
         line-height: 1rem !important;
     }
+    .header__notification {
+        padding: 0 8px;
+    }
+    .header__avatar {
+        padding: 0 8px;
+    }
+    .header__profile {
+        padding: 0 8px;
+    }
+    .profile-navigation__icon {
+        margin-left: 8px;
+    }
     .ant-layout-header .trigger {
-        padding: 0 12px;
+        padding: 0 0 0 8px;
     }
     .sider__container {
         top: 0;
         position: sticky;
         z-index: 1;
-    }
-
-    .sider__container {
         background-color: var(--blue-primary-4);
     }
+
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout-sider {
-        z-index: 2;
+        z-index: 10;
         position: fixed;
         height: 100vh;
     }
@@ -367,6 +408,10 @@ a.ant-typography,
     border-bottom: 0;
     width: 100%;
 }
+.sider__container.collapsed {
+    padding: 0px;
+    justify-content: center;
+}
 
 .ant-layout-sider-children,
 .ant-layout {
@@ -375,12 +420,6 @@ a.ant-typography,
 
 .ant-layout.ant-layout-has-sider {
     height: 100vh;
-}
-
-.sider__logo {
-    border-radius: 12px;
-    width: 44px;
-    height: 44px;
 }
 
 .sider__company__title {
