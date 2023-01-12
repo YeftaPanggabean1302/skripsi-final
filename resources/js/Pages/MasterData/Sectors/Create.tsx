@@ -72,6 +72,7 @@ const CreatePage = () => {
                         onFinish={onSubmit}
                         disabled={isLoading}
                         layout="vertical"
+                        initialValues={{ is_active: true }}
                     >
                         <ZenContainer title="Tambah Sektor">
                             <Form.Item

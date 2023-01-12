@@ -10,6 +10,7 @@ import {
     TPropsWhatsappTemplates,
 } from "@/Modules/WhatsappTemplate";
 import MainContent from "@/Components/Container/MainContent";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 
 const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { data } = props;
@@ -17,8 +18,28 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataWhatsappTemplate>();
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: "Aktif",
+                value: "true",
+            },
+            {
+                label: "Tidak Aktif",
+                value: "false",
+            },
+        ];
+    }, []);
+
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
+    };
+
+    const handleFilterByStatus = (id: string) => {
+        return setQueryParams({
+            page: "1",
+            status: id,
+        });
     };
 
     const columns: TableColumnsType<TDataWhatsappTemplate> = React.useMemo(
@@ -63,9 +84,11 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
                     }}
                     handleTableChange={implementFilterTable}
                     actions={{
+                        filterText: "Status",
+                        optionsFilter: statusFilterOptions,
+                        onChangeFilter: handleFilterByStatus,
                         createDataLink: Route.CreateWhatsappTemplate,
                         createDataText: "Tambah Whatsapp Template",
-                        hideFilter: true,
                     }}
                 />
             </MainContent>

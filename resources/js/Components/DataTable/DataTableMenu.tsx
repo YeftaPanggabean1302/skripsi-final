@@ -70,11 +70,13 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
             >
                 <Col span={24} className="hidden-lg">
                     <Row justify="end" style={{ gap: "8px" }}>
-                        <Col>
-                            <ButtonFilter size="large" onClick={showDrawer}>
-                                Pilih filter
-                            </ButtonFilter>
-                        </Col>
+                        {(extra || showFilter) && (
+                            <Col>
+                                <ButtonFilter size="large" onClick={showDrawer}>
+                                    Pilih filter
+                                </ButtonFilter>
+                            </Col>
+                        )}
                         {createDataLink && (
                             <Col>
                                 <Button type="primary" size="large">
