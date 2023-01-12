@@ -22,6 +22,9 @@ class DetailResource extends JsonResource
      */
     public function toArray($request): array|\JsonSerializable|Arrayable
     {
-        return parent::toArray($request);
+        return array_merge(
+            parent::toArray($request),
+            ['inUsed' => $this->proposals()->exists()],
+        );
     }
 }

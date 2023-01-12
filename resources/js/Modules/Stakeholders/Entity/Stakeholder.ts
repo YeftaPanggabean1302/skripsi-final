@@ -25,6 +25,7 @@ export type TDataStakeholder = {
     fax1?: string;
     fax2?: string;
     is_active: string;
+    inUsed: boolean;
     created_at: string;
     created_by: string;
     updated_at: string;
@@ -53,9 +54,9 @@ export type TFormStakeholder = Pick<
 };
 
 type FilterOption = {
-    label: string,
-    value: string,
-}
+    label: string;
+    value: string;
+};
 
 export type TPropsStakeholders = {
     data: IPaginateResponse<TDataStakeholder>;
@@ -92,4 +93,4 @@ type ErrorResponse = {
 export type TPropsFormStakeholder = {
     error: ErrorResponse | null;
     titles: SelectOption[];
-}
+};

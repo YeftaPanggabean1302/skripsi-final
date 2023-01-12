@@ -27,10 +27,10 @@ class StakeholderCrudApplication
      * Fungsi ini untuk membuat data baru stakeholder
      *
      * @param array $attributes
-     * @return Stakeholder
+     * @return \Illuminate\Database\Eloquent\Model
      * @throws \Throwable
      */
-    public function create(array $attributes): Stakeholder
+    public function create(array $attributes): \Illuminate\Database\Eloquent\Model
     {
         return $this->stakeholderService->createWithSync($attributes);
     }
@@ -46,7 +46,7 @@ class StakeholderCrudApplication
     public function update(int $id, array $attributes): void
     {
         $stakeholder = $this->find($id);
-        $this->stakeholderService->updateWithSync($stakeholder, $attributes);
+        $this->stakeholderService->updateWithSync($stakeholder, $attributes, true);
     }
 
     /**

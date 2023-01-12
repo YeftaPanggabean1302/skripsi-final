@@ -420,21 +420,28 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 collapsedWidth={isMobile ? 0 : 80}
                 className="sider main-sider"
             >
-                <Space size={14} className="sider__container">
-                    <img
-                        className="sider__logo"
-                        alt="logo"
-                        src="/images/smi-logo.svg"
-                        width="44px"
-                        height="44px"
-                    />
+                <div style={{ height: "70px" }}>
+                    <Space
+                        size={14}
+                        style={{ display: "none" }}
+                        className="sider__container visible-lg"
+                    >
+                        <img
+                            className="sider__logo"
+                            alt="logo"
+                            src="/images/smi-logo.svg"
+                            width="44px"
+                            height="44px"
+                        />
 
-                    {!collapsed && (
-                        <Text strong className="sider__company__title">
-                            {process.env.MIX_APP_NAME || "SMI TJSL"}
-                        </Text>
-                    )}
-                </Space>
+                        {!collapsed && (
+                            <Text strong className="sider__company__title">
+                                {process.env.MIX_APP_NAME || "SMI TJSL"}
+                            </Text>
+                        )}
+                    </Space>
+                </div>
+
                 <Menu
                     theme="dark"
                     selectedKeys={selectedKeys}
@@ -449,21 +456,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                     background: "#F7F7FD",
                 }}
             >
-                <Header
-                    style={{
-                        padding: 0,
-                        height: "70px",
-                        background: "#007AA9",
-                        borderBottom: "0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        lineHeight: "inherit",
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 10,
-                    }}
-                >
+                <Header className="main-header">
                     <Space
                         direction="horizontal"
                         size={12}
