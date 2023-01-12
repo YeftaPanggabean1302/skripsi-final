@@ -8,7 +8,6 @@ import { Inertia } from "@inertiajs/inertia";
 
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
-import ControlledSwitchInput from "@/Components/Form/ControlledInputs/ControlledSwitchInput";
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
@@ -18,6 +17,7 @@ import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
 
 const schema: yup.SchemaOf<TFormTemplateForm> = yup.object().shape({
     name: yup.string().required("Field name wajib diisi"),
@@ -83,8 +83,8 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
         Inertia.get(`${Route.TemplateForm}/${data.id}`);
     };
 
-    const isActiveOnChange = (checked: boolean) => {
-        setValue("isActive", checked);
+    const isActiveOnChange = (e) => {
+        setValue("isActive", e.target.checked);
     };
 
     return (
@@ -161,7 +161,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                     : []
                             }
                         />
-                        <ControlledSwitchInput
+                        <ControlledCheckboxInput
                             control={control}
                             name="isActive"
                             label="Status"
