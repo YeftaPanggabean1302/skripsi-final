@@ -3,7 +3,6 @@
 use App\Domain\IAM\Constants\PermissionConstant;
 
 return [
-
     'DASHBOARD' => [
         PermissionConstant::DASHBOARD,
         PermissionConstant::DOWNLOAD_CHART_GRAPHIC,
@@ -63,6 +62,12 @@ return [
         PermissionConstant::EDIT_HEADCOUNT,
         PermissionConstant::HAPUS_HEADCOUNT,
     ],
+    'MASTER DATA - WHATSAPP TEMPLATE' => [
+        PermissionConstant::DAFTAR_WHATSAPP_TEMPLATE,
+        PermissionConstant::TAMBAH_WHATSAPP_TEMPLATE,
+        PermissionConstant::DETAIL_WHATSAPP_TEMPLATE,
+        PermissionConstant::EDIT_WHATSAPP_TEMPLATE,
+    ],
     'USER MANAGEMENT - USER' => [
         PermissionConstant::DAFTAR_USER,
         PermissionConstant::TAMBAH_USER,
@@ -94,13 +99,11 @@ return [
         PermissionConstant::HAPUS_PROPOSAL,
         PermissionConstant::PROSES_FSA,
         PermissionConstant::DETAIL_FSA,
-        PermissionConstant::EDIT_FSA,
         PermissionConstant::KEPUTUSAN_FSA,
         PermissionConstant::DOWNLOAD_FSA_FINAL,
         PermissionConstant::UPLOAD_FSA_FINAL,
         PermissionConstant::PROSES_SURVEY_LAPANGAN,
         PermissionConstant::DETAIL_SURVEY_LAPANGAN,
-        PermissionConstant::EDIT_SURVEY_LAPANGAN,
         PermissionConstant::KEPUTUSAN_SURVEY_LAPANGAN,
         PermissionConstant::DOWNLOAD_SURVEY_FINAL,
         PermissionConstant::UPLOAD_SURVEY_LAPANGAN_FINAL,
@@ -118,7 +121,6 @@ return [
         PermissionConstant::EDIT_MEMO_PENYALURAN,
         PermissionConstant::HAPUS_MEMO_PENYALURAN,
         PermissionConstant::KEPUTUSAN_MEMO_PENYALURAN,
-        PermissionConstant::DOWNLOAD_MEMO_PENYALURAN_FINAL,
         PermissionConstant::UPLOAD_MEMO_PENYALURAN_FINAL,
     ],
     'TRANSAKSI - FPKK' => [
@@ -128,21 +130,21 @@ return [
         PermissionConstant::EDIT_FPKK,
         PermissionConstant::HAPUS_FPKK,
         PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT,
-        PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT,
         PermissionConstant::KEPUTUSAN_FPKK,
-        PermissionConstant::DOWNLOAD_FPKK_FINAL,
         PermissionConstant::UPLOAD_FPKK_FINAL,
+    ],
+    'TRANSAKSI - DRAFT PKS' => [
+        PermissionConstant::DAFTAR_DRAFT_PKS,
+        PermissionConstant::TAMBAH_DRAFT_PKS,
+        PermissionConstant::DETAIL_DRAFT_PKS,
+        PermissionConstant::EDIT_DRAFT_PKS,
+        PermissionConstant::HAPUS_DRAFT_PKS,
     ],
     'TRANSAKSI - PKS' => [
         PermissionConstant::DAFTAR_PKS,
-        PermissionConstant::TAMBAH_PKS,
-        PermissionConstant::TAMBAH_LINK_DOKUMEN_PENDUKUNG,
-        PermissionConstant::EDIT_LINK_DOKUMEN_PENDUKUNG,
         PermissionConstant::DETAIL_PKS,
         PermissionConstant::EDIT_PKS,
-        PermissionConstant::HAPUS_PKS,
         PermissionConstant::KEPUTUSAN_PKS,
-        PermissionConstant::DOWNLOAD_PKS_FINAL,
         PermissionConstant::UPLOAD_PKS_FINAL,
         PermissionConstant::UPLOAD_PKS_VERBAL,
     ],
@@ -157,7 +159,6 @@ return [
     ],
     'TRANSAKSI - LEGAL REVIEW' => [
         PermissionConstant::PENUNJUKKAN_PIC_LEGAL_REVIEW,
-        PermissionConstant::DOWNLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL,
         PermissionConstant::UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL,
         PermissionConstant::DAFTAR_LEGAL_REVIEW,
         PermissionConstant::TAMBAH_LEGAL_REVIEW,
@@ -165,7 +166,6 @@ return [
         PermissionConstant::EDIT_LEGAL_REVIEW,
         PermissionConstant::HAPUS_LEGAL_REVIEW,
         PermissionConstant::KEPUTUSAN_LEGAL_REVIEW,
-        PermissionConstant::DOWNLOAD_LEGAL_REVIEW_FINAL,
         PermissionConstant::UPLOAD_LEGAL_REVIEW_FINAL,
     ],
     'TRANSAKSI - BAST' => [
@@ -175,7 +175,6 @@ return [
         PermissionConstant::EDIT_BAST,
         PermissionConstant::HAPUS_BAST,
         PermissionConstant::KEPUTUSAN_BAST,
-        PermissionConstant::DOWNLOAD_BAST_FINAL,
         PermissionConstant::UPLOAD_BAST_FINAL,
     ],
     'TRASAKSI - SPM/PUM' => [
@@ -185,7 +184,6 @@ return [
         PermissionConstant::EDIT_SPMPUM,
         PermissionConstant::HAPUS_SPMPUM,
         PermissionConstant::KEPUTUSAN_SPMPUM,
-        PermissionConstant::DOWNLOAD_SPMPUM_FINAL,
         PermissionConstant::UPLOAD_SPMPUM_FINAL,
     ],
     'TRANSAKSI - PEMANTAUAN PROGRAM' => [
@@ -194,33 +192,13 @@ return [
         PermissionConstant::DETAIL_PEMANTAUAN_PROGRAM,
         PermissionConstant::EDIT_PEMANTAUAN_PROGRAM,
         PermissionConstant::HAPUS_PEMANTAUAN_PROGRAM,
-        PermissionConstant::TAMBAH_LAPORAN_DOKUMENTASI_KEGIATAN,
-        PermissionConstant::EDIT_LAPORAN_DOKUMENTASI_KEGIATAN,
-    ],
-    'LOG - AUDIT TRAIL' => [
-        PermissionConstant::DASHBOARD_AUDIT_TRAIL,
-        PermissionConstant::DAFTAR_AUDIT_TRAIL,
-        PermissionConstant::DETAIL_AUDIT_TRAIL,
-        PermissionConstant::DOWNLOAD_DAFTAR_AUDIT_TRAIL,
-    ],
-    'LAPORAN - WORKFLOW PROCESS' => [
-        PermissionConstant::DAFTAR_WORKFLOW_PROCESS,
-        PermissionConstant::DETAIL_WORKFLOW_PROCESS,
-    ],
-    'LAPORAN - PEMANTAUAN PROGRAM' => [
-        PermissionConstant::LAPORAN_DAFTAR_PEMANTAUAN_PROGRAM,
-        PermissionConstant::LAPORAN_DETAIL_PEMANTAUAN_PROGRAM,
     ],
     'LAPORAN - BERDASARKAN SEKTOR' => [
-        PermissionConstant::REKAP_PROPOSAL_BERDASAR_SEKTOR,
-        PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR,
-        PermissionConstant::REKAP_PANTAUAN_PROGRAM_BERDASAR_SEKTOR,
-        PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR,
+        PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_SEKTOR,
+        PermissionConstant::DAFTAR_LAPORAN_TAHAPAN_BERDASARKAN_SEKTOR,
+        PermissionConstant::DAFTAR_LAPORAN_ALOKASI_KOMITMEN_REALISASI_BERDASARKAN_SEKTOR,
     ],
     'LAPORAN - BERDASARKAN STAKEHOLDER' => [
-        PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER,
-        PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_STAKEHOLDER,
-        PermissionConstant::REKAP_PANTAUAN_PROGRAM_BERDASAR_STAKEHOLDER,
-        PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_STAKEHOLDER,
+        PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER,
     ],
 ];

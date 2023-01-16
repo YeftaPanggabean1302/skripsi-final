@@ -141,16 +141,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->get('/{proposal_id}/fsa-process', 'FsaController@process')->name('proposals.fsa.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_FSA)->post('/{proposal_id}/fsa-process', 'FsaController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FSA_FINAL)->post('/{proposal_id}/fsa-final-upload/{id}', 'FsaController@finalUpload');
-        Route::middleware('permission:' . PermissionConstant::EDIT_FSA)->get('/{proposal_id}/fsa-update/{id}', 'FsaController@edit')->name('proposals.fsa.edit');
-        Route::middleware('permission:' . PermissionConstant::EDIT_FSA)->put('/{proposal_id}/fsa-update/{id}', 'FsaController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FSA)->get('/{proposal_id}/fsa-detail/{id}', 'FsaController@show')->name('proposals.fsa.show');
         Route::middleware('permission:' . PermissionConstant::DETAIL_FSA . '|' . PermissionConstant::KEPUTUSAN_FSA)->post('/{proposal_id}/fsa-approval/{id}', 'FsaController@approval');
         // SURVEY
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-process', 'SurveyController@process')->name('proposals.survey.process');
         Route::middleware('permission:' . PermissionConstant::PROSES_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-process', 'SurveyController@processSubmited');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_SURVEY_LAPANGAN_FINAL)->post('/{proposal_id}/survey-final-upload/{id}', 'SurveyController@finalUpload');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-update/{id}', 'SurveyController@edit')->name('proposals.survey.edit');
-        Route::middleware('permission:' . PermissionConstant::EDIT_SURVEY_LAPANGAN)->put('/{proposal_id}/survey-update/{id}', 'SurveyController@update');
         Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN)->get('/{proposal_id}/survey-detail/{id}', 'SurveyController@show')->name('proposals.survey.show');
         Route::middleware('permission:' . PermissionConstant::DETAIL_SURVEY_LAPANGAN . '|' . PermissionConstant::KEPUTUSAN_SURVEY_LAPANGAN)->post('/{proposal_id}/survey-approval/{id}', 'SurveyController@approval');
         // ASSESSMENT
@@ -208,14 +204,14 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => '/draft-pks', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PKS)->get('/', 'DraftPksController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->get('/create', 'DraftPksController@create');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_PKS)->get('/{id}', 'DraftPksController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->get('/update/{id}', 'DraftPksController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_DRAFT_PKS)->get('/', 'DraftPksController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->get('/create', 'DraftPksController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_DRAFT_PKS)->get('/{id}', 'DraftPksController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/update/{id}', 'DraftPksController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_PKS)->post('/create', 'DraftPksController@store');
-        Route::middleware('permission:' . PermissionConstant::EDIT_PKS)->put('/update/{id}', 'DraftPksController@update');
-        Route::middleware('permission:' . PermissionConstant::HAPUS_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->post('/create', 'DraftPksController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->put('/update/{id}', 'DraftPksController@update');
+        Route::middleware('permission:' . PermissionConstant::HAPUS_DRAFT_PKS)->delete('/delete/{id}', 'DraftPksController@delete');
     });
 
     Route::group(['prefix' => '/legal-review-submissions', 'namespace' => 'App\Http\Controllers\Transaction'], function () {
@@ -242,7 +238,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->get('/update/{id}', 'FpkkController@edit');
         Route::middleware('permission:' . PermissionConstant::EDIT_FPKK)->get('/revision/{id}', 'FpkkController@revision');
         Route::middleware('permission:' . PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT)->get('/{id}/create-headcount', 'FpkkController@createHeadcount');
-        Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->get('/{id}/headcount-approval', 'FpkkController@decisionHeadcount');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->get('/{id}/approval', 'FpkkController@decision');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->get('/final/{id}', 'FpkkController@final');
 
@@ -251,7 +246,6 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::HAPUS_FPKK)->delete('/delete/{id}', 'FpkkController@delete');
         Route::middleware('permission:' . PermissionConstant::KEPUTUSAN_FPKK)->post('/approval/{id}', 'FpkkController@approval');
         Route::middleware('permission:' . PermissionConstant::MENAMBAH_BEBAN_HEADCOUNT)->post('/{id}/add-headcount', 'FpkkController@addHeadcount');
-        Route::middleware('permission:' . PermissionConstant::MENYETUJUI_BEBAN_HEADCOUNT)->post('/{id}/headcount-approval', 'FpkkController@headcountApproval');
         Route::middleware('permission:' . PermissionConstant::UPLOAD_FPKK_FINAL)->post('/{id}/upload-final', 'FpkkController@finalUpload');
     });
 
@@ -313,13 +307,13 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => '/reports', 'namespace' => 'App\Http\Controllers\Report'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector', 'ReportController@sectorIndex');
-        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_SEKTOR)->get('/sector/recap', 'ReportController@sectorRecapIndex');
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR)->get('/sector/budget', 'ReportController@sectorBudgetIndex');
-        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/budget', 'ReportController@stakeholderBudgetIndex');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_TAHAPAN_BERDASARKAN_SEKTOR)->get('/sector', 'ReportController@sectorIndex');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_ALOKASI_KOMITMEN_REALISASI_BERDASARKAN_SEKTOR)->get('/sector/recap', 'ReportController@sectorRecapIndex');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_SEKTOR)->get('/sector/budget', 'ReportController@sectorBudgetIndex');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER)->get('/stakeholders/budget', 'ReportController@stakeholderBudgetIndex');
 
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR)->get('/sector/download', 'ReportController@downloadReport');
-        Route::middleware('permission:' . PermissionConstant::REKAP_PROPOSAL_BERDASAR_STAKEHOLDER)->get('/stakeholders/download', 'ReportController@downloadStakeholder');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_TAHAPAN_BERDASARKAN_SEKTOR . '|' . PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_SEKTOR . '|' . PermissionConstant::DAFTAR_LAPORAN_ALOKASI_KOMITMEN_REALISASI_BERDASARKAN_SEKTOR)->get('/sector/download', 'ReportController@downloadReport');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER)->get('/stakeholders/download', 'ReportController@downloadStakeholder');
     });
 
     Route::group(['prefix' => '/reminders', 'namespace' => 'App\Http\Controllers\Notification'], function () {
@@ -347,13 +341,13 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::group(['prefix' => '/whatsapp-templates', 'namespace' => 'App\Http\Controllers\Notification'], function () {
-        Route::middleware('permission:' . PermissionConstant::DAFTAR_TEMPLATE_NOTIFIKASI)->get('/', 'WhatsappTemplateController@index');
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->get('/create', 'WhatsappTemplateController@create');
-        Route::middleware('permission:' . PermissionConstant::DETAIL_TEMPLATE_NOTIFIKASI)->get('/{id}', 'WhatsappTemplateController@show');
-        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->get('/update/{id}', 'WhatsappTemplateController@edit');
+        Route::middleware('permission:' . PermissionConstant::DAFTAR_WHATSAPP_TEMPLATE)->get('/', 'WhatsappTemplateController@index');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_WHATSAPP_TEMPLATE)->get('/create', 'WhatsappTemplateController@create');
+        Route::middleware('permission:' . PermissionConstant::DETAIL_WHATSAPP_TEMPLATE)->get('/{id}', 'WhatsappTemplateController@show');
+        Route::middleware('permission:' . PermissionConstant::EDIT_WHATSAPP_TEMPLATE)->get('/update/{id}', 'WhatsappTemplateController@edit');
 
-        Route::middleware('permission:' . PermissionConstant::TAMBAH_TEMPLATE_NOTIFIKASI)->post('/create', 'WhatsappTemplateController@store');
-        Route::middleware('permission:' . PermissionConstant::EDIT_TEMPLATE_NOTIFIKASI)->put('/update/{id}', 'WhatsappTemplateController@update');
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_WHATSAPP_TEMPLATE)->post('/create', 'WhatsappTemplateController@store');
+        Route::middleware('permission:' . PermissionConstant::EDIT_WHATSAPP_TEMPLATE)->put('/update/{id}', 'WhatsappTemplateController@update');
     });
 });
 
