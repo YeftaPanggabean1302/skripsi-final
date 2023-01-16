@@ -120,25 +120,32 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
         permissionKeys.includes(Permission.daftarLegalReview.toString()) &&
             getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
     ].filter((e) => e);
+
     const reportChildItems = [
-        permissionKeys.includes(Permission.daftarLaporanTahapanSektor) &&
+        permissionKeys.includes(
+            Permission.daftarLaporanTahapanBerdasarkanSektor,
+        ) &&
             getItem(
                 <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
                 Route.ReportSector,
             ),
-        permissionKeys.includes(Permission.daftarLaporanAnggaranSektor) &&
+        permissionKeys.includes(
+            Permission.daftarLaporanAnggaranBerdasarkanSektor,
+        ) &&
             getItem(
                 <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
                 Route.ReportSectorBudget,
             ),
         permissionKeys.includes(
-            Permission.daftarLaporanAlokasiKomitmenSektor,
+            Permission.daftarLaporanAlokasiKomitmenRealisasiBerdasarkanSektor,
         ) &&
             getItem(
                 <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
                 Route.ReportSectorRecap,
             ),
-        permissionKeys.includes(Permission.daftarLaporanAnggaranStakeholder) &&
+        permissionKeys.includes(
+            Permission.daftarLaporanAnggaranBerdasarkanStakeholder,
+        ) &&
             getItem(
                 <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
                 Route.ReportStakeholderBudget,
