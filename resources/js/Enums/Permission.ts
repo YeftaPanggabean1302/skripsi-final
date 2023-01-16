@@ -218,4 +218,10 @@ export enum Permission {
     daftarProposalBerdasarkanStakeholder = "daftar-proposal-berdasarkan-stakeholder",
     rekapPantauanProgramBerdasarStakeholder = "rekap-pantauan-program-berdasar-stakeholder",
     daftarPantauanProgramBerdasarStakeholder = "daftar-pantauan-program-berdasar-stakeholder",
+
+    // LAPORAN
+    daftarLaporanTahapanSektor = "daftar-laporan-tahapan-sektor",
+    daftarLaporanAnggaranSektor = "daftar-laporan-anggaran-sektor",
+    daftarLaporanAlokasiKomitmenSektor = "daftar-laporan-alokasi-komitmen-sektor",
+    daftarLaporanAnggaranStakeholder = "daftar-laporan-anggaran-stakeholder",
 }

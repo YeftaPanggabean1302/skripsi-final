@@ -96,7 +96,7 @@ const BastFinalUpload = (props: BastFinalUploadProps): JSX.Element => {
                                     >
                                         <UploadFileInput
                                             module="basts"
-                                            prefix="basts"
+                                            prefix="final"
                                             placeholder="Tambah File"
                                             fileVersion={1}
                                             accept={pdfFileType}
