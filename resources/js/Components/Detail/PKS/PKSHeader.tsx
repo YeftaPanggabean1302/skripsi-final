@@ -59,8 +59,11 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
         checkPermission(permissions, Permission.editPks) &&
         (pks?.status === PKSStatus.ProcessUpdatePKS ||
             pks?.status === PKSStatus.FeedbackPKS ||
-            pks?.status === PKSStatus.ApprovedPKS ||
             pks?.status === PKSStatus.DraftPKS);
+
+    const isHasPermissionEditNumber =
+        checkPermission(permissions, Permission.editPks) &&
+        pks?.status === PKSStatus.ApprovedPKS;
 
     const isHasPermissionDownload =
         pks?.status === PKSStatus.UploadVerbalSheetPKS &&
@@ -158,6 +161,16 @@ const PKSHeader: React.FC<IPKSHeaderProps> = ({
                     </Space>
                 )}
 
+                {isHasPermissionEditNumber && (
+                    <Space>
+                        <Button
+                            style={{ marginLeft: "0.5rem" }}
+                            onClick={handleEdit}
+                        >
+                            Edit Nomor
+                        </Button>
+                    </Space>
+                )}
                 {isHasPermissionEdit && (
                     <Space>
                         <Button
