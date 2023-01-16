@@ -1,6 +1,6 @@
-Dashboard ,Dashboard
-Dashboard ,Download Chart Graphic
-Dashboard ,Pengaturan Tampilan Dashboard
+Dashboard,Dashboard
+Dashboard,Download Chart Graphic
+Dashboard,Pengaturan Tampilan Dashboard
 Sektor,Daftar Sektor
 Sektor,Tambah Sektor
 Sektor,Detail Sektor
@@ -34,6 +34,15 @@ Stakeholder,Tambah Stakeholder
 Stakeholder,Detail Stakeholder
 Stakeholder,Edit Stakeholder
 Stakeholder,Hapus Stakeholder
+Headcount,Daftar Headcount
+Headcount,Detail Headcount
+Headcount,Tambah Headcount
+Headcount,Edit Headcount
+Headcount,Hapus Headcount
+Whatsapp Template,Daftar Whatsapp Template
+Whatsapp Template,Detail Whatsapp Template
+Whatsapp Template,Tambah Whatsapp Template
+Whatsapp Template,Edit Whatsapp Template
 User,Daftar User
 User,Tambah User
 User,Edit User
@@ -58,13 +67,11 @@ Proposal,Edit Proposal
 Proposal,Hapus Proposal
 Proposal,Proses FSA
 Proposal,Detail FSA
-Proposal,Edit FSA
 Proposal,Keputusan FSA
 Proposal,Download FSA Final
 Proposal,Upload FSA Final
 Proposal,Proses Survey Lapangan
 Proposal,Detail Survey Lapangan
-Proposal,Edit Survey Lapangan
 Proposal,Keputusan Survey Lapangan
 Proposal,Download Survey Final
 Proposal,Upload Survey Lapangan Final
@@ -80,7 +87,6 @@ Memo Penyaluran,Detail Memo Penyaluran
 Memo Penyaluran,Edit Memo Penyaluran
 Memo Penyaluran,Hapus Memo Penyaluran
 Memo Penyaluran,Keputusan Memo Penyaluran
-Memo Penyaluran,Download Memo Penyaluran Final
 Memo Penyaluran,Upload Memo Penyaluran Final
 FPKK,Daftar FPKK
 FPKK,Tambah FPKK
@@ -90,17 +96,17 @@ FPKK,Hapus FPKK
 FPKK,Menambah Beban Headcount
 FPKK,Menyetujui Beban Headcount
 FPKK,Keputusan FPKK
-FPKK,Download FPKK Final
 FPKK,Upload FPKK Final
+Draft PKS,Daftar Draft PKS
+Draft PKS,Tambah Draft PKS
+Draft PKS,Edit Draft PKS
+Draft PKS,Hapus Draft PKS
+Draft PKS,Detail Draft PKS
 PKS,Daftar PKS
 PKS,Tambah PKS
-PKS,Tambah Link Dokumen Pendukung
-PKS,Edit Link Dokumen Pendukung
 PKS,Detail PKS
 PKS,Edit PKS
-PKS,Hapus PKS
 PKS,Keputusan PKS
-PKS,Download PKS Final
 PKS,Upload PKS Final
 PKS,Upload PKS Verbal
 Pengajuan Legal Review,Daftar Pengajuan Legal Review
@@ -110,7 +116,6 @@ Pengajuan Legal Review,Edit Pengajuan Legal Review
 Pengajuan Legal Review,Hapus Pengajuan Legal Review
 Pengajuan Legal Review,Keputusan Pengajuan Legal Review
 Pengajuan Legal Review,Penunjukkan PIC Legal Review
-Pengajuan Legal Review,Download Pengajuan Legal Review Final
 Pengajuan Legal Review,Upload Pengajuan Legal Review Final
 Legal Review,Daftar Legal Review
 Legal Review,Tambah Legal Review
@@ -118,7 +123,6 @@ Legal Review,Detail Legal Review
 Legal Review,Edit Legal Review
 Legal Review,Hapus Legal Review
 Legal Review,Keputusan Legal Review
-Legal Review,Download Legal Review Final
 Legal Review,Upload Legal Review Final
 BAST,Daftar BAST
 BAST,Tambah BAST
@@ -126,7 +130,6 @@ BAST,Detail BAST
 BAST,Edit BAST
 BAST,Hapus BAST
 BAST,Keputusan BAST
-BAST,Download BAST Final
 BAST,Upload BAST Final
 SPM/PUM,Daftar SPM/PUM
 SPM/PUM,Tambah SPM/PUM
@@ -134,33 +137,13 @@ SPM/PUM,Detail SPM/PUM
 SPM/PUM,Edit SPM/PUM
 SPM/PUM,Hapus SPM/PUM
 SPM/PUM,Keputusan SPM/PUM
-SPM/PUM,Download SPM/PUM Final
 SPM/PUM,Upload SPM/PUM Final
 Pemantauan Program,Daftar Pemantauan Program
 Pemantauan Program,Tambah Pemantauan Program
 Pemantauan Program,Detail Pemantauan Program
 Pemantauan Program,Edit Pemantauan Program
 Pemantauan Program,Hapus Pemantauan Program
-Pemantauan Program,Tambah Laporan Dokumentasi Kegiatan
-Pemantauan Program,Edit Laporan Dokumentasi Kegiatan
-Audit Trail,Dashboard Audit Trail
-Audit Trail,Daftar Audit Trail
-Audit Trail,Detail Audit Trail
-Audit Trail,Download Daftar Audit Trail
-Workflow Process,Daftar Workflow Process
-Workflow Process,Detail Workflow Process
-Laporan Pemantauan Program,Laporan Daftar Pemantauan Program
-Laporan Pemantauan Program,Laporan Detail Pemantauan Program
-Laporan berdasar Sektor,Rekap Proposal berdasar Sektor
-Laporan berdasar Sektor,Daftar Proposal berdasarkan Sektor
-Laporan berdasar Sektor,Rekap Pantauan Program berdasar Sektor
-Laporan berdasar Sektor,Daftar Pantauan Program berdasar Sektor
-Laporan berdasar Stakeholder,Rekap Proposal berdasar Stakeholder
-Laporan berdasar Stakeholder,Daftar Proposal berdasarkan Stakeholder
-Laporan berdasar Stakeholder,Rekap Pantauan Program berdasar Stakeholder
-Laporan berdasar Stakeholder,Daftar Pantauan Program berdasar Stakeholder
-Headcount,Daftar Headcount
-Headcount,Tambah Headcount
-Heacount,Detail Headcount
-Headcount,Edit Headcount
-Headcount,Hapus Headcount
+Laporan berdasarkan Sektor,Daftar Laporan Tahapan berdasarkan Sektor
+Laporan berdasarkan Sektor,Daftar Laporan Anggaran berdasarkan Sektor
+Laporan berdasarkan Sektor,Daftar Laporan Alokasi Komitmen Realisasi berdasarkan Sektor
+Laporan berdasarkan Stakeholder,Daftar Laporan Anggaran berdasarkan Stakeholder

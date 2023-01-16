@@ -59,6 +59,12 @@ export enum Permission {
     editHeadcount = "edit-headcount",
     hapusHeadcount = "hapus-headcount",
 
+    // MASTER DATA - WHATSAPP TEMPLATE
+    daftarWhatsappTemplate = "daftar-whatsapp-template",
+    tambahWhatsappTemplate = "tambah-whatsapp-template",
+    detailWhatsappTemplate = "detail-whatsapp-template",
+    editWhatsappTemplate = "edit-whatsapp-template",
+
     // USER MANAGEMENT - USER
     daftarUser = "daftar-user",
     tambahUser = "tambah-user",
@@ -130,11 +136,15 @@ export enum Permission {
     downloadFpkkFinal = "download-fpkk-final",
     uploadFpkkFinal = "upload-fpkk-final",
 
+    // TRANSAKSI - DRAFT PKS
+    daftarDraftPks = "daftar-draft-pks",
+    tambahDraftPks = "tambah-draft-pks",
+    detailDraftPks = "detail-draft-pks",
+    editDraftPks = "edit-draft-pks",
+
     // TRANSAKSI - PKS
     daftarPks = "daftar-pks",
     tambahPks = "tambah-pks",
-    tambahLinkDokumenPendukung = "tambah-link-dokumen-pendukung",
-    editLinkDokumenPendukung = "edit-link-dokumen-pendukung",
     detailPks = "detail-pks",
     editPks = "edit-pks",
     hapusPks = "hapus-pks",
@@ -207,21 +217,9 @@ export enum Permission {
     laporanDaftarPemantauanProgram = "laporan-daftar-pemantauan-program",
     laporanDetailPemantauanProgram = "laporan-detail-pemantauan-program",
 
-    // LAPORAN - BERDASARKAN SEKTOR
-    rekapProposalBerdasarSektor = "rekap-proposal-berdasar-sektor",
-    daftarProposalBerdasarkanSektor = "daftar-proposal-berdasarkan-sektor",
-    rekapPantauanProgramBerdasarSektor = "rekap-pantauan-program-berdasar-sektor",
-    daftarPantauanProgramBerdasarSektor = "daftar-pantauan-program-berdasar-sektor",
-
-    // LAPORAN - BERDASARKAN STAKEHOLDER
-    rekapProposalBerdasarStakeholder = "rekap-proposal-berdasar-stakeholder",
-    daftarProposalBerdasarkanStakeholder = "daftar-proposal-berdasarkan-stakeholder",
-    rekapPantauanProgramBerdasarStakeholder = "rekap-pantauan-program-berdasar-stakeholder",
-    daftarPantauanProgramBerdasarStakeholder = "daftar-pantauan-program-berdasar-stakeholder",
-
     // LAPORAN
     daftarLaporanTahapanBerdasarkanSektor = "daftar-laporan-tahapan-berdasarkan-sektor",
     daftarLaporanAnggaranBerdasarkanSektor = "daftar-laporan-anggaran-berdasarkan-sektor",
-    daftarLaporanAlokasiKomitmenRealisasiBerdasarkanSektor = "daftar-Laporan-alokasi-komitment-realisasi-berdasarkan-sektor",
-    daftarLaporanAnggaranBerdasarkanStakeholder = "daftar-Laporan-anggaran-berdasarkan-stakeholder",
+    daftarLaporanAlokasiKomitmenRealisasiBerdasarkanSektor = "daftar-laporan-alokasi-komitmen-realisasi-berdasarkan-sektor",
+    daftarLaporanAnggaranBerdasarkanStakeholder = "daftar-laporan-anggaran-berdasarkan-stakeholder",
 }

@@ -207,7 +207,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                               Route.TemplateForm,
                           ),
                       permissionKeys.includes(
-                          Permission.daftarTemplateNotifikasi.toString(),
+                          Permission.daftarWhatsappTemplate.toString(),
                       ) &&
                           getItem(
                               <SubMenuLabel label="Whatsapp Template" />,
@@ -284,17 +284,23 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                       <MenuIcon icon={<LegalizationIcon />} />,
                       legalReviewChildItems,
                   ),
-              permissionKeys.includes(Permission.daftarPks.toString()) &&
+              (permissionKeys.includes(Permission.daftarDraftPks.toString()) ||
+                  permissionKeys.includes(Permission.daftarPks.toString())) &&
                   getItem(
                       <MenuLabel label="PKS" />,
-                      "#PKS",
+                      "#DRAFT-PKS-PKS",
                       <MenuIcon icon={<PksIcon />} />,
                       [
-                          getItem(
-                              <SubMenuLabel label="Draft PKS" />,
-                              Route.DraftPKS,
-                          ),
-                          getItem(<SubMenuLabel label="PKS" />, Route.PKS),
+                          permissionKeys.includes(
+                              Permission.daftarDraftPks.toString(),
+                          ) &&
+                              getItem(
+                                  <SubMenuLabel label="Draft PKS" />,
+                                  Route.DraftPKS,
+                              ),
+                          permissionKeys.includes(
+                              Permission.daftarPks.toString(),
+                          ) && getItem(<SubMenuLabel label="PKS" />, Route.PKS),
                       ],
                   ),
               permissionKeys.includes(Permission.daftarBast.toString()) &&

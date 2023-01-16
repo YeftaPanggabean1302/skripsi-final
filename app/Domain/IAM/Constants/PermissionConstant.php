@@ -63,6 +63,12 @@ class PermissionConstant
     const EDIT_HEADCOUNT = 'edit-headcount';
     const HAPUS_HEADCOUNT = 'hapus-headcount';
 
+    // MASTER DATA - WHATSAPP TEMPLATE
+    const DAFTAR_WHATSAPP_TEMPLATE  = 'daftar-whatsapp-template';
+    const TAMBAH_WHATSAPP_TEMPLATE = 'tambah-whatsapp-template';
+    const DETAIL_WHATSAPP_TEMPLATE = 'detail-whatsapp-template';
+    const EDIT_WHATSAPP_TEMPLATE = 'edit-whatsapp-template';
+
     // USER MANAGEMENT - USER
     const DAFTAR_USER = 'daftar-user';
     const TAMBAH_USER = 'tambah-user';
@@ -94,13 +100,11 @@ class PermissionConstant
     const HAPUS_PROPOSAL = 'hapus-proposal';
     const PROSES_FSA = 'proses-fsa';
     const DETAIL_FSA = 'detail-fsa';
-    const EDIT_FSA = 'edit-fsa';
     const KEPUTUSAN_FSA = 'keputusan-fsa';
     const DOWNLOAD_FSA_FINAL = 'download-fsa-final';
     const UPLOAD_FSA_FINAL = 'upload-fsa-final';
     const PROSES_SURVEY_LAPANGAN = 'proses-survey-lapangan';
     const DETAIL_SURVEY_LAPANGAN = 'detail-survey-lapangan';
-    const EDIT_SURVEY_LAPANGAN = 'edit-survey-lapangan';
     const KEPUTUSAN_SURVEY_LAPANGAN = 'keputusan-survey-lapangan';
     const DOWNLOAD_SURVEY_FINAL = 'download-survey-final';
     const UPLOAD_SURVEY_LAPANGAN_FINAL = 'upload-survey-lapangan-final';
@@ -118,7 +122,6 @@ class PermissionConstant
     const EDIT_MEMO_PENYALURAN = 'edit-memo-penyaluran';
     const HAPUS_MEMO_PENYALURAN = 'hapus-memo-penyaluran';
     const KEPUTUSAN_MEMO_PENYALURAN = 'keputusan-memo-penyaluran';
-    const DOWNLOAD_MEMO_PENYALURAN_FINAL = 'download-memo-penyaluran-final';
     const UPLOAD_MEMO_PENYALURAN_FINAL = 'upload-memo-penyaluran-final';
 
     // TRANSAKSI - FPKK
@@ -128,22 +131,21 @@ class PermissionConstant
     const EDIT_FPKK = 'edit-fpkk';
     const HAPUS_FPKK = 'hapus-fpkk';
     const MENAMBAH_BEBAN_HEADCOUNT = 'menambah-beban-headcount';
-    const EDIT_BEBAN_HEADCOUNT = 'edit-beban-headcount';
-    const MENYETUJUI_BEBAN_HEADCOUNT = 'menyetujui-beban-headcount';
     const KEPUTUSAN_FPKK = 'keputusan-fpkk';
-    const DOWNLOAD_FPKK_FINAL = 'download-fpkk-final';
     const UPLOAD_FPKK_FINAL = 'upload-fpkk-final';
+
+    // TRANSAKSI - DRAFT PKS
+    const DAFTAR_DRAFT_PKS = 'daftar-draft-pks';
+    const TAMBAH_DRAFT_PKS = 'tambah-draft-pks';
+    const EDIT_DRAFT_PKS = 'edit-draft-pks';
+    const DETAIL_DRAFT_PKS = 'detail-draft-pks';
+    const HAPUS_DRAFT_PKS = 'hapus-draft-pks';
 
     // TRANSAKSI - PKS
     const DAFTAR_PKS = 'daftar-pks';
-    const TAMBAH_PKS = 'tambah-pks';
-    const TAMBAH_LINK_DOKUMEN_PENDUKUNG = 'tambah-link-dokumen-pendukung';
-    const EDIT_LINK_DOKUMEN_PENDUKUNG = 'edit-link-dokumen-pendukung';
     const DETAIL_PKS = 'detail-pks';
     const EDIT_PKS = 'edit-pks';
-    const HAPUS_PKS = 'hapus-pks';
     const KEPUTUSAN_PKS = 'keputusan-pks';
-    const DOWNLOAD_PKS_FINAL = 'download-pks-final';
     const UPLOAD_PKS_FINAL = 'upload-pks-final';
     const UPLOAD_PKS_VERBAL = 'upload-pks-verbal';
 
@@ -155,7 +157,6 @@ class PermissionConstant
     const HAPUS_PENGAJUAN_LEGAL_REVIEW = 'hapus-pengajuan-legal-review';
     const KEPUTUSAN_PENGAJUAN_LEGAL_REVIEW = 'keputusan-pengajuan-legal-review';
     const PENUNJUKKAN_PIC_LEGAL_REVIEW = 'penunjukkan-pic-legal-review';
-    const DOWNLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'download-pengajuan-legal-review-final';
     const UPLOAD_PENGAJUAN_LEGAL_REVIEW_FINAL = 'upload-pengajuan-legal-review-final';
 
     // TRANSAKSI - LEGAL REVIEW
@@ -165,7 +166,6 @@ class PermissionConstant
     const EDIT_LEGAL_REVIEW = 'edit-legal-review';
     const HAPUS_LEGAL_REVIEW = 'hapus-legal-review';
     const KEPUTUSAN_LEGAL_REVIEW = 'keputusan-legal-review';
-    const DOWNLOAD_LEGAL_REVIEW_FINAL = 'download-legal-review-final';
     const UPLOAD_LEGAL_REVIEW_FINAL = 'upload-legal-review-final';
 
     // TRANSAKSI - BAST
@@ -175,7 +175,6 @@ class PermissionConstant
     const EDIT_BAST = 'edit-bast';
     const HAPUS_BAST = 'hapus-bast';
     const KEPUTUSAN_BAST = 'keputusan-bast';
-    const DOWNLOAD_BAST_FINAL = 'download-bast-final';
     const UPLOAD_BAST_FINAL = 'upload-bast-final';
 
     // TRASAKSI - SPM/PUM
@@ -185,7 +184,6 @@ class PermissionConstant
     const EDIT_SPMPUM = 'edit-spmpum';
     const HAPUS_SPMPUM = 'hapus-spmpum';
     const KEPUTUSAN_SPMPUM = 'keputusan-spmpum';
-    const DOWNLOAD_SPMPUM_FINAL = 'download-spmpum-final';
     const UPLOAD_SPMPUM_FINAL = 'upload-spmpum-final';
 
     // TRANSAKSI - PEMANTAUAN PROGRAM
@@ -194,32 +192,12 @@ class PermissionConstant
     const DETAIL_PEMANTAUAN_PROGRAM = 'detail-pemantauan-program';
     const EDIT_PEMANTAUAN_PROGRAM = 'edit-pemantauan-program';
     const HAPUS_PEMANTAUAN_PROGRAM = 'hapus-pemantauan-program';
-    const TAMBAH_LAPORAN_DOKUMENTASI_KEGIATAN = 'tambah-laporan-dokumentasi-kegiatan';
-    const EDIT_LAPORAN_DOKUMENTASI_KEGIATAN = 'edit-laporan-dokumentasi-kegiatan';
-
-    // LOG - AUDIT TRAIL
-    const DASHBOARD_AUDIT_TRAIL = 'dashboard-audit-trail';
-    const DAFTAR_AUDIT_TRAIL = 'daftar-audit-trail';
-    const DETAIL_AUDIT_TRAIL = 'detail-audit-trail';
-    const DOWNLOAD_DAFTAR_AUDIT_TRAIL = 'download-daftar-audit-trail';
-
-    // LAPORAN - WORKFLOW PROCESS
-    const DAFTAR_WORKFLOW_PROCESS = 'daftar-workflow-process';
-    const DETAIL_WORKFLOW_PROCESS = 'detail-workflow-process';
-
-    // LAPORAN - PEMANTAUAN PROGRAM
-    const LAPORAN_DAFTAR_PEMANTAUAN_PROGRAM = 'laporan-daftar-pemantauan-program';
-    const LAPORAN_DETAIL_PEMANTAUAN_PROGRAM = 'laporan-detail-pemantauan-program';
 
     // LAPORAN - BERDASARKAN SEKTOR
-    const REKAP_PROPOSAL_BERDASAR_SEKTOR = 'rekap-proposal-berdasar-sektor';
-    const DAFTAR_PROPOSAL_BERDASARKAN_SEKTOR = 'daftar-proposal-berdasarkan-sektor';
-    const REKAP_PANTAUAN_PROGRAM_BERDASAR_SEKTOR = 'rekap-pantauan-program-berdasar-sektor';
-    const DAFTAR_PANTAUAN_PROGRAM_BERDASAR_SEKTOR = 'daftar-pantauan-program-berdasar-sektor';
+    const DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_SEKTOR = 'daftar-laporan-anggaran-berdasarkan-sektor';
+    const DAFTAR_LAPORAN_TAHAPAN_BERDASARKAN_SEKTOR = 'daftar-laporan-tahapan-berdasarkan-sektor';
+    const DAFTAR_LAPORAN_ALOKASI_KOMITMEN_REALISASI_BERDASARKAN_SEKTOR = 'daftar-laporan-alokasi-komitmen-realisasi-berdasarkan-sektor';
 
-    // LAPORAN - BERDASARKAN STAKEHOLDER
-    const REKAP_PROPOSAL_BERDASAR_STAKEHOLDER = 'rekap-proposal-berdasar-stakeholder';
-    const DAFTAR_PROPOSAL_BERDASARKAN_STAKEHOLDER = 'daftar-proposal-berdasarkan-stakeholder';
-    const REKAP_PANTAUAN_PROGRAM_BERDASAR_STAKEHOLDER = 'rekap-pantauan-program-berdasar-stakeholder';
-    const DAFTAR_PANTAUAN_PROGRAM_BERDASAR_STAKEHOLDER = 'daftar-pantauan-program-berdasar-stakeholder';
+    // LAPORAN -BERDASARKAN STAKEHOLDER
+    const DAFTAR_LAPORAN_ANGGARAN_BERDASARKAN_STAKEHOLDER = 'daftar-laporan-anggaran-berdasarkan-stakeholder';
 }
