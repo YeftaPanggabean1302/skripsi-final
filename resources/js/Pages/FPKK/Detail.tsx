@@ -97,8 +97,6 @@ const DetailPage = (props: IPropsDetailFPKK) => {
         }
     };
 
-    const currentPhasePermission = getCurrentPhasePermission();
-
     const isHasPermissionAddHeadCount =
         checkPermission(
             user.info.role.permissions,
@@ -125,8 +123,7 @@ const DetailPage = (props: IPropsDetailFPKK) => {
 
     const isHasPermissionApproveFPKK =
         checkPermission(user.info.role.permissions, Permission.keputusanFpkk) &&
-        data.data.status === EFPKKStatus.Approval &&
-        currentPhasePermission;
+        data.data.status === EFPKKStatus.Approval;
 
     const isHasPermissionUploadFinalFPKK =
         checkPermission(

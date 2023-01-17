@@ -9,6 +9,8 @@ import React from "react";
 import { sanitize } from "dompurify";
 import { TPropsNotificationSetting } from "@/Modules/Notifications";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const Detail = (props: TPropsNotificationSetting): JSX.Element => {
     const { data } = props;
@@ -22,6 +24,11 @@ const Detail = (props: TPropsNotificationSetting): JSX.Element => {
                 return "red";
         }
     };
+
+    const isHasPermissionEditNotification = checkPermission(
+        props.user.info.role.permissions,
+        Permission.editTemplateNotifikasi,
+    );
 
     return (
         <Main title="Detail Notifikasi">
@@ -41,13 +48,15 @@ const Detail = (props: TPropsNotificationSetting): JSX.Element => {
                             }}
                         >
                             <Space direction="horizontal" size={10}>
-                                <Button type="primary">
-                                    <Link
-                                        href={`${Route.UpdateNotification}/${data.id}`}
-                                    >
-                                        Edit
-                                    </Link>
-                                </Button>
+                                {isHasPermissionEditNotification && (
+                                    <Button type="primary">
+                                        <Link
+                                            href={`${Route.UpdateNotification}/${data.id}`}
+                                        >
+                                            Edit
+                                        </Link>
+                                    </Button>
+                                )}
                             </Space>
                         </Row>
                         <Row className="detail-card">

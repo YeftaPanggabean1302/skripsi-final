@@ -7,6 +7,9 @@ import { useTableFilter } from "@/Utils/hooks";
 import { IPaginateResponse } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import MainContent from "@/Components/Container/MainContent";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 type TIndexDataReminder = {
     id: number;
@@ -20,6 +23,7 @@ type TIndexDataReminder = {
 
 type TPropsIndexDataReminder = {
     data: IPaginateResponse<TIndexDataReminder>;
+    user: TUserInfo;
 };
 
 const Index = (props: TPropsIndexDataReminder): JSX.Element => {
@@ -113,6 +117,11 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
         }
     };
 
+    const isHasPermissionCreateReminder = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahReminder,
+    );
+
     return (
         <Main title="Daftar Reminder">
             <MainContent
@@ -133,8 +142,10 @@ const Index = (props: TPropsIndexDataReminder): JSX.Element => {
                         filterText: "Status",
                         optionsFilter: statusFilterOptions,
                         onChangeFilter: handleFilterByStatus,
-                        createDataLink: Route.CreateReminder,
-                        createDataText: "Tambah Reminder",
+                        ...(isHasPermissionCreateReminder && {
+                            createDataLink: Route.CreateReminder,
+                            createDataText: "Tambah Reminder",
+                        }),
                     }}
                     handleTableChange={implementFilterTable}
                 />

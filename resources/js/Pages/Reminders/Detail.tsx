@@ -2,9 +2,12 @@ import BoxContainer from "@/Components/Container/BoxContainer";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import HeaderTitle from "@/Components/Text/HeaderTitle";
+import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataReminder } from "@/Modules/Reminder";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
 import { Link } from "@inertiajs/inertia-react";
 import { Button, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
 import { sanitize } from "dompurify";
@@ -12,6 +15,7 @@ import React from "react";
 
 type TProps = {
     data: TDataReminder;
+    user: TUserInfo;
 };
 
 const Detail = (props: TProps): JSX.Element => {
@@ -26,6 +30,11 @@ const Detail = (props: TProps): JSX.Element => {
                 return "red";
         }
     };
+
+    const isHasPermissionEditReminder = checkPermission(
+        props.user.info.role.permissions,
+        Permission.editReminder,
+    );
 
     return (
         <Main title="Detail Reminder">
@@ -45,13 +54,15 @@ const Detail = (props: TProps): JSX.Element => {
                             }}
                         >
                             <Space direction="horizontal" size={10}>
-                                <Button type="primary">
-                                    <Link
-                                        href={`${Route.UpdateReminder}/${data.id}`}
-                                    >
-                                        Edit
-                                    </Link>
-                                </Button>
+                                {isHasPermissionEditReminder && (
+                                    <Button type="primary">
+                                        <Link
+                                            href={`${Route.UpdateReminder}/${data.id}`}
+                                        >
+                                            Edit
+                                        </Link>
+                                    </Button>
+                                )}
                             </Space>
                         </Row>
                         <Row className="detail-card">

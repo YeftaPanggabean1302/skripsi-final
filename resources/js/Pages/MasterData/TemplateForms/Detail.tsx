@@ -19,10 +19,14 @@ import { Main } from "@/Layouts/Main";
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
 import { Inertia } from "@inertiajs/inertia";
 import MainContent from "@/Components/Container/MainContent";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 type TPropsTemplateForm = {
     data: TTemplateFormDetail;
     id: number;
+    user: TUserInfo;
 };
 
 const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
@@ -81,6 +85,15 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
         }
     };
 
+    const isHasPermissionEditTemplateForm = checkPermission(
+        props.user.info.role.permissions,
+        Permission.editTemplateForm,
+    );
+    const isHasPermissionDeleteSector = checkPermission(
+        props.user.info.role.permissions,
+        Permission.hapusTemplateForm,
+    );
+
     return (
         <Main title="Detail Template Form">
             <MainContent
@@ -106,16 +119,24 @@ const DetailPage = (props: TPropsTemplateForm): JSX.Element => {
                     }}
                 >
                     <Space direction="horizontal" size={10}>
-                        <Button type="ghost">
-                            <Link
-                                href={`${Route.UpdateTemplateForm}/${data.id}`}
+                        {isHasPermissionEditTemplateForm && (
+                            <Button type="ghost">
+                                <Link
+                                    href={`${Route.UpdateTemplateForm}/${data.id}`}
+                                >
+                                    Edit
+                                </Link>
+                            </Button>
+                        )}
+                        {isHasPermissionDeleteSector && (
+                            <Button
+                                danger
+                                onClick={deleteHandler}
+                                type="primary"
                             >
-                                Edit
-                            </Link>
-                        </Button>
-                        <Button danger onClick={deleteHandler} type="primary">
-                            Hapus
-                        </Button>
+                                Hapus
+                            </Button>
+                        )}
                     </Space>
                 </Row>
                 <Container>

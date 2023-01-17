@@ -1,8 +1,11 @@
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TDataStakeholder } from "@/Modules/Stakeholders";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -11,6 +14,7 @@ import React from "react";
 
 type TPropsStakeholder = {
     data: TDataStakeholder;
+    user: TUserInfo;
 };
 
 const DetailPage = (props: TPropsStakeholder): JSX.Element => {
@@ -41,6 +45,14 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
         }
     };
 
+    const isHasPermissionEditStakeholder = checkPermission(
+        props.user.info.role.permissions,
+        Permission.editStakeholder,
+    );
+    const isHasPermissionDeleteStakeholder = checkPermission(
+        props.user.info.role.permissions,
+        Permission.hapusStakeholder,
+    );
     return (
         <Main title="Detail Stakeholder">
             <MainContent
@@ -62,20 +74,24 @@ const DetailPage = (props: TPropsStakeholder): JSX.Element => {
                             }}
                         >
                             <Space direction="horizontal" size={10}>
-                                <Button type="ghost">
-                                    <Link
-                                        href={`${Route.UpdateStakeholder}/${data?.id}`}
+                                {isHasPermissionEditStakeholder && (
+                                    <Button type="ghost">
+                                        <Link
+                                            href={`${Route.UpdateStakeholder}/${data?.id}`}
+                                        >
+                                            Edit
+                                        </Link>
+                                    </Button>
+                                )}
+                                {isHasPermissionDeleteStakeholder && (
+                                    <Button
+                                        danger
+                                        onClick={handleDelete}
+                                        type="primary"
                                     >
-                                        Edit
-                                    </Link>
-                                </Button>
-                                <Button
-                                    danger
-                                    onClick={handleDelete}
-                                    type="primary"
-                                >
-                                    Hapus
-                                </Button>
+                                        Hapus
+                                    </Button>
+                                )}
                             </Space>
                         </Row>
                         <Row className="detail-card">

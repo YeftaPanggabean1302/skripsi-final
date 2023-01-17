@@ -1,5 +1,6 @@
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse, TSelectOption } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataLocation = {
     id: number;
@@ -27,9 +28,11 @@ export type TPropsLocations = {
     data: IPaginateResponse<TDataLocation>;
     province_options: TSelectOption[];
     region_options: string[];
+    user: TUserInfo;
 };
 
 export type TPropsLocation = {
     data: TDataLocation;
     region_options: SelectOption[];
+    user: TUserInfo;
 };
