@@ -54,6 +54,10 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({
         permissions,
         Permission.editDraftPks,
     );
+    const isHasPermissionDeleteDraftPKS = checkPermission(
+        permissions,
+        Permission.hapusDraftPks,
+    );
 
     return (
         <DetailHeader
@@ -62,9 +66,12 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({
             tagColor={statusDraftPKSColors[pks?.status]}
             actions={
                 <>
-                    {pks?.status === EProposalStatus.Draft && (
-                        <>
+                    {isHasPermissionEditDraftPKS &&
+                        pks?.status === EProposalStatus.Draft && (
                             <Button onClick={handleEdit}>Edit</Button>
+                        )}
+                    {isHasPermissionDeleteDraftPKS &&
+                        pks?.status === EProposalStatus.Draft && (
                             <Button
                                 type="primary"
                                 danger
@@ -72,8 +79,7 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({
                             >
                                 Hapus
                             </Button>
-                        </>
-                    )}
+                        )}
                 </>
             }
         />

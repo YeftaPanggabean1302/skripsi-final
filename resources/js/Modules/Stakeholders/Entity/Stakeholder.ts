@@ -1,5 +1,6 @@
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataStakeholder = {
     id: number;
@@ -63,6 +64,7 @@ export type TPropsStakeholders = {
     departmentList: FilterOption[];
     directorateList: FilterOption[];
     scrDivisionList: FilterOption[];
+    user: TUserInfo;
 };
 
 type ErrorResponse = {

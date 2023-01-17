@@ -1,5 +1,6 @@
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataNotificationSetting = {
     id: number;
@@ -40,8 +41,10 @@ export type TFormNotificationSetting = {
 export type TPropsNotificationSettings = {
     data: IPaginateResponse<TDataNotificationSetting>;
     filter_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TPropsNotificationSetting = {
     data: TDataNotificationSetting;
+    user: TUserInfo;
 };

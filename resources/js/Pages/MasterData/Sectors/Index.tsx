@@ -5,8 +5,9 @@ import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import DataTable from "@/Components/DataTable/DataTable";
 import { TPropsSectors, TDataSector, TableColumn } from "@/Modules/Sectors";
-import { toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsSectors): JSX.Element => {
     const { data, year_options } = props;
@@ -50,6 +51,11 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
         return setQueryParams({ page: "1", per_page: "10", search: text });
     };
 
+    const isHasPermissionCreateSector = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahSektor,
+    );
+
     return (
         <Main title="Sektor">
             <MainContent
@@ -71,8 +77,10 @@ const IndexPage = (props: TPropsSectors): JSX.Element => {
                         filterText: "Tahun",
                         optionsFilter: year_options,
                         onChangeFilter: handleFilterByYear,
-                        createDataLink: Route.CreateSector,
-                        createDataText: "Tambah Sektor",
+                        ...(isHasPermissionCreateSector && {
+                            createDataLink: Route.CreateSector,
+                            createDataText: "Tambah Sektor",
+                        }),
                     }}
                 />
             </MainContent>

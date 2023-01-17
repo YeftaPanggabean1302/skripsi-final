@@ -1,5 +1,6 @@
 import MainContent from "@/Components/Container/MainContent";
 import DataTable from "@/Components/DataTable/DataTable";
+import { Permission } from "@/Enums/Permission";
 import { Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import {
@@ -7,6 +8,7 @@ import {
     TPropsNotificationSettings,
 } from "@/Modules/Notifications";
 import { useTableFilter } from "@/Utils/hooks";
+import { checkPermission } from "@/Utils/utils";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
 
@@ -90,6 +92,11 @@ const Index = (props: TPropsNotificationSettings): JSX.Element => {
         return setQueryParams({ page: "1", filter });
     };
 
+    const isHasPermissionCreateNotification = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahTemplateNotifikasi,
+    );
+
     return (
         <Main title="Daftar Notifikasi">
             <MainContent
@@ -110,8 +117,10 @@ const Index = (props: TPropsNotificationSettings): JSX.Element => {
                         filterText: "Filter By",
                         optionsFilter: filter_options,
                         onChangeFilter: handleFilter,
-                        createDataLink: Route.CreateNotification,
-                        createDataText: "Tambah Notifikasi",
+                        ...(isHasPermissionCreateNotification && {
+                            createDataLink: Route.CreateNotification,
+                            createDataText: "Tambah Notifikasi",
+                        }),
                     }}
                     handleTableChange={implementFilterTable}
                 />

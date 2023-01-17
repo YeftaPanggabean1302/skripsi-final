@@ -9,9 +9,10 @@ import {
     TDataHeadcountDisplay,
     TableColumn,
 } from "@/Modules/Headcount";
-import { toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { data } = props;
@@ -76,6 +77,10 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
         [],
     );
 
+    const isHasPermissionCreateHeadcount = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahHeadcount,
+    );
     return (
         <Main title="Headcount">
             <MainContent
@@ -97,8 +102,10 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                         filterText: "Status",
                         optionsFilter: statusFilterOptions,
                         onChangeFilter: handleFilterByStatus,
-                        createDataLink: Route.CreateHeadcount,
-                        createDataText: "Tambah Headcount",
+                        ...(isHasPermissionCreateHeadcount && {
+                            createDataLink: Route.CreateHeadcount,
+                            createDataText: "Tambah Headcount",
+                        }),
                     }}
                 />
             </MainContent>

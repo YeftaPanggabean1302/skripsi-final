@@ -141,6 +141,7 @@ export enum Permission {
     tambahDraftPks = "tambah-draft-pks",
     detailDraftPks = "detail-draft-pks",
     editDraftPks = "edit-draft-pks",
+    hapusDraftPks = "hapus-draft-pks",
 
     // TRANSAKSI - PKS
     daftarPks = "daftar-pks",

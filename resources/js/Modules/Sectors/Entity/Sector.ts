@@ -1,5 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataSector = {
     id: number;
@@ -28,8 +29,10 @@ export type TFormSectors = Omit<
 export type TPropsSectors = {
     data: IPaginateResponse<TDataSector>;
     year_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TPropsSector = {
     data: TDataSector;
+    user: TUserInfo;
 };

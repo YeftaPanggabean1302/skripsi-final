@@ -7,10 +7,11 @@ import { Inertia } from "@inertiajs/inertia";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TPropsSector } from "@/Modules/Sectors";
-import { toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import { Permission } from "@/Enums/Permission";
 
-const ShowPage = ({ data }: TPropsSector): JSX.Element => {
+const ShowPage = ({ data, user }: TPropsSector): JSX.Element => {
     const isUsed = data.inUsed;
 
     const deleteHandler = () => {
@@ -33,6 +34,15 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
         }
     };
 
+    const isHasPermissionEditSector = checkPermission(
+        user.info.role.permissions,
+        Permission.editSektor,
+    );
+    const isHasPermissionDeleteSector = checkPermission(
+        user.info.role.permissions,
+        Permission.hapusSektor,
+    );
+
     return (
         <Main title="Detail Sektor">
             <MainContent
@@ -52,14 +62,22 @@ const ShowPage = ({ data }: TPropsSector): JSX.Element => {
                     }}
                 >
                     <Space direction="horizontal" size={10}>
-                        <Button type="ghost">
-                            <Link href={`${Route.UpdateSector}/${data.id}`}>
-                                Edit
-                            </Link>
-                        </Button>
-                        <Button danger onClick={deleteHandler} type="primary">
-                            Hapus
-                        </Button>
+                        {isHasPermissionEditSector && (
+                            <Button type="ghost">
+                                <Link href={`${Route.UpdateSector}/${data.id}`}>
+                                    Edit
+                                </Link>
+                            </Button>
+                        )}
+                        {isHasPermissionDeleteSector && (
+                            <Button
+                                danger
+                                onClick={deleteHandler}
+                                type="primary"
+                            >
+                                Hapus
+                            </Button>
+                        )}
                     </Space>
                 </Row>
                 <Row className="detail-card">
