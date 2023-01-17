@@ -1,5 +1,6 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataWhatsappTemplate = {
     id: number;
@@ -17,10 +18,12 @@ export type TFormWhatsappTemplate = Omit<
 export type TPropsWhatsappTemplates = {
     data: IPaginateResponse<TDataWhatsappTemplate>;
     year_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TPropsWhatsappTemplate = {
     data: {
         data: TDataWhatsappTemplate;
     };
+    user: TUserInfo;
 };

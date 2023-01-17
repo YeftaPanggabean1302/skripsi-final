@@ -7,8 +7,15 @@ import { TPropsWhatsappTemplate } from "@/Modules/WhatsappTemplate";
 import { Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
-const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
+const DetailPage = ({ data, user }: TPropsWhatsappTemplate): JSX.Element => {
+    const isHasPermissionEditWhatsappTemplate = checkPermission(
+        user.info.role.permissions,
+        Permission.editWhatsappTemplate,
+    );
+
     return (
         <Main title="Detail Whatsapp Template">
             <MainContent
@@ -36,13 +43,15 @@ const DetailPage = ({ data }: TPropsWhatsappTemplate): JSX.Element => {
                                 }}
                             ></Typography.Title>
                             <Space direction="horizontal" size={10}>
-                                <Button type="ghost">
-                                    <Link
-                                        href={`${Route.UpdateWhatsappTemplate}/${data.data.id}`}
-                                    >
-                                        Edit
-                                    </Link>
-                                </Button>
+                                {isHasPermissionEditWhatsappTemplate && (
+                                    <Button type="ghost">
+                                        <Link
+                                            href={`${Route.UpdateWhatsappTemplate}/${data.data.id}`}
+                                        >
+                                            Edit
+                                        </Link>
+                                    </Button>
+                                )}
                             </Space>
                         </Row>
                         <Row className="detail-card">
