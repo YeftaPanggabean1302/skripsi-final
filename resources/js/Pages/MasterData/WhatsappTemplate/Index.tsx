@@ -11,6 +11,8 @@ import {
 } from "@/Modules/WhatsappTemplate";
 import MainContent from "@/Components/Container/MainContent";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { data } = props;
@@ -63,6 +65,11 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
         [],
     );
 
+    const isHasPermissionCreateWhatsappTemplate = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahWhatsappTemplate,
+    );
+
     return (
         <Main title="Whatsapp Template">
             <MainContent
@@ -87,8 +94,10 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
                         filterText: "Status",
                         optionsFilter: statusFilterOptions,
                         onChangeFilter: handleFilterByStatus,
-                        createDataLink: Route.CreateWhatsappTemplate,
-                        createDataText: "Tambah Whatsapp Template",
+                        ...(isHasPermissionCreateWhatsappTemplate && {
+                            createDataText: "Tambah Whatsapp Template",
+                            createDataLink: Route.CreateWhatsappTemplate,
+                        }),
                     }}
                 />
             </MainContent>
