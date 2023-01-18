@@ -355,6 +355,9 @@ const EditDraftPKS = (props: IEditDraftPKS): JSX.Element => {
                                     rules={[yupSync("support_document_ids")]}
                                 >
                                     <SelectTable
+                                        value={
+                                            props.data.beneficiary_document_ids
+                                        }
                                         className="card-table"
                                         columns={columns}
                                         dataSource={props.list_beneficiary_documents.items.map(
