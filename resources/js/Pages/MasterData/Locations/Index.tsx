@@ -13,6 +13,8 @@ import {
 } from "@/Modules/Locations/index";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsLocations): JSX.Element => {
     const { data } = props;
@@ -37,6 +39,11 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
         [],
     );
 
+    const isHasPermissionCreateLocation = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahWilayah,
+    );
+
     return (
         <Main title="Daftar Wilayah">
             <MainContent
@@ -54,8 +61,10 @@ const IndexPage = (props: TPropsLocations): JSX.Element => {
                         handleSearch,
                     }}
                     actions={{
-                        createDataLink: Route.CreateLocation,
-                        createDataText: "Tambah Wilayah",
+                        ...(isHasPermissionCreateLocation && {
+                            createDataLink: Route.CreateLocation,
+                            createDataText: "Tambah Wilayah",
+                        }),
                         hideFilter: true,
                     }}
                     handleTableChange={implementFilterTable}

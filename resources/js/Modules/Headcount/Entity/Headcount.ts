@@ -1,5 +1,6 @@
 import { IPaginateResponse, LogActivity } from "@/Modules/Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataHeadcount = {
     id: number;
@@ -23,6 +24,7 @@ export type TFormHeadcounts = Omit<TDataHeadcount, "id" | "created_at">;
 export type TPropsHeadcounts = {
     data: IPaginateResponse<TDataHeadcountDisplay>;
     year_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TPropsHeadcount = {
@@ -30,4 +32,5 @@ export type TPropsHeadcount = {
         data: TDataHeadcountDisplay;
     };
     logs: LogActivity[];
+    user: TUserInfo;
 };

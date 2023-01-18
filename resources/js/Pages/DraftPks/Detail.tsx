@@ -17,6 +17,7 @@ import {
     TLogAttachment,
 } from "@/Modules/Common";
 import { DraftPKSProposal, TDataDetailDraftPKS } from "@/Modules/DraftPKS";
+import { TUserInfo } from "@/Modules/User";
 import { useDidUpdateEffect } from "@/Utils/hooks";
 import { Inertia } from "@inertiajs/inertia";
 import {
@@ -39,6 +40,7 @@ type TPropsDraftPKS = {
     logs: LogActivity[];
     attachmentLogs: TLogAttachment[];
     reminder_logs: LogReminder[];
+    user: TUserInfo;
 };
 
 const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
@@ -118,7 +120,10 @@ const DetailDraftPKS = (props: TPropsDraftPKS): JSX.Element => {
             >
                 <Row gutter={[0, 16]}>
                     <Col span={24}>
-                        <DraftPKSHeader pks={data} permissions={[]} />
+                        <DraftPKSHeader
+                            pks={data}
+                            permissions={props.user.info.role.permissions}
+                        />
                     </Col>
                     <Col span={24}>
                         <Space

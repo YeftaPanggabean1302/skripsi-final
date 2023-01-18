@@ -9,8 +9,10 @@ import {
     TDataHeadcountDisplay,
     TableColumn,
 } from "@/Modules/Headcount";
-import { toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { data } = props;
@@ -18,8 +20,28 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataHeadcountDisplay>();
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: "Aktif",
+                value: "true",
+            },
+            {
+                label: "Tidak Aktif",
+                value: "false",
+            },
+        ];
+    }, []);
+
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
+    };
+
+    const handleFilterByStatus = (id: string) => {
+        return setQueryParams({
+            page: "1",
+            status: id,
+        });
     };
 
     const columns: TableColumnsType<TDataHeadcountDisplay> = React.useMemo(
@@ -55,6 +77,10 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
         [],
     );
 
+    const isHasPermissionCreateHeadcount = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahHeadcount,
+    );
     return (
         <Main title="Headcount">
             <MainContent
@@ -73,9 +99,13 @@ const IndexPage = (props: TPropsHeadcounts): JSX.Element => {
                     }}
                     handleTableChange={implementFilterTable}
                     actions={{
-                        createDataLink: Route.CreateHeadcount,
-                        createDataText: "Tambah Headcount",
-                        hideFilter: true,
+                        filterText: "Status",
+                        optionsFilter: statusFilterOptions,
+                        onChangeFilter: handleFilterByStatus,
+                        ...(isHasPermissionCreateHeadcount && {
+                            createDataLink: Route.CreateHeadcount,
+                            createDataText: "Tambah Headcount",
+                        }),
                     }}
                 />
             </MainContent>

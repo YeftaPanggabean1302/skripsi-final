@@ -1,5 +1,6 @@
 import { TTemplateFormAttachment } from "@/Modules/Attachments";
 import { IPaginateResponse } from "@/Modules/Common";
+import { TUserInfo } from "@/Modules/User";
 
 export type TFormTemplateForm = {
     name: string;
@@ -9,6 +10,7 @@ export type TFormTemplateForm = {
 
 export type TPropsTemplateForms = {
     data: IPaginateResponse<TDataTemplateForm>;
+    user: TUserInfo;
 };
 
 export type TDataTemplateForm = {

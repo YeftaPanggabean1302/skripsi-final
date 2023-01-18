@@ -10,6 +10,9 @@ import {
     TPropsWhatsappTemplates,
 } from "@/Modules/WhatsappTemplate";
 import MainContent from "@/Components/Container/MainContent";
+import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { data } = props;
@@ -17,8 +20,28 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataWhatsappTemplate>();
 
+    const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
+        return [
+            {
+                label: "Aktif",
+                value: "true",
+            },
+            {
+                label: "Tidak Aktif",
+                value: "false",
+            },
+        ];
+    }, []);
+
     const handleSearch = (text: string) => {
         return setQueryParams({ page: "1", search: text });
+    };
+
+    const handleFilterByStatus = (id: string) => {
+        return setQueryParams({
+            page: "1",
+            status: id,
+        });
     };
 
     const columns: TableColumnsType<TDataWhatsappTemplate> = React.useMemo(
@@ -42,6 +65,11 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
         [],
     );
 
+    const isHasPermissionCreateWhatsappTemplate = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahWhatsappTemplate,
+    );
+
     return (
         <Main title="Whatsapp Template">
             <MainContent
@@ -63,9 +91,13 @@ const IndexPage = (props: TPropsWhatsappTemplates): JSX.Element => {
                     }}
                     handleTableChange={implementFilterTable}
                     actions={{
-                        createDataLink: Route.CreateWhatsappTemplate,
-                        createDataText: "Tambah Whatsapp Template",
-                        hideFilter: true,
+                        filterText: "Status",
+                        optionsFilter: statusFilterOptions,
+                        onChangeFilter: handleFilterByStatus,
+                        ...(isHasPermissionCreateWhatsappTemplate && {
+                            createDataText: "Tambah Whatsapp Template",
+                            createDataLink: Route.CreateWhatsappTemplate,
+                        }),
                     }}
                 />
             </MainContent>

@@ -16,15 +16,16 @@ import { Inertia } from "@inertiajs/inertia";
 
 import { Main } from "@/Layouts/Main";
 import { TPropsHeadcount } from "@/Modules/Headcount";
-import { toCurrency } from "@/Utils/utils";
+import { checkPermission, toCurrency } from "@/Utils/utils";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import LogSidebar from "@/Components/Sidebar/LogSidebar";
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import LogActivityList from "@/Components/List/LogActivity";
+import { Permission } from "@/Enums/Permission";
 
-const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
+const ShowPage = ({ data, logs, user }: TPropsHeadcount): JSX.Element => {
     const isUsed = data.data.inUsed;
     const handleDelete = () => {
         if (isUsed) {
@@ -47,6 +48,15 @@ const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
             });
         }
     };
+
+    const isHasPermissionEditHeadcount = checkPermission(
+        user.info.role.permissions,
+        Permission.editHeadcount,
+    );
+    const isHasPermissionDeleteSector = checkPermission(
+        user.info.role.permissions,
+        Permission.hapusHeadcount,
+    );
 
     return (
         <Main title="Detail Headcount">
@@ -73,20 +83,24 @@ const ShowPage = ({ data, logs }: TPropsHeadcount): JSX.Element => {
                                     }}
                                 ></Typography.Title>
                                 <Space direction="horizontal" size={10}>
-                                    <Button type="ghost">
-                                        <Link
-                                            href={`${Route.UpdateHeadcount}/${data.data.id}`}
+                                    {isHasPermissionEditHeadcount && (
+                                        <Button type="ghost">
+                                            <Link
+                                                href={`${Route.UpdateHeadcount}/${data.data.id}`}
+                                            >
+                                                Edit
+                                            </Link>
+                                        </Button>
+                                    )}
+                                    {isHasPermissionDeleteSector && (
+                                        <Button
+                                            danger
+                                            onClick={handleDelete}
+                                            type="primary"
                                         >
-                                            Edit
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        danger
-                                        onClick={handleDelete}
-                                        type="primary"
-                                    >
-                                        Hapus
-                                    </Button>
+                                            Hapus
+                                        </Button>
+                                    )}
                                 </Space>
                             </Row>
                             <Row className="detail-card">

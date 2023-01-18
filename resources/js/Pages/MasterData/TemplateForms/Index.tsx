@@ -10,6 +10,8 @@ import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { TableColumnsType, Tag } from "antd";
 import React from "react";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const Index = (props: TPropsTemplateForms): JSX.Element => {
     const { data } = props;
@@ -51,6 +53,11 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
             },
         ],
         [],
+    );
+
+    const isHasPermissionCreateTemplateForm = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahTemplateForm,
     );
 
     const statusFilterOptions = React.useMemo<SelectOption[]>(() => {
@@ -97,8 +104,10 @@ const Index = (props: TPropsTemplateForms): JSX.Element => {
                         filterText: "Status",
                         optionsFilter: statusFilterOptions,
                         onChangeFilter: handleFilterByStatus,
-                        createDataLink: Route.CreateTemplateForm,
-                        createDataText: "Tambah Template Form",
+                        ...(isHasPermissionCreateTemplateForm && {
+                            createDataLink: Route.CreateTemplateForm,
+                            createDataText: "Tambah Template Form",
+                        }),
                     }}
                     handleTableChange={implementFilterTable}
                 />
