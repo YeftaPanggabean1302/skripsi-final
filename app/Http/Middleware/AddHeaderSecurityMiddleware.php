@@ -21,6 +21,12 @@ class AddHeaderSecurityMiddleware
         $response->header('Strict-Transport-Security', 'max-age=' . Carbon::now()->subYears(1)->diffInSeconds());
         $response->header('X-Permitted-Cross-Domain-Policies', 'none');
         $response->header('Referrer-Policy', 'no-referrer-when-downgrade');
+        $response->header('Content-Security-Policy', "default-src 'self'; img-src 'self'; font-src *; style-src 'self' 'unsafe-inline'; script-src *; worker-src 'self' blob: ;");
+        $response->header('Clear-Site-Data', '"cache", "cookies"');
+        $response->header('Cross-Origin-Embedder-Policy', 'unsafe-none');
+        $response->header('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->header('Cross-Origin-Resource-Policy', 'same-origin');
+        $response->header('Access-Control-Allow-Origin', "<origin>");
 
         return $response;
     }
