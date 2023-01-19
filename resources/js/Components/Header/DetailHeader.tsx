@@ -47,7 +47,6 @@ const DetailHeader = ({
                     )}
                 </Row>
             </Col>
-            {console.log(actions)}
             {(Array.isArray(actions?.props.children)
                 ? actions.props.children.some((e) => e)
                 : actions.props.children) && (
