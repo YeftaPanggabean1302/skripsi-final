@@ -4,11 +4,6 @@ import React from "react";
 import { render } from "react-dom";
 import "moment/locale/id";
 import "../css/app.less";
-import LogRocket from "logrocket";
-import setupLogRocketReact from "logrocket-react";
-
-LogRocket.init("ojccqg/smi-tjsl-staging");
-setupLogRocketReact(LogRocket);
 
 const app = document.getElementById("app");
 
