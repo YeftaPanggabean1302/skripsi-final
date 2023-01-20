@@ -23,10 +23,10 @@ class AddHeaderSecurityMiddleware
         $response->header('Referrer-Policy', 'no-referrer-when-downgrade');
         $response->header('Content-Security-Policy', "default-src 'self'; img-src 'self'; font-src *; style-src 'self' 'unsafe-inline'; script-src *; worker-src 'self' blob: ;");
         $response->header('Clear-Site-Data', '"cache", "cookies"');
-        $response->header('Cross-Origin-Embedder-Policy', 'unsafe-none');
-        $response->header('Cross-Origin-Opener-Policy', 'unsafe-none');
+        $response->header('Cross-Origin-Embedder-Policy', 'require-corp');
+        $response->header('Cross-Origin-Opener-Policy', 'same-site');
         $response->header('Cross-Origin-Resource-Policy', 'same-site');
-        $response->header('Access-Control-Allow-Origin', "<origin>");
+        $response->header('Access-Control-Allow-Origin', config('app.url'));
 
         return $response;
     }
