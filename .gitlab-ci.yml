@@ -11,7 +11,7 @@ stages:
     - node_modules
   allow_failure: false
   before_script:
-    - npm install
+    - npm ci
 
 test_develop:node_build:
   extends: .test_node_build_job
@@ -55,4 +55,27 @@ deploy_staging:
   script:
   - ./deploy/scripts/connect-vpn.sh 10.10.6.50
   - ansible-playbook --private-key $ANSIBLE_KEY_FILE -i deploy/hosts -v deploy/staging.yaml
+  - ./deploy/scripts/disconnect-vpn.sh
+
+test_prod:node_build:
+  extends: .test_node_build_job
+  only: [main]
+  script:
+  - npm run prod
+
+deploy_prod:
+  stage: deploy
+  image: asia.gcr.io/dot-gitlab-runner/ansible:2.10.7-f5vpn
+  tags: [dot]
+  only: [main]
+  when: manual
+  environment:
+    name: production
+    url: https://tjsl.ptsmi.co.id/
+  before_script:
+    - chmod 600 $ANSIBLE_KEY_FILE
+  allow_failure: false
+  script:
+  - ./deploy/scripts/connect-vpn.sh 10.10.1.17
+  - ansible-playbook --private-key $ANSIBLE_KEY_FILE -i deploy/hosts -v deploy/production.yaml
   - ./deploy/scripts/disconnect-vpn.sh

@@ -3,3 +3,6 @@ dot_sandbox ansible_host=sandbox.dot.co.id
 
 [staging]
 smi_tjsl_staging ansible_host=10.10.6.50 ansible_port=2022 ansible_shell_type=powershell
+
+[production]
+smi_tjsl_production ansible_host=10.10.1.17 ansible_shell_type=powershell
