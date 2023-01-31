@@ -6,6 +6,7 @@ use Adldap\Laravel\Facades\Adldap;
 use App\Domain\IAM\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -154,12 +155,18 @@ class LoginRequest extends FormRequest
         if (config('smi.mode_single_login')) {
             $isLogged = DB::table('sessions')
                 ->where('user_id', $this->user_login->id)
-                ->exists();
+                ->orderByDesc('last_activity')
+                ->first();
 
             if ($isLogged) {
-                throw ValidationException::withMessages([
-                    'username' => trans('auth.user-has-logged'),
-                ]);
+                $lastActivity = Carbon::createFromTimestamp($isLogged->last_activity)->addMinutes(config('session.lifetime'))->getTimestamp();
+                if ($lastActivity >= time()) {
+                    throw ValidationException::withMessages([
+                        'username' => trans('auth.user-has-logged'),
+                    ]);
+                } else {
+                    DB::table('sessions')->where('user_id', $this->user_login->id)->delete();
+                }
             }
         }
     }
