@@ -17,7 +17,9 @@ render(
     <InertiaApp
         initialPage={JSON.parse(app.dataset.page)}
         // eslint-disable-next-line @typescript-eslint/no-var-requires
-        resolveComponent={(name) => require(`./Pages/${name}`).default}
+        resolveComponent={async (name) =>
+            (await import(`./Pages/${name}`)).default
+        }
     />,
     app,
 );

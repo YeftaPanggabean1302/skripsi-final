@@ -38,8 +38,8 @@ import PksIcon from "@/Components/Icon/PksIcon";
 import SpmIcon from "@/Components/Icon/SpmIcon";
 import MonitoringIcon from "@/Components/Icon/MonitoringIcon";
 import ReportIcon from "@/Components/Icon/ReportIcon";
-import { debounce } from "lodash";
 import classNames from "classnames";
+import { debounce } from "@/Utils/debounce";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
