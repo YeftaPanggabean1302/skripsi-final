@@ -2,8 +2,6 @@ import { TDataPermission } from "@/Modules/Permission";
 import { notification } from "antd";
 import { FormInstance, RuleObject, RuleRender } from "antd/lib/form";
 import { interpolateRainbow, schemePaired } from "d3-scale-chromatic";
-import { format } from "date-fns";
-import { id } from "date-fns/locale";
 
 export const phoneRegExp =
     /^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/;
@@ -26,15 +24,6 @@ export const getCurrentQueryParams = () => {
         (acc, val) => ({ ...acc, [val]: params.get(val) }),
         {},
     );
-};
-
-export const formatDate = (
-    date: string | Date,
-    pattern = "dd MMMM YYY HH:mm 'WITA'",
-): string => {
-    return format(new Date(date), pattern, {
-        locale: id,
-    });
 };
 
 export const getBooleanValue = (value: 1 | 0): string => {
@@ -176,7 +165,6 @@ export const getRememberedUser = (): RememberUserParams | null => {
     return null;
 };
 
-// How to use MoneyFormatter : MoneyFormatter.format(val);
 export const MoneyFormatter = new Intl.NumberFormat("id-ID");
 
 export const createYupSync = (schema) => {
