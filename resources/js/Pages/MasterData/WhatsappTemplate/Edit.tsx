@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Row, Form, Space, Input } from "antd";
+import { Button, Row, Form, Space, Input, Checkbox } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -19,6 +19,7 @@ import ZenContainer from "@/Components/Container/ZenContainer";
 const schema: yup.SchemaOf<TFormWhatsappTemplate> = yup.object().shape({
     name: yup.string().required("Field Nama wajib diisi"),
     namespace: yup.string().required("Field Namespace wajib diisi"),
+    is_active: yup.boolean().default(false),
 });
 
 const yupSync = createYupSync(schema);
@@ -76,6 +77,7 @@ const EditPage = ({ data }: TPropsWhatsappTemplate) => {
                         initialValues={{
                             name: data.data.name,
                             namespace: data.data.namespace,
+                            is_active: data.data.is_active,
                         }}
                         layout="vertical"
                     >
@@ -93,6 +95,13 @@ const EditPage = ({ data }: TPropsWhatsappTemplate) => {
                                 name="namespace"
                             >
                                 <Input placeholder="Masukkan Namespace" />
+                            </Form.Item>
+                            <Form.Item
+                                name="is_active"
+                                rules={[yupSync("is_active")]}
+                                valuePropName="checked"
+                            >
+                                <Checkbox>Aktif</Checkbox>
                             </Form.Item>
 
                             <Row justify="start">

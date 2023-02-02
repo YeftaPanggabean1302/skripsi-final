@@ -26,6 +26,7 @@ class FormUpdateRequest extends FormRequest
         return [
             'namespace' => 'required',
             'name' => 'required',
+            'is_active' => 'boolean'
         ];
     }
 
@@ -39,6 +40,7 @@ class FormUpdateRequest extends FormRequest
         return [
             'namespace' => 'Template Namespace',
             'name' => 'Template Name',
+            'is_active' => 'Status'
         ];
     }
 }

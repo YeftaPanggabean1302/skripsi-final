@@ -12,6 +12,8 @@ import {
 } from "@/Modules/Stakeholders";
 import SelectFilter from "@/Components/Form/Inputs/SelectFilter";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const IndexPage = (props: TPropsStakeholders): JSX.Element => {
     const { data } = props;
@@ -53,6 +55,11 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
         });
     };
 
+    const isHasPermissionCreateStakeholder = checkPermission(
+        props.user.info.role.permissions,
+        Permission.tambahStakeholder,
+    );
+
     return (
         <Main title="Daftar Stakeholder">
             <MainContent
@@ -70,8 +77,10 @@ const IndexPage = (props: TPropsStakeholders): JSX.Element => {
                         handleSearch,
                     }}
                     actions={{
-                        createDataLink: Route.CreateStakeholder,
-                        createDataText: "Tambah Stakeholder",
+                        ...(isHasPermissionCreateStakeholder && {
+                            createDataLink: Route.CreateStakeholder,
+                            createDataText: "Tambah Stakeholder",
+                        }),
                         hideFilter: true,
                         sync: true,
                         syncText: "Sync ke Sherma",

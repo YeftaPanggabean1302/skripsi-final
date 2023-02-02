@@ -248,7 +248,6 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                         <Button
                                             loading={isLoading}
                                             type="primary"
-                                            className="btn-success"
                                             htmlType="submit"
                                         >
                                             Kirim

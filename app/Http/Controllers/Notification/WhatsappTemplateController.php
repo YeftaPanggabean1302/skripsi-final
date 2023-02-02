@@ -25,7 +25,7 @@ class WhatsappTemplateController extends Controller
      * Show index page
      *
      * @param DataTableRequest $request
-     * @return Response
+     * @return \Inertia\Response
      */
     public function index(DataTableRequest $request)
     {
@@ -39,7 +39,7 @@ class WhatsappTemplateController extends Controller
     /**
      * Show create page
      *
-     * @return Response
+     * @return \Inertia\Response
      */
     public function create()
     {
@@ -50,7 +50,7 @@ class WhatsappTemplateController extends Controller
      * Show detail page
      *
      * @param int $id
-     * @return Response
+     * @return \Inertia\Response
      */
     public function show($id)
     {
@@ -65,7 +65,7 @@ class WhatsappTemplateController extends Controller
      * Show edit page
      *
      * @param int $id
-     * @return Response
+     * @return \Inertia\Response
      */
     public function edit($id)
     {
@@ -80,7 +80,7 @@ class WhatsappTemplateController extends Controller
      * Action create request
      *
      * @param FormCreateRequest $request
-     * @return RedirectResponse|Redirector
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
      */
     public function store(FormCreateRequest $request)
     {
@@ -94,7 +94,7 @@ class WhatsappTemplateController extends Controller
      *
      * @param FormUpdateRequest $request
      * @param int $id
-     * @return RedirectResponse|Redirector
+     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
      * @throws \Throwable
      */
     public function update(FormUpdateRequest $request, $id)

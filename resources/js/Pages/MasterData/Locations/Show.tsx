@@ -8,8 +8,10 @@ import { EndpointRoute, Route } from "@/Enums/Route";
 import { Main } from "@/Layouts/Main";
 import { TPropsLocation } from "@/Modules/Locations";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
-const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
+const ShowPage = ({ data, user }: TPropsLocation): JSX.Element => {
     const isUsed = data.inUsed;
 
     const deleteHandler = () => {
@@ -33,6 +35,15 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
             });
         }
     };
+
+    const isHasPermissionEditLocation = checkPermission(
+        user.info.role.permissions,
+        Permission.editWilayah,
+    );
+    const isHasPermissionDeleteLocation = checkPermission(
+        user.info.role.permissions,
+        Permission.hapusWilayah,
+    );
 
     return (
         <Main title="Detail Wilayah">
@@ -61,14 +72,24 @@ const ShowPage = ({ data }: TPropsLocation): JSX.Element => {
                         {/* {data.village} */}
                     </Typography.Title>
                     <Space direction="horizontal" size={10}>
-                        <Button type="ghost">
-                            <Link href={`${Route.UpdateLocation}/${data.id}`}>
-                                Edit
-                            </Link>
-                        </Button>
-                        <Button danger onClick={deleteHandler} type="primary">
-                            Hapus
-                        </Button>
+                        {isHasPermissionEditLocation && (
+                            <Button type="ghost">
+                                <Link
+                                    href={`${Route.UpdateLocation}/${data.id}`}
+                                >
+                                    Edit
+                                </Link>
+                            </Button>
+                        )}
+                        {isHasPermissionDeleteLocation && (
+                            <Button
+                                danger
+                                onClick={deleteHandler}
+                                type="primary"
+                            >
+                                Hapus
+                            </Button>
+                        )}
                     </Space>
                 </Row>
                 <Row className="detail-card">

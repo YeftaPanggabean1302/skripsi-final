@@ -6,10 +6,13 @@ import { Main } from "@/Layouts/Main";
 import { useTableFilter } from "@/Utils/hooks";
 import { TDataBeneficiary, TPropsBeneficieries } from "@/Modules/Beneficiary";
 import MainContent from "@/Components/Container/MainContent";
+import { checkPermission } from "@/Utils/utils";
+import { Permission } from "@/Enums/Permission";
 
 const BeneficieriesPage = ({
     data,
     company_name_options,
+    user,
 }: TPropsBeneficieries): JSX.Element => {
     const { setQueryParams, implementFilterTable } =
         useTableFilter<TDataBeneficiary>();
@@ -67,6 +70,10 @@ const BeneficieriesPage = ({
         [],
     );
 
+    const isHasPermissionCreateBeneficiary = checkPermission(
+        user.info.role.permissions,
+        Permission.tambahPenerimaBantuan,
+    );
     return (
         <Main title="Penerima Bantuan">
             <MainContent
@@ -91,8 +98,10 @@ const BeneficieriesPage = ({
                         filterText: "Filter: Nama Perusahaan",
                         optionsFilter: company_name_options,
                         onChangeFilter: handleFilterByCompanyName,
-                        createDataLink: Route.CreateBeneficiary,
-                        createDataText: "Tambah Penerima Bantuan",
+                        ...(isHasPermissionCreateBeneficiary && {
+                            createDataLink: Route.CreateBeneficiary,
+                            createDataText: "Tambah Penerima Bantuan",
+                        }),
                     }}
                 />
             </MainContent>

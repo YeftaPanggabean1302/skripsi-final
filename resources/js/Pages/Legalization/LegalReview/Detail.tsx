@@ -69,12 +69,17 @@ const DetailPage = (props: TPropsLegalReviewDetail) => {
                                         {data.status ===
                                             ELegalReviewStatus.DRAFT && (
                                             <>
-                                                <Button
-                                                    type="ghost"
-                                                    href={`${Route.LegalReviewUpdate}/${data.id}`}
-                                                >
-                                                    Edit
-                                                </Button>
+                                                {checkPermission(
+                                                    permissions,
+                                                    Permission.editLegalReview,
+                                                ) && (
+                                                    <Button
+                                                        type="ghost"
+                                                        href={`${Route.LegalReviewUpdate}/${data.id}`}
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                )}
 
                                                 {checkPermission(
                                                     permissions,

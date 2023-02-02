@@ -39,6 +39,7 @@ import SpmIcon from "@/Components/Icon/SpmIcon";
 import MonitoringIcon from "@/Components/Icon/MonitoringIcon";
 import ReportIcon from "@/Components/Icon/ReportIcon";
 import { debounce } from "lodash";
+import classNames from "classnames";
 
 const { Header, Content, Sider } = Layout;
 const { Text } = Typography;
@@ -108,6 +109,57 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
 
     const [selectedKeys, setSelectedKeys] = React.useState(null);
     const [openKeys, setOpenKeys] = React.useState(null);
+
+    const userChildItems = [
+        permissionKeys.includes(Permission.daftarUser.toString()) &&
+            getItem(<SubMenuLabel label="Pengguna" />, Route.User),
+        permissionKeys.includes(Permission.daftarRole.toString()) &&
+            getItem(
+                <SubMenuLabel label="Peran & Akses" />,
+                Route.RolePermission,
+            ),
+    ].filter((e) => e);
+
+    const masterDataChildItems = [
+        permissionKeys.includes(Permission.daftarSektor.toString()) &&
+            getItem(<SubMenuLabel label="Sektor" />, Route.Sectors),
+        permissionKeys.includes(Permission.daftarWilayah.toString()) &&
+            getItem(<SubMenuLabel label="Wilayah" />, Route.Locations),
+        permissionKeys.includes(Permission.daftarTemplateForm.toString()) &&
+            getItem(<SubMenuLabel label="Template Form" />, Route.TemplateForm),
+        permissionKeys.includes(Permission.daftarWhatsappTemplate.toString()) &&
+            getItem(
+                <SubMenuLabel label="Whatsapp Template" />,
+                Route.WhatsappTemplate,
+            ),
+        permissionKeys.includes(Permission.daftarPenerimaBantuan.toString()) &&
+            getItem(
+                <SubMenuLabel label="Penerima Bantuan" />,
+                Route.Beneficiary,
+            ),
+        permissionKeys.includes(Permission.daftarDokumenPendukung.toString()) &&
+            getItem(
+                <SubMenuLabel label="Dokumen Pendukung" />,
+                Route.SupportDocument,
+            ),
+        permissionKeys.includes(Permission.daftarStakeholder.toString()) &&
+            getItem(<SubMenuLabel label="Stakeholder" />, Route.Stakeholders),
+        permissionKeys.includes(Permission.daftarHeadcount.toString()) &&
+            getItem(<SubMenuLabel label="Headcount" />, Route.Headcounts),
+        permissionKeys.includes(Permission.daftarReminder.toString()) &&
+            getItem(<SubMenuLabel label="Reminder" />, Route.Reminder),
+        permissionKeys.includes(
+            Permission.daftarTemplateNotifikasi.toString(),
+        ) && getItem(<SubMenuLabel label="Notifikasi" />, Route.Notification),
+    ].filter((e) => e);
+
+    const pksChildItems = [
+        permissionKeys.includes(Permission.daftarDraftPks.toString()) &&
+            getItem(<SubMenuLabel label="Draft PKS" />, Route.DraftPKS),
+        permissionKeys.includes(Permission.daftarPks.toString()) &&
+            getItem(<SubMenuLabel label="PKS" />, Route.PKS),
+    ].filter((e) => e);
+
     const legalReviewChildItems = [
         permissionKeys.includes(
             Permission.daftarPengajuanLegalReview.toString(),
@@ -120,6 +172,37 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
             getItem(<SubMenuLabel label="Legal Review" />, Route.LegalReview),
     ].filter((e) => e);
 
+    const reportChildItems = [
+        permissionKeys.includes(
+            Permission.daftarLaporanTahapanBerdasarkanSektor,
+        ) &&
+            getItem(
+                <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
+                Route.ReportSector,
+            ),
+        permissionKeys.includes(
+            Permission.daftarLaporanAnggaranBerdasarkanSektor,
+        ) &&
+            getItem(
+                <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
+                Route.ReportSectorBudget,
+            ),
+        permissionKeys.includes(
+            Permission.daftarLaporanAlokasiKomitmenRealisasiBerdasarkanSektor,
+        ) &&
+            getItem(
+                <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
+                Route.ReportSectorRecap,
+            ),
+        permissionKeys.includes(
+            Permission.daftarLaporanAnggaranBerdasarkanStakeholder,
+        ) &&
+            getItem(
+                <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
+                Route.ReportStakeholderBudget,
+            ),
+    ].filter((e) => e);
+
     const items = userInfo
         ? [
               getItem(
@@ -127,104 +210,20 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                   Route.Dashboard,
                   <MenuIcon icon={<DashboardIcon />} />,
               ),
-              getItem(
-                  <MenuLabel label="Data Pengguna" />,
-                  "#IAM",
-                  <MenuIcon icon={<UserIcon />} />,
-                  [
-                      permissionKeys.includes(
-                          Permission.daftarUser.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Pengguna" />,
-                              Route.User,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarRole.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Peran & Akses" />,
-                              Route.RolePermission,
-                          ),
-                  ],
-              ),
-              getItem(
-                  <MenuLabel label="Master Data" />,
-                  "#MD",
-                  <MenuIcon icon={<MasterDataIcon />} />,
-                  [
-                      permissionKeys.includes(
-                          Permission.daftarSektor.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Sektor" />,
-                              Route.Sectors,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarWilayah.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Wilayah" />,
-                              Route.Locations,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarTemplateForm.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Template Form" />,
-                              Route.TemplateForm,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarTemplateNotifikasi.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Whatsapp Template" />,
-                              Route.WhatsappTemplate,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarPenerimaBantuan.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Penerima Bantuan" />,
-                              Route.Beneficiary,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarDokumenPendukung.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Dokumen Pendukung" />,
-                              Route.SupportDocument,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarStakeholder.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Stakeholder" />,
-                              Route.Stakeholders,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarHeadcount.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Headcount" />,
-                              Route.Headcounts,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarReminder.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Reminder" />,
-                              Route.Reminder,
-                          ),
-                      permissionKeys.includes(
-                          Permission.daftarTemplateNotifikasi.toString(),
-                      ) &&
-                          getItem(
-                              <SubMenuLabel label="Notifikasi" />,
-                              Route.Notification,
-                          ),
-                  ],
-              ),
+              userChildItems.length &&
+                  getItem(
+                      <MenuLabel label="Data Pengguna" />,
+                      "#IAM",
+                      <MenuIcon icon={<UserIcon />} />,
+                      userChildItems,
+                  ),
+              masterDataChildItems.length &&
+                  getItem(
+                      <MenuLabel label="Master Data" />,
+                      "#MD",
+                      <MenuIcon icon={<MasterDataIcon />} />,
+                      masterDataChildItems,
+                  ),
               permissionKeys.includes(Permission.daftarProposal.toString()) &&
                   getItem(
                       <MenuLabel label="Proposal" />,
@@ -252,18 +251,12 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                       <MenuIcon icon={<LegalizationIcon />} />,
                       legalReviewChildItems,
                   ),
-              permissionKeys.includes(Permission.daftarPks.toString()) &&
+              pksChildItems.length &&
                   getItem(
                       <MenuLabel label="PKS" />,
-                      "#PKS",
+                      "#DRAFT-PKS-PKS",
                       <MenuIcon icon={<PksIcon />} />,
-                      [
-                          getItem(
-                              <SubMenuLabel label="Draft PKS" />,
-                              Route.DraftPKS,
-                          ),
-                          getItem(<SubMenuLabel label="PKS" />, Route.PKS),
-                      ],
+                      pksChildItems,
                   ),
               permissionKeys.includes(Permission.daftarBast.toString()) &&
                   getItem(
@@ -285,29 +278,13 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                       Route.ProgramMonitoring,
                       <MenuIcon icon={<MonitoringIcon />} />,
                   ),
-              getItem(
-                  <MenuLabel label="Laporan" />,
-                  "#report",
-                  <MenuIcon icon={<ReportIcon />} />,
-                  [
-                      getItem(
-                          <SubMenuLabel label="Tahapan Berdasarkan Sektor" />,
-                          Route.ReportSector,
-                      ),
-                      getItem(
-                          <SubMenuLabel label="Realisasi Anggaran Berdasarkan Sektor" />,
-                          Route.ReportSectorBudget,
-                      ),
-                      getItem(
-                          <SubMenuLabel label="Alokasi-Komitmen-Realisasi Berdasarkan Sektor" />,
-                          Route.ReportSectorRecap,
-                      ),
-                      getItem(
-                          <SubMenuLabel label="Anggaran Berdasarkan Stakeholder" />,
-                          Route.ReportStakeholderBudget,
-                      ),
-                  ],
-              ),
+              reportChildItems.length &&
+                  getItem(
+                      <MenuLabel label="Laporan" />,
+                      "#report",
+                      <MenuIcon icon={<ReportIcon />} />,
+                      reportChildItems,
+                  ),
           ].filter((item) => {
               // check if it has child/sub menu
               if (!item.children) {
@@ -420,21 +397,31 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                 collapsedWidth={isMobile ? 0 : 80}
                 className="sider main-sider"
             >
-                <Space size={14} className="sider__container">
-                    <img
-                        className="sider__logo"
-                        alt="logo"
-                        src="/images/smi-logo.svg"
-                        width="44px"
-                        height="44px"
-                    />
+                <div style={{ height: "70px" }}>
+                    <Space
+                        size={14}
+                        style={{ display: "none" }}
+                        className={classNames(
+                            "sider__container visible-lg",
+                            collapsed && "collapsed",
+                        )}
+                    >
+                        <img
+                            className="sider__logo"
+                            alt="logo"
+                            src="/images/smi-logo.svg"
+                            width="44px"
+                            height="44px"
+                        />
 
-                    {!collapsed && (
-                        <Text strong className="sider__company__title">
-                            {process.env.MIX_APP_NAME || "SMI TJSL"}
-                        </Text>
-                    )}
-                </Space>
+                        {!collapsed && (
+                            <Text strong className="sider__company__title">
+                                {process.env.MIX_APP_NAME || "SMI TJSL"}
+                            </Text>
+                        )}
+                    </Space>
+                </div>
+
                 <Menu
                     theme="dark"
                     selectedKeys={selectedKeys}
@@ -449,24 +436,10 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                     background: "#F7F7FD",
                 }}
             >
-                <Header
-                    style={{
-                        padding: 0,
-                        height: "70px",
-                        background: "#007AA9",
-                        borderBottom: "0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        lineHeight: "inherit",
-                        position: "sticky",
-                        top: 0,
-                        zIndex: 10,
-                    }}
-                >
+                <Header className="main-header">
                     <Space
                         direction="horizontal"
-                        size={12}
+                        size={8}
                         align="center"
                         style={{
                             color: "white",
@@ -476,8 +449,8 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             className="sider__logo hidden-lg"
                             alt="logo"
                             src="/images/smi-logo.svg"
-                            width="44px"
-                            height="44px"
+                            width="28px"
+                            height="28px"
                             style={{ margin: "0 0 0 18px" }}
                         />
                         {React.createElement(
@@ -491,12 +464,9 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                     </Space>
 
                     <Space
+                        className="header__profile"
                         direction="horizontal"
                         size={0}
-                        style={{
-                            height: "100%",
-                            padding: "0 1rem",
-                        }}
                     >
                         <Dropdown
                             trigger={["click"]}
@@ -562,14 +532,9 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                             }
                         >
                             <Space
+                                className="header__notification"
                                 direction="horizontal"
                                 size={0}
-                                style={{
-                                    height: "100%",
-                                    padding: "0 1rem",
-                                    cursor: "pointer",
-                                    position: "relative",
-                                }}
                             >
                                 <Badge
                                     style={{
@@ -581,8 +546,23 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                     count={filteredNotifications?.length || 0}
                                 >
                                     <img
+                                        className="hidden-lg"
                                         src="/images/notification-icon.svg"
                                         alt=""
+                                        style={{
+                                            height: "20px",
+                                            width: "20px",
+                                        }}
+                                    />
+                                    <img
+                                        className="visible-lg"
+                                        src="/images/notification-icon.svg"
+                                        alt=""
+                                        style={{
+                                            height: "24px",
+                                            width: "24px",
+                                            display: "none",
+                                        }}
                                     />
                                 </Badge>
                             </Space>
@@ -608,17 +588,20 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                 />
                             }
                         >
-                            <Space
-                                style={{
-                                    height: "100%",
-                                    padding: "0 1rem",
-                                    cursor: "pointer",
-                                }}
-                                size={0}
-                            >
+                            <Space className="header__avatar" size={0}>
                                 <Avatar
-                                    size={50}
+                                    className="hidden-lg"
+                                    size={28}
                                     style={{ background: "#00A0DE" }}
+                                    icon={<img src="/images/avatar.png" />}
+                                />
+                                <Avatar
+                                    className="visible-lg"
+                                    size={50}
+                                    style={{
+                                        background: "#00A0DE",
+                                        display: "none",
+                                    }}
                                     icon={<img src="/images/avatar.png" />}
                                 />
                                 <Space
@@ -640,10 +623,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                         {userInfo?.role.name || "N/A"}
                                     </Text>
                                 </Space>
-                                <CaretDownOutlined
-                                    className="profile-navigation__icon"
-                                    style={{ color: "white" }}
-                                />
+                                <CaretDownOutlined className="profile-navigation__icon" />
                             </Space>
                         </Dropdown>
                     </Space>

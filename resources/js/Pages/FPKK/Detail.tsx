@@ -96,7 +96,6 @@ const DetailPage = (props: IPropsDetailFPKK) => {
             return +props.currentPhase?.data?.user_id === user?.info?.id;
         }
     };
-
     const currentPhasePermission = getCurrentPhasePermission();
 
     const isHasPermissionAddHeadCount =

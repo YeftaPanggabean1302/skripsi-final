@@ -1,4 +1,5 @@
 import DetailHeader from "@/Components/Header/DetailHeader";
+import { Permission } from "@/Enums/Permission";
 import { EndpointRoute, Route } from "@/Enums/Route";
 import {
     DraftPKSStatus,
@@ -8,6 +9,7 @@ import {
 import { TDataPermission } from "@/Modules/Permission";
 import { statusPKSColors } from "@/Modules/PKS";
 import { EProposalStatus } from "@/Modules/Proposals";
+import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Button, Col, Modal, Row, Space, Tag, Typography } from "antd";
@@ -18,7 +20,10 @@ interface IDraftPKSHeaderProps {
     permissions: TDataPermission[];
 }
 
-const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
+const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({
+    pks,
+    permissions,
+}) => {
     const getStatusPKSColor = (status: string) => {
         switch (status) {
             case DraftPKSStatus.LEGAL_REVIEW_REQUEST:
@@ -45,6 +50,15 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
         });
     };
 
+    const isHasPermissionEditDraftPKS = checkPermission(
+        permissions,
+        Permission.editDraftPks,
+    );
+    const isHasPermissionDeleteDraftPKS = checkPermission(
+        permissions,
+        Permission.hapusDraftPks,
+    );
+
     return (
         <DetailHeader
             status="Status Draft PKS :"
@@ -52,9 +66,12 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
             tagColor={statusDraftPKSColors[pks?.status]}
             actions={
                 <>
-                    {pks?.status === EProposalStatus.Draft && (
-                        <>
+                    {isHasPermissionEditDraftPKS &&
+                        pks?.status === EProposalStatus.Draft && (
                             <Button onClick={handleEdit}>Edit</Button>
+                        )}
+                    {isHasPermissionDeleteDraftPKS &&
+                        pks?.status === EProposalStatus.Draft && (
                             <Button
                                 type="primary"
                                 danger
@@ -62,8 +79,7 @@ const DraftPKSHeader: React.FC<IDraftPKSHeaderProps> = ({ pks }) => {
                             >
                                 Hapus
                             </Button>
-                        </>
-                    )}
+                        )}
                 </>
             }
         />

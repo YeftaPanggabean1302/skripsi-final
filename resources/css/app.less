@@ -218,15 +218,20 @@ a.ant-typography,
     margin-top: 10px;
 }
 
-.profile-navigation__identity,
-.profile-navigation__icon {
+.profile-navigation__identity {
     display: none;
     margin-left: 20px;
 }
+.profile-navigation__icon {
+    display: flex;
+    margin-left: 20px;
+    color: white;
+    height: 14px;
+    width: 14px;
+}
 
 @media (min-width: @screen-md-min) {
-    .profile-navigation__identity,
-    .profile-navigation__icon {
+    .profile-navigation__identity {
         display: flex;
     }
 }
@@ -248,7 +253,56 @@ a.ant-typography,
     flex-direction: column;
     overflow: auto;
 }
+.ant-layout.main-layout.ant-layout-has-sider > .ant-layout .main-header {
+    padding: 0;
+    height: 70px;
+    background: #007aa9;
+    border-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    line-height: inherit;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.sider__logo {
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+}
+.header__notification {
+    height: 100%;
+    padding: 0 1rem;
+    cursor: pointer;
+    position: relative;
+}
+.header__avatar {
+    height: 100%;
+    padding: 0 1rem;
+    cursor: pointer;
+}
+.header__profile {
+    height: 100%;
+    padding: 0 1rem;
+}
 @media (max-width: @screen-md-max) {
+    .main-sider > .ant-layout-sider-children > ul {
+        margin-bottom: 96px;
+    }
+    .sider__logo {
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout .custom-layout {
+        margin-top: 70px;
+    }
+    .ant-layout.main-layout.ant-layout-has-sider > .ant-layout .main-header {
+        position: fixed;
+        width: 100vw;
+    }
     .upload-file-responsive > .ant-upload-select {
         width: 100%;
     }
@@ -256,28 +310,38 @@ a.ant-typography,
         width: 100%;
     }
     .header__title {
-        font-size: 14px !important;
+        font-size: 12px !important;
         line-height: 1rem !important;
     }
+    .header__notification {
+        padding: 0 8px;
+    }
+    .header__avatar {
+        padding: 0 8px;
+    }
+    .header__profile {
+        padding: 0 8px;
+    }
+    .profile-navigation__icon {
+        margin-left: 8px;
+    }
     .ant-layout-header .trigger {
-        padding: 0 12px;
+        padding: 0 0 0 8px;
     }
     .sider__container {
         top: 0;
         position: sticky;
         z-index: 1;
-    }
-
-    .sider__container {
         background-color: var(--blue-primary-4);
     }
+
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout-sider {
-        z-index: 2;
+        z-index: 10;
         position: fixed;
         height: 100vh;
     }
     .ant-layout.main-layout.ant-layout-has-sider > .ant-layout {
-        height: 100vh;
+        min-height: 100vh;
     }
     .ant-layout.custom-layout.ant-layout-has-sider {
         display: flex;
@@ -347,6 +411,10 @@ a.ant-typography,
     border-bottom: 0;
     width: 100%;
 }
+.sider__container.collapsed {
+    padding: 0px;
+    justify-content: center;
+}
 
 .ant-layout-sider-children,
 .ant-layout {
@@ -355,12 +423,6 @@ a.ant-typography,
 
 .ant-layout.ant-layout-has-sider {
     height: 100vh;
-}
-
-.sider__logo {
-    border-radius: 12px;
-    width: 44px;
-    height: 44px;
 }
 
 .sider__company__title {
@@ -907,6 +969,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
         flex: 0 1 auto;
         display: block;
     }
+    .ant-space.visible-sm {
+        display: inline-flex !important;
+    }
     .visible-sm {
         display: block !important;
     }
@@ -935,6 +1000,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     .ant-col-md-auto {
         flex: 0 1 auto;
         display: block;
+    }
+    .ant-space.visible-md {
+        display: inline-flex !important;
     }
     .visible-md {
         display: block !important;
@@ -965,6 +1033,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
         flex: 0 1 auto;
         display: block;
     }
+    .ant-space.visible-lg {
+        display: inline-flex !important;
+    }
     .visible-lg {
         display: block !important;
     }
@@ -993,6 +1064,9 @@ a.ant-btn:not(.ant-btn-sm, .ant-button-lg) {
     .ant-col-xl-auto {
         flex: 0 1 auto;
         display: block;
+    }
+    .ant-space.visible-xl {
+        display: inline-flex !important;
     }
     .visible-xl {
         display: block !important;

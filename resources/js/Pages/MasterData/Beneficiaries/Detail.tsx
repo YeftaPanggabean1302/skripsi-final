@@ -2,6 +2,9 @@ import BorderedContainer from "@/Components/Container/BorderedContainer";
 import BoxContainer from "@/Components/Container/BoxContainer";
 import MainContent from "@/Components/Container/MainContent";
 import TextInfo from "@/Components/Text/TextInfo";
+import { Permission } from "@/Enums/Permission";
+import { TUserInfo } from "@/Modules/User";
+import { checkPermission } from "@/Utils/utils";
 import { ExclamationCircleFilled, PlusOutlined } from "@ant-design/icons";
 import { Inertia } from "@inertiajs/inertia";
 import { Link } from "@inertiajs/inertia-react";
@@ -30,6 +33,7 @@ type TPropsBeneficiary = {
     beneficiaryDocuments: {
         data: TBeneficiaryDocument[];
     };
+    user: TUserInfo;
 };
 
 const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
@@ -140,6 +144,14 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
         [],
     );
 
+    const isHasPermissionEditBeneficiary = checkPermission(
+        props.user.info.role.permissions,
+        Permission.editPenerimaBantuan,
+    );
+    const isHasPermissionDeleteBeneficiary = checkPermission(
+        props.user.info.role.permissions,
+        Permission.hapusPenerimaBantuan,
+    );
     const dataSource = beneficiaryDocuments?.data;
 
     return (
@@ -164,16 +176,24 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                     }}
                 >
                     <Space direction="horizontal" size={10}>
-                        <Button type="ghost">
-                            <Link
-                                href={`${Route.UpdateBeneficiary}/${data?.id}`}
+                        {isHasPermissionEditBeneficiary && (
+                            <Button type="ghost">
+                                <Link
+                                    href={`${Route.UpdateBeneficiary}/${data?.id}`}
+                                >
+                                    Edit
+                                </Link>
+                            </Button>
+                        )}
+                        {isHasPermissionDeleteBeneficiary && (
+                            <Button
+                                danger
+                                onClick={handleDelete}
+                                type="primary"
                             >
-                                Edit
-                            </Link>
-                        </Button>
-                        <Button danger onClick={handleDelete} type="primary">
-                            Hapus
-                        </Button>
+                                Hapus
+                            </Button>
+                        )}
                     </Space>
                 </Row>
                 <Row className="detail-card">

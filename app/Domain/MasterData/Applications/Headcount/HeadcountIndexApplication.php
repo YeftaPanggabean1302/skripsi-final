@@ -32,6 +32,8 @@ class HeadcountIndexApplication
 
         $queryData = $this->headcount
             ->when($request->search, fn($query, $search) => $query->whereRaw("{$concat} like '%{$search}%'"))
+            ->when($request->status === 'true', fn($query, $status) => $query->where('year', '>=', date('Y')))
+            ->when($request->status === 'false', fn($query, $status) => $query->where('year', '<', date('Y')))
             ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);

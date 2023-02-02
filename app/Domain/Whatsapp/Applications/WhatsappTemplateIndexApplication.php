@@ -31,7 +31,15 @@ class WhatsappTemplateIndexApplication
     {
         $order = getValueOrDefault($request->order, ['desc', 'asc'], 'desc');
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
-        $queryData = $this->whatsappTemplate->orderBy($sort, $order);
+        $queryData = $this->whatsappTemplate
+            ->when($request->search, function ($query) use ($request) {
+                return $query->where('namespace', 'like', "%{$request->search}%")
+                    ->orWhere('name', 'like', "%{$request->search}%");
+            })
+            ->when($request->has('status'), function ($query) use ($request) {
+                return $query->where('is_active', $request->status);
+            })
+            ->orderBy($sort, $order);
 
         return Paginator::paginate($queryData, $request->page, $request->per_page);
     }

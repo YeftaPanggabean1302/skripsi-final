@@ -85,7 +85,7 @@ const DraftPKS = (props: TPropsDraftPKS): JSX.Element => {
 
     const isHasPermissionCreateDraftPKS = checkPermission(
         props.user.info.role.permissions,
-        Permission.tambahPks,
+        Permission.tambahDraftPks,
     );
 
     return (

@@ -1,5 +1,6 @@
 import { CommonType, IPaginateResponse } from "../../Common";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
+import { TUserInfo } from "@/Modules/User";
 
 export type TDataBeneficiary = CommonType & {
     beneficiary_number: string;
@@ -33,6 +34,7 @@ export type TFormBeneficiary = {
 export type TPropsBeneficieries = {
     data: IPaginateResponse<TDataBeneficiary>;
     company_name_options: SelectOption[];
+    user: TUserInfo;
 };
 
 export type TPropsBeneficiary = {
