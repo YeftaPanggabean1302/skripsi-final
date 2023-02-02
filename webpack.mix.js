@@ -1,5 +1,12 @@
 const mix = require("laravel-mix");
 const path = require("path");
+require("laravel-mix-bundle-analyzer");
+
+if (mix.isWatching()) {
+    mix.bundleAnalyzer({
+        openAnalyzer: false,
+    });
+}
 
 mix.extract();
 
