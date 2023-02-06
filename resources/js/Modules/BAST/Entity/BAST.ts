@@ -1,6 +1,5 @@
 import { IPaginateResponse } from "@/Modules/Common";
 import { TUserInfo } from "@/Modules/User";
-import { attempt } from "lodash";
 
 export type TDataBAST = {
     id: number;

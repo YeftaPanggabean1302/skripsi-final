@@ -1,6 +1,6 @@
+import { debounce } from "@/Utils/debounce";
 import { Collapse } from "antd";
 import classNames from "classnames";
-import { debounce } from "lodash";
 import React, { Children, useEffect, useState } from "react";
 
 type LogCollapseInterface = typeof Collapse;
