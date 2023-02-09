@@ -18,8 +18,8 @@ import UploadTemplateInput from "@/Components/Form/Inputs/UploadTemplateInput";
 import MainContent from "@/Components/Container/MainContent";
 import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
-import { debounce } from "lodash";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import { debounce } from "@/Utils/debounce";
 
 const schema: yup.SchemaOf<TFormFPKK> = yup.object().shape({
     fpkk_number: yup.string().required("Field Nomor wajib diisi"),

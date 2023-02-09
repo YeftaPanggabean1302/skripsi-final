@@ -65,7 +65,11 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                 },
             );
         }
-        return Inertia.post(EndpointRoute.CreateBeneficiary, beneficiary);
+        return Inertia.post(EndpointRoute.CreateBeneficiary, beneficiary, {
+            onFinish: () => {
+                setIsLoading(false);
+            },
+        });
     });
 
     // Handle Server Validation Errors
@@ -151,14 +155,14 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                         <ControlledTextInput
                             control={control}
                             name="position1"
-                            label="Jabatan"
-                            placeholder="Jabatan"
+                            label="Jabatan 1"
+                            placeholder="Jabatan 1"
                         />
                         <ControlledTextInput
                             control={control}
                             name="position2"
-                            label="Jabatan"
-                            placeholder="Jabatan"
+                            label="Jabatan 2"
+                            placeholder="Jabatan 2"
                         />
 
                         <Row style={{ marginTop: "20px" }}>

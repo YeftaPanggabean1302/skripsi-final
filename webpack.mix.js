@@ -1,7 +1,19 @@
 const mix = require("laravel-mix");
 const path = require("path");
+require("laravel-mix-bundle-analyzer");
+
+if (mix.isWatching()) {
+    mix.bundleAnalyzer({
+        openAnalyzer: false,
+    });
+}
+
+mix.extract();
 
 mix.webpackConfig({
+    output: {
+        chunkFilename: "js/[name].js?id=[chunkhash]",
+    },
     // https://webpack.js.org/configuration/devtool/
     devtool: "inline-source-map",
     resolve: {

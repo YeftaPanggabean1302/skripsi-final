@@ -159,21 +159,21 @@ const Login = (): JSX.Element => {
                                     disabled={isLoading}
                                 >
                                     <Form.Item
-                                        rules={[yupSync('username')]}
+                                        rules={[yupSync("username")]}
                                         name="username"
                                         label="Username"
                                     >
                                         <Input placeholder="Username" />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync('password')]}
+                                        rules={[yupSync("password")]}
                                         name="password"
                                         label="Password"
                                     >
                                         <Input.Password placeholder="Password" />
                                     </Form.Item>
                                     <Form.Item
-                                        rules={[yupSync('remember')]}
+                                        rules={[yupSync("remember")]}
                                         name="remember"
                                         valuePropName="checked"
                                     >

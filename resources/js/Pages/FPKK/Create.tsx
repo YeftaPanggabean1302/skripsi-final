@@ -16,8 +16,8 @@ import moment from "moment";
 import MainContent from "@/Components/Container/MainContent";
 import { useFetch } from "@/Utils/hooks";
 import Axios from "axios";
-import { debounce } from "lodash";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import { debounce } from "@/Utils/debounce";
 
 interface IFPKKCreateProps {
     proposals: TDataFPKKProposal[];
