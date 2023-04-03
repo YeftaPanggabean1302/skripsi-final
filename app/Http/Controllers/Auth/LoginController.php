@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\ActivityLog\Models\LoginActivity;
 use App\Domain\IAM\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
@@ -40,6 +41,8 @@ class LoginController extends Controller
         $request->authenticate();
         $request->session()->regenerate();
 
+        LoginActivity::newInsert();
+
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 
@@ -51,6 +54,7 @@ class LoginController extends Controller
      */
     public function logout(Request $request): \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
     {
+        LoginActivity::newInsert('logout');
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
