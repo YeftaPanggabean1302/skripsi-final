@@ -10,7 +10,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
-import { docFileType, useLoading } from "@/Modules/Common";
+import { pdfFileType, useLoading } from "@/Modules/Common";
 import { Inertia } from "@inertiajs/inertia";
 import { setServerError, useServerError } from "@/Utils/error";
 import { TDataUser } from "@/Modules/User";
@@ -240,7 +240,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                                     lg={{ span: "auto" }}
                                                 >
                                                     <ControlledFileInput
-                                                        accept={docFileType}
+                                                        accept={pdfFileType}
                                                         placeholder="Tambah File"
                                                         label=""
                                                         control={control}
