@@ -22,7 +22,7 @@ class AddHeaderSecurityMiddleware
         $response->header('X-Permitted-Cross-Domain-Policies', 'none');
         $response->header('Referrer-Policy', 'no-referrer-when-downgrade');
         $response->header('Content-Security-Policy', "default-src 'self'; img-src 'self'; font-src *; style-src 'self' 'unsafe-inline'; script-src *; worker-src 'self' blob: ;");
-        $response->header('Clear-Site-Data', '"cache", "cookies"');
+        $response->header('Clear-Site-Data', '"cache"');
         $response->header('Cross-Origin-Embedder-Policy', 'require-corp');
         $response->header('Cross-Origin-Opener-Policy', 'same-site');
         $response->header('Cross-Origin-Resource-Policy', 'same-site');

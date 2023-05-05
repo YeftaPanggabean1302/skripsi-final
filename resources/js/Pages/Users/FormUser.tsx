@@ -15,6 +15,7 @@ import ContainerForm from "../../Components/Form/Components/Container";
 import { createYupSync } from "@/Utils/utils";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
+import { debounce } from "@/Utils/debounce";
 
 const schema: yup.SchemaOf<TFormUser> = yup.object().shape({
     email: yup.string().required("Field Email wajib diisi"),
@@ -66,10 +67,9 @@ const FormUser = (props: TPropsUser): JSX.Element => {
         }
 
         return Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -98,7 +98,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
     };
 
     // khusus create
-    const onLdapChange = (value: string) => {
+    const onLdapChange = debounce((value: string) => {
         if (value.length < 3) {
             return;
         }
@@ -123,10 +123,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             .finally(() => {
                 setIsUsernameLoading(false);
             });
-    };
+    }, 300);
 
     // khusus create
-    const onLdapSearch = (value: string) => {
+    const onLdapSearch = debounce((value: string) => {
         if (value.length < 1) {
             return;
         }
@@ -142,7 +142,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
             .finally(() => {
                 setIsUsernameLoading(false);
             });
-    };
+    }, 300);
 
     const createMoreHandler = async () => {
         setCreateMore(true);
@@ -159,11 +159,10 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         { label: "Daftar Pengguna", href: `${Route.User}` },
                         {
                             label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
-                            href: `${
-                                isUpdate
+                            href: `${isUpdate
                                     ? `${Route.UpdateUser}/${id}`
                                     : Route.CreateUser
-                            }`,
+                                }`,
                         },
                     ]}
                 >
