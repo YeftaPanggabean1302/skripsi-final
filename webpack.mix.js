@@ -8,8 +8,6 @@ if (mix.isWatching()) {
     });
 }
 
-mix.extract();
-
 mix.webpackConfig({
     output: {
         chunkFilename: "js/[name].js?id=[chunkhash]",
@@ -52,3 +50,8 @@ mix.webpackConfig({
             },
         },
     });
+
+mix.extract(['@antv'], 'js/vendor~@antv.js');
+mix.extract(['quill/dist', 'react-quill'], 'js/vendor~quill.js');
+
+mix.extract();

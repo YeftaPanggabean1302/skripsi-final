@@ -276,7 +276,7 @@ export const generatePalette = (arr: string[]): string[] => {
     } else if (arr.length <= PaletteCategory10.length) {
         colors = arr.map((e, i) => PaletteCategory10[i]);
     } else if (schemePaired[arr.length]) {
-        colors = arr.map((e, i) => schemePaired[arr.length][i]);
+        colors = schemePaired as string[];
     } else {
         colors = arr.map((e, i) => interpolateRainbow(i / arr.length));
     }
