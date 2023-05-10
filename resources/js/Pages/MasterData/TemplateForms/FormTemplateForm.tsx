@@ -11,7 +11,7 @@ import ControlledSelectInput from "@/Components/Form/ControlledInputs/Controlled
 import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 import { SelectOption } from "@/Components/Form/Inputs/SelectInput";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { useLoading } from "@/Modules/Common";
+import { docFileType, pdfFileType, useLoading } from "@/Modules/Common";
 import { TDataTemplateForm, TFormTemplateForm } from "@/Modules/TemplateForms";
 import { setServerError, useServerError } from "@/Utils/error";
 import * as yup from "yup";
@@ -146,7 +146,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                             maxCount={1}
                             prefix="attachment"
                             fileVersion={file_version}
-                            accept=".docx,.doc"
+                            accept={`${pdfFileType},${docFileType}`}
                             defaultFileList={
                                 data
                                     ? [
