@@ -13,7 +13,7 @@ mix.webpackConfig({
         chunkFilename: "js/[name].js?id=[chunkhash]",
     },
     // https://webpack.js.org/configuration/devtool/
-    devtool: "inline-source-map",
+    devtool: mix.inProduction() ? false : "inline-source-map",
     resolve: {
         alias: {
             "@": path.resolve(__dirname, "resources/js"),
@@ -55,3 +55,7 @@ mix.extract(['@antv'], 'js/vendor~@antv.js');
 mix.extract(['quill/dist', 'react-quill'], 'js/vendor~quill.js');
 
 mix.extract();
+
+if (mix.inProduction()) {
+    mix.version();
+}
