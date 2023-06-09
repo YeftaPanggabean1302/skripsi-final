@@ -47,10 +47,10 @@ class JatisWhatsappService
 
         $response = Http::acceptJson()
             ->withBasicAuth(config('smi.jatis_wa_username'), config('smi.jatis_wa_password'))
-            ->post(rtrim(config('smi.jatis_wa_host'), '/') . '/wa/users/login')
             ->withOptions([
                 'verify' => false,
-            ]);
+            ])
+            ->post(rtrim(config('smi.jatis_wa_host'), '/') . '/wa/users/login');
 
         $response->throw();
 
@@ -82,11 +82,11 @@ class JatisWhatsappService
     {
         $response = Http::acceptJson()
             ->withToken($this->token)
-            ->post(rtrim(config('smi.jatis_wa_host'), '/') . '/wa/contacts', [
-                'contacts' => $receivers,
-            ])
             ->withOptions([
                 'verify' => false,
+            ])
+            ->post(rtrim(config('smi.jatis_wa_host'), '/') . '/wa/contacts', [
+                'contacts' => $receivers,
             ]);
 
         $response->throw();
@@ -133,6 +133,9 @@ class JatisWhatsappService
             foreach ($this->receivers as $receiver) {
                 $response = Http::acceptJson()
                     ->withToken($this->token)
+                    ->withOptions([
+                        'verify' => false,
+                    ])
                     ->post(rtrim(config('smi.jatis_wa_host'), '/') . '/wa/messages', [
                         'to' => $receiver,
                         'recipient_type' => 'individual',
@@ -143,9 +146,6 @@ class JatisWhatsappService
                             'language' => $whatsappTemplate->language,
                             'components' => $whatsappTemplate->getComponents(),
                         ],
-                    ])
-                    ->withOptions([
-                        'verify' => false,
                     ]);
 
                 $response->throw();
