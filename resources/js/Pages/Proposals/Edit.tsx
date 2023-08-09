@@ -176,7 +176,9 @@ const Edit = (props: TPropsCreatePage) => {
         Axios.post(`${EndpointRoute.AutoFieldRegionByLocation}`, {
             location_id: locationId,
         }).then((res) => {
-            setLocatonRegion(res.data?.data?.region);
+            form.setFieldsValue({
+                region: res.data?.data?.region,
+            });
         });
     };
 
@@ -414,10 +416,13 @@ const Edit = (props: TPropsCreatePage) => {
                                 />
                             </Form.Item>
 
-                            <Form.Item label="Wilayah Bagian">
+                            <Form.Item
+                                rules={[yupSync("region")]}
+                                name="region"
+                                label="Wilayah Bagian"
+                                required
+                            >
                                 <Input
-                                    readOnly
-                                    value={locationRegion}
                                     placeholder="Wilayah bagian"
                                 />
                             </Form.Item>
