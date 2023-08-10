@@ -409,7 +409,7 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                         <img
                             className="sider__logo"
                             alt="logo"
-                            src="/images/smi-putih.svg"
+                            src="/images/smi-logo.svg"
                             width="44px"
                             height="44px"
                         />
@@ -592,17 +592,21 @@ export const Main: React.FC<MainProps> = ({ children, title }) => {
                                 <Avatar
                                     className="hidden-lg"
                                     size={28}
-                                    style={{ background: "#00A0DE" }}
-                                    icon={<img src="/images/avatar.png" />}
+                                    style={{
+                                        background: "#007aa9",
+                                        borderRadius: 0,
+                                    }}
+                                    icon={<img src="/images/smi-putih.svg" />}
                                 />
                                 <Avatar
                                     className="visible-lg"
                                     size={50}
                                     style={{
-                                        background: "#00A0DE",
+                                        background: "#007aa9",
                                         display: "none",
+                                        borderRadius: 0,
                                     }}
-                                    icon={<img src="/images/avatar.png" />}
+                                    icon={<img src="/images/smi-putih.svg" />}
                                 />
                                 <Space
                                     className="profile-navigation__identity"
