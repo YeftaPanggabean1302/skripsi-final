@@ -2,6 +2,7 @@
 
 namespace App\Domain\Proposal\Services;
 
+use App\Domain\MasterData\Models\Location;
 use App\Domain\Proposal\Models\Proposal;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,11 @@ class ProposalService extends BaseService
     public function createWithLog(array $attributeValues): Proposal
     {
         return DB::transaction(function () use ($attributeValues) {
+            // update region value in table location
+            $region = $attributeValues['region'];
+            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+            unset($attributeValues['region']);
+
             return tap($this->proposal->newModelInstance($attributeValues), function (Proposal $instance) {
                 activity()->disableLogging();
                 $instance->save();
@@ -65,6 +71,11 @@ class ProposalService extends BaseService
     public function updateWithLog(Proposal $proposal, array $attributeValues): void
     {
         DB::transaction(function () use ($proposal, $attributeValues) {
+            // update region value in table location
+            $region = $attributeValues['region'];
+            Location::where('id', $attributeValues['location_id'])->update(['region' => $region]);
+            unset($attributeValues['region']);
+
             activity()->disableLogging();
             return tap($proposal->update($attributeValues), function () use ($proposal) {
                 activity()->enableLogging();
