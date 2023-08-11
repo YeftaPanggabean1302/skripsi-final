@@ -10,6 +10,7 @@ type ControlledSelectProps<T> = SelectProps & {
     name: Path<T>;
     options: SelectOption[];
     labelCol?: ColProps;
+    required?: boolean;
 };
 
 const ControlledSelectInput = <T,>({
@@ -18,6 +19,7 @@ const ControlledSelectInput = <T,>({
     placeholder,
     name,
     options,
+    required,
     ...rest
 }: ControlledSelectProps<T>): JSX.Element => {
     return (
@@ -28,6 +30,7 @@ const ControlledSelectInput = <T,>({
                 <SelectInput
                     {...field}
                     {...rest}
+                    required={required}
                     label={label}
                     options={options}
                     placeholder={placeholder}

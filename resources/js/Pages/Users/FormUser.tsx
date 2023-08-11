@@ -160,8 +160,8 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                         {
                             label: `${isUpdate ? "Edit" : "Tambah"} Pengguna`,
                             href: `${isUpdate
-                                    ? `${Route.UpdateUser}/${id}`
-                                    : Route.CreateUser
+                                ? `${Route.UpdateUser}/${id}`
+                                : Route.CreateUser
                                 }`,
                         },
                     ]}
@@ -184,6 +184,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 rules={[yupSync]}
                                 name="username"
                                 label="Username"
+                                required
                             >
                                 {isUpdate ? (
                                     <Input readOnly />
@@ -208,6 +209,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 rules={[yupSync]}
                                 name="name"
                                 label="Name"
+                                required
                             >
                                 <Input
                                     readOnly
@@ -219,6 +221,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 rules={[yupSync]}
                                 name="email"
                                 label="Email"
+                                required
                             >
                                 <Input
                                     readOnly
@@ -271,6 +274,7 @@ const FormUser = (props: TPropsUser): JSX.Element => {
                                 rules={[yupSync]}
                                 name="roleId"
                                 label="Role"
+                                required
                             >
                                 <Select
                                     options={roleOptions}

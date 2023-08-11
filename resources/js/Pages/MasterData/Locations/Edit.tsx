@@ -90,6 +90,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan desa"
                                 initialValue={data.village}
+                                required
                             />
 
                             <ControlledTextInput
@@ -99,6 +100,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Kecamatan"
                                 initialValue={data.district}
+                                required
                             />
 
                             <ControlledTextInput
@@ -108,6 +110,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Kota"
                                 initialValue={data.city}
+                                required
                             />
 
                             <ControlledTextInput
@@ -117,6 +120,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Provinsi"
                                 initialValue={data.province}
+                                required
                             />
 
                             <ControlledSelectInput
@@ -126,6 +130,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Region"
                                 options={region_options}
+                                required
                             />
 
                             <ControlledTextInput
@@ -136,6 +141,7 @@ const EditPage = ({ data, region_options }: TPropsLocation) => {
                                 placeholder="Masukkan Kode Pos"
                                 type="number"
                                 initialValue={data.postal_code}
+                                required
                             />
 
                             <Space>

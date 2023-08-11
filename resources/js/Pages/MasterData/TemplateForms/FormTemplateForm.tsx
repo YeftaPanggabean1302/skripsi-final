@@ -89,9 +89,8 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
 
     return (
         <Main
-            title={`${
-                isUpdate ? "Edit Template Form" : "Tambah Template Form"
-            }`}
+            title={`${isUpdate ? "Edit Template Form" : "Tambah Template Form"
+                }`}
         >
             <MainContent
                 breadcrumbs={[
@@ -123,6 +122,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 control={control}
                                 options={template_form_options}
                                 labelCol={{ xs: 24 }}
+                                required
                             />
                         ) : (
                             <ControlledTextInput
@@ -134,6 +134,7 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                                 value={data.name}
                                 initialValue={data.name}
                                 labelCol={{ xs: 24 }}
+                                required
                             />
                         )}
                         <ControlledFileInput
@@ -150,14 +151,14 @@ const FormTemplateForm = (props: TPropsTemplateForm): JSX.Element => {
                             defaultFileList={
                                 data
                                     ? [
-                                          {
-                                              uid: data?.id.toString(),
-                                              name: data?.attachments,
-                                              fileName: data?.attachments,
-                                              status: "done",
-                                              url: `/commons/attachment/show/${data?.attachments}`,
-                                          },
-                                      ]
+                                        {
+                                            uid: data?.id.toString(),
+                                            name: data?.attachments,
+                                            fileName: data?.attachments,
+                                            status: "done",
+                                            url: `/commons/attachment/show/${data?.attachments}`,
+                                        },
+                                    ]
                                     : []
                             }
                         />

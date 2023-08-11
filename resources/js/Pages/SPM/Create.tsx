@@ -213,6 +213,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 name="spm_number"
                                                 label="Nomor"
                                                 placeholder="Nomor"
+                                                required
                                             />
                                         </Col>
                                         <Col span={24} lg={12}>
@@ -225,6 +226,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                 control={control}
                                                 options={proposalOptions}
                                                 onChange={handleProposalChange}
+                                                required
                                             />
                                         </Col>
                                     </Row>
@@ -440,8 +442,8 @@ const Create = (props: TPropsCreateSPM) => {
                                                     <Typography.Text>
                                                         {selectedProposal?.payment_amount
                                                             ? toCurrency(
-                                                                  selectedProposal.payment_amount,
-                                                              )
+                                                                selectedProposal.payment_amount,
+                                                            )
                                                             : "-"}
                                                     </Typography.Text>
                                                 </Col>
@@ -548,6 +550,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                                     className:
                                                                         "upload-file-responsive",
                                                                 }}
+                                                                required
                                                             />
                                                         </Col>
 
@@ -603,6 +606,7 @@ const Create = (props: TPropsCreateSPM) => {
                                                         options={
                                                             paymentTypeOptions
                                                         }
+                                                        required
                                                     />
                                                 </Col>
                                             </Row>

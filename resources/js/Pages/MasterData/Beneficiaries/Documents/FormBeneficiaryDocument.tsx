@@ -170,6 +170,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                     ]);
                                                     setShowUpload(false);
                                                 }}
+                                                required
                                             />
                                         </Col>
                                     </Row>
@@ -186,6 +187,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                 options={
                                                     beneficiaryModuleOptions
                                                 }
+                                                required
                                             />
                                         </Col>
                                     </Row>

@@ -422,8 +422,12 @@ const Edit = (props: TPropsCreatePage) => {
                                 label="Wilayah Bagian"
                                 required
                             >
-                                <Input
+                                <Select
                                     placeholder="Wilayah bagian"
+                                    options={region_options}
+                                    notFoundContent={null}
+                                    defaultActiveFirstOption={false}
+                                    filterOption={false}
                                 />
                             </Form.Item>
 

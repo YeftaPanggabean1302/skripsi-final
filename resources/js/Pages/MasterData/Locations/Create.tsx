@@ -49,10 +49,9 @@ const CreatePage = (props: IProps) => {
         setIsAddMoreLoading(true);
         const createMore = true;
         Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -72,10 +71,9 @@ const CreatePage = (props: IProps) => {
         setIsAddLoading(true);
         const createMore = false;
         Inertia.post(
-            `${
-                EndpointRoute.CreateUser + createMore
-                    ? "?createmore=" + createMore
-                    : ""
+            `${EndpointRoute.CreateUser + createMore
+                ? "?createmore=" + createMore
+                : ""
             }`,
             data,
             {
@@ -125,6 +123,7 @@ const CreatePage = (props: IProps) => {
                                 label="Desa"
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Desa"
+                                required
                             />
 
                             <ControlledTextInput
@@ -133,6 +132,7 @@ const CreatePage = (props: IProps) => {
                                 label="Kecamatan"
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Kecamatan"
+                                required
                             />
 
                             <ControlledTextInput
@@ -141,6 +141,7 @@ const CreatePage = (props: IProps) => {
                                 label="Kota"
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Kota"
+                                required
                             />
 
                             <ControlledTextInput
@@ -149,6 +150,7 @@ const CreatePage = (props: IProps) => {
                                 label="Provinsi"
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Provinsi"
+                                required
                             />
 
                             <ControlledSelectInput
@@ -158,6 +160,7 @@ const CreatePage = (props: IProps) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Region"
                                 options={props.region_options}
+                                required
                             />
 
                             <ControlledTextInput
@@ -167,6 +170,7 @@ const CreatePage = (props: IProps) => {
                                 labelCol={{ xs: 24 }}
                                 placeholder="Masukkan Kode Pos"
                                 type="number"
+                                required
                             />
 
                             <Space>
