@@ -11,6 +11,7 @@ type SelectInputProps = SelectProps & {
     label: string;
     options: SelectOption[];
     labelCol?: ColProps;
+    required?: boolean;
 };
 
 const SelectInput: React.FC<SelectInputProps> = forwardRef(
@@ -25,6 +26,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             options,
             labelCol = { xs: 24 },
             disabled,
+            required = false,
             ...rest
         }: SelectInputProps,
         ref: Ref<InputRef>,
@@ -34,6 +36,7 @@ const SelectInput: React.FC<SelectInputProps> = forwardRef(
             validateStatus={!!error ? "error" : ""}
             help={error && error}
             labelCol={labelCol}
+            required={required}
         >
             <Select
                 {...rest}

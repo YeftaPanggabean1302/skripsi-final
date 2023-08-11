@@ -45,8 +45,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                  ...props.data,
-              }
+                ...props.data,
+            }
             : {},
     });
 
@@ -123,6 +123,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="company_name"
                             label="Nama Penerima Bantuan"
                             placeholder="Nama Penerima Bantuan"
+                            required
                         />
 
                         <ControlledTextInput
@@ -130,6 +131,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="pic_name1"
                             label="PIC 1"
                             placeholder="PIC 1"
+                            required
                         />
 
                         <ControlledTextInput
@@ -137,6 +139,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="pic_name2"
                             label="PIC 2"
                             placeholder="PIC 2"
+                            required
                         />
 
                         <ControlledTextInput
@@ -144,6 +147,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="beneficiary_number"
                             label="Nomor Penerima Bantuan"
                             placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
+                            required
                         />
 
                         <ControlledTextInput
@@ -151,18 +155,21 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="address"
                             label="Alamat"
                             placeholder="Alamat"
+                            required
                         />
                         <ControlledTextInput
                             control={control}
                             name="position1"
                             label="Jabatan 1"
                             placeholder="Jabatan 1"
+                            required
                         />
                         <ControlledTextInput
                             control={control}
                             name="position2"
                             label="Jabatan 2"
                             placeholder="Jabatan 2"
+                            required
                         />
 
                         <Row style={{ marginTop: "20px" }}>
@@ -176,6 +183,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_ref_name"
                             label="Nama Akun"
                             placeholder="Nama Akun"
+                            required
                         />
                         <ControlledTextInput
                             control={control}
@@ -183,6 +191,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             label="Nomor Rekening"
                             type="number"
                             placeholder="Nomor Rekening"
+                            required
                         />
 
                         <ControlledTextInput
@@ -190,6 +199,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_name"
                             label="Bank"
                             placeholder="Bank"
+                            required
                         />
 
                         <ControlledTextInput
@@ -197,6 +207,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_branch_office"
                             label="Cabang"
                             placeholder="Cabang"
+                            required
                         />
                         <Space direction="horizontal">
                             <Button
