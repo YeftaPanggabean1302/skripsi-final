@@ -224,7 +224,7 @@ class StakeholderService
      * @param Stakeholder $stakeholder
      * @return array
      */
-    public function additionalFields(Stakeholder $stakeholder): array
+    private function additionalFields(Stakeholder $stakeholder): array
     {
         return [
             (new GenerateAdditionalField('Title', 'radio_button'))

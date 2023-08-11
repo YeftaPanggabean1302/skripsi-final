@@ -15,20 +15,17 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
-    beneficiary_number: yup.string().required("Field No wajib diisi"),
+    beneficiary_number: yup.string().nullable(true),
     company_name: yup.string().required("Field name wajib diisi"),
-    pic_name1: yup.string().required("Field PIC 1 wajib diisi"),
-    pic_name2: yup.string().required("Field PIC 2 wajib diisi"),
-    bank_ref_name: yup.string().required("Field Nama Akun wajib diisi"),
-    address: yup.string().required("Field Alamat wajib diisi"),
-    bank_account_number: yup
-        .number()
-        .required("Field Nomor Rekening wajib diisi")
-        .typeError("Field Nomor Rekening harus berupa angka "),
-    bank_name: yup.string().required("Field Bank wajib diisi"),
-    bank_branch_office: yup.string().required("Field Cabang wajib diisi"),
-    position1: yup.string().required("Field Jabatan 1 wajib diisi"),
-    position2: yup.string().required("Field Jabatan 2 wajib diisi"),
+    pic_name1: yup.string().nullable(true),
+    pic_name2: yup.string().nullable(true),
+    bank_ref_name: yup.string().nullable(true),
+    address: yup.string().nullable(true),
+    bank_account_number: yup.string().nullable(true),
+    bank_name: yup.string().nullable(true),
+    bank_branch_office: yup.string().nullable(true),
+    position1: yup.string().nullable(true),
+    position2: yup.string().nullable(true),
 });
 
 type TPropsBeneficiary = {
@@ -52,8 +49,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
 
     const onSubmit = handleSubmit((beneficiary) => {
         setIsLoading(true);
-        beneficiary.bank_account_number =
-            beneficiary.bank_account_number.toString();
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
@@ -131,7 +126,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="pic_name1"
                             label="PIC 1"
                             placeholder="PIC 1"
-                            required
                         />
 
                         <ControlledTextInput
@@ -139,7 +133,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="pic_name2"
                             label="PIC 2"
                             placeholder="PIC 2"
-                            required
                         />
 
                         <ControlledTextInput
@@ -147,7 +140,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="beneficiary_number"
                             label="Nomor Penerima Bantuan"
                             placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
-                            required
                         />
 
                         <ControlledTextInput
@@ -155,21 +147,18 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="address"
                             label="Alamat"
                             placeholder="Alamat"
-                            required
                         />
                         <ControlledTextInput
                             control={control}
                             name="position1"
                             label="Jabatan 1"
                             placeholder="Jabatan 1"
-                            required
                         />
                         <ControlledTextInput
                             control={control}
                             name="position2"
                             label="Jabatan 2"
                             placeholder="Jabatan 2"
-                            required
                         />
 
                         <Row style={{ marginTop: "20px" }}>
@@ -183,7 +172,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_ref_name"
                             label="Nama Akun"
                             placeholder="Nama Akun"
-                            required
                         />
                         <ControlledTextInput
                             control={control}
@@ -191,7 +179,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             label="Nomor Rekening"
                             type="number"
                             placeholder="Nomor Rekening"
-                            required
                         />
 
                         <ControlledTextInput
@@ -199,7 +186,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_name"
                             label="Bank"
                             placeholder="Bank"
-                            required
                         />
 
                         <ControlledTextInput
@@ -207,7 +193,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="bank_branch_office"
                             label="Cabang"
                             placeholder="Cabang"
-                            required
                         />
                         <Space direction="horizontal">
                             <Button
