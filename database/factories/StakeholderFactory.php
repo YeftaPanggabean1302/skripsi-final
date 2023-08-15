@@ -2,9 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Domain\MasterData\Enums\StakeholderTitleEnum;
+use Illuminate\Support\Str;
 use App\Domain\MasterData\Models\Stakeholder;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Domain\MasterData\Enums\StakeholderTitleEnum;
 
 class StakeholderFactory extends Factory
 {
@@ -27,7 +28,7 @@ class StakeholderFactory extends Factory
             'department' => $this->faker->jobTitle,
             'institution' => $this->faker->company,
             'email1' => $this->faker->freeEmail,
-            'title' => $this->faker->randomElement(StakeholderTitleEnum::getValues()),
+            'title' => Str::before($this->faker->randomElement(StakeholderTitleEnum::getValues()), '.'),
             'name' => $this->faker->name,
             'address' => $this->faker->address,
             'scr_division' => 'DSP',

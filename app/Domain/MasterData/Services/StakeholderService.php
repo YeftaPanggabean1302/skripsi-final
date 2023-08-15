@@ -2,6 +2,7 @@
 
 namespace App\Domain\MasterData\Services;
 
+use App\Domain\MasterData\Enums\StakeholderTitleEnum;
 use App\Domain\MasterData\Models\ShermaGroupStakeholder;
 use App\Domain\MasterData\Models\ShermaStakeholder;
 use App\Domain\MasterData\Models\Stakeholder;
@@ -75,6 +76,17 @@ class StakeholderService
                     break;
                 case 'scr_division':
                     $newAttributes[$key] = $shermaStakeholder->{$key};
+                    break;
+                case 'additional':
+                    // set attribute json to field
+                    $additionalFields = json_decode($shermaStakeholder->{$key}, true);
+                    foreach ($additionalFields as $additionalField) {
+                        $newAttributes['title'] = $this->serializeFieldValueToAttribute($additionalField, 'Title');
+                        $newAttributes['institution'] = $this->serializeFieldValueToAttribute($additionalField, 'Institusi');
+                        $newAttributes['directorate'] = $this->serializeFieldValueToAttribute($additionalField, 'Direktorat');
+                        $newAttributes['address'] = $this->serializeFieldValueToAttribute($additionalField, 'Alamat');
+                        $newAttributes['name'] = $this->serializeFieldValueToAttribute($additionalField, 'PIC/CP');
+                    }
                     break;
             }
         }
@@ -162,15 +174,7 @@ class StakeholderService
                 'position' => $stakeholder->department,
                 'phone_number' => $stakeholder->mobile,
                 'email' => $stakeholder->email1,
-                'additional' => json_encode(
-                    [
-                        (new GenerateAdditionalField())
-                            ->setId('1633578911-850u-9ans-rq18syqur')
-                            ->setLabel('PIC/CP')
-                            ->setTooltip('Silakan input nama Person In Charge atau Contact Person Stakeholder')
-                            ->setValue($stakeholder->name)
-                    ]
-                ),
+                'additional' => json_encode($this->additionalFields($stakeholder)),
                 'name' => $stakeholder->proposer,
                 'scr_division' => $stakeholder->scr_division,
             ];
@@ -196,5 +200,62 @@ class StakeholderService
                     ->sync($shermaGroupStakeholder->id);
             }
         });
+    }
+
+    /**
+     * Fungsi ini untuk mengubah key array menjadi value dan sebaliknya
+     *
+     * @param array $additionalField
+     * @param string $label
+     * @return string|null
+     */
+    private function serializeFieldValueToAttribute(array $additionalField, string $label): string|null
+    {
+        if ($additionalField['label'] === $label) {
+            return $additionalField['answer'];
+        }
+
+        return null;
+    }
+
+    /**
+     * Generate additional fields
+     *
+     * @param Stakeholder $stakeholder
+     * @return array
+     */
+    private function additionalFields(Stakeholder $stakeholder): array
+    {
+        return [
+            (new GenerateAdditionalField('Title', 'radio_button'))
+                ->required()
+                ->options(StakeholderTitleEnum::additionalField())
+                ->tooltip('Bapak/Ibu/Mr./Mrs./Ms.')
+                ->value($stakeholder->title)
+                ->render(),
+
+            (new GenerateAdditionalField('Institusi'))
+                ->subType('free_text')
+                ->tooltip('Silakan input nama perusahaan atau institusi Stakeholder')
+                ->value($stakeholder->institution)
+                ->render(),
+
+            (new GenerateAdditionalField('Direktorat'))
+                ->subType('free_text')
+                ->tooltip('Silakan input nama direktorat Stakeholder')
+                ->value($stakeholder->directorate)
+                ->render(),
+
+            (new GenerateAdditionalField('Alamat', 'paragraph'))
+                ->tooltip('Silakan input alamat perusahaan atau institusi Stakeholder')
+                ->value($stakeholder->address)
+                ->render(),
+
+            (new GenerateAdditionalField('PIC/CP'))
+                ->subType('free_text')
+                ->tooltip('Silakan input nama Person In Charge atau Contact Person Stakeholder')
+                ->value($stakeholder->name)
+                ->render(),
+        ];
     }
 }

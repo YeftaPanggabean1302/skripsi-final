@@ -15,20 +15,17 @@ import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
-    beneficiary_number: yup.string().required("Field No wajib diisi"),
+    beneficiary_number: yup.string().nullable(true),
     company_name: yup.string().required("Field name wajib diisi"),
-    pic_name1: yup.string().required("Field PIC 1 wajib diisi"),
-    pic_name2: yup.string().required("Field PIC 2 wajib diisi"),
-    bank_ref_name: yup.string().required("Field Nama Akun wajib diisi"),
-    address: yup.string().required("Field Alamat wajib diisi"),
-    bank_account_number: yup
-        .number()
-        .required("Field Nomor Rekening wajib diisi")
-        .typeError("Field Nomor Rekening harus berupa angka "),
-    bank_name: yup.string().required("Field Bank wajib diisi"),
-    bank_branch_office: yup.string().required("Field Cabang wajib diisi"),
-    position1: yup.string().required("Field Jabatan 1 wajib diisi"),
-    position2: yup.string().required("Field Jabatan 2 wajib diisi"),
+    pic_name1: yup.string().nullable(true),
+    pic_name2: yup.string().nullable(true),
+    bank_ref_name: yup.string().nullable(true),
+    address: yup.string().nullable(true),
+    bank_account_number: yup.string().nullable(true),
+    bank_name: yup.string().nullable(true),
+    bank_branch_office: yup.string().nullable(true),
+    position1: yup.string().nullable(true),
+    position2: yup.string().nullable(true),
 });
 
 type TPropsBeneficiary = {
@@ -45,15 +42,13 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                  ...props.data,
-              }
+                ...props.data,
+            }
             : {},
     });
 
     const onSubmit = handleSubmit((beneficiary) => {
         setIsLoading(true);
-        beneficiary.bank_account_number =
-            beneficiary.bank_account_number.toString();
         if (isUpdate) {
             return Inertia.put(
                 `${EndpointRoute.UpdateBeneficiary}/${data.id}`,
@@ -123,6 +118,7 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             name="company_name"
                             label="Nama Penerima Bantuan"
                             placeholder="Nama Penerima Bantuan"
+                            required
                         />
 
                         <ControlledTextInput

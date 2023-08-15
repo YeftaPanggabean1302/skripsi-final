@@ -22,6 +22,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
             initialValue,
             onChange,
             onBlur,
+            required,
             ...rest
         }: TextInputProps,
         ref: Ref<InputRef>,
@@ -34,6 +35,7 @@ const TextInput: React.FC<TextInputProps> = forwardRef(
                 validateStatus={!!error ? "error" : ""}
                 help={error && error}
                 initialValue={initialValue || value}
+                required={required}
             >
                 {type === "password" ? (
                     <Input.Password
