@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Row, Form, Button, Col, Typography, Checkbox, Space } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
@@ -57,6 +57,19 @@ const Login = (): JSX.Element => {
 
     // Handle Server Validation Errors
     useServerFormError(form);
+
+    useEffect(() => {
+        let timeout;
+        if (process.env.MIX_SESSION_LIFETIME) {
+            timeout = setTimeout(() => {
+                window.location.reload();
+            }, Number(process.env.MIX_SESSION_LIFETIME) * 60 * 1000);
+        }
+
+        return () => {
+            clearTimeout(timeout);
+        };
+    }, []);
 
     return (
         <>
