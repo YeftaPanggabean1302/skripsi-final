@@ -17,7 +17,7 @@ class LoginController extends Controller
 {
     public function __construct()
     {
-        $this->middleware(['guest', 'inertia.authentication'])->except('logout');
+        $this->middleware('guest')->except('logout');
     }
 
     /**
