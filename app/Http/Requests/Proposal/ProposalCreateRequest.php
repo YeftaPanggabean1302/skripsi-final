@@ -34,6 +34,7 @@ class ProposalCreateRequest extends FormRequest
             'description' => ['required'],
             'number_of_beneficiary' => ['required', 'numeric'],
             'location_id' => ['required', 'integer'],
+            'region' => ['required', 'string'],
             'proposed_budget' => ['required', 'numeric'],
             'need_a_survey' => ['nullable', 'boolean'],
         ];
@@ -56,6 +57,7 @@ class ProposalCreateRequest extends FormRequest
             'description' => 'Rincian kegiatan',
             'number_of_beneficiary' => 'Jumlah penerima bantuan',
             'location_id' => 'Wilayah',
+            'region' => 'Wilayah Bagian',
             'proposed_budget' => 'Anggaran usulan',
             'need_a_survey' => 'Memerlukan survey',
         ];

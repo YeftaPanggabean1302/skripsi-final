@@ -2,103 +2,91 @@
 
 namespace App\Shareds;
 
+use Illuminate\Support\Str;
+use App\Domain\MasterData\Enums\StakeholderTitleEnum;
+use App\Domain\MasterData\Enums\ShermaStakeholderIdEnum;
+
 class GenerateAdditionalField
 {
-    /**
-     * ID static from sherma
-     *
-     * @var string
-     */
-    public string $id;
+    private string|null $sub_type = null;
 
-    /**
-     * The display label of the field.
-     *
-     * @var string
-     */
-    public string $label;
+    private string $required = 'no';
 
-    /**
-     * The field value
-     *
-     * @var mixed
-     */
-    public mixed $value;
+    private string $reminder = 'no';
 
-    /**
-     * The tooltip of the field.
-     *
-     * @var mixed
-     */
-    public mixed $tooltip;
+    private array|null $options = null;
 
-    /**
-     * Set ID static from sherma
-     *
-     * @param string|null $id
-     * @return self
-     */
-    public function setId(?string $id): self
+    private string|null $tooltip = null;
+
+    private string|null $value = null;
+
+    public function __construct(
+        public string $title,
+        public string $type = 'short_answer'
+    )
+    {}
+
+    private function id(): string
     {
-        $this->id = $id;
+        return ShermaStakeholderIdEnum::getIdFromLabel($this->title);
+    }
+
+    public function required(bool $status = true): self
+    {
+        $this->required = $status ? 'yes' : 'no';
 
         return $this;
     }
 
-    /**
-     * Set the display label of the field.
-     *
-     * @param string|null $label
-     * @return self
-     */
-    public function setLabel(?string $label): self
+    public function reminder(bool $status = true): self
     {
-        $this->label = $label;
+        $this->reminder = $status ? 'yes' : 'no';
 
         return $this;
     }
 
-    /**
-     * Set the field value
-     *
-     * @param string|null $value
-     * @return self
-     */
-    public function setValue(?string $value): self
+    public function options(array $options): self
     {
-        $this->value = $value;
+        $this->options = $options;
 
         return $this;
     }
 
-    /**
-     * Set the tooltip of the field.
-     *
-     * @param string|null $tooltip
-     * @return self
-     */
-    public function setTooltip(?string $tooltip): self
+    public function tooltip(string $tooltip): self
     {
         $this->tooltip = $tooltip;
 
         return $this;
     }
 
-    /**
-     * Prepare the field for JSON serialization
-     *
-     * @return array
-     */
-    public function jsonSerialize(): array
+    public function value(string $value): self
+    {
+        if ($this->type === 'radio_button') {
+            $this->value = StakeholderTitleEnum::getIdFieldByValue($value);
+        } else {
+            $this->value = Str::of($value)->trim();
+        }
+
+        return $this;
+    }
+
+    public function subType(string $subType): self
+    {
+        $this->sub_type = $subType;
+
+        return $this;
+    }
+
+    public function render(): array
     {
         return [
-            'id' => $this->id,
-            'required' => 'no',
-            'reminder' => 'no',
-            'label' => $this->label,
-            'options' => null,
-            'type' => 'short_answer',
-            'subtype' => 'free_text',
+            'id' => $this->id(),
+            'required' => $this->required,
+            'reminder' => $this->reminder,
+            'label' => $this->title,
+            'options' => $this->options,
+            'type' => $this->type,
+            'subtype' => $this->sub_type,
             'tooltip' => $this->tooltip,
             'answer' => $this->value,
             'supporting_file' => [

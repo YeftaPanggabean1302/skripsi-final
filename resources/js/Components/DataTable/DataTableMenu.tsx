@@ -77,6 +77,25 @@ const DataTableMenu: React.FC<DataTableMenuProps> = ({
                                 </ButtonFilter>
                             </Col>
                         )}
+                        {sync && (
+                            <Col>
+                                <Button
+                                    onClick={() => syncHandler && syncHandler()}
+                                    type="primary"
+                                    style={{
+                                        backgroundColor: "#1890FF",
+                                        border: 0,
+                                    }}
+                                >
+                                    <img
+                                        src="/images/sync-icon.svg"
+                                        alt="sync"
+                                        style={{ marginRight: "12px" }}
+                                    />
+                                    {syncText ? syncText : "Sync Semua"}
+                                </Button>
+                            </Col>
+                        )}
                         {createDataLink && (
                             <Col>
                                 <Button type="primary" size="large">

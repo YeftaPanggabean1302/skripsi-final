@@ -48,15 +48,15 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
             resolver: yupResolver(schema),
             defaultValues: isUpdate
                 ? {
-                      document_types: data.document_types.split(","),
-                      is_active: data.is_active,
-                      module: data.module,
-                      name: data.name,
-                  }
+                    document_types: data.document_types.split(","),
+                    is_active: data.is_active,
+                    module: data.module,
+                    name: data.name,
+                }
                 : {
-                      document_types: [],
-                      is_active: false,
-                  },
+                    document_types: [],
+                    is_active: false,
+                },
         });
 
     watch();
@@ -112,9 +112,8 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
 
     return (
         <Main
-            title={`${
-                isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
-            }`}
+            title={`${isUpdate ? "Edit Dokumen Pendukung" : "Tambah Dokumen Pendukung"
+                }`}
         >
             <MainContent
                 breadcrumbs={[
@@ -148,6 +147,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                             name="name"
                             label="Nama Dokumen"
                             placeholder="Nama Dokumen"
+                            required
                         />
                         <ControlledSelectInput
                             name="module"
@@ -155,6 +155,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                             placeholder="Pilih Module"
                             control={control}
                             options={moduleOptions}
+                            required
                         />
                         <ControlledSwitchInput
                             control={control}
@@ -162,7 +163,7 @@ const FormSupportDocument = (props: TPropsSupportDocument): JSX.Element => {
                             label="Status"
                         />
 
-                        <Form.Item label="Tipe Dokumen">
+                        <Form.Item label="Tipe Dokumen" required>
                             <Row gutter={16} justify="start" align="top">
                                 <Col span={8}>
                                     <ControlledMultipleCheckbox
