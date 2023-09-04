@@ -58,7 +58,7 @@ class StakeholderTitleEnum extends Enum
         ];
     }
 
-    public static function getIdFieldByValue(string $value): string|null
+    public static function getIdFieldByValue(?string $value = null): string|null
     {
         $additionalField = self::additionalField();
 
