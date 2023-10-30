@@ -59,12 +59,12 @@ class GenerateAdditionalField
         return $this;
     }
 
-    public function value(string $value): self
+    public function value(?string $value = null): self
     {
         if ($this->type === 'radio_button') {
-            $this->value = StakeholderTitleEnum::getIdFieldByValue($value);
+            $this->value = !empty($value) ? StakeholderTitleEnum::getIdFieldByValue($value) : null;
         } else {
-            $this->value = Str::of($value)->trim();
+            $this->value = !empty($value) ? Str::of($value)->trim() : null;
         }
 
         return $this;
