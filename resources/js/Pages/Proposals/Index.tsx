@@ -105,21 +105,21 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 el.key !== "status"
                     ? el
                     : {
-                          ...el,
-                          render: (p, record) => {
-                              return (
-                                  <Tag
-                                      color={
-                                          statusProposalColors[
-                                              getStatus(record)
-                                          ]
-                                      }
-                                  >
-                                      {getStatus(record)} {getPhase(record)}
-                                  </Tag>
-                              );
-                          },
-                      },
+                        ...el,
+                        render: (p, record) => {
+                            return (
+                                <Tag
+                                    color={
+                                        statusProposalColors[
+                                        getStatus(record)
+                                        ]
+                                    }
+                                >
+                                    {getStatus(record)} {getPhase(record)}
+                                </Tag>
+                            );
+                        },
+                    },
             ),
         [],
     );
@@ -141,9 +141,9 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                         filterText: "Status",
                         ...(isHasPermissionCreate
                             ? {
-                                  createDataLink: Route.CreateProposal,
-                                  createDataText: "Tambah Proposal",
-                              }
+                                createDataLink: Route.CreateProposal,
+                                createDataText: "Tambah Proposal",
+                            }
                             : {}),
                         hideFilter: true,
                     }}
@@ -156,15 +156,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                                 value={filters.phase}
                                 onChange={handlePhaseFilter}
                                 options={filterPhaseOptions}
-                            />
-
-                            <SelectFilter
-                                filterText="Status"
-                                disabled={!filters.phase}
-                                value={filters.status}
-                                allowClear={true}
-                                onChange={handleStatusFilter}
-                                options={proposalStatusOptions}
                             />
                         </>
                     }
