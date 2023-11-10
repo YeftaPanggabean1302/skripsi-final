@@ -8,6 +8,7 @@ use App\Domain\Proposal\Enums\ProposalStatus;
 use App\Domain\Proposal\Models\Proposal;
 use App\Http\Requests\DataTableRequest;
 use App\Shareds\Paginator;
+use Illuminate\Support\Str;
 
 class ProposalIndexApplication
 {
@@ -63,7 +64,16 @@ class ProposalIndexApplication
                     ->orWhere('locations.province', 'like', "%{$search}%");
             })
             ->when($request->phase, function ($query) use ($phase) {
-                return $query->where('phase', $phase);
+                if ($phase === Str::lower(ProposalPhaseType::REJECTED)) {
+                    return $query->where(
+                        fn ($query) => $query
+                            ->where('fsas.status', 'like',"%{$phase}%")
+                            ->orWhere('surveys.status', 'like',"%{$phase}%")
+                            ->orWhere('assessments.status', 'like',"%{$phase}%")
+                    );
+                } else {
+                    return $query->where('phase', $phase);
+                }
             })
             ->when($request->phase && $request->phase !== ProposalPhaseType::DONE && $request->status, function ($query) use ($request, $phase) {
                 if ($request->status === ApprovalState::REJECTED) {

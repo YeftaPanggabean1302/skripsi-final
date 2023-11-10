@@ -38,12 +38,10 @@ class ProposalController extends Controller
     public function index(DataTableRequest $request): Response
     {
         $data = $this->proposalIndexApplication->fetch($request);
-        $proposal_status = array_merge(ProposalStatus::getValues(), ['Ditolak']);
-        $proposal_phases = [ProposalPhaseType::FSA, ProposalPhaseType::SURVEY, ProposalPhaseType::ASSESSMENT, ProposalPhaseType::DONE];
+        $proposal_phases = ProposalPhaseType::getValues();
 
         return Inertia::render('Proposals/Index', [
             'data' => (new IndexCollection($data->items))->additional(['meta' => $data->meta]),
-            'proposal_status_options' => convertToSelectOptions($proposal_status),
             'proposal_phase_options' => convertToSelectOptions($proposal_phases),
         ]);
     }
