@@ -5,6 +5,7 @@ namespace App\Http\Resources\Proposal;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
 class IndexResource extends JsonResource
 {
@@ -30,6 +31,9 @@ class IndexResource extends JsonResource
             'status_assessment' => $this->assessments_status,
             'is_rejected' => $this->is_rejected,
             'is_draft' => $this->is_draft,
+            'type' => $this->type,
+            'created_at' => Carbon::parse($this->created_at)->format('dmY'),
+            'year' => Carbon::parse($this->created_at)->format('Y'),
         ];
     }
 }

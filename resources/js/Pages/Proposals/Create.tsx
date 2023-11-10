@@ -71,6 +71,7 @@ type TPropsCreatePage = {
     user: {
         info: TDataUser;
     };
+    proposal_number: string;
 };
 
 const Create = (props: TPropsCreatePage) => {
@@ -82,7 +83,6 @@ const Create = (props: TPropsCreatePage) => {
 
     const [sectorOptions, setSectorOptions] = React.useState([]);
     const [locationOptions, setLocationOptions] = React.useState([]);
-    const [locationRegion, setLocatonRegion] = React.useState();
     const [departmentOptions, setDepartmentOptions] = React.useState([]);
     const [proposerOptions, setProposerOptions] = React.useState([]);
     const [beneficiaryOptions, setBeneficiaryOptions] = React.useState([]);
@@ -227,8 +227,9 @@ const Create = (props: TPropsCreatePage) => {
                                 name="proposal_number"
                                 label="No Proposal"
                                 required
+                                initialValue={props.proposal_number}
                             >
-                                <Input placeholder="Nomor Proposal" />
+                                <Input placeholder="Nomor Proposal" readOnly />
                             </Form.Item>
 
                             <Row gutter={16}>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Proposal;
 
+use App\Domain\Proposal\Services\ProposalService;
 use Inertia\Inertia;
 use Inertia\Response;
 use App\Shareds\ApplicationLayer;
@@ -26,6 +27,7 @@ class ProposalController extends Controller
     public function __construct(
         private readonly ProposalIndexApplication $proposalIndexApplication,
         private readonly ProposalCrudApplication  $proposalCrudApplication,
+        private readonly ProposalService $proposalService,
     ) {
     }
 
@@ -54,6 +56,7 @@ class ProposalController extends Controller
     public function create(): Response
     {
         return Inertia::render('Proposals/Create', [
+            'proposal_number' => $this->proposalService->generateNumber(),
             'proposal_types' => convertToSelectOptions(ProposalType::getValues()),
             'region_options' => convertToSelectOptions(LocationRegionEnum::getValues())
         ]);
