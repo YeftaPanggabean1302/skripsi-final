@@ -15,6 +15,9 @@ export type TDataProposal = {
     title: string;
     is_rejected: boolean;
     is_draft: boolean;
+    type: string;
+    created_at: string;
+    year: string;
 };
 
 export type TDataFormProposal = {

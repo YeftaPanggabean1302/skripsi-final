@@ -2,10 +2,11 @@
 
 namespace App\Domain\Proposal\Services;
 
-use App\Domain\MasterData\Models\Location;
-use App\Domain\Proposal\Models\Proposal;
+use Illuminate\Support\Str;
 use App\Shareds\BaseService;
 use Illuminate\Support\Facades\DB;
+use App\Domain\Proposal\Models\Proposal;
+use App\Domain\MasterData\Models\Location;
 
 class ProposalService extends BaseService
 {
@@ -103,5 +104,30 @@ class ProposalService extends BaseService
             activity()->enableLogging();
             activityLogCustom(true, $proposal, 'Update survey lapangan menjadi ' . ($proposal->need_a_survey ? 'aktif' : 'tidak aktif'), 'updated');
         });
+    }
+
+    /**
+     * Generate number proposal
+     *
+     * @return string
+     */
+    public function generateNumber(): string
+    {
+        $year = date('y');
+        $month = date('m');
+
+        $proposal = $this->proposal->select('proposal_number')->orderByDesc('id')->first();
+        if (!$proposal) {
+            return "PROP-001/TJSL/{$month}{$year}";
+        }
+
+        $number_exists = Str::between($proposal->proposal_number, 'PROP-', "/TJSL/{$month}{$year}");
+        if (is_numeric($number_exists)) {
+            $number = str_pad(((int)$number_exists + 1), 3, '0', STR_PAD_LEFT);
+        } else {
+            $number = '001';
+        }
+
+        return "PROP-{$number}/TJSL/{$month}{$year}";
     }
 }
