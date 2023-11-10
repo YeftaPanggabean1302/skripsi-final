@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Button, Col, Form, Input, Row, Select, Space, Typography } from "antd";
+import { Button, Form, Input, Space } from "antd";
 import * as yup from "yup";
 import { Inertia } from "@inertiajs/inertia";
 
@@ -14,14 +14,11 @@ import {
 } from "@/Modules/Stakeholders";
 import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
 import { createYupSync, phoneRegExp } from "@/Utils/utils";
-import BoxContainer from "@/Components/Container/BoxContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import ZenContainer from "@/Components/Container/ZenContainer";
 
 const schema: yup.SchemaOf<TFormStakeholder> = yup.object().shape({
     name: yup.string().required("Field cp stakeholder wajib diisi"),
-    title: yup.string().required("Field title wajib diisi"),
     department: yup.string().required("Field jabatan wajib diisi"),
     scr: yup.string().nullable().required("Field SCR wajib diisi"),
     institution: yup.string().required("Field institusi wajib diisi"),
@@ -79,7 +76,7 @@ const EditPage = (props: TPropsStakeholder) => {
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
 
-    const { error, titles } = props;
+    const { error } = props;
 
     useEffect(() => {
         const {
@@ -176,33 +173,13 @@ const EditPage = (props: TPropsStakeholder) => {
                         layout="vertical"
                     >
                         <ZenContainer title="Edit Stakeholder">
-                            <Form.Item label="Nama Pengusul" required>
-                                <Input.Group compact>
-                                    <Form.Item
-                                        noStyle
-                                        name="title"
-                                        rules={[yupSync("title")]}
-                                    >
-                                        <Select
-                                            style={{
-                                                width: "150px",
-                                            }}
-                                            placeholder="Pilih title"
-                                            options={titles}
-                                        />
-                                    </Form.Item>
-                                    <Form.Item
-                                        noStyle
-                                        name="proposer"
-                                        rules={[yupSync("proposer")]}
-                                    >
-                                        <Input
-                                            style={{
-                                                width: "calc(100% - 150px)",
-                                            }}
-                                        />
-                                    </Form.Item>
-                                </Input.Group>
+                            <Form.Item
+                                label="Nama Pengusul"
+                                required
+                                name="proposer"
+                                rules={[yupSync("proposer")]}
+                            >
+                                <Input />
                             </Form.Item>
                             <Form.Item label="Jabatan" name="department">
                                 <Input />
