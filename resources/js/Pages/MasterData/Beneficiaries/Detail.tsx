@@ -227,12 +227,6 @@ const DetailPage = (props: TPropsBeneficiary): JSX.Element => {
                             <Descriptions.Item label="Jabatan PIC 1">
                                 {data?.position1}
                             </Descriptions.Item>
-                            <Descriptions.Item label="Nama PIC 2">
-                                {data?.pic_name2}
-                            </Descriptions.Item>
-                            <Descriptions.Item label="Jabatan PIC 2">
-                                {data?.position2}
-                            </Descriptions.Item>
                             <Descriptions.Item label="Nama Akun Yayasan">
                                 {data?.bank_ref_name}
                             </Descriptions.Item>

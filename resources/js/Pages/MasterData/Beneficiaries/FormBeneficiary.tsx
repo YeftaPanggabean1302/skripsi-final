@@ -18,14 +18,12 @@ const schema: yup.SchemaOf<TFormBeneficiary> = yup.object().shape({
     beneficiary_number: yup.string().nullable(true),
     company_name: yup.string().required("Field name wajib diisi"),
     pic_name1: yup.string().nullable(true),
-    pic_name2: yup.string().nullable(true),
     bank_ref_name: yup.string().nullable(true),
     address: yup.string().nullable(true),
     bank_account_number: yup.string().nullable(true),
     bank_name: yup.string().nullable(true),
     bank_branch_office: yup.string().nullable(true),
     position1: yup.string().nullable(true),
-    position2: yup.string().nullable(true),
 });
 
 type TPropsBeneficiary = {
@@ -42,8 +40,8 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
         resolver: yupResolver(schema),
         defaultValues: isUpdate
             ? {
-                ...props.data,
-            }
+                  ...props.data,
+              }
             : {},
     });
 
@@ -130,13 +128,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
 
                         <ControlledTextInput
                             control={control}
-                            name="pic_name2"
-                            label="PIC 2"
-                            placeholder="PIC 2"
-                        />
-
-                        <ControlledTextInput
-                            control={control}
                             name="beneficiary_number"
                             label="Nomor Penerima Bantuan"
                             placeholder="Nomor, Contoh: 12/SMI/TJSL/2022"
@@ -154,13 +145,6 @@ const FormBeneficiary = (props: TPropsBeneficiary): JSX.Element => {
                             label="Jabatan 1"
                             placeholder="Jabatan 1"
                         />
-                        <ControlledTextInput
-                            control={control}
-                            name="position2"
-                            label="Jabatan 2"
-                            placeholder="Jabatan 2"
-                        />
-
                         <Row style={{ marginTop: "20px" }}>
                             <Typography.Title level={5}>
                                 Rekening Penerima Bantuan
