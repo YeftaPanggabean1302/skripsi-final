@@ -126,6 +126,7 @@ export enum EProposalPhaseType {
     SURVEY = "SURVEY",
     ASSESSMENT = "ASSESSMENT",
     DONE = "DONE",
+    DITOLAK = "DITOLAK",
 }
 
 export enum EProposalStatus {

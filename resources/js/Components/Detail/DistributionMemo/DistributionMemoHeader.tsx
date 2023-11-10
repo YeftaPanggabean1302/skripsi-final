@@ -8,7 +8,7 @@ import {
 import { TDataPermission } from "@/Modules/Permission";
 import { checkPermission } from "@/Utils/utils";
 import { Inertia } from "@inertiajs/inertia";
-import { Button, Col, Row, Space, Tag, Typography, Modal } from "antd";
+import { Button, Space, Modal } from "antd";
 import { ExclamationCircleFilled } from "@ant-design/icons";
 import React from "react";
 import DetailHeader from "@/Components/Header/DetailHeader";
@@ -53,8 +53,7 @@ const DistributionMemoHeader: React.FC<IDistributionMemoHeaderProps> = ({
     };
 
     const isHasPermissionEditDistributionMemo =
-        checkPermission(permissions, Permission.editMemoPenyaluran) &&
-        memo?.status === MemoStatus.DraftMemo;
+        checkPermission(permissions, Permission.editMemoPenyaluran);
 
     const isHasPermissionRevisionDistributionMemo =
         checkPermission(permissions, Permission.editMemoPenyaluran) &&

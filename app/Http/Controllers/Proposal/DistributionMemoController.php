@@ -122,7 +122,7 @@ class DistributionMemoController extends Controller
         $proposalDistributionMemo = $this->proposalMemoEditApplication->fetch($request, $distributionMemoProposalIds);
         $choosenProposal = $this->proposalMemoDetailApplication->fetch($request, $id);
 
-        $allowedStatuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK];
+        $allowedStatuses = [ProposalStatus::DRAFT, ProposalStatus::FEEDBACK, ProposalStatus::DONE];
 
         abort_if(!in_array($distributionMemo->status, $allowedStatuses), 404);
 

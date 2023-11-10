@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { TableColumnsType, Tag } from "antd";
 import { Inertia } from "@inertiajs/inertia";
 import { Main } from "@/Layouts/Main";
@@ -11,7 +11,6 @@ import {
     TableColumn,
     EProposalPhaseType,
     EProposalStatus,
-    filterStatusOptions,
     filterPhaseOptions,
 } from "@/Modules/Proposals";
 import { Route } from "@/Enums/Route";
@@ -58,16 +57,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         return !record.is_draft ? phase : "";
     };
 
-    const proposalStatusOptions = useMemo(() => {
-        if (!filters.phase) return [];
-        if (filters.phase !== "ASSESSMENT") {
-            return filterStatusOptions.filter(
-                (status) => status.value !== "Masukan",
-            );
-        }
-        return filterStatusOptions;
-    }, [filters.phase]);
-
     useDidUpdateEffect(() => {
         Inertia.visit(window.location.pathname, {
             data: filters,
@@ -81,13 +70,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
         return setQueryParams({
             page: "1",
             search: text,
-        });
-    };
-
-    const handleStatusFilter = (text: string) => {
-        return setQueryParams({
-            page: "1",
-            status: text,
         });
     };
 
@@ -105,21 +87,21 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                 el.key !== "status"
                     ? el
                     : {
-                          ...el,
-                          render: (p, record) => {
-                              return (
-                                  <Tag
-                                      color={
-                                          statusProposalColors[
-                                              getStatus(record)
-                                          ]
-                                      }
-                                  >
-                                      {getStatus(record)} {getPhase(record)}
-                                  </Tag>
-                              );
-                          },
-                      },
+                        ...el,
+                        render: (p, record) => {
+                            return (
+                                <Tag
+                                    color={
+                                        statusProposalColors[
+                                        getStatus(record)
+                                        ]
+                                    }
+                                >
+                                    {getStatus(record)} {getPhase(record)}
+                                </Tag>
+                            );
+                        },
+                    },
             ),
         [],
     );
@@ -138,12 +120,11 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                         handleSearch,
                     }}
                     actions={{
-                        filterText: "Status",
                         ...(isHasPermissionCreate
                             ? {
-                                  createDataLink: Route.CreateProposal,
-                                  createDataText: "Tambah Proposal",
-                              }
+                                createDataLink: Route.CreateProposal,
+                                createDataText: "Tambah Proposal",
+                            }
                             : {}),
                         hideFilter: true,
                     }}
@@ -156,15 +137,6 @@ const IndexPage = (props: TPropsProposals): JSX.Element => {
                                 value={filters.phase}
                                 onChange={handlePhaseFilter}
                                 options={filterPhaseOptions}
-                            />
-
-                            <SelectFilter
-                                filterText="Status"
-                                disabled={!filters.phase}
-                                value={filters.status}
-                                allowClear={true}
-                                onChange={handleStatusFilter}
-                                options={proposalStatusOptions}
                             />
                         </>
                     }
