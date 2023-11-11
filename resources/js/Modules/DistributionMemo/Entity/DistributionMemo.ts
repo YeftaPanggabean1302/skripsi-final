@@ -48,6 +48,7 @@ export type TProposalMemo = {
     total_budget: string;
     proposer: string;
     location_province: string;
+    beneficiary_company_name: string;
 };
 
 type ErrorResponse = {
