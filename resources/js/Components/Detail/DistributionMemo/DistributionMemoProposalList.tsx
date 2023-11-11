@@ -15,9 +15,9 @@ const DistributionMemoProposalList: React.FC<
     const columns: TableColumnsType<TProposalMemo> = React.useMemo(
         () => [
             {
-                title: "Judul Proposal",
-                key: "title",
-                dataIndex: "title",
+                title: "Nama Yayasan",
+                key: "beneficiary_company_name",
+                dataIndex: "beneficiary_company_name",
                 sorter: true,
             },
             {

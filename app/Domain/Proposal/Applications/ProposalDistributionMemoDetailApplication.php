@@ -31,33 +31,17 @@ class ProposalDistributionMemoDetailApplication
         $sort = getValueOrDefault($request->sort, self::ALLOW_TO_SORT_AND_SEARCH, 'id');
 
         $queryData = $this->proposalMemo
+            ->with(['proposal', 'proposal.location', 'proposal.sector', 'proposal.beneficiary'])
             ->where('distribution_memo_id', $id)
-            ->with('proposal')
-            ->with('proposal.sector')
-            ->with('proposal.location')
-
-            /**TODO: un-comment if stakeholder functionality is done
-            ->with('stakeholder')
-             */
-
             ->when($request->search, function ($query, $search) {
                 $concat = resolveConcat(self::ALLOW_TO_SORT_AND_SEARCH);
 
-                return $query->whereRaw("{$concat} like '%{$search}%'")
-                    ->orWhereHas('proposal', function ($query) use ($search) {
-                        return $query->where('title', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('proposal.location', function ($query) use ($search) {
-                        return $query->where('region', 'like', "%{$search}%");
-                    })
-                    ->orWhereHas('proposal.sector', function ($query) use ($search) {
-                        return $query->where('name', 'like', "%{$search}%");
-                    });
-                    // TODO: un-comment if stakeholder functionality is done
-                    // ->orWhereHas('stakeholder', function ($query) use ($search) {
-                    //     return $query->where('proposer', 'like', "%{$search}%");
-                    // });
-                    
+                return $query
+                    ->whereRaw("{$concat} like '%{$search}%'")
+                    ->orWhereHas('proposal', fn ($query) => $query->where('title', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.location', fn ($query) => $query->where('region', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.sector', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('proposal.beneficiary', fn ($query) => $query->where('company_name', 'like', "%{$search}%"));
             })
             ->orderBy($sort, $order);
 

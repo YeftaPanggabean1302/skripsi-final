@@ -61,7 +61,6 @@ const Create = (props: TDistributionMemoCreateProps) => {
 
     const [form] = Form.useForm();
     const watchProposalArray = Form.useWatch("proposalArray", form);
-    const watchBatch = Form.useWatch("batch", form);
 
     const queryParams = new URLSearchParams(window.location.search);
     const [filters, setFilters] = React.useState({

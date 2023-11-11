@@ -31,6 +31,7 @@ class ProposalMemoIndexResource extends JsonResource
             ),
             'location_province' => $this->location->province,
             'location_region' => $this->location->region,
+            'beneficiary_company_name' => $this->beneficiary?->company_name,
         ];
     }
 }

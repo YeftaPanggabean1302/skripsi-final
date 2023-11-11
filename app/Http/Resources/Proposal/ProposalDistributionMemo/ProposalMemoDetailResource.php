@@ -18,6 +18,7 @@ class ProposalMemoDetailResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->proposal->proposal_number .' - '. $this->proposal->title,
+            'beneficiary_company_name' => $this->proposal->beneficiary?->company_name,
             'type' => $this->proposal->type,
             'sector' => $this->proposal->sector?->name ?? '-',
             'proposer' => $this->proposal->stakeholder?->proposer ?? '-',

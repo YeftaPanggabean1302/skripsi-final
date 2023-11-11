@@ -1,6 +1,5 @@
 import LogCollapse from "@/Components/Collapse/LogCollapse";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
-import Container from "@/Components/Container/Container";
 import MainContent from "@/Components/Container/MainContent";
 import DistributionMemoCard from "@/Components/Detail/DistributionMemo/DistributionMemoCard";
 import DistributionMemoHeader from "@/Components/Detail/DistributionMemo/DistributionMemoHeader";
