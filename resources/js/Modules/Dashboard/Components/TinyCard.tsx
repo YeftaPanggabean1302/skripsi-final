@@ -30,14 +30,12 @@ const TinyCard = ({ title, linkDetail, data, style, icon }: ITinyCardProps) => (
                     {data}
                 </Typography.Title>
                 {linkDetail && (
-                    <Link href={linkDetail}>
-                        <Typography.Link>Detail</Typography.Link>
+                    <Link href={linkDetail} className="ant-typography">
+                        Detail
                     </Link>
                 )}
             </Col>
-            <Col>
-                {icon}
-            </Col>
+            <Col>{icon}</Col>
         </Row>
     </Card>
 );
