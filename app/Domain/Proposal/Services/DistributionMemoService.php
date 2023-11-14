@@ -31,11 +31,11 @@ class DistributionMemoService extends BaseService
      *
      * @param array $attrdistributionMemo
      * @param array $attrAttachments
-     * @return void
+     * @return DistributionMemo
      */
-    public function createWithAttachment(array $attrDistributionMemo, array $attrAttachments): void
+    public function createWithAttachment(array $attrDistributionMemo, array $attrAttachments): DistributionMemo
     {
-        DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
+        return DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
             $this->distributionMemo->fill($attrDistributionMemo);
             $this->distributionMemo->saveOrFail();
             $this->distributionMemo->attachments()->create($attrAttachments);
@@ -170,6 +170,23 @@ class DistributionMemoService extends BaseService
             ]);
 
             return $distributionMemo;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data memo penyaluran dan attachments with condition skip approval
+     *
+     * @param array $attrdistributionMemo
+     * @param array $attrAttachments
+     * @return DistributionMemo
+     */
+    public function createWithSkipApproval(array $attrDistributionMemo, array $attrAttachments): DistributionMemo
+    {
+        return DB::transaction(function () use ($attrDistributionMemo, $attrAttachments) {
+            return tap($this->distributionMemo->newModelInstance($attrDistributionMemo), function (DistributionMemo $instance) use ($attrAttachments) {
+                $instance->save();
+                $instance->attachments()->create($attrAttachments);
+            });
         });
     }
 }
