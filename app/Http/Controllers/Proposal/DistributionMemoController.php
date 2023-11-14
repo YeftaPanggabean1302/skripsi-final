@@ -172,13 +172,15 @@ class DistributionMemoController extends Controller
      */
     public function store(DistributionMemoCreateRequest $requestDistributionMemo, ProposalDistributionMemoCreateRequest $requestProposalDistributionMemo): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
-        DB::transaction(function () use ($requestDistributionMemo, $requestProposalDistributionMemo) {
+        $latestMemo = DB::transaction(function () use ($requestDistributionMemo, $requestProposalDistributionMemo) {
             $latestMemo = $this->distributionMemoCrudApplication->create($requestDistributionMemo);
             $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemo->id);
             $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemo->id);
+
+            return $latestMemo;
         });
 
-        return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
+        return ApplicationLayer::responseSuccess("/distribution-memos/{$latestMemo->id}", 'Data memo penyaluran berhasil di tambahkan');
     }
 
     /**
