@@ -39,7 +39,7 @@ class SurveyProcessRequest extends FormRequest
     {
         return [
             'condition' => 'Tahapan',
-            'upload_file' => 'File Survey',
+            'upload_file' => 'Final File Survey',
         ];
     }
 
@@ -52,7 +52,7 @@ class SurveyProcessRequest extends FormRequest
     {
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE
         ]);
     }
 

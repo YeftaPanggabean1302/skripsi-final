@@ -76,7 +76,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
 
     return (
         <>
-            <Main title="Form Screening Awal (FSA)">
+            <Main title="Form Proses Screening Awal (FSA)">
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
@@ -84,11 +84,14 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                             label: "Detail Proposal",
                             href: `${Route.Proposals}/${proposal.id}`,
                         },
-                        { label: "Form Screening Awal (FSA)", href: null },
+                        {
+                            label: "Form Proses Screening Awal (FSA)",
+                            href: null,
+                        },
                     ]}
                 >
                     <BorderedContainer
-                        title="Form Screening Awal (FSA)"
+                        title="Form Proses Screening Awal (FSA)"
                         footerActions={[
                             <Row
                                 justify="end"
@@ -231,7 +234,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                                             margin: "5px 1rem 5px 0",
                                                         }}
                                                     >
-                                                        File FSA
+                                                        Final File FSA
                                                     </Title>
                                                 </Col>
                                                 <Col
@@ -241,7 +244,7 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                                 >
                                                     <ControlledFileInput
                                                         accept={pdfFileType}
-                                                        placeholder="Tambah File"
+                                                        placeholder="Upload File"
                                                         label=""
                                                         control={control}
                                                         name="upload_file"

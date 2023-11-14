@@ -77,7 +77,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
 
     return (
         <>
-            <Main title="Detail Proposal">
+            <Main title="Form Proses Survey">
                 <MainContent
                     breadcrumbs={[
                         { label: "Daftar Proposal", href: Route.Proposals },
@@ -85,11 +85,11 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                             label: "Detail Proposal",
                             href: `${Route.Proposals}/${proposal.id}`,
                         },
-                        { label: "Survey Lapangan", href: null },
+                        { label: "Form Proses Survey", href: null },
                     ]}
                 >
                     <BorderedContainer
-                        title="Form Survey"
+                        title="Form Proses Survey"
                         footerActions={[
                             <Row
                                 justify="end"
@@ -233,7 +233,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                                             margin: "5px 1rem 5px 0",
                                                         }}
                                                     >
-                                                        File Survey
+                                                        Final File Survey
                                                     </Title>
                                                 </Col>
                                                 <Col
@@ -243,7 +243,7 @@ const ProcessSurveyDetail = (props: TPropsSurvey) => {
                                                 >
                                                     <ControlledFileInput
                                                         accept={docFileType}
-                                                        placeholder="Tambah File"
+                                                        placeholder="Upload File"
                                                         label=""
                                                         control={control}
                                                         name="upload_file"
