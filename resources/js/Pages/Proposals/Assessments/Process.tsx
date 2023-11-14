@@ -169,7 +169,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                     ]}
                 >
                     <BorderedContainer
-                        title="Form Assessment"
+                        title="Form Proses Assessment"
                         footerActions={[
                             <Row
                                 justify="end"
@@ -447,7 +447,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                     lineHeight: "40px",
                                                 }}
                                             >
-                                                File Assessment
+                                                Final File Assessment
                                             </Typography.Text>
                                         </Col>
 
@@ -463,7 +463,7 @@ const ProcessAssessmentDetail = (props: TPropsAssessment) => {
                                                     accept={docFileType}
                                                     module="proposal-assessment"
                                                     prefix="attachment"
-                                                    placeholder="Tambah File"
+                                                    placeholder="Upload File"
                                                     templateUrl={
                                                         download_template_assessment
                                                     }

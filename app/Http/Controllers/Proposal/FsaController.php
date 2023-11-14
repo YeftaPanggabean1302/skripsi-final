@@ -47,7 +47,7 @@ class FsaController extends Controller
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses FSA with condition skip approval
      *
      * @param FsaProcessRequest $request
      * @param int $proposal_id
@@ -61,7 +61,8 @@ class FsaController extends Controller
         if ($proposal->fsa()->exists()) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data FSA karena sudah ada');
         }
-        $this->fsaApplication->create($request->validated());
+
+        $this->fsaApplication->create($request->validated(), true);
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses FSA berhasil dibuat');
     }

@@ -39,20 +39,20 @@ class FsaService extends BaseService
      * Create new data with attachment
      *
      * @param array $attrFsa
-     * @param array $attrAttchment
+     * @param array $attrAttachment
      * @return Fsa
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrFsa, array $attrAttchment): Fsa
+    public function createWithAttachment(array $attrFsa, array $attrAttachment): Fsa
     {
-        return DB::transaction(function () use ($attrFsa, $attrAttchment) {
-            return tap($this->fsa->newModelInstance($attrFsa), function (Fsa $instance) use ($attrAttchment) {
+        return DB::transaction(function () use ($attrFsa, $attrAttachment) {
+            return tap($this->fsa->newModelInstance($attrFsa), function (Fsa $instance) use ($attrAttachment) {
                 $instance->save();
 
                 activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses FSA berhasil dibuat dengan status draft');
                 activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses FSA berhasil dibuat dengan status persetujuan');
 
-                $instance->attachments()->create($attrAttchment);
+                $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status === ProposalStatus::APPROVAL) {
                     $this->createNewApproval($instance->proposal_id);
@@ -220,5 +220,36 @@ class FsaService extends BaseService
         ])->save(storage_path('app/public/fsas/' . $filename));
 
         return $filename;
+    }
+
+    /**
+     * Create new data with attachment and skip approval
+     *
+     * @param array $attrFsa
+     * @param array $attrAttachment
+     * @return Fsa
+     * @throws \Throwable
+     */
+    public function createSkipApproval(array $attrFsa, array $attrAttachment): Fsa
+    {
+        return DB::transaction(function () use ($attrFsa, $attrAttachment) {
+            return tap($this->fsa->newModelInstance($attrFsa), function (Fsa $instance) use ($attrAttachment) {
+                activity()->disableLogging();
+                $instance->save();
+
+                $instance->proposal->update([
+                    'phase' => $instance->proposal->need_a_survey
+                        ? ProposalPhaseType::SURVEY
+                        : ProposalPhaseType::ASSESSMENT
+                ]);
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses FSA final upload telah selesai', 'final upload');
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachments()->create($attrAttachment);
+                }
+            });
+        });
     }
 }

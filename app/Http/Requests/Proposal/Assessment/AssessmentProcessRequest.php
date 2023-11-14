@@ -45,7 +45,7 @@ class AssessmentProcessRequest extends FormRequest
             'handover_type' => 'Tipe Penyerahan',
             'handover_method' => 'Metode Serah Terima',
             'stage_percentage' => 'Prosentase Tahapan',
-            'upload_file' => 'File Assessment',
+            'upload_file' => 'Final File Assessment',
             'approved_budget' => 'Anggaran yang di setujui',
         ];
     }
@@ -59,7 +59,7 @@ class AssessmentProcessRequest extends FormRequest
     {
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE
         ]);
     }
 

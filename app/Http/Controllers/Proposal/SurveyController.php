@@ -47,7 +47,7 @@ class SurveyController extends Controller
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey with condition skip approval
      *
      * @param SurveyProcessRequest $request
      * @param int $proposal_id
@@ -61,7 +61,8 @@ class SurveyController extends Controller
         if ($proposal->survey()->exists()) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data survey karena sudah ada');
         }
-        $this->surveyApplication->create($request->validated());
+
+        $this->surveyApplication->create($request->validated(), true);
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses Survey berhasil dibuat');
     }
@@ -91,7 +92,7 @@ class SurveyController extends Controller
     }
 
     /**
-     * Aksi submited saat proses FSA
+     * Aksi submited saat proses Survey
      *
      * @param SurveyUpdateRequest $request
      * @param int $proposal_id

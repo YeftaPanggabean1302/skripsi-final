@@ -31,15 +31,23 @@ class FsaApplication
     }
 
     /**
-     * Create new data from request
+     * Create new data from request with condition skip approval true or false
      *
      * @param array $attributes
+     * @param bool $skipApproval
      * @return Fsa
      * @throws \Throwable
      */
-    public function create(array $attributes): Fsa
+    public function create(array $attributes, bool $skipApproval = false): Fsa
     {
         $attributes = collect($attributes);
+
+        if ($skipApproval) {
+            return $this->fsaService->createSkipApproval(
+                $attributes->except('upload_file')->toArray(),
+                $attributes->only('upload_file')->toArray(),
+            );
+        }
 
         return $this->fsaService->createWithAttachment(
             $attributes->except('upload_file')->toArray(),

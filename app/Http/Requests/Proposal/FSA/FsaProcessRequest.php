@@ -39,7 +39,7 @@ class FsaProcessRequest extends FormRequest
     {
         return [
             'condition' => 'Tahapan',
-            'upload_file' => 'File FSA',
+            'upload_file' => 'Final File FSA',
         ];
     }
 
@@ -52,7 +52,7 @@ class FsaProcessRequest extends FormRequest
     {
         $this->merge([
             'proposal_id' => (int)$this->proposal_id,
-            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::APPROVAL
+            'status' => $this->is_draft ? ProposalStatus::DRAFT : ProposalStatus::DONE,
         ]);
     }
 

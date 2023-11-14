@@ -39,20 +39,20 @@ class SurveyService extends BaseService
      * Create new data with attachment
      *
      * @param array $attrSurveys
-     * @param array $attrAttchment
+     * @param array $attrAttachment
      * @return Survey
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attrSurveys, array $attrAttchment): Survey
+    public function createWithAttachment(array $attrSurveys, array $attrAttachment): Survey
     {
-        return DB::transaction(function () use ($attrSurveys, $attrAttchment) {
-            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttchment) {
+        return DB::transaction(function () use ($attrSurveys, $attrAttachment) {
+            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttachment) {
                 $instance->save();
 
                 activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses survey berhasil dibuat dengan status draft');
                 activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses survey berhasil dibuat dengan status persetujuan');
 
-                $instance->attachments()->create($attrAttchment);
+                $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status == ProposalStatus::APPROVAL) {
                     $this->createNewApproval($instance->proposal_id);
@@ -217,5 +217,31 @@ class SurveyService extends BaseService
         ])->save(storage_path('app/public/surveys/' . $filename));
 
         return $filename;
+    }
+
+    /**
+     * Create new data with attachment with condition skip approval true or false
+     *
+     * @param array $attrSurveys
+     * @param array $attrAttachment
+     * @return Survey
+     * @throws \Throwable
+     */
+    public function createWithSkipApproval(array $attrSurveys, array $attrAttachment): Survey
+    {
+        return DB::transaction(function () use ($attrSurveys, $attrAttachment) {
+            return tap($this->survey->newModelInstance($attrSurveys), function (Survey $instance) use ($attrAttachment) {
+                activity()->disableLogging();
+                $instance->save();
+                $instance->proposal->update(['phase' => ProposalPhaseType::ASSESSMENT]);
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses survey final upload telah selesai', 'final upload');
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachments()->create($attrAttachment);
+                }
+            });
+        });
     }
 }

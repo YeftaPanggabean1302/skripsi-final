@@ -64,7 +64,8 @@ class AssessmentController extends Controller
         if ($proposal->assessment()->exists()) {
             return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Gagal menyimpan data assessment karena sudah ada');
         }
-        $this->assessmentApplication->create($request->validated());
+
+        $this->assessmentApplication->create($request->validated(), true);
 
         return ApplicationLayer::responseSuccess("/proposals/{$proposal_id}", 'Proses assessment berhasil dibuat');
     }

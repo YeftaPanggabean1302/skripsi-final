@@ -44,14 +44,14 @@ class AssessmentService extends BaseService
      *
      * @param array $attributes
      * @param array $attrProposals
-     * @param array $attrAttchment
+     * @param array $attrAttachment
      * @return Assessment
      * @throws \Throwable
      */
-    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttchment): Assessment
+    public function createWithAttachment(array $attributes, array $attrProposals, array $attrAttachment): Assessment
     {
-        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttchment) {
-            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttchment) {
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttachment) {
+            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttachment) {
                 $instance->save();
 
                 activity()->disableLogging();
@@ -61,7 +61,7 @@ class AssessmentService extends BaseService
                 activityLogCustom($instance->status === ProposalStatus::DRAFT, $instance->proposal, 'Proses assessment berhasil dibuat dengan status draft');
                 activityLogCustom($instance->status === ProposalStatus::APPROVAL, $instance->proposal, 'Proses assessment berhasil dibuat dengan status persetujuan');
 
-                $instance->attachments()->create($attrAttchment);
+                $instance->attachments()->create($attrAttachment);
 
                 if ($instance->status  === ProposalStatus::APPROVAL) {
                     $this->updateOrCreateApproval($instance->proposal_id);
@@ -287,5 +287,36 @@ class AssessmentService extends BaseService
         ])->save(storage_path('app/public/assessments/' . $filename));
 
         return $filename;
+    }
+
+    /**
+     * Create new data with attachment with condition skip approval true or false
+     *
+     * @param array $attributes
+     * @param array $attrProposals
+     * @param array $attrAttachment
+     * @return Assessment
+     * @throws \Throwable
+     */
+    public function createWithSkipApproval(array $attributes, array $attrProposals, array $attrAttachment): Assessment
+    {
+        return DB::transaction(function () use ($attributes, $attrProposals, $attrAttachment) {
+            return tap($this->assessment->newModelInstance($attributes), function (Assessment $instance) use ($attrProposals, $attrAttachment) {
+                activity()->disableLogging();
+                $instance->save();
+                $instance->proposal->update([
+                    ...$attrProposals,
+                    'phase' => ProposalPhaseType::DONE
+                ]);
+
+                activity()->enableLogging();
+                activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Proses assessment final upload telah selesai', 'final upload');
+                activityLogCustom($instance->status === ProposalStatus::DONE, $instance->proposal, 'Fase data proposal telah selesai', 'approved');
+
+                if (!empty($attrAttachment['upload_file'])) {
+                    $instance->attachments()->create($attrAttachment);
+                }
+            });
+        });
     }
 }
