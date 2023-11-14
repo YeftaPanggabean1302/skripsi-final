@@ -173,11 +173,9 @@ class DistributionMemoController extends Controller
     public function store(DistributionMemoCreateRequest $requestDistributionMemo, ProposalDistributionMemoCreateRequest $requestProposalDistributionMemo): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         DB::transaction(function () use ($requestDistributionMemo, $requestProposalDistributionMemo) {
-            $this->distributionMemoCrudApplication->create($requestDistributionMemo);
-            $latestMemoId = DistributionMemo::latest()->value('id');
-            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemoId);
-            $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemoId);
-            $this->distributionMemoCrudApplication->createNewApproval($latestMemoId);
+            $latestMemo = $this->distributionMemoCrudApplication->create($requestDistributionMemo);
+            $this->proposalMemoCrudApplication->create($requestProposalDistributionMemo->proposalArray, $latestMemo->id);
+            $this->distributionMemoCrudApplication->updateTotalAndCommitment($latestMemo->id);
         });
 
         return ApplicationLayer::responseSuccess('/distribution-memos', 'Data memo penyaluran berhasil di tambahkan');
@@ -207,9 +205,9 @@ class DistributionMemoController extends Controller
      * Action delete exists data
      *
      * @param int $id
-     * @return \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+     * @return Redirector|RedirectResponse
      */
-    public function delete($id): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
+    public function delete($id): Redirector|RedirectResponse
     {
         $id = (int) $id;
 
