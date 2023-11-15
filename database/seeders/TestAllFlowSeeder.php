@@ -182,7 +182,7 @@ class TestAllFlowSeeder extends Seeder
      * Fungsi ini mencari fpkk tipe berapa
      *
      * @param float $budget
-     * @param return int
+     * @return int
      */
     private function determineFpkkType(float $budget): int
     {

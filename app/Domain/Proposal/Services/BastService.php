@@ -40,11 +40,11 @@ class BastService extends BaseService
      *
      * @param array $attrBast
      * @param array $attrAttachments
-     * @return void
+     * @return Bast
      */
-    public function createWithAttachment(array $attrBast, array $attrAttachments): void
+    public function createWithAttachment(array $attrBast, array $attrAttachments): Bast
     {
-        DB::transaction(function () use ($attrBast, $attrAttachments) {
+        return DB::transaction(function () use ($attrBast, $attrAttachments) {
             $allocatedBudget = Fpkk::where([
                 ['proposal_id', $attrBast['proposal_id']],
                 ['status', ProposalStatus::DONE],
@@ -254,6 +254,138 @@ class BastService extends BaseService
             $bast->update([
                 'attachment_final_id' => $bast->attachments()->latest()->value('id'),
             ]);
+        });
+    }
+
+    /**
+     * Fungsi ini untuk menyimpan data bast dengan kondisi skip approval
+     *
+     * @param array $attrBast
+     * @param array $attrAttachments
+     * @return Bast
+     */
+    public function createWithSkipApproval(array $attrBast, array $attrAttachments): Bast
+    {
+        return DB::transaction(function () use ($attrBast, $attrAttachments) {
+            // get alokasi budget yang tersedia
+            $allocatedBudget = Fpkk::where([
+                ['proposal_id', $attrBast['proposal_id']],
+                ['status', ProposalStatus::DONE],
+            ])
+                ->orderBy('id', 'desc')
+                ->first()
+                ->allocated_budget;
+
+            // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
+            if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false],
+                    Fpkk::class,
+                    $attrBast['proposal_id'],
+                );
+            } else {
+                updateProposalSelectability(
+                    ['is_proposal_selectable' => false],
+                    Pks::class,
+                    $attrBast['proposal_id'],
+                );
+            }
+
+            // create bast
+            $bast = $this->bast->create($attrBast);
+
+            // create attachments dan additional files
+            foreach ($attrAttachments as $key => $value) {
+                if ($key === 'upload_file' && !empty($value)) {
+                    $bast->attachments()->create([$key => $value]);
+                }
+
+                if ($key !== 'upload_file' && !empty($value)) {
+                    $relation = 'attachment' . ucfirst(Str::plural($key));
+                    $bast->bastAdditionalFiles()->create(['bast_id' => $bast->id])->{$relation}()->create(['upload_file' => $attrAttachments[$key]]);
+                }
+            }
+
+            return $bast;
+        });
+    }
+
+    /**
+     * Fungsi ini untuk memperbaharui data bast dan tetap menambah data attachments dengan kondisi skip approval
+     *
+     * @param Bast $bast
+     * @param array $attrBast
+     * @param array $attrAttachments
+     * @return void
+     */
+    public function updateWithSkipApproval(Bast $bast, array $attrBast, array $attrAttachments): void
+    {
+        DB::transaction(function () use ($bast, $attrBast, $attrAttachments) {
+            $oldBast = $bast->replicate();
+            $bast->update($attrBast);
+
+            // cek alokasi budget, jika lebih kecil dari 100 juta, maka update proposal di fpkk, jika tidak maka update proposal di pks
+            if ($oldBast->proposal_id != $attrBast['proposal_id']) {
+                $oldAllocatedBudget = Fpkk::where([
+                    ['proposal_id', $oldBast->proposal_id],
+                    ['status', ProposalStatus::DONE],
+                ])
+                    ->orderBy('id', 'desc')
+                    ->first()
+                    ->allocated_budget;
+
+                if ($oldAllocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true],
+                        Fpkk::class,
+                        $oldBast->proposal_id,
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => true],
+                        Pks::class,
+                        $oldBast->proposal_id,
+                    );
+                }
+
+                $allocatedBudget = Fpkk::where([
+                    ['proposal_id', $attrBast['proposal_id']],
+                    ['status', ProposalStatus::DONE],
+                ])
+                    ->orderBy('id', 'desc')
+                    ->first()
+                    ->allocated_budget;
+
+                if ($allocatedBudget <= FpkkBudgetThreshold::ONE_HUNDRED_MILLION) {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Fpkk::class,
+                        $attrBast['proposal_id'],
+                    );
+                } else {
+                    updateProposalSelectability(
+                        ['is_proposal_selectable' => false],
+                        Pks::class,
+                        $attrBast['proposal_id'],
+                    );
+                }
+            }
+
+            // update attachments dan additional files
+            foreach ($attrAttachments as $key => $value) {
+                if ($key === 'upload_file' && !empty($value)) {
+                    $bast->attachments()->updateOrCreate([$key => $value]);
+                }
+
+                if ($key !== 'upload_file' && !empty($value)) {
+                    $relation = 'attachment' . ucfirst(Str::plural($key));
+                    $bast->bastAdditionalFiles()
+                        ->get()
+                        ->map(fn ($item) => $item->{$relation}()->update(['upload_file' => $attrAttachments[$key]]));
+                }
+            }
+
+            return $bast;
         });
     }
 }
