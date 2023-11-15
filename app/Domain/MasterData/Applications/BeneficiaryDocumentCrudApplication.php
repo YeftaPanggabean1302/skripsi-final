@@ -5,6 +5,7 @@ namespace App\Domain\MasterData\Applications;
 use App\Domain\Common\Services\AttachmentService;
 use App\Domain\MasterData\Models\BeneficiaryDocument;
 use App\Domain\MasterData\Services\BeneficiaryDocumentService;
+use App\Domain\MasterData\Services\SupportDocumentService;
 use App\Http\Requests\MasterData\BeneficiaryDocumentCreateRequest;
 use App\Http\Requests\MasterData\BeneficiaryDocumentUpdateRequest;
 
@@ -13,6 +14,7 @@ class BeneficiaryDocumentCrudApplication
     public function __construct(
         private BeneficiaryDocumentService $beneficiaryDocumentService,
         private AttachmentService $attachmentService,
+        private SupportDocumentService $supportDocumentService,
     )
     {
     }
@@ -25,10 +27,11 @@ class BeneficiaryDocumentCrudApplication
      */
     public function create(BeneficiaryDocumentCreateRequest $request, int $id): void
     {
+        $supportDocumentId = $this->supportDocumentService->firstOrCreateByName($request->get('name'));
         $this->beneficiaryDocumentService->createWithAttachment(
             [
                 'beneficiary_id' => $id,
-                'support_document_id' => $request->support_document_id,
+                'support_document_id' => $supportDocumentId,
             ],
             ['upload_file' => $request->attachment]
         );

@@ -44,6 +44,31 @@ class DraftPksService extends BaseService
         });
     }
 
+    public function createOrUpdateWithAttachment(int $id, array $attributes, array $pivotIds, array $attrAttchments): Pks 
+    {
+        return DB::transaction(function () use ($attributes, $pivotIds, $attrAttchments) {
+            if(!empty($id)) {
+                return tap($this->pks->findOrFail($id), function ($instance) use ($attributes, $pivotIds, $attrAttchments) {
+                    $instance->update($attributes);
+                    $instance->beneficiaryDocuments()->sync($pivotIds);
+                    if (!empty($attrAttchments['upload_file'])) {
+                        $instance->attachmentSheets()->create($attrAttchments);
+                    }
+                });
+            } 
+
+            return tap($this->pks->newModelInstance($attributes), function ($instance) use ($pivotIds, $attrAttchments) {
+                $instance->save();
+                if(count($pivotIds) > 0) {
+                    $instance->beneficiaryDocuments()->sync($pivotIds);
+                }
+                if (!empty($attrAttchments['upload_file'])) {
+                    $instance->attachmentSheets()->create($attrAttchments);
+                }
+            });
+        });
+    }
+
     /**
      * Service aksi untuk update data bersama attachment
      *

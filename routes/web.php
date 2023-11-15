@@ -209,6 +209,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('permission:' . PermissionConstant::DETAIL_DRAFT_PKS)->get('/{id}', 'DraftPksController@show');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->get('/update/{id}', 'DraftPksController@edit');
 
+        Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->post('/autosave', 'DraftPksController@autosave');
         Route::middleware('permission:' . PermissionConstant::TAMBAH_DRAFT_PKS)->post('/create', 'DraftPksController@store');
         Route::middleware('permission:' . PermissionConstant::EDIT_DRAFT_PKS)->put('/update/{id}', 'DraftPksController@update');
         Route::middleware('permission:' . PermissionConstant::HAPUS_DRAFT_PKS)->delete('/delete/{id}', 'DraftPksController@delete');

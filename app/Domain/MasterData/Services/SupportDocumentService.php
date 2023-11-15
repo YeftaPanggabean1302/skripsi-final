@@ -18,4 +18,9 @@ class SupportDocumentService extends BaseService
     {
         parent::__construct($SupportDocument);
     }
+
+    public function firstOrCreateByName(string $name): SupportDocument
+    {
+        return $this->model->firstOrCreate(['name' => $name]);
+    }
 }

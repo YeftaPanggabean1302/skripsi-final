@@ -17,12 +17,13 @@ import { setServerError, useServerError } from "@/Utils/error";
 import { TDataSupportDocument } from "@/Modules/SupportDocument";
 import ControlledFileInput from "@/Components/Form/ControlledInputs/ControlledFileInput";
 import MainContent from "@/Components/Container/MainContent";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormBeneficiaryDocument> = yup.object().shape({
-    support_document_id: yup
-        .number()
+    support_document: yup
+        .string()
         .required("Field nama dokumen pendukung wajib diisi"),
-    module: yup.string().required("Field modul wajib diisi"),
+    // module: yup.string().required("Field modul wajib diisi"),
     attachment: yup.mixed().required("Field lampiran wajib diisi"),
 });
 
@@ -69,43 +70,43 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
         Inertia.get(`${Route.Beneficiary}/${beneficiaryId}`);
     };
 
-    const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
-        return (
-            supportDocument?.map((beneficieryDocuments) => {
-                return {
-                    value: beneficieryDocuments.id,
-                    label: beneficieryDocuments.name,
-                };
-            }) || []
-        );
-    }, []);
+    // const beneficieryDocumentsOption = React.useMemo<SelectOption[]>(() => {
+    //     return (
+    //         supportDocument?.map((beneficieryDocuments) => {
+    //             return {
+    //                 value: beneficieryDocuments.id,
+    //                 label: beneficieryDocuments.name,
+    //             };
+    //         }) || []
+    //     );
+    // }, []);
 
-    const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
-        return (
-            supportDocument?.map((beneficieryDocuments) => {
-                return {
-                    value: beneficieryDocuments.module,
-                    label: beneficieryDocuments.module,
-                };
-            }) || []
-        );
-    }, []);
+    // const beneficiaryModuleOptions = React.useMemo<SelectOption[]>(() => {
+    //     return (
+    //         supportDocument?.map((beneficieryDocuments) => {
+    //             return {
+    //                 value: beneficieryDocuments.module,
+    //                 label: beneficieryDocuments.module,
+    //             };
+    //         }) || []
+    //     );
+    // }, []);
 
-    React.useEffect(() => {
-        if (watch("support_document_id")) {
-            const choosenDocs = supportDocument.find(
-                (supportDoc) => supportDoc.id === watch("support_document_id"),
-            );
+    // React.useEffect(() => {
+    //     if (watch("support_document_id")) {
+    //         const choosenDocs = supportDocument.find(
+    //             (supportDoc) => supportDoc.id === watch("support_document_id"),
+    //         );
 
-            setChoosenDocument(choosenDocs);
-        }
-    }, [watch("support_document_id")]);
+    //         setChoosenDocument(choosenDocs);
+    //     }
+    // }, [watch("support_document_id")]);
 
-    React.useEffect(() => {
-        if (choosenDocument) {
-            setValue("module", choosenDocument?.module);
-        }
-    }, [choosenDocument]);
+    // React.useEffect(() => {
+    //     if (choosenDocument) {
+    //         setValue("module", choosenDocument?.module);
+    //     }
+    // }, [choosenDocument]);
 
     React.useEffect(() => {
         // TODO set error
@@ -155,27 +156,17 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                 <Col md={{ span: 12 }}>
                                     <Row justify="start">
                                         <Col md={{ span: 24 }}>
-                                            <ControlledSelectInput
-                                                showSearch
-                                                name="support_document_id"
+                                            <ControlledTextInput
+                                                name="support_document"
                                                 label="Nama Dokumen Pendukung"
                                                 placeholder="Pilih Dokumen Pendukung"
                                                 control={control}
-                                                options={
-                                                    beneficieryDocumentsOption
-                                                }
-                                                onSelect={() => {
-                                                    form.resetFields([
-                                                        "attachment",
-                                                    ]);
-                                                    setShowUpload(false);
-                                                }}
                                                 required
                                             />
                                         </Col>
                                     </Row>
 
-                                    <Row justify="start">
+                                    {/* <Row justify="start">
                                         <Col md={{ span: 24 }}>
                                             <ControlledSelectInput
                                                 showSearch
@@ -190,7 +181,7 @@ const FormBeneficiary = (props: TPropsBeneficiaryDocument): JSX.Element => {
                                                 required
                                             />
                                         </Col>
-                                    </Row>
+                                    </Row> */}
 
                                     <Row
                                         justify="start"

@@ -11,12 +11,14 @@ use App\Domain\Transaction\Enums\DraftPksStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DataTableRequest;
 use App\Http\Requests\Transaction\DraftPks\FormCreateRequest;
+use App\Http\Requests\Transaction\DraftPks\FormAutoaveRequest;
 use App\Http\Requests\Transaction\DraftPks\FormUpdateRequest;
 use App\Http\Resources\Transaction\DraftPks\Beneficiary\BeneficiaryDocumentCollection;
 use App\Http\Resources\Transaction\DraftPks\DetailResource;
 use App\Http\Resources\Transaction\DraftPks\EditResource;
 use App\Http\Resources\Transaction\DraftPks\IndexCollection;
 use App\Shareds\ApplicationLayer;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\Inertia;
@@ -131,6 +133,14 @@ class DraftPksController extends Controller
         $draftPks = $this->draftPksCrudApplication->create($request->validated());
 
         return ApplicationLayer::responseSuccess("/draft-pks/{$draftPks->id}", 'Draft PKS berhasil dibuat');
+    }
+
+    public function autosave(FormAutoaveRequest $request): JsonResponse {
+        $data = $this->draftPksCrudApplication->createOrUpdate($request->validated());
+
+        return ApplicationLayer::responseJsonSuccess(
+            (new DetailResource($data))->toArray($request)
+        );
     }
 
     /**
