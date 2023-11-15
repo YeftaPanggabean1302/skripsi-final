@@ -1,7 +1,17 @@
+/* eslint-disable @typescript-eslint/naming-convention */
 import { Main } from "@/Layouts/Main";
-import React from "react";
+import React, { useState } from "react";
 import { EndpointRoute, Route } from "@/Enums/Route";
-import { Button, Col, Form, Row, Space, Tag, Typography } from "antd";
+import {
+    Button,
+    Col,
+    Form,
+    Row,
+    Space,
+    Tag,
+    Typography,
+    notification,
+} from "antd";
 import Title from "antd/lib/typography/Title";
 import ControlledSelectInput from "@/Components/Form/ControlledInputs/ControlledSelectInput";
 import { TDataProposalDetail, TFormFsa } from "@/Modules/Proposals";
@@ -20,10 +30,18 @@ import { statusProposalColors } from "@/Modules/Proposals/Data/Status";
 import MainContent from "@/Components/Container/MainContent";
 import DownloadIcon from "@/Components/Icon/DownloadIcon";
 import BorderedContainer from "@/Components/Container/BorderedContainer";
+import ControlledCheckboxInput from "@/Components/Form/ControlledInputs/ControlledCheckboxInput";
+import ControlledTextInput from "@/Components/Form/ControlledInputs/ControlledTextInput";
 
 const schema: yup.SchemaOf<TFormFsa> = yup.object().shape({
     condition: yup.string().required("Field tahapan wajib diisi"),
     upload_file: yup.string().required("Field file FSA wajib diisi"),
+    approve: yup.string().required("Field Persetujuan FSA wajib diisi"),
+    rejected_number: yup.string().when("with_rejected_document", {
+        is: 1,
+        then: yup.string().required("Field Nomor Surat Penolakan wajib diisi"),
+    }),
+    with_rejected_document: yup.boolean(),
 });
 
 type TPropsFsa = {
@@ -33,20 +51,27 @@ type TPropsFsa = {
     user: {
         info: TDataUser;
     };
+    approval_state_options: SelectOption[];
 };
 
 const ProcessFsaDetail = (props: TPropsFsa) => {
     const { permissions } = props.user.info.role;
-    const { download_template_fsa, proposal, conditions } = props;
+    const {
+        download_template_fsa,
+        proposal,
+        conditions,
+        approval_state_options,
+    } = props;
     const { isLoading, setIsLoading } = useLoading();
     const [form] = Form.useForm();
+    const [isApprove, setIsApprove] = useState(true);
 
     const isHasPermissionProcess = checkPermission(
         permissions,
         Permission.prosesFsa,
     );
 
-    const { handleSubmit, control, setError } = useForm<TFormFsa>({
+    const { handleSubmit, control, setError, watch } = useForm<TFormFsa>({
         mode: "onChange",
         resolver: yupResolver(schema),
         defaultValues: {},
@@ -61,6 +86,13 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                 onFinish: () => {
                     setIsLoading(false);
                 },
+                onError: (err) => {
+                    setIsLoading(false);
+                    notification["error"]({
+                        message: "Error",
+                        description: err.message,
+                    });
+                },
             },
         );
     });
@@ -72,6 +104,14 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
 
     const handleCancel = () => {
         Inertia.replace(`${Route.Proposals}/${proposal.id}`);
+    };
+
+    const handleOnChangeApprove = (value: string) => {
+        if (value === "Ditolak") {
+            setIsApprove(false);
+        } else {
+            setIsApprove(true);
+        }
     };
 
     return (
@@ -300,6 +340,103 @@ const ProcessFsaDetail = (props: TPropsFsa) => {
                                             </Row>
                                         </Col>
                                     </Row>
+
+                                    {/* start input penolakan */}
+                                    <Col>
+                                        <Row
+                                            style={{
+                                                marginTop: "1.5rem",
+                                                backgroundColor: "#F5F6FF",
+                                                padding: "1.5rem 1.5rem 0",
+                                            }}
+                                        >
+                                            <Col
+                                                span={24}
+                                                lg={12}
+                                                style={{
+                                                    display: "inline-flex",
+                                                }}
+                                            >
+                                                <Row
+                                                    style={{
+                                                        width: "100%",
+                                                    }}
+                                                >
+                                                    <Col
+                                                        span={24}
+                                                        style={{
+                                                            marginRight: "12px",
+                                                        }}
+                                                    >
+                                                        <Typography.Text
+                                                            style={{
+                                                                marginBottom:
+                                                                    "5px",
+                                                            }}
+                                                        >
+                                                            Persetujuan FSA
+                                                        </Typography.Text>
+                                                        <ControlledSelectInput
+                                                            name="approve"
+                                                            label=""
+                                                            control={control}
+                                                            placeholder="Pilih Persetujuan FSA"
+                                                            options={
+                                                                approval_state_options
+                                                            }
+                                                            disabled={isLoading}
+                                                            defaultActiveFirstOption={
+                                                                false
+                                                            }
+                                                            onSelect={(e) =>
+                                                                handleOnChangeApprove(
+                                                                    e,
+                                                                )
+                                                            }
+                                                        />
+                                                    </Col>
+
+                                                    {!isApprove && (
+                                                        <>
+                                                            <Col span={24}>
+                                                                <ControlledCheckboxInput
+                                                                    control={
+                                                                        control
+                                                                    }
+                                                                    name="with_rejected_document"
+                                                                    label="Surat Penolakan"
+                                                                />
+                                                            </Col>
+                                                            {watch(
+                                                                "with_rejected_document",
+                                                            ) && (
+                                                                <>
+                                                                    <Col
+                                                                        span={
+                                                                            24
+                                                                        }
+                                                                    >
+                                                                        <ControlledTextInput
+                                                                            control={
+                                                                                control
+                                                                            }
+                                                                            labelCol={{
+                                                                                xs: 24,
+                                                                            }}
+                                                                            name="rejected_number"
+                                                                            label="Nomor Surat Penolakan"
+                                                                            placeholder="Nomor Surat"
+                                                                        />
+                                                                    </Col>
+                                                                </>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </Row>
+                                            </Col>
+                                        </Row>
+                                    </Col>
+                                    {/* end input penolakan */}
                                 </Form>
                             </Col>
                         </Row>

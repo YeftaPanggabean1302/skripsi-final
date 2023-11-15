@@ -43,6 +43,7 @@ class FsaController extends Controller
             'download_template_fsa' => $this->fsaApplication->getFileLinkTemplateForm(),
             'proposal' => new ProposalDetailResource($proposal),
             'conditions' => convertToSelectOptions(ConditionType::getValues()),
+            'approval_state_options' => convertToSelectOptions([ApprovalState::APPROVED, ApprovalState::REJECTED]),
         ]);
     }
 

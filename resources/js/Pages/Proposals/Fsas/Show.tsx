@@ -533,7 +533,8 @@ const AprrovalFsaDetail = (props: TPropsFsa) => {
                                                         ?.upload_file
                                                 }
                                                 link={
-                                                    fsa.data.attachments[0]
+                                                    fsa.data.approvals[0]
+                                                        ?.attachment
                                                         ?.upload_file_url
                                                 }
                                             />
